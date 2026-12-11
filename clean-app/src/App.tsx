@@ -14,7 +14,7 @@ import {
   getToolBySlug
 } from './tools/registry';
 import { isExtensionRuntime } from './utils/assets';
-import { buildHref, buildRoutePath, parseRoutePath } from './utils/router';
+import { buildHref, buildRoutePath, parseRoutePath, stripBasePath, withBasePath } from './utils/router';
 import { AppLayout } from './components/layout/AppLayout';
 import { CommandPaletteDialog } from './components/modals/CommandPaletteDialog';
 import { UniversalFileDialog } from './components/modals/UniversalFileDialog';
@@ -40,7 +40,7 @@ function readCurrentRawPath(hashMode: boolean): string {
     const hash = window.location.hash.replace(/^#/, '');
     return hash.startsWith('/') ? hash : `/${hash}`;
   }
-  return window.location.pathname || '/';
+  return stripBasePath(window.location.pathname || '/');
 }
 
 export default function App() {
@@ -95,8 +95,9 @@ export default function App() {
         }
         setRawPath(targetPath);
       } else {
-        if (window.location.pathname !== targetPath || window.location.search) {
-          window.history.pushState(null, '', targetPath);
+        const browserPath = withBasePath(targetPath);
+        if (window.location.pathname !== browserPath || window.location.search) {
+          window.history.pushState(null, '', browserPath);
         }
         setRawPath(targetPath);
       }

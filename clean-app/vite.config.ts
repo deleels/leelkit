@@ -8,6 +8,14 @@ import { defineConfig, type Plugin } from 'vite';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const buildTarget = process.env.BUILD_TARGET === 'ext' ? 'ext' : 'web';
 
+// Path the web app is served from, such as /toolbox/ for a GitHub Pages project site.
+// CI sets BASE_PATH from the Pages configuration. Locally it defaults to /.
+function normalizeBase(raw: string | undefined): string {
+  const trimmed = (raw ?? '').trim().replace(/^\/+|\/+$/g, '');
+  return trimmed ? `/${trimmed}/` : '/';
+}
+const webBase = normalizeBase(process.env.BASE_PATH);
+
 function cleanOutDirPlugin(): Plugin {
   return {
     name: 'toolbox-clean-outdir',
@@ -79,7 +87,7 @@ function patchSiglumEnginePlugin(): Plugin {
 }
 
 export default defineConfig({
-  base: buildTarget === 'ext' ? './' : '/',
+  base: buildTarget === 'ext' ? './' : webBase,
   plugins: [cleanOutDirPlugin(), patchSiglumEnginePlugin(), react(), tailwindcss(), copyExtFilesPlugin()],
   resolve: {
     alias: {

@@ -115,6 +115,28 @@ export function buildRoutePath(canonicalRoute: string, locale: LocaleCode): stri
   return clean === '/' ? `/${locale}/` : `/${locale}${clean}`;
 }
 
+// Base path of the web build (import.meta.env.BASE_URL), always with a trailing slash.
+function appBase(): string {
+  const base = (import.meta.env?.BASE_URL as string | undefined) || '/';
+  return base.endsWith('/') ? base : `${base}/`;
+}
+
+// Turns a browser pathname into an app route path by removing the base path.
+export function stripBasePath(pathname: string): string {
+  const base = appBase();
+  if (base === '/' || base === './') return pathname || '/';
+  const bare = base.slice(0, -1);
+  if (pathname === bare || pathname === base) return '/';
+  return pathname.startsWith(base) ? `/${pathname.slice(base.length)}` : pathname;
+}
+
+// Turns an app route path into a browser pathname by adding the base path.
+export function withBasePath(routePath: string): string {
+  const base = appBase();
+  if (base === '/' || base === './') return routePath;
+  return `${base}${routePath.replace(/^\/+/, '')}`;
+}
+
 export function buildHref(canonicalRoute: string, locale: LocaleCode, useHashRouter = false): string {
   const path = buildRoutePath(canonicalRoute, locale);
   return useHashRouter ? `#${path}` : path;

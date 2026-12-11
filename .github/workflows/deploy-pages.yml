@@ -49,6 +49,8 @@ jobs:
       - name: Build web bundle and prerender localized shells
         run: npm run build:web
         env:
+          # base_path is empty for <user>.github.io and /<repo> for any other repository name.
+          BASE_PATH: ${{ steps.pages.outputs.base_path }}
           SITE_ORIGIN: ${{ steps.pages.outputs.base_url }}
 
       - name: Run unit tests

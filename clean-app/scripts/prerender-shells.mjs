@@ -7,9 +7,17 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, '..');
 const spreadsheetPdf = JSON.parse(fs.readFileSync(path.join(rootDir, 'src/i18n/spreadsheet-pdf.json'), 'utf8'));
 const distDir = path.join(rootDir, 'dist-web');
-// Public origin used for canonical, hreflang and og:image URLs. Set SITE_ORIGIN at build time,
-// for example SITE_ORIGIN=https://you.github.io npm run build:web. CI passes the GitHub Pages URL.
-const SITE_ORIGIN = (process.env.SITE_ORIGIN || 'http://localhost:4173').replace(/\/+$/, '');
+// BASE_PATH is the path the site is served from, such as /toolbox/ for a GitHub Pages project
+// site. It must match the BASE_PATH given to vite build.
+const BASE = (() => {
+  const trimmed = (process.env.BASE_PATH || '').trim().replace(/^\/+|\/+$/g, '');
+  return trimmed ? `/${trimmed}/` : '/';
+})();
+const withBase = (p) => `${BASE}${p.replace(/^\/+/, '')}`;
+
+// Public URL of the site, base path included, for canonical, hreflang and og:image URLs.
+// For example SITE_ORIGIN=https://you.github.io/toolbox. CI passes the GitHub Pages URL.
+const SITE_ORIGIN = (process.env.SITE_ORIGIN || `http://localhost:4173${BASE}`).replace(/\/+$/, '');
 
 if (!fs.existsSync(path.join(distDir, 'index.html'))) {
   console.error('[prerender] dist-web/index.html not found. Run vite build first.');
@@ -167,7 +175,9 @@ const assetsDir = path.join(distDir, 'assets');
 const allAssets = fs.existsSync(assetsDir)
   ? fs.readdirSync(assetsDir).sort().map((f) => `/assets/${f}`)
   : [];
-const entryAssets = [...template.matchAll(/(?:src|href)="(\/assets\/[^"]+)"/g)].map((m) => m[1]);
+const entryAssets = [...template.matchAll(/(?:src|href)="([^"]*\/assets\/[^"]+)"/g)].map((m) =>
+  m[1].slice(m[1].indexOf('/assets/'))
+);
 const coreUrls = [
   '/',
   '/index.html',
@@ -190,10 +200,15 @@ function listPublicFiles(rel) {
 }
 const pdfjsUrls = [...listPublicFiles('pdfjs'), ...listPublicFiles('pdfjs/standard_fonts'), ...listPublicFiles('pdfjs/wasm')];
 const fullUrls = [...new Set([...coreUrls, ...allAssets, ...pdfjsUrls])];
+// The same lists with the base path, as the browser requests them.
+const coreRequestUrls = coreUrls.map(withBase);
+const fullRequestUrls = fullUrls.map(withBase);
 
-const swBody = `const CORE_URLS = ${JSON.stringify(coreUrls)};
-const FULL_URLS = ${JSON.stringify(fullUrls)};
-const CACHEABLE_PREFIXES = ['/assets/', '/pdfjs/', '/tex/', '/icons/'];
+const swBody = `const BASE = ${JSON.stringify(BASE)};
+const CORE_URLS = ${JSON.stringify(coreRequestUrls)};
+const FULL_URLS = ${JSON.stringify(fullRequestUrls)};
+const CACHEABLE_PREFIXES = ['assets/', 'pdfjs/', 'tex/', 'icons/'].map((p) => BASE + p);
+const CACHEABLE_FILES = ['playground.html', 'icon.svg', 'favicon.ico', 'manifest.webmanifest', 'logo.png'].map((p) => BASE + p);
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -257,12 +272,7 @@ self.addEventListener('fetch', (event) => {
   if (url.origin !== self.location.origin) return;
 
   const isStatic =
-    CACHEABLE_PREFIXES.some((p) => url.pathname.startsWith(p)) ||
-    url.pathname === '/playground.html' ||
-    url.pathname === '/icon.svg' ||
-    url.pathname === '/favicon.ico' ||
-    url.pathname === '/manifest.webmanifest' ||
-    url.pathname === '/logo.png';
+    CACHEABLE_PREFIXES.some((p) => url.pathname.startsWith(p)) || CACHEABLE_FILES.includes(url.pathname);
 
   if (isStatic) {
     // Hashed or versioned files: serve from cache, fetch and store on a miss.
@@ -298,7 +308,7 @@ self.addEventListener('fetch', (event) => {
       .catch(async () => {
         const cached = await caches.match(req, { ignoreSearch: true, ignoreVary: true });
         if (cached) return cached;
-        const shell = await caches.match('/index.html', { ignoreVary: true });
+        const shell = await caches.match(BASE + 'index.html', { ignoreVary: true });
         return shell || Response.error();
       })
   );
@@ -316,5 +326,5 @@ const bytes = (list) =>
 console.log(
   `[prerender] Emitted ${shellCount} HTML shells, 404.html, .nojekyll, and sw.js ` +
     `(core ${coreUrls.length} files, ${(bytes(coreUrls) / 1048576).toFixed(2)} MB; ` +
-    `full ${fullUrls.length} files, ${(bytes(fullUrls) / 1048576).toFixed(2)} MB; cache toolbox-${buildId}).`
+    `full ${fullUrls.length} files, ${(bytes(fullUrls) / 1048576).toFixed(2)} MB; cache toolbox-${buildId}; base ${BASE}).`
 );

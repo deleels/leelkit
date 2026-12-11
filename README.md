@@ -44,10 +44,10 @@ Start the dev server:
 npm run dev
 ```
 
-Build the web app into `clean-app/dist-web/`. Set `SITE_ORIGIN` to the public URL so canonical links and preview images point at your site:
+Build the web app into `clean-app/dist-web/`. Set `SITE_ORIGIN` to the public URL so canonical links and preview images point at your site. When the site is served from a subpath, set `BASE_PATH` to that path:
 
 ```bash
-SITE_ORIGIN=https://example.github.io npm run build:web
+BASE_PATH=/toolbox/ SITE_ORIGIN=https://example.github.io/toolbox npm run build:web
 ```
 
 Build and package the Chrome extension into `clean-app/toolbox-ext.zip`:
@@ -82,7 +82,7 @@ npm run test:e2e
 
 `.github/workflows/deploy-pages.yml` builds, tests and deploys on every push to `main`. In the repository settings, set Pages to deploy from GitHub Actions.
 
-The app uses absolute paths from `/`. Serve it from a domain root: a `<user>.github.io` repository or a custom domain. A project page such as `<user>.github.io/toolbox/` will not load its files.
+Any repository name works. The workflow reads the base path from the Pages configuration, so a repository named `toolbox` is served at `<user>.github.io/toolbox/` and a repository named `<user>.github.io` at the domain root.
 
 ## Offline use
 
