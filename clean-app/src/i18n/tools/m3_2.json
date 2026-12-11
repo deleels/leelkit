@@ -1,0 +1,66 @@
+{
+  "character-counter": {
+    "name": "Character Counter",
+    "shortDesc": "Count Unicode graphemes, characters without spaces, UTF-8 bytes, and character types in real time."
+  },
+  "duplicate-word-finder": {
+    "name": "Duplicate Word Finder",
+    "shortDesc": "Spot repeated words with occurrence counts, percentages, stop-word filtering, and CSV export."
+  },
+  "extract-emails": {
+    "name": "Extract Emails",
+    "shortDesc": "Pull all email addresses out of raw text with deduplication, sorting, and TXT or CSV export."
+  },
+  "extract-hashtags": {
+    "name": "Extract Hashtags",
+    "shortDesc": "Extract Unicode #hashtags from captions, notes, or transcripts with instant deduplication."
+  },
+  "extract-mentions": {
+    "name": "Extract Mentions",
+    "shortDesc": "Find @username handles and social mentions while cleanly ignoring email addresses."
+  },
+  "extract-numbers": {
+    "name": "Extract Numbers",
+    "shortDesc": "Extract integers and decimals from text with automatic sum, min, max, and average totals."
+  },
+  "extract-phone-numbers": {
+    "name": "Extract Phone Numbers",
+    "shortDesc": "Detect international and local phone numbers in messy text with deduplication and CSV export."
+  },
+  "extract-urls": {
+    "name": "Extract URLs",
+    "shortDesc": "Extract HTTP, HTTPS, and www web links cleanly without trailing sentence punctuation."
+  },
+  "line-counter": {
+    "name": "Line Counter",
+    "shortDesc": "Count total, non-empty, and blank lines along with max line length and LF/CRLF detection."
+  },
+  "paragraph-counter": {
+    "name": "Paragraph Counter",
+    "shortDesc": "Count paragraphs and inspect average words, sentences, and characters per block."
+  },
+  "reading-time": {
+    "name": "Reading Time Calculator",
+    "shortDesc": "Estimate silent reading and live speaking duration with customizable WPM speed presets."
+  },
+  "repeated-phrase-finder": {
+    "name": "Repeated Phrase Finder",
+    "shortDesc": "Discover recurring 2-to-8-word n-gram phrases across drafts with frequency tables and CSV export."
+  },
+  "sentence-counter": {
+    "name": "Sentence Counter",
+    "shortDesc": "Count sentences via locale-aware segmentation and inspect shortest, longest, and average lengths."
+  },
+  "text-analyzer": {
+    "name": "Text Analyzer",
+    "shortDesc": "Run a full local text audit with readability scores, lexical diversity, and frequency tables."
+  },
+  "whitespace-visualizer": {
+    "name": "Whitespace Visualizer",
+    "shortDesc": "Reveal hidden spaces (·), tabs (→), line breaks (↵), non-breaking spaces, and zero-width chars."
+  },
+  "word-counter": {
+    "name": "Word Counter",
+    "shortDesc": "Count words, unique vocabulary, average word length, and longest words offline."
+  }
+}

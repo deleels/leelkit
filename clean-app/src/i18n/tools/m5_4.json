@@ -1,0 +1,114 @@
+{
+  "add-days": {
+    "name": "Add or Subtract Days",
+    "shortDesc": "Add or subtract years, months, weeks, and days from any calendar date with ISO week and weekday details."
+  },
+  "age-calculator": {
+    "name": "Age Calculator",
+    "shortDesc": "Calculate exact chronological age in years, months, days, total weeks, hours, and countdown to next birthday."
+  },
+  "barcode-generator": {
+    "name": "Barcode Generator",
+    "shortDesc": "Generate crisp CODE128, CODE39, ITF, and MSI barcodes locally with instant SVG and PNG export."
+  },
+  "countdown-timer": {
+    "name": "Countdown Timer",
+    "shortDesc": "Track a live countdown to any future date and time with days, hours, minutes, seconds, and completion alert."
+  },
+  "date-difference": {
+    "name": "Date Difference Calculator",
+    "shortDesc": "Measure the exact span between two dates in years, months, days, weeks, weekdays, and weekend days."
+  },
+  "dice-roller": {
+    "name": "Dice Roller",
+    "shortDesc": "Roll standard tabletop dice or custom NdS+M expressions using cryptographic browser randomness."
+  },
+  "duration-calculator": {
+    "name": "Duration Calculator",
+    "shortDesc": "Compute elapsed duration between two timestamps across weeks, days, hours, minutes, and seconds."
+  },
+  "ean-barcode": {
+    "name": "EAN-13 & EAN-8 Barcode",
+    "shortDesc": "Create retail EAN-13 and EAN-8 barcodes with automatic check digit calculation and SVG/PNG download."
+  },
+  "iso-8601-formatter": {
+    "name": "ISO-8601 Formatter",
+    "shortDesc": "Format any timestamp into UTC, local offset, compact basic, week-date, ordinal, and RFC-2822 strings."
+  },
+  "pomodoro-timer": {
+    "name": "Pomodoro Timer",
+    "shortDesc": "Stay focused with customizable work, short-break, and long-break intervals plus optional Web Audio chime."
+  },
+  "qr-generator": {
+    "name": "QR Code Generator",
+    "shortDesc": "Generate customizable QR codes for URLs or text with error correction controls and SVG/PNG export."
+  },
+  "qr-scanner": {
+    "name": "QR Code Scanner",
+    "shortDesc": "Decode QR codes locally from uploaded images or live webcam video with zero external uploads."
+  },
+  "random-color": {
+    "name": "Random Color Generator",
+    "shortDesc": "Generate cryptographically random colors and palettes with HEX, RGB, HSL values and contrast hints."
+  },
+  "random-name": {
+    "name": "Random Name Generator",
+    "shortDesc": "Generate realistic full names, first names, and social handles locally using Web Crypto randomness."
+  },
+  "random-number": {
+    "name": "Random Number Generator",
+    "shortDesc": "Generate unbiased integers or decimals with custom bounds, uniqueness, and sorting via crypto.getRandomValues."
+  },
+  "random-picker": {
+    "name": "Random Picker & Shuffler",
+    "shortDesc": "Fairly pick one or more winners or shuffle any custom list using cryptographically uniform sampling."
+  },
+  "relative-time": {
+    "name": "Relative Time Formatter",
+    "shortDesc": "Format timestamps into localized relative time phrases (long, short, narrow) using Intl.RelativeTimeFormat."
+  },
+  "stopwatch": {
+    "name": "Stopwatch & Lap Timer",
+    "shortDesc": "High-precision browser stopwatch with split times, lap deltas, and CSV/JSON export."
+  },
+  "time-calculator": {
+    "name": "Time Calculator",
+    "shortDesc": "Add and subtract multiple HH:MM:SS or HH:MM durations with total hours and decimal hour output."
+  },
+  "timer": {
+    "name": "Timer",
+    "shortDesc": "Simple countdown timer with quick presets, pause/resume controls, and optional Web Audio chime."
+  },
+  "timezone-converter": {
+    "name": "Time Zone Converter",
+    "shortDesc": "Convert dates and times across IANA time zones with DST-aware offsets and hour-difference display."
+  },
+  "unix-timestamp": {
+    "name": "Unix Timestamp Converter",
+    "shortDesc": "Convert Unix epoch seconds, milliseconds, microseconds, and nanoseconds to UTC and local dates."
+  },
+  "upc-barcode": {
+    "name": "UPC-A Barcode Generator",
+    "shortDesc": "Generate North American 12-digit UPC-A barcodes with automatic check digit calculation and SVG/PNG export."
+  },
+  "vcard-qr": {
+    "name": "vCard Contact QR",
+    "shortDesc": "Encode contact details into a scannable vCard 3.0 QR code with SVG and PNG downloads."
+  },
+  "week-number": {
+    "name": "ISO Week Number Lookup",
+    "shortDesc": "Look up ISO-8601 week number, week-year, Monday–Sunday range, day of year, and quarter for any date."
+  },
+  "wifi-qr": {
+    "name": "Wi-Fi QR Generator",
+    "shortDesc": "Create instant scan-to-join Wi-Fi QR codes for WPA/WPA2, WEP, or open networks offline."
+  },
+  "working-days": {
+    "name": "Working Days Calculator",
+    "shortDesc": "Count business days between two dates with customizable weekend days and custom holiday exclusions."
+  },
+  "world-clock": {
+    "name": "World Clock",
+    "shortDesc": "Monitor live local times, dates, and UTC offsets across customizable global cities in real time."
+  }
+}

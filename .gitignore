@@ -1,0 +1,17 @@
+site/
+extension/
+cws-assets/
+*.zip
+.capture/
+.DS_Store
+node_modules/
+clean-app/node_modules/
+clean-app/public/tex/
+clean-app/public/pdfjs/
+clean-app/dist-web*/
+clean-app/dist-ext*/
+clean-app/test-results/
+clean-app/playwright-report/
+scripts/capture*.mjs
+scripts/rebrand.py
+scripts/package*.py

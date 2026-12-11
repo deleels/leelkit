@@ -1,0 +1,74 @@
+{
+  "ascii-converter": {
+    "name": "ASCII Converter",
+    "shortDesc": "Convert between plain ASCII text and decimal, hex, octal, or binary character codes locally."
+  },
+  "ascii-table": {
+    "name": "ASCII Reference Table",
+    "shortDesc": "Browse and search the complete 0–127 ASCII character table with decimal, hex, octal, and binary values."
+  },
+  "base32-encoder": {
+    "name": "Base32 Encoder & Decoder",
+    "shortDesc": "Encode and decode UTF-8 text using RFC 4648 Base32 with optional padding and case controls."
+  },
+  "base64": {
+    "name": "Base64 Encoder",
+    "shortDesc": "Encode UTF-8 text or local files to standard or URL-safe Base64 directly in your browser."
+  },
+  "base64-decode": {
+    "name": "Base64 Decoder",
+    "shortDesc": "Decode standard or URL-safe Base64 strings back into readable UTF-8 text with zero uploads."
+  },
+  "binary-converter": {
+    "name": "Binary Converter",
+    "shortDesc": "Convert UTF-8 text to 8-bit binary bytes and decode binary sequences back to text."
+  },
+  "code-point-converter": {
+    "name": "Code Point Converter",
+    "shortDesc": "Translate text to U+XXXX or decimal Unicode code points and decode code-point lists back to text."
+  },
+  "hex-decoder": {
+    "name": "Hex Decoder",
+    "shortDesc": "Decode hexadecimal byte sequences (space, colon, or 0x formatted) into UTF-8 text."
+  },
+  "hex-encoder": {
+    "name": "Hex Encoder",
+    "shortDesc": "Encode UTF-8 text into hexadecimal bytes with configurable separators, prefixes, and casing."
+  },
+  "html-decode": {
+    "name": "HTML Entity Decoder",
+    "shortDesc": "Decode named, decimal, and hexadecimal HTML character entities back into plain text."
+  },
+  "html-entities": {
+    "name": "HTML Entity Encoder",
+    "shortDesc": "Escape special HTML characters and non-ASCII symbols into named or numeric HTML entities."
+  },
+  "morse-code": {
+    "name": "Morse Code Translator",
+    "shortDesc": "Translate text to ITU Morse code and back with live Web Audio tone playback."
+  },
+  "octal-converter": {
+    "name": "Octal Converter",
+    "shortDesc": "Convert UTF-8 text to base-8 octal byte representations and decode octal sequences to text."
+  },
+  "rot13": {
+    "name": "ROT13 / ROT47 Cipher",
+    "shortDesc": "Apply classic symmetric ROT13 letter rotation or full printable ASCII ROT47 transformation."
+  },
+  "unicode-converter": {
+    "name": "Unicode Escape Converter",
+    "shortDesc": "Convert between UTF-8 text and \\uXXXX, \\u{XXXXX}, or CSS Unicode escape sequences."
+  },
+  "unicode-inspector": {
+    "name": "Unicode Inspector",
+    "shortDesc": "Inspect every character's code point, UTF-8 bytes, UTF-16 units, block, and escapes locally."
+  },
+  "url-decoder": {
+    "name": "URL Decoder",
+    "shortDesc": "Decode percent-encoded URL components or full URIs back into readable UTF-8 strings."
+  },
+  "url-encoder": {
+    "name": "URL Encoder",
+    "shortDesc": "Percent-encode query parameters or full URLs safely using UTF-8 encoding in-browser."
+  }
+}

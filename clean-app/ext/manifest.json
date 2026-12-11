@@ -1,0 +1,33 @@
+{
+  "manifest_version": 3,
+  "name": "ToolBox-Jellykit Site Offline",
+  "version": "1.0.3",
+  "description": "Open 548+ offline tools for PDFs, images, data, code, and LaTeX in a private tab. Zero uploads, zero sign-up, 22 languages.",
+  "action": {
+    "default_title": "Open ToolBox",
+    "default_icon": {
+      "16": "icons/16.png",
+      "32": "icons/32.png",
+      "48": "icons/48.png",
+      "128": "icons/128.png"
+    }
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "icons": {
+    "16": "icons/16.png",
+    "32": "icons/32.png",
+    "48": "icons/48.png",
+    "128": "icons/128.png"
+  },
+  "sandbox": {
+    "pages": [
+      "playground.html"
+    ]
+  },
+  "content_security_policy": {
+    "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; object-src 'none'; connect-src 'self' https: http: data: blob:; img-src 'self' data: blob:; font-src 'self' data: blob:; frame-src 'self' blob: data:; base-uri 'self'",
+    "sandbox": "sandbox allow-scripts allow-modals; default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src 'none'; form-action 'none'"
+  }
+}

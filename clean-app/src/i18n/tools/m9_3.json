@@ -1,0 +1,78 @@
+{
+  "pdf-attachments": {
+    "name": "PDF Attachments Manager",
+    "shortDesc": "Inspect, extract, and download embedded files inside any PDF or attach new local files."
+  },
+  "pdf-change-password": {
+    "name": "Change PDF Password",
+    "shortDesc": "Unlock an encrypted PDF with its current password and re-encrypt it with updated credentials and permissions."
+  },
+  "pdf-color-space": {
+    "name": "PDF Color Space Inspector",
+    "shortDesc": "Detect DeviceRGB, DeviceCMYK, DeviceGray, ICCBased, and vector color operators across every page."
+  },
+  "pdf-compare": {
+    "name": "Compare Two PDFs",
+    "shortDesc": "Compare two PDF documents side-by-side with visual pixel-diff canvases and line-by-line text diffs."
+  },
+  "pdf-compress": {
+    "name": "Compress PDF",
+    "shortDesc": "Shrink PDF file size locally using Screen 72dpi, Ebook 150dpi, or lossless object-stream presets."
+  },
+  "pdf-fonts": {
+    "name": "PDF Font Inspector",
+    "shortDesc": "List all embedded and subset fonts, subtypes, encodings, and page usage inside a PDF document."
+  },
+  "pdf-inspector": {
+    "name": "PDF Inspector",
+    "shortDesc": "Run a comprehensive local audit of PDF metadata, structure, fonts, page sizes, colors, and stream bytes."
+  },
+  "pdf-page-counter": {
+    "name": "PDF Page Counter",
+    "shortDesc": "Count PDF pages instantly and review portrait, landscape, and file-size summaries offline."
+  },
+  "pdf-page-dimensions": {
+    "name": "PDF Page Dimensions",
+    "shortDesc": "Measure every page in points, millimeters, and inches with rotation, orientation, and paper size matching."
+  },
+  "pdf-presentation": {
+    "name": "PDF Presentation Mode",
+    "shortDesc": "Present PDF slides in distraction-free fullscreen with keyboard navigation and a built-in speaker timer."
+  },
+  "pdf-protect": {
+    "name": "Protect PDF with Password",
+    "shortDesc": "Encrypt any PDF locally with an open user password, optional owner password, and permission flags."
+  },
+  "pdf-remove-metadata": {
+    "name": "Remove PDF Metadata",
+    "shortDesc": "Strip Info dictionary attributes and XMP metadata streams from PDFs for clean private sharing."
+  },
+  "pdf-restrict": {
+    "name": "Restrict PDF Permissions",
+    "shortDesc": "Lock printing, copying, editing, and form-filling permissions with an owner password and zero open prompt."
+  },
+  "pdf-size-analyzer": {
+    "name": "PDF Size Analyzer",
+    "shortDesc": "Break down how many bytes a PDF spends on images, fonts, page content streams, metadata, and structure."
+  },
+  "pdf-structure": {
+    "name": "PDF Structure Tree",
+    "shortDesc": "Explore the internal PDF Catalog, Pages tree, Outlines, AcroForm fields, and indirect object counts."
+  },
+  "pdf-unlock": {
+    "name": "Unlock PDF",
+    "shortDesc": "Authenticate a password-protected PDF locally and export a clean unlocked copy with no password prompt."
+  },
+  "pdf-version": {
+    "name": "PDF Version Checker",
+    "shortDesc": "Inspect the PDF header version, catalog /Version override, linearization, and XRef stream structure."
+  },
+  "pdf-viewer": {
+    "name": "PDF Viewer",
+    "shortDesc": "Read multi-page PDFs directly in your browser with zoom controls, page navigation, and full-text search."
+  },
+  "pdf-word-counter": {
+    "name": "PDF Word Counter",
+    "shortDesc": "Count words, characters, lines, and estimated reading time per page across any PDF document."
+  }
+}

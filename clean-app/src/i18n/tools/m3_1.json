@@ -1,0 +1,90 @@
+{
+  "camel-case": {
+    "name": "camelCase Converter",
+    "shortDesc": "Convert phrases, snake_case, or PascalCase strings into clean camelCase identifiers."
+  },
+  "case-converter": {
+    "name": "Case Converter",
+    "shortDesc": "Switch any text between camelCase, snake_case, Title Case, UPPERCASE, and more in one workspace."
+  },
+  "constant-case": {
+    "name": "CONSTANT_CASE Converter",
+    "shortDesc": "Format variable names and phrases into uppercase CONSTANT_CASE tokens for configs and constants."
+  },
+  "dot-case": {
+    "name": "dot.case Converter",
+    "shortDesc": "Transform words and identifiers into lowercase dot.case keys for config paths and namespaces."
+  },
+  "kebab-case": {
+    "name": "kebab-case Converter",
+    "shortDesc": "Convert headings and variable names into lowercase hyphen-separated kebab-case strings."
+  },
+  "lowercase": {
+    "name": "Lowercase Converter",
+    "shortDesc": "Convert every character in your text or document to lowercase locally in one click."
+  },
+  "pascal-case": {
+    "name": "PascalCase Converter",
+    "shortDesc": "Turn words, kebab-case, or snake_case into PascalCase class and component names."
+  },
+  "path-case": {
+    "name": "path/case Converter",
+    "shortDesc": "Convert phrases and identifiers into lowercase forward-slash path/case segments."
+  },
+  "sentence-case": {
+    "name": "Sentence case Converter",
+    "shortDesc": "Capitalize the first letter of each sentence while keeping the remaining prose lowercase."
+  },
+  "slug-generator": {
+    "name": "URL Slug Generator",
+    "shortDesc": "Generate clean, SEO-friendly URL slugs with diacritic folding, custom separators, and length limits."
+  },
+  "snake-case": {
+    "name": "snake_case Converter",
+    "shortDesc": "Split camelCase, spaces, or hyphens into clean lowercase snake_case identifiers."
+  },
+  "title-case": {
+    "name": "Title Case Converter",
+    "shortDesc": "Capitalize headings using editorial Title Case rules while keeping minor connecting words lowercase."
+  },
+  "uppercase": {
+    "name": "UPPERCASE Converter",
+    "shortDesc": "Transform all letters in your text or uploaded file into uppercase characters instantly."
+  },
+  "bold-text-generator": {
+    "name": "Bold Text Generator",
+    "shortDesc": "Style copyable Unicode bold serif, bold sans, and bold italic text for bios and posts."
+  },
+  "bubble-text": {
+    "name": "Bubble Text Generator",
+    "shortDesc": "Wrap letters and numbers into outlined ⓑⓤⓑⓑⓛⓔ or filled 🅑🅤🅑🅑🅛🅔 Unicode glyphs."
+  },
+  "cursive-text-generator": {
+    "name": "Cursive Text Generator",
+    "shortDesc": "Convert plain text into flowing Unicode mathematical script and bold calligraphy letters."
+  },
+  "fancy-text-generator": {
+    "name": "Fancy Text Generator",
+    "shortDesc": "Preview and copy 20 Unicode text styles including script, gothic fraktur, double-struck, and monospace."
+  },
+  "fancy-to-plain-text": {
+    "name": "Fancy to Plain Text",
+    "shortDesc": "Normalize styled mathematical, enclosed, fullwidth, and combining-mark Unicode back into plain ASCII text."
+  },
+  "italic-text-generator": {
+    "name": "Italic Text Generator",
+    "shortDesc": "Generate copy-paste Unicode italic serif and sans-serif text that works anywhere plain text is supported."
+  },
+  "small-caps-text": {
+    "name": "Small Caps Text Generator",
+    "shortDesc": "Transform regular text into crisp Unicode ꜱᴍᴀʟʟ ᴄᴀᴘꜱ typography for headings and captions."
+  },
+  "strikethrough-text": {
+    "name": "Strikethrough Text Generator",
+    "shortDesc": "Add Unicode combining strikethrough, slash, or tilde overlays across characters for plain-text fields."
+  },
+  "upside-down-text": {
+    "name": "Upside Down Text Generator",
+    "shortDesc": "Flip letters, numbers, and punctuation upside down with reversed or in-place character order."
+  }
+}

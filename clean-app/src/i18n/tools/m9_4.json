@@ -1,0 +1,42 @@
+{
+  "pdf-add-date": {
+    "name": "Add Date to PDF",
+    "shortDesc": "Stamp formatted dates and custom labels onto selected PDF pages with configurable position, font size, and border box."
+  },
+  "pdf-annotate": {
+    "name": "PDF Annotator",
+    "shortDesc": "Highlight passages, sketch freehand ink, and draw rectangles, circles, arrows, and text notes directly onto PDF pages."
+  },
+  "pdf-bates": {
+    "name": "PDF Bates Numbering",
+    "shortDesc": "Apply sequential legal Bates numbers with custom prefix, zero-padded digits, suffix, and corner placement across PDF pages."
+  },
+  "pdf-editor": {
+    "name": "PDF Editor",
+    "shortDesc": "Add text boxes, freehand drawings, shapes, highlights, and signatures onto any PDF page with full undo/redo and clean export."
+  },
+  "pdf-header-footer": {
+    "name": "PDF Header & Footer",
+    "shortDesc": "Insert customizable left, center, and right headers and footers with dynamic page, total, date, and title tokens."
+  },
+  "pdf-page-numbers": {
+    "name": "PDF Page Numbers",
+    "shortDesc": "Add Arabic or Roman page numbers in 6 corner or center positions with start offset and first-page skip options."
+  },
+  "pdf-redact": {
+    "name": "PDF Redact",
+    "shortDesc": "Search text or draw redaction boxes and permanently rasterize redacted pages at 200+ DPI so zero hidden text remains."
+  },
+  "pdf-sign": {
+    "name": "Sign PDF",
+    "shortDesc": "Draw, type, or upload a PNG signature and place it accurately on any PDF page before exporting locally."
+  },
+  "pdf-studio": {
+    "name": "PDF Studio",
+    "shortDesc": "All-in-one PDF workspace to annotate, sign, add text, rotate, reorder, and delete pages offline in your browser."
+  },
+  "pdf-watermark": {
+    "name": "PDF Watermark",
+    "shortDesc": "Stamp diagonal, centered, or tiled text watermarks onto PDF pages with custom opacity, color, rotation, and page range."
+  }
+}

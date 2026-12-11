@@ -1,0 +1,90 @@
+{
+  "aspect-ratio": {
+    "name": "Aspect Ratio Calculator",
+    "shortDesc": "Simplify image or screen aspect ratios, detect standard formats, and scale locked width or height dimensions."
+  },
+  "average-calculator": {
+    "name": "Average Calculator",
+    "shortDesc": "Compute arithmetic mean, median, mode, geometric and harmonic means, range, and standard deviation from any list."
+  },
+  "bmi-calculator": {
+    "name": "BMI Calculator",
+    "shortDesc": "Calculate Body Mass Index, WHO classification, healthy weight range, BMI Prime, and Ponderal Index in metric or imperial."
+  },
+  "calorie-calculator": {
+    "name": "Calorie & TDEE Calculator",
+    "shortDesc": "Estimate BMR and daily calorie needs using Mifflin-St Jeor with weight loss, maintenance, gain targets, and macros."
+  },
+  "exponent-calculator": {
+    "name": "Exponent Calculator",
+    "shortDesc": "Raise any base to positive, negative, or fractional powers with scientific notation, reciprocal, and power tables."
+  },
+  "factorial-calculator": {
+    "name": "Factorial Calculator",
+    "shortDesc": "Compute exact arbitrary-precision BigInt factorials from 0! to 1000! with digit count, trailing zeros, and double factorial."
+  },
+  "fraction-calculator": {
+    "name": "Fraction Calculator",
+    "shortDesc": "Add, subtract, multiply, and divide fractions or mixed numbers with BigInt exactness, reduced form, and step breakdowns."
+  },
+  "gcd-lcm": {
+    "name": "GCD & LCM Calculator",
+    "shortDesc": "Find the Greatest Common Divisor and Least Common Multiple for multiple integers with Euclidean steps and prime factors."
+  },
+  "logarithm-calculator": {
+    "name": "Logarithm Calculator",
+    "shortDesc": "Evaluate base-b logarithms, natural log (ln), log10, log2, and antilogarithms locally using change-of-base precision."
+  },
+  "modulo-calculator": {
+    "name": "Modulo Calculator",
+    "shortDesc": "Calculate truncated remainder, non-negative Euclidean modulo, quotient, divisibility, and modular inverse for integers."
+  },
+  "number-to-words": {
+    "name": "Number to Words Converter",
+    "shortDesc": "Spell out integers, decimals, negative numbers, and large international-scale values in English cardinal and ordinal words."
+  },
+  "pace-calculator": {
+    "name": "Running Pace Calculator",
+    "shortDesc": "Calculate running pace, total time, or distance across km and miles with speed and race split projections up to marathon."
+  },
+  "percentage-calculator": {
+    "name": "Percentage Calculator",
+    "shortDesc": "Solve X% of Y, what percentage X is of Y, and find the original whole from a percentage with add/subtract totals."
+  },
+  "percentage-change": {
+    "name": "Percentage Change Calculator",
+    "shortDesc": "Measure percentage increase or decrease, absolute delta, multiplier factor, and symmetric percentage difference."
+  },
+  "prime-checker": {
+    "name": "Prime Number Checker",
+    "shortDesc": "Test primality with deterministic BigInt checks, extract prime factorization, divisor counts, and previous or next primes."
+  },
+  "proportion-calculator": {
+    "name": "Proportion Solver",
+    "shortDesc": "Solve A/B = C/D ratios for any missing variable using exact cross-multiplication and step-by-step arithmetic."
+  },
+  "quadratic-solver": {
+    "name": "Quadratic Equation Solver",
+    "shortDesc": "Solve ax² + bx + c = 0 for real or complex conjugate roots, discriminant, vertex coordinates, and y-intercept."
+  },
+  "ratio-calculator": {
+    "name": "Ratio Calculator",
+    "shortDesc": "Simplify A:B ratios, generate scaled equivalent ratios, compute percentage shares, and split totals proportionally."
+  },
+  "roman-numerals": {
+    "name": "Roman Numerals Converter",
+    "shortDesc": "Convert bidirectionally between Arabic integers and canonical Roman numerals including extended thousands notation."
+  },
+  "scientific-calculator": {
+    "name": "Scientific Calculator",
+    "shortDesc": "Evaluate mathematical expressions locally using a safe recursive-descent parser with DEG/RAD trig, logs, powers, and constants."
+  },
+  "scientific-calculator-pro": {
+    "name": "Scientific Calculator Pro",
+    "shortDesc": "Full programmable scientific keypad with history tape, Ans recall, memory registers (MR/MC/M+/M-), hyperbolic trig, and nCr/nPr."
+  },
+  "weighted-average": {
+    "name": "Weighted Average Calculator",
+    "shortDesc": "Compute weighted means across custom labeled rows or bulk text with per-item weight percentages and contributions."
+  }
+}

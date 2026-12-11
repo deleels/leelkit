@@ -1,0 +1,102 @@
+{
+  "add-caption": {
+    "name": "Add Caption to Image",
+    "shortDesc": "Attach a clean top or bottom caption bar with custom colors, padding, and font size to any photo."
+  },
+  "add-text-to-image": {
+    "name": "Add Text to Image",
+    "shortDesc": "Place multiple styled text overlays anywhere on an image with background badges and instant PNG/JPG export."
+  },
+  "app-icon-generator": {
+    "name": "App Icon Generator",
+    "shortDesc": "Generate multi-size PNG app icons, web manifest, and favicon.ico bundled into a single ZIP archive."
+  },
+  "browser-mockup": {
+    "name": "Browser Window Mockup",
+    "shortDesc": "Wrap screenshots in a crisp vector browser frame with custom URL bar, gradient backdrop, and PNG download."
+  },
+  "contact-sheet": {
+    "name": "Photo Contact Sheet Maker",
+    "shortDesc": "Arrange multiple images into a labeled grid contact sheet with configurable columns, gaps, and backgrounds."
+  },
+  "favicon-generator": {
+    "name": "Favicon Generator",
+    "shortDesc": "Create standard favicon PNG sizes, multi-resolution favicon.ico, manifest, and HTML link tags in one ZIP."
+  },
+  "image-border": {
+    "name": "Image Border & Frame",
+    "shortDesc": "Add neo-brutalist, gallery matte, or Polaroid-style borders with rounded corners and custom outer padding."
+  },
+  "image-combine": {
+    "name": "Combine Images",
+    "shortDesc": "Merge multiple images horizontally, vertically, or in a grid with alignment, spacing, and scale matching."
+  },
+  "image-compare": {
+    "name": "Image Compare Slider",
+    "shortDesc": "Inspect two images side-by-side with an interactive split-slider overlay and exportable comparison PNG."
+  },
+  "image-metadata": {
+    "name": "Image EXIF & Metadata Viewer",
+    "shortDesc": "Inspect camera, exposure, GPS, IPTC, XMP, and dimension metadata locally with zero file uploads."
+  },
+  "image-redact": {
+    "name": "Image Redact Tool",
+    "shortDesc": "Draw solid black, blur, or pixelate redaction boxes directly onto images and bake them permanently into PNG."
+  },
+  "image-to-ascii": {
+    "name": "Image to ASCII Art",
+    "shortDesc": "Convert photos and graphics into customizable ASCII character art with adjustable width, charset, and inversion."
+  },
+  "image-watermark": {
+    "name": "Image Watermark Maker",
+    "shortDesc": "Protect images with tiled diagonal or corner text watermarks using custom opacity, angle, and spacing."
+  },
+  "laptop-mockup": {
+    "name": "Laptop Device Mockup",
+    "shortDesc": "Showcase app screenshots inside a vector laptop bezel and chassis over customizable gradient backdrops."
+  },
+  "macos-window-frame": {
+    "name": "macOS Window Frame",
+    "shortDesc": "Frame screenshots with a light or dark macOS titlebar, traffic-light controls, shadow, and backdrop gradient."
+  },
+  "meme-generator": {
+    "name": "Meme Generator",
+    "shortDesc": "Create classic bold outlined top-and-bottom meme captions on uploaded or sample images in seconds."
+  },
+  "phone-mockup": {
+    "name": "Phone Device Mockup",
+    "shortDesc": "Place mobile screenshots into a vector smartphone frame with Dynamic Island, backdrop gradient, and PNG export."
+  },
+  "photo-editor": {
+    "name": "Photo Editor Studio",
+    "shortDesc": "Adjust brightness, contrast, saturation, blur, crop, rotate, flip, brush draw, and text annotations with undo/redo."
+  },
+  "placeholder-image": {
+    "name": "Placeholder Image Generator",
+    "shortDesc": "Generate custom-sized SVG and PNG placeholder graphics with solid, grid, diagonal, or checker patterns."
+  },
+  "remove-metadata": {
+    "name": "Remove Image Metadata",
+    "shortDesc": "Strip EXIF, GPS, XMP, and PNG text chunks cleanly at the binary level or via fresh canvas re-encoding."
+  },
+  "screenshot-stitch-horizontal": {
+    "name": "Stitch Screenshots Horizontally",
+    "shortDesc": "Join multiple screenshots side-by-side horizontally with optional height matching, spacing, and alignment."
+  },
+  "screenshot-stitch-vertical": {
+    "name": "Stitch Screenshots Vertically",
+    "shortDesc": "Combine scrolling or multi-part screenshots vertically into one seamless image with clean alignment."
+  },
+  "screenshot-studio": {
+    "name": "Screenshot Studio",
+    "shortDesc": "Beautify screenshots with neo-brutalist frames, gradient backdrops, rounded corners, and deep shadows."
+  },
+  "text-favicon": {
+    "name": "Text & Emoji Favicon Maker",
+    "shortDesc": "Design crisp text, monogram, or emoji favicons and export as SVG, PNG, and multi-size ICO."
+  },
+  "windows-window-frame": {
+    "name": "Windows Window Frame",
+    "shortDesc": "Wrap screenshots in a clean Windows 11 desktop window chrome with custom title, theme, and gradient backdrop."
+  }
+}

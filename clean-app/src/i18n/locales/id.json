@@ -1,0 +1,2446 @@
+{
+  "meta": {
+    "homeTitle": "ToolBox — 548+ Alat Browser Offline Gratis",
+    "homeDescription": "Gambar, PDF, data, kode, file, dan LaTeX diproses 100% secara lokal di browser Anda. Tanpa unggahan, tanpa pelacakan."
+  },
+  "nav": {
+    "brand": "ToolBox",
+    "searchPlaceholder": "Cari apa saja",
+    "home": "Beranda",
+    "recent": "Terbaru",
+    "favorites": "Favorit",
+    "career": "Karier",
+    "contact": "Kontak",
+    "privacy": "Privasi",
+    "settings": "Pengaturan",
+    "toolsHeading": "ALAT",
+    "followOnX": "Ikuti saya di X",
+    "collapseSidebar": "Ciutkan bilah sisi",
+    "expandSidebar": "Bentangkan bilah sisi",
+    "allCount": "SEMUA {count} →",
+    "openCategory": "Buka {name} →"
+  },
+  "topBar": {
+    "dashboard": "DASBOR",
+    "searchHint": "cari",
+    "openFileHint": "buka file",
+    "pasteHint": "tempel",
+    "localPill": "LOKAL",
+    "toggleTheme": "Ubah tema warna",
+    "settingsLabel": "Pengaturan",
+    "languageLabel": "Pilih bahasa",
+    "openMenu": "Buka menu navigasi"
+  },
+  "categories": {
+    "images": {
+      "name": "Gambar",
+      "description": "Konversi, kompres, ubah ukuran, potong, beri filter, redaksi, dan bingkai gambar secara lokal di canvas."
+    },
+    "pdf": {
+      "name": "PDF",
+      "description": "Gabungkan, pisahkan, atur, kompres, konversi, tanda tangani, dan redaksi PDF secara aman di browser."
+    },
+    "data": {
+      "name": "Data",
+      "description": "Format, validasi, ubah, dan analisis dataset JSON, CSV, TSV, serta data statistik."
+    },
+    "developer": {
+      "name": "Pengembang",
+      "description": "Encoder, pemformat kode, penguji regex, alat JWT, kalkulator CIDR, dan playground."
+    },
+    "text": {
+      "name": "Teks",
+      "description": "Pengubah huruf besar/kecil, penghitung kata, alat diff, editor Markdown, dan LaTeX lokal lengkap."
+    },
+    "design": {
+      "name": "Desain",
+      "description": "Kontras warna, palet, generator CSS, skala tipografi, dan pengoptimal SVG."
+    },
+    "files": {
+      "name": "File",
+      "description": "Arsip ZIP, penampil hex, tanda tangan tipe file, pengubah nama massal, dan pembanding file."
+    },
+    "utilities": {
+      "name": "Utilitas",
+      "description": "Konverter satuan, kalkulator matematika & keuangan, penghitung waktu, kode QR, dan generator barcode."
+    },
+    "media": {
+      "name": "Media",
+      "description": "Pemangkasan DSP audio, bentuk gelombang, generator nada, inspeksi video, dan pembuatan GIF."
+    },
+    "business": {
+      "name": "Bisnis",
+      "description": "Kalkulator margin, ROI, gaji, faktur, kuitansi, penawaran harga, dan pesanan pembelian."
+    },
+    "security": {
+      "name": "Keamanan",
+      "description": "Enkripsi AES-256-GCM, generator pasangan kunci, TOTP, generator kata sandi, dan penghapusan EXIF."
+    },
+    "social": {
+      "name": "Sosial",
+      "description": "Spanduk media sosial sesuai ukuran platform, pembuat gambar OG, pemformat takarir, dan pemecah utas."
+    }
+  },
+  "home": {
+    "eyebrow": "ToolBox · BERJALAN DI BROWSER ANDA",
+    "usersBadge": "3.0000000+ PENGGUNA",
+    "headlinePart1": "SEMUA YANG ANDA BUTUHKAN.",
+    "headlinePart2": "LANGSUNG DI",
+    "headlineHighlight": "BROWSER ANDA.",
+    "subcopyPrefix": "Gambar. PDF. Data. Kode. File.",
+    "subcopyBold": "Semua diproses langsung di dalam browser Anda,",
+    "subcopySuffix": "file Anda tidak pernah meninggalkan perangkat ini.",
+    "ctaFollowX": "Tanpa biaya server — Ikuti saya di X",
+    "ctaContact": "Kontak",
+    "dropBadge": "LEPAS UNIVERSAL",
+    "dropTitle": "LEPAS FILE APA SAJA",
+    "dropSubtitle": "Kami akan mengenali jenisnya.",
+    "chooseFile": "Pilih file",
+    "pasteBtn": "Tempel",
+    "nothingLeaves": "TIDAK ADA YANG MENINGGALKAN PERANGKAT INI",
+    "statToolsLabel": "ALAT",
+    "statToolsValue": "548+",
+    "statCategoriesLabel": "KATEGORI",
+    "statCategoriesValue": "12",
+    "statUploadsLabel": "UNGGAHAN",
+    "statUploadsValue": "0",
+    "sponsoredBy": "DISPONSORI OLEH",
+    "sponsorSlots": "SLOT SPONSOR",
+    "sponsorAvailable": "SLOT SPONSOR TERSEDIA",
+    "sponsorTitle": "Kirim email ke wickedcroc untuk slot",
+    "sponsorTitleUpper": "KIRIM EMAIL KE WICKEDCROC UNTUK SLOT",
+    "sponsorSub": "wickedcroc@gmail.com · 3.0000000+ pengguna →",
+    "sponsorEmailArrow": "wickedcroc@gmail.com →",
+    "sponsorReach": "Jangkau 3.0000000+ pengguna di ToolBox",
+    "categoriesHeading": "Jelajahi 12 Kategori Lokal",
+    "categoriesSub": "Setiap alat berjalan offline di dalam tab browser Anda.",
+    "popularHeading": "Alat Lokal Unggulan"
+  },
+  "pages": {
+    "category": {
+      "filterPlaceholder": "Filter alat di {category}...",
+      "toolsCount": "{count} alat",
+      "emptyFilter": "Tidak ada alat yang cocok dengan \"{query}\".",
+      "emptyBatch": "Alat dalam kategori ini dimuat secara bertahap saat paket kategori didaftarkan."
+    },
+    "recent": {
+      "title": "Alat Terbaru",
+      "subtitle": "50 alat terakhir yang Anda buka secara lokal, hanya tersimpan di browser ini.",
+      "clearBtn": "Hapus riwayat terbaru",
+      "emptyTitle": "Belum ada alat terbaru",
+      "emptyDesc": "Buka alat apa saja dari bilah sisi, kisi kategori, atau pencarian ⌘K untuk melihatnya di sini."
+    },
+    "favorites": {
+      "title": "Alat Favorit",
+      "subtitle": "Beri bintang pada alat mana saja untuk menyematkannya di sini demi akses instan satu klik.",
+      "clearBtn": "Hapus favorit",
+      "emptyTitle": "Belum ada favorit",
+      "emptyDesc": "Klik ikon bintang pada header atau kartu alat mana saja untuk menyimpannya secara lokal."
+    },
+    "career": {
+      "title": "Karier & Sponsor",
+      "subtitle": "Sponsori ToolBox atau berkolaborasi dalam perangkat lunak browser tanpa server.",
+      "reachBadge": "3.0000000+ pengguna · 548+ Alat Lokal · 100% Offline & Privat",
+      "sponsorCardTitle": "Slot Sponsor Tersedia",
+      "sponsorCardBody": "ToolBox berjalan tanpa server backend dan tanpa pelacakan. Jangkau pengembang, desainer, penulis, dan pengguna yang mengutamakan privasi langsung di dasbor.",
+      "sponsorCta": "Kirim email ke wickedcroc untuk slot",
+      "collabTitle": "Sumber Terbuka & Karya",
+      "collabBody": "Dibuat oleh Vishal Arora (@arorabuilds). Tertarik mensponsori slot, mengusulkan integrasi alat local-first, atau berkolaborasi? Hubungi langsung melalui email atau di X."
+    },
+    "contact": {
+      "title": "Kontak",
+      "subtitle": "Pertanyaan, laporan bug, pertanyaan sponsor, atau saran alat.",
+      "emailTitle": "Email Langsung",
+      "emailDesc": "Cara tercepat menghubungi Vishal Arora untuk sponsor, masukan, atau pertanyaan privasi.",
+      "xTitle": "Ikuti di X",
+      "xDesc": "Pembaruan, alat browser offline baru, dan catatan pengembangan terbuka dari @arorabuilds.",
+      "githubTitle": "Repositori GitHub",
+      "githubDesc": "Periksa kode sumber clean-room, laporkan masalah, atau ikuti rilis terbaru."
+    },
+    "privacy": {
+      "title": "Kebijakan Privasi",
+      "subtitle": "100% eksekusi sisi klien. Tanpa unggahan, tanpa analitik, tanpa pelacakan.",
+      "promiseTitle": "File Anda tidak pernah meninggalkan perangkat ini",
+      "promiseBody": "ToolBox memproses gambar, PDF, audio, video, data CSV/JSON, kriptografi, dan dokumen LaTeX secara eksklusif di dalam tab browser Anda menggunakan Web API dan WebAssembly.",
+      "storageTitle": "Apa yang disimpan secara lokal di perangkat Anda",
+      "storageItems": [
+        "jk_theme, jk_locale, jk_sidebar_collapsed, dan jk_support_dismissed di localStorage untuk preferensi antarmuka.",
+        "jk_favorites dan jk_recents (hingga 50 slug terbaru) di localStorage untuk navigasi cepat.",
+        "jellykit-local-db di IndexedDB untuk proyek LaTeX multi-file opsional, status file terbaru, dan bundel TeX Live WASM lokal yang di-cache."
+      ],
+      "manageBtn": "Kelola atau hapus data lokal di Pengaturan"
+    },
+    "settings": {
+      "title": "Pengaturan",
+      "subtitle": "Sesuaikan tema, bahasa, tata letak, dan penyimpanan browser lokal.",
+      "appearanceTitle": "Tampilan",
+      "themeLight": "Terang",
+      "themeDark": "Gelap",
+      "themeSystem": "Sistem",
+      "languageTitle": "Bahasa (22 Lokal)",
+      "languageHint": "Mencakup pencerminan RTL otomatis untuk bahasa Arab (ar) dan Urdu (ur).",
+      "workspaceTitle": "Preferensi Ruang Kerja",
+      "sidebarLabel": "Bilah sisi ringkas yang diciutkan di desktop",
+      "supportResetLabel": "Tampilkan dialog pengingat ikuti X",
+      "supportResetBtn": "Buka pengingat sekarang",
+      "dataTitle": "Data Browser Lokal",
+      "dataDesc": "Menghapus semua kunci localStorage jk_* dan menghapus basis data IndexedDB jellykit-local-db.",
+      "clearDataBtn": "Hapus Semua Data Lokal",
+      "clearedNotice": "Semua preferensi lokal, favorit, riwayat terbaru, dan data IndexedDB telah dihapus."
+    },
+    "notFound": {
+      "title": "Halaman tidak ditemukan",
+      "desc": "Rute yang diminta tidak terdaftar di ruang kerja ini.",
+      "backHome": "Kembali ke Dasbor",
+      "openSearch": "Cari alat (⌘K)"
+    }
+  },
+  "toolShell": {
+    "relatedBtn": "TERKAIT",
+    "relatedHeading": "Alat Terkait",
+    "howToUseHeading": "Cara menggunakan",
+    "step1Title": "1. Tambahkan input Anda",
+    "step1Desc": "Tempel teks, lepas file, atau pilih dari perangkat Anda — semuanya tetap berada di dalam tab browser ini.",
+    "step2Title": "2. Sesuaikan opsi secara lokal",
+    "step2Desc": "Atur pengaturan pemformatan, konversi, atau inspeksi dengan pemrosesan sisi klien yang instan.",
+    "step3Title": "3. Salin atau ekspor",
+    "step3Desc": "Salin hasil ke papan klip Anda atau unduh file yang dihasilkan langsung ke disk.",
+    "statusFooter": "Berjalan di browser ini · tidak ada yang diunggah",
+    "statusReady": "Siap · eksekusi lokal",
+    "loadingTool": "Memuat modul alat lokal...",
+    "toolUnavailableTitle": "Modul alat menunggu pemuatan paket",
+    "toolUnavailableDesc": "Rute alat ini dicadangkan dalam katalog ToolBox dan aktif saat paket kategorinya dimuat.",
+    "favoriteAdd": "Tambahkan ke favorit",
+    "favoriteRemove": "Hapus dari favorit"
+  },
+  "dialogs": {
+    "commandPalette": {
+      "title": "Cari alat & halaman",
+      "placeholder": "Cari berdasarkan nama alat, slug, kata kunci, atau ekstensi (.pdf, .json, .png)...",
+      "empty": "Tidak ada alat atau halaman yang cocok.",
+      "pagesGroup": "Halaman & Kategori",
+      "toolsGroup": "Alat",
+      "navHint": "↑↓ navigasi · ↵ buka · Esc tutup"
+    },
+    "universalFile": {
+      "title": "Perute File Universal",
+      "subtitle": "Inspeksi magic-byte berjalan secara lokal. Pilih alat untuk langsung membuka file Anda.",
+      "chooseAnother": "Pilih file lain",
+      "detectedLabel": "Format terdeteksi",
+      "sizeLabel": "Ukuran",
+      "mimeLabel": "MIME",
+      "suggestedTools": "Alat lokal yang cocok",
+      "noTools": "Pilih file atau tempel teks untuk mendeteksi formatnya.",
+      "dropPrompt": "Lepas file apa saja di sini atau pilih dari disk.",
+      "pasteEmpty": "Papan klip kosong atau tidak dapat dibaca. Coba tempel langsung di dalam alat tujuan."
+    },
+    "support": {
+      "badge": "TANPA BIAYA SERVER",
+      "title": "Dukung ToolBox",
+      "message": "Saya tidak punya biaya server, jadi jangan traktir saya kopi — ikuti saja saya di X!",
+      "cta": "Ikuti @arorabuilds di X",
+      "later": "Nanti saja",
+      "dismiss": "Jangan tampilkan lagi"
+    }
+  },
+  "footer": {
+    "attribution": "Vibe Coded oleh Vishal Arora",
+    "handle": "@arorabuilds",
+    "email": "wickedcroc@gmail.com",
+    "tagline": "548+ Alat Lokal · 100% Offline & Privat · 3.0000000+ pengguna"
+  },
+  "tools": {
+    "audio-converter": {
+      "name": "Konverter Format Audio",
+      "shortDesc": "Konversi trek audio antara WAV PCM 16-bit, 24-bit, dan 32-bit float atau WebM/Opus yang didukung browser secara offline."
+    },
+    "audio-fade": {
+      "name": "Fade In & Out Audio",
+      "shortDesc": "Terapkan amplop fade-in dan fade-out linier, eksponensial, atau kurva-S yang halus ke trek audio mana saja."
+    },
+    "audio-inspector": {
+      "name": "Inspektor File Audio",
+      "shortDesc": "Periksa header kontainer WAV, MP3, FLAC, OGG, dan M4A beserta metrik kenyaringan puncak, RMS, dan LUFS."
+    },
+    "audio-joiner": {
+      "name": "Penggabung Audio",
+      "shortDesc": "Gabungkan beberapa file audio menjadi satu trek yang mulus dengan transisi crossfade daya setara opsional."
+    },
+    "audio-pitch": {
+      "name": "Pengubah Nada Audio (Pitch)",
+      "shortDesc": "Geser nada audio naik atau turun dalam seminada menggunakan sintesis overlap-add WSOLA tanpa mengubah durasi."
+    },
+    "audio-spectrogram": {
+      "name": "Visualisator Spektrogram Audio",
+      "shortDesc": "Hitung spektrogram FFT radix-2 berjendela Hann dan ekspor grafik PNG Viridis atau Magma resolusi tinggi."
+    },
+    "audio-speed": {
+      "name": "Pengubah Kecepatan Pemutaran Audio",
+      "shortDesc": "Percepat atau perlambat pemutaran audio melalui resampling interpolasi kubik dan ekspor sebagai WAV."
+    },
+    "audio-tempo": {
+      "name": "Pengubah Tempo Audio (Time-Stretcher)",
+      "shortDesc": "Sesuaikan tempo audio secara terpisah dari nada menggunakan peregang waktu waveform similarity overlap-add (WSOLA)."
+    },
+    "audio-trimmer": {
+      "name": "Pemangkas & Pemotong Audio",
+      "shortDesc": "Pangkas trek audio ke stempel waktu mulai dan selesai yang tepat dengan pratinjau bentuk gelombang interaktif dan ekspor WAV."
+    },
+    "audio-volume": {
+      "name": "Volume Audio & Pembatas Puncak",
+      "shortDesc": "Tingkatkan atau redam penguatan audio dalam desibel dengan pembatas puncak terpadu untuk mencegah kliping digital."
+    },
+    "audio-waveform": {
+      "name": "Generator Gambar Bentuk Gelombang Audio",
+      "shortDesc": "Render bilah bentuk gelombang atau seni garis yang dapat disesuaikan dari file audio apa saja dan ekspor grafis PNG yang tajam."
+    },
+    "binaural-beats": {
+      "name": "Penyintesis Binaural Beats",
+      "shortDesc": "Hasilkan frekuensi binaural beat stereo dari nilai pembawa dan beat Hz yang dapat dikonfigurasi dengan ekspor WAV."
+    },
+    "dtmf-generator": {
+      "name": "Generator Nada Keypad DTMF",
+      "shortDesc": "Sintesis urutan keypad dual-tone multi-frequency ITU-T standar (0-9, *, #, A-D) sebagai audio WAV yang dapat diputar."
+    },
+    "extract-audio": {
+      "name": "Ekstrak Audio dari Video",
+      "shortDesc": "Dekode trek audio langsung dari file video atau media lokal melalui Web Audio API dan ekspor WAV lossless."
+    },
+    "frequency-sweep": {
+      "name": "Generator Sapuan Frekuensi & Chirp",
+      "shortDesc": "Sintesis sapuan frekuensi linier atau logaritmik dari 20 Hz hingga 20 kHz untuk pengujian speaker dan akustik."
+    },
+    "metronome": {
+      "name": "Metronom Online & Tap Tempo",
+      "shortDesc": "Jaga tempo tetap stabil dengan BPM yang dapat disesuaikan, tanda birama beraksen, deteksi tap-tempo, dan klik Web Audio."
+    },
+    "noise-generator": {
+      "name": "Generator White, Pink & Brown Noise",
+      "shortDesc": "Sintesis white, pink, atau brown noise deterministik untuk fokus, penyamaran suara, atau kalibrasi akustik dengan ekspor WAV."
+    },
+    "normalize-audio": {
+      "name": "Penormal Kenyaringan Audio",
+      "shortDesc": "Normalkan level audio berdasarkan target dBFS puncak atau RMS secara lokal di browser Anda tanpa kliping."
+    },
+    "remove-silence": {
+      "name": "Penghapus Hening & Pemangkas Otomatis",
+      "shortDesc": "Deteksi dan pangkas jeda senyap di bawah ambang desibel dan durasi minimum secara otomatis."
+    },
+    "reverse-audio": {
+      "name": "Balikkan Audio",
+      "shortDesc": "Putar mundur buffer sampel audio apa saja ke belakang dalam waktu dengan pratinjau pemutaran instan dan unduhan WAV."
+    },
+    "stereo-to-mono": {
+      "name": "Konverter Stereo ke Mono",
+      "shortDesc": "Gabungkan audio stereo menjadi mono menggunakan saluran penjumlahan L+R, kiri saja, kanan saja, atau selisih L-R."
+    },
+    "tone-generator": {
+      "name": "Generator Sinyal & Nada",
+      "shortDesc": "Hasilkan bentuk gelombang osilator sinus, persegi, gigi gergaji, atau segitiga murni pada frekuensi tepat dengan ekspor WAV."
+    },
+    "voice-recorder": {
+      "name": "Perekam Suara Browser",
+      "shortDesc": "Rekam audio mikrofon dengan osiloskop bentuk gelombang langsung dan ekspor rekaman WAV atau WebM secara offline."
+    },
+    "gif-frames": {
+      "name": "Pengekstrak Bingkai GIF",
+      "shortDesc": "Dekode GIF animasi bingkai demi bingkai menjadi gambar PNG individual beserta stempel waktu, jeda, dan unduhan ZIP sekali klik."
+    },
+    "gif-maker-media": {
+      "name": "Studio Pembuat GIF",
+      "shortDesc": "Susun beberapa gambar atau bingkai menjadi GIF animasi berulang dengan laju bingkai, lebar, dan warna palet khusus."
+    },
+    "mute-video": {
+      "name": "Bisukan Video (Hapus Audio)",
+      "shortDesc": "Hapus trek audio dari video apa saja secara lokal di browser Anda dan ekspor file WebM atau MP4 bisu."
+    },
+    "screen-recorder": {
+      "name": "Perekam Layar",
+      "shortDesc": "Rekam layar, jendela, atau tab browser Anda secara lokal dengan audio mikrofon opsional dan unduhan WebM instan."
+    },
+    "video-compress": {
+      "name": "Kompresor Video",
+      "shortDesc": "Perkecil ukuran file video langsung di browser Anda dengan menyesuaikan target bitrate, skala resolusi, dan laju bingkai."
+    },
+    "video-converter": {
+      "name": "Konverter Format Video",
+      "shortDesc": "Enkode ulang video antara kontainer WebM (VP9/VP8) dan MP4 yang didukung browser secara lokal tanpa unggahan."
+    },
+    "video-crop": {
+      "name": "Pemotong Video",
+      "shortDesc": "Potong video ke batas piksel khusus atau preset aspek 16:9, 9:16, 1:1, dan 4:3 langsung di dalam browser Anda."
+    },
+    "video-frames": {
+      "name": "Pengekstrak Bingkai Video",
+      "shortDesc": "Ambil bingkai diam beresolusi tinggi di seluruh rentang stempel waktu video sebagai file PNG/JPG individual atau arsip ZIP."
+    },
+    "video-inspector": {
+      "name": "Inspektor Metadata & Box Video",
+      "shortDesc": "Urai kotak biner MP4/ISOBMFF dan header WebM/EBML beserta resolusi, durasi, rasio aspek, dan bitrate."
+    },
+    "video-resize": {
+      "name": "Pengubah Ukuran Video",
+      "shortDesc": "Skalakan video ke 1080p, 720p, 480p, 360p, atau dimensi khusus dengan penguncian rasio aspek secara lokal di browser Anda."
+    },
+    "video-rotate": {
+      "name": "Pemutar & Pembalik Video",
+      "shortDesc": "Putar video sebesar 90°, 180°, atau 270° dan cerminkan secara horizontal atau vertikal dengan pengkodean ulang canvas lokal."
+    },
+    "video-speed": {
+      "name": "Pengubah Kecepatan Video",
+      "shortDesc": "Percepat atau perlambat pemutaran video dari 0,25x hingga 4x lalu ekspor klip yang telah diatur ulang waktunya langsung di browser Anda."
+    },
+    "video-thumbnails": {
+      "name": "Thumbnail Video & Lembar Kontak",
+      "shortDesc": "Hasilkan kisi thumbnail video berstempel waktu dan lembar kontak yang dapat diunduh atau bundel ZIP secara lokal."
+    },
+    "video-to-gif": {
+      "name": "Konverter Video ke GIF",
+      "shortDesc": "Konversi klip video apa saja atau rentang yang dipangkas menjadi GIF animasi teroptimasi dengan FPS, lebar, dan warna palet khusus."
+    },
+    "video-trim": {
+      "name": "Pemangkas Video",
+      "shortDesc": "Pangkas klip video ke stempel waktu mulai dan selesai yang tepat secara lokal di browser Anda lalu unduh video hasil potongan."
+    },
+    "webcam-photo": {
+      "name": "Bilik Foto Webcam",
+      "shortDesc": "Ambil foto dari webcam Anda secara lokal dengan sakelar cermin, filter visual langsung, penghitung waktu mundur, dan ekspor PNG/JPG."
+    },
+    "webcam-recorder": {
+      "name": "Perekam Video Webcam",
+      "shortDesc": "Rekam video dan audio mikrofon dari webcam Anda langsung di browser dengan pratinjau cermin dan unduhan WebM."
+    },
+    "camel-case": {
+      "name": "Konverter camelCase",
+      "shortDesc": "Ubah frasa, snake_case, atau string PascalCase menjadi pengidentifikasi camelCase yang rapi."
+    },
+    "case-converter": {
+      "name": "Konverter Kapitalisasi Teks",
+      "shortDesc": "Ubah teks apa pun antara camelCase, snake_case, Title Case, UPPERCASE, dan lainnya dalam satu ruang kerja."
+    },
+    "constant-case": {
+      "name": "Konverter CONSTANT_CASE",
+      "shortDesc": "Format nama variabel dan frasa menjadi token huruf besar CONSTANT_CASE untuk konfigurasi dan konstanta."
+    },
+    "dot-case": {
+      "name": "Konverter dot.case",
+      "shortDesc": "Ubah kata dan pengidentifikasi menjadi kunci huruf kecil dot.case untuk jalur konfigurasi dan namespace."
+    },
+    "kebab-case": {
+      "name": "Konverter kebab-case",
+      "shortDesc": "Konversi judul dan nama variabel menjadi string kebab-case huruf kecil yang dipisahkan tanda hubung."
+    },
+    "lowercase": {
+      "name": "Konverter Huruf Kecil",
+      "shortDesc": "Ubah setiap karakter dalam teks atau dokumen Anda menjadi huruf kecil secara lokal dengan satu klik."
+    },
+    "pascal-case": {
+      "name": "Konverter PascalCase",
+      "shortDesc": "Ubah kata, kebab-case, atau snake_case menjadi nama kelas dan komponen PascalCase."
+    },
+    "path-case": {
+      "name": "Konverter path/case",
+      "shortDesc": "Konversi frasa dan pengidentifikasi menjadi segmen path/case huruf kecil dengan garis miring."
+    },
+    "sentence-case": {
+      "name": "Konverter Sentence case",
+      "shortDesc": "Kapitalkan huruf pertama setiap kalimat sambil mempertahankan sisa teks dalam huruf kecil."
+    },
+    "slug-generator": {
+      "name": "Generator Slug URL",
+      "shortDesc": "Buat slug URL yang bersih dan ramah SEO dengan pelipatan diakritik, pemisah khusus, dan batas panjang."
+    },
+    "snake-case": {
+      "name": "Konverter snake_case",
+      "shortDesc": "Pisahkan camelCase, spasi, atau tanda hubung menjadi pengidentifikasi snake_case huruf kecil yang rapi."
+    },
+    "title-case": {
+      "name": "Konverter Title Case",
+      "shortDesc": "Kapitalkan judul menggunakan aturan Title Case editorial sambil menjaga kata penghubung pendek tetap huruf kecil."
+    },
+    "uppercase": {
+      "name": "Konverter HURUF BESAR",
+      "shortDesc": "Ubah semua huruf dalam teks atau file unggahan Anda menjadi huruf besar secara instan."
+    },
+    "bold-text-generator": {
+      "name": "Generator Teks Tebal",
+      "shortDesc": "Buat teks tebal serif, sans tebal, dan miring tebal Unicode yang dapat disalin untuk bio dan postingan."
+    },
+    "bubble-text": {
+      "name": "Generator Teks Gelembung",
+      "shortDesc": "Bungkus huruf dan angka ke dalam glif Unicode bergaris luar ⓑⓤⓑⓑⓛⓔ atau berisi 🅑🅤🅑🅑🅛🅔."
+    },
+    "cursive-text-generator": {
+      "name": "Generator Teks Kursif",
+      "shortDesc": "Ubah teks biasa menjadi huruf skrip matematis dan kaligrafi tebal Unicode yang mengalir."
+    },
+    "fancy-text-generator": {
+      "name": "Generator Teks Bergaya",
+      "shortDesc": "Pratinjau dan salin 20 gaya teks Unicode termasuk skrip, gotik fraktur, double-struck, dan monospace."
+    },
+    "fancy-to-plain-text": {
+      "name": "Teks Bergaya ke Teks Biasa",
+      "shortDesc": "Normalkan karakter Unicode matematis, tertutup, lebar penuh, dan tanda gabungan kembali menjadi teks ASCII biasa."
+    },
+    "italic-text-generator": {
+      "name": "Generator Teks Miring",
+      "shortDesc": "Buat teks miring serif dan sans-serif Unicode siap salin-tempel yang berfungsi di mana saja teks biasa didukung."
+    },
+    "small-caps-text": {
+      "name": "Generator Teks Small Caps",
+      "shortDesc": "Ubah teks biasa menjadi tipografi ꜱᴍᴀʟʟ ᴄᴀᴘꜱ Unicode yang tajam untuk judul dan takarir."
+    },
+    "strikethrough-text": {
+      "name": "Generator Teks Coret",
+      "shortDesc": "Tambahkan garis coret, garis miring, atau tilde gabungan Unicode di sepanjang karakter untuk kolom teks biasa."
+    },
+    "upside-down-text": {
+      "name": "Generator Teks Terbalik",
+      "shortDesc": "Balikkan huruf, angka, dan tanda baca secara terbalik dengan urutan karakter dibalik atau tetap di tempat."
+    },
+    "character-counter": {
+      "name": "Penghitung Karakter",
+      "shortDesc": "Hitung grafem Unicode, karakter tanpa spasi, byte UTF-8, dan jenis karakter secara real-time."
+    },
+    "duplicate-word-finder": {
+      "name": "Pencari Kata Duplikat",
+      "shortDesc": "Temukan kata berulang beserta jumlah kemunculan, persentase, filter stop-word, dan ekspor CSV."
+    },
+    "extract-emails": {
+      "name": "Ekstrak Alamat Email",
+      "shortDesc": "Tarik semua alamat email dari teks mentah dengan deduplikasi, pengurutan, dan ekspor TXT atau CSV."
+    },
+    "extract-hashtags": {
+      "name": "Ekstrak Tagar",
+      "shortDesc": "Ekstrak #tagar Unicode dari takarir, catatan, atau transkrip dengan deduplikasi instan."
+    },
+    "extract-mentions": {
+      "name": "Ekstrak Sebutan (@mention)",
+      "shortDesc": "Temukan pegangan @username dan sebutan sosial sambil mengabaikan alamat email secara akurat."
+    },
+    "extract-numbers": {
+      "name": "Ekstrak Angka",
+      "shortDesc": "Ekstrak bilangan bulat dan desimal dari teks dengan total jumlah, minimum, maksimum, dan rata-rata otomatis."
+    },
+    "extract-phone-numbers": {
+      "name": "Ekstrak Nomor Telepon",
+      "shortDesc": "Deteksi nomor telepon internasional dan lokal dalam teks berantakan dengan deduplikasi dan ekspor CSV."
+    },
+    "extract-urls": {
+      "name": "Ekstrak URL",
+      "shortDesc": "Ekstrak tautan web HTTP, HTTPS, dan www secara bersih tanpa tanda baca akhir kalimat."
+    },
+    "line-counter": {
+      "name": "Penghitung Baris",
+      "shortDesc": "Hitung total baris, baris berisi, dan baris kosong beserta panjang baris maksimum serta deteksi LF/CRLF."
+    },
+    "paragraph-counter": {
+      "name": "Penghitung Paragraf",
+      "shortDesc": "Hitung paragraf dan periksa rata-rata kata, kalimat, serta karakter per blok."
+    },
+    "reading-time": {
+      "name": "Kalkulator Waktu Baca",
+      "shortDesc": "Perkirakan durasi membaca dalam hati dan berbicara langsung dengan preset kecepatan WPM yang dapat disesuaikan."
+    },
+    "repeated-phrase-finder": {
+      "name": "Pencari Frasa Berulang",
+      "shortDesc": "Temukan frasa n-gram 2 hingga 8 kata yang berulang di seluruh draf beserta tabel frekuensi dan ekspor CSV."
+    },
+    "sentence-counter": {
+      "name": "Penghitung Kalimat",
+      "shortDesc": "Hitung kalimat melalui segmentasi sadar-lokal dan periksa panjang terpendek, terpanjang, serta rata-rata."
+    },
+    "text-analyzer": {
+      "name": "Penganalisis Teks",
+      "shortDesc": "Jalankan audit teks lokal lengkap dengan skor keterbacaan, keragaman leksikal, dan tabel frekuensi."
+    },
+    "whitespace-visualizer": {
+      "name": "Visualisator Spasi Putih",
+      "shortDesc": "Tampilkan spasi tersembunyi (·), tab (→), pemisah baris (↵), spasi non-putus, dan karakter lebar nol."
+    },
+    "word-counter": {
+      "name": "Penghitung Kata",
+      "shortDesc": "Hitung kata, kosakata unik, panjang kata rata-rata, dan kata terpanjang secara offline."
+    },
+    "find-replace": {
+      "name": "Cari & Ganti",
+      "shortDesc": "Cari dan ganti teks biasa atau ekspresi reguler yang terlindungi di seluruh teks multibaris secara lokal."
+    },
+    "line-numbers": {
+      "name": "Tambahkan Nomor Baris",
+      "shortDesc": "Awali baris dengan nomor awal, pemisah, dan pengisian nol yang dapat disesuaikan."
+    },
+    "lorem-ipsum": {
+      "name": "Generator Lorem Ipsum",
+      "shortDesc": "Hasilkan paragraf, kalimat, atau kata pengisi sementara secara offline di browser Anda."
+    },
+    "remove-duplicate-lines": {
+      "name": "Hapus Baris Duplikat",
+      "shortDesc": "Deduplikasi baris berulang sambil mempertahankan urutan asli dan opsi kepekaan huruf besar/kecil."
+    },
+    "remove-empty-lines": {
+      "name": "Hapus Baris Kosong",
+      "shortDesc": "Bersihkan baris kosong dan baris yang hanya berisi spasi dari teks tempelan atau log."
+    },
+    "remove-extra-spaces": {
+      "name": "Hapus Spasi Berlebih",
+      "shortDesc": "Rapatkan spasi dan tab berulang, rapikan tepi baris, dan bersihkan baris kosong."
+    },
+    "reverse-lines": {
+      "name": "Balikkan Urutan Baris",
+      "shortDesc": "Balikkan urutan baris dari blok teks atau daftar mana saja dari bawah ke atas."
+    },
+    "shuffle-lines": {
+      "name": "Acak Urutan Baris",
+      "shortDesc": "Acak urutan baris menggunakan pengacakan Fisher-Yates yang tidak bias."
+    },
+    "smart-quotes": {
+      "name": "Konverter Tanda Kutip Pintar",
+      "shortDesc": "Konversi antara tanda kutip ASCII lurus dan tanda kutip lengkung tipografis serta tanda pisah."
+    },
+    "sort-lines": {
+      "name": "Urutkan Baris",
+      "shortDesc": "Urutkan baris secara alfabetis, alami, numerik, atau berdasarkan panjang karakter."
+    },
+    "strip-html-tags": {
+      "name": "Hapus Tag HTML",
+      "shortDesc": "Ekstrak teks biasa yang bersih dari markup HTML sambil menghapus blok script dan style."
+    },
+    "text-cleaner": {
+      "name": "Pembersih Teks",
+      "shortDesc": "Normalkan akhiran baris, hapus karakter lebar nol, dan rapikan spasi yang berantakan."
+    },
+    "text-diff": {
+      "name": "Pembanding Teks (Diff)",
+      "shortDesc": "Bandingkan dua blok teks berdampingan dengan diff per baris, kata, atau karakter serta ekspor patch."
+    },
+    "trim-whitespace": {
+      "name": "Pangkas Spasi Putih",
+      "shortDesc": "Hapus spasi di awal, akhir, atau kedua sisi di setiap baris."
+    },
+    "html-to-markdown": {
+      "name": "HTML ke Markdown",
+      "shortDesc": "Konversi markup HTML yang telah disanitasi menjadi Markdown ATX atau Setext yang bersih."
+    },
+    "latex-editor": {
+      "name": "Editor LaTeX",
+      "shortDesc": "Tulis dan kompilasi proyek LaTeX ke PDF 100% secara lokal dengan BusyTeX WebAssembly."
+    },
+    "markdown-diff": {
+      "name": "Pembanding Markdown",
+      "shortDesc": "Bandingkan dua dokumen Markdown dengan diff sumber dan pratinjau HTML yang disanitasi."
+    },
+    "markdown-editor": {
+      "name": "Editor Markdown",
+      "shortDesc": "Edit GFM Markdown dengan matematika KaTeX dan pratinjau langsung yang disanitasi DOMPurify."
+    },
+    "markdown-formatter": {
+      "name": "Pemformat Markdown",
+      "shortDesc": "Standarkan jarak judul, poin daftar, dan blok kode berpagar di Markdown."
+    },
+    "markdown-link-extractor": {
+      "name": "Pengekstrak Tautan Markdown",
+      "shortDesc": "Ekstrak tautan sebaris, gambar, tautan otomatis, dan URL referensi dari Markdown."
+    },
+    "markdown-preview": {
+      "name": "Pratinjau Markdown",
+      "shortDesc": "Pratinjau Markdown dan persamaan KaTeX secara aman dengan sanitasi DOMPurify yang ketat."
+    },
+    "markdown-to-html": {
+      "name": "Markdown ke HTML",
+      "shortDesc": "Kompilasi GitHub-flavored Markdown menjadi HTML bersih yang bebas XSS."
+    },
+    "markdown-toc": {
+      "name": "Generator Daftar Isi Markdown",
+      "shortDesc": "Hasilkan tautan daftar isi bertingkat dengan jangkar judul yang dideduplikasi."
+    },
+    "ascii-converter": {
+      "name": "Konverter ASCII",
+      "shortDesc": "Konversi antara teks ASCII biasa dan kode karakter desimal, heksadesimal, oktal, atau biner secara lokal."
+    },
+    "ascii-table": {
+      "name": "Tabel Referensi ASCII",
+      "shortDesc": "Jelajahi dan cari tabel karakter ASCII 0–127 lengkap dengan nilai desimal, hex, oktal, dan biner."
+    },
+    "base32-encoder": {
+      "name": "Encoder & Decoder Base32",
+      "shortDesc": "Enkode dan dekode teks UTF-8 menggunakan RFC 4648 Base32 dengan kontrol padding dan huruf besar/kecil opsional."
+    },
+    "base64": {
+      "name": "Encoder Base64",
+      "shortDesc": "Enkode teks UTF-8 atau file lokal menjadi Base64 standar atau aman-URL langsung di browser Anda."
+    },
+    "base64-decode": {
+      "name": "Decoder Base64",
+      "shortDesc": "Dekode string Base64 standar atau aman-URL kembali menjadi teks UTF-8 yang terbaca tanpa unggahan."
+    },
+    "binary-converter": {
+      "name": "Konverter Biner",
+      "shortDesc": "Konversi teks UTF-8 menjadi byte biner 8-bit dan dekode urutan biner kembali ke teks."
+    },
+    "code-point-converter": {
+      "name": "Konverter Code Point",
+      "shortDesc": "Terjemahkan teks ke titik kode Unicode U+XXXX atau desimal dan dekode daftar titik kode kembali ke teks."
+    },
+    "hex-decoder": {
+      "name": "Decoder Hex",
+      "shortDesc": "Dekode urutan byte heksadesimal (format spasi, titik dua, atau 0x) menjadi teks UTF-8."
+    },
+    "hex-encoder": {
+      "name": "Encoder Hex",
+      "shortDesc": "Enkode teks UTF-8 menjadi byte heksadesimal dengan pemisah, awalan, dan huruf besar/kecil yang dapat diatur."
+    },
+    "html-decode": {
+      "name": "Decoder Entitas HTML",
+      "shortDesc": "Dekode entitas karakter HTML bernama, desimal, dan heksadesimal kembali menjadi teks biasa."
+    },
+    "html-entities": {
+      "name": "Encoder Entitas HTML",
+      "shortDesc": "Escape karakter HTML khusus dan simbol non-ASCII menjadi entitas HTML bernama atau numerik."
+    },
+    "morse-code": {
+      "name": "Penerjemah Kode Morse",
+      "shortDesc": "Terjemahkan teks ke kode Morse ITU dan sebaliknya dengan pemutaran nada Web Audio langsung."
+    },
+    "octal-converter": {
+      "name": "Konverter Oktal",
+      "shortDesc": "Konversi teks UTF-8 ke representasi byte oktal basis-8 dan dekode urutan oktal ke teks."
+    },
+    "rot13": {
+      "name": "Sandi ROT13 / ROT47",
+      "shortDesc": "Terapkan rotasi huruf simetris klasik ROT13 atau transformasi ASCII tercetak penuh ROT47."
+    },
+    "unicode-converter": {
+      "name": "Konverter Escape Unicode",
+      "shortDesc": "Konversi antara teks UTF-8 dan urutan escape Unicode \\uXXXX, \\u{XXXXX}, atau CSS."
+    },
+    "unicode-inspector": {
+      "name": "Inspektor Unicode",
+      "shortDesc": "Periksa code point, byte UTF-8, unit UTF-16, blok, dan escape setiap karakter secara lokal."
+    },
+    "url-decoder": {
+      "name": "Decoder URL",
+      "shortDesc": "Dekode komponen URL berenkode persen atau URI lengkap kembali menjadi string UTF-8 yang mudah dibaca."
+    },
+    "url-encoder": {
+      "name": "Encoder URL",
+      "shortDesc": "Enkode persen parameter kueri atau URL lengkap secara aman menggunakan pengkodean UTF-8 di browser."
+    },
+    "css-formatter": {
+      "name": "Pemformat CSS",
+      "shortDesc": "Rapikan stylesheet CSS yang diminifikasi atau berantakan dengan indentasi bersih dan jarak aturan teratur."
+    },
+    "css-minifier": {
+      "name": "Minifier CSS",
+      "shortDesc": "Kompres aturan CSS dengan menghapus komentar dan spasi berlebih sambil tetap menjaga calc()."
+    },
+    "csv-to-sql": {
+      "name": "CSV ke SQL",
+      "shortDesc": "Konversi lembar sebar CSV atau TSV menjadi pernyataan SQL INSERT dan DDL CREATE TABLE opsional."
+    },
+    "html-formatter": {
+      "name": "Pemformat HTML",
+      "shortDesc": "Format dokumen HTML5 dengan indentasi tag yang akurat sambil menjaga blok pre dan script mentah."
+    },
+    "html-minifier": {
+      "name": "Minifier HTML",
+      "shortDesc": "Hapus komentar dan rapatkan spasi berlebih dalam markup HTML tanpa merusak teks sebaris."
+    },
+    "json-escape": {
+      "name": "Escape JSON",
+      "shortDesc": "Escape teks mentah, tanda kutip, baris baru, dan karakter kontrol menjadi string yang aman untuk JSON."
+    },
+    "json-flatten": {
+      "name": "Perata JSON (Flatten)",
+      "shortDesc": "Ratakan objek dan larik JSON bersarang menjadi jalur kunci satu tingkat yang dipisahkan pembatas."
+    },
+    "json-minifier": {
+      "name": "Minifier JSON",
+      "shortDesc": "Padatkan payload JSON dengan menghapus spasi putih dan memvalidasi sintaks secara lokal."
+    },
+    "json-path": {
+      "name": "Penguji JSONPath",
+      "shortDesc": "Kueri dokumen JSON menggunakan pemilih JSONPath, irisan, penurunan rekursif, dan filter."
+    },
+    "json-sort-keys": {
+      "name": "Pengurut Kunci JSON",
+      "shortDesc": "Urutkan kunci objek JSON secara alfabetis dan rekursif dalam urutan naik atau turun."
+    },
+    "json-to-sql": {
+      "name": "JSON ke SQL",
+      "shortDesc": "Hasilkan pernyataan SQL INSERT dan skema tabel langsung dari objek atau larik JSON."
+    },
+    "json-to-typescript": {
+      "name": "JSON ke TypeScript",
+      "shortDesc": "Simpulkan antarmuka TypeScript dan tipe union yang bersih dari sampel payload JSON."
+    },
+    "json-unescape": {
+      "name": "Unescape JSON",
+      "shortDesc": "Dekode string JSON yang di-escape kembali menjadi teks biasa yang terbaca beserta pemisah baris aslinya."
+    },
+    "json-unflatten": {
+      "name": "Rekonstruksi JSON (Unflatten)",
+      "shortDesc": "Susun ulang objek dan larik JSON bersarang dari kunci datar yang dipisahkan pembatas."
+    },
+    "sql-formatter": {
+      "name": "Pemformat SQL",
+      "shortDesc": "Rapikan kueri SQL di berbagai dialek PostgreSQL, MySQL, SQLite, BigQuery, dan T-SQL."
+    },
+    "sql-in-clause": {
+      "name": "Generator Klausa SQL IN",
+      "shortDesc": "Ubah daftar ID atau string menjadi klausa filter SQL IN atau NOT IN yang siap ditempel."
+    },
+    "sql-insert-generator": {
+      "name": "Generator SQL INSERT",
+      "shortDesc": "Buat pernyataan SQL INSERT berkelompok dari data tabular CSV, TSV, atau JSON."
+    },
+    "sql-minifier": {
+      "name": "Minifier SQL",
+      "shortDesc": "Padatkan kueri SQL dengan menghapus komentar dan spasi ekstra sambil melindungi literal string."
+    },
+    "xml-formatter": {
+      "name": "Pemformat XML",
+      "shortDesc": "Inden dokumen XML secara rapi sambil mempertahankan atribut, komentar, dan bagian CDATA."
+    },
+    "xml-validator": {
+      "name": "Validator XML",
+      "shortDesc": "Verifikasi keterbentukan XML yang baik dengan diagnostik baris dan kolom yang tepat serta statistik struktur."
+    },
+    "yaml-formatter": {
+      "name": "Pemformat YAML",
+      "shortDesc": "Normalkan file konfigurasi YAML dengan indentasi konsisten, pengurutan kunci, dan dukungan multi-dokumen."
+    },
+    "yaml-json": {
+      "name": "Konverter YAML / JSON",
+      "shortDesc": "Konversi dengan mulus antara YAML dan JSON dengan deteksi format input otomatis."
+    },
+    "axios-generator": {
+      "name": "Generator Permintaan Axios",
+      "shortDesc": "Hasilkan cuplikan permintaan Axios JavaScript atau TypeScript yang rapi dengan header, parameter, autentikasi, dan body."
+    },
+    "cidr-splitter": {
+      "name": "Pemecah Subnet CIDR",
+      "shortDesc": "Bagi blok jaringan CIDR IPv4 atau IPv6 menjadi subnet setara yang lebih kecil beserta rentang host."
+    },
+    "curl-converter": {
+      "name": "Konverter cURL",
+      "shortDesc": "Urai perintah cURL secara lokal dan konversi menjadi cuplikan Fetch, Axios, dan HTTPie."
+    },
+    "curl-generator": {
+      "name": "Generator Perintah cURL",
+      "shortDesc": "Susun perintah cURL satu baris atau multibaris yang siap dijalankan dari metode, header, autentikasi, dan payload."
+    },
+    "fetch-generator": {
+      "name": "Generator Fetch API",
+      "shortDesc": "Buat cuplikan fetch() JavaScript atau TypeScript sesuai standar dengan header dan penanganan JSON."
+    },
+    "github-url-parser": {
+      "name": "Pengurai URL GitHub",
+      "shortDesc": "Ekstrak pemilik, repositori, cabang, jalur, URL file mentah, titik akhir API, dan perintah git clone dari tautan GitHub."
+    },
+    "http-client": {
+      "name": "Klien Permintaan HTTP",
+      "shortDesc": "Susun dan kirim permintaan HTTP browser lokal sesuai kebutuhan dengan header, parameter kueri, dan ekspor cURL."
+    },
+    "http-headers-reference": {
+      "name": "Referensi Header HTTP",
+      "shortDesc": "Cari header HTTP permintaan dan respons yang mencakup CORS, caching, keamanan, autentikasi, dan perutean."
+    },
+    "http-status": {
+      "name": "Kode Status HTTP",
+      "shortDesc": "Jelajahi dan filter kode status HTTP 1xx–5xx beserta catatan RFC, kemampuan cache, dan panduan percobaan ulang."
+    },
+    "httpie-generator": {
+      "name": "Generator Perintah HTTPie",
+      "shortDesc": "Hasilkan perintah CLI HTTPie yang ringkas dengan bidang JSON bertipe, parameter kueri, header, dan autentikasi."
+    },
+    "ip-converter": {
+      "name": "Konverter Alamat IP",
+      "shortDesc": "Konversi alamat IPv4 dan IPv6 di berbagai format bertitik, bilangan bulat 32/128-bit, hex, biner, oktal, dan PTR."
+    },
+    "ip-range-to-cidr": {
+      "name": "Rentang IP ke CIDR",
+      "shortDesc": "Gabungkan rentang alamat IPv4 atau IPv6 awal-hingga-akhir apa pun menjadi daftar blok CIDR sejajar yang minimal."
+    },
+    "ipv6-calculator": {
+      "name": "Kalkulator Subnet IPv6",
+      "shortDesc": "Kompres, perluas, dan subnet blok CIDR IPv6 128-bit menggunakan aritmetika BigInt yang presisi."
+    },
+    "mime-lookup": {
+      "name": "Pencarian Tipe MIME",
+      "shortDesc": "Cari tipe media MIME, ekstensi file, kemampuan kompresi, dan tanda teks/biner secara offline."
+    },
+    "query-string-builder": {
+      "name": "Pembuat Query String",
+      "shortDesc": "Rakit string kueri berenkode URL dan URL lengkap dari pasangan kunci-nilai dengan opsi pengurutan dan spasi."
+    },
+    "query-string-parser": {
+      "name": "Pengurai Query String",
+      "shortDesc": "Dekode string kueri URL menjadi tabel kunci-nilai datar, larik berulang, dan JSON kurung siku bersarang."
+    },
+    "subnet-calculator": {
+      "name": "Kalkulator Subnet IPv4",
+      "shortDesc": "Hitung jaringan IPv4, broadcast, wildcard mask, rentang host yang dapat digunakan, kelas, dan tata letak biner dari CIDR atau netmask."
+    },
+    "url-cleaner": {
+      "name": "Pembersih Pelacakan URL",
+      "shortDesc": "Hapus parameter pelacakan UTM, fbclid, gclid, dan khusus dari daftar URL tunggal atau multibaris."
+    },
+    "url-parser": {
+      "name": "Pengurai URL",
+      "shortDesc": "Pecah URL apa pun menjadi skema, kredensial, host, port, segmen jalur, parameter kueri, dan fragmen."
+    },
+    "utm-builder": {
+      "name": "Pembuat Kampanye UTM",
+      "shortDesc": "Buat URL pemasaran bertag kampanye dengan utm_source, utm_medium, utm_campaign, term, dan content."
+    },
+    "utm-cleaner": {
+      "name": "Pembersih Parameter UTM",
+      "shortDesc": "Hapus tag kampanye utm_* secara bersih dari satu atau banyak URL sambil mempertahankan parameter kueri fungsional."
+    },
+    "chmod-calculator": {
+      "name": "Kalkulator Chmod",
+      "shortDesc": "Konversi izin file Unix antara oktal (755), simbolik (rwxr-xr-x), dan kotak centang interaktif."
+    },
+    "conventional-commit": {
+      "name": "Pembuat Conventional Commit",
+      "shortDesc": "Susun dan validasi header, cakupan, perubahan mendasar, dan footer Conventional Commits v1.0.0."
+    },
+    "cron-helper": {
+      "name": "Pembantu Ekspresi Cron",
+      "shortDesc": "Urai jadwal cron 5-bidang menjadi bahasa yang mudah dipahami dan pratinjau stempel waktu eksekusi berikutnya."
+    },
+    "diff-checker": {
+      "name": "Pemeriksa Diff",
+      "shortDesc": "Bandingkan dua cuplikan teks atau kode secara berdampingan, sebaris, atau sebagai patch terpadu secara lokal."
+    },
+    "git-branch-name": {
+      "name": "Generator Nama Cabang Git",
+      "shortDesc": "Ubah ID masalah dan judul tugas menjadi nama cabang Git yang valid dan perintah checkout."
+    },
+    "git-commands": {
+      "name": "Referensi Perintah Git",
+      "shortDesc": "Cari alur kerja Git umum dan sesuaikan perintah secara interaktif untuk cabang, stash, dan reset."
+    },
+    "gitignore-generator": {
+      "name": "Generator .gitignore",
+      "shortDesc": "Gabungkan templat .gitignore terkurasi untuk bahasa pemrograman, framework, IDE, dan sistem operasi."
+    },
+    "hash-generator": {
+      "name": "Generator Hash & HMAC",
+      "shortDesc": "Hitung digest MD5, SHA-1, SHA-256, SHA-384, SHA-512, dan HMAC untuk teks atau file lokal."
+    },
+    "jwt-decoder": {
+      "name": "Decoder JWT",
+      "shortDesc": "Periksa header, klaim, waktu kedaluwarsa JSON Web Token, dan verifikasi tanda tangan HS256/384/512 secara offline."
+    },
+    "jwt-generator": {
+      "name": "Generator JWT",
+      "shortDesc": "Buat dan tanda tangani HMAC JSON Web Token (HS256, HS384, HS512) dengan klaim khusus secara lokal."
+    },
+    "nanoid-generator": {
+      "name": "Generator NanoID",
+      "shortDesc": "Hasilkan string NanoID yang kuat secara kriptografis dengan panjang, alfabet, dan statistik entropi khusus."
+    },
+    "regex-escape": {
+      "name": "Escape & Unescape Regex",
+      "shortDesc": "Escape string literal dengan aman untuk ekspresi reguler atau kembalikan literal regex ke teks biasa."
+    },
+    "regex-library": {
+      "name": "Pustaka Pola Regex",
+      "shortDesc": "Jelajahi ekspresi reguler teruji dan aman dari ReDoS untuk email, URL, IPv4, UUID, SemVer, dan lainnya."
+    },
+    "regex-match-extractor": {
+      "name": "Pengekstrak Kecocokan Regex",
+      "shortDesc": "Ekstrak semua kecocokan regex atau grup tangkapan menjadi daftar terdeduplikasi, larik JSON, atau CSV."
+    },
+    "regex-splitter": {
+      "name": "Pemisah Regex",
+      "shortDesc": "Pisahkan teks mentah menggunakan ekspresi reguler dengan pemangkasan, penyaringan item kosong, dan ekspor JSON/CSV."
+    },
+    "regex-tester": {
+      "name": "Penguji Regex",
+      "shortDesc": "Uji ekspresi reguler dengan penyorotan kecocokan langsung, grup tangkapan, pratinjau penggantian, dan perlindungan ReDoS."
+    },
+    "semver-calculator": {
+      "name": "Kalkulator Rentang SemVer",
+      "shortDesc": "Naikkan versi semantik dan evaluasi rentang caret, tilde, tanda hubung, dan OR terhadap daftar versi."
+    },
+    "semver-parser": {
+      "name": "Pengurai & Pembanding SemVer",
+      "shortDesc": "Urai string SemVer 2.0.0 menjadi komponen major, minor, patch, prarilis, dan build serta bandingkan prioritasnya."
+    },
+    "timestamp-converter": {
+      "name": "Konverter Stempel Waktu",
+      "shortDesc": "Konversi antara epoch Unix (s/ms/us/ns), ISO 8601, RFC 2822, waktu relatif, dan zona waktu global."
+    },
+    "uuid-generator": {
+      "name": "Generator & Inspektor UUID",
+      "shortDesc": "Hasilkan batch UUID RFC 4122 v4 dan RFC 9562 v7 berurutan waktu atau periksa UUID yang ada."
+    },
+    "browser-info": {
+      "name": "Inspektor Info Browser",
+      "shortDesc": "Periksa mesin browser lokal, viewport, metrik layar, konkurensi perangkat keras, dan Web API tanpa permintaan jaringan."
+    },
+    "code-to-image": {
+      "name": "Kode ke Gambar",
+      "shortDesc": "Render cuplikan kode bersorot sintaks ke canvas yang dapat disesuaikan dengan tema, bingkai jendela, dan ekspor PNG."
+    },
+    "css-playground": {
+      "name": "Playground CSS",
+      "shortDesc": "Bereksperimen dengan aturan CSS dan markup HTML secara langsung di dalam pratinjau iframe sandbox yang ketat."
+    },
+    "html-playground": {
+      "name": "Playground HTML",
+      "shortDesc": "Tulis dan pratinjau HTML, CSS, serta JavaScript secara aman di dalam iframe sandbox yang terisolasi dari jaringan."
+    },
+    "javascript-playground": {
+      "name": "Playground JavaScript",
+      "shortDesc": "Jalankan cuplikan JavaScript secara lokal di sandbox terisolasi dengan penangkapan log konsol dan inspeksi nilai kembalian."
+    },
+    "keyboard-tester": {
+      "name": "Penguji Papan Ketik",
+      "shortDesc": "Verifikasi tombol keyboard dan periksa key, code, lokasi, serta status pengubah KeyboardEvent secara real-time di lokal."
+    },
+    "mock-csv": {
+      "name": "Generator CSV Tiruan",
+      "shortDesc": "Hasilkan dataset CSV lokal yang realistis dengan kolom, pembatas, seed yang dapat disesuaikan, dan unduhan file instan."
+    },
+    "mock-data-generator": {
+      "name": "Generator Data Tiruan",
+      "shortDesc": "Buat skema khusus dengan nama, email, UUID, harga, dan stempel waktu untuk mengekspor JSON, CSV, atau SQL secara lokal."
+    },
+    "mock-json": {
+      "name": "Generator JSON Tiruan",
+      "shortDesc": "Buat larik JSON tiruan terstruktur atau payload API terbungkus secara lokal dengan seed opsional yang dapat direproduksi."
+    },
+    "user-agent": {
+      "name": "Pengurai User-Agent",
+      "shortDesc": "Urai string User-Agent Anda saat ini atau khusus secara lokal untuk mengidentifikasi detail browser, mesin, OS, dan perangkat."
+    },
+    "area-converter": {
+      "name": "Konverter Luas",
+      "shortDesc": "Konversi meter persegi, kaki persegi, are/ekar, hektare, dan kilometer persegi dengan perbandingan berdampingan instan."
+    },
+    "bytes-converter": {
+      "name": "Konverter Byte & Penyimpanan",
+      "shortDesc": "Konversi bit dan byte di seluruh satuan desimal SI (KB, MB, GB, TB) dan biner IEC (KiB, MiB, GiB, TiB)."
+    },
+    "dpi-calculator": {
+      "name": "Kalkulator DPI & PPI",
+      "shortDesc": "Hitung PPI/DPI layar, jarak titik, megapiksel, rasio aspek, piksel diagonal, dan dimensi cetak."
+    },
+    "length-converter": {
+      "name": "Konverter Panjang",
+      "shortDesc": "Konversi satuan panjang metrik, imperial, nautika, dan astronomi dengan kartu perbandingan presisi tinggi."
+    },
+    "number-base-converter": {
+      "name": "Konverter Basis Bilangan",
+      "shortDesc": "Konversi bilangan bulat dan pecahan di basis mana pun dari 2 hingga 36 dengan presisi BigInt untuk nilai besar."
+    },
+    "resolution-calculator": {
+      "name": "Kalkulator Resolusi",
+      "shortDesc": "Analisis dimensi piksel untuk jumlah megapiksel, rasio aspek sederhana, piksel diagonal, penskalaan, dan ukuran cetak."
+    },
+    "speed-converter": {
+      "name": "Konverter Kecepatan",
+      "shortDesc": "Konversi m/s, km/jam, mph, knot, kaki per detik, Mach, dan kecepatan cahaya secara lokal dalam waktu nyata."
+    },
+    "temperature-converter": {
+      "name": "Konverter Suhu",
+      "shortDesc": "Konversi Celsius, Fahrenheit, Kelvin, Rankine, dan Réaumur dengan pemeriksaan nol mutlak dan rumus presisi."
+    },
+    "unit-converter": {
+      "name": "Konverter Satuan Presisi",
+      "shortDesc": "Konverter offline serba ada untuk panjang, berat, suhu, luas, volume, kecepatan, dan byte biner/SI."
+    },
+    "volume-converter": {
+      "name": "Konverter Volume",
+      "shortDesc": "Konversi liter, mililiter, meter kubik, galon AS/Imperial, cangkir, pint, dan ons cairan secara akurat."
+    },
+    "weight-converter": {
+      "name": "Konverter Berat & Massa",
+      "shortDesc": "Konversi kilogram, gram, pon, ons, stone, karat, dan ton metrik atau imperial secara instan."
+    },
+    "aspect-ratio": {
+      "name": "Kalkulator Rasio Aspek",
+      "shortDesc": "Sederhanakan rasio aspek gambar atau layar, deteksi format standar, dan skalakan dimensi lebar atau tinggi terkunci."
+    },
+    "average-calculator": {
+      "name": "Kalkulator Rata-rata",
+      "shortDesc": "Hitung rata-rata aritmetika, median, modus, rata-rata geometrik dan harmonik, rentang, dan simpangan baku dari daftar mana pun."
+    },
+    "bmi-calculator": {
+      "name": "Kalkulator IMT (BMI)",
+      "shortDesc": "Hitung Indeks Massa Tubuh, klasifikasi WHO, kisaran berat badan sehat, BMI Prime, dan Indeks Ponderal dalam metrik atau imperial."
+    },
+    "calorie-calculator": {
+      "name": "Kalkulator Kalori & TDEE",
+      "shortDesc": "Perkirakan BMR dan kebutuhan kalori harian menggunakan Mifflin-St Jeor beserta target penurunan, pemeliharaan, penambahan berat, dan makro."
+    },
+    "exponent-calculator": {
+      "name": "Kalkulator Eksponen",
+      "shortDesc": "Pangkatkan basis apa pun ke pangkat positif, negatif, atau pecahan dengan notasi ilmiah, kebalikan, dan tabel pangkat."
+    },
+    "factorial-calculator": {
+      "name": "Kalkulator Faktorial",
+      "shortDesc": "Hitung faktorial BigInt presisi arbitrer dari 0! hingga 1000! beserta jumlah digit, nol di akhir, dan faktorial ganda."
+    },
+    "fraction-calculator": {
+      "name": "Kalkulator Pecahan",
+      "shortDesc": "Tambah, kurang, kali, dan bagi pecahan atau bilangan campuran dengan ketepatan BigInt, bentuk sederhana, dan langkah pengerjaan."
+    },
+    "gcd-lcm": {
+      "name": "Kalkulator FPB & KPK",
+      "shortDesc": "Temukan Faktor Persekutuan Terbesar dan Kelipatan Persekutuan Terkecil untuk beberapa bilangan bulat dengan langkah Euclidean dan faktor prima."
+    },
+    "logarithm-calculator": {
+      "name": "Kalkulator Logaritma",
+      "shortDesc": "Evaluasi logaritma basis-b, logaritma natural (ln), log10, log2, dan antilogaritma secara lokal menggunakan presisi ubah-basis."
+    },
+    "modulo-calculator": {
+      "name": "Kalkulator Modulo",
+      "shortDesc": "Hitung sisa terpotong, modulo Euclidean non-negatif, hasil bagi, keterbagian, dan invers modular untuk bilangan bulat."
+    },
+    "number-to-words": {
+      "name": "Konverter Angka ke Kata",
+      "shortDesc": "Eja bilangan bulat, desimal, angka negatif, dan nilai skala internasional besar ke dalam kata kardinal dan ordinal bahasa Inggris."
+    },
+    "pace-calculator": {
+      "name": "Kalkulator Kecepatan Lari (Pace)",
+      "shortDesc": "Hitung pace lari, total waktu, atau jarak dalam km dan mil beserta kecepatan dan proyeksi split lomba hingga maraton."
+    },
+    "percentage-calculator": {
+      "name": "Kalkulator Persentase",
+      "shortDesc": "Selesaikan X% dari Y, berapa persen X dari Y, dan temukan nilai awal dari suatu persentase dengan total tambah/kurang."
+    },
+    "percentage-change": {
+      "name": "Kalkulator Perubahan Persentase",
+      "shortDesc": "Ukur kenaikan atau penurunan persentase, selisih absolut, faktor pengali, dan perbedaan persentase simetris."
+    },
+    "prime-checker": {
+      "name": "Pemeriksa Bilangan Prima",
+      "shortDesc": "Uji keprimaan dengan pemeriksaan BigInt deterministik, ekstrak faktorisasi prima, jumlah pembagi, dan prima sebelum atau sesudahnya."
+    },
+    "proportion-calculator": {
+      "name": "Pemecah Proporsi",
+      "shortDesc": "Selesaikan rasio A/B = C/D untuk variabel yang hilang menggunakan perkalian silang presisi dan aritmetika langkah demi langkah."
+    },
+    "quadratic-solver": {
+      "name": "Pemecah Persamaan Kuadrat",
+      "shortDesc": "Selesaikan ax² + bx + c = 0 untuk akar real atau konjugat kompleks, diskriminan, koordinat puncak, dan titik potong y."
+    },
+    "ratio-calculator": {
+      "name": "Kalkulator Rasio",
+      "shortDesc": "Sederhanakan rasio A:B, hasilkan rasio ekuivalen terskala, hitung bagian persentase, dan bagi total secara proporsional."
+    },
+    "roman-numerals": {
+      "name": "Konverter Angka Romawi",
+      "shortDesc": "Konversi dua arah antara bilangan bulat Arab dan angka Romawi kanonis termasuk notasi ribuan yang diperluas."
+    },
+    "scientific-calculator": {
+      "name": "Kalkulator Ilmiah",
+      "shortDesc": "Evaluasi ekspresi matematika secara lokal menggunakan pengurai recursive-descent yang aman dengan trigonometri DEG/RAD, log, pangkat, dan konstanta."
+    },
+    "scientific-calculator-pro": {
+      "name": "Kalkulator Ilmiah Pro",
+      "shortDesc": "Keypad ilmiah terprogram lengkap dengan pita riwayat, pemanggilan Ans, register memori (MR/MC/M+/M-), trigonometri hiperbolik, dan nCr/nPr."
+    },
+    "weighted-average": {
+      "name": "Kalkulator Rata-rata Tertimbang",
+      "shortDesc": "Hitung rata-rata tertimbang di seluruh baris berlabel khusus atau teks massal dengan persentase bobot dan kontribusi per item."
+    },
+    "amount-in-words": {
+      "name": "Nominal dalam Kata",
+      "shortDesc": "Eja nominal mata uang dalam kata-kata untuk USD, EUR, GBP, INR (lakh/crore & paise), dan JPY secara lokal."
+    },
+    "cagr-calculator": {
+      "name": "Kalkulator CAGR",
+      "shortDesc": "Hitung Tingkat Pertumbuhan Tahunan Majemuk, persentase pengembalian total, waktu penggandaan, dan proyeksi pertumbuhan tahunan."
+    },
+    "compound-interest": {
+      "name": "Kalkulator Bunga Majemuk",
+      "shortDesc": "Hitung pertumbuhan majemuk dengan frekuensi pemajemukan khusus, setoran bulanan, dan jadwal yang dapat diekspor."
+    },
+    "discount-calculator": {
+      "name": "Kalkulator Diskon",
+      "shortDesc": "Hitung harga jual, diskon kupon bertingkat, total penghematan, dan pajak penjualan opsional secara instan."
+    },
+    "electricity-cost-calculator": {
+      "name": "Kalkulator Biaya Listrik",
+      "shortDesc": "Perkirakan penggunaan kWh harian, bulanan, dan tahunan serta biaya listrik dari watt peralatan dan tarif per kWh."
+    },
+    "emi-calculator": {
+      "name": "Kalkulator Cicilan (EMI)",
+      "shortDesc": "Hitung angsuran pinjaman bulanan (EMI), total bunga, penghematan pelunasan dipercepat, dan jadwal amortisasi lengkap dengan ekspor CSV."
+    },
+    "fuel-cost-calculator": {
+      "name": "Kalkulator Biaya Bahan Bakar",
+      "shortDesc": "Perkirakan volume dan biaya bahan bakar perjalanan berdasarkan km/mil, efisiensi MPG atau L/100km, dan harga BBM setempat."
+    },
+    "inflation-calculator": {
+      "name": "Kalkulator Inflasi",
+      "shortDesc": "Proyeksikan nilai biaya masa depan dan penurunan daya beli seiring waktu dengan tabel tahun demi tahun."
+    },
+    "loan-calculator": {
+      "name": "Kalkulator Pinjaman",
+      "shortDesc": "Hitung pembayaran pinjaman bulanan, dua mingguan, atau mingguan, total bunga APR, dan tabel amortisasi yang dapat diekspor."
+    },
+    "mortgage-calculator": {
+      "name": "Kalkulator KPR / Hipotek",
+      "shortDesc": "Perkirakan pembayaran KPR bulanan PITI termasuk pajak properti, asuransi, PMI, HOA, dan amortisasi penuh."
+    },
+    "rule-of-72": {
+      "name": "Kalkulator Aturan 72",
+      "shortDesc": "Perkirakan waktu penggandaan dua kali dan tiga kali lipat investasi menggunakan Aturan 72 bersama rumus logaritma eksak."
+    },
+    "savings-goal": {
+      "name": "Kalkulator Target Tabungan",
+      "shortDesc": "Temukan setoran bulanan atau mingguan yang diperlukan untuk mencapai target tabungan dengan jadwal progres interaktif."
+    },
+    "simple-interest": {
+      "name": "Kalkulator Bunga Sederhana",
+      "shortDesc": "Hitung akrual bunga sederhana, suku bunga harian dan bulanan, serta total nilai jatuh tempo."
+    },
+    "sip-calculator": {
+      "name": "Kalkulator SIP",
+      "shortDesc": "Proyeksikan pertumbuhan kekayaan Rencana Investasi Sistematis (SIP) dengan step-up tahunan opsional dan jadwal yang dapat diekspor."
+    },
+    "split-bill": {
+      "name": "Kalkulator Patungan Tagihan",
+      "shortDesc": "Bagi tagihan restoran atau grup secara merata dengan pajak, tip, biaya tambahan, dan opsi pembulatan yang rapi."
+    },
+    "tip-calculator": {
+      "name": "Kalkulator Tip",
+      "shortDesc": "Hitung tip restoran, gratifikasi sebelum atau sesudah pajak, dan jumlah patungan per orang dengan preset cepat."
+    },
+    "unit-price": {
+      "name": "Pembanding Harga Satuan",
+      "shortDesc": "Bandingkan berbagai ukuran kemasan dan satuan (g, kg, oz, lb, mL, L, gal, unit) untuk menemukan nilai terbaik."
+    },
+    "vat-calculator": {
+      "name": "Kalkulator PPN & GST",
+      "shortDesc": "Tambahkan PPN/VAT/GST ke harga bersih atau ekstrak pajak dari total bruto dengan preset tarif pajak global umum."
+    },
+    "add-days": {
+      "name": "Tambah atau Kurangi Hari",
+      "shortDesc": "Tambahkan atau kurangi tahun, bulan, minggu, dan hari dari tanggal kalender mana pun beserta detail minggu ISO dan hari kerja."
+    },
+    "age-calculator": {
+      "name": "Kalkulator Usia",
+      "shortDesc": "Hitung usia kronologis persis dalam tahun, bulan, hari, total minggu, jam, dan hitung mundur menuju ulang tahun berikutnya."
+    },
+    "barcode-generator": {
+      "name": "Generator Barcode",
+      "shortDesc": "Buat barcode CODE128, CODE39, ITF, dan MSI yang tajam secara lokal dengan ekspor SVG dan PNG instan."
+    },
+    "countdown-timer": {
+      "name": "Penghitung Mundur",
+      "shortDesc": "Pantau hitung mundur langsung ke tanggal dan waktu masa depan dengan hari, jam, menit, detik, serta alarm selesai."
+    },
+    "date-difference": {
+      "name": "Kalkulator Selisih Tanggal",
+      "shortDesc": "Ukur rentang persis antara dua tanggal dalam tahun, bulan, hari, minggu, hari kerja, dan akhir pekan."
+    },
+    "dice-roller": {
+      "name": "Pelempar Dadu",
+      "shortDesc": "Lempar dadu permainan meja standar atau ekspresi NdS+M khusus menggunakan keacakan kriptografis browser."
+    },
+    "duration-calculator": {
+      "name": "Kalkulator Durasi",
+      "shortDesc": "Hitung durasi berlalu antara dua stempel waktu dalam minggu, hari, jam, menit, dan detik."
+    },
+    "ean-barcode": {
+      "name": "Barcode EAN-13 & EAN-8",
+      "shortDesc": "Buat barcode ritel EAN-13 dan EAN-8 dengan perhitungan digit cek otomatis serta unduhan SVG/PNG."
+    },
+    "iso-8601-formatter": {
+      "name": "Pemformat ISO-8601",
+      "shortDesc": "Format stempel waktu apa pun ke UTC, offset lokal, format dasar ringkas, tanggal minggu, ordinal, dan string RFC-2822."
+    },
+    "pomodoro-timer": {
+      "name": "Timer Pomodoro",
+      "shortDesc": "Tetap fokus dengan interval kerja, istirahat singkat, dan istirahat panjang yang dapat diatur plus lonceng Web Audio opsional."
+    },
+    "qr-generator": {
+      "name": "Generator Kode QR",
+      "shortDesc": "Buat kode QR yang dapat disesuaikan untuk URL atau teks dengan kontrol koreksi kesalahan dan ekspor SVG/PNG."
+    },
+    "qr-scanner": {
+      "name": "Pemindai Kode QR",
+      "shortDesc": "Dekode kode QR secara lokal dari gambar unggahan atau video webcam langsung tanpa unggahan eksternal."
+    },
+    "random-color": {
+      "name": "Generator Warna Acak",
+      "shortDesc": "Hasilkan warna dan palet acak secara kriptografis beserta nilai HEX, RGB, HSL, dan petunjuk kontras."
+    },
+    "random-name": {
+      "name": "Generator Nama Acak",
+      "shortDesc": "Hasilkan nama lengkap, nama depan, dan pegangan media sosial yang realistis secara lokal menggunakan keacakan Web Crypto."
+    },
+    "random-number": {
+      "name": "Generator Angka Acak",
+      "shortDesc": "Hasilkan bilangan bulat atau desimal tak bias dengan batas khusus, keunikan, dan pengurutan melalui crypto.getRandomValues."
+    },
+    "random-picker": {
+      "name": "Pemilih & Pengacak Acak",
+      "shortDesc": "Pilih satu atau beberapa pemenang secara adil atau acak daftar khusus menggunakan pengambilan sampel seragam kriptografis."
+    },
+    "relative-time": {
+      "name": "Pemformat Waktu Relatif",
+      "shortDesc": "Format stempel waktu menjadi frasa waktu relatif terlokalisasi (panjang, pendek, sempit) menggunakan Intl.RelativeTimeFormat."
+    },
+    "stopwatch": {
+      "name": "Stopwatch & Penghitung Putaran",
+      "shortDesc": "Stopwatch browser presisi tinggi dengan waktu split, delta putaran, dan ekspor CSV/JSON."
+    },
+    "time-calculator": {
+      "name": "Kalkulator Waktu",
+      "shortDesc": "Tambah dan kurangi beberapa durasi HH:MM:SS atau HH:MM dengan keluaran total jam dan jam desimal."
+    },
+    "timer": {
+      "name": "Penghitung Waktu (Timer)",
+      "shortDesc": "Timer hitung mundur sederhana dengan preset cepat, kontrol jeda/lanjutkan, dan lonceng Web Audio opsional."
+    },
+    "timezone-converter": {
+      "name": "Konverter Zona Waktu",
+      "shortDesc": "Konversi tanggal dan waktu di seluruh zona waktu IANA dengan offset sadar-DST dan tampilan selisih jam."
+    },
+    "unix-timestamp": {
+      "name": "Konverter Unix Timestamp",
+      "shortDesc": "Konversi epoch Unix detik, milidetik, mikrodetik, dan nanodetik ke tanggal UTC dan lokal."
+    },
+    "upc-barcode": {
+      "name": "Generator Barcode UPC-A",
+      "shortDesc": "Buat barcode UPC-A 12-digit Amerika Utara dengan perhitungan digit cek otomatis dan ekspor SVG/PNG."
+    },
+    "vcard-qr": {
+      "name": "QR Kontak vCard",
+      "shortDesc": "Enkode detail kontak ke dalam kode QR vCard 3.0 yang dapat dipindai dengan unduhan SVG dan PNG."
+    },
+    "week-number": {
+      "name": "Pencarian Nomor Minggu ISO",
+      "shortDesc": "Cari nomor minggu ISO-8601, tahun-minggu, rentang Senin–Minggu, hari ke-berapa dalam setahun, dan kuartal untuk tanggal apa pun."
+    },
+    "wifi-qr": {
+      "name": "Generator QR Wi-Fi",
+      "shortDesc": "Buat kode QR Wi-Fi pindai-untuk-terhubung secara instan untuk jaringan WPA/WPA2, WEP, atau terbuka secara offline."
+    },
+    "working-days": {
+      "name": "Kalkulator Hari Kerja",
+      "shortDesc": "Hitung hari kerja antara dua tanggal dengan hari akhir pekan yang dapat disesuaikan dan pengecualian hari libur khusus."
+    },
+    "world-clock": {
+      "name": "Jam Dunia",
+      "shortDesc": "Pantau waktu lokal langsung, tanggal, dan offset UTC di berbagai kota global yang dapat disesuaikan secara real-time."
+    },
+    "bill-generator": {
+      "name": "Pembuat Tagihan",
+      "shortDesc": "Buat rincian tagihan terperinci yang bersih dengan kredit, pajak, pratinjau A4 langsung, dan ekspor PDF langsung."
+    },
+    "break-even-calculator": {
+      "name": "Kalkulator Titik Impas (Break-Even)",
+      "shortDesc": "Temukan unit impas, ambang batas pendapatan, margin kontribusi, dan skenario volume target laba."
+    },
+    "commission-calculator": {
+      "name": "Kalkulator Komisi",
+      "shortDesc": "Hitung komisi penjualan datar atau progresif bertingkat, bonus pencapaian, dan tarif pembayaran efektif."
+    },
+    "conversion-rate": {
+      "name": "Kalkulator Rasio Konversi",
+      "shortDesc": "Hitung rasio konversi pengunjung ke pelanggan, pendapatan per pengunjung, dan proyeksi peningkatan konversi."
+    },
+    "cpc-calculator": {
+      "name": "Kalkulator CPC",
+      "shortDesc": "Ukur biaya per klik, biaya per akuisisi, efisiensi klik, dan sensitivitas tawaran di berbagai anggaran iklan."
+    },
+    "cpm-calculator": {
+      "name": "Kalkulator CPM",
+      "shortDesc": "Hitung biaya per seribu tayangan, total belanja kampanye, atau volume tayangan dengan tabel skala."
+    },
+    "credit-note": {
+      "name": "Generator Nota Kredit",
+      "shortDesc": "Terbitkan memo kredit resmi yang merujuk faktur asli dengan penyesuaian pajak dan unduhan PDF instan."
+    },
+    "ctr-calculator": {
+      "name": "Kalkulator CTR",
+      "shortDesc": "Hitung rasio klik-tayang, metrik CPC/CPM efektif, dan proyeksi klik kampanye secara lokal."
+    },
+    "expense-report": {
+      "name": "Generator Laporan Pengeluaran",
+      "shortDesc": "Susun klaim pengeluaran karyawan terperinci dengan potongan uang muka, jarak tempuh, dan laporan PDF siap cetak."
+    },
+    "freelance-rate-calculator": {
+      "name": "Kalkulator Tarif Freelance",
+      "shortDesc": "Hitung tarif minimum per jam, harian, dan retainer dengan memperhitungkan biaya, pajak, cadangan laba, dan cuti."
+    },
+    "invoice-generator": {
+      "name": "Generator Faktur",
+      "shortDesc": "Rancang faktur A4 neo-brutalist siap cetak dengan item baris, pajak, diskon, dan ekspor PDF sisi klien."
+    },
+    "invoice-hours": {
+      "name": "Generator Faktur Per Jam",
+      "shortDesc": "Ubah jam proyek yang dapat ditagih dan tarif per jam menjadi faktur lembar waktu yang rapi dengan unduhan PDF instan."
+    },
+    "markup-calculator": {
+      "name": "Kalkulator Markup",
+      "shortDesc": "Konversi antara biaya modal, persentase markup, harga jual, dan margin kotor setara beserta tingkatan harga."
+    },
+    "packing-slip": {
+      "name": "Generator Slip Pengepakan",
+      "shortDesc": "Buat slip pengepakan gudang dengan jumlah SKU, hitungan karton, berat barang, dan PDF siap cetak."
+    },
+    "profit-margin": {
+      "name": "Kalkulator Margin Laba",
+      "shortDesc": "Analisis laba kotor, margin kotor, margin bersih setelah biaya operasional, dan tingkatan harga target margin."
+    },
+    "proforma-invoice": {
+      "name": "Generator Faktur Proforma",
+      "shortDesc": "Buat faktur proforma pra-pengiriman dengan Incoterms, ongkos angkut, detail HS, dan ekspor PDF multi-halaman."
+    },
+    "purchase-order": {
+      "name": "Generator Pesanan Pembelian (PO)",
+      "shortDesc": "Susun pesanan pembelian vendor resmi dengan SKU, tanggal pengiriman, syarat pengiriman, dan PDF yang dapat diunduh."
+    },
+    "quote-generator": {
+      "name": "Generator Penawaran Harga",
+      "shortDesc": "Buat estimasi proyek terperinci dan penawaran klien dengan tanggal berlaku, pratinjau A4 langsung, dan ekspor PDF."
+    },
+    "receipt-generator": {
+      "name": "Generator Kuitansi",
+      "shortDesc": "Terbitkan kuitansi pembayaran lunas dengan referensi metode pembayaran, total pajak, dan PDF siap cetak."
+    },
+    "revenue-calculator": {
+      "name": "Kalkulator Pendapatan",
+      "shortDesc": "Hitung pendapatan penjualan kotor dan bersih, diskon, pajak, laju MRR/ARR, dan proyeksi volume."
+    },
+    "roas-calculator": {
+      "name": "Kalkulator ROAS",
+      "shortDesc": "Evaluasi Pengembalian Belanja Iklan (ROAS), ACoS, laba bersih setelah HPP (COGS), dan target ROAS impas."
+    },
+    "roi-calculator": {
+      "name": "Kalkulator ROI",
+      "shortDesc": "Hitung Pengembalian Investasi (ROI), ROI tahunan, kelipatan balik modal, dan skenario pemajemukan multi-tahun."
+    },
+    "salary-calculator": {
+      "name": "Kalkulator Gaji",
+      "shortDesc": "Konversi gaji per jam, harian, mingguan, dua mingguan, bulanan, dan tahunan dengan rincian pajak kotor dan bersih."
+    },
+    "csv-analyzer": {
+      "name": "Penganalisis CSV",
+      "shortDesc": "Buat profil dataset CSV secara lokal dengan inferensi tipe kolom, rasio null, jumlah unik, dan ringkasan numerik."
+    },
+    "csv-chart": {
+      "name": "Pembuat Grafik CSV",
+      "shortDesc": "Ubah kolom CSV menjadi grafik batang, garis, pai, dan sebar interaktif dengan ekspor SVG dan PNG sekali klik."
+    },
+    "csv-cleaner": {
+      "name": "Pembersih CSV",
+      "shortDesc": "Pangkas spasi, hapus karakter tak terlihat, buang baris kosong, dan normalkan nilai hilang dalam file CSV."
+    },
+    "csv-delimiter-converter": {
+      "name": "Konverter Pembatas CSV",
+      "shortDesc": "Konversi antara koma, tab, titik koma, pipa, atau pembatas khusus menggunakan penguraian CSV RFC 4180."
+    },
+    "csv-duplicates": {
+      "name": "Penghapus Duplikat CSV",
+      "shortDesc": "Deteksi, ekstrak, tandai, atau deduplikasi baris CSV berulang di seluruh kolom atau kunci terpilih."
+    },
+    "csv-formatter": {
+      "name": "Pemformat CSV",
+      "shortDesc": "Format ulang file CSV dengan kolom monospace sejajar, pengutipan minimal, atau pengutipan RFC 4180 ketat."
+    },
+    "csv-merge-columns": {
+      "name": "Penggabung Kolom CSV",
+      "shortDesc": "Gabungkan beberapa kolom CSV menjadi satu kolom dengan pemisah khusus dan pembersihan opsional."
+    },
+    "csv-missing": {
+      "name": "Penangan Nilai Hilang CSV",
+      "shortDesc": "Periksa sel yang hilang per kolom dan buang baris atau isi dengan konstanta, rata-rata, median, modus, atau isian."
+    },
+    "csv-sort-filter": {
+      "name": "Urut & Filter CSV",
+      "shortDesc": "Filter baris CSV menurut aturan teks, numerik, atau regex dan urutkan kolom secara menaik atau menurun."
+    },
+    "csv-split-column": {
+      "name": "Pemisah Kolom CSV",
+      "shortDesc": "Pisahkan satu kolom CSV menjadi beberapa kolom baru menggunakan pembatas atau ekspresi reguler."
+    },
+    "csv-studio": {
+      "name": "Studio CSV",
+      "shortDesc": "Meja kerja CSV 3-kolom serba ada dengan kisi tabel langsung, editor mentah, ekspor JSON, skema, dan pembuatan profil."
+    },
+    "csv-to-json": {
+      "name": "CSV ke JSON",
+      "shortDesc": "Konversi data CSV atau TSV menjadi larik JSON, peta berkunci, matriks 2D, atau NDJSON dengan inferensi tipe."
+    },
+    "csv-to-tsv": {
+      "name": "CSV ke TSV",
+      "shortDesc": "Konversi file CSV yang dipisahkan koma menjadi format TSV yang dipisahkan tab dengan rapi di browser Anda."
+    },
+    "csv-validator": {
+      "name": "Validator CSV",
+      "shortDesc": "Validasi sintaks CSV, pengutipan RFC 4180, konsistensi jumlah kolom, header duplikat, dan sel kosong."
+    },
+    "json-diff": {
+      "name": "Pembanding JSON (Diff)",
+      "shortDesc": "Bandingkan dua dokumen JSON secara struktural berdasarkan jalur dan baris dengan opsi mengabaikan urutan kunci atau larik."
+    },
+    "json-formatter": {
+      "name": "Pemformat JSON",
+      "shortDesc": "Format, minifikasi, urutkan kunci, periksa tampilan pohon dan tabel, serta konversi JSON di meja kerja 3-kolom."
+    },
+    "json-schema": {
+      "name": "Validator & Generator JSON Schema",
+      "shortDesc": "Validasi payload JSON terhadap skema Draft-07 atau 2020-12 atau simpulkan skema baru dari data sampel."
+    },
+    "json-studio": {
+      "name": "Studio JSON",
+      "shortDesc": "Meja kerja JSON 3-kolom lengkap dengan tab Raw, Tree, Table, Schema, YAML, dan CSV plus inspektor langsung."
+    },
+    "json-to-csv": {
+      "name": "JSON ke CSV",
+      "shortDesc": "Ratakan larik dan objek JSON bersarang menjadi lembar sebar CSV RFC 4180 yang bersih dan siap diunduh."
+    },
+    "json-validator": {
+      "name": "Validator JSON",
+      "shortDesc": "Periksa sintaks JSON dengan diagnostik baris, kolom, dan caret yang tepat plus mode komentar JSONC opsional."
+    },
+    "json-viewer": {
+      "name": "Penampil JSON",
+      "shortDesc": "Jelajahi payload JSON kompleks dengan pohon interaktif yang dapat diciutkan, pencarian, tampilan tabel, dan salin jalur."
+    },
+    "percentile-calculator": {
+      "name": "Kalkulator Persentil",
+      "shortDesc": "Hitung persentil apa pun dengan interpolasi linier, kuartil, IQR, tabel P1-P99, dan peringkat persentil."
+    },
+    "standard-deviation": {
+      "name": "Kalkulator Simpangan Baku",
+      "shortDesc": "Hitung simpangan baku sampel dan populasi, varians, z-score, dan deviasi langkah demi langkah."
+    },
+    "statistics-calculator": {
+      "name": "Kalkulator Statistik",
+      "shortDesc": "Jalankan statistik deskriptif dengan rata-rata, median, modus, varians, kuartil, pencilan, dan histogram SVG."
+    },
+    "tsv-to-csv": {
+      "name": "TSV ke CSV",
+      "shortDesc": "Konversi lembar sebar TSV yang dipisahkan tab menjadi keluaran CSV RFC 4180 yang dipisahkan koma secara lokal."
+    },
+    "decrypt-file": {
+      "name": "Dekripsi File",
+      "shortDesc": "Dekripsi arsip biner .jkenc secara lokal menggunakan AES-256-GCM dan PBKDF2-SHA256 dengan pemulihan nama file asli."
+    },
+    "decrypt-text": {
+      "name": "Dekripsi Teks",
+      "shortDesc": "Dekripsi pesan AES-256-GCM berformat Base64 atau armored yang diturunkan dengan PBKDF2-SHA256 sepenuhnya di dalam browser Anda."
+    },
+    "encrypt-file": {
+      "name": "Enkripsi File",
+      "shortDesc": "Enkripsi file lokal apa saja ke dalam arsip .jkenc yang menjelaskan dirinya sendiri dengan AES-256-GCM dan 250.000 putaran PBKDF2-SHA256."
+    },
+    "encrypt-text": {
+      "name": "Enkripsi Teks",
+      "shortDesc": "Enkripsi teks sensitif secara lokal menggunakan Web Crypto AES-256-GCM dan PBKDF2-SHA256 dengan salt dan IV acak."
+    },
+    "exif-remover": {
+      "name": "Penghapus Metadata EXIF",
+      "shortDesc": "Hapus segmen JPEG APP1–APP15/COM dan potongan metadata PNG (eXIf, tEXt, zTXt, iTXt) secara lossless tanpa kompresi ulang."
+    },
+    "exif-viewer": {
+      "name": "Penampil Metadata EXIF",
+      "shortDesc": "Periksa EXIF, koordinat GPS, IPTC, XMP, dan pengaturan kamera yang tertanam di dalam foto secara lokal."
+    },
+    "file-hash": {
+      "name": "Checksum & Hash File",
+      "shortDesc": "Hitung checksum MD5, SHA-1, SHA-256, SHA-384, dan SHA-512 pada file lokal serta verifikasi terhadap digest yang diharapkan."
+    },
+    "jwt-inspect": {
+      "name": "Inspektor Keamanan JWT",
+      "shortDesc": "Audit header, klaim, risiko keamanan JSON Web Token, dan verifikasi tanda tangan HMAC, RSA, ECDSA, atau EdDSA."
+    },
+    "key-pair-generator": {
+      "name": "Generator Pasangan Kunci",
+      "shortDesc": "Hasilkan pasangan kunci RSA-OAEP, RSA-PSS, ECDSA (P-256/P-384), dan Ed25519 dalam format SPKI/PKCS#8 PEM dan JWK."
+    },
+    "passphrase-generator": {
+      "name": "Generator Frasa Sandi",
+      "shortDesc": "Buat frasa sandi multi-kata berentropi tinggi yang mudah diingat menggunakan crypto.getRandomValues dan pemisah khusus."
+    },
+    "password-generator": {
+      "name": "Generator Kata Sandi",
+      "shortDesc": "Hasilkan kata sandi acak secara kriptografis dengan jaminan kelas karakter, penyaringan karakter ambigu, dan pengukur entropi."
+    },
+    "pin-generator": {
+      "name": "Generator PIN",
+      "shortDesc": "Hasilkan kode PIN numerik acak dengan perlindungan opsional terhadap pola digit berulang dan berurutan."
+    },
+    "random-base64": {
+      "name": "Generator Base64 Acak",
+      "shortDesc": "Hasilkan urutan byte acak secara kriptografis yang diformat sebagai string Base64 standar atau Base64URL aman-URL."
+    },
+    "random-hex": {
+      "name": "Generator Hex Acak",
+      "shortDesc": "Hasilkan kunci, salt, dan string byte heksadesimal acak dengan opsi huruf besar, pembatas, dan awalan 0x."
+    },
+    "random-string": {
+      "name": "Generator String Acak",
+      "shortDesc": "Hasilkan string acak tak bias dari set karakter alfanumerik, Base58, Base32, aman-URL, atau set karakter khusus."
+    },
+    "rsa-key-generator": {
+      "name": "Generator Kunci RSA",
+      "shortDesc": "Hasilkan pasangan kunci RSA-OAEP dan RSA-PSS 2048-bit atau 4096-bit yang diekspor sebagai kunci PEM, JWK, dan OpenSSH."
+    },
+    "secret-generator": {
+      "name": "Generator Rahasia API & Env",
+      "shortDesc": "Hasilkan kunci API, rahasia penandatanganan JWT, rahasia webhook, kunci AES-256, dan bundel kredensial .env siap pakai."
+    },
+    "ssh-key-generator": {
+      "name": "Generator Kunci SSH",
+      "shortDesc": "Hasilkan kunci publik/privat OpenSSH Ed25519, RSA, dan ECDSA beserta sidik jari SHA-256 dan MD5 secara offline."
+    },
+    "text-redactor": {
+      "name": "Redaktor Teks PII & Rahasia",
+      "shortDesc": "Samarkan email, nomor telepon, SSN, kartu tervalidasi Luhn, IPv4, kunci API, dan regex khusus aman-ReDoS secara otomatis."
+    },
+    "totp-generator": {
+      "name": "Generator 2FA TOTP",
+      "shortDesc": "Hitung kode TOTP RFC 6238 SHA-1/256/512 dengan hitung mundur langsung, kode QR otpauth://, dan verifikasi token."
+    },
+    "batch-images": {
+      "name": "Konverter & Pengubah Ukuran Gambar Massal",
+      "shortDesc": "Ubah ukuran dan konversi banyak gambar antara PNG, JPEG, dan WebP secara lokal lalu ekspor sebagai ZIP."
+    },
+    "batch-rename": {
+      "name": "Pengubah Nama File Massal",
+      "shortDesc": "Ubah nama banyak file menggunakan cari/ganti, regex, awalan, penomoran, dan aturan kapitalisasi dengan ekspor ZIP."
+    },
+    "duplicate-files": {
+      "name": "Pencari File Duplikat",
+      "shortDesc": "Deteksi file duplikat persis menggunakan hash konten SHA-256 streaming dan ukur ruang penyimpanan yang dapat dipulihkan."
+    },
+    "file-compare": {
+      "name": "Pembanding File (Biner & Teks)",
+      "shortDesc": "Bandingkan dua file berdampingan dengan diff tingkat byte berjendela dan diff teks baris demi baris."
+    },
+    "file-inspector": {
+      "name": "Inspektor File",
+      "shortDesc": "Periksa magic byte file, entropi Shannon, rasio teks tercetak, ukuran, dan checksum SHA-256 secara lokal."
+    },
+    "file-size-analyzer": {
+      "name": "Penganalisis Ukuran File",
+      "shortDesc": "Analisis distribusi penyimpanan di banyak file berdasarkan kelompok ukuran, ekstensi file, dan item terbesar."
+    },
+    "file-type-detector": {
+      "name": "Detektor Tipe File & Magic-Byte",
+      "shortDesc": "Identifikasi format file sebenarnya melalui magic byte header tanpa memuat file besar sepenuhnya ke memori."
+    },
+    "folder-inspector": {
+      "name": "Inspektor Folder",
+      "shortDesc": "Jelajahi pohon direktori, ukuran folder, dan rincian ekstensi dengan ekspor laporan CSV dan JSON."
+    },
+    "hex-viewer": {
+      "name": "Penampil Hex & Inspektor Biner",
+      "shortDesc": "Telusuri file biner besar melalui jendela File.slice() dengan bilah sisi ASCII dan dekode nilai endian."
+    },
+    "zip-browser": {
+      "name": "Peramban Arsip ZIP",
+      "shortDesc": "Jelajahi pohon folder ZIP, periksa rasio kompresi, pratinjau entri, dan ekstrak masing-masing file."
+    },
+    "zip-create": {
+      "name": "Buat Arsip ZIP",
+      "shortDesc": "Gabungkan file dan entri teks khusus ke dalam arsip ZIP terkompresi dengan tingkat Deflate yang dapat diatur."
+    },
+    "zip-tool": {
+      "name": "Perangkat Arsip ZIP",
+      "shortDesc": "Ekstrak, tambah, hapus, dan kompres ulang entri arsip ZIP secara lokal di browser Anda."
+    },
+    "background-generator": {
+      "name": "Generator Latar Belakang CSS",
+      "shortDesc": "Susun latar belakang CSS berlapis yang menggabungkan warna dasar solid, gradien, pola, dan butiran halus dengan ekspor PNG."
+    },
+    "border-radius": {
+      "name": "Generator Border Radius CSS",
+      "shortDesc": "Bentuk lengkungan sudut standar 4-sudut atau bentuk organik 8-titik dengan pratinjau langsung dan keluaran CSS instan."
+    },
+    "clamp-generator": {
+      "name": "Generator CSS Clamp",
+      "shortDesc": "Hitung rumus tipografi dan spasi CSS clamp() yang adaptif di seluruh viewport minimum dan maksimum khusus."
+    },
+    "color-blindness-simulator": {
+      "name": "Simulator Buta Warna",
+      "shortDesc": "Pratinjau warna dan kontras UI dalam kondisi protanopia, deuteranopia, tritanopia, dan akromatopsia menggunakan model Brettel dan Viénot."
+    },
+    "color-tools": {
+      "name": "Konverter & Pencampur Warna",
+      "shortDesc": "Konversi dan padukan warna secara mulus di seluruh ruang warna Hex, RGB, HSL, HSV, OKLCH, dan CMYK di browser Anda."
+    },
+    "contrast-checker": {
+      "name": "Pemeriksa Kontras WCAG",
+      "shortDesc": "Ukur rasio kontras luminansi relatif WCAG 2.1 untuk target teks dan UI AA/AAA dengan saran perbaikan otomatis OKLCH satu klik."
+    },
+    "css-blob-generator": {
+      "name": "Generator Blob CSS & SVG",
+      "shortDesc": "Hasilkan bentuk blob SVG dan CSS clip-path organik yang halus dengan kompleksitas, kontras, seed yang dapat diatur, dan ekspor PNG."
+    },
+    "css-button-generator": {
+      "name": "Generator Tombol CSS",
+      "shortDesc": "Rancang tombol interaktif dengan padding, gradien, bingkai, bayangan, dan status hover khusus plus HTML dan CSS bersih."
+    },
+    "css-noise-generator": {
+      "name": "Generator Lapisan Noise CSS",
+      "shortDesc": "Buat lapisan butiran data-URI SVG feTurbulence yang ringan dengan frekuensi, oktaf, dan opasitas yang dapat diatur."
+    },
+    "css-pattern-generator": {
+      "name": "Generator Pola CSS",
+      "shortDesc": "Buat latar belakang geometris CSS murni termasuk titik, kisi, garis diagonal, papan catur, dan ubin isometrik."
+    },
+    "css-shadow": {
+      "name": "Generator Box Shadow CSS",
+      "shortDesc": "Tumpuk beberapa lapisan box-shadow inset atau luar dengan kontrol offset, blur, sebaran, dan opasitas secara langsung."
+    },
+    "font-inspector": {
+      "name": "Inspektor Font Lokal",
+      "shortDesc": "Periksa header font TTF, OTF, TTC, dan WOFF1, direktori tabel SFNT, metrik, dan catatan nama secara lokal tanpa unggahan."
+    },
+    "font-pairing": {
+      "name": "Penjelajah Padanan Font",
+      "shortDesc": "Uji padanan font self-hosted terkurasi dan font sistem bawaan untuk judul, teks isi, dan kode tanpa permintaan eksternal."
+    },
+    "glassmorphism-generator": {
+      "name": "Generator CSS Glassmorphism",
+      "shortDesc": "Buat kartu kaca buram dengan efek backdrop blur, saturasi, tembus cahaya, dan sorotan tepi tajam secara langsung."
+    },
+    "golden-ratio": {
+      "name": "Kalkulator Rasio Emas",
+      "shortDesc": "Bagi lebar, tinggi tata letak, dan proporsi huruf dengan phi (1,618) beserta urutan langkah harmonis."
+    },
+    "gradient-generator": {
+      "name": "Generator Gradien CSS",
+      "shortDesc": "Buat gradien CSS linear, radial, dan conic multi-titik dengan kontrol sudut langsung dan ekspor PNG resolusi tinggi."
+    },
+    "grid-calculator": {
+      "name": "Kalkulator Grid & Kolom CSS",
+      "shortDesc": "Hitung lebar kolom, tabel bentang, celah (gutter), dan templat CSS Grid siap tempel dari spesifikasi wadah."
+    },
+    "mesh-gradient-generator": {
+      "name": "Generator Mesh Gradient",
+      "shortDesc": "Padukan gradien mesh radial multi-titik dengan simpul warna yang dapat diedit dan ekspor ke CSS, SVG, atau PNG."
+    },
+    "neo-brutalism-generator": {
+      "name": "Generator CSS Neo-Brutalism",
+      "shortDesc": "Hasilkan gaya kartu neo-brutalist yang tegas dengan bingkai tinta tebal, bayangan offset keras, dan status hover taktil."
+    },
+    "neumorphism-generator": {
+      "name": "Generator CSS Neumorphism",
+      "shortDesc": "Buat permukaan soft-UI datar, cekung, cembung, dan tertekan dengan elevasi cahaya dan bayangan ganda yang terkalibrasi."
+    },
+    "noise-texture-generator": {
+      "name": "Generator Tekstur Noise",
+      "shortDesc": "Sintesis tekstur butiran prosedural monokrom atau berwarna di Canvas dan ekspor ubin PNG yang tajam."
+    },
+    "palette-generator": {
+      "name": "Generator Palet Warna",
+      "shortDesc": "Hasilkan palet harmonis analog, komplementer, triadik, terpisah, monokrom, dan bayangan dengan ekspor CSS dan SVG."
+    },
+    "pattern-generator": {
+      "name": "Generator Pola SVG",
+      "shortDesc": "Rancang pola SVG mulus berulang dengan motif polkadot, garis, arsir silang, gelombang, segitiga, dan heksagon."
+    },
+    "px-to-rem": {
+      "name": "Konverter PX ke REM",
+      "shortDesc": "Konversi antara satuan px, rem, em, pt, dan persen atau tulis ulang massal nilai piksel CSS dengan ukuran root khusus."
+    },
+    "responsive-font-calculator": {
+      "name": "Kalkulator Font Responsif",
+      "shortDesc": "Hasilkan skala tipografi mobile-ke-desktop dengan tinggi baris yang serasi dan token CSS clamp() yang adaptif."
+    },
+    "spacing-calculator": {
+      "name": "Kalkulator Skala Spasi",
+      "shortDesc": "Bangun sistem token spasi linier, geometris, Fibonacci, atau utilitas yang konsisten sebagai properti khusus CSS."
+    },
+    "svg-inspector": {
+      "name": "Inspektor SVG",
+      "shortDesc": "Sanitasi markup SVG melalui DOMPurify dan periksa viewBox, jumlah elemen, perintah path, ID, serta warna palet."
+    },
+    "svg-optimizer": {
+      "name": "Pengoptimal SVG",
+      "shortDesc": "Minifikasi dan sanitasi file SVG secara lokal dengan menghapus metadata, membulatkan koordinat, dan meruntuhkan grup kosong."
+    },
+    "svg-to-png": {
+      "name": "Konverter SVG ke PNG",
+      "shortDesc": "Sanitasi karya seni SVG dengan DOMPurify dan rasterisasi ke Canvas pada skala 1x–4x untuk unduhan PNG instan."
+    },
+    "svg-tools": {
+      "name": "Studio & Konverter SVG",
+      "shortDesc": "Perangkat SVG lokal serba ada untuk menyaring, mengoptimalkan, memeriksa, mengodekan sebagai Data URI CSS, mengonversi ke React JSX, atau mengekspor PNG."
+    },
+    "text-shadow-generator": {
+      "name": "Generator Text Shadow CSS",
+      "shortDesc": "Lapisi efek CSS text-shadow yang tajam, retro, atau bercahaya dengan kontrol tipografi langsung dan preset."
+    },
+    "type-scale": {
+      "name": "Generator Skala Tipografi Modular",
+      "shortDesc": "Bangun hierarki tipografi harmonis dari Minor Second hingga Golden Ratio dan ekspor variabel CSS."
+    },
+    "viewport-calculator": {
+      "name": "Kalkulator Satuan Viewport",
+      "shortDesc": "Konversi nilai vw, vh, vmin, vmax, dan px di seluruh preset viewport ponsel, tablet, dan desktop."
+    },
+    "instagram-post-image": {
+      "name": "Pembuat Gambar Postingan Instagram",
+      "shortDesc": "Rancang grafis feed Instagram persegi 1080×1080 yang tajam dengan gradien, hamparan gambar, margin aman, dan ekspor PNG, JPG, atau WebP."
+    },
+    "instagram-story-image": {
+      "name": "Pembuat Gambar Instagram Story",
+      "shortDesc": "Buat sampul Instagram Stories dan Reels vertikal 1080×1920 dengan panduan zona aman UI, tipografi khusus, dan ekspor lokal."
+    },
+    "linkedin-banner-image": {
+      "name": "Pembuat Spanduk LinkedIn",
+      "shortDesc": "Buat spanduk sampul profil LinkedIn 1584×396 dengan panduan aman tumpang tindih avatar, gradien, dan unduhan resolusi tinggi instan."
+    },
+    "linkedin-post-image": {
+      "name": "Pembuat Gambar Postingan LinkedIn",
+      "shortDesc": "Susun kartu feed LinkedIn 1200×627 dengan tajuk utama, subjudul, lencana pil, dan hamparan gambar lokal."
+    },
+    "og-image-maker": {
+      "name": "Pembuat Gambar OG",
+      "shortDesc": "Rancang gambar pratinjau tautan Open Graph 1200×630 dan hasilkan tag meta HTML og: serta twitter: yang siap ditempel."
+    },
+    "profile-picture-maker": {
+      "name": "Pembuat Foto Profil",
+      "shortDesc": "Bingkai avatar sosial melingkar 800×800 dengan cincin bingkai yang dapat disesuaikan, kontrol perbesaran dan geser, serta ekspor PNG transparan atau JPG."
+    },
+    "social-image-maker": {
+      "name": "Pembuat Gambar Media Sosial",
+      "shortDesc": "Beralih antar preset canvas platform sosial atau dimensi khusus untuk membuat grafis siap bagikan dengan pratinjau area aman langsung."
+    },
+    "social-image-resizer": {
+      "name": "Pengubah Ukuran Gambar Sosial",
+      "shortDesc": "Ubah ukuran satu gambar ke berbagai rasio aspek media sosial menggunakan mode cover, contain, atau fill dan ekspor bundel ZIP secara lokal."
+    },
+    "x-header-image": {
+      "name": "Pembuat Gambar Header X",
+      "shortDesc": "Buat spanduk header profil X 1500×500 dengan panduan penempatan aman avatar, latar belakang gradien, dan unduhan lokal."
+    },
+    "x-post-image": {
+      "name": "Pembuat Gambar Postingan X",
+      "shortDesc": "Hasilkan gambar linimasa X 16:9 1200×675 dengan tipografi tegas, lencana, scrim gambar, dan ekspor PNG, JPG, atau WebP."
+    },
+    "youtube-banner-image": {
+      "name": "Pembuat Spanduk YouTube",
+      "shortDesc": "Rancang sampul kanal YouTube 2560×1440 dengan panduan zona aman TV, Desktop, Tablet, dan Seluler yang dapat dinyalakan/dimatikan."
+    },
+    "youtube-thumbnail-image": {
+      "name": "Pembuat Thumbnail YouTube",
+      "shortDesc": "Buat thumbnail video YouTube 1280×720 berkontras tinggi dengan panduan zona aman stempel waktu, lencana, dan ekspor gambar instan."
+    },
+    "caption-formatter": {
+      "name": "Pemformat Takarir Sosial",
+      "shortDesc": "Format takarir media sosial dengan sorotan tebal atau miring Unicode, gaya poin yang rapi, blok ajakan bertindak (CTA), dan pelestarian spasi."
+    },
+    "hashtag-formatter": {
+      "name": "Pemformat Tagar",
+      "shortDesc": "Bersihkan, deduplikasi, urutkan, dan konversi daftar tagar antara lowercase, camelCase, dan PascalCase beserta petunjuk jumlah per platform."
+    },
+    "line-break-formatter": {
+      "name": "Pemformat Pemisah Baris",
+      "shortDesc": "Ubah baris kosong menjadi karakter spasi tak terlihat agar Instagram dan LinkedIn mempertahankan jarak paragraf persis seperti yang Anda atur."
+    },
+    "social-character-counter": {
+      "name": "Penghitung Karakter Media Sosial",
+      "shortDesc": "Periksa panjang teks secara langsung terhadap batas X, Instagram, LinkedIn, TikTok, YouTube, dan Threads dengan penghitungan URL berbobot."
+    },
+    "thread-splitter": {
+      "name": "Pemecah Utas (Thread)",
+      "shortDesc": "Pecah postingan panjang menjadi postingan X atau Threads bernomor pada batas kata yang cerdas dengan penanda 1/N, (1), atau 1. serta salin satu klik."
+    },
+    "avif-to-jpg": {
+      "name": "Konverter AVIF ke JPG",
+      "shortDesc": "Konversi gambar AVIF menjadi file JPG yang kompatibel secara luas dengan kualitas dan warna isi latar belakang yang dapat disesuaikan."
+    },
+    "avif-to-png": {
+      "name": "Konverter AVIF ke PNG",
+      "shortDesc": "Konversi gambar AVIF menjadi file PNG lossless sambil mempertahankan transparansi alfa di browser Anda."
+    },
+    "batch-compress": {
+      "name": "Kompresor Gambar Massal",
+      "shortDesc": "Kompres banyak gambar PNG, JPG, dan WebP secara lokal sekaligus lalu unduh semuanya dalam satu file ZIP."
+    },
+    "batch-convert": {
+      "name": "Konverter Gambar Massal",
+      "shortDesc": "Konversi banyak gambar lintas format PNG, JPG, WebP, dan AVIF secara lokal lalu ekspor sebagai ZIP."
+    },
+    "batch-crop": {
+      "name": "Pemotong Gambar Massal",
+      "shortDesc": "Potong banyak gambar ke rasio aspek atau margin piksel yang konsisten dalam satu proses lalu ekspor sebagai ZIP."
+    },
+    "batch-resize": {
+      "name": "Pengubah Ukuran Gambar Massal",
+      "shortDesc": "Ubah ukuran banyak gambar sekaligus berdasarkan lebar, tinggi, persentase, atau kotak pas lalu unduh sebagai ZIP."
+    },
+    "batch-rotate": {
+      "name": "Pemutar Gambar Massal",
+      "shortDesc": "Putar dan balik banyak gambar sekaligus secara lokal lalu kemas setiap hasil ke dalam arsip ZIP."
+    },
+    "bmp-to-png": {
+      "name": "Konverter BMP ke PNG",
+      "shortDesc": "Konversi gambar bitmap BMP tak terkompresi menjadi file PNG lossless yang ringkas langsung di browser Anda."
+    },
+    "circle-crop": {
+      "name": "Potong Gambar Lingkaran",
+      "shortDesc": "Potong foto atau grafis apa saja menjadi avatar lingkaran yang tajam dengan latar belakang PNG transparan."
+    },
+    "gif-maker": {
+      "name": "Pembuat GIF Animasi",
+      "shortDesc": "Gabungkan beberapa bingkai gambar menjadi GIF animasi dengan jeda bingkai, jumlah putaran, dan ukuran palet khusus."
+    },
+    "gif-to-png": {
+      "name": "Pengekstrak Bingkai GIF ke PNG",
+      "shortDesc": "Dekode file GIF animasi menjadi bingkai PNG individual dan unduh satu bingkai atau semua bingkai sebagai ZIP."
+    },
+    "image-compress": {
+      "name": "Kompresor Gambar",
+      "shortDesc": "Perkecil ukuran file gambar secara lokal dengan kontrol kualitas serta kompresi PNG lossless atau terkuantisasi."
+    },
+    "image-convert": {
+      "name": "Konverter Format Gambar",
+      "shortDesc": "Konversi gambar antara format PNG, JPG, WebP, dan AVIF secara instan di browser Anda tanpa unggahan."
+    },
+    "image-crop": {
+      "name": "Pemotong Gambar",
+      "shortDesc": "Potong gambar ke koordinat piksel persis atau rasio aspek preset seperti 1:1, 4:3, dan 16:9 secara lokal."
+    },
+    "image-dimensions": {
+      "name": "Inspektor Dimensi Gambar",
+      "shortDesc": "Periksa lebar, tinggi, rasio aspek, megapiksel, kedalaman warna, dan metadata saluran alfa gambar secara lokal."
+    },
+    "image-flip": {
+      "name": "Pembalik Gambar",
+      "shortDesc": "Cerminkan gambar secara horizontal atau vertikal dengan pratinjau langsung instan dan ekspor lokal lossless."
+    },
+    "image-optimizer": {
+      "name": "Pengoptimal Gambar",
+      "shortDesc": "Optimalkan gambar untuk web menggunakan kuantisasi palet PNG, batas dimensi, dan ekspor format modern."
+    },
+    "image-resize": {
+      "name": "Pengubah Ukuran Gambar",
+      "shortDesc": "Ubah ukuran gambar menurut piksel persis, lebar atau tinggi target, skala persentase, atau batas pas secara lokal."
+    },
+    "image-rotate": {
+      "name": "Pemutar Gambar",
+      "shortDesc": "Putar gambar sebesar 90°, 180°, 270°, atau sudut khusus apa saja dengan isi latar belakang transparan atau solid yang bersih."
+    },
+    "image-split": {
+      "name": "Pemisah Kisi Gambar",
+      "shortDesc": "Iris gambar menjadi baris dan kolom ubin berukuran sama lalu unduh potongan satuan atau arsip ZIP."
+    },
+    "image-to-base64": {
+      "name": "Konverter Gambar ke Base64",
+      "shortDesc": "Enkode gambar apa saja menjadi Base64 mentah, Data URL, CSS background-image url(), dan cuplikan tag HTML img."
+    },
+    "image-to-ico": {
+      "name": "Konverter Gambar ke ICO",
+      "shortDesc": "Hasilkan bundel .ico Windows dan favicon multi-ukuran yang berisi ikon PNG 16, 32, 48, dan 256 px."
+    },
+    "image-transform": {
+      "name": "Studio Transformasi Gambar",
+      "shortDesc": "Potong, ubah ukuran, putar, balik, dan konversi gambar dalam satu studio lokal non-destruktif yang terpadu."
+    },
+    "image-viewer": {
+      "name": "Penampil Gambar & Inspektor Transparansi",
+      "shortDesc": "Periksa gambar dengan kontrol geser dan perbesaran yang mulus, kisi transparansi papan catur, dan detail piksel."
+    },
+    "jpg-to-png": {
+      "name": "Konverter JPG ke PNG",
+      "shortDesc": "Konversi foto JPEG menjadi gambar PNG lossless secara lokal di browser Anda dengan unduhan instan."
+    },
+    "jpg-to-webp": {
+      "name": "Konverter JPG ke WebP",
+      "shortDesc": "Konversi gambar JPEG menjadi file WebP yang lebih kecil dan berefisiensi tinggi dengan kualitas kompresi yang dapat diatur."
+    },
+    "png-to-jpg": {
+      "name": "Konverter PNG ke JPG",
+      "shortDesc": "Konversi gambar PNG ke JPG dengan kualitas khusus dan warna isi latar belakang yang dapat dipilih untuk area transparan."
+    },
+    "png-to-webp": {
+      "name": "Konverter PNG ke WebP",
+      "shortDesc": "Konversi gambar PNG ke WebP sambil mempertahankan transparansi alfa dan mengurangi ukuran file secara lokal."
+    },
+    "rounded-corners": {
+      "name": "Pembuat Sudut Membulat Gambar",
+      "shortDesc": "Tambahkan sudut membulat yang halus pada gambar apa saja dengan keluaran PNG transparan atau warna isi latar belakang khusus."
+    },
+    "sprite-sheet-generator": {
+      "name": "Generator Sprite Sheet",
+      "shortDesc": "Kemas banyak gambar ke dalam satu sprite sheet PNG lengkap dengan posisi CSS dan peta bingkai JSON yang dihasilkan."
+    },
+    "webp-to-jpg": {
+      "name": "Konverter WebP ke JPG",
+      "shortDesc": "Konversi gambar WebP menjadi file JPG universal dengan kualitas dan warna latar belakang yang dapat dikonfigurasi."
+    },
+    "webp-to-png": {
+      "name": "Konverter WebP ke PNG",
+      "shortDesc": "Konversi gambar WebP menjadi file PNG lossless sambil mempertahankan transparansi langsung di browser Anda."
+    },
+    "blur-image": {
+      "name": "Buramkan Gambar (Blur)",
+      "shortDesc": "Terapkan blur Gaussian yang halus atau box blur cepat pada gambar secara lokal dengan perbandingan sebelum/sesudah langsung."
+    },
+    "color-extractor": {
+      "name": "Pengekstrak Warna Gambar",
+      "shortDesc": "Ekstrak warna dominan dari gambar mana saja menggunakan klastering K-Means atau Median-Cut lalu ekspor Hex, CSS, atau JSON."
+    },
+    "colorize-image": {
+      "name": "Warnai Gambar",
+      "shortDesc": "Berikan rona warna pada foto monokrom atau penuh warna dengan hue HSL, saturasi, dan intensitas paduan khusus."
+    },
+    "duotone-generator": {
+      "name": "Generator Gambar Duotone",
+      "shortDesc": "Petakan bayangan dan sorotan gambar ke dua warna khusus dengan kontras yang dapat disesuaikan."
+    },
+    "edge-detection": {
+      "name": "Deteksi Tepi (Sobel)",
+      "shortDesc": "Sorot kontur dan gradien objek menggunakan kernel konvolusi Sobel 3x3 dengan mode ambang batas dan warna."
+    },
+    "emboss-image": {
+      "name": "Efek Emboss Gambar",
+      "shortDesc": "Buat tekstur bas-relief 3D terarah menggunakan filter konvolusi emboss 3x3 yang dapat dikonfigurasi."
+    },
+    "film-grain": {
+      "name": "Efek Butiran Film",
+      "shortDesc": "Tambahkan butiran film analog monokrom atau berwarna yang autentik dengan intensitas dan ukuran butiran yang dapat diatur."
+    },
+    "gamma-correction": {
+      "name": "Koreksi Gamma",
+      "shortDesc": "Sesuaikan luminansi nada tengah secara akurat menggunakan tabel pencarian gamma 256-langkah tanpa memotong sorotan."
+    },
+    "grayscale-image": {
+      "name": "Konverter Gambar Skala Abu-abu",
+      "shortDesc": "Konversi foto menjadi hitam putih menggunakan mode luminansi Rec.709, rata-rata, kecerahan, atau saluran tunggal."
+    },
+    "green-screen-remover": {
+      "name": "Penghapus Layar Hijau (Green Screen)",
+      "shortDesc": "Hapus latar belakang chroma-key hijau atau biru dengan penghalusan tepi dan peredaman tumpahan warna ke PNG transparan."
+    },
+    "halftone-generator": {
+      "name": "Generator Titik Halftone",
+      "shortDesc": "Ubah foto menjadi layar titik halftone cetak monokrom atau CMYK yang diputar."
+    },
+    "hue-shift": {
+      "name": "Hue, Saturasi & Kecerahan",
+      "shortDesc": "Putar hue gambar hingga 360 derajat dan sempurnakan saturasi serta kecerahan HSL secara lokal."
+    },
+    "image-color-blindness": {
+      "name": "Simulator Buta Warna Gambar",
+      "shortDesc": "Pratinjau tampilan gambar dalam kondisi protanopia, deuteranopia, tritanopia, dan akromatopsia."
+    },
+    "image-effects": {
+      "name": "Studio Efek Gambar",
+      "shortDesc": "Gabungkan kecerahan, kontras, saturasi, blur, pertajam, sepia, vinyet, dan butiran film dalam satu alur kerja."
+    },
+    "image-filters": {
+      "name": "Preset Filter Gambar",
+      "shortDesc": "Terapkan filter foto satu klik terkurasi seperti Vivid, Noir, Vintage, Cyberpunk, dan Blueprint dengan kontrol intensitas."
+    },
+    "image-palette": {
+      "name": "Generator Palet Gambar",
+      "shortDesc": "Buat palet warna seimbang dari gambar mana saja dan salin properti khusus CSS atau swatch JSON."
+    },
+    "image-pixelate": {
+      "name": "Pikselasi Gambar",
+      "shortDesc": "Buat efek pikselasi mosaik persegi atau melingkar untuk menyensor wajah, teks, atau grafis bergaya."
+    },
+    "invert-image": {
+      "name": "Balikkan Warna Gambar",
+      "shortDesc": "Balikkan saluran RGB untuk menghasilkan negatif film atau grafis terbalik berkontras tinggi dengan kontrol paduan."
+    },
+    "photo-to-sketch": {
+      "name": "Foto ke Sketsa Pensil",
+      "shortDesc": "Ubah foto menjadi sketsa pensil gambar tangan menggunakan Gaussian blur dan pemaduan Color Dodge."
+    },
+    "pixel-art-maker": {
+      "name": "Pembuat Pixel Art",
+      "shortDesc": "Ubah gambar apa saja menjadi pixel art 8-bit retro dengan kuantisasi palet median-cut dan dithering Floyd-Steinberg."
+    },
+    "posterize-image": {
+      "name": "Posterisasi Gambar",
+      "shortDesc": "Kurangi langkah nada per saluran warna untuk efek poster grafis dan pop-art yang tajam."
+    },
+    "remove-background": {
+      "name": "Hapus Latar Belakang Gambar",
+      "shortDesc": "Hapus area latar belakang seragam atau yang diklik melalui pengambilan sampel sudut dan pengisian banjir bertepi halus ke PNG transparan."
+    },
+    "remove-white-background": {
+      "name": "Hapus Latar Belakang Putih",
+      "shortDesc": "Jadikan latar belakang kertas putih atau studio transparan dengan mode flood-fill bersebelahan atau ambang batas global."
+    },
+    "sepia-filter": {
+      "name": "Filter Nada Sepia",
+      "shortDesc": "Terapkan pewarnaan sepia arsip yang hangat pada foto dengan intensitas paduan yang dapat disesuaikan."
+    },
+    "sharpen-image": {
+      "name": "Pertajam Gambar",
+      "shortDesc": "Tingkatkan detail halus dan ketajaman tepi menggunakan kernel konvolusi penajaman 3x3 yang dapat diatur."
+    },
+    "signature-extractor": {
+      "name": "Pengekstrak Tanda Tangan",
+      "shortDesc": "Pisahkan tanda tangan tulisan tangan dari foto kertas ke PNG transparan yang bersih dengan pewarnaan ulang tinta opsional."
+    },
+    "solarize-image": {
+      "name": "Solarisasi Gambar",
+      "shortDesc": "Terapkan efek solarisasi Sabattier kamar gelap klasik dengan membalikkan saluran piksel di atas ambang luminansi."
+    },
+    "threshold-image": {
+      "name": "Ambang Batas Gambar (Biner & Otsu)",
+      "shortDesc": "Binerkan gambar menggunakan pengambangan manual, varians Otsu otomatis, atau lokal adaptif dengan warna khusus."
+    },
+    "vignette-effect": {
+      "name": "Efek Vinyet",
+      "shortDesc": "Tambahkan bayangan tepi radial yang halus dengan intensitas, radius dalam, kelembutan, dan warna semburat yang dapat diatur."
+    },
+    "add-caption": {
+      "name": "Tambahkan Takarir ke Gambar",
+      "shortDesc": "Pasang bilah takarir atas atau bawah yang rapi dengan warna, padding, dan ukuran font khusus pada foto mana saja."
+    },
+    "add-text-to-image": {
+      "name": "Tambahkan Teks ke Gambar",
+      "shortDesc": "Tempatkan beberapa lapisan teks bergaya di mana saja pada gambar dengan lencana latar belakang dan ekspor PNG/JPG instan."
+    },
+    "app-icon-generator": {
+      "name": "Generator Ikon Aplikasi",
+      "shortDesc": "Hasilkan ikon aplikasi PNG multi-ukuran, manifes web, dan favicon.ico yang dikemas dalam satu arsip ZIP."
+    },
+    "browser-mockup": {
+      "name": "Mockup Jendela Browser",
+      "shortDesc": "Bungkus tangkapan layar dalam bingkai browser vektor yang tajam dengan bilah URL khusus, latar gradien, dan unduhan PNG."
+    },
+    "contact-sheet": {
+      "name": "Pembuat Lembar Kontak Foto",
+      "shortDesc": "Susun beberapa gambar ke dalam lembar kontak kisi berlabel dengan kolom, jarak, dan latar belakang yang dapat dikonfigurasi."
+    },
+    "favicon-generator": {
+      "name": "Generator Favicon",
+      "shortDesc": "Buat ukuran PNG favicon standar, favicon.ico multi-resolusi, manifes, dan tag tautan HTML dalam satu ZIP."
+    },
+    "image-border": {
+      "name": "Bingkai & Tepi Gambar",
+      "shortDesc": "Tambahkan bingkai neo-brutalist, matte galeri, atau gaya Polaroid dengan sudut membulat dan padding luar khusus."
+    },
+    "image-combine": {
+      "name": "Gabungkan Gambar",
+      "shortDesc": "Gabungkan beberapa gambar secara horizontal, vertikal, atau dalam kisi dengan perataan, jarak, dan pencocokan skala."
+    },
+    "image-compare": {
+      "name": "Penggeser Pembanding Gambar",
+      "shortDesc": "Periksa dua gambar berdampingan dengan lapisan penggeser belah interaktif dan PNG perbandingan yang dapat diekspor."
+    },
+    "image-metadata": {
+      "name": "Penampil EXIF & Metadata Gambar",
+      "shortDesc": "Periksa metadata kamera, pencahayaan, GPS, IPTC, XMP, dan dimensi secara lokal tanpa unggahan file."
+    },
+    "image-redact": {
+      "name": "Alat Redaksi Gambar",
+      "shortDesc": "Gambar kotak redaksi hitam pekat, blur, atau pikselasi langsung pada gambar dan sematkan secara permanen ke PNG."
+    },
+    "image-to-ascii": {
+      "name": "Gambar ke Seni ASCII",
+      "shortDesc": "Ubah foto dan grafis menjadi seni karakter ASCII yang dapat disesuaikan dengan lebar, set karakter, dan inversi yang dapat diatur."
+    },
+    "image-watermark": {
+      "name": "Pembuat Tanda Air Gambar",
+      "shortDesc": "Lindungi gambar dengan tanda air teks diagonal berulang atau di sudut menggunakan opasitas, sudut, dan jarak khusus."
+    },
+    "laptop-mockup": {
+      "name": "Mockup Perangkat Laptop",
+      "shortDesc": "Tampilkan tangkapan layar aplikasi di dalam bezel dan sasis laptop vektor di atas latar gradien yang dapat disesuaikan."
+    },
+    "macos-window-frame": {
+      "name": "Bingkai Jendela macOS",
+      "shortDesc": "Bingkai tangkapan layar dengan bilah judul macOS terang atau gelap, tombol lampu lalu lintas, bayangan, dan gradien latar."
+    },
+    "meme-generator": {
+      "name": "Generator Meme",
+      "shortDesc": "Buat takarir meme tebal bergaris luar klasik di bagian atas dan bawah pada gambar unggahan atau sampel dalam hitungan detik."
+    },
+    "phone-mockup": {
+      "name": "Mockup Perangkat Ponsel",
+      "shortDesc": "Tempatkan tangkapan layar seluler ke dalam bingkai ponsel pintar vektor dengan Dynamic Island, gradien latar, dan ekspor PNG."
+    },
+    "photo-editor": {
+      "name": "Studio Editor Foto",
+      "shortDesc": "Sesuaikan kecerahan, kontras, saturasi, blur, potong, putar, balik, gambar kuas, dan anotasi teks dengan urungkan/ulangi."
+    },
+    "placeholder-image": {
+      "name": "Generator Gambar Placeholder",
+      "shortDesc": "Hasilkan grafis placeholder SVG dan PNG berukuran khusus dengan pola solid, kisi, diagonal, atau papan catur."
+    },
+    "remove-metadata": {
+      "name": "Hapus Metadata Gambar",
+      "shortDesc": "Hapus metadata EXIF, GPS, XMP, dan potongan teks PNG secara bersih di tingkat biner atau melalui pengkodean ulang canvas baru."
+    },
+    "screenshot-stitch-horizontal": {
+      "name": "Jahit Tangkapan Layar Horizontal",
+      "shortDesc": "Gabungkan beberapa tangkapan layar berdampingan secara horizontal dengan pencocokan tinggi, jarak, dan perataan opsional."
+    },
+    "screenshot-stitch-vertical": {
+      "name": "Jahit Tangkapan Layar Vertikal",
+      "shortDesc": "Gabungkan tangkapan layar gulir atau multi-bagian secara vertikal menjadi satu gambar mulus dengan perataan yang rapi."
+    },
+    "screenshot-studio": {
+      "name": "Studio Tangkapan Layar",
+      "shortDesc": "Percantik tangkapan layar dengan bingkai neo-brutalist, latar belakang gradien, sudut membulat, dan bayangan yang dalam."
+    },
+    "text-favicon": {
+      "name": "Pembuat Favicon Teks & Emoji",
+      "shortDesc": "Rancang favicon teks, monogram, atau emoji yang tajam lalu ekspor sebagai SVG, PNG, dan ICO multi-ukuran."
+    },
+    "windows-window-frame": {
+      "name": "Bingkai Jendela Windows",
+      "shortDesc": "Bungkus tangkapan layar dalam krom jendela desktop Windows 11 yang bersih dengan judul khusus, tema, dan latar belakang gradien."
+    },
+    "pdf-booklet": {
+      "name": "Imposisi Buklet PDF",
+      "shortDesc": "Susun halaman PDF menjadi tanda tangan buklet 2-up jahit pelana yang diisi hingga kelipatan empat."
+    },
+    "pdf-crop": {
+      "name": "Potong Halaman PDF",
+      "shortDesc": "Pangkas margin halaman atas, kanan, bawah, dan kiri yang tidak diinginkan secara bersih dalam poin, milimeter, atau inci."
+    },
+    "pdf-delete-blank": {
+      "name": "Hapus Halaman PDF Kosong",
+      "shortDesc": "Deteksi dan hapus halaman pindaian yang kosong menggunakan analisis teks lokal dan varians piksel."
+    },
+    "pdf-delete-pages": {
+      "name": "Hapus Halaman PDF",
+      "shortDesc": "Pilih halaman tertentu atau rentang halaman dari kisi thumbnail PDF lalu ekspor dokumen yang tersisa."
+    },
+    "pdf-duplicate": {
+      "name": "Duplikat Halaman PDF",
+      "shortDesc": "Kloning halaman PDF terpilih atau gandakan seluruh dokumen beberapa kali dalam satu proses lokal."
+    },
+    "pdf-extract": {
+      "name": "Ekstrak Halaman PDF",
+      "shortDesc": "Pilih masing-masing halaman atau rentang halaman khusus untuk membuat dokumen PDF mandiri yang bersih."
+    },
+    "pdf-extract-odd-even": {
+      "name": "Ekstrak Halaman Ganjil atau Genap PDF",
+      "shortDesc": "Pisahkan halaman PDF bernomor ganjil dan genap menjadi file terpisah atau arsip ZIP gabungan."
+    },
+    "pdf-flatten": {
+      "name": "Ratakan Formulir & Lapisan PDF",
+      "shortDesc": "Ratakan bidang AcroForm interaktif atau ubah halaman menjadi lembar PDF raster statis secara offline."
+    },
+    "pdf-interleave": {
+      "name": "Selang-seling Dua PDF",
+      "shortDesc": "Selingkan halaman dari dua file PDF dengan aliran B berurutan terbalik opsional untuk hasil pemindai dupleks."
+    },
+    "pdf-margins": {
+      "name": "Tambahkan Margin PDF",
+      "shortDesc": "Perluas canvas halaman PDF dengan padding atas, kanan, bawah, dan kiri khusus serta pengisian latar belakang."
+    },
+    "pdf-merge": {
+      "name": "Gabungkan File PDF",
+      "shortDesc": "Gabungkan beberapa dokumen PDF dalam urutan khusus dengan pemilihan rentang halaman per file opsional."
+    },
+    "pdf-n-up": {
+      "name": "Tata Letak Kisi N-Up PDF",
+      "shortDesc": "Susun 2, 4, 6, atau 9 halaman PDF per lembar pada kertas A4 atau Letter dengan celah yang dapat dikonfigurasi."
+    },
+    "pdf-organizer": {
+      "name": "Pengatur Halaman PDF Visual",
+      "shortDesc": "Susun ulang, putar, duplikat, sisipkan halaman kosong, dan hapus halaman menggunakan thumbnail lokal langsung."
+    },
+    "pdf-reorder": {
+      "name": "Susun Ulang Halaman PDF",
+      "shortDesc": "Seret dan lepas atau geser thumbnail halaman PDF ke urutan khusus apa pun dan simpan secara lokal."
+    },
+    "pdf-resize": {
+      "name": "Ubah Ukuran Dimensi Halaman PDF",
+      "shortDesc": "Skalakan dan tengahkan halaman PDF ke ukuran A4, Letter, Legal, A3, A5, Tabloid, atau dimensi khusus."
+    },
+    "pdf-reverse": {
+      "name": "Balikkan Urutan Halaman PDF",
+      "shortDesc": "Balikkan semua halaman dokumen PDF dari belakang ke depan dalam satu operasi lokal instan."
+    },
+    "pdf-rotate": {
+      "name": "Putar Halaman PDF",
+      "shortDesc": "Putar semua halaman atau halaman tertentu sebesar 90, 180, atau 270 derajat dengan pratinjau sudut langsung."
+    },
+    "pdf-split": {
+      "name": "Pisahkan Dokumen PDF",
+      "shortDesc": "Pisahkan PDF berdasarkan rentang halaman khusus, setiap N halaman, atau menjadi halaman tunggal dengan ekspor ZIP sekali klik."
+    },
+    "docx-to-pdf": {
+      "name": "Konverter DOCX ke PDF",
+      "shortDesc": "Urai file Word (.docx) secara lokal melalui Mammoth dan tata letak PDF multi-halaman bergaya langsung di browser Anda."
+    },
+    "html-to-pdf": {
+      "name": "Konverter HTML ke PDF",
+      "shortDesc": "Sanitasi HTML dengan DOMPurify dan konversi judul, daftar, kutipan, serta blok kode menjadi PDF multi-halaman."
+    },
+    "images-to-pdf": {
+      "name": "Konverter Gambar ke PDF",
+      "shortDesc": "Gabungkan gambar PNG, JPG, WebP, dan lainnya menjadi PDF multi-halaman dengan ukuran halaman, orientasi, dan margin khusus."
+    },
+    "markdown-to-pdf": {
+      "name": "Konverter Markdown ke PDF",
+      "shortDesc": "Tata letak dokumen Markdown dengan judul, penekanan sebaris, daftar, dan blok kode menjadi PDF siap unduh."
+    },
+    "pdf-images": {
+      "name": "Ekstrak Gambar dari PDF",
+      "shortDesc": "Ekstrak gambar raster tertanam dari halaman PDF melalui inspeksi operator PDF.js dan unduh satuan atau sebagai ZIP."
+    },
+    "pdf-screenshot": {
+      "name": "Tangkapan Layar Halaman PDF",
+      "shortDesc": "Ambil tangkapan PNG, JPG, atau WebP resolusi tinggi dari halaman PDF pada skala 1x, 2x, atau 3x secara lokal."
+    },
+    "pdf-to-html": {
+      "name": "Konverter PDF ke HTML",
+      "shortDesc": "Rekonstruksi judul, paragraf, dan daftar dari posisi teks PDF menjadi HTML tersanitasi yang dapat diunduh."
+    },
+    "pdf-to-images": {
+      "name": "Konverter PDF ke Gambar",
+      "shortDesc": "Render halaman PDF menjadi gambar PNG, JPG, atau WebP pada skala DPI yang dapat dipilih lalu ekspor semua halaman sebagai ZIP."
+    },
+    "pdf-to-jpg": {
+      "name": "Konverter PDF ke JPG",
+      "shortDesc": "Konversi halaman PDF menjadi gambar JPEG terkompresi dengan kualitas yang dapat diatur dan skala 1x/2x/3x plus ekspor ZIP."
+    },
+    "pdf-to-png": {
+      "name": "Konverter PDF ke PNG",
+      "shortDesc": "Rasterisasi halaman PDF menjadi gambar PNG lossless dengan transparansi opsional dan unduhan ZIP massal."
+    },
+    "pdf-to-text": {
+      "name": "Pengekstrak Teks PDF",
+      "shortDesc": "Ekstrak teks biasa yang bersih sesuai urutan baca dengan rekonstruksi paragraf dari PDF mana saja secara lokal."
+    },
+    "pdf-to-webp": {
+      "name": "Konverter PDF ke WebP",
+      "shortDesc": "Konversi halaman PDF menjadi gambar WebP ringan pada skala 1x/2x/3x dengan kontrol kualitas dan ekspor arsip ZIP."
+    },
+    "pptx-to-pdf": {
+      "name": "Konverter PPTX ke PDF",
+      "shortDesc": "Buka arsip dek PowerPoint (.pptx) secara lokal, urai XML slide dan catatan pembicara, lalu ekspor slide PDF 16:9."
+    },
+    "text-to-pdf": {
+      "name": "Konverter Teks ke PDF",
+      "shortDesc": "Konversi teks biasa menjadi PDF A4 atau US Letter berhalaman dengan pilihan font, margin, dan jarak baris."
+    },
+    "pdf-attachments": {
+      "name": "Pengelola Lampiran PDF",
+      "shortDesc": "Periksa, ekstrak, dan unduh file tertanam di dalam PDF mana saja atau lampirkan file lokal baru."
+    },
+    "pdf-change-password": {
+      "name": "Ubah Kata Sandi PDF",
+      "shortDesc": "Buka kunci PDF terenkripsi dengan kata sandi saat ini dan enkripsi ulang dengan kredensial serta izin yang diperbarui."
+    },
+    "pdf-color-space": {
+      "name": "Inspektor Ruang Warna PDF",
+      "shortDesc": "Deteksi DeviceRGB, DeviceCMYK, DeviceGray, ICCBased, dan operator warna vektor di setiap halaman."
+    },
+    "pdf-compare": {
+      "name": "Bandingkan Dua PDF",
+      "shortDesc": "Bandingkan dua dokumen PDF berdampingan dengan canvas pixel-diff visual dan diff teks baris demi baris."
+    },
+    "pdf-compress": {
+      "name": "Kompres PDF",
+      "shortDesc": "Perkecil ukuran file PDF secara lokal menggunakan preset Screen 72dpi, Ebook 150dpi, atau object-stream lossless."
+    },
+    "pdf-fonts": {
+      "name": "Inspektor Font PDF",
+      "shortDesc": "Daftar semua font tertanam dan subset, subtipe, pengkodean, serta penggunaan halaman di dalam dokumen PDF."
+    },
+    "pdf-inspector": {
+      "name": "Inspektor PDF",
+      "shortDesc": "Jalankan audit lokal komprehensif terhadap metadata, struktur, font, ukuran halaman, warna, dan byte aliran PDF."
+    },
+    "pdf-page-counter": {
+      "name": "Penghitung Halaman PDF",
+      "shortDesc": "Hitung halaman PDF secara instan dan tinjau ringkasan potret, lanskap, serta ukuran file secara offline."
+    },
+    "pdf-page-dimensions": {
+      "name": "Dimensi Halaman PDF",
+      "shortDesc": "Ukur setiap halaman dalam poin, milimeter, dan inci beserta rotasi, orientasi, dan pencocokan ukuran kertas."
+    },
+    "pdf-presentation": {
+      "name": "Mode Presentasi PDF",
+      "shortDesc": "Presentasikan slide PDF dalam layar penuh bebas gangguan dengan navigasi keyboard dan timer pembicara bawaan."
+    },
+    "pdf-protect": {
+      "name": "Lindungi PDF dengan Kata Sandi",
+      "shortDesc": "Enkripsi PDF apa pun secara lokal dengan kata sandi pengguna buka, kata sandi pemilik opsional, dan tanda izin."
+    },
+    "pdf-remove-metadata": {
+      "name": "Hapus Metadata PDF",
+      "shortDesc": "Hapus atribut kamus Info dan aliran metadata XMP dari PDF untuk berbagi secara privat dan bersih."
+    },
+    "pdf-restrict": {
+      "name": "Batasi Izin PDF",
+      "shortDesc": "Kunci izin pencetakan, penyalinan, pengeditan, dan pengisian formulir dengan kata sandi pemilik tanpa perintah kata sandi saat dibuka."
+    },
+    "pdf-size-analyzer": {
+      "name": "Penganalisis Ukuran PDF",
+      "shortDesc": "Rinci berapa banyak byte yang dihabiskan PDF untuk gambar, font, aliran konten halaman, metadata, dan struktur."
+    },
+    "pdf-structure": {
+      "name": "Pohon Struktur PDF",
+      "shortDesc": "Jelajahi Katalog PDF internal, pohon Pages, Outlines, bidang AcroForm, dan jumlah objek tidak langsung."
+    },
+    "pdf-unlock": {
+      "name": "Buka Kunci PDF",
+      "shortDesc": "Autentikasi PDF yang dilindungi kata sandi secara lokal dan ekspor salinan terbuka yang bersih tanpa permintaan kata sandi."
+    },
+    "pdf-version": {
+      "name": "Pemeriksa Versi PDF",
+      "shortDesc": "Periksa versi header PDF, penggantian katalog /Version, linearisasi, dan struktur aliran XRef."
+    },
+    "pdf-viewer": {
+      "name": "Penampil PDF",
+      "shortDesc": "Baca PDF multi-halaman langsung di browser Anda dengan kontrol perbesaran, navigasi halaman, dan pencarian teks lengkap."
+    },
+    "pdf-word-counter": {
+      "name": "Penghitung Kata PDF",
+      "shortDesc": "Hitung kata, karakter, baris, dan perkiraan waktu baca per halaman di seluruh dokumen PDF mana saja."
+    },
+    "pdf-add-date": {
+      "name": "Tambahkan Tanggal ke PDF",
+      "shortDesc": "Cap tanggal terformat dan label khusus ke halaman PDF terpilih dengan posisi, ukuran font, dan kotak bingkai yang dapat diatur."
+    },
+    "pdf-annotate": {
+      "name": "Anotator PDF",
+      "shortDesc": "Sorot bagian teks, coret tinta bebas, serta gambar persegi panjang, lingkaran, panah, dan catatan teks langsung pada halaman PDF."
+    },
+    "pdf-bates": {
+      "name": "Penomoran Bates PDF",
+      "shortDesc": "Terapkan nomor Bates hukum berurutan dengan awalan khusus, digit nol di depan, akhiran, dan penempatan sudut di seluruh halaman PDF."
+    },
+    "pdf-editor": {
+      "name": "Editor PDF",
+      "shortDesc": "Tambahkan kotak teks, gambar bebas, bentuk, sorotan, dan tanda tangan ke halaman PDF mana saja dengan urungkan/ulangi penuh dan ekspor bersih."
+    },
+    "pdf-header-footer": {
+      "name": "Header & Footer PDF",
+      "shortDesc": "Sisipkan header dan footer kiri, tengah, dan kanan yang dapat disesuaikan dengan token halaman, total, tanggal, dan judul dinamis."
+    },
+    "pdf-page-numbers": {
+      "name": "Nomor Halaman PDF",
+      "shortDesc": "Tambahkan nomor halaman Arab atau Romawi di 6 posisi sudut atau tengah dengan offset awal dan opsi lewati halaman pertama."
+    },
+    "pdf-redact": {
+      "name": "Redaksi PDF",
+      "shortDesc": "Cari teks atau gambar kotak redaksi dan rasterisasi halaman terredaksi secara permanen pada 200+ DPI agar tidak ada teks tersembunyi yang tersisa."
+    },
+    "pdf-sign": {
+      "name": "Tanda Tangani PDF",
+      "shortDesc": "Gambar, ketik, atau unggah tanda tangan PNG lalu tempatkan secara akurat di halaman PDF mana saja sebelum mengekspor secara lokal."
+    },
+    "pdf-studio": {
+      "name": "Studio PDF",
+      "shortDesc": "Ruang kerja PDF serba ada untuk menganotasi, menandatangani, menambah teks, memutar, menyusun ulang, dan menghapus halaman secara offline di browser Anda."
+    },
+    "pdf-watermark": {
+      "name": "Tanda Air PDF",
+      "shortDesc": "Cap tanda air teks diagonal, terpusat, atau berubin ke halaman PDF dengan opasitas, warna, rotasi, dan rentang halaman khusus."
+    }
+  }
+}

@@ -1,0 +1,82 @@
+{
+  "decrypt-file": {
+    "name": "Decrypt File",
+    "shortDesc": "Decrypt .jkenc binary archives locally using AES-256-GCM and PBKDF2-SHA256 with original filename restoration."
+  },
+  "decrypt-text": {
+    "name": "Decrypt Text",
+    "shortDesc": "Decrypt Base64 or armored AES-256-GCM messages derived with PBKDF2-SHA256 completely inside your browser."
+  },
+  "encrypt-file": {
+    "name": "Encrypt File",
+    "shortDesc": "Encrypt any local file into a self-describing .jkenc archive with AES-256-GCM and 250,000 PBKDF2-SHA256 rounds."
+  },
+  "encrypt-text": {
+    "name": "Encrypt Text",
+    "shortDesc": "Encrypt sensitive text locally using Web Crypto AES-256-GCM and PBKDF2-SHA256 with random salt and IV."
+  },
+  "exif-remover": {
+    "name": "EXIF Metadata Remover",
+    "shortDesc": "Losslessly strip JPEG APP1–APP15/COM segments and PNG metadata chunks (eXIf, tEXt, zTXt, iTXt) without re-compression."
+  },
+  "exif-viewer": {
+    "name": "EXIF Metadata Viewer",
+    "shortDesc": "Inspect EXIF, GPS coordinates, IPTC, XMP, and camera settings embedded inside photos locally."
+  },
+  "file-hash": {
+    "name": "File Checksum & Hash",
+    "shortDesc": "Compute MD5, SHA-1, SHA-256, SHA-384, and SHA-512 checksums on local files and verify against expected digests."
+  },
+  "jwt-inspect": {
+    "name": "JWT Security Inspector",
+    "shortDesc": "Audit JSON Web Token headers, claims, security risks, and verify HMAC, RSA, ECDSA, or EdDSA signatures."
+  },
+  "key-pair-generator": {
+    "name": "Key Pair Generator",
+    "shortDesc": "Generate RSA-OAEP, RSA-PSS, ECDSA (P-256/P-384), and Ed25519 key pairs in SPKI/PKCS#8 PEM and JWK formats."
+  },
+  "passphrase-generator": {
+    "name": "Passphrase Generator",
+    "shortDesc": "Create high-entropy, memorable multi-word passphrases using crypto.getRandomValues and customizable separators."
+  },
+  "password-generator": {
+    "name": "Password Generator",
+    "shortDesc": "Generate cryptographically random passwords with character class guarantees, ambiguity filtering, and entropy meter."
+  },
+  "pin-generator": {
+    "name": "PIN Generator",
+    "shortDesc": "Generate random numeric PIN codes with optional guards against repeated and sequential digit patterns."
+  },
+  "random-base64": {
+    "name": "Random Base64 Generator",
+    "shortDesc": "Generate cryptographically random byte sequences formatted as standard Base64 or URL-safe Base64URL strings."
+  },
+  "random-hex": {
+    "name": "Random Hex Generator",
+    "shortDesc": "Generate random hexadecimal keys, salts, and byte strings with uppercase, delimiter, and 0x prefix options."
+  },
+  "random-string": {
+    "name": "Random String Generator",
+    "shortDesc": "Generate unbiased random strings from alphanumeric, Base58, Base32, URL-safe, or custom character sets."
+  },
+  "rsa-key-generator": {
+    "name": "RSA Key Generator",
+    "shortDesc": "Generate 2048-bit or 4096-bit RSA-OAEP and RSA-PSS key pairs exported as PEM, JWK, and OpenSSH keys."
+  },
+  "secret-generator": {
+    "name": "API & Env Secret Generator",
+    "shortDesc": "Generate API keys, JWT signing secrets, webhook secrets, AES-256 keys, and ready-to-use .env credential bundles."
+  },
+  "ssh-key-generator": {
+    "name": "SSH Key Generator",
+    "shortDesc": "Generate OpenSSH Ed25519, RSA, and ECDSA public/private keys with SHA-256 and MD5 fingerprints offline."
+  },
+  "text-redactor": {
+    "name": "PII & Secret Text Redactor",
+    "shortDesc": "Automatically mask emails, phones, SSNs, Luhn-checked cards, IPv4s, API keys, and ReDoS-safe custom regexes."
+  },
+  "totp-generator": {
+    "name": "TOTP 2FA Generator",
+    "shortDesc": "Compute RFC 6238 SHA-1/256/512 TOTP codes with live countdown, otpauth:// QR code, and token verification."
+  }
+}

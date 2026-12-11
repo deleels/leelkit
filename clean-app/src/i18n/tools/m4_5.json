@@ -1,0 +1,42 @@
+{
+  "browser-info": {
+    "name": "Browser Info Inspector",
+    "shortDesc": "Inspect your local browser engine, viewport, screen metrics, hardware concurrency, and Web APIs with zero network requests."
+  },
+  "code-to-image": {
+    "name": "Code to Image",
+    "shortDesc": "Render syntax-highlighted code snippets onto a customizable canvas with themes, window frames, and PNG export."
+  },
+  "css-playground": {
+    "name": "CSS Playground",
+    "shortDesc": "Experiment with CSS rules and HTML markup live inside a strict sandboxed iframe preview."
+  },
+  "html-playground": {
+    "name": "HTML Playground",
+    "shortDesc": "Author and preview HTML, CSS, and JavaScript safely inside a network-isolated sandboxed iframe."
+  },
+  "javascript-playground": {
+    "name": "JavaScript Playground",
+    "shortDesc": "Run JavaScript snippets locally in an isolated sandbox with captured console logs and return value inspection."
+  },
+  "keyboard-tester": {
+    "name": "Keyboard Tester",
+    "shortDesc": "Verify keycaps and inspect real-time KeyboardEvent key, code, location, and modifier states locally."
+  },
+  "mock-csv": {
+    "name": "Mock CSV Generator",
+    "shortDesc": "Generate realistic local CSV datasets with customizable columns, delimiters, seeds, and instant file download."
+  },
+  "mock-data-generator": {
+    "name": "Mock Data Generator",
+    "shortDesc": "Build custom schemas with names, emails, UUIDs, prices, and timestamps to export JSON, CSV, or SQL locally."
+  },
+  "mock-json": {
+    "name": "Mock JSON Generator",
+    "shortDesc": "Create structured mock JSON arrays or wrapped API payloads locally with optional reproducible seeds."
+  },
+  "user-agent": {
+    "name": "User-Agent Parser",
+    "shortDesc": "Parse your current or custom User-Agent strings locally to identify browser, engine, OS, and device details."
+  }
+}

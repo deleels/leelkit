@@ -1,0 +1,46 @@
+{
+  "area-converter": {
+    "name": "Area Converter",
+    "shortDesc": "Convert square meters, square feet, acres, hectares, and square kilometers with instant side-by-side comparison."
+  },
+  "bytes-converter": {
+    "name": "Bytes & Storage Converter",
+    "shortDesc": "Convert bits and bytes across both SI decimal (KB, MB, GB, TB) and IEC binary (KiB, MiB, GiB, TiB) units."
+  },
+  "dpi-calculator": {
+    "name": "DPI & PPI Calculator",
+    "shortDesc": "Calculate screen PPI/DPI, dot pitch, megapixels, aspect ratio, diagonal pixels, and print dimensions."
+  },
+  "length-converter": {
+    "name": "Length Converter",
+    "shortDesc": "Convert metric, imperial, nautical, and astronomical length units with high-precision comparison cards."
+  },
+  "number-base-converter": {
+    "name": "Number Base Converter",
+    "shortDesc": "Convert integers and fractions across any base from 2 to 36 with BigInt precision for arbitrarily large values."
+  },
+  "resolution-calculator": {
+    "name": "Resolution Calculator",
+    "shortDesc": "Analyze pixel dimensions for megapixel count, simplified aspect ratio, diagonal pixels, scaling, and print size."
+  },
+  "speed-converter": {
+    "name": "Speed Converter",
+    "shortDesc": "Convert m/s, km/h, mph, knots, feet per second, Mach, and speed of light locally in real time."
+  },
+  "temperature-converter": {
+    "name": "Temperature Converter",
+    "shortDesc": "Convert Celsius, Fahrenheit, Kelvin, Rankine, and Réaumur with absolute-zero checks and exact formulas."
+  },
+  "unit-converter": {
+    "name": "Precision Unit Converter",
+    "shortDesc": "All-in-one offline converter for length, weight, temperature, area, volume, speed, and binary/SI bytes."
+  },
+  "volume-converter": {
+    "name": "Volume Converter",
+    "shortDesc": "Convert liters, milliliters, cubic meters, US/Imperial gallons, cups, pints, and fluid ounces accurately."
+  },
+  "weight-converter": {
+    "name": "Weight & Mass Converter",
+    "shortDesc": "Convert kilograms, grams, pounds, ounces, stones, carats, and metric or imperial tons instantly."
+  }
+}

@@ -1,0 +1,102 @@
+{
+  "csv-analyzer": {
+    "name": "CSV Analyzer",
+    "shortDesc": "Profile CSV datasets locally with column type inference, null rates, unique counts, and numeric summaries."
+  },
+  "csv-chart": {
+    "name": "CSV Chart Builder",
+    "shortDesc": "Turn CSV columns into interactive bar, line, pie, and scatter charts with one-click SVG and PNG export."
+  },
+  "csv-cleaner": {
+    "name": "CSV Cleaner",
+    "shortDesc": "Trim whitespace, strip invisible characters, drop empty rows, and normalize missing values in CSV files."
+  },
+  "csv-delimiter-converter": {
+    "name": "CSV Delimiter Converter",
+    "shortDesc": "Convert between comma, tab, semicolon, pipe, or custom delimiters using RFC 4180 CSV parsing."
+  },
+  "csv-duplicates": {
+    "name": "CSV Duplicate Remover",
+    "shortDesc": "Detect, extract, mark, or deduplicate repeated CSV rows across all columns or selected keys."
+  },
+  "csv-formatter": {
+    "name": "CSV Formatter",
+    "shortDesc": "Reformat CSV files with aligned monospace columns, minimal quoting, or strict RFC 4180 quoting."
+  },
+  "csv-merge-columns": {
+    "name": "CSV Merge Columns",
+    "shortDesc": "Combine multiple CSV columns into a single field with custom separators and optional cleanup."
+  },
+  "csv-missing": {
+    "name": "CSV Missing Value Handler",
+    "shortDesc": "Inspect missing cells per column and drop rows or impute with constant, mean, median, mode, or fill."
+  },
+  "csv-sort-filter": {
+    "name": "CSV Sort & Filter",
+    "shortDesc": "Filter CSV rows by text, numeric, or regex rules and sort columns in ascending or descending order."
+  },
+  "csv-split-column": {
+    "name": "CSV Split Column",
+    "shortDesc": "Split a CSV column into multiple new columns using a delimiter or regular expression."
+  },
+  "csv-studio": {
+    "name": "CSV Studio",
+    "shortDesc": "All-in-one 3-column CSV workbench with live table grid, raw editor, JSON export, schema, and profiling."
+  },
+  "csv-to-json": {
+    "name": "CSV to JSON",
+    "shortDesc": "Convert CSV or TSV data into JSON arrays, keyed maps, 2D matrices, or NDJSON with type inference."
+  },
+  "csv-to-tsv": {
+    "name": "CSV to TSV",
+    "shortDesc": "Convert comma-separated CSV files into tab-separated TSV format cleanly in your browser."
+  },
+  "csv-validator": {
+    "name": "CSV Validator",
+    "shortDesc": "Validate CSV syntax, RFC 4180 quoting, consistent column counts, duplicate headers, and empty cells."
+  },
+  "json-diff": {
+    "name": "JSON Diff",
+    "shortDesc": "Compare two JSON documents structurally by path and line with options to ignore key or array order."
+  },
+  "json-formatter": {
+    "name": "JSON Formatter",
+    "shortDesc": "Format, minify, sort keys, inspect tree and table views, and convert JSON in a 3-column workbench."
+  },
+  "json-schema": {
+    "name": "JSON Schema Validator & Generator",
+    "shortDesc": "Validate JSON payloads against Draft-07 or 2020-12 schemas or infer a fresh schema from sample data."
+  },
+  "json-studio": {
+    "name": "JSON Studio",
+    "shortDesc": "Full 3-column JSON workbench with Raw, Tree, Table, Schema, YAML, and CSV tabs plus live inspector."
+  },
+  "json-to-csv": {
+    "name": "JSON to CSV",
+    "shortDesc": "Flatten nested JSON arrays and objects into clean RFC 4180 CSV spreadsheets ready for download."
+  },
+  "json-validator": {
+    "name": "JSON Validator",
+    "shortDesc": "Check JSON syntax with exact line, column, and caret diagnostics plus optional JSONC comment mode."
+  },
+  "json-viewer": {
+    "name": "JSON Viewer",
+    "shortDesc": "Explore complex JSON payloads with an interactive collapsible tree, search, table view, and path copy."
+  },
+  "percentile-calculator": {
+    "name": "Percentile Calculator",
+    "shortDesc": "Compute any percentile with linear interpolation, quartiles, IQR, P1-P99 tables, and percentile ranks."
+  },
+  "standard-deviation": {
+    "name": "Standard Deviation Calculator",
+    "shortDesc": "Calculate sample and population standard deviation, variance, z-scores, and step-by-step deviations."
+  },
+  "statistics-calculator": {
+    "name": "Statistics Calculator",
+    "shortDesc": "Run descriptive statistics with mean, median, mode, variance, quartiles, outliers, and SVG histogram."
+  },
+  "tsv-to-csv": {
+    "name": "TSV to CSV",
+    "shortDesc": "Convert tab-separated TSV spreadsheets into RFC 4180 comma-separated CSV output locally."
+  }
+}

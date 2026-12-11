@@ -1,0 +1,130 @@
+{
+  "avif-to-jpg": {
+    "name": "AVIF to JPG Converter",
+    "shortDesc": "Convert AVIF images to widely compatible JPG files with customizable quality and background fill."
+  },
+  "avif-to-png": {
+    "name": "AVIF to PNG Converter",
+    "shortDesc": "Convert AVIF images to lossless PNG files while preserving alpha transparency in your browser."
+  },
+  "batch-compress": {
+    "name": "Batch Image Compressor",
+    "shortDesc": "Compress multiple PNG, JPG, and WebP images locally at once and download them in a single ZIP."
+  },
+  "batch-convert": {
+    "name": "Batch Image Converter",
+    "shortDesc": "Convert multiple images across PNG, JPG, WebP, and AVIF formats locally and export as a ZIP."
+  },
+  "batch-crop": {
+    "name": "Batch Image Cropper",
+    "shortDesc": "Crop multiple images to consistent aspect ratios or pixel margins in one pass and export as a ZIP."
+  },
+  "batch-resize": {
+    "name": "Batch Image Resizer",
+    "shortDesc": "Resize multiple images together by width, height, percentage, or fit box and download as a ZIP."
+  },
+  "batch-rotate": {
+    "name": "Batch Image Rotator",
+    "shortDesc": "Rotate and flip multiple images at once locally and package every output into a ZIP archive."
+  },
+  "bmp-to-png": {
+    "name": "BMP to PNG Converter",
+    "shortDesc": "Convert uncompressed BMP bitmap images into compact lossless PNG files directly in your browser."
+  },
+  "circle-crop": {
+    "name": "Circle Crop Image",
+    "shortDesc": "Crop any photo or graphic into a crisp circular avatar with transparent PNG background."
+  },
+  "gif-maker": {
+    "name": "Animated GIF Maker",
+    "shortDesc": "Combine multiple image frames into an animated GIF with custom frame delays, loop count, and palette size."
+  },
+  "gif-to-png": {
+    "name": "GIF to PNG Frame Extractor",
+    "shortDesc": "Decode animated GIF files into individual PNG frames and download single frames or all frames as a ZIP."
+  },
+  "image-compress": {
+    "name": "Image Compressor",
+    "shortDesc": "Reduce image file sizes locally with quality control and lossless or quantized PNG compression."
+  },
+  "image-convert": {
+    "name": "Image Format Converter",
+    "shortDesc": "Convert images between PNG, JPG, WebP, and AVIF formats instantly in your browser with zero uploads."
+  },
+  "image-crop": {
+    "name": "Image Cropper",
+    "shortDesc": "Crop images to exact pixel coordinates or preset aspect ratios like 1:1, 4:3, and 16:9 locally."
+  },
+  "image-dimensions": {
+    "name": "Image Dimensions Inspector",
+    "shortDesc": "Inspect image width, height, aspect ratio, megapixels, color depth, and alpha channel metadata locally."
+  },
+  "image-flip": {
+    "name": "Image Flipper",
+    "shortDesc": "Mirror images horizontally or vertically with instant live preview and lossless local export."
+  },
+  "image-optimizer": {
+    "name": "Image Optimizer",
+    "shortDesc": "Optimize images for the web using PNG palette quantization, dimension caps, and modern format export."
+  },
+  "image-resize": {
+    "name": "Image Resizer",
+    "shortDesc": "Resize images by exact pixels, target width or height, percentage scale, or fit bounds locally."
+  },
+  "image-rotate": {
+    "name": "Image Rotator",
+    "shortDesc": "Rotate images by 90°, 180°, 270°, or any custom angle with clean transparent or solid fill."
+  },
+  "image-split": {
+    "name": "Image Grid Splitter",
+    "shortDesc": "Slice an image into rows and columns of equal tiles and download individual pieces or a ZIP archive."
+  },
+  "image-to-base64": {
+    "name": "Image to Base64 Converter",
+    "shortDesc": "Encode any image into raw Base64, Data URL, CSS background-image url(), and HTML img tag snippets."
+  },
+  "image-to-ico": {
+    "name": "Image to ICO Converter",
+    "shortDesc": "Generate multi-size Windows and favicon .ico bundles containing 16, 32, 48, and 256 px PNG icons."
+  },
+  "image-transform": {
+    "name": "Image Transform Studio",
+    "shortDesc": "Crop, resize, rotate, flip, and convert an image in one unified non-destructive local studio."
+  },
+  "image-viewer": {
+    "name": "Image Viewer & Transparency Inspector",
+    "shortDesc": "Inspect images with smooth pan and zoom controls, checkered transparency grid, and pixel details."
+  },
+  "jpg-to-png": {
+    "name": "JPG to PNG Converter",
+    "shortDesc": "Convert JPEG photos into lossless PNG images locally in your browser with instant download."
+  },
+  "jpg-to-webp": {
+    "name": "JPG to WebP Converter",
+    "shortDesc": "Convert JPEG images into smaller, high-efficiency WebP files with adjustable compression quality."
+  },
+  "png-to-jpg": {
+    "name": "PNG to JPG Converter",
+    "shortDesc": "Convert PNG images to JPG with custom quality and selectable background fill for transparent areas."
+  },
+  "png-to-webp": {
+    "name": "PNG to WebP Converter",
+    "shortDesc": "Convert PNG images to WebP while preserving alpha transparency and reducing file size locally."
+  },
+  "rounded-corners": {
+    "name": "Rounded Corners Image Maker",
+    "shortDesc": "Add smooth rounded corners to any image with transparent PNG output or custom background fill."
+  },
+  "sprite-sheet-generator": {
+    "name": "Sprite Sheet Generator",
+    "shortDesc": "Pack multiple images into a single PNG sprite sheet with generated CSS positions and JSON frame map."
+  },
+  "webp-to-jpg": {
+    "name": "WebP to JPG Converter",
+    "shortDesc": "Convert WebP images into universal JPG files with configurable quality and background color."
+  },
+  "webp-to-png": {
+    "name": "WebP to PNG Converter",
+    "shortDesc": "Convert WebP images into lossless PNG files while preserving transparency directly in your browser."
+  }
+}

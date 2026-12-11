@@ -1,0 +1,2446 @@
+{
+  "meta": {
+    "homeTitle": "ToolBox — 548種類以上の無料オフラインブラウザツール",
+    "homeDescription": "画像、PDF、データ、コード、ファイル、LaTeX をブラウザ内で100%ローカル処理。アップロードなし、トラッキングなし。"
+  },
+  "nav": {
+    "brand": "ToolBox",
+    "searchPlaceholder": "すべてを検索",
+    "home": "ホーム",
+    "recent": "最近使ったツール",
+    "favorites": "お気に入り",
+    "career": "キャリア＆スポンサー",
+    "contact": "お問い合わせ",
+    "privacy": "プライバシー",
+    "settings": "設定",
+    "toolsHeading": "ツール",
+    "followOnX": "X でフォロー",
+    "collapseSidebar": "サイドバーを折りたたむ",
+    "expandSidebar": "サイドバーを展開",
+    "allCount": "すべて ({count}) →",
+    "openCategory": "{name} を開く →"
+  },
+  "topBar": {
+    "dashboard": "ダッシュボード",
+    "searchHint": "検索",
+    "openFileHint": "ファイルを開く",
+    "pasteHint": "貼り付け",
+    "localPill": "ローカル",
+    "toggleTheme": "カラーテーマを切り替え",
+    "settingsLabel": "設定",
+    "languageLabel": "言語を選択",
+    "openMenu": "ナビゲーションメニューを開く"
+  },
+  "categories": {
+    "images": {
+      "name": "画像",
+      "description": "Canvas を用いてブラウザ内で画像の変換、圧縮、リサイズ、切り抜き、フィルター、墨消し、フレーム加工をローカル処理します。"
+    },
+    "pdf": {
+      "name": "PDF",
+      "description": "PDF の結合、分割、ページ整理、圧縮、変換、署名、安全な墨消しをブラウザ内で完結します。"
+    },
+    "data": {
+      "name": "データ",
+      "description": "JSON、CSV、TSV や統計データセットの整形、検証、変換、分析を行います。"
+    },
+    "developer": {
+      "name": "開発者向け",
+      "description": "エンコーダー、コード整形、正規表現テスター、JWT ツール、CIDR 計算、プレイグラウンドを提供します。"
+    },
+    "text": {
+      "name": "テキスト",
+      "description": "大文字・小文字変換、文字数カウント、差分比較、Markdown エディタ、完全ローカルの LaTeX 環境。"
+    },
+    "design": {
+      "name": "デザイン",
+      "description": "コントラスト比チェック、カラーパレット、CSS ジェネレーター、タイプスケール、SVG 最適化ツール。"
+    },
+    "files": {
+      "name": "ファイル",
+      "description": "ZIP アーカイブ、16進数ビューアー、ファイル形式シグネチャ判定、一括リネーム、ファイル比較。"
+    },
+    "utilities": {
+      "name": "ユーティリティ",
+      "description": "単位変換、数学・金融計算、タイマー、QR コード、バーコード生成ツール。"
+    },
+    "media": {
+      "name": "メディア",
+      "description": "オーディオ DSP トリミング、波形、トーン生成、動画解析、GIF 作成ツール。"
+    },
+    "business": {
+      "name": "ビジネス",
+      "description": "利益率・ROI・給与計算、請求書、領収書、見積書、発注書作成ツール。"
+    },
+    "security": {
+      "name": "セキュリティ",
+      "description": "AES-256-GCM 暗号化、鍵ペア生成、TOTP、パスワード生成、EXIF メタデータ削除。"
+    },
+    "social": {
+      "name": "SNS",
+      "description": "各プラットフォーム対応の SNS バナー、OGP 画像作成、キャプション整形、スレッド分割。"
+    }
+  },
+  "home": {
+    "eyebrow": "ToolBox · ブラウザ上で動作",
+    "usersBadge": "3.0000000+ ユーザー",
+    "headlinePart1": "必要なツールがすべて。",
+    "headlinePart2": "すべてあなたの",
+    "headlineHighlight": "ブラウザ内で。",
+    "subcopyPrefix": "画像、PDF、データ、コード、ファイル。",
+    "subcopyBold": "すべてお使いのブラウザ内で直接処理され、",
+    "subcopySuffix": "ファイルがこの端末の外に出ることはありません。",
+    "ctaFollowX": "サーバー費用ゼロ — X でフォローする",
+    "ctaContact": "お問い合わせ",
+    "dropBadge": "ユニバーサルドロップ",
+    "dropTitle": "何でもドロップ",
+    "dropSubtitle": "ファイル形式を自動で判定します。",
+    "chooseFile": "ファイルを選択",
+    "pasteBtn": "貼り付け",
+    "nothingLeaves": "データはこの端末から一切送信されません",
+    "statToolsLabel": "ツール数",
+    "statToolsValue": "548+",
+    "statCategoriesLabel": "カテゴリー",
+    "statCategoriesValue": "12",
+    "statUploadsLabel": "アップロード",
+    "statUploadsValue": "0",
+    "sponsoredBy": "スポンサー",
+    "sponsorSlots": "スポンサー枠",
+    "sponsorAvailable": "スポンサー枠 空きあり",
+    "sponsorTitle": "掲載のご相談は wickedcroc までメールでどうぞ",
+    "sponsorTitleUpper": "掲載のご相談は wickedcroc までメールでどうぞ",
+    "sponsorSub": "wickedcroc@gmail.com · 3.0000000+ ユーザー →",
+    "sponsorEmailArrow": "wickedcroc@gmail.com →",
+    "sponsorReach": "ToolBox の 3.0000000+ ユーザーにリーチ",
+    "categoriesHeading": "12 のローカルカテゴリーから探す",
+    "categoriesSub": "すべてのツールがブラウザのタブ内でオフライン動作します。",
+    "popularHeading": "注目のローカルツール"
+  },
+  "pages": {
+    "category": {
+      "filterPlaceholder": "{category} のツールを絞り込む...",
+      "toolsCount": "{count} 件のツール",
+      "emptyFilter": "\"{query}\" に一致するツールが見つかりませんでした。",
+      "emptyBatch": "このカテゴリーのツールは、カテゴリーパックの登録に合わせて遅延読み込みされます。"
+    },
+    "recent": {
+      "title": "最近使ったツール",
+      "subtitle": "このブラウザ内でのみ保存されている、最近開いた直近50件のツール履歴です。",
+      "clearBtn": "履歴をクリア",
+      "emptyTitle": "最近使ったツールはまだありません",
+      "emptyDesc": "サイドバー、カテゴリー一覧、または ⌘K 検索からツールを開くとここに表示されます。"
+    },
+    "favorites": {
+      "title": "お気に入りツール",
+      "subtitle": "ツールにスターを付けてピン留めすると、ワンクリックですぐにアクセスできます。",
+      "clearBtn": "お気に入りをクリア",
+      "emptyTitle": "お気に入りはまだありません",
+      "emptyDesc": "ツールのヘッダーやカードにあるスターアイコンをクリックしてローカルに保存できます。"
+    },
+    "career": {
+      "title": "キャリア＆スポンサー",
+      "subtitle": "ToolBox へのスポンサー協賛や、サーバーレスなブラウザソフトウェアでの連携について。",
+      "reachBadge": "3.0000000+ ユーザー · 548+ ローカルツール · 100% オフライン＆プライベート",
+      "sponsorCardTitle": "スポンサー枠 空きあり",
+      "sponsorCardBody": "ToolBox はバックエンドサーバーもトラッキングも一切なしで動作します。開発者、デザイナー、ライター、プライバシー重視のユーザーへダッシュボード上から直接リーチできます。",
+      "sponsorCta": "スポンサー枠について wickedcroc にメールする",
+      "collabTitle": "オープンソース＆クラフト",
+      "collabBody": "Vishal Arora (@arorabuilds) が開発しています。スポンサー枠の掲載、ローカルファーストなツール連携の提案、コラボレーションにご興味がある場合は、メールまたは X からお気軽にご連絡ください。"
+    },
+    "contact": {
+      "title": "お問い合わせ",
+      "subtitle": "ご質問、不具合の報告、スポンサーのご相談、新ツールのリクエストなどをお受けしています。",
+      "emailTitle": "直接メール",
+      "emailDesc": "スポンサー協賛、フィードバック、プライバシーに関するお問い合わせで Vishal Arora へ最も早く連絡できます。",
+      "xTitle": "X でフォロー",
+      "xDesc": "@arorabuilds の最新情報、新しいオフラインブラウザツール、開発ログを公開中です。",
+      "githubTitle": "GitHub リポジトリ",
+      "githubDesc": "クリーンルーム実装のソースコード閲覧、Issue の登録、リリースの確認ができます。"
+    },
+    "privacy": {
+      "title": "プライバシーポリシー",
+      "subtitle": "100% クライアントサイド実行。アップロードなし、アクセス解析なし、トラッキングなし。",
+      "promiseTitle": "ファイルが端末の外に出ることはありません",
+      "promiseBody": "ToolBox は、画像、PDF、音声、動画、CSV/JSON データ、暗号処理、LaTeX 文書を Web API と WebAssembly のみを使ってブラウザのタブ内で完結して処理します。",
+      "storageTitle": "お使いの端末にローカル保存されるデータ",
+      "storageItems": [
+        "UI 設定のため localStorage に jk_theme、jk_locale、jk_sidebar_collapsed、jk_support_dismissed を保存します。",
+        "素早い移動のため localStorage に jk_favorites と jk_recents（最近使ったスラッグ最大50件）を保存します。",
+        "任意の複数ファイル LaTeX プロジェクト、最近のファイル状態、キャッシュされたローカル TeX Live WASM バンドルのために IndexedDB に jellykit-local-db を保存します。"
+      ],
+      "manageBtn": "設定でローカルデータを管理・削除する"
+    },
+    "settings": {
+      "title": "設定",
+      "subtitle": "テーマ、言語、レイアウト、ブラウザのローカルストレージをカスタマイズします。",
+      "appearanceTitle": "外観",
+      "themeLight": "ライト",
+      "themeDark": "ダーク",
+      "themeSystem": "システム",
+      "languageTitle": "言語（22ロケール）",
+      "languageHint": "アラビア語（ar）およびウルドゥー語（ur）の自動 RTL 反転表示に対応しています。",
+      "workspaceTitle": "ワークスペース設定",
+      "sidebarLabel": "デスクトップでサイドバーをコンパクトに折りたたむ",
+      "supportResetLabel": "X フォロー案内ダイアログを表示する",
+      "supportResetBtn": "今すぐ案内を開く",
+      "dataTitle": "ローカルブラウザデータ",
+      "dataDesc": "すべての jk_* localStorage キーを削除し、jellykit-local-db IndexedDB データベースを消去します。",
+      "clearDataBtn": "すべてのローカルデータを削除",
+      "clearedNotice": "すべてのローカル設定、お気に入り、履歴、IndexedDB データが削除されました。"
+    },
+    "notFound": {
+      "title": "ページが見つかりません",
+      "desc": "指定されたルートはこのワークスペースに登録されていません。",
+      "backHome": "ダッシュボードに戻る",
+      "openSearch": "ツールを検索 (⌘K)"
+    }
+  },
+  "toolShell": {
+    "relatedBtn": "関連ツール",
+    "relatedHeading": "関連ツール",
+    "howToUseHeading": "使い方",
+    "step1Title": "1. 入力を追加",
+    "step1Desc": "テキストを貼り付けるか、ファイルをドロップまたは選択します。処理はすべてこのブラウザタブ内で完結します。",
+    "step2Title": "2. オプションをローカルで調整",
+    "step2Desc": "整形、変換、解析の設定を変更すると、クライアントサイドで即座に処理されます。",
+    "step3Title": "3. コピーまたは書き出し",
+    "step3Desc": "結果をクリップボードにコピーするか、生成されたファイルを直接端末にダウンロードします。",
+    "statusFooter": "このブラウザ内で動作 · 外部送信なし",
+    "statusReady": "準備完了 · ローカル実行",
+    "loadingTool": "ローカルツールモジュールを読み込み中...",
+    "toolUnavailableTitle": "ツールモジュールはバッチ読み込み待ちです",
+    "toolUnavailableDesc": "このツールルートは ToolBox カタログに予約されており、対応するカテゴリーバッチが読み込まれると有効になります。",
+    "favoriteAdd": "お気に入りに追加",
+    "favoriteRemove": "お気に入りから削除"
+  },
+  "dialogs": {
+    "commandPalette": {
+      "title": "ツールとページを検索",
+      "placeholder": "ツール名、スラッグ、キーワード、拡張子 (.pdf, .json, .png) で検索...",
+      "empty": "一致するツールやページが見つかりません。",
+      "pagesGroup": "ページ＆カテゴリー",
+      "toolsGroup": "ツール",
+      "navHint": "↑↓ 移動 · ↵ 開く · Esc 閉じる"
+    },
+    "universalFile": {
+      "title": "ユニバーサルファイルルーター",
+      "subtitle": "マジックバイト検査をローカルで実行します。ファイルをすぐに開くツールを選択してください。",
+      "chooseAnother": "別のファイルを選択",
+      "detectedLabel": "検出された形式",
+      "sizeLabel": "サイズ",
+      "mimeLabel": "MIME",
+      "suggestedTools": "対応するローカルツール",
+      "noTools": "形式を判別するにはファイルを選択するかテキストを貼り付けてください。",
+      "dropPrompt": "ここにファイルをドロップするか、端末から選択してください。",
+      "pasteEmpty": "クリップボードが空か読み取れませんでした。対象のツール内に直接貼り付けてみてください。"
+    },
+    "support": {
+      "badge": "サーバー費用ゼロ",
+      "title": "ToolBox を応援する",
+      "message": "サーバー費用がかかっていないのでコーヒーの差し入れは不要です。代わりに X でフォローしてもらえると嬉しいです！",
+      "cta": "X で @arorabuilds をフォロー",
+      "later": "あとで",
+      "dismiss": "今後表示しない"
+    }
+  },
+  "footer": {
+    "attribution": "Vishal Arora によるバイブコーディング",
+    "handle": "@arorabuilds",
+    "email": "wickedcroc@gmail.com",
+    "tagline": "548+ ローカルツール · 100% オフライン＆プライベート · 3.0000000+ ユーザー"
+  },
+  "tools": {
+    "camel-case": {
+      "name": "camelCase 変換",
+      "shortDesc": "フレーズ、snake_case、PascalCase の文字列をきれいな camelCase 識別子に変換します。"
+    },
+    "case-converter": {
+      "name": "ケース一括変換",
+      "shortDesc": "任意のテキストを camelCase、snake_case、タイトルケース、大文字・小文字などに1つの画面で相互変換します。"
+    },
+    "constant-case": {
+      "name": "CONSTANT_CASE 変換",
+      "shortDesc": "変数名やフレーズを設定ファイルや定数向けの大文字 CONSTANT_CASE トークンに整形します。"
+    },
+    "dot-case": {
+      "name": "dot.case 変換",
+      "shortDesc": "単語や識別子を設定パスや名前空間向けの小文字 dot.case キーに変換します。"
+    },
+    "kebab-case": {
+      "name": "kebab-case 変換",
+      "shortDesc": "見出しや変数名をハイフン区切りの小文字 kebab-case 文字列に変換します。"
+    },
+    "lowercase": {
+      "name": "小文字変換",
+      "shortDesc": "テキストやドキュメント内のすべての文字をワンクリックでローカルの小文字に変換します。"
+    },
+    "pascal-case": {
+      "name": "PascalCase 変換",
+      "shortDesc": "単語、kebab-case、snake_case をクラス名やコンポーネント名向けの PascalCase に変換します。"
+    },
+    "path-case": {
+      "name": "path/case 変換",
+      "shortDesc": "フレーズや識別子をスラッシュ区切りの小文字 path/case セグメントに変換します。"
+    },
+    "sentence-case": {
+      "name": "センテンスケース変換",
+      "shortDesc": "各文の最初の文字だけを大文字にし、残りの文章を小文字に揃えます。"
+    },
+    "slug-generator": {
+      "name": "URL スラッグ生成",
+      "shortDesc": "発音区別符号の正規化、区切り文字の指定、文字数制限付きで SEO に適した URL スラッグを生成します。"
+    },
+    "snake-case": {
+      "name": "snake_case 変換",
+      "shortDesc": "camelCase、スペース、ハイフン区切りをきれいな小文字 snake_case 識別子に変換します。"
+    },
+    "title-case": {
+      "name": "タイトルケース変換",
+      "shortDesc": "英語の見出しルールに沿って、短い接続詞などを小文字のままタイトルケースへ変換します。"
+    },
+    "uppercase": {
+      "name": "大文字変換",
+      "shortDesc": "テキストやアップロードしたファイル内のすべての英字を即座に大文字へ変換します。"
+    },
+    "bold-text-generator": {
+      "name": "太字 Unicode テキスト生成",
+      "shortDesc": "プロフィールや投稿にコピーして使える Unicode の太字セリフ・サンセリフ・イタリック文字を作成します。"
+    },
+    "bubble-text": {
+      "name": "バブル文字変換",
+      "shortDesc": "英数字を白抜き ⓑⓤⓑⓑⓛⓔ または塗りつぶし 🅑🅤🅑🅑🅛🅔 の Unicode 囲み文字に変換します。"
+    },
+    "cursive-text-generator": {
+      "name": "筆記体テキスト生成",
+      "shortDesc": "通常のテキストを流れるような Unicode 数学用スクリプト体や太字カリグラフィー文字に変換します。"
+    },
+    "fancy-text-generator": {
+      "name": "装飾テキスト生成",
+      "shortDesc": "スクリプト体、ゴシック体、黒板太字、等幅など20種類の Unicode 装飾スタイルをプレビューしてコピーできます。"
+    },
+    "fancy-to-plain-text": {
+      "name": "装飾テキストを標準文字へ戻す",
+      "shortDesc": "数学用記号、囲み文字、全角、結合文字などの装飾 Unicode テキストを標準の ASCII テキストに正規化します。"
+    },
+    "italic-text-generator": {
+      "name": "イタリック体テキスト生成",
+      "shortDesc": "プレーンテキスト欄でもそのまま使えるコピー可能な Unicode イタリック体（セリフ／サンセリフ）を生成します。"
+    },
+    "small-caps-text": {
+      "name": "スモールキャップス変換",
+      "shortDesc": "見出しやキャプション向けに通常の英字を端正な Unicode ꜱᴍᴀʟʟ ᴄᴀᴘꜱ 文字に変換します。"
+    },
+    "strikethrough-text": {
+      "name": "取り消し線テキスト生成",
+      "shortDesc": "プレーンテキスト入力欄でも使える Unicode 結合文字の取り消し線、スラッシュ、チルダ装飾を付与します。"
+    },
+    "upside-down-text": {
+      "name": "上下反転テキスト生成",
+      "shortDesc": "文字・数字・記号を上下逆さまに反転し、文字順の逆転または維持を選んで変換します。"
+    },
+    "character-counter": {
+      "name": "文字数カウンター",
+      "shortDesc": "Unicode 書記素数、空白除外文字数、UTF-8 バイト数、文字種別をリアルタイムで集計します。"
+    },
+    "duplicate-word-finder": {
+      "name": "重複単語ファインダー",
+      "shortDesc": "出現回数・割合・ストップワード除外・CSV 書き出し付きで文章内の重複単語を検出します。"
+    },
+    "extract-emails": {
+      "name": "メールアドレス抽出",
+      "shortDesc": "生テキストからすべてのメールアドレスを抽出し、重複排除・並び替え・TXT/CSV 出力を行います。"
+    },
+    "extract-hashtags": {
+      "name": "ハッシュタグ抽出",
+      "shortDesc": "キャプションやメモ、文字起こしから Unicode 対応の #ハッシュタグを重複なしで即座に抽出します。"
+    },
+    "extract-mentions": {
+      "name": "メンション抽出",
+      "shortDesc": "メールアドレスを誤検出せずに @username ハンドルや SNS メンションのみを抽出します。"
+    },
+    "extract-numbers": {
+      "name": "数値抽出ツール",
+      "shortDesc": "テキスト内の整数・小数を抽出し、合計・最小・最大・平均値を自動で算出します。"
+    },
+    "extract-phone-numbers": {
+      "name": "電話番号抽出",
+      "shortDesc": "雑多なテキストから国際・国内の電話番号を検出し、重複削除や CSV 書き出しに対応します。"
+    },
+    "extract-urls": {
+      "name": "URL 抽出ツール",
+      "shortDesc": "末尾の句読点を含めずに HTTP・HTTPS・www 形式の Web リンクをきれいに抽出します。"
+    },
+    "line-counter": {
+      "name": "行数カウンター",
+      "shortDesc": "総行数、非空行数、空行数、最大行長、LF/CRLF 改行コード種別をカウント・判定します。"
+    },
+    "paragraph-counter": {
+      "name": "段落カウンター",
+      "shortDesc": "段落数をカウントし、1段落あたりの平均単語数・文数・文字数を確認できます。"
+    },
+    "reading-time": {
+      "name": "読了時間計算ツール",
+      "shortDesc": "カスタマイズ可能な WPM 速度プリセットを使って黙読時間とスピーチ所要時間を見積もります。"
+    },
+    "repeated-phrase-finder": {
+      "name": "頻出フレーズ抽出",
+      "shortDesc": "原稿内で繰り返される2〜8語の n-gram フレーズを頻度表と CSV 出力付きで発見します。"
+    },
+    "sentence-counter": {
+      "name": "文数カウンター",
+      "shortDesc": "ロケール対応のセグメンテーションで文数を数え、最短・最長・平均の文長を分析します。"
+    },
+    "text-analyzer": {
+      "name": "テキスト総合解析",
+      "shortDesc": "可読性スコア、語彙多様性、出現頻度テーブルを含む包括的なローカルテキスト分析を実行します。"
+    },
+    "whitespace-visualizer": {
+      "name": "空白・制御文字ビジュアライザー",
+      "shortDesc": "見えにくい半角スペース (·)、タブ (→)、改行 (↵)、ノーブレークスペース、ゼロ幅文字を可視化します。"
+    },
+    "word-counter": {
+      "name": "単語数カウンター",
+      "shortDesc": "総単語数、ユニーク語彙数、平均単語長、最長単語をオフラインで正確にカウントします。"
+    },
+    "find-replace": {
+      "name": "検索と置換",
+      "shortDesc": "複数行テキストを対象に通常の文字列や安全な正規表現を使ってローカルで検索・置換します。"
+    },
+    "line-numbers": {
+      "name": "行番号追加ツール",
+      "shortDesc": "開始番号、区切り文字、ゼロ埋め桁数を指定して各行の先頭に行番号を付与します。"
+    },
+    "lorem-ipsum": {
+      "name": "Lorem Ipsum 生成",
+      "shortDesc": "ダミーテキストを段落・文・単語単位でブラウザ内にオフライン生成します。"
+    },
+    "remove-duplicate-lines": {
+      "name": "重複行削除",
+      "shortDesc": "元の行順や大文字・小文字の区別オプションを保ったまま重複行を取り除きます。"
+    },
+    "remove-empty-lines": {
+      "name": "空行削除",
+      "shortDesc": "貼り付けたテキストやログから空行や空白のみの行をきれいに除去します。"
+    },
+    "remove-extra-spaces": {
+      "name": "余分なスペース削除",
+      "shortDesc": "連続するスペースやタブをまとめ、行端の空白や不要な空行を整理します。"
+    },
+    "reverse-lines": {
+      "name": "行順反転ツール",
+      "shortDesc": "テキストブロックやリストの行の並びを下から上へ逆順に反転します。"
+    },
+    "shuffle-lines": {
+      "name": "行シャッフル",
+      "shortDesc": "偏りのない Fisher-Yates アルゴリズムで行の順番をランダムに並び替えます。"
+    },
+    "smart-quotes": {
+      "name": "スマートクォート変換",
+      "shortDesc": "ASCII の直線クォートとタイポグラフィ向けの曲がった引用符・ダッシュを相互変換します。"
+    },
+    "sort-lines": {
+      "name": "行ソートツール",
+      "shortDesc": "行をアルファベット順、自然順、数値順、または文字数順で並び替えます。"
+    },
+    "strip-html-tags": {
+      "name": "HTML タグ除去",
+      "shortDesc": "script や style ブロックを除外しながら HTML マークアップからきれいなプレーンテキストを抽出します。"
+    },
+    "text-cleaner": {
+      "name": "テキストクリーナー",
+      "shortDesc": "改行コードの統一、ゼロ幅文字の除去、乱れたスペースの整理をまとめて行います。"
+    },
+    "text-diff": {
+      "name": "テキスト差分比較",
+      "shortDesc": "2つのテキストを行・単語・文字単位で横並び比較し、パッチ形式で書き出します。"
+    },
+    "trim-whitespace": {
+      "name": "行頭・行末空白トリミング",
+      "shortDesc": "すべての行から先頭・末尾または外側の余分な空白を一括削除します。"
+    },
+    "html-to-markdown": {
+      "name": "HTML → Markdown 変換",
+      "shortDesc": "サニタイズされた HTML マークアップを ATX または Setext 形式のきれいな Markdown に変換します。"
+    },
+    "latex-editor": {
+      "name": "LaTeX エディタ",
+      "shortDesc": "BusyTeX WebAssembly を使って LaTeX プロジェクトの作成と PDF コンパイルを100%ローカルで実行します。"
+    },
+    "markdown-diff": {
+      "name": "Markdown 差分比較",
+      "shortDesc": "2つの Markdown 文書をソース差分とサニタイズ済み HTML プレビューの両方で比較します。"
+    },
+    "markdown-editor": {
+      "name": "Markdown エディタ",
+      "shortDesc": "KaTeX 数式対応の GFM Markdown を DOMPurify サニタイズ済みライブプレビュー付きで編集します。"
+    },
+    "markdown-formatter": {
+      "name": "Markdown 整形ツール",
+      "shortDesc": "Markdown の見出しスペース、箇条書き記号、コードフェンスの書式を統一します。"
+    },
+    "markdown-link-extractor": {
+      "name": "Markdown リンク抽出",
+      "shortDesc": "Markdown からインラインリンク、画像、オートリンク、参照定義 URL を一覧抽出します。"
+    },
+    "markdown-preview": {
+      "name": "Markdown プレビュー",
+      "shortDesc": "DOMPurify による厳格なサニタイズのもとで Markdown と KaTeX 数式を安全にプレビューします。"
+    },
+    "markdown-to-html": {
+      "name": "Markdown → HTML 変換",
+      "shortDesc": "GitHub Flavored Markdown を XSS 対策済みのクリーンな HTML にコンパイルします。"
+    },
+    "markdown-toc": {
+      "name": "Markdown 目次 (TOC) 生成",
+      "shortDesc": "重複アンカーを回避した入れ子構造の目次リンクを Markdown 見出しから自動生成します。"
+    },
+    "ascii-converter": {
+      "name": "ASCII 文字コード変換",
+      "shortDesc": "ASCII テキストと10進数・16進数・8進数・2進数の文字コードをローカルで相互変換します。"
+    },
+    "ascii-table": {
+      "name": "ASCII 文字コード表",
+      "shortDesc": "0〜127の完全な ASCII 文字テーブルを10進・16進・8進・2進表現付きで閲覧・検索できます。"
+    },
+    "base32-encoder": {
+      "name": "Base32 エンコード＆デコード",
+      "shortDesc": "RFC 4648 準拠の Base32 で UTF-8 テキストをエンコード／デコードし、パディングや大文字小文字も制御できます。"
+    },
+    "base64": {
+      "name": "Base64 エンコーダー",
+      "shortDesc": "UTF-8 テキストやローカルファイルを標準または URL セーフな Base64 にブラウザ内で変換します。"
+    },
+    "base64-decode": {
+      "name": "Base64 デコーダー",
+      "shortDesc": "標準または URL セーフな Base64 文字列を外部送信なしで読みやすい UTF-8 テキストへ復元します。"
+    },
+    "binary-converter": {
+      "name": "2進数バイナリ変換",
+      "shortDesc": "UTF-8 テキストを8ビットの2進数バイト列へ変換したり、2進数列をテキストに戻したりします。"
+    },
+    "code-point-converter": {
+      "name": "Unicode コードポイント変換",
+      "shortDesc": "テキストを U+XXXX 形式や10進の Unicode コードポイントへ変換し、逆にテキストへ復元します。"
+    },
+    "hex-decoder": {
+      "name": "16進数 (Hex) デコーダー",
+      "shortDesc": "空白・コロン・0x 区切りなどの16進数バイト列を UTF-8 テキストにデコードします。"
+    },
+    "hex-encoder": {
+      "name": "16進数 (Hex) エンコーダー",
+      "shortDesc": "UTF-8 テキストを区切り文字、接頭辞、大文字・小文字を設定して16進数バイト列にエンコードします。"
+    },
+    "html-decode": {
+      "name": "HTML エンティティデコーダー",
+      "shortDesc": "名前付き・10進・16進の HTML 文字参照を元のプレーンテキストにデコードします。"
+    },
+    "html-entities": {
+      "name": "HTML エンティティエンコーダー",
+      "shortDesc": "HTML の特殊文字や非 ASCII 記号を名前付きまたは数値文字参照へエスケープします。"
+    },
+    "morse-code": {
+      "name": "モールス信号翻訳",
+      "shortDesc": "テキストと ITU モールス符号を相互変換し、Web Audio によるトーン再生も行えます。"
+    },
+    "octal-converter": {
+      "name": "8進数コンバーター",
+      "shortDesc": "UTF-8 テキストを8進数バイト表記に変換したり、8進数列からテキストを復元したりします。"
+    },
+    "rot13": {
+      "name": "ROT13 / ROT47 暗号変換",
+      "shortDesc": "対称換字式の ROT13 英字シフトおよび印字可能 ASCII 全域の ROT47 変換を行います。"
+    },
+    "unicode-converter": {
+      "name": "Unicode エスケープ変換",
+      "shortDesc": "UTF-8 テキストと \\uXXXX、\\u{XXXXX}、CSS Unicode エスケープシーケンスを相互変換します。"
+    },
+    "unicode-inspector": {
+      "name": "Unicode インスペクター",
+      "shortDesc": "各文字のコードポイント、UTF-8 バイト列、UTF-16 単位、ブロック、各種エスケープ表記をローカル解析します。"
+    },
+    "url-decoder": {
+      "name": "URL デコーダー",
+      "shortDesc": "パーセントエンコードされた URL コンポーネントや完全な URI を読みやすい UTF-8 文字列に戻します。"
+    },
+    "url-encoder": {
+      "name": "URL エンコーダー",
+      "shortDesc": "クエリパラメータや URL 全体をブラウザ内で安全な UTF-8 パーセントエンコーディングに変換します。"
+    },
+    "css-formatter": {
+      "name": "CSS フォーマッター",
+      "shortDesc": "圧縮されたり崩れたりした CSS スタイルシートを適切なインデントとルール間隔で整形します。"
+    },
+    "css-minifier": {
+      "name": "CSS 圧縮 (Minify)",
+      "shortDesc": "calc() などを壊さずにコメントと余分な空白を削除して CSS ルールを軽量化します。"
+    },
+    "csv-to-sql": {
+      "name": "CSV → SQL 変換",
+      "shortDesc": "CSV や TSV スプレッドシートを SQL の INSERT 文および任意の CREATE TABLE DDL に変換します。"
+    },
+    "html-formatter": {
+      "name": "HTML フォーマッター",
+      "shortDesc": "pre や script ブロックの原文を保ちながら HTML5 文書を正確なインデントで整形します。"
+    },
+    "html-minifier": {
+      "name": "HTML 圧縮 (Minify)",
+      "shortDesc": "インラインテキストの表示を崩さずに HTML のコメント除去と過剰な空白圧縮を行います。"
+    },
+    "json-escape": {
+      "name": "JSON エスケープ",
+      "shortDesc": "生テキスト、引用符、改行、制御文字を JSON 文字列として安全な形式にエスケープします。"
+    },
+    "json-flatten": {
+      "name": "JSON フラット化",
+      "shortDesc": "ネストされた JSON オブジェクトや配列を区切り文字付きの1階層キーパスへ展開します。"
+    },
+    "json-minifier": {
+      "name": "JSON 圧縮 (Minify)",
+      "shortDesc": "余分な空白を取り除きながら構文検証もローカルで行い、JSON ペイロードをコンパクトにします。"
+    },
+    "json-path": {
+      "name": "JSONPath テスター",
+      "shortDesc": "JSONPath セレクター、スライス、再帰降下、フィルター式を使って JSON ドキュメントをクエリします。"
+    },
+    "json-sort-keys": {
+      "name": "JSON キー並び替え",
+      "shortDesc": "JSON オブジェクトのキーを再帰的に昇順または降順のアルファベット順へ整列します。"
+    },
+    "json-to-sql": {
+      "name": "JSON → SQL 変換",
+      "shortDesc": "JSON オブジェクトや配列から SQL INSERT 文とテーブルスキーマを直接生成します。"
+    },
+    "json-to-typescript": {
+      "name": "JSON → TypeScript 型生成",
+      "shortDesc": "サンプル JSON ペイロードからクリーンな TypeScript インターフェースとユニオン型を推論します。"
+    },
+    "json-unescape": {
+      "name": "JSON アンエスケープ",
+      "shortDesc": "エスケープされた JSON 文字列を元の改行を含む読みやすいプレーンテキストに復元します。"
+    },
+    "json-unflatten": {
+      "name": "JSON アンフラット化",
+      "shortDesc": "区切り文字で連結されたフラットなキーからネストされた JSON オブジェクトや配列を再構築します。"
+    },
+    "sql-formatter": {
+      "name": "SQL フォーマッター",
+      "shortDesc": "PostgreSQL、MySQL、SQLite、BigQuery、T-SQL 各方言の SQL クエリを見やすく整形します。"
+    },
+    "sql-in-clause": {
+      "name": "SQL IN 句ジェネレーター",
+      "shortDesc": "ID や文字列のリストをそのまま貼り付けられる SQL の IN / NOT IN フィルター句に変換します。"
+    },
+    "sql-insert-generator": {
+      "name": "SQL INSERT 文ジェネレーター",
+      "shortDesc": "CSV、TSV、JSON の表形式レコードからバッチ処理された SQL INSERT 文を作成します。"
+    },
+    "sql-minifier": {
+      "name": "SQL 圧縮 (Minify)",
+      "shortDesc": "文字列リテラルを保護しつつコメントと余分な空白を削って SQL クエリを短縮します。"
+    },
+    "xml-formatter": {
+      "name": "XML フォーマッター",
+      "shortDesc": "属性、コメント、CDATA セクションを保持したまま XML 文書をきれいにインデント整形します。"
+    },
+    "xml-validator": {
+      "name": "XML バリデーター",
+      "shortDesc": "行・列位置を特定する診断情報と構造統計付きで XML の整形式をチェックします。"
+    },
+    "yaml-formatter": {
+      "name": "YAML フォーマッター",
+      "shortDesc": "インデント統一、キー並び替え、マルチドキュメント対応で YAML 設定ファイルを正規化します。"
+    },
+    "yaml-json": {
+      "name": "YAML / JSON 相互変換",
+      "shortDesc": "入力形式を自動判別しながら YAML と JSON をシームレスに相互変換します。"
+    },
+    "axios-generator": {
+      "name": "Axios リクエスト生成",
+      "shortDesc": "ヘッダー、クエリパラメータ、認証、ボディを含む JavaScript / TypeScript 向け Axios コードを生成します。"
+    },
+    "cidr-splitter": {
+      "name": "CIDR サブネット分割",
+      "shortDesc": "IPv4 または IPv6 の CIDR ネットワークブロックを均等な小規模サブネットとホスト範囲に分割します。"
+    },
+    "curl-converter": {
+      "name": "cURL コンバーター",
+      "shortDesc": "cURL コマンドをローカルで解析し、Fetch、Axios、HTTPie のスニペットに変換します。"
+    },
+    "curl-generator": {
+      "name": "cURL コマンド生成",
+      "shortDesc": "メソッド、ヘッダー、認証、ペイロードを指定してそのまま実行できる1行または複数行の cURL コマンドを作成します。"
+    },
+    "fetch-generator": {
+      "name": "Fetch API コード生成",
+      "shortDesc": "ヘッダーや JSON 処理を備えた標準準拠の JavaScript / TypeScript fetch() スニペットを作成します。"
+    },
+    "github-url-parser": {
+      "name": "GitHub URL パーサー",
+      "shortDesc": "GitHub リンクからオーナー、リポジトリ、ブランチ、パス、Raw URL、API エンドポイント、git clone コマンドを抽出します。"
+    },
+    "http-client": {
+      "name": "HTTP リクエストクライアント",
+      "shortDesc": "ヘッダー、クエリパラメータ、cURL 書き出し付きでブラウザからオンデマンドに HTTP リクエストを組み立て送信します。"
+    },
+    "http-headers-reference": {
+      "name": "HTTP ヘッダーリファレンス",
+      "shortDesc": "CORS、キャッシュ、セキュリティ、認証、ルーティングに関するリクエスト／レスポンス HTTP ヘッダーを検索できます。"
+    },
+    "http-status": {
+      "name": "HTTP ステータスコード一覧",
+      "shortDesc": "1xx〜5xx の HTTP ステータスコードを RFC 解説、キャッシュ可否、リトライ指針付きで閲覧・検索します。"
+    },
+    "httpie-generator": {
+      "name": "HTTPie コマンド生成",
+      "shortDesc": "型付き JSON フィールド、クエリパラメータ、ヘッダー、認証を含む簡潔な HTTPie CLI コマンドを生成します。"
+    },
+    "ip-converter": {
+      "name": "IP アドレス変換",
+      "shortDesc": "IPv4/IPv6 アドレスをドット表記、32/128ビット整数、16進、2進、8進、PTR 形式の間で相互変換します。"
+    },
+    "ip-range-to-cidr": {
+      "name": "IP 範囲 → CIDR 集約",
+      "shortDesc": "任意の開始〜終了 IPv4/IPv6 アドレス範囲を最小数のアライン済み CIDR ブロック列へ集約します。"
+    },
+    "ipv6-calculator": {
+      "name": "IPv6 サブネット計算",
+      "shortDesc": "正確な BigInt 演算を用いて 128 ビット IPv6 CIDR ブロックの省略・展開・サブネット分割を行います。"
+    },
+    "mime-lookup": {
+      "name": "MIME タイプ検索",
+      "shortDesc": "MIME メディアタイプ、拡張子、圧縮適性、テキスト／バイナリ区分をオフラインで調べられます。"
+    },
+    "query-string-builder": {
+      "name": "クエリ文字列ビルダー",
+      "shortDesc": "キーと値のペアから並び替え・スペース形式指定付きで URL エンコード済みクエリ文字列と完全な URL を組み立てます。"
+    },
+    "query-string-parser": {
+      "name": "クエリ文字列パーサー",
+      "shortDesc": "URL クエリ文字列をキー値テーブル、重複キー配列、ブラケット記法のネスト JSON に分解します。"
+    },
+    "subnet-calculator": {
+      "name": "IPv4 サブネット計算",
+      "shortDesc": "CIDR やネットマスクから IPv4 ネットワーク、ブロードキャスト、ワイルドカード、利用可能ホスト範囲、2進表現を算出します。"
+    },
+    "url-cleaner": {
+      "name": "URL トラッキング除去",
+      "shortDesc": "1件または複数行の URL リストから UTM、fbclid、gclid や任意の計測パラメータを一括削除します。"
+    },
+    "url-parser": {
+      "name": "URL パーサー",
+      "shortDesc": "任意の URL をスキーム、認証情報、ホスト、ポート、パスセグメント、クエリパラメータ、フラグメントに分解します。"
+    },
+    "utm-builder": {
+      "name": "UTM キャンペーン URL 生成",
+      "shortDesc": "utm_source、utm_medium、utm_campaign、term、content を備えた計測用マーケティング URL を作成します。"
+    },
+    "utm-cleaner": {
+      "name": "UTM パラメータ除去",
+      "shortDesc": "機能上必要なクエリパラメータを残したまま、1件または複数の URL から utm_* キャンペーンタグを削除します。"
+    },
+    "chmod-calculator": {
+      "name": "Chmod パーミッション計算",
+      "shortDesc": "Unix ファイル権限を8進数 (755)、シンボル表記 (rwxr-xr-x)、チェックボックスで相互変換します。"
+    },
+    "conventional-commit": {
+      "name": "Conventional Commit ビルダー",
+      "shortDesc": "Conventional Commits v1.0.0 準拠のヘッダー、スコープ、破壊的変更、フッターを作成・検証します。"
+    },
+    "cron-helper": {
+      "name": "Cron 式ヘルパー",
+      "shortDesc": "5フィールドの Cron スケジュールをわかりやすい文章で解説し、次回以降の実行予定時刻をプレビューします。"
+    },
+    "diff-checker": {
+      "name": "差分チェッカー (Diff)",
+      "shortDesc": "2つのテキストやコード断片を並列表示、インライン表示、ユニファイドパッチ形式でローカル比較します。"
+    },
+    "git-branch-name": {
+      "name": "Git ブランチ名ジェネレーター",
+      "shortDesc": "Issue ID とタスク名から Git で有効なクリーンなブランチ名と checkout コマンドを生成します。"
+    },
+    "git-commands": {
+      "name": "Git コマンドリファレンス",
+      "shortDesc": "ブランチ、stash、reset など定番の Git ワークフローを検索し、対話的にコマンドをカスタマイズできます。"
+    },
+    "gitignore-generator": {
+      "name": ".gitignore ジェネレーター",
+      "shortDesc": "言語、フレームワーク、IDE、OS 向けの厳選された .gitignore テンプレートを組み合わせて生成します。"
+    },
+    "hash-generator": {
+      "name": "ハッシュ＆HMAC 生成",
+      "shortDesc": "テキストやローカルファイルに対して MD5、SHA-1、SHA-256、SHA-384、SHA-512、HMAC ダイジェストを計算します。"
+    },
+    "jwt-decoder": {
+      "name": "JWT デコーダー",
+      "shortDesc": "JSON Web Token のヘッダー、クレーム、有効期限を確認し、HS256/384/512 署名をオフライン検証します。"
+    },
+    "jwt-generator": {
+      "name": "JWT ジェネレーター",
+      "shortDesc": "カスタムクレームを指定して HMAC JSON Web Token (HS256, HS384, HS512) をローカルで生成・署名します。"
+    },
+    "nanoid-generator": {
+      "name": "NanoID ジェネレーター",
+      "shortDesc": "カスタム文字長、文字セット、エントロピー統計付きで暗号論的に安全な NanoID を生成します。"
+    },
+    "regex-escape": {
+      "name": "正規表現エスケープ＆復元",
+      "shortDesc": "通常の文字列を正規表現リテラル向けに安全にエスケープし、または元のテキストへアンエスケープします。"
+    },
+    "regex-library": {
+      "name": "正規表現パターン集",
+      "shortDesc": "メール、URL、IPv4、UUID、SemVer など検証済み・ReDoS 対策済みの正規表現パターンを一覧検索できます。"
+    },
+    "regex-match-extractor": {
+      "name": "正規表現マッチ抽出",
+      "shortDesc": "正規表現の一致文字列やキャプチャグループをすべて抽出し、重複排除リスト・JSON 配列・CSV で出力します。"
+    },
+    "regex-splitter": {
+      "name": "正規表現テキスト分割",
+      "shortDesc": "正規表現でテキストを分割し、前後空白トリミングや空要素除外、JSON/CSV 書き出しに対応します。"
+    },
+    "regex-tester": {
+      "name": "正規表現テスター",
+      "shortDesc": "リアルタイム一致ハイライト、キャプチャグループ表示、置換プレビュー、ReDoS 保護付きで正規表現をテストします。"
+    },
+    "semver-calculator": {
+      "name": "SemVer バージョン範囲計算",
+      "shortDesc": "セマンティックバージョンを繰り上げ計算し、キャレット・チルダ・ハイフン・OR 範囲の適合判定を行います。"
+    },
+    "semver-parser": {
+      "name": "SemVer パーサー＆比較",
+      "shortDesc": "SemVer 2.0.0 文字列をメジャー、マイナー、パッチ、プレリリース、ビルド要素に分解して優先度を比較します。"
+    },
+    "timestamp-converter": {
+      "name": "タイムスタンプ変換",
+      "shortDesc": "Unix エポック（秒/ミリ秒/マイクロ秒/ナノ秒）、ISO 8601、RFC 2822、相対時刻、世界タイムゾーンを相互変換します。"
+    },
+    "uuid-generator": {
+      "name": "UUID 生成＆インスペクター",
+      "shortDesc": "RFC 4122 v4 や時系列順 RFC 9562 v7 の UUID を一括生成し、既存 UUID の詳細も解析できます。"
+    },
+    "browser-info": {
+      "name": "ブラウザ環境インスペクター",
+      "shortDesc": "ネットワーク通信ゼロでブラウザエンジン、ビューポート、画面指標、CPU コア数、対応 Web API を調べます。"
+    },
+    "code-to-image": {
+      "name": "コード画像化ツール",
+      "shortDesc": "シンタックスハイライト付きコードをテーマ・ウィンドウ枠付きのカスタムキャンバスに描画して PNG 書き出しします。"
+    },
+    "css-playground": {
+      "name": "CSS プレイグラウンド",
+      "shortDesc": "厳格なサンドボックス化 iframe プレビュー内で CSS ルールと HTML マークアップをリアルタイムに試せます。"
+    },
+    "html-playground": {
+      "name": "HTML プレイグラウンド",
+      "shortDesc": "ネットワーク隔離されたサンドボックス iframe 内で HTML・CSS・JavaScript を安全に記述・プレビューできます。"
+    },
+    "javascript-playground": {
+      "name": "JavaScript プレイグラウンド",
+      "shortDesc": "隔離サンドボックス内で JavaScript スニペットをローカル実行し、console 出力や戻り値を確認します。"
+    },
+    "keyboard-tester": {
+      "name": "キーボードテスター",
+      "shortDesc": "各キーの反応を確かめ、KeyboardEvent の key、code、location、修飾キー状態をリアルタイムで検査します。"
+    },
+    "mock-csv": {
+      "name": "モック CSV ジェネレーター",
+      "shortDesc": "カラム構成、区切り文字、シード値をカスタマイズしてリアルなローカル CSV データセットを生成・ダウンロードします。"
+    },
+    "mock-data-generator": {
+      "name": "モックデータジェネレーター",
+      "shortDesc": "氏名、メール、UUID、価格、日時を含む独自スキーマを設計し、JSON・CSV・SQL をローカル出力します。"
+    },
+    "mock-json": {
+      "name": "モック JSON ジェネレーター",
+      "shortDesc": "再現可能なシード値指定に対応した構造化モック JSON 配列や API レスポンス形式ペイロードを生成します。"
+    },
+    "user-agent": {
+      "name": "User-Agent パーサー",
+      "shortDesc": "現在または任意の User-Agent 文字列をローカル解析し、ブラウザ、エンジン、OS、デバイス情報を特定します。"
+    },
+    "area-converter": {
+      "name": "面積単位変換",
+      "shortDesc": "平方メートル、平方フィート、エーカー、ヘクタール、平方キロメートルを並べて即座に比較・変換します。"
+    },
+    "bytes-converter": {
+      "name": "バイト・データ容量変換",
+      "shortDesc": "ビットとバイトを SI 10進単位 (KB, MB, GB, TB) および IEC 2進単位 (KiB, MiB, GiB, TiB) の間で変換します。"
+    },
+    "dpi-calculator": {
+      "name": "DPI & PPI 計算ツール",
+      "shortDesc": "画面の PPI/DPI、ドットピッチ、メガピクセル、アスペクト比、対角ピクセル数、印刷サイズを算出します。"
+    },
+    "length-converter": {
+      "name": "長さ単位変換",
+      "shortDesc": "メートル法、ヤード・ポンド法、海里、天文学的距離単位を高精度な比較カードで変換します。"
+    },
+    "number-base-converter": {
+      "name": "基数（進数）変換",
+      "shortDesc": "2進数から36進数までの整数・小数を相互変換し、任意精度の BigInt により巨大な数値も正確に扱います。"
+    },
+    "resolution-calculator": {
+      "name": "解像度計算ツール",
+      "shortDesc": "ピクセル寸法から総画素数、約分アスペクト比、対角ピクセル、スケーリング、印刷サイズを解析します。"
+    },
+    "speed-converter": {
+      "name": "速度単位変換",
+      "shortDesc": "m/s、km/h、mph、ノット、フィート毎秒、マッハ、光速をリアルタイムでローカル変換します。"
+    },
+    "temperature-converter": {
+      "name": "温度単位変換",
+      "shortDesc": "摂氏、華氏、ケルビン、ランキン、レオミュール温度を絶対零度チェックと正確な換算式付きで変換します。"
+    },
+    "unit-converter": {
+      "name": "高精度単位コンバーター",
+      "shortDesc": "長さ、重さ、温度、面積、体積、速度、2進/SI バイトを一括で扱えるオールインワン変換ツールです。"
+    },
+    "volume-converter": {
+      "name": "体積・容積単位変換",
+      "shortDesc": "リットル、ミリリットル、立方メートル、米国・英ガロン、カップ、パイント、液量オンスを正確に変換します。"
+    },
+    "weight-converter": {
+      "name": "重さ・質量単位変換",
+      "shortDesc": "キログラム、グラム、ポンド、オンス、ストーン、カラット、メートルトン・英トンを即座に変換します。"
+    },
+    "aspect-ratio": {
+      "name": "アスペクト比計算",
+      "shortDesc": "画像や画面のアスペクト比を約分し、標準規格の判定や縦横比固定でのサイズ拡大縮小計算を行います。"
+    },
+    "average-calculator": {
+      "name": "平均値・代表値計算",
+      "shortDesc": "数値リストから算術平均、中央値、最頻値、幾何平均、調和平均、範囲、標準偏差を算出します。"
+    },
+    "bmi-calculator": {
+      "name": "BMI 計算ツール",
+      "shortDesc": "メートル法・ヤードポンド法で BMI、WHO 判定区分、適正体重範囲、BMI プライム、ポンデラル指数を計算します。"
+    },
+    "calorie-calculator": {
+      "name": "消費カロリー・TDEE 計算",
+      "shortDesc": "Mifflin-St Jeor 式で基礎代謝 (BMR) と1日の必要カロリーを算出し、減量・維持・増量目標と栄養バランスを提案します。"
+    },
+    "exponent-calculator": {
+      "name": "べき乗（指数）計算",
+      "shortDesc": "任意の底を正・負・分数の指数で累乗し、指数表記、逆数、べき乗一覧テーブルを表示します。"
+    },
+    "factorial-calculator": {
+      "name": "階乗計算ツール",
+      "shortDesc": "0! から 1000! までの厳密な BigInt 階乗を桁数、末尾のゼロの個数、二重階乗とともに計算します。"
+    },
+    "fraction-calculator": {
+      "name": "分数計算ツール",
+      "shortDesc": "分数・帯分数の四則演算を BigInt による厳密精度で行い、既約分数と途中計算ステップを表示します。"
+    },
+    "gcd-lcm": {
+      "name": "最大公約数・最小公倍数計算",
+      "shortDesc": "複数の整数に対する最大公約数 (GCD) と最小公倍数 (LCM) をユークリッドの互除法と素因数分解付きで求めます。"
+    },
+    "logarithm-calculator": {
+      "name": "対数 (log) 計算",
+      "shortDesc": "底の変換公式を用い、任意の底 b の対数、自然対数 (ln)、常用対数 (log10)、log2、真数逆算をローカル計算します。"
+    },
+    "modulo-calculator": {
+      "name": "剰余 (Modulo) 計算",
+      "shortDesc": "整数の切り捨て剰余、非負ユークリッド剰余、商、割り切れ判定、モジュラ逆数を計算します。"
+    },
+    "number-to-words": {
+      "name": "数値 → 英語スペル変換",
+      "shortDesc": "整数、小数、負の数、大きな国際単位の数値を英語の基数詞・序数詞の文章に書き下します。"
+    },
+    "pace-calculator": {
+      "name": "ランニングペース計算",
+      "shortDesc": "km とマイル対応でランニングのペース、合計タイム、距離を算出し、フルマラソンまでのラップ予測を表示します。"
+    },
+    "percentage-calculator": {
+      "name": "パーセンテージ計算",
+      "shortDesc": "「Y の X%」「X は Y の何%」「割合から元の数値を逆算」と増減後の合計を簡単に計算します。"
+    },
+    "percentage-change": {
+      "name": "変化率（増減率）計算",
+      "shortDesc": "増加率・減少率、絶対差分、倍率係数、対称パーセント変化率をまとめて算出します。"
+    },
+    "prime-checker": {
+      "name": "素数判定・素因数分解",
+      "shortDesc": "決定論的 BigInt 判定による素数チェック、素因数分解、約数の個数、前後の素数検索を行います。"
+    },
+    "proportion-calculator": {
+      "name": "比例式ソルバー",
+      "shortDesc": "A/B = C/D の比例式から未知の1項目をたすき掛け計算と途中式付きで正確に解きます。"
+    },
+    "quadratic-solver": {
+      "name": "二次方程式ソルバー",
+      "shortDesc": "ax² + bx + c = 0 の実数解・複素共役解、判別式、頂点座標、y 切片を算出します。"
+    },
+    "ratio-calculator": {
+      "name": "比率計算ツール",
+      "shortDesc": "A:B の比率を簡単化し、等価な拡大・縮小比の生成、割合の算出、指定合計の比例配分を行います。"
+    },
+    "roman-numerals": {
+      "name": "ローマ数字変換",
+      "shortDesc": "アラビア整数と正規ローマ数字（数千以上の拡張表記を含む）を双方向に変換します。"
+    },
+    "scientific-calculator": {
+      "name": "関数電卓",
+      "shortDesc": "安全な再帰下降パーサーを用い、DEG/RAD 三角関数、対数、べき乗、定数を含む数式をローカル評価します。"
+    },
+    "scientific-calculator-pro": {
+      "name": "高機能関数電卓 Pro",
+      "shortDesc": "計算履歴テープ、Ans 呼び出し、メモリ (MR/MC/M+/M-)、双曲線関数、nCr/nPr 対応のプログラム風関数電卓です。"
+    },
+    "weighted-average": {
+      "name": "加重平均計算ツール",
+      "shortDesc": "ラベル付き行または一括テキストから加重平均を計算し、各項目の重み比率と寄与度を表示します。"
+    },
+    "amount-in-words": {
+      "name": "金額 → 英語表記変換",
+      "shortDesc": "USD、EUR、GBP、INR（lakh/crore・paise 対応）、JPY の金額を英語の文章表記にローカル変換します。"
+    },
+    "cagr-calculator": {
+      "name": "CAGR（年平均成長率）計算",
+      "shortDesc": "年平均成長率 (CAGR)、総リターン率、倍増年数、年ごとの成長推移予測を計算します。"
+    },
+    "compound-interest": {
+      "name": "複利計算シミュレーター",
+      "shortDesc": "複利頻度や毎月の積立額を設定して複利運用を計算し、書き出し可能な推移表を作成します。"
+    },
+    "discount-calculator": {
+      "name": "割引・セール価格計算",
+      "shortDesc": "割引後の販売価格、重複クーポンの併用割引、総節約額、任意の消費税加算を即座に計算します。"
+    },
+    "electricity-cost-calculator": {
+      "name": "電気代計算ツール",
+      "shortDesc": "家電の消費電力 (W) と電力単価から1日・月間・年間の消費電力量 (kWh) と電気代を見積もります。"
+    },
+    "emi-calculator": {
+      "name": "ローン返済額 (EMI) 計算",
+      "shortDesc": "月々の均等返済額、総利息、繰上返済による節約額を計算し、CSV 出力可能な返済予定表を生成します。"
+    },
+    "fuel-cost-calculator": {
+      "name": "ガソリン・燃料代計算",
+      "shortDesc": "km/マイル、MPG や L/100km の燃費、現地の燃料単価をもとに走行に必要な燃料量と費用を算出します。"
+    },
+    "inflation-calculator": {
+      "name": "インフレ率・購買力計算",
+      "shortDesc": "将来の物価相当額と購買力の目減りを年ごとの一覧表とともに試算します。"
+    },
+    "loan-calculator": {
+      "name": "ローン計算ツール",
+      "shortDesc": "毎月・隔週・毎週の返済額、年利 (APR) ベースの総利息、エクスポート可能な償還表を算出します。"
+    },
+    "mortgage-calculator": {
+      "name": "住宅ローン (PITI) 計算",
+      "shortDesc": "固定資産税、保険料、PMI、管理費 (HOA) を含めた毎月の住宅ローン支払額と完全な償還表を試算します。"
+    },
+    "rule-of-72": {
+      "name": "72の法則計算ツール",
+      "shortDesc": "72の法則を用いた投資資産の倍増・3倍化年数の目安と、厳密な対数計算による結果を並べて確認できます。"
+    },
+    "savings-goal": {
+      "name": "貯蓄目標シミュレーター",
+      "shortDesc": "目標貯蓄額を達成するために必要な毎月または毎週の積立額をインタラクティブな進捗表で算出します。"
+    },
+    "simple-interest": {
+      "name": "単利計算ツール",
+      "shortDesc": "単利の累積利息、日割り・月割り金利、満期時の合計受取額を計算します。"
+    },
+    "sip-calculator": {
+      "name": "積立投資 (SIP) 計算",
+      "shortDesc": "年次増額設定やスケジュール出力に対応した積立投資計画の将来資産額を試算します。"
+    },
+    "split-bill": {
+      "name": "割り勘計算ツール",
+      "shortDesc": "飲食店やグループの会計を税金・チップ・追加料金・端数丸めオプション付きで公平に割り勘します。"
+    },
+    "tip-calculator": {
+      "name": "チップ計算ツール",
+      "shortDesc": "税前・税後基準のチップ額、合計支払額、1人あたりの割り勘金額をプリセット付きで素早く計算します。"
+    },
+    "unit-price": {
+      "name": "単価比較（お得度チェック）",
+      "shortDesc": "g、kg、oz、lb、mL、L、ガロン、個数など異なる内容量と単位の商品を比較して最安単価を見つけます。"
+    },
+    "vat-calculator": {
+      "name": "消費税・VAT/GST 計算",
+      "shortDesc": "税抜価格への税額加算や税込総額からの税額逆算を世界の主要税率プリセット付きで行います。"
+    },
+    "add-days": {
+      "name": "日付の加算・減算",
+      "shortDesc": "任意の日付に年・月・週・日を加算または減算し、ISO 週番号や曜日情報もあわせて確認します。"
+    },
+    "age-calculator": {
+      "name": "年齢計算ツール",
+      "shortDesc": "正確な年齢（歳・月・日）、通算週数、経過時間、次の誕生日までのカウントダウンを算出します。"
+    },
+    "barcode-generator": {
+      "name": "バーコード生成ツール",
+      "shortDesc": "CODE128、CODE39、ITF、MSI 規格の鮮明なバーコードをローカル生成し、SVG・PNG で即座に書き出します。"
+    },
+    "countdown-timer": {
+      "name": "カウントダウンタイマー",
+      "shortDesc": "指定した将来の日時までの残り日・時間・分・秒をリアルタイムで追跡し、完了アラートを鳴らします。"
+    },
+    "date-difference": {
+      "name": "日数差・期間計算",
+      "shortDesc": "2つの日付の正確な間隔を年・月・日・週・平日数・週末日数で計測します。"
+    },
+    "dice-roller": {
+      "name": "サイコロ（ダイス）ローラー",
+      "shortDesc": "ブラウザの暗号論的乱数を用いて標準ダイスや任意の NdS+M 式をロールします。"
+    },
+    "duration-calculator": {
+      "name": "経過時間計算ツール",
+      "shortDesc": "2つのタイムスタンプ間の経過時間を週・日・時間・分・秒単位で算出します。"
+    },
+    "ean-barcode": {
+      "name": "EAN-13 / EAN-8 (JAN) バーコード生成",
+      "shortDesc": "チェックデジット自動計算付きで小売向け EAN-13・EAN-8 バーコードを生成し、SVG/PNG で保存します。"
+    },
+    "iso-8601-formatter": {
+      "name": "ISO-8601 日時フォーマッター",
+      "shortDesc": "任意の日時を UTC、ローカルオフセット、基本短縮形式、週日付、通算日、RFC-2822 文字列へ変換します。"
+    },
+    "pomodoro-timer": {
+      "name": "ポモドーロタイマー",
+      "shortDesc": "作業・小休憩・長休憩の間隔を自由に設定でき、Web Audio チャイム通知付きの集中タイマーです。"
+    },
+    "qr-generator": {
+      "name": "QR コード生成",
+      "shortDesc": "URL やテキストから誤り訂正レベル調整・SVG/PNG 書き出し対応のカスタム QR コードを生成します。"
+    },
+    "qr-scanner": {
+      "name": "QR コードスキャナー",
+      "shortDesc": "画像ファイルまたは Web カメラ映像から外部アップロードなしでローカルに QR コードを読み取ります。"
+    },
+    "random-color": {
+      "name": "ランダムカラー生成",
+      "shortDesc": "暗号論的乱数でランダムな色とパレットを生成し、HEX・RGB・HSL 値やコントラスト目安を表示します。"
+    },
+    "random-name": {
+      "name": "ランダム氏名・ハンドル生成",
+      "shortDesc": "Web Crypto 乱数を使って自然なフルネーム、名、SNS ハンドルをローカル生成します。"
+    },
+    "random-number": {
+      "name": "乱数ジェネレーター",
+      "shortDesc": "crypto.getRandomValues を用いて上下限、重複なし、ソート順を指定した偏りのない整数・小数を生成します。"
+    },
+    "random-picker": {
+      "name": "ランダム抽選＆シャッフル",
+      "shortDesc": "暗号論的に一様なサンプリングでカスタムリストから公平に当選者を選出またはシャッフルします。"
+    },
+    "relative-time": {
+      "name": "相対時刻フォーマッター",
+      "shortDesc": "Intl.RelativeTimeFormat を用いて日時を各言語の自然な相対時刻表現（long / short / narrow）に整形します。"
+    },
+    "stopwatch": {
+      "name": "ストップウォッチ＆ラップタイマー",
+      "shortDesc": "スプリットタイム、ラップ差分、CSV/JSON 書き出しに対応した高精度ブラウザストップウォッチです。"
+    },
+    "time-calculator": {
+      "name": "時間加算・減算計算",
+      "shortDesc": "複数の HH:MM:SS または HH:MM 形式の時間を加減算し、合計時間と10進時間を出力します。"
+    },
+    "timer": {
+      "name": "タイマー",
+      "shortDesc": "クイックプリセット、一時停止・再開、任意の Web Audio チャイム通知を備えたシンプルなカウントダウンタイマーです。"
+    },
+    "timezone-converter": {
+      "name": "タイムゾーン変換",
+      "shortDesc": "サマータイム対応のオフセットと時差表示付きで、IANA タイムゾーン間の日時を変換します。"
+    },
+    "unix-timestamp": {
+      "name": "Unix タイムスタンプ変換",
+      "shortDesc": "Unix エポック秒、ミリ秒、マイクロ秒、ナノ秒を UTC およびローカル日時へ変換します。"
+    },
+    "upc-barcode": {
+      "name": "UPC-A バーコード生成",
+      "shortDesc": "チェックデジット自動計算付きの北米標準12桁 UPC-A バーコードを生成し、SVG/PNG で書き出します。"
+    },
+    "vcard-qr": {
+      "name": "連絡先 (vCard) QR コード生成",
+      "shortDesc": "連絡先情報を読み取り可能な vCard 3.0 QR コードへエンコードし、SVG や PNG でダウンロードします。"
+    },
+    "week-number": {
+      "name": "ISO 週番号検索",
+      "shortDesc": "任意の日付の ISO-8601 週番号、週年、月曜〜日曜の期間、年間通算日、四半期を調べられます。"
+    },
+    "wifi-qr": {
+      "name": "Wi-Fi QR コード生成",
+      "shortDesc": "WPA/WPA2、WEP、オープンネットワーク向けにスキャンで即接続できる Wi-Fi QR コードをオフライン作成します。"
+    },
+    "working-days": {
+      "name": "営業日（稼働日）計算",
+      "shortDesc": "週末の曜日設定や任意の祝日リストを除外して2つの日付の間の営業日数をカウントします。"
+    },
+    "world-clock": {
+      "name": "世界時計",
+      "shortDesc": "カスタマイズ可能な世界各都市の現地時刻、日付、UTC オフセットをリアルタイムで一覧確認します。"
+    },
+    "bill-generator": {
+      "name": "請求明細書ジェネレーター",
+      "shortDesc": "控除や税金を含む明細付き請求書をライブ A4 プレビューで確認しながら作成し、直接 PDF 出力します。"
+    },
+    "break-even-calculator": {
+      "name": "損益分岐点計算",
+      "shortDesc": "損益分岐点販売数量、売上高しきい値、限界利益、目標利益達成ボリュームのシナリオを算出します。"
+    },
+    "commission-calculator": {
+      "name": "歩合・コミッション計算",
+      "shortDesc": "定率または段階累進型の営業インセンティブ、達成ボーナス、実質歩合率を計算します。"
+    },
+    "conversion-rate": {
+      "name": "コンバージョン率 (CVR) 計算",
+      "shortDesc": "訪問者から顧客へのコンバージョン率、訪問者あたり収益、CVR 改善時のリフト予測を計算します。"
+    },
+    "cpc-calculator": {
+      "name": "クリック単価 (CPC) 計算",
+      "shortDesc": "広告予算に対するクリック単価、獲得単価 (CPA)、クリック効率、入札感度を計測します。"
+    },
+    "cpm-calculator": {
+      "name": "インプレッション単価 (CPM) 計算",
+      "shortDesc": "CPM、キャンペーン総費用、表示回数をスケール表付きで相互計算します。"
+    },
+    "credit-note": {
+      "name": "クレジットノート（返金伝票）作成",
+      "shortDesc": "元の請求書番号と税額調整を含む正式な貸方票を作成し、即座に PDF ダウンロードできます。"
+    },
+    "ctr-calculator": {
+      "name": "クリック率 (CTR) 計算",
+      "shortDesc": "クリック率、実効 CPC/CPM 指標、キャンペーンのクリック数予測をローカルで算出します。"
+    },
+    "expense-report": {
+      "name": "経費精算書ジェネレーター",
+      "shortDesc": "仮払金控除や走行距離計算を含む明細付き従業員経費精算書を作成し、印刷用 PDF に出力します。"
+    },
+    "freelance-rate-calculator": {
+      "name": "フリーランス適正単価計算",
+      "shortDesc": "経費、税金、利益バッファー、有給休暇日数を加味して最低限必要な時給・日給・月額顧問料を算出します。"
+    },
+    "invoice-generator": {
+      "name": "請求書ジェネレーター",
+      "shortDesc": "明細行、税金、割引を含む印刷可能な A4 ネオブルータリズム請求書を設計し、ブラウザ内で PDF 出力します。"
+    },
+    "invoice-hours": {
+      "name": "時間制請求書ジェネレーター",
+      "shortDesc": "請求可能なプロジェクト稼働時間と時間単価から整ったタイムシート請求書を作成し、即座に PDF 化します。"
+    },
+    "markup-calculator": {
+      "name": "値入率（マークアップ）計算",
+      "shortDesc": "原価、値入率、販売価格、相当する粗利益率を価格帯テーブルとともに相互変換します。"
+    },
+    "packing-slip": {
+      "name": "梱包明細書（パッキングスリップ）作成",
+      "shortDesc": "SKU 数量、カートン数、商品重量を記載した倉庫向け梱包明細書を作成し、印刷用 PDF で出力します。"
+    },
+    "profit-margin": {
+      "name": "利益率（粗利・純利益）計算",
+      "shortDesc": "粗利額、粗利率、販管費控除後の純利益率、目標利益率ベースの価格設定表を分析します。"
+    },
+    "proforma-invoice": {
+      "name": "プロフォーマインボイス作成",
+      "shortDesc": "インコタームズ、運賃、HS コード詳細を含む出荷前見積インボイスを作成し、複数ページ PDF として書き出します。"
+    },
+    "purchase-order": {
+      "name": "発注書 (PO) ジェネレーター",
+      "shortDesc": "SKU、納期、配送条件を含む正式なベンダー向け発注書を作成し、PDF ダウンロードできます。"
+    },
+    "quote-generator": {
+      "name": "見積書ジェネレーター",
+      "shortDesc": "有効期限とライブ A4 プレビューを備えた明細付きプロジェクト見積書を作成し、PDF で書き出します。"
+    },
+    "receipt-generator": {
+      "name": "領収書ジェネレーター",
+      "shortDesc": "支払方法の参照情報と税額合計を記載した領収済みの領収書を発行し、印刷用 PDF で保存します。"
+    },
+    "revenue-calculator": {
+      "name": "売上・収益計算ツール",
+      "shortDesc": "総売上・純売上、割引、税金、MRR/ARR ランレート、販売数量予測を計算します。"
+    },
+    "roas-calculator": {
+      "name": "広告費用対効果 (ROAS) 計算",
+      "shortDesc": "ROAS、ACoS、売上原価控除後の純利益、損益分岐 ROAS 目標を評価します。"
+    },
+    "roi-calculator": {
+      "name": "投資利益率 (ROI) 計算",
+      "shortDesc": "ROI、年率換算 ROI、回収倍率、複数年の複利シナリオを計算します。"
+    },
+    "salary-calculator": {
+      "name": "給与換算シミュレーター",
+      "shortDesc": "時給、日給、週給、隔週給、月給、年収を税引前・税引後内訳付きで相互換算します。"
+    },
+    "csv-analyzer": {
+      "name": "CSV データプロファイラー",
+      "shortDesc": "列のデータ型推論、欠損率、ユニーク数、数値統計サマリーを用いて CSV データセットをローカル分析します。"
+    },
+    "csv-chart": {
+      "name": "CSV チャートビルダー",
+      "shortDesc": "CSV の列から対話的な棒グラフ、折れ線グラフ、円グラフ、散布図を作成し、SVG/PNG でワンクリック書き出しします。"
+    },
+    "csv-cleaner": {
+      "name": "CSV クリーナー",
+      "shortDesc": "余分な空白のトリミング、不可視文字の除去、空行削除、欠損値表記の統一を CSV に対して行います。"
+    },
+    "csv-delimiter-converter": {
+      "name": "CSV 区切り文字変換",
+      "shortDesc": "RFC 4180 準拠の CSV パースを用いてカンマ、タブ、セミコロン、パイプ、任意区切り文字の間で変換します。"
+    },
+    "csv-duplicates": {
+      "name": "CSV 重複行処理",
+      "shortDesc": "全列または指定キー列を基準に CSV の重複行を検出、抽出、マーク、または削除します。"
+    },
+    "csv-formatter": {
+      "name": "CSV フォーマッター",
+      "shortDesc": "等幅の列揃え、最小限のクォート、または厳格な RFC 4180 クォート形式で CSV ファイルを再整形します。"
+    },
+    "csv-merge-columns": {
+      "name": "CSV 列結合ツール",
+      "shortDesc": "任意の区切り文字とクリーンアップ設定で複数の CSV 列を1つの列に結合します。"
+    },
+    "csv-missing": {
+      "name": "CSV 欠損値ハンドラー",
+      "shortDesc": "列ごとの欠損セルを確認し、行削除や定数・平均値・中央値・最頻値・前後補完での補填を行います。"
+    },
+    "csv-sort-filter": {
+      "name": "CSV 並び替え＆フィルター",
+      "shortDesc": "テキスト、数値、正規表現ルールで CSV 行を絞り込み、任意の列で昇順・降順にソートします。"
+    },
+    "csv-split-column": {
+      "name": "CSV 列分割ツール",
+      "shortDesc": "区切り文字や正規表現を使って1つの CSV 列を複数の新しい列へ分割します。"
+    },
+    "csv-studio": {
+      "name": "CSV スタジオ",
+      "shortDesc": "ライブ表グリッド、生テキストエディタ、JSON 書き出し、スキーマ、プロファイリングを備えた3ペイン CSV 統合環境です。"
+    },
+    "csv-to-json": {
+      "name": "CSV → JSON 変換",
+      "shortDesc": "CSV や TSV データを型推論付きの JSON 配列、キー付きマップ、2次元行列、または NDJSON に変換します。"
+    },
+    "csv-to-tsv": {
+      "name": "CSV → TSV 変換",
+      "shortDesc": "カンマ区切りの CSV ファイルをブラウザ内でタブ区切りの TSV 形式へきれいに変換します。"
+    },
+    "csv-validator": {
+      "name": "CSV バリデーター",
+      "shortDesc": "CSV 構文、RFC 4180 クォート、列数の一貫性、重複ヘッダー、空セルを検証します。"
+    },
+    "json-diff": {
+      "name": "JSON 差分比較",
+      "shortDesc": "2つの JSON ドキュメントをパス単位および行単位で構造比較し、キー順や配列順を無視する比較にも対応します。"
+    },
+    "json-formatter": {
+      "name": "JSON フォーマッター",
+      "shortDesc": "3ペインのワークベンチ上で JSON の整形、圧縮、キー並び替え、ツリー／テーブル表示、変換を行えます。"
+    },
+    "json-schema": {
+      "name": "JSON Schema 検証＆生成",
+      "shortDesc": "Draft-07 や 2020-12 スキーマに対して JSON ペイロードを検証し、サンプルデータから新しいスキーマを推論生成します。"
+    },
+    "json-studio": {
+      "name": "JSON スタジオ",
+      "shortDesc": "Raw、Tree、Table、Schema、YAML、CSV タブとライブインスペクターを備えたフル機能の3ペイン JSON 環境です。"
+    },
+    "json-to-csv": {
+      "name": "JSON → CSV 変換",
+      "shortDesc": "ネストされた JSON 配列やオブジェクトをフラット化し、ダウンロード可能な RFC 4180 CSV スプレッドシートに変換します。"
+    },
+    "json-validator": {
+      "name": "JSON バリデーター",
+      "shortDesc": "正確な行・列番号とキャレット位置を示す診断表示と任意の JSONC コメント許可モードで JSON 構文を検証します。"
+    },
+    "json-viewer": {
+      "name": "JSON ビューアー",
+      "shortDesc": "折りたたみ可能なツリー表示、検索、テーブル表示、パスコピーを使って複雑な JSON ペイロードを探索します。"
+    },
+    "percentile-calculator": {
+      "name": "パーセンタイル計算",
+      "shortDesc": "線形補間による任意のパーセンタイル、四分位数、IQR、P1〜P99 一覧表、パーセンタイル順位を計算します。"
+    },
+    "standard-deviation": {
+      "name": "標準偏差計算ツール",
+      "shortDesc": "標本標準偏差・母標準偏差、分散、z スコア、各データの偏差計算ステップを算出します。"
+    },
+    "statistics-calculator": {
+      "name": "記述統計計算ツール",
+      "shortDesc": "平均値、中央値、最頻値、分散、四分位数、外れ値検出、SVG ヒストグラムを含む統計分析を行います。"
+    },
+    "tsv-to-csv": {
+      "name": "TSV → CSV 変換",
+      "shortDesc": "タブ区切りの TSV スプレッドシートを RFC 4180 準拠のカンマ区切り CSV にローカル変換します。"
+    },
+    "decrypt-file": {
+      "name": "ファイル復号ツール",
+      "shortDesc": "AES-256-GCM と PBKDF2-SHA256 を用いて .jkenc バイナリアーカイブをローカル復号し、元のファイル名も復元します。"
+    },
+    "decrypt-text": {
+      "name": "テキスト復号ツール",
+      "shortDesc": "PBKDF2-SHA256 鍵導出による Base64 またはアーマー形式の AES-256-GCM 暗号文をブラウザ内で完全復号します。"
+    },
+    "encrypt-file": {
+      "name": "ファイル暗号化ツール",
+      "shortDesc": "任意のローカルファイルを AES-256-GCM と 250,000 回反復の PBKDF2-SHA256 で自己記述型 .jkenc アーカイブに暗号化します。"
+    },
+    "encrypt-text": {
+      "name": "テキスト暗号化ツール",
+      "shortDesc": "ランダムなソルトと IV を生成し、Web Crypto の AES-256-GCM と PBKDF2-SHA256 で機密テキストをローカル暗号化します。"
+    },
+    "exif-remover": {
+      "name": "EXIF メタデータ削除",
+      "shortDesc": "再圧縮なしの無劣化処理で JPEG の APP1–APP15/COM セグメントや PNG のメタデータチャンク (eXIf, tEXt, zTXt, iTXt) を除去します。"
+    },
+    "exif-viewer": {
+      "name": "EXIF メタデータビューアー",
+      "shortDesc": "写真に埋め込まれた EXIF、GPS 位置座標、IPTC、XMP、カメラ撮影設定をローカルで検査します。"
+    },
+    "file-hash": {
+      "name": "ファイルチェックサム＆ハッシュ検証",
+      "shortDesc": "ローカルファイルの MD5、SHA-1、SHA-256、SHA-384、SHA-512 ハッシュを計算し、期待値との一致を照合します。"
+    },
+    "jwt-inspect": {
+      "name": "JWT セキュリティ診断",
+      "shortDesc": "JSON Web Token のヘッダー、クレーム、セキュリティリスクを監査し、HMAC・RSA・ECDSA・EdDSA 署名を検証します。"
+    },
+    "key-pair-generator": {
+      "name": "暗号鍵ペア生成",
+      "shortDesc": "RSA-OAEP、RSA-PSS、ECDSA (P-256/P-384)、Ed25519 の鍵ペアを SPKI/PKCS#8 PEM および JWK 形式で生成します。"
+    },
+    "passphrase-generator": {
+      "name": "パスフレーズ生成",
+      "shortDesc": "crypto.getRandomValues と任意の区切り文字を使って、覚えやすく高エントロピーな複数単語パスフレーズを作成します。"
+    },
+    "password-generator": {
+      "name": "パスワード生成",
+      "shortDesc": "文字種保証、紛らわしい文字の除外、エントロピー強度メーター付きで暗号論的に安全なパスワードを生成します。"
+    },
+    "pin-generator": {
+      "name": "PIN コード生成",
+      "shortDesc": "同一数字の連続や連番パターンの回避オプション付きでランダムな数字 PIN を生成します。"
+    },
+    "random-base64": {
+      "name": "ランダム Base64 生成",
+      "shortDesc": "暗号論的にランダムなバイト列を生成し、標準 Base64 または URL セーフな Base64URL 文字列として出力します。"
+    },
+    "random-hex": {
+      "name": "ランダム 16進数 (Hex) 生成",
+      "shortDesc": "大文字小文字、区切り文字、0x 接頭辞を選択してランダムな16進数キー、ソルト、バイト列を生成します。"
+    },
+    "random-string": {
+      "name": "ランダム文字列生成",
+      "shortDesc": "英数字、Base58、Base32、URL セーフ、またはカスタム文字セットから偏りのないランダム文字列を生成します。"
+    },
+    "rsa-key-generator": {
+      "name": "RSA 鍵ペア生成",
+      "shortDesc": "2048ビットまたは4096ビットの RSA-OAEP / RSA-PSS 鍵ペアを生成し、PEM・JWK・OpenSSH 形式で書き出します。"
+    },
+    "secret-generator": {
+      "name": "API・環境変数シークレット生成",
+      "shortDesc": "API キー、JWT 署名シークレット、Webhook シークレット、AES-256 鍵、そのまま使える .env 認証情報セットを生成します。"
+    },
+    "ssh-key-generator": {
+      "name": "SSH 鍵生成",
+      "shortDesc": "OpenSSH 形式の Ed25519、RSA、ECDSA 公開鍵・秘密鍵を SHA-256 および MD5 フィンガープリント付きでオフライン生成します。"
+    },
+    "text-redactor": {
+      "name": "個人情報・機密テキスト墨消し",
+      "shortDesc": "メール、電話番号、SSN、Luhn 検証済みカード番号、IPv4、API キー、ReDoS 安全なカスタム正規表現を自動マスクします。"
+    },
+    "totp-generator": {
+      "name": "TOTP 2要素認証コード生成",
+      "shortDesc": "RFC 6238 準拠の SHA-1/256/512 TOTP コード、残り時間カウントダウン、otpauth:// QR コード、トークン検証を実行します。"
+    },
+    "batch-images": {
+      "name": "画像一括変換＆リサイズ",
+      "shortDesc": "複数の画像を PNG、JPEG、WebP の間でローカル一括リサイズ・変換し、ZIP にまとめて書き出します。"
+    },
+    "batch-rename": {
+      "name": "ファイル一括リネーム",
+      "shortDesc": "検索置換、正規表現、接頭辞、連番、大文字小文字ルールで複数ファイルを一括改名し、ZIP で書き出します。"
+    },
+    "duplicate-files": {
+      "name": "重複ファイル検索",
+      "shortDesc": "ストリーミング SHA-256 コンテンツハッシュで完全一致の重複ファイルを検出し、削減可能な容量を算出します。"
+    },
+    "file-compare": {
+      "name": "ファイル比較（バイナリ＆テキスト）",
+      "shortDesc": "2つのファイルをウィンドウ式バイナリバイト差分および行単位テキスト差分で並べて比較します。"
+    },
+    "file-inspector": {
+      "name": "ファイル詳細インスペクター",
+      "shortDesc": "ファイルのマジックバイト、シャノンエントロピー、印字可能テキスト比率、サイズ、SHA-256 チェックサムをローカル解析します。"
+    },
+    "file-size-analyzer": {
+      "name": "ファイルサイズ分析",
+      "shortDesc": "複数ファイルの容量分布をサイズ帯、拡張子、最大ファイル別集計で可視化・分析します。"
+    },
+    "file-type-detector": {
+      "name": "ファイル形式・マジックバイト判定",
+      "shortDesc": "大きなファイルをメモリに全読込することなくヘッダーのマジックバイトから本来のファイル形式を特定します。"
+    },
+    "folder-inspector": {
+      "name": "フォルダー構成インスペクター",
+      "shortDesc": "ディレクトリ階層、フォルダーごとの容量、拡張子内訳を探索し、CSV/JSON レポートとして書き出します。"
+    },
+    "hex-viewer": {
+      "name": "16進数ビューアー＆バイナリ解析",
+      "shortDesc": "File.slice() ウィンドウで巨大なバイナリファイルをページ送り表示し、ASCII 欄やエンディアン別数値デコードを確認します。"
+    },
+    "zip-browser": {
+      "name": "ZIP アーカイブブラウザー",
+      "shortDesc": "ZIP 内のフォルダー階層や圧縮率を閲覧し、個別エントリのプレビューや抽出を行います。"
+    },
+    "zip-create": {
+      "name": "ZIP アーカイブ作成",
+      "shortDesc": "ローカルファイルやカスタムテキストエントリを指定した Deflate 圧縮レベルで ZIP アーカイブにまとめます。"
+    },
+    "zip-tool": {
+      "name": "ZIP アーカイブツールキット",
+      "shortDesc": "ZIP アーカイブ内のエントリ展開、追加、削除、再圧縮をブラウザ内でローカル完結して行います。"
+    },
+    "background-generator": {
+      "name": "CSS 背景ジェネレーター",
+      "shortDesc": "単色ベース、グラデーション、パターン、微細なグレインを重ねた多層 CSS 背景を作成し、PNG 書き出しにも対応します。"
+    },
+    "border-radius": {
+      "name": "CSS 角丸 (Border Radius) 生成",
+      "shortDesc": "通常の4隅角丸や8点指定の有機的なファンシー角丸形状をライブプレビュー付きで作成し、CSS を即座に出力します。"
+    },
+    "clamp-generator": {
+      "name": "CSS Clamp() 計算ツール",
+      "shortDesc": "任意の最小・最大ビューポート幅に応じたフルイドな CSS clamp() タイポグラフィや余白計算式を算出します。"
+    },
+    "color-blindness-simulator": {
+      "name": "色覚多様性シミュレーター",
+      "shortDesc": "Brettel および Viénot モデルを用い、1型・2型・3型色覚や全色覚における配色とコントラストをプレビューします。"
+    },
+    "color-tools": {
+      "name": "カラー変換＆ミキサー",
+      "shortDesc": "Hex、RGB、HSL、HSV、OKLCH、CMYK の各色空間の間で色の変換と混色をブラウザ内でシームレスに行います。"
+    },
+    "contrast-checker": {
+      "name": "WCAG コントラストチェッカー",
+      "shortDesc": "WCAG 2.1 の相対輝度コントラスト比を AA/AAA 基準で計測し、ワンクリックの OKLCH 自動修正案を提示します。"
+    },
+    "css-blob-generator": {
+      "name": "CSS & SVG ブロブ生成",
+      "shortDesc": "複雑さ、コントラスト、シード値を調整して滑らかな有機的 SVG・CSS clip-path ブロブ形状と PNG を生成します。"
+    },
+    "css-button-generator": {
+      "name": "CSS ボタンジェネレーター",
+      "shortDesc": "余白、グラデーション、枠線、影、ホバー状態を設定して対話的なボタンをデザインし、きれいな HTML/CSS を出力します。"
+    },
+    "css-noise-generator": {
+      "name": "CSS ノイズオーバーレイ生成",
+      "shortDesc": "周波数、オクターブ、不透明度を調整できる軽量な SVG feTurbulence データ URI 粒子オーバーレイを作成します。"
+    },
+    "css-pattern-generator": {
+      "name": "CSS パターンジェネレーター",
+      "shortDesc": "ドット、グリッド、斜線ストライプ、市松模様、アイソメトリックタイルなどの純粋な CSS 幾何学背景を作成します。"
+    },
+    "css-shadow": {
+      "name": "CSS Box Shadow ジェネレーター",
+      "shortDesc": "複数の内側 (inset) または外側の box-shadow レイヤーを重ね、オフセット、ぼかし、広がり、不透明度をリアルタイム調整します。"
+    },
+    "font-inspector": {
+      "name": "ローカルフォントインスペクター",
+      "shortDesc": "TTF、OTF、TTC、WOFF1 フォントのヘッダー、SFNT テーブル一覧、メトリクス、名称レコードをアップロードなしで検査します。"
+    },
+    "font-pairing": {
+      "name": "フォントペアリング検証",
+      "shortDesc": "見出し・本文・コード向けの厳選セルフホストおよびシステムフォントの組み合わせを外部通信なしでテストできます。"
+    },
+    "glassmorphism-generator": {
+      "name": "グラスモーフィズム CSS 生成",
+      "shortDesc": "背景ぼかし、彩度、半透明度、シャープな境界ハイライトを調整してすりガラス風カードの CSS を生成します。"
+    },
+    "golden-ratio": {
+      "name": "黄金比計算ツール",
+      "shortDesc": "レイアウトの幅・高さや文字サイズ比率を黄金比 φ (1.618) で分割し、調和のとれたステップ数列を算出します。"
+    },
+    "gradient-generator": {
+      "name": "CSS グラデーション生成",
+      "shortDesc": "マルチストップの線形・放射・扇形 CSS グラデーションを角度操作付きで作成し、高解像度 PNG でも書き出せます。"
+    },
+    "grid-calculator": {
+      "name": "CSS Grid & カラム計算",
+      "shortDesc": "コンテナ仕様からカラム幅、スパン表、ガター、そのまま貼り付けられる CSS Grid テンプレートを算出します。"
+    },
+    "mesh-gradient-generator": {
+      "name": "メッシュグラデーション生成",
+      "shortDesc": "編集可能なカラーノードで多点放射メッシュグラデーションをブレンドし、CSS・SVG・PNG 形式で書き出します。"
+    },
+    "neo-brutalism-generator": {
+      "name": "ネオブルータリズム CSS 生成",
+      "shortDesc": "太い黒枠線、硬質なオフセット影、触覚的なホバー状態を備えた大胆なネオブルータリズムカード CSS を生成します。"
+    },
+    "neumorphism-generator": {
+      "name": "ニューモーフィズム CSS 生成",
+      "shortDesc": "明暗の二重シャドウ高度を調整し、フラット・凹・凸・押下状態のソフト UI サーフェス CSS を作成します。"
+    },
+    "noise-texture-generator": {
+      "name": "ノイズテクスチャ生成",
+      "shortDesc": "Canvas 上でモノクロまたはカラーのprocedural グレインテクスチャを合成し、鮮明な PNG タイルを書き出します。"
+    },
+    "palette-generator": {
+      "name": "カラーパレット生成",
+      "shortDesc": "類似色、補色、トライアド、スプリット補色、単色、濃淡パレットを自動生成し、CSS・SVG で書き出します。"
+    },
+    "pattern-generator": {
+      "name": "SVG パターンジェネレーター",
+      "shortDesc": "水玉、ストライプ、クロスハッチ、波模様、三角、六角形モチーフのシームレスなタイル状 SVG パターンを設計します。"
+    },
+    "px-to-rem": {
+      "name": "PX ↔ REM 単位変換",
+      "shortDesc": "任意のルートフォントサイズを基準に px・rem・em・pt・% を変換し、CSS 内のピクセル値も一括書き換えします。"
+    },
+    "responsive-font-calculator": {
+      "name": "レスポンシブフォント計算",
+      "shortDesc": "モバイルからデスクトップまで対応する行間とフルイド CSS clamp() トークン付きのタイポグラフィスケールを生成します。"
+    },
+    "spacing-calculator": {
+      "name": "スペーシングスケール計算",
+      "shortDesc": "線形・等比・フィボナッチ・ユーティリティ型の余白トークン体系を CSS カスタムプロパティとして構築します。"
+    },
+    "svg-inspector": {
+      "name": "SVG インスペクター",
+      "shortDesc": "DOMPurify で SVG をサニタイズし、viewBox、要素数、パスコマンド、ID、使用カラーパレットを詳しく調べます。"
+    },
+    "svg-optimizer": {
+      "name": "SVG 最適化（軽量化）",
+      "shortDesc": "メタデータ除去、座標値の丸め、空グループの統合をローカルで行い、SVG ファイルを安全にサニタイズ＆圧縮します。"
+    },
+    "svg-to-png": {
+      "name": "SVG → PNG 変換",
+      "shortDesc": "DOMPurify でサニタイズした SVG アートワークを Canvas 上で 1x〜4x 倍率にラスタライズし、即座に PNG 化します。"
+    },
+    "svg-tools": {
+      "name": "SVG スタジオ＆変換",
+      "shortDesc": "SVG のサニタイズ、最適化、解析、CSS Data URI 化、React JSX 変換、PNG 書き出しを1つにまとめた総合ツールです。"
+    },
+    "text-shadow-generator": {
+      "name": "CSS Text Shadow 生成",
+      "shortDesc": "シャープ、レトロ、発光などの CSS text-shadow 効果を重ね合わせ、タイポグラフィ調整とプリセットで確認します。"
+    },
+    "type-scale": {
+      "name": "モジュラータイプスケール生成",
+      "shortDesc": "短二度 (Minor Second) から黄金比まで調和のとれた見出し文字階層を構築し、CSS 変数として書き出します。"
+    },
+    "viewport-calculator": {
+      "name": "ビューポート単位計算",
+      "shortDesc": "スマホ、タブレット、デスクトップの各プリセット環境で vw、vh、vmin、vmax、px の値を相互換算します。"
+    },
+    "instagram-post-image": {
+      "name": "Instagram 投稿画像メーカー",
+      "shortDesc": "1080×1080 正方形の Instagram フィード画像をグラデーション、画像重ね合わせ、安全余白ガイド付きで作成し PNG/JPG/WebP 書き出しします。"
+    },
+    "instagram-story-image": {
+      "name": "Instagram ストーリー画像メーカー",
+      "shortDesc": "縦型 1080×1920 のストーリー＆リールカバーを UI セーフゾーンガイドとカスタム文字付きでローカル作成します。"
+    },
+    "linkedin-banner-image": {
+      "name": "LinkedIn バナー画像メーカー",
+      "shortDesc": "アバター重なり回避ガイド付きの 1584×396 LinkedIn プロフィール背景バナーを作成し、高解像度で即座に保存します。"
+    },
+    "linkedin-post-image": {
+      "name": "LinkedIn 投稿画像メーカー",
+      "shortDesc": "見出し、サブ見出し、バッジピル、ローカル画像オーバーレイを備えた 1200×627 の LinkedIn フィードカードを作成します。"
+    },
+    "og-image-maker": {
+      "name": "OGP 画像メーカー",
+      "shortDesc": "1200×630 の Open Graph リンクプレビュー画像をデザインし、そのまま貼れる HTML の og:・twitter: メタタグも生成します。"
+    },
+    "profile-picture-maker": {
+      "name": "プロフィールアイコン作成",
+      "shortDesc": "800×800 の円形 SNS アバターをボーダーリング、拡大縮小・位置調整付きで作成し、透過 PNG または JPG で出力します。"
+    },
+    "social-image-maker": {
+      "name": "SNS 画像メーカー",
+      "shortDesc": "主要 SNS キャンバスプリセットや任意サイズを切り替え、セーフエリア表示付きでシェア用グラフィックを作成します。"
+    },
+    "social-image-resizer": {
+      "name": "SNS 画像一括リサイズ",
+      "shortDesc": "1枚の画像を複数の SNS アスペクト比（cover/contain/fill）へ一括リサイズし、ZIP にまとめてローカル出力します。"
+    },
+    "x-header-image": {
+      "name": "X ヘッダー画像メーカー",
+      "shortDesc": "アバター干渉回避ガイドとグラデーション背景を備えた 1500×500 の X プロフィールヘッダーをローカル作成します。"
+    },
+    "x-post-image": {
+      "name": "X 投稿画像メーカー",
+      "shortDesc": "太字タイポグラフィ、バッジ、画像スクリム付きの 1200×675 (16:9) X タイムライン画像を作成し PNG/JPG/WebP で保存します。"
+    },
+    "youtube-banner-image": {
+      "name": "YouTube バナー画像メーカー",
+      "shortDesc": "TV・PC・タブレット・モバイル別の切替可能なセーフゾーンガイド付きで 2560×1440 のチャンネルアートを設計します。"
+    },
+    "youtube-thumbnail-image": {
+      "name": "YouTube サムネイルメーカー",
+      "shortDesc": "再生時間バッジのセーフゾーンガイドと高コントラスト装飾付きの 1280×720 サムネイル画像を即座に作成します。"
+    },
+    "caption-formatter": {
+      "name": "SNS キャプション整形ツール",
+      "shortDesc": "Unicode 太字・斜体ハイライト、見やすい箇条書き記号、CTA ブロック、改行維持に対応した SNS 投稿文を作成します。"
+    },
+    "hashtag-formatter": {
+      "name": "ハッシュタグ整形ツール",
+      "shortDesc": "ハッシュタグ一覧の整形、重複削除、ソート、小文字/camelCase/PascalCase 変換を各 SNS の推奨数ヒント付きで行います。"
+    },
+    "line-break-formatter": {
+      "name": "SNS 改行・空行維持ツール",
+      "shortDesc": "空行を不可視スペーサー文字に変換し、Instagram や LinkedIn でも意図した段落間隔が崩れないようにします。"
+    },
+    "social-character-counter": {
+      "name": "SNS 文字数チェッカー",
+      "shortDesc": "X（URL 重み付け計算対応）、Instagram、LinkedIn、TikTok、YouTube、Threads の文字数上限に対してリアルタイムで残数を判定します。"
+    },
+    "thread-splitter": {
+      "name": "スレッド分割ツール",
+      "shortDesc": "長文を単語境界で賢く分割し、1/N・(1)・1. などの連番付きで X や Threads 向けの連続投稿テキストを作成します。"
+    },
+    "avif-to-jpg": {
+      "name": "AVIF → JPG 変換",
+      "shortDesc": "AVIF 画像を汎用性の高い JPG ファイルへ、画質調整と背景塗りつぶし色指定付きで変換します。"
+    },
+    "avif-to-png": {
+      "name": "AVIF → PNG 変換",
+      "shortDesc": "AVIF 画像をアルファ透過情報を維持したままブラウザ内で可逆圧縮 PNG に変換します。"
+    },
+    "batch-compress": {
+      "name": "画像一括圧縮",
+      "shortDesc": "複数の PNG、JPG、WebP 画像をまとめてローカル圧縮し、1つの ZIP ファイルでダウンロードします。"
+    },
+    "batch-convert": {
+      "name": "画像一括フォーマット変換",
+      "shortDesc": "複数の画像を PNG、JPG、WebP、AVIF 間でローカル一括変換し、ZIP アーカイブとして書き出します。"
+    },
+    "batch-crop": {
+      "name": "画像一括トリミング",
+      "shortDesc": "複数の画像を統一されたアスペクト比やピクセル余白で一度に切り抜き、ZIP として出力します。"
+    },
+    "batch-resize": {
+      "name": "画像一括リサイズ",
+      "shortDesc": "幅、高さ、倍率、またはフィット枠を指定して複数の画像をまとめてリサイズし、ZIP で保存します。"
+    },
+    "batch-rotate": {
+      "name": "画像一括回転・反転",
+      "shortDesc": "複数の画像をまとめてローカルで回転・反転処理し、すべての結果を ZIP アーカイブに格納します。"
+    },
+    "bmp-to-png": {
+      "name": "BMP → PNG 変換",
+      "shortDesc": "非圧縮の BMP ビットマップ画像をブラウザ内で直接コンパクトな可逆圧縮 PNG に変換します。"
+    },
+    "circle-crop": {
+      "name": "円形切り抜きツール",
+      "shortDesc": "写真やグラフィックを透過 PNG 背景のきれいな円形アバターに切り抜きます。"
+    },
+    "gif-maker": {
+      "name": "アニメーション GIF 作成",
+      "shortDesc": "複数の画像フレームからフレーム遅延時間、ループ回数、パレット色数を指定してアニメーション GIF を作成します。"
+    },
+    "gif-to-png": {
+      "name": "GIF → PNG フレーム抽出",
+      "shortDesc": "アニメーション GIF を個別の PNG フレームへ分解し、1枚ずつまたは全フレームを ZIP で保存します。"
+    },
+    "image-compress": {
+      "name": "画像圧縮ツール",
+      "shortDesc": "画質スライダーや可逆・減色 PNG 圧縮を用いてブラウザ内で画像のファイルサイズを削減します。"
+    },
+    "image-convert": {
+      "name": "画像形式変換",
+      "shortDesc": "アップロードなしで PNG、JPG、WebP、AVIF 形式間の画像変換をブラウザ上で即座に実行します。"
+    },
+    "image-crop": {
+      "name": "画像切り抜き（トリミング）",
+      "shortDesc": "正確なピクセル座標や 1:1、4:3、16:9 などのプリセット比率で画像をローカル切り抜きします。"
+    },
+    "image-dimensions": {
+      "name": "画像サイズ・寸法インスペクター",
+      "shortDesc": "画像の幅、高さ、アスペクト比、画素数、色深度、アルファチャンネルの有無をローカルで確認します。"
+    },
+    "image-flip": {
+      "name": "画像反転（ミラー）",
+      "shortDesc": "ライブプレビューを確認しながら画像を左右または上下に反転し、劣化なしでローカル保存します。"
+    },
+    "image-optimizer": {
+      "name": "Web 向け画像最適化",
+      "shortDesc": "PNG パレット減色、最大寸法制限、最新フォーマット書き出しを組み合わせて Web 用に画像を最適化します。"
+    },
+    "image-resize": {
+      "name": "画像リサイズ",
+      "shortDesc": "指定ピクセル数、目標の幅・高さ、拡大縮小率、枠内フィットで画像をローカルリサイズします。"
+    },
+    "image-rotate": {
+      "name": "画像回転ツール",
+      "shortDesc": "90°・180°・270° または任意の角度で画像を回転し、透過または指定色の背景で書き出します。"
+    },
+    "image-split": {
+      "name": "画像グリッド分割",
+      "shortDesc": "画像を縦横の行・列数で均等なタイル状に分割し、個別ファイルまたは ZIP としてダウンロードします。"
+    },
+    "image-to-base64": {
+      "name": "画像 → Base64 変換",
+      "shortDesc": "任意の画像を Base64 文字列、Data URL、CSS background-image url()、HTML img タグ形式へ変換します。"
+    },
+    "image-to-ico": {
+      "name": "画像 → ICO アイコン変換",
+      "shortDesc": "16・32・48・256 px の PNG アイコンを内包したマルチサイズ Windows / ファビコン用 .ico ファイルを生成します。"
+    },
+    "image-transform": {
+      "name": "画像トランスフォームスタジオ",
+      "shortDesc": "切り抜き、リサイズ、回転、反転、形式変換を1つの非破壊ローカルスタジオでまとめて実行します。"
+    },
+    "image-viewer": {
+      "name": "画像ビューアー＆透過チェッカー",
+      "shortDesc": "滑らかなパン＆ズーム操作、市松模様の透過グリッド表示、ピクセル詳細確認を備えたローカル画像ビューアーです。"
+    },
+    "jpg-to-png": {
+      "name": "JPG → PNG 変換",
+      "shortDesc": "JPEG 写真をブラウザ内で可逆圧縮 PNG 画像へ変換し、即座にダウンロードできます。"
+    },
+    "jpg-to-webp": {
+      "name": "JPG → WebP 変換",
+      "shortDesc": "圧縮品質を調整しながら JPEG 画像をより軽量で高効率な WebP ファイルに変換します。"
+    },
+    "png-to-jpg": {
+      "name": "PNG → JPG 変換",
+      "shortDesc": "透過領域の塗りつぶし背景色と画質を選択して PNG 画像を JPG に変換します。"
+    },
+    "png-to-webp": {
+      "name": "PNG → WebP 変換",
+      "shortDesc": "アルファ透過を維持したまま PNG 画像を WebP に変換し、ローカルでファイル容量を削減します。"
+    },
+    "rounded-corners": {
+      "name": "画像角丸加工ツール",
+      "shortDesc": "任意の画像に滑らかな角丸を適用し、透過 PNG または指定色の背景で出力します。"
+    },
+    "sprite-sheet-generator": {
+      "name": "スプライトシート生成",
+      "shortDesc": "複数画像を1枚の PNG スプライトシートにまとめ、CSS 座標定義と JSON フレームマップも同時生成します。"
+    },
+    "webp-to-jpg": {
+      "name": "WebP → JPG 変換",
+      "shortDesc": "画質と背景色を設定して WebP 画像を汎用性の高い JPG ファイルに変換します。"
+    },
+    "webp-to-png": {
+      "name": "WebP → PNG 変換",
+      "shortDesc": "透過情報を保ったまま WebP 画像をブラウザ内で直接可逆圧縮 PNG に変換します。"
+    },
+    "blur-image": {
+      "name": "画像ぼかし加工",
+      "shortDesc": "滑らかなガウスぼかしや高速ボックスぼかしを前後比較プレビュー付きでローカル適用します。"
+    },
+    "color-extractor": {
+      "name": "画像カラー抽出",
+      "shortDesc": "K-Means 法やメディアンカット法で画像の主要カラーを抽出し、Hex、CSS、JSON として書き出します。"
+    },
+    "colorize-image": {
+      "name": "画像カラー着色（ティント）",
+      "shortDesc": "モノクロやカラー写真に任意の HSL 色相、彩度、ブレンド強度で色味を着色します。"
+    },
+    "duotone-generator": {
+      "name": "デュオトーン画像生成",
+      "shortDesc": "画像のシャドウとハイライトを2つのカスタムカラーに割り当て、コントラスト調整付きで加工します。"
+    },
+    "edge-detection": {
+      "name": "エッジ検出 (Sobel フィルター)",
+      "shortDesc": "3×3 Sobel 畳み込みカーネルを用い、しきい値やカラー表示モード付きで輪郭と勾配を抽出します。"
+    },
+    "emboss-image": {
+      "name": "エンボス加工",
+      "shortDesc": "調整可能な 3×3 エンボス畳み込みフィルターで方向性のある立体レリーフ質感を生成します。"
+    },
+    "film-grain": {
+      "name": "フィルムグレイン効果",
+      "shortDesc": "強度と粒子の大きさを調整できる自然なモノクロ／カラーのアナログフィルム粒子ノイズを加えます。"
+    },
+    "gamma-correction": {
+      "name": "ガンマ補正",
+      "shortDesc": "256段階のガンマルックアップテーブルを用い、ハイライトを白飛びさせずに中間調の明るさを精密補正します。"
+    },
+    "grayscale-image": {
+      "name": "グレースケール変換",
+      "shortDesc": "Rec.709 輝度、平均値、明度、単一チャンネルの各モードで写真を白黒グレースケールに変換します。"
+    },
+    "green-screen-remover": {
+      "name": "グリーンスクリーン背景透過",
+      "shortDesc": "クロマキーの緑・青背景をエッジのぼかしとスピル抑制付きで切り抜き、透過 PNG にします。"
+    },
+    "halftone-generator": {
+      "name": "ハーフトーン網点加工",
+      "shortDesc": "写真を回転角度付きのモノクロまたは CMYK 印刷風の網点ハーフトーンスクリーンに変換します。"
+    },
+    "hue-shift": {
+      "name": "色相・彩度・明度調整",
+      "shortDesc": "画像の色相を360度回転させ、HSL 彩度と明度をローカルで細かく調整します。"
+    },
+    "image-color-blindness": {
+      "name": "画像の色覚シミュレーション",
+      "shortDesc": "1型・2型・3型色覚および全色覚において画像がどのように見えるかをプレビューします。"
+    },
+    "image-effects": {
+      "name": "画像エフェクトスタジオ",
+      "shortDesc": "明るさ、コントラスト、彩度、ぼかし、シャープ、セピア、周辺減光、フィルム粒子を1つのパイプラインで組み合わせます。"
+    },
+    "image-filters": {
+      "name": "ワンクリック写真フィルター",
+      "shortDesc": "Vivid、Noir、Vintage、Cyberpunk、Blueprint など厳選フィルターを適用強度調整付きで反映します。"
+    },
+    "image-palette": {
+      "name": "画像パレット生成",
+      "shortDesc": "写真からバランスの良い配色パレットを生成し、CSS カスタムプロパティや JSON スウォッチとしてコピーします。"
+    },
+    "image-pixelate": {
+      "name": "モザイク・ピクセル化",
+      "shortDesc": "顔や文字の目隠しやレトロ風加工向けに正方形または円形のモザイクピクセル効果をかけます。"
+    },
+    "invert-image": {
+      "name": "画像色反転（ネガポジ反転）",
+      "shortDesc": "RGB チャンネルを反転してフィルムネガ風や高コントラストの反転画像をブレンド量指定で作成します。"
+    },
+    "photo-to-sketch": {
+      "name": "写真 → 鉛筆スケッチ変換",
+      "shortDesc": "ガウスぼかしと覆い焼きカラー合成を使って写真を鉛筆デッサン風のスケッチに変換します。"
+    },
+    "pixel-art-maker": {
+      "name": "ドット絵（ピクセルアート）変換",
+      "shortDesc": "メディアンカット減色と Floyd-Steinberg ディザリングで画像をレトロな 8-bit ドット絵に変換します。"
+    },
+    "posterize-image": {
+      "name": "ポスタリゼーション加工",
+      "shortDesc": "色チャンネルあたりの階調数を減らし、グラフィックポスターやポップアート調の階調効果を作ります。"
+    },
+    "remove-background": {
+      "name": "画像背景削除（透過）",
+      "shortDesc": "四隅サンプリングとフェザー付き塗りつぶし判定で単色やクリックした背景領域を透過 PNG に切り抜きます。"
+    },
+    "remove-white-background": {
+      "name": "白背景透過ツール",
+      "shortDesc": "隣接フラッドフィルまたは全体しきい値モードで白い紙面やスタジオ白背景を透明化します。"
+    },
+    "sepia-filter": {
+      "name": "セピア調フィルター",
+      "shortDesc": "適用強度を調整しながら写真に温かみのあるアンティークなセピア色調を加えます。"
+    },
+    "sharpen-image": {
+      "name": "画像シャープ化",
+      "shortDesc": "調整可能な 3×3 シャープ畳み込みカーネルを用いて細部の輪郭とくっきり感を強調します。"
+    },
+    "signature-extractor": {
+      "name": "手書き署名抽出ツール",
+      "shortDesc": "紙に書いた署名の写真から背景を取り除いてきれいな透過 PNG を抽出し、インク色の変更にも対応します。"
+    },
+    "solarize-image": {
+      "name": "ソラリゼーション加工",
+      "shortDesc": "輝度しきい値を超えたピクセル値を反転させる古典的な暗室 Sabattier ソラリゼーション効果を適用します。"
+    },
+    "threshold-image": {
+      "name": "画像二値化（固定＆大津の手法）",
+      "shortDesc": "手動しきい値、自動の大津判別分析法、または局所適応二値化とカスタム配色で画像を二値化します。"
+    },
+    "vignette-effect": {
+      "name": "周辺減光（ビネット）効果",
+      "shortDesc": "強度、内径、ぼかし幅、ティント色を調整して周囲を自然に暗くするビネット効果を加えます。"
+    },
+    "add-caption": {
+      "name": "画像キャプションバー追加",
+      "shortDesc": "写真の上部または下部に背景色、余白、文字サイズを調整できる整ったキャプション帯を追加します。"
+    },
+    "add-text-to-image": {
+      "name": "画像文字入れツール",
+      "shortDesc": "画像上の自由な位置に背景バッジ付きの複数スタイルテキストを配置し、PNG/JPG で即座に書き出します。"
+    },
+    "app-icon-generator": {
+      "name": "アプリアイコン一括生成",
+      "shortDesc": "複数サイズの PNG アプリアイコン、Web マニフェスト、favicon.ico をまとめて1つの ZIP に生成します。"
+    },
+    "browser-mockup": {
+      "name": "ブラウザウィンドウモックアップ",
+      "shortDesc": "スクリーンショットをカスタム URL バーとグラデーション背景付きの鮮明なベクターブラウザ枠で装飾します。"
+    },
+    "contact-sheet": {
+      "name": "コンタクトシート（一覧表）作成",
+      "shortDesc": "複数画像を列数、間隔、背景色を設定したラベル付きグリッド一覧画像にまとめます。"
+    },
+    "favicon-generator": {
+      "name": "ファビコン (Favicon) 生成",
+      "shortDesc": "各種標準 PNG サイズ、マルチ解像度 favicon.ico、マニフェスト、HTML link タグ一式を ZIP で生成します。"
+    },
+    "image-border": {
+      "name": "画像枠線・フレーム追加",
+      "shortDesc": "ネオブルータリズム風、ギャラリーマット風、ポラロイド風の枠線を角丸や外側余白付きで追加します。"
+    },
+    "image-combine": {
+      "name": "画像結合（横・縦・グリッド）",
+      "shortDesc": "複数の画像を水平・垂直・グリッド配置で、揃え・間隔・サイズ統一オプション付きで1枚に連結します。"
+    },
+    "image-compare": {
+      "name": "画像比較スライダー",
+      "shortDesc": "2枚の画像を対話的な分割スライダーで並べて比較し、比較状態の PNG 画像も書き出せます。"
+    },
+    "image-metadata": {
+      "name": "画像 EXIF・メタデータビューアー",
+      "shortDesc": "カメラ機種、露出、GPS 座標、IPTC、XMP、寸法メタデータをアップロードなしでローカル確認します。"
+    },
+    "image-redact": {
+      "name": "画像墨消し・モザイク隠し",
+      "shortDesc": "画像上に黒塗り、ぼかし、またはモザイクのマスク矩形を描画し、PNG に完全に焼き込んで保護します。"
+    },
+    "image-to-ascii": {
+      "name": "画像 → アスキーアート変換",
+      "shortDesc": "幅、文字セット、明暗反転を調整して写真やイラストをアスキーアート文字列に変換します。"
+    },
+    "image-watermark": {
+      "name": "画像透かし（ウォーターマーク）入れ",
+      "shortDesc": "透明度、角度、間隔を設定した斜めタイル配置または四隅のテキスト透かしで画像を保護します。"
+    },
+    "laptop-mockup": {
+      "name": "ノート PC モックアップ作成",
+      "shortDesc": "カスタムグラデーション背景の上に配置したベクター製ノート PC フレーム内にアプリの画面をはめ込みます。"
+    },
+    "macos-window-frame": {
+      "name": "macOS ウィンドウ枠装飾",
+      "shortDesc": "ライト／ダークの macOS タイトルバー、信号機ボタン、ドロップシャドウ、グラデーション背景でスクショを飾ります。"
+    },
+    "meme-generator": {
+      "name": "ミーム画像ジェネレーター",
+      "shortDesc": "アップロード画像やサンプル画像に定番の太字縁取り上下キャプションを数秒で追加できます。"
+    },
+    "phone-mockup": {
+      "name": "スマホデバイスモックアップ",
+      "shortDesc": "モバイル画面のスクリーンショットを Dynamic Island 付きのスマートフォンフレームとグラデーション背景に合成します。"
+    },
+    "photo-editor": {
+      "name": "フォトエディタスタジオ",
+      "shortDesc": "明るさ、コントラスト、彩度、ぼかし、切り抜き、回転、反転、ブラシ描画、文字注釈を履歴 Undo/Redo 付きで編集します。"
+    },
+    "placeholder-image": {
+      "name": "ダミー（プレースホルダー）画像生成",
+      "shortDesc": "無地、グリッド、斜線、市松模様のパターンを備えた任意サイズの SVG・PNG ダミー画像を生成します。"
+    },
+    "remove-metadata": {
+      "name": "画像メタデータ削除",
+      "shortDesc": "EXIF、GPS、XMP、PNG テキストチャンクをバイナリレベルまたは新規キャンバス再エンコードできれいに消去します。"
+    },
+    "screenshot-stitch-horizontal": {
+      "name": "スクリーンショット横連結",
+      "shortDesc": "複数のスクリーンショットを高さ揃え、間隔、位置合わせオプション付きで横並びに結合します。"
+    },
+    "screenshot-stitch-vertical": {
+      "name": "スクリーンショット縦連結",
+      "shortDesc": "分割やスクロール撮影された複数のスクリーンショットを縦方向に継ぎ目なく1枚の画像へ連結します。"
+    },
+    "screenshot-studio": {
+      "name": "スクリーンショットスタジオ",
+      "shortDesc": "ネオブルータリズム枠、グラデーション背景、角丸、深いドロップシャドウでスクリーンショットを美しく演出します。"
+    },
+    "text-favicon": {
+      "name": "テキスト・絵文字ファビコン作成",
+      "shortDesc": "文字、モノグラム、絵文字を使った鮮明なファビコンをデザインし、SVG・PNG・マルチサイズ ICO で書き出します。"
+    },
+    "windows-window-frame": {
+      "name": "Windows ウィンドウ枠装飾",
+      "shortDesc": "カスタムタイトル、テーマ、グラデーション背景を備えた Windows 11 風ウィンドウ枠でスクリーンショットを包みます。"
+    },
+    "pdf-booklet": {
+      "name": "PDF 小冊子（ブックレット）面付け",
+      "shortDesc": "PDF ページを4の倍数ページに補完しながら中綴じ見開き2アップの小冊子面付けレイアウトに配置します。"
+    },
+    "pdf-crop": {
+      "name": "PDF ページ余白トリミング",
+      "shortDesc": "PDF の上下左右の不要な余白をポイント、ミリメートル、またはインチ単位できれいに切り落とします。"
+    },
+    "pdf-delete-blank": {
+      "name": "PDF 空白ページ削除",
+      "shortDesc": "ローカルのテキスト抽出とピクセル分散解析を用いて、空のページや白紙スキャンページを検出・削除します。"
+    },
+    "pdf-delete-pages": {
+      "name": "PDF ページ削除",
+      "shortDesc": "サムネイル一覧から特定のページやページ範囲を選択して削除し、残りの文書を書き出します。"
+    },
+    "pdf-duplicate": {
+      "name": "PDF ページ複製",
+      "shortDesc": "選択した PDF ページや文書全体を1回のローカル処理で複数回複製・反復します。"
+    },
+    "pdf-extract": {
+      "name": "PDF ページ抽出",
+      "shortDesc": "個別のページや任意の範囲を抜き出して独立したクリーンな PDF ファイルを作成します。"
+    },
+    "pdf-extract-odd-even": {
+      "name": "PDF 奇数・偶数ページ抽出",
+      "shortDesc": "奇数ページと偶数ページを別々の PDF ファイルまたは1つの ZIP アーカイブに分離します。"
+    },
+    "pdf-flatten": {
+      "name": "PDF フォーム・レイヤー統合（フラット化）",
+      "shortDesc": "対話型 AcroForm 入力欄を固定化したり、ページを静的ラスタライズ PDF シートに統合したりします。"
+    },
+    "pdf-interleave": {
+      "name": "2つの PDF を交互結合（インターリーブ）",
+      "shortDesc": "片面スキャンの裏表結合などに便利な、B 側逆順オプション付きで2つの PDF のページを交互に差し込みます。"
+    },
+    "pdf-margins": {
+      "name": "PDF 余白追加",
+      "shortDesc": "上下左右のカスタム余白と背景塗りつぶし色を指定して PDF ページのキャンバスを拡張します。"
+    },
+    "pdf-merge": {
+      "name": "PDF 結合ツール",
+      "shortDesc": "ファイルごとのページ範囲指定と自由な並び替え順で複数の PDF 文書を1つに結合します。"
+    },
+    "pdf-n-up": {
+      "name": "PDF 割り付け (N-Up) レイアウト",
+      "shortDesc": "A4 または Letter 用紙の1枚あたりに 2・4・6・9 ページをガター間隔調整付きで割り付けます。"
+    },
+    "pdf-organizer": {
+      "name": "ビジュアル PDF ページ整理",
+      "shortDesc": "ライブのローカルサムネイルを見ながらページの並び替え、回転、複製、白紙挿入、削除を行います。"
+    },
+    "pdf-reorder": {
+      "name": "PDF ページ並び替え",
+      "shortDesc": "ドラッグ＆ドロップまたは移動ボタンで PDF ページサムネイルを任意の順序に並び替えて保存します。"
+    },
+    "pdf-resize": {
+      "name": "PDF 用紙サイズ変更",
+      "shortDesc": "PDF ページを A4、Letter、Legal、A3、A5、Tabloid、または任意サイズへ拡大縮小して中央配置します。"
+    },
+    "pdf-reverse": {
+      "name": "PDF ページ順反転",
+      "shortDesc": "PDF 文書の全ページを最終ページから先頭ページの逆順へワンクリックで即座に反転します。"
+    },
+    "pdf-rotate": {
+      "name": "PDF ページ回転",
+      "shortDesc": "全ページまたは個別ページを角度プレビューを見ながら 90°・180°・270° 回転させます。"
+    },
+    "pdf-split": {
+      "name": "PDF 分割ツール",
+      "shortDesc": "指定範囲、N ページごと、または1ページ単位で PDF を分割し、ワンクリックで ZIP 書き出しします。"
+    },
+    "docx-to-pdf": {
+      "name": "DOCX → PDF 変換",
+      "shortDesc": "Mammoth を用いて Word (.docx) ファイルをローカル解析し、整形された複数ページ PDF をブラウザ内で生成します。"
+    },
+    "html-to-pdf": {
+      "name": "HTML → PDF 変換",
+      "shortDesc": "DOMPurify で HTML をサニタイズし、見出し、箇条書き、引用、コードブロックを複数ページ PDF に変換します。"
+    },
+    "images-to-pdf": {
+      "name": "画像 → PDF 変換",
+      "shortDesc": "PNG、JPG、WebP などの画像を好みの用紙サイズ、向き、余白設定で1つの複数ページ PDF にまとめます。"
+    },
+    "markdown-to-pdf": {
+      "name": "Markdown → PDF 変換",
+      "shortDesc": "見出し、インライン装飾、リスト、コードブロックを含む Markdown 文書を体裁よく組版して PDF 化します。"
+    },
+    "pdf-images": {
+      "name": "PDF 内蔵画像抽出",
+      "shortDesc": "PDF.js の演算子解析でページ内に埋め込まれたラスター画像を抽出し、個別または ZIP でダウンロードします。"
+    },
+    "pdf-screenshot": {
+      "name": "PDF ページスクリーンショット",
+      "shortDesc": "PDF ページを 1x・2x・3x スケールの高解像度 PNG・JPG・WebP スナップショットとしてローカル保存します。"
+    },
+    "pdf-to-html": {
+      "name": "PDF → HTML 変換",
+      "shortDesc": "PDF 内のテキスト座標から見出し、段落、リスト構造を再構築し、サニタイズ済み HTML として書き出します。"
+    },
+    "pdf-to-images": {
+      "name": "PDF → 画像一括変換",
+      "shortDesc": "選択した DPI スケールで PDF の各ページを PNG・JPG・WebP 画像にレンダリングし、ZIP にまとめて書き出します。"
+    },
+    "pdf-to-jpg": {
+      "name": "PDF → JPG 変換",
+      "shortDesc": "画質と 1x/2x/3x 解像度倍率を調整しながら PDF ページを JPEG 画像に変換し、ZIP 一括保存もできます。"
+    },
+    "pdf-to-png": {
+      "name": "PDF → PNG 変換",
+      "shortDesc": "任意の背景透過設定付きで PDF ページを可逆圧縮 PNG 画像にラスタライズし、ZIP 一括ダウンロードできます。"
+    },
+    "pdf-to-text": {
+      "name": "PDF テキスト抽出",
+      "shortDesc": "読み順を保ったまま段落再構成付きで任意の PDF からきれいなプレーンテキストをローカル抽出します。"
+    },
+    "pdf-to-webp": {
+      "name": "PDF → WebP 変換",
+      "shortDesc": "画質調整と 1x/2x/3x 倍率指定で PDF ページを軽量な WebP 画像に変換し、ZIP アーカイブで書き出します。"
+    },
+    "pptx-to-pdf": {
+      "name": "PPTX → PDF 変換",
+      "shortDesc": "PowerPoint (.pptx) をローカル展開してスライド XML と発表者ノートを解析し、16:9 PDF スライドを出力します。"
+    },
+    "text-to-pdf": {
+      "name": "テキスト → PDF 変換",
+      "shortDesc": "フォント、余白、行間を選択してプレーンテキストを A4 または US Letter の複数ページ PDF に変換します。"
+    },
+    "pdf-attachments": {
+      "name": "PDF 添付ファイル管理",
+      "shortDesc": "PDF 内部に埋め込まれた添付ファイルの確認・抽出・保存や、新しいローカルファイルの添付を行います。"
+    },
+    "pdf-change-password": {
+      "name": "PDF パスワード変更",
+      "shortDesc": "暗号化 PDF を現在のパスワードで解除し、新しい認証情報と権限設定で再暗号化します。"
+    },
+    "pdf-color-space": {
+      "name": "PDF 色空間インスペクター",
+      "shortDesc": "全ページの DeviceRGB、DeviceCMYK、DeviceGray、ICCBased、ベクター描画色演算子を検出します。"
+    },
+    "pdf-compare": {
+      "name": "2つの PDF を比較",
+      "shortDesc": "2つの PDF 文書をピクセル差分キャンバスと行単位のテキスト差分の両面から並べて比較します。"
+    },
+    "pdf-compress": {
+      "name": "PDF 圧縮ツール",
+      "shortDesc": "Screen 72dpi、Ebook 150dpi、または可逆オブジェクトストリーム最適化プリセットで PDF 容量をローカル削減します。"
+    },
+    "pdf-fonts": {
+      "name": "PDF フォントインスペクター",
+      "shortDesc": "PDF 文書内で使用されているすべての埋め込み／サブセットフォント、サブタイプ、エンコーディング、使用ページを一覧化します。"
+    },
+    "pdf-inspector": {
+      "name": "PDF 総合インスペクター",
+      "shortDesc": "PDF のメタデータ、内部構造、フォント、ページ寸法、色空間、ストリームバイト数の包括的なローカル監査を実行します。"
+    },
+    "pdf-page-counter": {
+      "name": "PDF ページ数カウンター",
+      "shortDesc": "PDF の総ページ数を瞬時にカウントし、縦向き・横向きの内訳とファイルサイズサマリーをオフライン表示します。"
+    },
+    "pdf-page-dimensions": {
+      "name": "PDF ページ寸法計測",
+      "shortDesc": "各ページのサイズをポイント・ミリメートル・インチ単位で計測し、回転角・向き・定型用紙サイズとの一致を確認します。"
+    },
+    "pdf-presentation": {
+      "name": "PDF プレゼンテーションモード",
+      "shortDesc": "キーボード操作と内蔵スピーカータイマーを備えた集中できるフルスクリーン画面で PDF スライドを発表します。"
+    },
+    "pdf-protect": {
+      "name": "PDF パスワード保護（暗号化）",
+      "shortDesc": "閲覧用ユーザーパスワード、任意のオーナーパスワード、印刷・コピー等の権限フラグを設定して PDF をローカル暗号化します。"
+    },
+    "pdf-remove-metadata": {
+      "name": "PDF メタデータ削除",
+      "shortDesc": "プライバシーに配慮した共有のために PDF から Info 辞書属性や XMP メタデータストリームを取り除きます。"
+    },
+    "pdf-restrict": {
+      "name": "PDF 権限制限（編集・印刷禁止）",
+      "shortDesc": "閲覧パスワード入力を求めずに印刷、コピー、編集、フォーム入力の権限だけをオーナーパスワードでロックします。"
+    },
+    "pdf-size-analyzer": {
+      "name": "PDF 容量内訳アナライザー",
+      "shortDesc": "PDF が画像、フォント、ページコンテンツストリーム、メタデータ、構造に何バイト消費しているかを内訳分析します。"
+    },
+    "pdf-structure": {
+      "name": "PDF 構造ツリービューアー",
+      "shortDesc": "PDF 内部の Catalog、Pages ツリー、しおり (Outlines)、AcroForm フィールド、間接オブジェクト数を探索します。"
+    },
+    "pdf-unlock": {
+      "name": "PDF パスワード解除",
+      "shortDesc": "パスワード保護された PDF をローカル認証し、パスワード入力不要のクリーンな解除済みコピーを書き出します。"
+    },
+    "pdf-version": {
+      "name": "PDF バージョンチェッカー",
+      "shortDesc": "PDF ヘッダーバージョン、カタログの /Version 上書き指定、Web 表示最適化 (Linearization)、XRef ストリーム構造を検査します。"
+    },
+    "pdf-viewer": {
+      "name": "PDF ビューアー",
+      "shortDesc": "ズーム操作、ページ移動、全文検索機能付きで複数ページの PDF をブラウザ内で直接閲覧します。"
+    },
+    "pdf-word-counter": {
+      "name": "PDF 単語・文字数カウンター",
+      "shortDesc": "任意の PDF 文書についてページごとの単語数、文字数、行数、推定読了時間をカウントします。"
+    },
+    "pdf-add-date": {
+      "name": "PDF 日付スタンプ追加",
+      "shortDesc": "配置位置、フォントサイズ、枠線ボックスを指定してフォーマット済み日付とカスタムラベルを PDF ページに押印します。"
+    },
+    "pdf-annotate": {
+      "name": "PDF 注釈・ハイライトツール",
+      "shortDesc": "蛍光ペンハイライト、フリーハンド手書きインク、矩形・円・矢印図形、テキストメモを PDF ページに直接描き込みます。"
+    },
+    "pdf-bates": {
+      "name": "PDF ベイツ番号 (Bates Numbering)",
+      "shortDesc": "法務文書向けの連番ベイツ番号を接頭辞、ゼロ埋め桁数、接尾辞、四隅配置指定付きで PDF ページに付与します。"
+    },
+    "pdf-editor": {
+      "name": "PDF エディタ",
+      "shortDesc": "テキストボックス、手書き描画、図形、ハイライト、署名を PDF ページに追加し、Undo/Redo 付きできれいに書き出します。"
+    },
+    "pdf-header-footer": {
+      "name": "PDF ヘッダー＆フッター追加",
+      "shortDesc": "ページ番号、総ページ数、日付、タイトルの動的トークンを含む左・中央・右のヘッダーとフッターを挿入します。"
+    },
+    "pdf-page-numbers": {
+      "name": "PDF ページ番号追加",
+      "shortDesc": "開始番号オフセットや先頭ページスキップ設定付きで、6箇所の位置にアラビア数字またはローマ数字のページ番号を振ります。"
+    },
+    "pdf-redact": {
+      "name": "PDF 完全墨消し（リダクション）",
+      "shortDesc": "語句検索や範囲指定で墨消し枠を引き、200+ DPI でページを完全ラスタライズして隠しテキストを一切残しません。"
+    },
+    "pdf-sign": {
+      "name": "PDF 電子サイン・署名",
+      "shortDesc": "手書き、テキスト入力、または PNG 取り込みで署名を作成し、PDF の任意のページに配置してローカル保存します。"
+    },
+    "pdf-studio": {
+      "name": "PDF スタジオ",
+      "shortDesc": "注釈、署名、テキスト追加、回転、並び替え、ページ削除をオフラインのブラウザ内で完結できるオールインワン環境です。"
+    },
+    "pdf-watermark": {
+      "name": "PDF 透かし（ウォーターマーク）追加",
+      "shortDesc": "不透明度、色、回転角、対象ページ範囲を指定して斜め・中央・タイル状のテキスト透かしを PDF に刻印します。"
+    },
+    "audio-converter": {
+      "name": "オーディオ形式変換",
+      "shortDesc": "音声トラックを 16-bit / 24-bit / 32-bit float WAV PCM またはブラウザ対応の WebM/Opus 間でオフライン変換します。"
+    },
+    "audio-fade": {
+      "name": "音声フェードイン＆フェードアウト",
+      "shortDesc": "任意のオーディオトラックに滑らかな直線、指数、または S 字カーブのフェードイン／フェードアウトを適用します。"
+    },
+    "audio-inspector": {
+      "name": "音声ファイルインスペクター",
+      "shortDesc": "WAV、MP3、FLAC、OGG、M4A のコンテナヘッダーと、ピーク値、RMS、LUFS ラウドネス指標を詳しく調べます。"
+    },
+    "audio-joiner": {
+      "name": "音声ファイル結合（マージ）",
+      "shortDesc": "複数の音声ファイルを等電力クロスフェード切り替えオプション付きで1つのシームレスなトラックに連結します。"
+    },
+    "audio-pitch": {
+      "name": "音声ピッチシフター（音程変更）",
+      "shortDesc": "WSOLA 重ね合わせ加算合成を用い、再生時間を変えずに音程だけを半音単位で上下にシフトします。"
+    },
+    "audio-spectrogram": {
+      "name": "音声スペクトログラム可視化",
+      "shortDesc": "ハニング窓基数2 FFT スペクトログラムを計算し、高解像度の Viridis または Magma 配色 PNG チャートとして書き出します。"
+    },
+    "audio-speed": {
+      "name": "音声再生速度変更",
+      "shortDesc": "3次補間リサンプリングにより音声の再生速度を速くまたは遅く変換し、WAV ファイルとして書き出します。"
+    },
+    "audio-tempo": {
+      "name": "音声テンポ変換（タイムストレッチ）",
+      "shortDesc": "波形類似度重ね合わせ加算 (WSOLA) タイムストレッチにより音程を保ったまま再生テンポだけを独立調整します。"
+    },
+    "audio-trimmer": {
+      "name": "音声トリミング＆カッター",
+      "shortDesc": "対話的な波形プレビューを見ながら正確な開始・終了時刻で音声を切り出し、WAV として書き出します。"
+    },
+    "audio-volume": {
+      "name": "音量調整＆ピークリミッター",
+      "shortDesc": "デシベル単位で音声ゲインを増幅・減衰し、内蔵ピークリミッターでデジタルクリッピングを防ぎます。"
+    },
+    "audio-waveform": {
+      "name": "音声波形画像ジェネレーター",
+      "shortDesc": "任意の音声ファイルからカスタマイズ可能なバーまたはライン形式の波形アートを描画し、鮮明な PNG を書き出します。"
+    },
+    "binaural-beats": {
+      "name": "バイノーラルビート生成",
+      "shortDesc": "キャリア周波数とビート周波数 (Hz) を設定してステレオのバイノーラルビートを合成し、WAV で保存します。"
+    },
+    "dtmf-generator": {
+      "name": "DTMF プッシュトーン生成",
+      "shortDesc": "ITU-T 標準の2周波トーン信号シーケンス (0-9, *, #, A-D) を再生および WAV 保存可能な音声として合成します。"
+    },
+    "extract-audio": {
+      "name": "動画から音声抽出",
+      "shortDesc": "Web Audio API を使ってローカルの動画やメディアファイルから直接音声トラックをデコードし、無劣化 WAV で書き出します。"
+    },
+    "frequency-sweep": {
+      "name": "周波数スイープ＆チャープ生成",
+      "shortDesc": "スピーカーや音響テスト用に 20 Hz から 20 kHz までのリニアまたは対数周波数スイープ信号を合成します。"
+    },
+    "metronome": {
+      "name": "オンラインメトロノーム＆タップテンポ",
+      "shortDesc": "自由な BPM、強拍アクセント付きの拍子設定、タップテンポ検出、Web Audio クリック音で正確なリズムを刻みます。"
+    },
+    "noise-generator": {
+      "name": "ホワイト・ピンク・ブラウンノイズ生成",
+      "shortDesc": "集中、マスキング、音響校正用の決定論的ホワイト／ピンク／ブラウンノイズを合成し、WAV 出力します。"
+    },
+    "normalize-audio": {
+      "name": "音声ラウドネスノーマライズ",
+      "shortDesc": "クリッピングを起こさずにピークまたは RMS 目標 dBFS 基準で音量をブラウザ内ローカル正規化します。"
+    },
+    "remove-silence": {
+      "name": "無音区間カット（自動トリミング）",
+      "shortDesc": "指定したデシベルしきい値と最小継続時間を下回る静かな間を自動検出して切り詰めます。"
+    },
+    "reverse-audio": {
+      "name": "音声逆再生ジェネレーター",
+      "shortDesc": "任意の音声サンプルバッファを時間軸で逆転させ、即座にプレビュー再生および WAV ダウンロードできます。"
+    },
+    "stereo-to-mono": {
+      "name": "ステレオ → モノラル変換",
+      "shortDesc": "L+R 合成、左のみ、右のみ、または L-R 差分チャンネルを用いてステレオ音声をモノラルにダウンミックスします。"
+    },
+    "tone-generator": {
+      "name": "信号・テストトーン生成",
+      "shortDesc": "指定した正確な周波数の正弦波、矩形波、のこぎり波、三角波オシレーターを生成し、WAV で出力します。"
+    },
+    "voice-recorder": {
+      "name": "ブラウザボイスレコーダー",
+      "shortDesc": "リアルタイム波形スコープ付きでマイク音声を録音し、オフラインのまま WAV または WebM で保存します。"
+    },
+    "gif-frames": {
+      "name": "GIF フレーム分解ツール",
+      "shortDesc": "アニメーション GIF をタイムスタンプと遅延時間付きの個別 PNG 画像へ分解し、ワンクリックで ZIP 保存します。"
+    },
+    "gif-maker-media": {
+      "name": "GIF メーカースタジオ",
+      "shortDesc": "フレームレート、横幅、パレット色数を指定して複数の画像やフレームをループするアニメーション GIF にまとめます。"
+    },
+    "mute-video": {
+      "name": "動画の音声削除（ミュート）",
+      "shortDesc": "ブラウザ内でローカル処理により任意の動画から音声トラックを取り除き、無音の WebM または MP4 を書き出します。"
+    },
+    "screen-recorder": {
+      "name": "画面録画（スクリーンレコーダー）",
+      "shortDesc": "画面全体、ウィンドウ、またはブラウザタブを任意のマイク音声付きでローカル録画し、即座に WebM 保存します。"
+    },
+    "video-compress": {
+      "name": "動画圧縮ツール",
+      "shortDesc": "目標ビットレート、解像度倍率、フレームレートを調整してブラウザ内で直接動画ファイルサイズを縮小します。"
+    },
+    "video-converter": {
+      "name": "動画フォーマット変換",
+      "shortDesc": "アップロードなしでブラウザ対応の WebM (VP9/VP8) と MP4 コンテナ間の動画再エンコードをローカル実行します。"
+    },
+    "video-crop": {
+      "name": "動画クロップ（切り抜き）",
+      "shortDesc": "任意のピクセル範囲や 16:9・9:16・1:1・4:3 の比率プリセットで動画をブラウザ内で直接トリミングします。"
+    },
+    "video-frames": {
+      "name": "動画静止画フレーム抽出",
+      "shortDesc": "指定した再生時間範囲から高解像度の静止画フレームをキャプチャし、個別の PNG/JPG または ZIP として保存します。"
+    },
+    "video-inspector": {
+      "name": "動画メタデータ＆ボックス解析",
+      "shortDesc": "MP4/ISOBMFF バイナリボックスや WebM/EBML ヘッダーを解析し、解像度、再生時間、アスペクト比、ビットレートを表示します。"
+    },
+    "video-resize": {
+      "name": "動画リサイズツール",
+      "shortDesc": "縦横比固定オプション付きで動画を 1080p、720p、480p、360p、または任意の解像度へローカルスケーリングします。"
+    },
+    "video-rotate": {
+      "name": "動画回転・反転ツール",
+      "shortDesc": "ローカルのキャンバス再エンコードにより動画を 90°・180°・270° 回転および左右・上下反転します。"
+    },
+    "video-speed": {
+      "name": "動画再生速度変更",
+      "shortDesc": "動画の再生速度を 0.25x から 4x まで変更し、速度調整済みクリップをブラウザ内で直接書き出します。"
+    },
+    "video-thumbnails": {
+      "name": "動画サムネイル＆コンタクトシート生成",
+      "shortDesc": "タイムスタンプ付きの動画サムネイル一覧表やコンタクトシート画像、または ZIP バンドルをローカル生成します。"
+    },
+    "video-to-gif": {
+      "name": "動画 → GIF 変換",
+      "shortDesc": "動画全体や切り出した範囲を FPS、横幅、パレット色数指定付きの最適化されたアニメーション GIF に変換します。"
+    },
+    "video-trim": {
+      "name": "動画トリミング（カット）",
+      "shortDesc": "正確な開始・終了時刻を指定してブラウザ内でローカルに動画を切り取り、クリップをダウンロードします。"
+    },
+    "webcam-photo": {
+      "name": "Web カメラフォトブース",
+      "shortDesc": "左右反転切替、ライブフィルター、カウントダウンタイマー付きで Web カメラからローカル撮影し、PNG/JPG で保存します。"
+    },
+    "webcam-recorder": {
+      "name": "Web カメラ動画レコーダー",
+      "shortDesc": "反転プレビュー付きで Web カメラ映像とマイク音声をブラウザ内で直接録画し、WebM ファイルとしてダウンロードします。"
+    }
+  }
+}

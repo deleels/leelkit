@@ -1,0 +1,74 @@
+{
+  "pdf-booklet": {
+    "name": "PDF Booklet Imposition",
+    "shortDesc": "Arrange PDF pages into saddle-stitch 2-up booklet signatures padded to multiples of four."
+  },
+  "pdf-crop": {
+    "name": "Crop PDF Pages",
+    "shortDesc": "Trim unwanted top, right, bottom, and left page margins cleanly in points, millimeters, or inches."
+  },
+  "pdf-delete-blank": {
+    "name": "Remove Blank PDF Pages",
+    "shortDesc": "Detect and delete empty or blank scanned pages using local text and pixel variance analysis."
+  },
+  "pdf-delete-pages": {
+    "name": "Delete PDF Pages",
+    "shortDesc": "Select specific pages or page ranges from a PDF thumbnail grid and export the remaining document."
+  },
+  "pdf-duplicate": {
+    "name": "Duplicate PDF Pages",
+    "shortDesc": "Clone selected PDF pages or repeat an entire document multiple times in one local pass."
+  },
+  "pdf-extract": {
+    "name": "Extract PDF Pages",
+    "shortDesc": "Pick individual pages or custom page ranges to build a clean standalone PDF document."
+  },
+  "pdf-extract-odd-even": {
+    "name": "Extract Odd or Even PDF Pages",
+    "shortDesc": "Separate odd-numbered and even-numbered PDF pages into individual files or a combined ZIP."
+  },
+  "pdf-flatten": {
+    "name": "Flatten PDF Forms & Layers",
+    "shortDesc": "Flatten interactive AcroForm fields or bake pages into static rasterized PDF sheets offline."
+  },
+  "pdf-interleave": {
+    "name": "Interleave Two PDFs",
+    "shortDesc": "Alternate pages from two PDF files with optional reverse-order B stream for duplex scanner feeds."
+  },
+  "pdf-margins": {
+    "name": "Add PDF Margins",
+    "shortDesc": "Expand PDF page canvases with custom top, right, bottom, and left padding and background fill."
+  },
+  "pdf-merge": {
+    "name": "Merge PDF Files",
+    "shortDesc": "Combine multiple PDF documents in custom order with optional per-file page range selection."
+  },
+  "pdf-n-up": {
+    "name": "PDF N-Up Grid Layout",
+    "shortDesc": "Impose 2, 4, 6, or 9 PDF pages per sheet on A4 or Letter paper with configurable gutters."
+  },
+  "pdf-organizer": {
+    "name": "Visual PDF Page Organizer",
+    "shortDesc": "Reorder, rotate, duplicate, insert blank pages, and remove pages using live local thumbnails."
+  },
+  "pdf-reorder": {
+    "name": "Reorder PDF Pages",
+    "shortDesc": "Drag and drop or step-move PDF page thumbnails into any custom sequence and save locally."
+  },
+  "pdf-resize": {
+    "name": "Resize PDF Page Dimensions",
+    "shortDesc": "Scale and center PDF pages to A4, Letter, Legal, A3, A5, Tabloid, or custom dimensions."
+  },
+  "pdf-reverse": {
+    "name": "Reverse PDF Page Order",
+    "shortDesc": "Flip all pages of a PDF document from last to first in a single instant local operation."
+  },
+  "pdf-rotate": {
+    "name": "Rotate PDF Pages",
+    "shortDesc": "Rotate all pages or individual pages by 90, 180, or 270 degrees with live angle previews."
+  },
+  "pdf-split": {
+    "name": "Split PDF Document",
+    "shortDesc": "Split a PDF by custom page ranges, every N pages, or into single pages with one-click ZIP export."
+  }
+}

@@ -1,0 +1,94 @@
+{
+  "audio-converter": {
+    "name": "Audio Format Converter",
+    "shortDesc": "Convert audio tracks between 16-bit, 24-bit, and 32-bit float WAV PCM or browser-supported WebM/Opus offline."
+  },
+  "audio-fade": {
+    "name": "Audio Fade In & Out",
+    "shortDesc": "Apply smooth linear, exponential, or S-curve fade-in and fade-out envelopes to any audio track."
+  },
+  "audio-inspector": {
+    "name": "Audio File Inspector",
+    "shortDesc": "Inspect WAV, MP3, FLAC, OGG, and M4A container headers alongside peak, RMS, and LUFS loudness metrics."
+  },
+  "audio-joiner": {
+    "name": "Audio Joiner & Merger",
+    "shortDesc": "Concatenate multiple audio files into a seamless track with optional equal-power crossfade transitions."
+  },
+  "audio-pitch": {
+    "name": "Audio Pitch Shifter",
+    "shortDesc": "Shift audio pitch up or down in semitones using WSOLA overlap-add synthesis without changing duration."
+  },
+  "audio-spectrogram": {
+    "name": "Audio Spectrogram Visualizer",
+    "shortDesc": "Compute a Hann-windowed radix-2 FFT spectrogram and export high-resolution Viridis or Magma PNG charts."
+  },
+  "audio-speed": {
+    "name": "Audio Playback Speed Changer",
+    "shortDesc": "Speed up or slow down audio playback via cubic-interpolated resampling and export as WAV."
+  },
+  "audio-tempo": {
+    "name": "Audio Tempo Time-Stretcher",
+    "shortDesc": "Adjust audio tempo independently of pitch using waveform similarity overlap-add (WSOLA) time-stretching."
+  },
+  "audio-trimmer": {
+    "name": "Audio Trimmer & Cutter",
+    "shortDesc": "Trim audio tracks to exact start and end timestamps with an interactive waveform preview and WAV export."
+  },
+  "audio-volume": {
+    "name": "Audio Volume & Peak Limiter",
+    "shortDesc": "Boost or attenuate audio gain in decibels with an integrated peak limiter to prevent digital clipping."
+  },
+  "audio-waveform": {
+    "name": "Audio Waveform Image Generator",
+    "shortDesc": "Render customizable waveform bars or line art from any audio file and export crisp PNG graphics."
+  },
+  "binaural-beats": {
+    "name": "Binaural Beats Synthesizer",
+    "shortDesc": "Generate stereo binaural beat frequencies from configurable carrier and beat Hz values with WAV export."
+  },
+  "dtmf-generator": {
+    "name": "DTMF Tone Keypad Generator",
+    "shortDesc": "Synthesize standard ITU-T dual-tone multi-frequency keypad sequences (0-9, *, #, A-D) as playable WAV audio."
+  },
+  "extract-audio": {
+    "name": "Extract Audio from Video",
+    "shortDesc": "Decode audio tracks directly from local video or media files via Web Audio API and export lossless WAV."
+  },
+  "frequency-sweep": {
+    "name": "Frequency Sweep & Chirp Generator",
+    "shortDesc": "Synthesize linear or logarithmic frequency sweeps from 20 Hz to 20 kHz for speaker and acoustic testing."
+  },
+  "metronome": {
+    "name": "Online Metronome & Tap Tempo",
+    "shortDesc": "Keep steady time with customizable BPM, accented time signatures, tap-tempo detection, and Web Audio clicks."
+  },
+  "noise-generator": {
+    "name": "White, Pink & Brown Noise Generator",
+    "shortDesc": "Synthesize deterministic white, pink, or brown noise for focus, masking, or acoustic calibration with WAV export."
+  },
+  "normalize-audio": {
+    "name": "Audio Loudness Normalizer",
+    "shortDesc": "Normalize audio levels by peak or RMS target dBFS locally in your browser without clipping."
+  },
+  "remove-silence": {
+    "name": "Silence Remover & Auto-Trimmer",
+    "shortDesc": "Automatically detect and trim quiet pauses below a decibel threshold and minimum duration."
+  },
+  "reverse-audio": {
+    "name": "Reverse Audio",
+    "shortDesc": "Reverse any audio sample buffer backward in time with instant playback preview and WAV download."
+  },
+  "stereo-to-mono": {
+    "name": "Stereo to Mono Converter",
+    "shortDesc": "Downmix stereo audio to mono using L+R sum, left-only, right-only, or L-R difference channels."
+  },
+  "tone-generator": {
+    "name": "Signal & Tone Generator",
+    "shortDesc": "Generate pure sine, square, sawtooth, or triangle oscillator waveforms at exact frequencies with WAV export."
+  },
+  "voice-recorder": {
+    "name": "Browser Voice Recorder",
+    "shortDesc": "Record microphone audio with a live waveform scope and export WAV or WebM recordings offline."
+  }
+}

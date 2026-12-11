@@ -1,0 +1,70 @@
+{
+  "gif-frames": {
+    "name": "GIF Frame Extractor",
+    "shortDesc": "Decode animated GIFs frame by frame into individual PNG images with timestamps, delays, and one-click ZIP download."
+  },
+  "gif-maker-media": {
+    "name": "GIF Maker Studio",
+    "shortDesc": "Assemble multiple images or frames into a looping animated GIF with custom frame rate, width, and palette colors."
+  },
+  "mute-video": {
+    "name": "Mute Video (Remove Audio)",
+    "shortDesc": "Strip the audio track from any video locally in your browser and export a silent WebM or MP4 file."
+  },
+  "screen-recorder": {
+    "name": "Screen Recorder",
+    "shortDesc": "Record your screen, window, or browser tab locally with optional microphone audio and instant WebM download."
+  },
+  "video-compress": {
+    "name": "Video Compressor",
+    "shortDesc": "Reduce video file size directly in your browser by adjusting target bitrate, resolution scale, and frame rate."
+  },
+  "video-converter": {
+    "name": "Video Format Converter",
+    "shortDesc": "Re-encode videos between browser-supported WebM (VP9/VP8) and MP4 containers locally with zero uploads."
+  },
+  "video-crop": {
+    "name": "Video Cropper",
+    "shortDesc": "Crop videos to custom pixel bounds or 16:9, 9:16, 1:1, and 4:3 aspect presets directly inside your browser."
+  },
+  "video-frames": {
+    "name": "Video Frame Extractor",
+    "shortDesc": "Capture high-resolution still frames across any video timestamp range as individual PNG/JPG files or a ZIP archive."
+  },
+  "video-inspector": {
+    "name": "Video Metadata & Box Inspector",
+    "shortDesc": "Parse binary MP4/ISOBMFF boxes and WebM/EBML headers alongside resolution, duration, aspect ratio, and bitrate."
+  },
+  "video-resize": {
+    "name": "Video Resizer",
+    "shortDesc": "Scale videos to 1080p, 720p, 480p, 360p, or custom dimensions with aspect-ratio lock locally in your browser."
+  },
+  "video-rotate": {
+    "name": "Video Rotator & Flipper",
+    "shortDesc": "Rotate videos by 90°, 180°, or 270° and mirror horizontally or vertically with local canvas re-encoding."
+  },
+  "video-speed": {
+    "name": "Video Speed Changer",
+    "shortDesc": "Speed up or slow down video playback from 0.25x to 4x and export the retimed clip directly in your browser."
+  },
+  "video-thumbnails": {
+    "name": "Video Thumbnail & Contact Sheet",
+    "shortDesc": "Generate timestamped video thumbnail grids and downloadable contact sheets or ZIP bundles locally."
+  },
+  "video-to-gif": {
+    "name": "Video to GIF Converter",
+    "shortDesc": "Convert any video clip or trimmed range into an optimized animated GIF with custom FPS, width, and palette colors."
+  },
+  "video-trim": {
+    "name": "Video Trimmer",
+    "shortDesc": "Trim video clips to exact start and end timestamps locally in your browser and download the clipped video."
+  },
+  "webcam-photo": {
+    "name": "Webcam Photo Booth",
+    "shortDesc": "Snap photos from your webcam locally with mirror toggle, live visual filters, countdown timer, and PNG/JPG export."
+  },
+  "webcam-recorder": {
+    "name": "Webcam Video Recorder",
+    "shortDesc": "Record video and microphone audio from your webcam directly in your browser with mirror preview and WebM download."
+  }
+}

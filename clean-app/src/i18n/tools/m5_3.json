@@ -1,0 +1,74 @@
+{
+  "amount-in-words": {
+    "name": "Amount in Words",
+    "shortDesc": "Spell out currency amounts in words for USD, EUR, GBP, INR (lakh/crore & paise), and JPY locally."
+  },
+  "cagr-calculator": {
+    "name": "CAGR Calculator",
+    "shortDesc": "Compute Compound Annual Growth Rate, total return percentage, doubling time, and yearly growth projections."
+  },
+  "compound-interest": {
+    "name": "Compound Interest Calculator",
+    "shortDesc": "Calculate compound growth with custom compounding frequencies, monthly deposits, and exportable schedules."
+  },
+  "discount-calculator": {
+    "name": "Discount Calculator",
+    "shortDesc": "Calculate sale prices, stacked coupon discounts, total savings, and optional sales tax instantly."
+  },
+  "electricity-cost-calculator": {
+    "name": "Electricity Cost Calculator",
+    "shortDesc": "Estimate daily, monthly, and annual kWh usage and electricity cost from appliance wattage and tariff rate."
+  },
+  "emi-calculator": {
+    "name": "EMI Calculator",
+    "shortDesc": "Calculate monthly loan EMIs, total interest, prepayment savings, and full amortization schedules with CSV export."
+  },
+  "fuel-cost-calculator": {
+    "name": "Fuel Cost Calculator",
+    "shortDesc": "Estimate trip fuel volume and cost across km/miles, MPG or L/100km efficiency, and local fuel prices."
+  },
+  "inflation-calculator": {
+    "name": "Inflation Calculator",
+    "shortDesc": "Project future cost equivalents and purchasing power erosion over time with a year-by-year table."
+  },
+  "loan-calculator": {
+    "name": "Loan Calculator",
+    "shortDesc": "Compute monthly, biweekly, or weekly loan payments, APR interest totals, and exportable amortization tables."
+  },
+  "mortgage-calculator": {
+    "name": "Mortgage Calculator",
+    "shortDesc": "Estimate monthly PITI mortgage payments including property tax, insurance, PMI, HOA, and full amortization."
+  },
+  "rule-of-72": {
+    "name": "Rule of 72 Calculator",
+    "shortDesc": "Estimate investment doubling and tripling times using the Rule of 72 alongside exact logarithmic formulas."
+  },
+  "savings-goal": {
+    "name": "Savings Goal Calculator",
+    "shortDesc": "Find the monthly or weekly deposit needed to reach a savings target with interactive progress schedules."
+  },
+  "simple-interest": {
+    "name": "Simple Interest Calculator",
+    "shortDesc": "Compute simple interest accrual, daily and monthly interest rates, and total maturity value."
+  },
+  "sip-calculator": {
+    "name": "SIP Calculator",
+    "shortDesc": "Project Systematic Investment Plan wealth growth with optional annual step-up and exportable schedules."
+  },
+  "split-bill": {
+    "name": "Split Bill Calculator",
+    "shortDesc": "Divide shared restaurant or group bills evenly with tax, tip, extra fees, and clean rounding options."
+  },
+  "tip-calculator": {
+    "name": "Tip Calculator",
+    "shortDesc": "Calculate restaurant tips, pre-tax or post-tax gratuity, and per-person split amounts with quick presets."
+  },
+  "unit-price": {
+    "name": "Unit Price Comparator",
+    "shortDesc": "Compare multiple package sizes and units (g, kg, oz, lb, mL, L, gal, items) to spot the best value."
+  },
+  "vat-calculator": {
+    "name": "VAT & GST Calculator",
+    "shortDesc": "Add VAT/GST to net prices or extract tax from gross totals with common global tax rate presets."
+  }
+}

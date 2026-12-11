@@ -1,0 +1,58 @@
+{
+  "docx-to-pdf": {
+    "name": "DOCX to PDF Converter",
+    "shortDesc": "Parse Word (.docx) files locally via Mammoth and typeset styled multi-page PDFs in your browser."
+  },
+  "html-to-pdf": {
+    "name": "HTML to PDF Converter",
+    "shortDesc": "Sanitize HTML with DOMPurify and convert headings, lists, quotes, and code blocks into a multi-page PDF."
+  },
+  "images-to-pdf": {
+    "name": "Images to PDF Converter",
+    "shortDesc": "Combine PNG, JPG, WebP, and other images into a multi-page PDF with custom page size, orientation, and margins."
+  },
+  "markdown-to-pdf": {
+    "name": "Markdown to PDF Converter",
+    "shortDesc": "Typeset Markdown documents with headings, inline emphasis, lists, and code blocks into downloadable PDFs."
+  },
+  "pdf-images": {
+    "name": "Extract Images from PDF",
+    "shortDesc": "Extract embedded raster images from PDF pages via PDF.js operator inspection and download individually or as ZIP."
+  },
+  "pdf-screenshot": {
+    "name": "PDF Page Screenshot",
+    "shortDesc": "Capture high-resolution PNG, JPG, or WebP snapshots of PDF pages at 1x, 2x, or 3x scale locally."
+  },
+  "pdf-to-html": {
+    "name": "PDF to HTML Converter",
+    "shortDesc": "Reconstruct headings, paragraphs, and lists from PDF text positions into sanitized, downloadable HTML."
+  },
+  "pdf-to-images": {
+    "name": "PDF to Images Converter",
+    "shortDesc": "Render PDF pages into PNG, JPG, or WebP images at selectable DPI scale and export all pages as a ZIP."
+  },
+  "pdf-to-jpg": {
+    "name": "PDF to JPG Converter",
+    "shortDesc": "Convert PDF pages into compressed JPEG images with adjustable quality and 1x/2x/3x scale plus ZIP export."
+  },
+  "pdf-to-png": {
+    "name": "PDF to PNG Converter",
+    "shortDesc": "Rasterize PDF pages into lossless PNG images with optional transparency and batch ZIP download."
+  },
+  "pdf-to-text": {
+    "name": "PDF to Text Extractor",
+    "shortDesc": "Extract clean, reading-order plain text with paragraph reconstruction from any PDF locally."
+  },
+  "pdf-to-webp": {
+    "name": "PDF to WebP Converter",
+    "shortDesc": "Convert PDF pages into lightweight WebP images at 1x/2x/3x scale with quality control and ZIP archive export."
+  },
+  "pptx-to-pdf": {
+    "name": "PPTX to PDF Converter",
+    "shortDesc": "Unzip PowerPoint (.pptx) decks locally, parse slide XML and speaker notes, and export 16:9 PDF slides."
+  },
+  "text-to-pdf": {
+    "name": "Text to PDF Converter",
+    "shortDesc": "Convert plain text into a paginated A4 or US Letter PDF with selectable fonts, margins, and line spacing."
+  }
+}

@@ -1,0 +1,90 @@
+{
+  "css-formatter": {
+    "name": "CSS Formatter",
+    "shortDesc": "Beautify minified or messy CSS stylesheets with clean indentation and rule spacing."
+  },
+  "css-minifier": {
+    "name": "CSS Minifier",
+    "shortDesc": "Compress CSS rules by removing comments and redundant whitespace while preserving calc()."
+  },
+  "csv-to-sql": {
+    "name": "CSV to SQL",
+    "shortDesc": "Convert CSV or TSV spreadsheets into SQL INSERT statements and optional CREATE TABLE DDL."
+  },
+  "html-formatter": {
+    "name": "HTML Formatter",
+    "shortDesc": "Format HTML5 documents with accurate tag indentation while preserving raw pre and script blocks."
+  },
+  "html-minifier": {
+    "name": "HTML Minifier",
+    "shortDesc": "Strip comments and collapse excess whitespace in HTML markup without breaking inline text."
+  },
+  "json-escape": {
+    "name": "JSON Escape",
+    "shortDesc": "Escape raw text, quotes, newlines, and control characters into a JSON-safe string."
+  },
+  "json-flatten": {
+    "name": "JSON Flatten",
+    "shortDesc": "Flatten nested JSON objects and arrays into single-level delimiter-separated key paths."
+  },
+  "json-minifier": {
+    "name": "JSON Minifier",
+    "shortDesc": "Compact JSON payloads by stripping whitespace and validating syntax locally."
+  },
+  "json-path": {
+    "name": "JSONPath Tester",
+    "shortDesc": "Query JSON documents using JSONPath selectors, slices, recursive descent, and filters."
+  },
+  "json-sort-keys": {
+    "name": "JSON Sort Keys",
+    "shortDesc": "Alphabetically sort JSON object keys recursively in ascending or descending order."
+  },
+  "json-to-sql": {
+    "name": "JSON to SQL",
+    "shortDesc": "Generate SQL INSERT statements and table schemas directly from JSON objects or arrays."
+  },
+  "json-to-typescript": {
+    "name": "JSON to TypeScript",
+    "shortDesc": "Infer clean TypeScript interfaces and union types from sample JSON payloads."
+  },
+  "json-unescape": {
+    "name": "JSON Unescape",
+    "shortDesc": "Decode escaped JSON strings back into readable plain text with original line breaks."
+  },
+  "json-unflatten": {
+    "name": "JSON Unflatten",
+    "shortDesc": "Reconstruct nested JSON objects and arrays from flat delimiter-separated keys."
+  },
+  "sql-formatter": {
+    "name": "SQL Formatter",
+    "shortDesc": "Pretty-print SQL queries across PostgreSQL, MySQL, SQLite, BigQuery, and T-SQL dialects."
+  },
+  "sql-in-clause": {
+    "name": "SQL IN Clause Generator",
+    "shortDesc": "Turn lists of IDs or strings into ready-to-paste SQL IN or NOT IN filter clauses."
+  },
+  "sql-insert-generator": {
+    "name": "SQL INSERT Generator",
+    "shortDesc": "Build batched SQL INSERT statements from tabular CSV, TSV, or JSON records."
+  },
+  "sql-minifier": {
+    "name": "SQL Minifier",
+    "shortDesc": "Compact SQL queries by stripping comments and extra whitespace while protecting string literals."
+  },
+  "xml-formatter": {
+    "name": "XML Formatter",
+    "shortDesc": "Indent XML documents cleanly while preserving attributes, comments, and CDATA sections."
+  },
+  "xml-validator": {
+    "name": "XML Validator",
+    "shortDesc": "Verify XML well-formedness with exact line and column diagnostics plus structure stats."
+  },
+  "yaml-formatter": {
+    "name": "YAML Formatter",
+    "shortDesc": "Normalize YAML configuration files with consistent indentation, key sorting, and multi-doc support."
+  },
+  "yaml-json": {
+    "name": "YAML / JSON Converter",
+    "shortDesc": "Convert seamlessly between YAML and JSON with automatic input format detection."
+  }
+}

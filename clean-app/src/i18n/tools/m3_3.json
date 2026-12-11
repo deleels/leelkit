@@ -1,0 +1,94 @@
+{
+  "find-replace": {
+    "name": "Find & Replace",
+    "shortDesc": "Search and replace plain text or guarded regular expressions across multiline text locally."
+  },
+  "line-numbers": {
+    "name": "Add Line Numbers",
+    "shortDesc": "Prefix lines with customizable starting numbers, separators, and zero padding."
+  },
+  "lorem-ipsum": {
+    "name": "Lorem Ipsum Generator",
+    "shortDesc": "Generate placeholder paragraphs, sentences, or words offline in your browser."
+  },
+  "remove-duplicate-lines": {
+    "name": "Remove Duplicate Lines",
+    "shortDesc": "Deduplicate repeated lines while preserving original order and case options."
+  },
+  "remove-empty-lines": {
+    "name": "Remove Empty Lines",
+    "shortDesc": "Strip blank and whitespace-only lines cleanly from pasted text or logs."
+  },
+  "remove-extra-spaces": {
+    "name": "Remove Extra Spaces",
+    "shortDesc": "Collapse repeated spaces and tabs, trim line edges, and tidy blank lines."
+  },
+  "reverse-lines": {
+    "name": "Reverse Lines",
+    "shortDesc": "Flip the line order of any text block or list from bottom to top."
+  },
+  "shuffle-lines": {
+    "name": "Shuffle Lines",
+    "shortDesc": "Randomize line order using an unbiased Fisher-Yates shuffle."
+  },
+  "smart-quotes": {
+    "name": "Smart Quotes Converter",
+    "shortDesc": "Convert between straight ASCII quotes and typographic curly quotes and dashes."
+  },
+  "sort-lines": {
+    "name": "Sort Lines",
+    "shortDesc": "Sort lines alphabetically, naturally, numerically, or by character length."
+  },
+  "strip-html-tags": {
+    "name": "Strip HTML Tags",
+    "shortDesc": "Extract clean plain text from HTML markup while removing script and style blocks."
+  },
+  "text-cleaner": {
+    "name": "Text Cleaner",
+    "shortDesc": "Normalize line endings, remove zero-width characters, and clean messy spacing."
+  },
+  "text-diff": {
+    "name": "Text Diff",
+    "shortDesc": "Compare two text blocks side-by-side with line, word, or character diffs and patch export."
+  },
+  "trim-whitespace": {
+    "name": "Trim Whitespace",
+    "shortDesc": "Remove leading, trailing, or outer whitespace across every line."
+  },
+  "html-to-markdown": {
+    "name": "HTML to Markdown",
+    "shortDesc": "Convert sanitized HTML markup into clean ATX or Setext Markdown."
+  },
+  "latex-editor": {
+    "name": "LaTeX Editor",
+    "shortDesc": "Write and compile LaTeX projects to PDF 100% locally with BusyTeX WebAssembly."
+  },
+  "markdown-diff": {
+    "name": "Markdown Diff",
+    "shortDesc": "Compare two Markdown documents with source diffs and sanitized HTML previews."
+  },
+  "markdown-editor": {
+    "name": "Markdown Editor",
+    "shortDesc": "Edit GFM Markdown with KaTeX math and a DOMPurify-sanitized live preview."
+  },
+  "markdown-formatter": {
+    "name": "Markdown Formatter",
+    "shortDesc": "Standardize heading spacing, list bullets, and fenced code blocks in Markdown."
+  },
+  "markdown-link-extractor": {
+    "name": "Markdown Link Extractor",
+    "shortDesc": "Extract inline links, images, autolinks, and reference URLs from Markdown."
+  },
+  "markdown-preview": {
+    "name": "Markdown Preview",
+    "shortDesc": "Preview Markdown and KaTeX equations safely with strict DOMPurify sanitization."
+  },
+  "markdown-to-html": {
+    "name": "Markdown to HTML",
+    "shortDesc": "Compile GitHub-flavored Markdown into clean, XSS-sanitized HTML."
+  },
+  "markdown-toc": {
+    "name": "Markdown TOC Generator",
+    "shortDesc": "Generate nested table of contents links with deduplicated heading anchors."
+  }
+}

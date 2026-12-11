@@ -1,0 +1,82 @@
+{
+  "chmod-calculator": {
+    "name": "Chmod Calculator",
+    "shortDesc": "Convert Unix file permissions between octal (755), symbolic (rwxr-xr-x), and interactive checkboxes."
+  },
+  "conventional-commit": {
+    "name": "Conventional Commit Builder",
+    "shortDesc": "Compose and validate Conventional Commits v1.0.0 headers, scopes, breaking changes, and footers."
+  },
+  "cron-helper": {
+    "name": "Cron Expression Helper",
+    "shortDesc": "Parse 5-field cron schedules into plain English and preview upcoming execution timestamps."
+  },
+  "diff-checker": {
+    "name": "Diff Checker",
+    "shortDesc": "Compare two text or code snippets side-by-side, inline, or as a unified patch locally."
+  },
+  "git-branch-name": {
+    "name": "Git Branch Name Generator",
+    "shortDesc": "Turn issue IDs and task titles into clean, Git-valid branch names and checkout commands."
+  },
+  "git-commands": {
+    "name": "Git Commands Reference",
+    "shortDesc": "Search common Git workflows and customize commands interactively for branches, stashes, and resets."
+  },
+  "gitignore-generator": {
+    "name": ".gitignore Generator",
+    "shortDesc": "Combine curated .gitignore templates for languages, frameworks, IDEs, and operating systems."
+  },
+  "hash-generator": {
+    "name": "Hash & HMAC Generator",
+    "shortDesc": "Compute MD5, SHA-1, SHA-256, SHA-384, SHA-512, and HMAC digests for text or local files."
+  },
+  "jwt-decoder": {
+    "name": "JWT Decoder",
+    "shortDesc": "Inspect JSON Web Token headers, claims, expiry times, and verify HS256/384/512 signatures offline."
+  },
+  "jwt-generator": {
+    "name": "JWT Generator",
+    "shortDesc": "Create and sign HMAC JSON Web Tokens (HS256, HS384, HS512) with custom claims locally."
+  },
+  "nanoid-generator": {
+    "name": "NanoID Generator",
+    "shortDesc": "Generate cryptographically strong NanoID strings with custom lengths, alphabets, and entropy stats."
+  },
+  "regex-escape": {
+    "name": "Regex Escape & Unescape",
+    "shortDesc": "Safely escape literal strings for regular expressions or unescape regex literals back to text."
+  },
+  "regex-library": {
+    "name": "Regex Pattern Library",
+    "shortDesc": "Browse tested, ReDoS-safe regular expressions for emails, URLs, IPv4, UUIDs, SemVer, and more."
+  },
+  "regex-match-extractor": {
+    "name": "Regex Match Extractor",
+    "shortDesc": "Extract all regex matches or capture groups into deduplicated lists, JSON arrays, or CSV."
+  },
+  "regex-splitter": {
+    "name": "Regex Splitter",
+    "shortDesc": "Split raw text using regular expressions with trimming, empty-item filtering, and JSON/CSV export."
+  },
+  "regex-tester": {
+    "name": "Regex Tester",
+    "shortDesc": "Test regular expressions with live match highlighting, capture groups, replacement preview, and ReDoS protection."
+  },
+  "semver-calculator": {
+    "name": "SemVer Range Calculator",
+    "shortDesc": "Bump semantic versions and evaluate caret, tilde, hyphen, and OR ranges against version lists."
+  },
+  "semver-parser": {
+    "name": "SemVer Parser & Comparator",
+    "shortDesc": "Parse SemVer 2.0.0 strings into major, minor, patch, prerelease, and build components and compare precedence."
+  },
+  "timestamp-converter": {
+    "name": "Timestamp Converter",
+    "shortDesc": "Convert between Unix epochs (s/ms/us/ns), ISO 8601, RFC 2822, relative time, and global timezones."
+  },
+  "uuid-generator": {
+    "name": "UUID Generator & Inspector",
+    "shortDesc": "Generate batches of RFC 4122 v4 and timestamp-ordered RFC 9562 v7 UUIDs or inspect existing UUIDs."
+  }
+}

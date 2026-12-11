@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; media-src data: blob:; connect-src 'none'; form-action 'none';">
+  <title>Jellykit Site — Sandboxed Playground</title>
+</head>
+<body>
+  <script>
+    (function () {
+      const CSP_META = '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'unsafe-inline\'; style-src \'unsafe-inline\'; img-src data: blob:; font-src data:; media-src data: blob:; connect-src \'none\'; form-action \'none\';">';
+
+      function injectCsp(rawHtml) {
+        if (/<head[\s>]/i.test(rawHtml)) {
+          return rawHtml.replace(/<head([^>]*)>/i, '<head$1>' + CSP_META);
+        }
+        return '<!doctype html><html><head><meta charset="utf-8">' + CSP_META + '</head><body>' + rawHtml + '</body></html>';
+      }
+
+      function onPreviewMessage(event) {
+        if (event.source !== window.parent) return;
+        const payload = event.data;
+        if (!payload || payload.type !== 'jellykit-preview' || typeof payload.html !== 'string') return;
+        window.removeEventListener('message', onPreviewMessage);
+        const safeDoc = injectCsp(payload.html);
+        document.open();
+        document.write(safeDoc);
+        document.close();
+      }
+
+      window.addEventListener('message', onPreviewMessage);
+      try {
+        window.parent.postMessage({ type: 'jellykit-playground-ready' }, '*');
+      } catch (_) {
+        // Ignore if parent cannot receive readiness ping
+      }
+    })();
+  </script>
+</body>
+</html>

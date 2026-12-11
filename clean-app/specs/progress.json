@@ -1,0 +1,3563 @@
+{
+  "schemaVersion": 1,
+  "product": "Jellykit Site",
+  "totalRoutes": 568,
+  "totalNonToolRoutes": 19,
+  "totalTools": 549,
+  "milestones": {
+    "M1.1": {
+      "title": "Clean-Room Workspace, Build Targets & Progress Harness",
+      "category": null,
+      "slugs": [],
+      "status": "done",
+      "verifiedAt": "2026-12-06T20:33:33.844Z"
+    },
+    "M2.1": {
+      "title": "Neo-Brutalist App Shell, Navigation, Universal Dropzone & 19 Non-Tool Pages",
+      "category": null,
+      "slugs": [],
+      "status": "done",
+      "verifiedAt": "2026-12-06T20:40:27.586Z"
+    },
+    "M3.1": {
+      "title": "Case & Unicode Style Generators",
+      "category": "text",
+      "slugs": [
+        "camel-case",
+        "case-converter",
+        "constant-case",
+        "dot-case",
+        "kebab-case",
+        "lowercase",
+        "pascal-case",
+        "path-case",
+        "sentence-case",
+        "slug-generator",
+        "snake-case",
+        "title-case",
+        "uppercase",
+        "bold-text-generator",
+        "bubble-text",
+        "cursive-text-generator",
+        "fancy-text-generator",
+        "fancy-to-plain-text",
+        "italic-text-generator",
+        "small-caps-text",
+        "strikethrough-text",
+        "upside-down-text"
+      ],
+      "status": "done",
+      "verifiedAt": "2026-12-07T00:17:47.349Z"
+    },
+    "M3.2": {
+      "title": "Text Counters, Analyzers & Pattern Extractors",
+      "category": "text",
+      "slugs": [
+        "character-counter",
+        "duplicate-word-finder",
+        "extract-emails",
+        "extract-hashtags",
+        "extract-mentions",
+        "extract-numbers",
+        "extract-phone-numbers",
+        "extract-urls",
+        "line-counter",
+        "paragraph-counter",
+        "reading-time",
+        "repeated-phrase-finder",
+        "sentence-counter",
+        "text-analyzer",
+        "whitespace-visualizer",
+        "word-counter"
+      ],
+      "status": "done",
+      "verifiedAt": "2026-12-07T00:18:01.556Z"
+    },
+    "M3.3": {
+      "title": "Line Operations, Diff, Markdown & LaTeX Suite",
+      "category": "text",
+      "slugs": [
+        "find-replace",
+        "line-numbers",
+        "lorem-ipsum",
+        "remove-duplicate-lines",
+        "remove-empty-lines",
+        "remove-extra-spaces",
+        "reverse-lines",
+        "shuffle-lines",
+        "smart-quotes",
+        "sort-lines",
+        "strip-html-tags",
+        "text-cleaner",
+        "text-diff",
+        "trim-whitespace",
+        "html-to-markdown",
+        "latex-editor",
+        "markdown-diff",
+        "markdown-editor",
+        "markdown-formatter",
+        "markdown-link-extractor",
+        "markdown-preview",
+        "markdown-to-html",
+        "markdown-toc"
+      ],
+      "status": "done",
+      "verifiedAt": "2026-12-07T00:25:52.730Z"
+    },
+    "M4.1": {
+      "title": "Encoders, Decoders & Code Tables",
+      "category": "developer",
+      "slugs": [
+        "ascii-converter",
+        "ascii-table",
+        "base32-encoder",
+        "base64",
+        "base64-decode",
+        "binary-converter",
+        "code-point-converter",
+        "hex-decoder",
+        "hex-encoder",
+        "html-decode",
+        "html-entities",
+        "morse-code",
+        "octal-converter",
+        "rot13",
+        "unicode-converter",
+        "unicode-inspector",
+        "url-decoder",
+        "url-encoder"
+      ],
+      "status": "done",
+      "verifiedAt": "2026-12-07T00:26:48.223Z"
+    },
+    "M4.2": {
+      "title": "Formatters, Minifiers & Data-Language Converters",
+      "category": "developer",
+      "slugs": [
+        "css-formatter",
+        "css-minifier",
+        "csv-to-sql",
+        "html-formatter",
+        "html-minifier",
+        "json-escape",
+        "json-flatten",
+        "json-minifier",
+        "json-path",
+        "json-sort-keys",
+        "json-to-sql",
+        "json-to-typescript",
+        "json-unescape",
+        "json-unflatten",
+        "sql-formatter",
+        "sql-in-clause",
+        "sql-insert-generator",
+        "sql-minifier",
+        "xml-formatter",
+        "xml-validator",
+        "yaml-formatter",
+        "yaml-json"
+      ],
+      "status": "done",
+      "verifiedAt": "2026-12-07T00:26:59.671Z"
+    },
+    "M4.3": {
+      "title": "HTTP, cURL, Network/CIDR & URL Utilities",
+      "category": "developer",
+      "slugs": [
+        "axios-generator",
+        "cidr-splitter",
+        "curl-converter",
+        "curl-generator",
+        "fetch-generator",
+        "github-url-parser",
+        "http-client",
+        "http-headers-reference",
+        "http-status",
+        "httpie-generator",
+        "ip-converter",
+        "ip-range-to-cidr",
+        "ipv6-calculator",
+        "mime-lookup",
+        "query-string-builder",
+        "query-string-parser",
+        "subnet-calculator",
+        "url-cleaner",
+        "url-parser",
+        "utm-builder",
+        "utm-cleaner"
+      ],
+      "status": "done",
+      "verifiedAt": "2026-12-07T00:27:10.513Z"
+    },
+    "M4.4": {
+      "title": "Regex, Git, SemVer, Cron, IDs, Hashes & JWTs",
+      "category": "developer",
+      "slugs": [
+        "chmod-calculator",
+        "conventional-commit",
+        "cron-helper",
+        "diff-checker",
+        "git-branch-name",
+        "git-commands",
+        "gitignore-generator",
+        "hash-generator",
+        "jwt-decoder",
+        "jwt-generator",
+        "nanoid-generator",
+        "regex-escape",
+        "regex-library",
+        "regex-match-extractor",
+        "regex-splitter",
+        "regex-tester",
+        "semver-calculator",
+        "semver-parser",
+        "timestamp-converter",
+        "uuid-generator"
+      ],
+      "status": "done",
+      "verifiedAt": "2026-12-07T00:28:03.552Z"
+    },
+    "M4.5": {
+      "title": "Sandboxed Playgrounds, Mock Data, Code-to-Image & Hardware Inspectors",
+      "category": "developer",
+      "slugs": [
+        "browser-info",
+        "code-to-image",
+        "css-playground",
+        "html-playground",
+        "javascript-playground",
+        "keyboard-tester",
+        "mock-csv",
+        "mock-data-generator",
+        "mock-json",
+        "user-agent"
+      ],
+      "status": "done",
+      "verifiedAt": "2026-12-07T00:29:04.712Z"
+    },
+    "M5.1": {
+      "title": "Precision Unit & Base Converters",
+      "category": "utilities",
+      "slugs": [
+        "area-converter",
+        "bytes-converter",
+        "dpi-calculator",
+        "length-converter",
+        "number-base-converter",
+        "resolution-calculator",
+        "speed-converter",
+        "temperature-converter",
+        "unit-converter",
+        "volume-converter",
+        "weight-converter"
+      ],
+      "status": "done",
+      "verifiedAt": "2026-12-07T00:29:15.070Z"
+    },
+    "M5.2": {
+      "title": "Math, Health & Scientific Calculators",
+      "category": "utilities",
+      "slugs": [
+        "aspect-ratio",
+        "average-calculator",
+        "bmi-calculator",
+        "calorie-calculator",
+        "exponent-calculator",
+        "factorial-calculator",
+        "fraction-calculator",
+        "gcd-lcm",
+        "logarithm-calculator",
+        "modulo-calculator",
+        "number-to-words",
+        "pace-calculator",
+        "percentage-calculator",
+        "percentage-change",
+        "prime-checker",
+        "proportion-calculator",
+        "quadratic-solver",
+        "ratio-calculator",
+        "roman-numerals",
+        "scientific-calculator",
+        "scientific-calculator-pro",
+        "weighted-average"
+      ],
+      "status": "done",
+      "verifiedAt": "2026-12-07T00:29:26.090Z"
+    },
+    "M5.3": {
+      "title": "Personal Finance, Loans, Tax & Everyday Money Calculators",
+      "category": "utilities",
+      "slugs": [
+        "amount-in-words",
+        "cagr-calculator",
+        "compound-interest",
+        "discount-calculator",
+        "electricity-cost-calculator",
+        "emi-calculator",
+        "fuel-cost-calculator",
+        "inflation-calculator",
+        "loan-calculator",
+        "mortgage-calculator",
+        "rule-of-72",
+        "savings-goal",
+        "simple-interest",
+        "sip-calculator",
+        "split-bill",
+        "tip-calculator",
+        "unit-price",
+        "vat-calculator"
+      ],
+      "status": "done",
+      "verifiedAt": "2026-12-07T00:29:36.443Z"
+    },
+    "M5.4": {
+      "title": "Date/Time, Clocks, Timers, QR/Barcodes & Randomizers",
+      "category": "utilities",
+      "slugs": [
+        "add-days",
+        "age-calculator",
+        "countdown-timer",
+        "date-difference",
+        "duration-calculator",
+        "iso-8601-formatter",
+        "pomodoro-timer",
+        "relative-time",
+        "stopwatch",
+        "time-calculator",
+        "timer",
+        "timezone-converter",
+        "unix-timestamp",
+        "week-number",
+        "working-days",
+        "world-clock",
+        "barcode-generator",
+        "dice-roller",
+        "ean-barcode",
+        "qr-generator",
+        "qr-scanner",
+        "random-color",
+        "random-name",
+        "random-number",
+        "random-picker",
+        "upc-barcode",
+        "vcard-qr",
+        "wifi-qr"
+      ],
+      "status": "done",
+      "verifiedAt": "2026-12-07T00:39:51.083Z"
+    },
+    "M5.5": {
+      "title": "Business Calculators & Printable PDF Document Generators",
+      "category": "business",
+      "slugs": [
+        "break-even-calculator",
+        "commission-calculator",
+        "conversion-rate",
+        "cpc-calculator",
+        "cpm-calculator",
+        "ctr-calculator",
+        "freelance-rate-calculator",
+        "markup-calculator",
+        "profit-margin",
+        "revenue-calculator",
+        "roas-calculator",
+        "roi-calculator",
+        "salary-calculator",
+        "bill-generator",
+        "credit-note",
+        "expense-report",
+        "invoice-generator",
+        "invoice-hours",
+        "packing-slip",
+        "proforma-invoice",
+        "purchase-order",
+        "quote-generator",
+        "receipt-generator"
+      ],
+      "status": "done",
+      "verifiedAt": "2026-12-07T00:40:04.236Z"
+    },
+    "M6.1": {
+      "title": "CSV Studio, JSON Studio & Statistical Data Tools",
+      "category": "data",
+      "slugs": [
+        "csv-analyzer",
+        "csv-chart",
+        "csv-cleaner",
+        "csv-delimiter-converter",
+        "csv-duplicates",
+        "csv-formatter",
+        "csv-merge-columns",
+        "csv-missing",
+        "csv-sort-filter",
+        "csv-split-column",
+        "csv-studio",
+        "csv-to-json",
+        "csv-to-tsv",
+        "csv-validator",
+        "tsv-to-csv",
+        "json-diff",
+        "json-formatter",
+        "json-schema",
+        "json-studio",
+        "json-to-csv",
+        "json-validator",
+        "json-viewer",
+        "percentile-calculator",
+        "standard-deviation",
+        "statistics-calculator"
+      ],
+      "status": "done",
+      "verifiedAt": "2026-12-07T00:40:16.126Z"
+    },
+    "M6.2": {
+      "title": "Cryptography, Key Generators, Passwords, TOTP & EXIF Privacy",
+      "category": "security",
+      "slugs": [
+        "decrypt-file",
+        "decrypt-text",
+        "encrypt-file",
+        "encrypt-text",
+        "exif-remover",
+        "exif-viewer",
+        "file-hash",
+        "jwt-inspect",
+        "key-pair-generator",
+        "passphrase-generator",
+        "password-generator",
+        "pin-generator",
+        "random-base64",
+        "random-hex",
+        "random-string",
+        "rsa-key-generator",
+        "secret-generator",
+        "ssh-key-generator",
+        "text-redactor",
+        "totp-generator"
+      ],
+      "status": "done",
+      "verifiedAt": "2026-12-07T00:40:28.660Z"
+    },
+    "M6.3": {
+      "title": "ZIP Archives, Magic-Byte Detection, Hex Viewer & Batch File Tools",
+      "category": "files",
+      "slugs": [
+        "batch-images",
+        "batch-rename",
+        "duplicate-files",
+        "file-compare",
+        "file-inspector",
+        "file-size-analyzer",
+        "file-type-detector",
+        "folder-inspector",
+        "hex-viewer",
+        "zip-browser",
+        "zip-create",
+        "zip-tool"
+      ],
+      "status": "done",
+      "verifiedAt": "2026-12-07T00:41:25.794Z"
+    },
+    "M7.1": {
+      "title": "CSS Generators, Color Science, Typography Scales & SVG Tools",
+      "category": "design",
+      "slugs": [
+        "border-radius",
+        "clamp-generator",
+        "css-blob-generator",
+        "css-button-generator",
+        "css-noise-generator",
+        "css-pattern-generator",
+        "css-shadow",
+        "glassmorphism-generator",
+        "neo-brutalism-generator",
+        "neumorphism-generator",
+        "text-shadow-generator",
+        "color-blindness-simulator",
+        "color-tools",
+        "contrast-checker",
+        "palette-generator",
+        "background-generator",
+        "gradient-generator",
+        "mesh-gradient-generator",
+        "noise-texture-generator",
+        "pattern-generator",
+        "font-inspector",
+        "font-pairing",
+        "golden-ratio",
+        "grid-calculator",
+        "px-to-rem",
+        "responsive-font-calculator",
+        "spacing-calculator",
+        "type-scale",
+        "viewport-calculator",
+        "svg-inspector",
+        "svg-optimizer",
+        "svg-to-png",
+        "svg-tools"
+      ],
+      "status": "done",
+      "verifiedAt": "2026-12-07T00:50:22.251Z"
+    },
+    "M7.2": {
+      "title": "Social Media Preset Canvases, OG Maker & Copy Formatters",
+      "category": "social",
+      "slugs": [
+        "instagram-post-image",
+        "instagram-story-image",
+        "linkedin-banner-image",
+        "linkedin-post-image",
+        "og-image-maker",
+        "profile-picture-maker",
+        "social-image-maker",
+        "social-image-resizer",
+        "x-header-image",
+        "x-post-image",
+        "youtube-banner-image",
+        "youtube-thumbnail-image",
+        "caption-formatter",
+        "hashtag-formatter",
+        "line-break-formatter",
+        "social-character-counter",
+        "thread-splitter"
+      ],
+      "status": "done",
+      "verifiedAt": "2026-12-07T00:50:35.544Z"
+    },
+    "M8.1": {
+      "title": "Image Format Converters, Resize/Crop/Compress & Batch Pipeline",
+      "category": "images",
+      "slugs": [
+        "avif-to-jpg",
+        "avif-to-png",
+        "bmp-to-png",
+        "gif-maker",
+        "gif-to-png",
+        "image-convert",
+        "image-to-base64",
+        "image-to-ico",
+        "jpg-to-png",
+        "jpg-to-webp",
+        "png-to-jpg",
+        "png-to-webp",
+        "webp-to-jpg",
+        "webp-to-png",
+        "batch-compress",
+        "batch-convert",
+        "batch-crop",
+        "batch-resize",
+        "batch-rotate",
+        "circle-crop",
+        "image-compress",
+        "image-crop",
+        "image-dimensions",
+        "image-flip",
+        "image-optimizer",
+        "image-resize",
+        "image-rotate",
+        "image-split",
+        "image-transform",
+        "image-viewer",
+        "rounded-corners",
+        "sprite-sheet-generator"
+      ],
+      "status": "done",
+      "verifiedAt": "2026-12-07T00:50:52.612Z"
+    },
+    "M8.2": {
+      "title": "Pixel Shaders, Convolution Filters, Background Removal & Color Extraction",
+      "category": "images",
+      "slugs": [
+        "blur-image",
+        "color-extractor",
+        "colorize-image",
+        "duotone-generator",
+        "edge-detection",
+        "emboss-image",
+        "film-grain",
+        "gamma-correction",
+        "grayscale-image",
+        "green-screen-remover",
+        "halftone-generator",
+        "hue-shift",
+        "image-color-blindness",
+        "image-effects",
+        "image-filters",
+        "image-palette",
+        "image-pixelate",
+        "invert-image",
+        "photo-to-sketch",
+        "pixel-art-maker",
+        "posterize-image",
+        "remove-background",
+        "remove-white-background",
+        "sepia-filter",
+        "sharpen-image",
+        "signature-extractor",
+        "solarize-image",
+        "threshold-image",
+        "vignette-effect"
+      ],
+      "status": "done",
+      "verifiedAt": "2026-12-07T00:51:06.420Z"
+    },
+    "M8.3": {
+      "title": "Photo Editor Studio, Screenshot Studio, Device Mockups, Stitching & Redaction",
+      "category": "images",
+      "slugs": [
+        "add-caption",
+        "add-text-to-image",
+        "app-icon-generator",
+        "browser-mockup",
+        "contact-sheet",
+        "favicon-generator",
+        "image-border",
+        "image-combine",
+        "image-compare",
+        "image-metadata",
+        "image-redact",
+        "image-to-ascii",
+        "image-watermark",
+        "laptop-mockup",
+        "macos-window-frame",
+        "meme-generator",
+        "phone-mockup",
+        "photo-editor",
+        "placeholder-image",
+        "remove-metadata",
+        "screenshot-stitch-horizontal",
+        "screenshot-stitch-vertical",
+        "screenshot-studio",
+        "text-favicon",
+        "windows-window-frame"
+      ],
+      "status": "done",
+      "verifiedAt": "2026-12-07T00:52:08.499Z"
+    },
+    "M9.1": {
+      "title": "PDF Page Assembly, Splitting, Cropping & Layout Engine",
+      "category": "pdf",
+      "slugs": [
+        "pdf-booklet",
+        "pdf-crop",
+        "pdf-delete-blank",
+        "pdf-delete-pages",
+        "pdf-duplicate",
+        "pdf-extract",
+        "pdf-extract-odd-even",
+        "pdf-flatten",
+        "pdf-interleave",
+        "pdf-margins",
+        "pdf-merge",
+        "pdf-n-up",
+        "pdf-organizer",
+        "pdf-reorder",
+        "pdf-resize",
+        "pdf-reverse",
+        "pdf-rotate",
+        "pdf-split"
+      ],
+      "status": "done",
+      "verifiedAt": "2026-12-07T05:19:38.763Z"
+    },
+    "M9.2": {
+      "title": "PDF Conversions In & Out",
+      "category": "pdf",
+      "slugs": [
+        "docx-to-pdf",
+        "html-to-pdf",
+        "images-to-pdf",
+        "markdown-to-pdf",
+        "pdf-images",
+        "pdf-screenshot",
+        "pdf-to-html",
+        "pdf-to-images",
+        "pdf-to-jpg",
+        "pdf-to-png",
+        "pdf-to-text",
+        "pdf-to-webp",
+        "pptx-to-pdf",
+        "text-to-pdf"
+      ],
+      "status": "done",
+      "verifiedAt": "2026-12-07T05:19:53.427Z"
+    },
+    "M9.3": {
+      "title": "PDF Viewer, Inspection, Compression & Password/Permissions Tools",
+      "category": "pdf",
+      "slugs": [
+        "pdf-attachments",
+        "pdf-change-password",
+        "pdf-color-space",
+        "pdf-compare",
+        "pdf-compress",
+        "pdf-fonts",
+        "pdf-inspector",
+        "pdf-page-counter",
+        "pdf-page-dimensions",
+        "pdf-presentation",
+        "pdf-protect",
+        "pdf-remove-metadata",
+        "pdf-restrict",
+        "pdf-size-analyzer",
+        "pdf-structure",
+        "pdf-unlock",
+        "pdf-version",
+        "pdf-viewer",
+        "pdf-word-counter"
+      ],
+      "status": "done",
+      "verifiedAt": "2026-12-07T05:20:50.576Z"
+    },
+    "M9.4": {
+      "title": "PDF Editor Studio, Signing, Redaction & Stamping",
+      "category": "pdf",
+      "slugs": [
+        "pdf-add-date",
+        "pdf-annotate",
+        "pdf-bates",
+        "pdf-editor",
+        "pdf-header-footer",
+        "pdf-page-numbers",
+        "pdf-redact",
+        "pdf-sign",
+        "pdf-studio",
+        "pdf-watermark"
+      ],
+      "status": "done",
+      "verifiedAt": "2026-12-07T05:21:05.858Z"
+    },
+    "M10.1": {
+      "title": "Audio Editing, DSP, Spectrograms & Signal Generators",
+      "category": "media",
+      "slugs": [
+        "audio-converter",
+        "audio-fade",
+        "audio-inspector",
+        "audio-joiner",
+        "audio-pitch",
+        "audio-spectrogram",
+        "audio-speed",
+        "audio-tempo",
+        "audio-trimmer",
+        "audio-volume",
+        "audio-waveform",
+        "extract-audio",
+        "normalize-audio",
+        "remove-silence",
+        "reverse-audio",
+        "stereo-to-mono",
+        "voice-recorder",
+        "binaural-beats",
+        "dtmf-generator",
+        "frequency-sweep",
+        "metronome",
+        "noise-generator",
+        "tone-generator"
+      ],
+      "status": "done",
+      "verifiedAt": "2026-12-07T05:21:24.025Z"
+    },
+    "M10.2": {
+      "title": "Video Processing, GIF Tools & Screen/Webcam Capture",
+      "category": "media",
+      "slugs": [
+        "gif-frames",
+        "gif-maker-media",
+        "mute-video",
+        "screen-recorder",
+        "video-compress",
+        "video-converter",
+        "video-crop",
+        "video-frames",
+        "video-inspector",
+        "video-resize",
+        "video-rotate",
+        "video-speed",
+        "video-thumbnails",
+        "video-to-gif",
+        "video-trim",
+        "webcam-photo",
+        "webcam-recorder"
+      ],
+      "status": "done",
+      "verifiedAt": "2026-12-07T05:22:14.480Z"
+    },
+    "M11.1": {
+      "title": "22-Language Localization (i18n), RTL & Pre-Rendered SEO Shells",
+      "category": null,
+      "slugs": [],
+      "status": "done",
+      "verifiedAt": "2026-12-07T05:28:11.000Z"
+    },
+    "M12.1": {
+      "title": "Full Web Verification & Local Git Cutover",
+      "category": null,
+      "slugs": [],
+      "status": "done",
+      "verifiedAt": "2026-12-07T05:29:56.470Z"
+    },
+    "M13.1": {
+      "title": "Manifest V3 Chrome Extension Packaging & Staging",
+      "category": null,
+      "slugs": [],
+      "status": "done",
+      "verifiedAt": "2026-12-07T18:10:44.817Z"
+    },
+    "M9.5": {
+      "title": "Spreadsheet to PDF",
+      "category": "pdf",
+      "slugs": [
+        "xlsx-to-pdf"
+      ],
+      "status": "done"
+    }
+  },
+  "tools": {
+    "camel-case": {
+      "category": "text",
+      "milestone": "M3.1",
+      "status": "done"
+    },
+    "case-converter": {
+      "category": "text",
+      "milestone": "M3.1",
+      "status": "done"
+    },
+    "constant-case": {
+      "category": "text",
+      "milestone": "M3.1",
+      "status": "done"
+    },
+    "dot-case": {
+      "category": "text",
+      "milestone": "M3.1",
+      "status": "done"
+    },
+    "kebab-case": {
+      "category": "text",
+      "milestone": "M3.1",
+      "status": "done"
+    },
+    "lowercase": {
+      "category": "text",
+      "milestone": "M3.1",
+      "status": "done"
+    },
+    "pascal-case": {
+      "category": "text",
+      "milestone": "M3.1",
+      "status": "done"
+    },
+    "path-case": {
+      "category": "text",
+      "milestone": "M3.1",
+      "status": "done"
+    },
+    "sentence-case": {
+      "category": "text",
+      "milestone": "M3.1",
+      "status": "done"
+    },
+    "slug-generator": {
+      "category": "text",
+      "milestone": "M3.1",
+      "status": "done"
+    },
+    "snake-case": {
+      "category": "text",
+      "milestone": "M3.1",
+      "status": "done"
+    },
+    "title-case": {
+      "category": "text",
+      "milestone": "M3.1",
+      "status": "done"
+    },
+    "uppercase": {
+      "category": "text",
+      "milestone": "M3.1",
+      "status": "done"
+    },
+    "bold-text-generator": {
+      "category": "text",
+      "milestone": "M3.1",
+      "status": "done"
+    },
+    "bubble-text": {
+      "category": "text",
+      "milestone": "M3.1",
+      "status": "done"
+    },
+    "cursive-text-generator": {
+      "category": "text",
+      "milestone": "M3.1",
+      "status": "done"
+    },
+    "fancy-text-generator": {
+      "category": "text",
+      "milestone": "M3.1",
+      "status": "done"
+    },
+    "fancy-to-plain-text": {
+      "category": "text",
+      "milestone": "M3.1",
+      "status": "done"
+    },
+    "italic-text-generator": {
+      "category": "text",
+      "milestone": "M3.1",
+      "status": "done"
+    },
+    "small-caps-text": {
+      "category": "text",
+      "milestone": "M3.1",
+      "status": "done"
+    },
+    "strikethrough-text": {
+      "category": "text",
+      "milestone": "M3.1",
+      "status": "done"
+    },
+    "upside-down-text": {
+      "category": "text",
+      "milestone": "M3.1",
+      "status": "done"
+    },
+    "character-counter": {
+      "category": "text",
+      "milestone": "M3.2",
+      "status": "done"
+    },
+    "duplicate-word-finder": {
+      "category": "text",
+      "milestone": "M3.2",
+      "status": "done"
+    },
+    "extract-emails": {
+      "category": "text",
+      "milestone": "M3.2",
+      "status": "done"
+    },
+    "extract-hashtags": {
+      "category": "text",
+      "milestone": "M3.2",
+      "status": "done"
+    },
+    "extract-mentions": {
+      "category": "text",
+      "milestone": "M3.2",
+      "status": "done"
+    },
+    "extract-numbers": {
+      "category": "text",
+      "milestone": "M3.2",
+      "status": "done"
+    },
+    "extract-phone-numbers": {
+      "category": "text",
+      "milestone": "M3.2",
+      "status": "done"
+    },
+    "extract-urls": {
+      "category": "text",
+      "milestone": "M3.2",
+      "status": "done"
+    },
+    "line-counter": {
+      "category": "text",
+      "milestone": "M3.2",
+      "status": "done"
+    },
+    "paragraph-counter": {
+      "category": "text",
+      "milestone": "M3.2",
+      "status": "done"
+    },
+    "reading-time": {
+      "category": "text",
+      "milestone": "M3.2",
+      "status": "done"
+    },
+    "repeated-phrase-finder": {
+      "category": "text",
+      "milestone": "M3.2",
+      "status": "done"
+    },
+    "sentence-counter": {
+      "category": "text",
+      "milestone": "M3.2",
+      "status": "done"
+    },
+    "text-analyzer": {
+      "category": "text",
+      "milestone": "M3.2",
+      "status": "done"
+    },
+    "whitespace-visualizer": {
+      "category": "text",
+      "milestone": "M3.2",
+      "status": "done"
+    },
+    "word-counter": {
+      "category": "text",
+      "milestone": "M3.2",
+      "status": "done"
+    },
+    "find-replace": {
+      "category": "text",
+      "milestone": "M3.3",
+      "status": "done"
+    },
+    "line-numbers": {
+      "category": "text",
+      "milestone": "M3.3",
+      "status": "done"
+    },
+    "lorem-ipsum": {
+      "category": "text",
+      "milestone": "M3.3",
+      "status": "done"
+    },
+    "remove-duplicate-lines": {
+      "category": "text",
+      "milestone": "M3.3",
+      "status": "done"
+    },
+    "remove-empty-lines": {
+      "category": "text",
+      "milestone": "M3.3",
+      "status": "done"
+    },
+    "remove-extra-spaces": {
+      "category": "text",
+      "milestone": "M3.3",
+      "status": "done"
+    },
+    "reverse-lines": {
+      "category": "text",
+      "milestone": "M3.3",
+      "status": "done"
+    },
+    "shuffle-lines": {
+      "category": "text",
+      "milestone": "M3.3",
+      "status": "done"
+    },
+    "smart-quotes": {
+      "category": "text",
+      "milestone": "M3.3",
+      "status": "done"
+    },
+    "sort-lines": {
+      "category": "text",
+      "milestone": "M3.3",
+      "status": "done"
+    },
+    "strip-html-tags": {
+      "category": "text",
+      "milestone": "M3.3",
+      "status": "done"
+    },
+    "text-cleaner": {
+      "category": "text",
+      "milestone": "M3.3",
+      "status": "done"
+    },
+    "text-diff": {
+      "category": "text",
+      "milestone": "M3.3",
+      "status": "done"
+    },
+    "trim-whitespace": {
+      "category": "text",
+      "milestone": "M3.3",
+      "status": "done"
+    },
+    "html-to-markdown": {
+      "category": "text",
+      "milestone": "M3.3",
+      "status": "done"
+    },
+    "latex-editor": {
+      "category": "text",
+      "milestone": "M3.3",
+      "status": "done"
+    },
+    "markdown-diff": {
+      "category": "text",
+      "milestone": "M3.3",
+      "status": "done"
+    },
+    "markdown-editor": {
+      "category": "text",
+      "milestone": "M3.3",
+      "status": "done"
+    },
+    "markdown-formatter": {
+      "category": "text",
+      "milestone": "M3.3",
+      "status": "done"
+    },
+    "markdown-link-extractor": {
+      "category": "text",
+      "milestone": "M3.3",
+      "status": "done"
+    },
+    "markdown-preview": {
+      "category": "text",
+      "milestone": "M3.3",
+      "status": "done"
+    },
+    "markdown-to-html": {
+      "category": "text",
+      "milestone": "M3.3",
+      "status": "done"
+    },
+    "markdown-toc": {
+      "category": "text",
+      "milestone": "M3.3",
+      "status": "done"
+    },
+    "ascii-converter": {
+      "category": "developer",
+      "milestone": "M4.1",
+      "status": "done"
+    },
+    "ascii-table": {
+      "category": "developer",
+      "milestone": "M4.1",
+      "status": "done"
+    },
+    "base32-encoder": {
+      "category": "developer",
+      "milestone": "M4.1",
+      "status": "done"
+    },
+    "base64": {
+      "category": "developer",
+      "milestone": "M4.1",
+      "status": "done"
+    },
+    "base64-decode": {
+      "category": "developer",
+      "milestone": "M4.1",
+      "status": "done"
+    },
+    "binary-converter": {
+      "category": "developer",
+      "milestone": "M4.1",
+      "status": "done"
+    },
+    "code-point-converter": {
+      "category": "developer",
+      "milestone": "M4.1",
+      "status": "done"
+    },
+    "hex-decoder": {
+      "category": "developer",
+      "milestone": "M4.1",
+      "status": "done"
+    },
+    "hex-encoder": {
+      "category": "developer",
+      "milestone": "M4.1",
+      "status": "done"
+    },
+    "html-decode": {
+      "category": "developer",
+      "milestone": "M4.1",
+      "status": "done"
+    },
+    "html-entities": {
+      "category": "developer",
+      "milestone": "M4.1",
+      "status": "done"
+    },
+    "morse-code": {
+      "category": "developer",
+      "milestone": "M4.1",
+      "status": "done"
+    },
+    "octal-converter": {
+      "category": "developer",
+      "milestone": "M4.1",
+      "status": "done"
+    },
+    "rot13": {
+      "category": "developer",
+      "milestone": "M4.1",
+      "status": "done"
+    },
+    "unicode-converter": {
+      "category": "developer",
+      "milestone": "M4.1",
+      "status": "done"
+    },
+    "unicode-inspector": {
+      "category": "developer",
+      "milestone": "M4.1",
+      "status": "done"
+    },
+    "url-decoder": {
+      "category": "developer",
+      "milestone": "M4.1",
+      "status": "done"
+    },
+    "url-encoder": {
+      "category": "developer",
+      "milestone": "M4.1",
+      "status": "done"
+    },
+    "css-formatter": {
+      "category": "developer",
+      "milestone": "M4.2",
+      "status": "done"
+    },
+    "css-minifier": {
+      "category": "developer",
+      "milestone": "M4.2",
+      "status": "done"
+    },
+    "csv-to-sql": {
+      "category": "developer",
+      "milestone": "M4.2",
+      "status": "done"
+    },
+    "html-formatter": {
+      "category": "developer",
+      "milestone": "M4.2",
+      "status": "done"
+    },
+    "html-minifier": {
+      "category": "developer",
+      "milestone": "M4.2",
+      "status": "done"
+    },
+    "json-escape": {
+      "category": "developer",
+      "milestone": "M4.2",
+      "status": "done"
+    },
+    "json-flatten": {
+      "category": "developer",
+      "milestone": "M4.2",
+      "status": "done"
+    },
+    "json-minifier": {
+      "category": "developer",
+      "milestone": "M4.2",
+      "status": "done"
+    },
+    "json-path": {
+      "category": "developer",
+      "milestone": "M4.2",
+      "status": "done"
+    },
+    "json-sort-keys": {
+      "category": "developer",
+      "milestone": "M4.2",
+      "status": "done"
+    },
+    "json-to-sql": {
+      "category": "developer",
+      "milestone": "M4.2",
+      "status": "done"
+    },
+    "json-to-typescript": {
+      "category": "developer",
+      "milestone": "M4.2",
+      "status": "done"
+    },
+    "json-unescape": {
+      "category": "developer",
+      "milestone": "M4.2",
+      "status": "done"
+    },
+    "json-unflatten": {
+      "category": "developer",
+      "milestone": "M4.2",
+      "status": "done"
+    },
+    "sql-formatter": {
+      "category": "developer",
+      "milestone": "M4.2",
+      "status": "done"
+    },
+    "sql-in-clause": {
+      "category": "developer",
+      "milestone": "M4.2",
+      "status": "done"
+    },
+    "sql-insert-generator": {
+      "category": "developer",
+      "milestone": "M4.2",
+      "status": "done"
+    },
+    "sql-minifier": {
+      "category": "developer",
+      "milestone": "M4.2",
+      "status": "done"
+    },
+    "xml-formatter": {
+      "category": "developer",
+      "milestone": "M4.2",
+      "status": "done"
+    },
+    "xml-validator": {
+      "category": "developer",
+      "milestone": "M4.2",
+      "status": "done"
+    },
+    "yaml-formatter": {
+      "category": "developer",
+      "milestone": "M4.2",
+      "status": "done"
+    },
+    "yaml-json": {
+      "category": "developer",
+      "milestone": "M4.2",
+      "status": "done"
+    },
+    "axios-generator": {
+      "category": "developer",
+      "milestone": "M4.3",
+      "status": "done"
+    },
+    "cidr-splitter": {
+      "category": "developer",
+      "milestone": "M4.3",
+      "status": "done"
+    },
+    "curl-converter": {
+      "category": "developer",
+      "milestone": "M4.3",
+      "status": "done"
+    },
+    "curl-generator": {
+      "category": "developer",
+      "milestone": "M4.3",
+      "status": "done"
+    },
+    "fetch-generator": {
+      "category": "developer",
+      "milestone": "M4.3",
+      "status": "done"
+    },
+    "github-url-parser": {
+      "category": "developer",
+      "milestone": "M4.3",
+      "status": "done"
+    },
+    "http-client": {
+      "category": "developer",
+      "milestone": "M4.3",
+      "status": "done"
+    },
+    "http-headers-reference": {
+      "category": "developer",
+      "milestone": "M4.3",
+      "status": "done"
+    },
+    "http-status": {
+      "category": "developer",
+      "milestone": "M4.3",
+      "status": "done"
+    },
+    "httpie-generator": {
+      "category": "developer",
+      "milestone": "M4.3",
+      "status": "done"
+    },
+    "ip-converter": {
+      "category": "developer",
+      "milestone": "M4.3",
+      "status": "done"
+    },
+    "ip-range-to-cidr": {
+      "category": "developer",
+      "milestone": "M4.3",
+      "status": "done"
+    },
+    "ipv6-calculator": {
+      "category": "developer",
+      "milestone": "M4.3",
+      "status": "done"
+    },
+    "mime-lookup": {
+      "category": "developer",
+      "milestone": "M4.3",
+      "status": "done"
+    },
+    "query-string-builder": {
+      "category": "developer",
+      "milestone": "M4.3",
+      "status": "done"
+    },
+    "query-string-parser": {
+      "category": "developer",
+      "milestone": "M4.3",
+      "status": "done"
+    },
+    "subnet-calculator": {
+      "category": "developer",
+      "milestone": "M4.3",
+      "status": "done"
+    },
+    "url-cleaner": {
+      "category": "developer",
+      "milestone": "M4.3",
+      "status": "done"
+    },
+    "url-parser": {
+      "category": "developer",
+      "milestone": "M4.3",
+      "status": "done"
+    },
+    "utm-builder": {
+      "category": "developer",
+      "milestone": "M4.3",
+      "status": "done"
+    },
+    "utm-cleaner": {
+      "category": "developer",
+      "milestone": "M4.3",
+      "status": "done"
+    },
+    "chmod-calculator": {
+      "category": "developer",
+      "milestone": "M4.4",
+      "status": "done"
+    },
+    "conventional-commit": {
+      "category": "developer",
+      "milestone": "M4.4",
+      "status": "done"
+    },
+    "cron-helper": {
+      "category": "developer",
+      "milestone": "M4.4",
+      "status": "done"
+    },
+    "diff-checker": {
+      "category": "developer",
+      "milestone": "M4.4",
+      "status": "done"
+    },
+    "git-branch-name": {
+      "category": "developer",
+      "milestone": "M4.4",
+      "status": "done"
+    },
+    "git-commands": {
+      "category": "developer",
+      "milestone": "M4.4",
+      "status": "done"
+    },
+    "gitignore-generator": {
+      "category": "developer",
+      "milestone": "M4.4",
+      "status": "done"
+    },
+    "hash-generator": {
+      "category": "developer",
+      "milestone": "M4.4",
+      "status": "done"
+    },
+    "jwt-decoder": {
+      "category": "developer",
+      "milestone": "M4.4",
+      "status": "done"
+    },
+    "jwt-generator": {
+      "category": "developer",
+      "milestone": "M4.4",
+      "status": "done"
+    },
+    "nanoid-generator": {
+      "category": "developer",
+      "milestone": "M4.4",
+      "status": "done"
+    },
+    "regex-escape": {
+      "category": "developer",
+      "milestone": "M4.4",
+      "status": "done"
+    },
+    "regex-library": {
+      "category": "developer",
+      "milestone": "M4.4",
+      "status": "done"
+    },
+    "regex-match-extractor": {
+      "category": "developer",
+      "milestone": "M4.4",
+      "status": "done"
+    },
+    "regex-splitter": {
+      "category": "developer",
+      "milestone": "M4.4",
+      "status": "done"
+    },
+    "regex-tester": {
+      "category": "developer",
+      "milestone": "M4.4",
+      "status": "done"
+    },
+    "semver-calculator": {
+      "category": "developer",
+      "milestone": "M4.4",
+      "status": "done"
+    },
+    "semver-parser": {
+      "category": "developer",
+      "milestone": "M4.4",
+      "status": "done"
+    },
+    "timestamp-converter": {
+      "category": "developer",
+      "milestone": "M4.4",
+      "status": "done"
+    },
+    "uuid-generator": {
+      "category": "developer",
+      "milestone": "M4.4",
+      "status": "done"
+    },
+    "browser-info": {
+      "category": "developer",
+      "milestone": "M4.5",
+      "status": "done"
+    },
+    "code-to-image": {
+      "category": "developer",
+      "milestone": "M4.5",
+      "status": "done"
+    },
+    "css-playground": {
+      "category": "developer",
+      "milestone": "M4.5",
+      "status": "done"
+    },
+    "html-playground": {
+      "category": "developer",
+      "milestone": "M4.5",
+      "status": "done"
+    },
+    "javascript-playground": {
+      "category": "developer",
+      "milestone": "M4.5",
+      "status": "done"
+    },
+    "keyboard-tester": {
+      "category": "developer",
+      "milestone": "M4.5",
+      "status": "done"
+    },
+    "mock-csv": {
+      "category": "developer",
+      "milestone": "M4.5",
+      "status": "done"
+    },
+    "mock-data-generator": {
+      "category": "developer",
+      "milestone": "M4.5",
+      "status": "done"
+    },
+    "mock-json": {
+      "category": "developer",
+      "milestone": "M4.5",
+      "status": "done"
+    },
+    "user-agent": {
+      "category": "developer",
+      "milestone": "M4.5",
+      "status": "done"
+    },
+    "area-converter": {
+      "category": "utilities",
+      "milestone": "M5.1",
+      "status": "done"
+    },
+    "bytes-converter": {
+      "category": "utilities",
+      "milestone": "M5.1",
+      "status": "done"
+    },
+    "dpi-calculator": {
+      "category": "utilities",
+      "milestone": "M5.1",
+      "status": "done"
+    },
+    "length-converter": {
+      "category": "utilities",
+      "milestone": "M5.1",
+      "status": "done"
+    },
+    "number-base-converter": {
+      "category": "utilities",
+      "milestone": "M5.1",
+      "status": "done"
+    },
+    "resolution-calculator": {
+      "category": "utilities",
+      "milestone": "M5.1",
+      "status": "done"
+    },
+    "speed-converter": {
+      "category": "utilities",
+      "milestone": "M5.1",
+      "status": "done"
+    },
+    "temperature-converter": {
+      "category": "utilities",
+      "milestone": "M5.1",
+      "status": "done"
+    },
+    "unit-converter": {
+      "category": "utilities",
+      "milestone": "M5.1",
+      "status": "done"
+    },
+    "volume-converter": {
+      "category": "utilities",
+      "milestone": "M5.1",
+      "status": "done"
+    },
+    "weight-converter": {
+      "category": "utilities",
+      "milestone": "M5.1",
+      "status": "done"
+    },
+    "aspect-ratio": {
+      "category": "utilities",
+      "milestone": "M5.2",
+      "status": "done"
+    },
+    "average-calculator": {
+      "category": "utilities",
+      "milestone": "M5.2",
+      "status": "done"
+    },
+    "bmi-calculator": {
+      "category": "utilities",
+      "milestone": "M5.2",
+      "status": "done"
+    },
+    "calorie-calculator": {
+      "category": "utilities",
+      "milestone": "M5.2",
+      "status": "done"
+    },
+    "exponent-calculator": {
+      "category": "utilities",
+      "milestone": "M5.2",
+      "status": "done"
+    },
+    "factorial-calculator": {
+      "category": "utilities",
+      "milestone": "M5.2",
+      "status": "done"
+    },
+    "fraction-calculator": {
+      "category": "utilities",
+      "milestone": "M5.2",
+      "status": "done"
+    },
+    "gcd-lcm": {
+      "category": "utilities",
+      "milestone": "M5.2",
+      "status": "done"
+    },
+    "logarithm-calculator": {
+      "category": "utilities",
+      "milestone": "M5.2",
+      "status": "done"
+    },
+    "modulo-calculator": {
+      "category": "utilities",
+      "milestone": "M5.2",
+      "status": "done"
+    },
+    "number-to-words": {
+      "category": "utilities",
+      "milestone": "M5.2",
+      "status": "done"
+    },
+    "pace-calculator": {
+      "category": "utilities",
+      "milestone": "M5.2",
+      "status": "done"
+    },
+    "percentage-calculator": {
+      "category": "utilities",
+      "milestone": "M5.2",
+      "status": "done"
+    },
+    "percentage-change": {
+      "category": "utilities",
+      "milestone": "M5.2",
+      "status": "done"
+    },
+    "prime-checker": {
+      "category": "utilities",
+      "milestone": "M5.2",
+      "status": "done"
+    },
+    "proportion-calculator": {
+      "category": "utilities",
+      "milestone": "M5.2",
+      "status": "done"
+    },
+    "quadratic-solver": {
+      "category": "utilities",
+      "milestone": "M5.2",
+      "status": "done"
+    },
+    "ratio-calculator": {
+      "category": "utilities",
+      "milestone": "M5.2",
+      "status": "done"
+    },
+    "roman-numerals": {
+      "category": "utilities",
+      "milestone": "M5.2",
+      "status": "done"
+    },
+    "scientific-calculator": {
+      "category": "utilities",
+      "milestone": "M5.2",
+      "status": "done"
+    },
+    "scientific-calculator-pro": {
+      "category": "utilities",
+      "milestone": "M5.2",
+      "status": "done"
+    },
+    "weighted-average": {
+      "category": "utilities",
+      "milestone": "M5.2",
+      "status": "done"
+    },
+    "amount-in-words": {
+      "category": "utilities",
+      "milestone": "M5.3",
+      "status": "done"
+    },
+    "cagr-calculator": {
+      "category": "utilities",
+      "milestone": "M5.3",
+      "status": "done"
+    },
+    "compound-interest": {
+      "category": "utilities",
+      "milestone": "M5.3",
+      "status": "done"
+    },
+    "discount-calculator": {
+      "category": "utilities",
+      "milestone": "M5.3",
+      "status": "done"
+    },
+    "electricity-cost-calculator": {
+      "category": "utilities",
+      "milestone": "M5.3",
+      "status": "done"
+    },
+    "emi-calculator": {
+      "category": "utilities",
+      "milestone": "M5.3",
+      "status": "done"
+    },
+    "fuel-cost-calculator": {
+      "category": "utilities",
+      "milestone": "M5.3",
+      "status": "done"
+    },
+    "inflation-calculator": {
+      "category": "utilities",
+      "milestone": "M5.3",
+      "status": "done"
+    },
+    "loan-calculator": {
+      "category": "utilities",
+      "milestone": "M5.3",
+      "status": "done"
+    },
+    "mortgage-calculator": {
+      "category": "utilities",
+      "milestone": "M5.3",
+      "status": "done"
+    },
+    "rule-of-72": {
+      "category": "utilities",
+      "milestone": "M5.3",
+      "status": "done"
+    },
+    "savings-goal": {
+      "category": "utilities",
+      "milestone": "M5.3",
+      "status": "done"
+    },
+    "simple-interest": {
+      "category": "utilities",
+      "milestone": "M5.3",
+      "status": "done"
+    },
+    "sip-calculator": {
+      "category": "utilities",
+      "milestone": "M5.3",
+      "status": "done"
+    },
+    "split-bill": {
+      "category": "utilities",
+      "milestone": "M5.3",
+      "status": "done"
+    },
+    "tip-calculator": {
+      "category": "utilities",
+      "milestone": "M5.3",
+      "status": "done"
+    },
+    "unit-price": {
+      "category": "utilities",
+      "milestone": "M5.3",
+      "status": "done"
+    },
+    "vat-calculator": {
+      "category": "utilities",
+      "milestone": "M5.3",
+      "status": "done"
+    },
+    "add-days": {
+      "category": "utilities",
+      "milestone": "M5.4",
+      "status": "done"
+    },
+    "age-calculator": {
+      "category": "utilities",
+      "milestone": "M5.4",
+      "status": "done"
+    },
+    "countdown-timer": {
+      "category": "utilities",
+      "milestone": "M5.4",
+      "status": "done"
+    },
+    "date-difference": {
+      "category": "utilities",
+      "milestone": "M5.4",
+      "status": "done"
+    },
+    "duration-calculator": {
+      "category": "utilities",
+      "milestone": "M5.4",
+      "status": "done"
+    },
+    "iso-8601-formatter": {
+      "category": "utilities",
+      "milestone": "M5.4",
+      "status": "done"
+    },
+    "pomodoro-timer": {
+      "category": "utilities",
+      "milestone": "M5.4",
+      "status": "done"
+    },
+    "relative-time": {
+      "category": "utilities",
+      "milestone": "M5.4",
+      "status": "done"
+    },
+    "stopwatch": {
+      "category": "utilities",
+      "milestone": "M5.4",
+      "status": "done"
+    },
+    "time-calculator": {
+      "category": "utilities",
+      "milestone": "M5.4",
+      "status": "done"
+    },
+    "timer": {
+      "category": "utilities",
+      "milestone": "M5.4",
+      "status": "done"
+    },
+    "timezone-converter": {
+      "category": "utilities",
+      "milestone": "M5.4",
+      "status": "done"
+    },
+    "unix-timestamp": {
+      "category": "utilities",
+      "milestone": "M5.4",
+      "status": "done"
+    },
+    "week-number": {
+      "category": "utilities",
+      "milestone": "M5.4",
+      "status": "done"
+    },
+    "working-days": {
+      "category": "utilities",
+      "milestone": "M5.4",
+      "status": "done"
+    },
+    "world-clock": {
+      "category": "utilities",
+      "milestone": "M5.4",
+      "status": "done"
+    },
+    "barcode-generator": {
+      "category": "utilities",
+      "milestone": "M5.4",
+      "status": "done"
+    },
+    "dice-roller": {
+      "category": "utilities",
+      "milestone": "M5.4",
+      "status": "done"
+    },
+    "ean-barcode": {
+      "category": "utilities",
+      "milestone": "M5.4",
+      "status": "done"
+    },
+    "qr-generator": {
+      "category": "utilities",
+      "milestone": "M5.4",
+      "status": "done"
+    },
+    "qr-scanner": {
+      "category": "utilities",
+      "milestone": "M5.4",
+      "status": "done"
+    },
+    "random-color": {
+      "category": "utilities",
+      "milestone": "M5.4",
+      "status": "done"
+    },
+    "random-name": {
+      "category": "utilities",
+      "milestone": "M5.4",
+      "status": "done"
+    },
+    "random-number": {
+      "category": "utilities",
+      "milestone": "M5.4",
+      "status": "done"
+    },
+    "random-picker": {
+      "category": "utilities",
+      "milestone": "M5.4",
+      "status": "done"
+    },
+    "upc-barcode": {
+      "category": "utilities",
+      "milestone": "M5.4",
+      "status": "done"
+    },
+    "vcard-qr": {
+      "category": "utilities",
+      "milestone": "M5.4",
+      "status": "done"
+    },
+    "wifi-qr": {
+      "category": "utilities",
+      "milestone": "M5.4",
+      "status": "done"
+    },
+    "break-even-calculator": {
+      "category": "business",
+      "milestone": "M5.5",
+      "status": "done"
+    },
+    "commission-calculator": {
+      "category": "business",
+      "milestone": "M5.5",
+      "status": "done"
+    },
+    "conversion-rate": {
+      "category": "business",
+      "milestone": "M5.5",
+      "status": "done"
+    },
+    "cpc-calculator": {
+      "category": "business",
+      "milestone": "M5.5",
+      "status": "done"
+    },
+    "cpm-calculator": {
+      "category": "business",
+      "milestone": "M5.5",
+      "status": "done"
+    },
+    "ctr-calculator": {
+      "category": "business",
+      "milestone": "M5.5",
+      "status": "done"
+    },
+    "freelance-rate-calculator": {
+      "category": "business",
+      "milestone": "M5.5",
+      "status": "done"
+    },
+    "markup-calculator": {
+      "category": "business",
+      "milestone": "M5.5",
+      "status": "done"
+    },
+    "profit-margin": {
+      "category": "business",
+      "milestone": "M5.5",
+      "status": "done"
+    },
+    "revenue-calculator": {
+      "category": "business",
+      "milestone": "M5.5",
+      "status": "done"
+    },
+    "roas-calculator": {
+      "category": "business",
+      "milestone": "M5.5",
+      "status": "done"
+    },
+    "roi-calculator": {
+      "category": "business",
+      "milestone": "M5.5",
+      "status": "done"
+    },
+    "salary-calculator": {
+      "category": "business",
+      "milestone": "M5.5",
+      "status": "done"
+    },
+    "bill-generator": {
+      "category": "business",
+      "milestone": "M5.5",
+      "status": "done"
+    },
+    "credit-note": {
+      "category": "business",
+      "milestone": "M5.5",
+      "status": "done"
+    },
+    "expense-report": {
+      "category": "business",
+      "milestone": "M5.5",
+      "status": "done"
+    },
+    "invoice-generator": {
+      "category": "business",
+      "milestone": "M5.5",
+      "status": "done"
+    },
+    "invoice-hours": {
+      "category": "business",
+      "milestone": "M5.5",
+      "status": "done"
+    },
+    "packing-slip": {
+      "category": "business",
+      "milestone": "M5.5",
+      "status": "done"
+    },
+    "proforma-invoice": {
+      "category": "business",
+      "milestone": "M5.5",
+      "status": "done"
+    },
+    "purchase-order": {
+      "category": "business",
+      "milestone": "M5.5",
+      "status": "done"
+    },
+    "quote-generator": {
+      "category": "business",
+      "milestone": "M5.5",
+      "status": "done"
+    },
+    "receipt-generator": {
+      "category": "business",
+      "milestone": "M5.5",
+      "status": "done"
+    },
+    "csv-analyzer": {
+      "category": "data",
+      "milestone": "M6.1",
+      "status": "done"
+    },
+    "csv-chart": {
+      "category": "data",
+      "milestone": "M6.1",
+      "status": "done"
+    },
+    "csv-cleaner": {
+      "category": "data",
+      "milestone": "M6.1",
+      "status": "done"
+    },
+    "csv-delimiter-converter": {
+      "category": "data",
+      "milestone": "M6.1",
+      "status": "done"
+    },
+    "csv-duplicates": {
+      "category": "data",
+      "milestone": "M6.1",
+      "status": "done"
+    },
+    "csv-formatter": {
+      "category": "data",
+      "milestone": "M6.1",
+      "status": "done"
+    },
+    "csv-merge-columns": {
+      "category": "data",
+      "milestone": "M6.1",
+      "status": "done"
+    },
+    "csv-missing": {
+      "category": "data",
+      "milestone": "M6.1",
+      "status": "done"
+    },
+    "csv-sort-filter": {
+      "category": "data",
+      "milestone": "M6.1",
+      "status": "done"
+    },
+    "csv-split-column": {
+      "category": "data",
+      "milestone": "M6.1",
+      "status": "done"
+    },
+    "csv-studio": {
+      "category": "data",
+      "milestone": "M6.1",
+      "status": "done"
+    },
+    "csv-to-json": {
+      "category": "data",
+      "milestone": "M6.1",
+      "status": "done"
+    },
+    "csv-to-tsv": {
+      "category": "data",
+      "milestone": "M6.1",
+      "status": "done"
+    },
+    "csv-validator": {
+      "category": "data",
+      "milestone": "M6.1",
+      "status": "done"
+    },
+    "tsv-to-csv": {
+      "category": "data",
+      "milestone": "M6.1",
+      "status": "done"
+    },
+    "json-diff": {
+      "category": "data",
+      "milestone": "M6.1",
+      "status": "done"
+    },
+    "json-formatter": {
+      "category": "data",
+      "milestone": "M6.1",
+      "status": "done"
+    },
+    "json-schema": {
+      "category": "data",
+      "milestone": "M6.1",
+      "status": "done"
+    },
+    "json-studio": {
+      "category": "data",
+      "milestone": "M6.1",
+      "status": "done"
+    },
+    "json-to-csv": {
+      "category": "data",
+      "milestone": "M6.1",
+      "status": "done"
+    },
+    "json-validator": {
+      "category": "data",
+      "milestone": "M6.1",
+      "status": "done"
+    },
+    "json-viewer": {
+      "category": "data",
+      "milestone": "M6.1",
+      "status": "done"
+    },
+    "percentile-calculator": {
+      "category": "data",
+      "milestone": "M6.1",
+      "status": "done"
+    },
+    "standard-deviation": {
+      "category": "data",
+      "milestone": "M6.1",
+      "status": "done"
+    },
+    "statistics-calculator": {
+      "category": "data",
+      "milestone": "M6.1",
+      "status": "done"
+    },
+    "decrypt-file": {
+      "category": "security",
+      "milestone": "M6.2",
+      "status": "done"
+    },
+    "decrypt-text": {
+      "category": "security",
+      "milestone": "M6.2",
+      "status": "done"
+    },
+    "encrypt-file": {
+      "category": "security",
+      "milestone": "M6.2",
+      "status": "done"
+    },
+    "encrypt-text": {
+      "category": "security",
+      "milestone": "M6.2",
+      "status": "done"
+    },
+    "exif-remover": {
+      "category": "security",
+      "milestone": "M6.2",
+      "status": "done"
+    },
+    "exif-viewer": {
+      "category": "security",
+      "milestone": "M6.2",
+      "status": "done"
+    },
+    "file-hash": {
+      "category": "security",
+      "milestone": "M6.2",
+      "status": "done"
+    },
+    "jwt-inspect": {
+      "category": "security",
+      "milestone": "M6.2",
+      "status": "done"
+    },
+    "key-pair-generator": {
+      "category": "security",
+      "milestone": "M6.2",
+      "status": "done"
+    },
+    "passphrase-generator": {
+      "category": "security",
+      "milestone": "M6.2",
+      "status": "done"
+    },
+    "password-generator": {
+      "category": "security",
+      "milestone": "M6.2",
+      "status": "done"
+    },
+    "pin-generator": {
+      "category": "security",
+      "milestone": "M6.2",
+      "status": "done"
+    },
+    "random-base64": {
+      "category": "security",
+      "milestone": "M6.2",
+      "status": "done"
+    },
+    "random-hex": {
+      "category": "security",
+      "milestone": "M6.2",
+      "status": "done"
+    },
+    "random-string": {
+      "category": "security",
+      "milestone": "M6.2",
+      "status": "done"
+    },
+    "rsa-key-generator": {
+      "category": "security",
+      "milestone": "M6.2",
+      "status": "done"
+    },
+    "secret-generator": {
+      "category": "security",
+      "milestone": "M6.2",
+      "status": "done"
+    },
+    "ssh-key-generator": {
+      "category": "security",
+      "milestone": "M6.2",
+      "status": "done"
+    },
+    "text-redactor": {
+      "category": "security",
+      "milestone": "M6.2",
+      "status": "done"
+    },
+    "totp-generator": {
+      "category": "security",
+      "milestone": "M6.2",
+      "status": "done"
+    },
+    "batch-images": {
+      "category": "files",
+      "milestone": "M6.3",
+      "status": "done"
+    },
+    "batch-rename": {
+      "category": "files",
+      "milestone": "M6.3",
+      "status": "done"
+    },
+    "duplicate-files": {
+      "category": "files",
+      "milestone": "M6.3",
+      "status": "done"
+    },
+    "file-compare": {
+      "category": "files",
+      "milestone": "M6.3",
+      "status": "done"
+    },
+    "file-inspector": {
+      "category": "files",
+      "milestone": "M6.3",
+      "status": "done"
+    },
+    "file-size-analyzer": {
+      "category": "files",
+      "milestone": "M6.3",
+      "status": "done"
+    },
+    "file-type-detector": {
+      "category": "files",
+      "milestone": "M6.3",
+      "status": "done"
+    },
+    "folder-inspector": {
+      "category": "files",
+      "milestone": "M6.3",
+      "status": "done"
+    },
+    "hex-viewer": {
+      "category": "files",
+      "milestone": "M6.3",
+      "status": "done"
+    },
+    "zip-browser": {
+      "category": "files",
+      "milestone": "M6.3",
+      "status": "done"
+    },
+    "zip-create": {
+      "category": "files",
+      "milestone": "M6.3",
+      "status": "done"
+    },
+    "zip-tool": {
+      "category": "files",
+      "milestone": "M6.3",
+      "status": "done"
+    },
+    "border-radius": {
+      "category": "design",
+      "milestone": "M7.1",
+      "status": "done"
+    },
+    "clamp-generator": {
+      "category": "design",
+      "milestone": "M7.1",
+      "status": "done"
+    },
+    "css-blob-generator": {
+      "category": "design",
+      "milestone": "M7.1",
+      "status": "done"
+    },
+    "css-button-generator": {
+      "category": "design",
+      "milestone": "M7.1",
+      "status": "done"
+    },
+    "css-noise-generator": {
+      "category": "design",
+      "milestone": "M7.1",
+      "status": "done"
+    },
+    "css-pattern-generator": {
+      "category": "design",
+      "milestone": "M7.1",
+      "status": "done"
+    },
+    "css-shadow": {
+      "category": "design",
+      "milestone": "M7.1",
+      "status": "done"
+    },
+    "glassmorphism-generator": {
+      "category": "design",
+      "milestone": "M7.1",
+      "status": "done"
+    },
+    "neo-brutalism-generator": {
+      "category": "design",
+      "milestone": "M7.1",
+      "status": "done"
+    },
+    "neumorphism-generator": {
+      "category": "design",
+      "milestone": "M7.1",
+      "status": "done"
+    },
+    "text-shadow-generator": {
+      "category": "design",
+      "milestone": "M7.1",
+      "status": "done"
+    },
+    "color-blindness-simulator": {
+      "category": "design",
+      "milestone": "M7.1",
+      "status": "done"
+    },
+    "color-tools": {
+      "category": "design",
+      "milestone": "M7.1",
+      "status": "done"
+    },
+    "contrast-checker": {
+      "category": "design",
+      "milestone": "M7.1",
+      "status": "done"
+    },
+    "palette-generator": {
+      "category": "design",
+      "milestone": "M7.1",
+      "status": "done"
+    },
+    "background-generator": {
+      "category": "design",
+      "milestone": "M7.1",
+      "status": "done"
+    },
+    "gradient-generator": {
+      "category": "design",
+      "milestone": "M7.1",
+      "status": "done"
+    },
+    "mesh-gradient-generator": {
+      "category": "design",
+      "milestone": "M7.1",
+      "status": "done"
+    },
+    "noise-texture-generator": {
+      "category": "design",
+      "milestone": "M7.1",
+      "status": "done"
+    },
+    "pattern-generator": {
+      "category": "design",
+      "milestone": "M7.1",
+      "status": "done"
+    },
+    "font-inspector": {
+      "category": "design",
+      "milestone": "M7.1",
+      "status": "done"
+    },
+    "font-pairing": {
+      "category": "design",
+      "milestone": "M7.1",
+      "status": "done"
+    },
+    "golden-ratio": {
+      "category": "design",
+      "milestone": "M7.1",
+      "status": "done"
+    },
+    "grid-calculator": {
+      "category": "design",
+      "milestone": "M7.1",
+      "status": "done"
+    },
+    "px-to-rem": {
+      "category": "design",
+      "milestone": "M7.1",
+      "status": "done"
+    },
+    "responsive-font-calculator": {
+      "category": "design",
+      "milestone": "M7.1",
+      "status": "done"
+    },
+    "spacing-calculator": {
+      "category": "design",
+      "milestone": "M7.1",
+      "status": "done"
+    },
+    "type-scale": {
+      "category": "design",
+      "milestone": "M7.1",
+      "status": "done"
+    },
+    "viewport-calculator": {
+      "category": "design",
+      "milestone": "M7.1",
+      "status": "done"
+    },
+    "svg-inspector": {
+      "category": "design",
+      "milestone": "M7.1",
+      "status": "done"
+    },
+    "svg-optimizer": {
+      "category": "design",
+      "milestone": "M7.1",
+      "status": "done"
+    },
+    "svg-to-png": {
+      "category": "design",
+      "milestone": "M7.1",
+      "status": "done"
+    },
+    "svg-tools": {
+      "category": "design",
+      "milestone": "M7.1",
+      "status": "done"
+    },
+    "instagram-post-image": {
+      "category": "social",
+      "milestone": "M7.2",
+      "status": "done"
+    },
+    "instagram-story-image": {
+      "category": "social",
+      "milestone": "M7.2",
+      "status": "done"
+    },
+    "linkedin-banner-image": {
+      "category": "social",
+      "milestone": "M7.2",
+      "status": "done"
+    },
+    "linkedin-post-image": {
+      "category": "social",
+      "milestone": "M7.2",
+      "status": "done"
+    },
+    "og-image-maker": {
+      "category": "social",
+      "milestone": "M7.2",
+      "status": "done"
+    },
+    "profile-picture-maker": {
+      "category": "social",
+      "milestone": "M7.2",
+      "status": "done"
+    },
+    "social-image-maker": {
+      "category": "social",
+      "milestone": "M7.2",
+      "status": "done"
+    },
+    "social-image-resizer": {
+      "category": "social",
+      "milestone": "M7.2",
+      "status": "done"
+    },
+    "x-header-image": {
+      "category": "social",
+      "milestone": "M7.2",
+      "status": "done"
+    },
+    "x-post-image": {
+      "category": "social",
+      "milestone": "M7.2",
+      "status": "done"
+    },
+    "youtube-banner-image": {
+      "category": "social",
+      "milestone": "M7.2",
+      "status": "done"
+    },
+    "youtube-thumbnail-image": {
+      "category": "social",
+      "milestone": "M7.2",
+      "status": "done"
+    },
+    "caption-formatter": {
+      "category": "social",
+      "milestone": "M7.2",
+      "status": "done"
+    },
+    "hashtag-formatter": {
+      "category": "social",
+      "milestone": "M7.2",
+      "status": "done"
+    },
+    "line-break-formatter": {
+      "category": "social",
+      "milestone": "M7.2",
+      "status": "done"
+    },
+    "social-character-counter": {
+      "category": "social",
+      "milestone": "M7.2",
+      "status": "done"
+    },
+    "thread-splitter": {
+      "category": "social",
+      "milestone": "M7.2",
+      "status": "done"
+    },
+    "avif-to-jpg": {
+      "category": "images",
+      "milestone": "M8.1",
+      "status": "done"
+    },
+    "avif-to-png": {
+      "category": "images",
+      "milestone": "M8.1",
+      "status": "done"
+    },
+    "bmp-to-png": {
+      "category": "images",
+      "milestone": "M8.1",
+      "status": "done"
+    },
+    "gif-maker": {
+      "category": "images",
+      "milestone": "M8.1",
+      "status": "done"
+    },
+    "gif-to-png": {
+      "category": "images",
+      "milestone": "M8.1",
+      "status": "done"
+    },
+    "image-convert": {
+      "category": "images",
+      "milestone": "M8.1",
+      "status": "done"
+    },
+    "image-to-base64": {
+      "category": "images",
+      "milestone": "M8.1",
+      "status": "done"
+    },
+    "image-to-ico": {
+      "category": "images",
+      "milestone": "M8.1",
+      "status": "done"
+    },
+    "jpg-to-png": {
+      "category": "images",
+      "milestone": "M8.1",
+      "status": "done"
+    },
+    "jpg-to-webp": {
+      "category": "images",
+      "milestone": "M8.1",
+      "status": "done"
+    },
+    "png-to-jpg": {
+      "category": "images",
+      "milestone": "M8.1",
+      "status": "done"
+    },
+    "png-to-webp": {
+      "category": "images",
+      "milestone": "M8.1",
+      "status": "done"
+    },
+    "webp-to-jpg": {
+      "category": "images",
+      "milestone": "M8.1",
+      "status": "done"
+    },
+    "webp-to-png": {
+      "category": "images",
+      "milestone": "M8.1",
+      "status": "done"
+    },
+    "batch-compress": {
+      "category": "images",
+      "milestone": "M8.1",
+      "status": "done"
+    },
+    "batch-convert": {
+      "category": "images",
+      "milestone": "M8.1",
+      "status": "done"
+    },
+    "batch-crop": {
+      "category": "images",
+      "milestone": "M8.1",
+      "status": "done"
+    },
+    "batch-resize": {
+      "category": "images",
+      "milestone": "M8.1",
+      "status": "done"
+    },
+    "batch-rotate": {
+      "category": "images",
+      "milestone": "M8.1",
+      "status": "done"
+    },
+    "circle-crop": {
+      "category": "images",
+      "milestone": "M8.1",
+      "status": "done"
+    },
+    "image-compress": {
+      "category": "images",
+      "milestone": "M8.1",
+      "status": "done"
+    },
+    "image-crop": {
+      "category": "images",
+      "milestone": "M8.1",
+      "status": "done"
+    },
+    "image-dimensions": {
+      "category": "images",
+      "milestone": "M8.1",
+      "status": "done"
+    },
+    "image-flip": {
+      "category": "images",
+      "milestone": "M8.1",
+      "status": "done"
+    },
+    "image-optimizer": {
+      "category": "images",
+      "milestone": "M8.1",
+      "status": "done"
+    },
+    "image-resize": {
+      "category": "images",
+      "milestone": "M8.1",
+      "status": "done"
+    },
+    "image-rotate": {
+      "category": "images",
+      "milestone": "M8.1",
+      "status": "done"
+    },
+    "image-split": {
+      "category": "images",
+      "milestone": "M8.1",
+      "status": "done"
+    },
+    "image-transform": {
+      "category": "images",
+      "milestone": "M8.1",
+      "status": "done"
+    },
+    "image-viewer": {
+      "category": "images",
+      "milestone": "M8.1",
+      "status": "done"
+    },
+    "rounded-corners": {
+      "category": "images",
+      "milestone": "M8.1",
+      "status": "done"
+    },
+    "sprite-sheet-generator": {
+      "category": "images",
+      "milestone": "M8.1",
+      "status": "done"
+    },
+    "blur-image": {
+      "category": "images",
+      "milestone": "M8.2",
+      "status": "done"
+    },
+    "color-extractor": {
+      "category": "images",
+      "milestone": "M8.2",
+      "status": "done"
+    },
+    "colorize-image": {
+      "category": "images",
+      "milestone": "M8.2",
+      "status": "done"
+    },
+    "duotone-generator": {
+      "category": "images",
+      "milestone": "M8.2",
+      "status": "done"
+    },
+    "edge-detection": {
+      "category": "images",
+      "milestone": "M8.2",
+      "status": "done"
+    },
+    "emboss-image": {
+      "category": "images",
+      "milestone": "M8.2",
+      "status": "done"
+    },
+    "film-grain": {
+      "category": "images",
+      "milestone": "M8.2",
+      "status": "done"
+    },
+    "gamma-correction": {
+      "category": "images",
+      "milestone": "M8.2",
+      "status": "done"
+    },
+    "grayscale-image": {
+      "category": "images",
+      "milestone": "M8.2",
+      "status": "done"
+    },
+    "green-screen-remover": {
+      "category": "images",
+      "milestone": "M8.2",
+      "status": "done"
+    },
+    "halftone-generator": {
+      "category": "images",
+      "milestone": "M8.2",
+      "status": "done"
+    },
+    "hue-shift": {
+      "category": "images",
+      "milestone": "M8.2",
+      "status": "done"
+    },
+    "image-color-blindness": {
+      "category": "images",
+      "milestone": "M8.2",
+      "status": "done"
+    },
+    "image-effects": {
+      "category": "images",
+      "milestone": "M8.2",
+      "status": "done"
+    },
+    "image-filters": {
+      "category": "images",
+      "milestone": "M8.2",
+      "status": "done"
+    },
+    "image-palette": {
+      "category": "images",
+      "milestone": "M8.2",
+      "status": "done"
+    },
+    "image-pixelate": {
+      "category": "images",
+      "milestone": "M8.2",
+      "status": "done"
+    },
+    "invert-image": {
+      "category": "images",
+      "milestone": "M8.2",
+      "status": "done"
+    },
+    "photo-to-sketch": {
+      "category": "images",
+      "milestone": "M8.2",
+      "status": "done"
+    },
+    "pixel-art-maker": {
+      "category": "images",
+      "milestone": "M8.2",
+      "status": "done"
+    },
+    "posterize-image": {
+      "category": "images",
+      "milestone": "M8.2",
+      "status": "done"
+    },
+    "remove-background": {
+      "category": "images",
+      "milestone": "M8.2",
+      "status": "done"
+    },
+    "remove-white-background": {
+      "category": "images",
+      "milestone": "M8.2",
+      "status": "done"
+    },
+    "sepia-filter": {
+      "category": "images",
+      "milestone": "M8.2",
+      "status": "done"
+    },
+    "sharpen-image": {
+      "category": "images",
+      "milestone": "M8.2",
+      "status": "done"
+    },
+    "signature-extractor": {
+      "category": "images",
+      "milestone": "M8.2",
+      "status": "done"
+    },
+    "solarize-image": {
+      "category": "images",
+      "milestone": "M8.2",
+      "status": "done"
+    },
+    "threshold-image": {
+      "category": "images",
+      "milestone": "M8.2",
+      "status": "done"
+    },
+    "vignette-effect": {
+      "category": "images",
+      "milestone": "M8.2",
+      "status": "done"
+    },
+    "add-caption": {
+      "category": "images",
+      "milestone": "M8.3",
+      "status": "done"
+    },
+    "add-text-to-image": {
+      "category": "images",
+      "milestone": "M8.3",
+      "status": "done"
+    },
+    "app-icon-generator": {
+      "category": "images",
+      "milestone": "M8.3",
+      "status": "done"
+    },
+    "browser-mockup": {
+      "category": "images",
+      "milestone": "M8.3",
+      "status": "done"
+    },
+    "contact-sheet": {
+      "category": "images",
+      "milestone": "M8.3",
+      "status": "done"
+    },
+    "favicon-generator": {
+      "category": "images",
+      "milestone": "M8.3",
+      "status": "done"
+    },
+    "image-border": {
+      "category": "images",
+      "milestone": "M8.3",
+      "status": "done"
+    },
+    "image-combine": {
+      "category": "images",
+      "milestone": "M8.3",
+      "status": "done"
+    },
+    "image-compare": {
+      "category": "images",
+      "milestone": "M8.3",
+      "status": "done"
+    },
+    "image-metadata": {
+      "category": "images",
+      "milestone": "M8.3",
+      "status": "done"
+    },
+    "image-redact": {
+      "category": "images",
+      "milestone": "M8.3",
+      "status": "done"
+    },
+    "image-to-ascii": {
+      "category": "images",
+      "milestone": "M8.3",
+      "status": "done"
+    },
+    "image-watermark": {
+      "category": "images",
+      "milestone": "M8.3",
+      "status": "done"
+    },
+    "laptop-mockup": {
+      "category": "images",
+      "milestone": "M8.3",
+      "status": "done"
+    },
+    "macos-window-frame": {
+      "category": "images",
+      "milestone": "M8.3",
+      "status": "done"
+    },
+    "meme-generator": {
+      "category": "images",
+      "milestone": "M8.3",
+      "status": "done"
+    },
+    "phone-mockup": {
+      "category": "images",
+      "milestone": "M8.3",
+      "status": "done"
+    },
+    "photo-editor": {
+      "category": "images",
+      "milestone": "M8.3",
+      "status": "done"
+    },
+    "placeholder-image": {
+      "category": "images",
+      "milestone": "M8.3",
+      "status": "done"
+    },
+    "remove-metadata": {
+      "category": "images",
+      "milestone": "M8.3",
+      "status": "done"
+    },
+    "screenshot-stitch-horizontal": {
+      "category": "images",
+      "milestone": "M8.3",
+      "status": "done"
+    },
+    "screenshot-stitch-vertical": {
+      "category": "images",
+      "milestone": "M8.3",
+      "status": "done"
+    },
+    "screenshot-studio": {
+      "category": "images",
+      "milestone": "M8.3",
+      "status": "done"
+    },
+    "text-favicon": {
+      "category": "images",
+      "milestone": "M8.3",
+      "status": "done"
+    },
+    "windows-window-frame": {
+      "category": "images",
+      "milestone": "M8.3",
+      "status": "done"
+    },
+    "pdf-booklet": {
+      "category": "pdf",
+      "milestone": "M9.1",
+      "status": "done"
+    },
+    "pdf-crop": {
+      "category": "pdf",
+      "milestone": "M9.1",
+      "status": "done"
+    },
+    "pdf-delete-blank": {
+      "category": "pdf",
+      "milestone": "M9.1",
+      "status": "done"
+    },
+    "pdf-delete-pages": {
+      "category": "pdf",
+      "milestone": "M9.1",
+      "status": "done"
+    },
+    "pdf-duplicate": {
+      "category": "pdf",
+      "milestone": "M9.1",
+      "status": "done"
+    },
+    "pdf-extract": {
+      "category": "pdf",
+      "milestone": "M9.1",
+      "status": "done"
+    },
+    "pdf-extract-odd-even": {
+      "category": "pdf",
+      "milestone": "M9.1",
+      "status": "done"
+    },
+    "pdf-flatten": {
+      "category": "pdf",
+      "milestone": "M9.1",
+      "status": "done"
+    },
+    "pdf-interleave": {
+      "category": "pdf",
+      "milestone": "M9.1",
+      "status": "done"
+    },
+    "pdf-margins": {
+      "category": "pdf",
+      "milestone": "M9.1",
+      "status": "done"
+    },
+    "pdf-merge": {
+      "category": "pdf",
+      "milestone": "M9.1",
+      "status": "done"
+    },
+    "pdf-n-up": {
+      "category": "pdf",
+      "milestone": "M9.1",
+      "status": "done"
+    },
+    "pdf-organizer": {
+      "category": "pdf",
+      "milestone": "M9.1",
+      "status": "done"
+    },
+    "pdf-reorder": {
+      "category": "pdf",
+      "milestone": "M9.1",
+      "status": "done"
+    },
+    "pdf-resize": {
+      "category": "pdf",
+      "milestone": "M9.1",
+      "status": "done"
+    },
+    "pdf-reverse": {
+      "category": "pdf",
+      "milestone": "M9.1",
+      "status": "done"
+    },
+    "pdf-rotate": {
+      "category": "pdf",
+      "milestone": "M9.1",
+      "status": "done"
+    },
+    "pdf-split": {
+      "category": "pdf",
+      "milestone": "M9.1",
+      "status": "done"
+    },
+    "docx-to-pdf": {
+      "category": "pdf",
+      "milestone": "M9.2",
+      "status": "done"
+    },
+    "html-to-pdf": {
+      "category": "pdf",
+      "milestone": "M9.2",
+      "status": "done"
+    },
+    "images-to-pdf": {
+      "category": "pdf",
+      "milestone": "M9.2",
+      "status": "done"
+    },
+    "markdown-to-pdf": {
+      "category": "pdf",
+      "milestone": "M9.2",
+      "status": "done"
+    },
+    "pdf-images": {
+      "category": "pdf",
+      "milestone": "M9.2",
+      "status": "done"
+    },
+    "pdf-screenshot": {
+      "category": "pdf",
+      "milestone": "M9.2",
+      "status": "done"
+    },
+    "pdf-to-html": {
+      "category": "pdf",
+      "milestone": "M9.2",
+      "status": "done"
+    },
+    "pdf-to-images": {
+      "category": "pdf",
+      "milestone": "M9.2",
+      "status": "done"
+    },
+    "pdf-to-jpg": {
+      "category": "pdf",
+      "milestone": "M9.2",
+      "status": "done"
+    },
+    "pdf-to-png": {
+      "category": "pdf",
+      "milestone": "M9.2",
+      "status": "done"
+    },
+    "pdf-to-text": {
+      "category": "pdf",
+      "milestone": "M9.2",
+      "status": "done"
+    },
+    "pdf-to-webp": {
+      "category": "pdf",
+      "milestone": "M9.2",
+      "status": "done"
+    },
+    "pptx-to-pdf": {
+      "category": "pdf",
+      "milestone": "M9.2",
+      "status": "done"
+    },
+    "text-to-pdf": {
+      "category": "pdf",
+      "milestone": "M9.2",
+      "status": "done"
+    },
+    "pdf-attachments": {
+      "category": "pdf",
+      "milestone": "M9.3",
+      "status": "done"
+    },
+    "pdf-change-password": {
+      "category": "pdf",
+      "milestone": "M9.3",
+      "status": "done"
+    },
+    "pdf-color-space": {
+      "category": "pdf",
+      "milestone": "M9.3",
+      "status": "done"
+    },
+    "pdf-compare": {
+      "category": "pdf",
+      "milestone": "M9.3",
+      "status": "done"
+    },
+    "pdf-compress": {
+      "category": "pdf",
+      "milestone": "M9.3",
+      "status": "done"
+    },
+    "pdf-fonts": {
+      "category": "pdf",
+      "milestone": "M9.3",
+      "status": "done"
+    },
+    "pdf-inspector": {
+      "category": "pdf",
+      "milestone": "M9.3",
+      "status": "done"
+    },
+    "pdf-page-counter": {
+      "category": "pdf",
+      "milestone": "M9.3",
+      "status": "done"
+    },
+    "pdf-page-dimensions": {
+      "category": "pdf",
+      "milestone": "M9.3",
+      "status": "done"
+    },
+    "pdf-presentation": {
+      "category": "pdf",
+      "milestone": "M9.3",
+      "status": "done"
+    },
+    "pdf-protect": {
+      "category": "pdf",
+      "milestone": "M9.3",
+      "status": "done"
+    },
+    "pdf-remove-metadata": {
+      "category": "pdf",
+      "milestone": "M9.3",
+      "status": "done"
+    },
+    "pdf-restrict": {
+      "category": "pdf",
+      "milestone": "M9.3",
+      "status": "done"
+    },
+    "pdf-size-analyzer": {
+      "category": "pdf",
+      "milestone": "M9.3",
+      "status": "done"
+    },
+    "pdf-structure": {
+      "category": "pdf",
+      "milestone": "M9.3",
+      "status": "done"
+    },
+    "pdf-unlock": {
+      "category": "pdf",
+      "milestone": "M9.3",
+      "status": "done"
+    },
+    "pdf-version": {
+      "category": "pdf",
+      "milestone": "M9.3",
+      "status": "done"
+    },
+    "pdf-viewer": {
+      "category": "pdf",
+      "milestone": "M9.3",
+      "status": "done"
+    },
+    "pdf-word-counter": {
+      "category": "pdf",
+      "milestone": "M9.3",
+      "status": "done"
+    },
+    "pdf-add-date": {
+      "category": "pdf",
+      "milestone": "M9.4",
+      "status": "done"
+    },
+    "pdf-annotate": {
+      "category": "pdf",
+      "milestone": "M9.4",
+      "status": "done"
+    },
+    "pdf-bates": {
+      "category": "pdf",
+      "milestone": "M9.4",
+      "status": "done"
+    },
+    "pdf-editor": {
+      "category": "pdf",
+      "milestone": "M9.4",
+      "status": "done"
+    },
+    "pdf-header-footer": {
+      "category": "pdf",
+      "milestone": "M9.4",
+      "status": "done"
+    },
+    "pdf-page-numbers": {
+      "category": "pdf",
+      "milestone": "M9.4",
+      "status": "done"
+    },
+    "pdf-redact": {
+      "category": "pdf",
+      "milestone": "M9.4",
+      "status": "done"
+    },
+    "pdf-sign": {
+      "category": "pdf",
+      "milestone": "M9.4",
+      "status": "done"
+    },
+    "pdf-studio": {
+      "category": "pdf",
+      "milestone": "M9.4",
+      "status": "done"
+    },
+    "pdf-watermark": {
+      "category": "pdf",
+      "milestone": "M9.4",
+      "status": "done"
+    },
+    "audio-converter": {
+      "category": "media",
+      "milestone": "M10.1",
+      "status": "done"
+    },
+    "audio-fade": {
+      "category": "media",
+      "milestone": "M10.1",
+      "status": "done"
+    },
+    "audio-inspector": {
+      "category": "media",
+      "milestone": "M10.1",
+      "status": "done"
+    },
+    "audio-joiner": {
+      "category": "media",
+      "milestone": "M10.1",
+      "status": "done"
+    },
+    "audio-pitch": {
+      "category": "media",
+      "milestone": "M10.1",
+      "status": "done"
+    },
+    "audio-spectrogram": {
+      "category": "media",
+      "milestone": "M10.1",
+      "status": "done"
+    },
+    "audio-speed": {
+      "category": "media",
+      "milestone": "M10.1",
+      "status": "done"
+    },
+    "audio-tempo": {
+      "category": "media",
+      "milestone": "M10.1",
+      "status": "done"
+    },
+    "audio-trimmer": {
+      "category": "media",
+      "milestone": "M10.1",
+      "status": "done"
+    },
+    "audio-volume": {
+      "category": "media",
+      "milestone": "M10.1",
+      "status": "done"
+    },
+    "audio-waveform": {
+      "category": "media",
+      "milestone": "M10.1",
+      "status": "done"
+    },
+    "extract-audio": {
+      "category": "media",
+      "milestone": "M10.1",
+      "status": "done"
+    },
+    "normalize-audio": {
+      "category": "media",
+      "milestone": "M10.1",
+      "status": "done"
+    },
+    "remove-silence": {
+      "category": "media",
+      "milestone": "M10.1",
+      "status": "done"
+    },
+    "reverse-audio": {
+      "category": "media",
+      "milestone": "M10.1",
+      "status": "done"
+    },
+    "stereo-to-mono": {
+      "category": "media",
+      "milestone": "M10.1",
+      "status": "done"
+    },
+    "voice-recorder": {
+      "category": "media",
+      "milestone": "M10.1",
+      "status": "done"
+    },
+    "binaural-beats": {
+      "category": "media",
+      "milestone": "M10.1",
+      "status": "done"
+    },
+    "dtmf-generator": {
+      "category": "media",
+      "milestone": "M10.1",
+      "status": "done"
+    },
+    "frequency-sweep": {
+      "category": "media",
+      "milestone": "M10.1",
+      "status": "done"
+    },
+    "metronome": {
+      "category": "media",
+      "milestone": "M10.1",
+      "status": "done"
+    },
+    "noise-generator": {
+      "category": "media",
+      "milestone": "M10.1",
+      "status": "done"
+    },
+    "tone-generator": {
+      "category": "media",
+      "milestone": "M10.1",
+      "status": "done"
+    },
+    "gif-frames": {
+      "category": "media",
+      "milestone": "M10.2",
+      "status": "done"
+    },
+    "gif-maker-media": {
+      "category": "media",
+      "milestone": "M10.2",
+      "status": "done"
+    },
+    "mute-video": {
+      "category": "media",
+      "milestone": "M10.2",
+      "status": "done"
+    },
+    "screen-recorder": {
+      "category": "media",
+      "milestone": "M10.2",
+      "status": "done"
+    },
+    "video-compress": {
+      "category": "media",
+      "milestone": "M10.2",
+      "status": "done"
+    },
+    "video-converter": {
+      "category": "media",
+      "milestone": "M10.2",
+      "status": "done"
+    },
+    "video-crop": {
+      "category": "media",
+      "milestone": "M10.2",
+      "status": "done"
+    },
+    "video-frames": {
+      "category": "media",
+      "milestone": "M10.2",
+      "status": "done"
+    },
+    "video-inspector": {
+      "category": "media",
+      "milestone": "M10.2",
+      "status": "done"
+    },
+    "video-resize": {
+      "category": "media",
+      "milestone": "M10.2",
+      "status": "done"
+    },
+    "video-rotate": {
+      "category": "media",
+      "milestone": "M10.2",
+      "status": "done"
+    },
+    "video-speed": {
+      "category": "media",
+      "milestone": "M10.2",
+      "status": "done"
+    },
+    "video-thumbnails": {
+      "category": "media",
+      "milestone": "M10.2",
+      "status": "done"
+    },
+    "video-to-gif": {
+      "category": "media",
+      "milestone": "M10.2",
+      "status": "done"
+    },
+    "video-trim": {
+      "category": "media",
+      "milestone": "M10.2",
+      "status": "done"
+    },
+    "webcam-photo": {
+      "category": "media",
+      "milestone": "M10.2",
+      "status": "done"
+    },
+    "webcam-recorder": {
+      "category": "media",
+      "milestone": "M10.2",
+      "status": "done"
+    },
+    "xlsx-to-pdf": {
+      "category": "pdf",
+      "milestone": "M9.5",
+      "status": "done"
+    }
+  }
+}

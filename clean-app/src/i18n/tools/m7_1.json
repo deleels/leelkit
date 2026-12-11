@@ -1,0 +1,134 @@
+{
+  "background-generator": {
+    "name": "CSS Background Generator",
+    "shortDesc": "Compose layered CSS backgrounds combining solid base colors, gradients, patterns, and subtle grain with PNG export."
+  },
+  "border-radius": {
+    "name": "CSS Border Radius Generator",
+    "shortDesc": "Sculpt standard 4-corner or 8-point organic fancy border-radius shapes with live preview and instant CSS output."
+  },
+  "clamp-generator": {
+    "name": "CSS Clamp Generator",
+    "shortDesc": "Calculate fluid CSS clamp() typography and spacing formulas across custom minimum and maximum viewports."
+  },
+  "color-blindness-simulator": {
+    "name": "Color Blindness Simulator",
+    "shortDesc": "Preview colors and UI contrast under protanopia, deuteranopia, tritanopia, and achromatopsia using Brettel and Viénot models."
+  },
+  "color-tools": {
+    "name": "Color Converter & Mixer",
+    "shortDesc": "Convert and blend colors seamlessly across Hex, RGB, HSL, HSV, OKLCH, and CMYK spaces in your browser."
+  },
+  "contrast-checker": {
+    "name": "WCAG Contrast Checker",
+    "shortDesc": "Measure WCAG 2.1 relative luminance contrast ratios for AA/AAA text and UI targets with one-click OKLCH auto-fix suggestions."
+  },
+  "css-blob-generator": {
+    "name": "CSS & SVG Blob Generator",
+    "shortDesc": "Generate smooth organic SVG and CSS clip-path blob shapes with adjustable complexity, contrast, seed, and PNG export."
+  },
+  "css-button-generator": {
+    "name": "CSS Button Generator",
+    "shortDesc": "Design interactive buttons with custom padding, gradients, borders, shadows, and hover states plus clean HTML and CSS."
+  },
+  "css-noise-generator": {
+    "name": "CSS Noise Overlay Generator",
+    "shortDesc": "Create lightweight SVG feTurbulence data-URI grain overlays with tunable frequency, octaves, and opacity."
+  },
+  "css-pattern-generator": {
+    "name": "CSS Pattern Generator",
+    "shortDesc": "Build pure CSS geometric backgrounds including dots, grids, diagonal stripes, checkerboards, and isometric tiles."
+  },
+  "css-shadow": {
+    "name": "CSS Box Shadow Generator",
+    "shortDesc": "Stack multiple inset or outer box-shadow layers with live offset, blur, spread, and opacity controls."
+  },
+  "font-inspector": {
+    "name": "Local Font Inspector",
+    "shortDesc": "Inspect TTF, OTF, TTC, and WOFF1 font headers, SFNT table directories, metrics, and name records locally with zero uploads."
+  },
+  "font-pairing": {
+    "name": "Font Pairing Explorer",
+    "shortDesc": "Test curated self-hosted and native system font pairings for headings, body copy, and code without external requests."
+  },
+  "glassmorphism-generator": {
+    "name": "Glassmorphism CSS Generator",
+    "shortDesc": "Craft frosted-glass cards with live backdrop blur, saturation, translucency, and crisp border highlights."
+  },
+  "golden-ratio": {
+    "name": "Golden Ratio Calculator",
+    "shortDesc": "Divide layout widths, heights, and type proportions by phi (1.618) with harmonic step sequences."
+  },
+  "gradient-generator": {
+    "name": "CSS Gradient Generator",
+    "shortDesc": "Build multi-stop linear, radial, and conic CSS gradients with live angle controls and high-resolution PNG export."
+  },
+  "grid-calculator": {
+    "name": "CSS Grid & Column Calculator",
+    "shortDesc": "Compute column widths, span tables, gutters, and ready-to-paste CSS Grid templates from container specs."
+  },
+  "mesh-gradient-generator": {
+    "name": "Mesh Gradient Generator",
+    "shortDesc": "Blend multi-point radial mesh gradients with editable color nodes and export to CSS, SVG, or PNG."
+  },
+  "neo-brutalism-generator": {
+    "name": "Neo-Brutalism CSS Generator",
+    "shortDesc": "Generate bold neo-brutalist card styles with thick ink borders, hard offset shadows, and tactile hover states."
+  },
+  "neumorphism-generator": {
+    "name": "Neumorphism CSS Generator",
+    "shortDesc": "Create soft-UI flat, concave, convex, and pressed surfaces with calibrated dual light and shadow elevations."
+  },
+  "noise-texture-generator": {
+    "name": "Noise Texture Generator",
+    "shortDesc": "Synthesize monochrome or colored procedural grain textures on Canvas and export crisp PNG tiles."
+  },
+  "palette-generator": {
+    "name": "Color Palette Generator",
+    "shortDesc": "Generate harmonious analogous, complementary, triadic, split, monochrome, and shade palettes with CSS and SVG export."
+  },
+  "pattern-generator": {
+    "name": "SVG Pattern Generator",
+    "shortDesc": "Design seamless tileable SVG patterns with polka, stripe, crosshatch, wave, triangle, and hexagon motifs."
+  },
+  "px-to-rem": {
+    "name": "PX to REM Converter",
+    "shortDesc": "Convert between px, rem, em, pt, and percent units or batch-rewrite CSS pixel values with a custom root size."
+  },
+  "responsive-font-calculator": {
+    "name": "Responsive Font Calculator",
+    "shortDesc": "Generate mobile-to-desktop typographic scales with matching line heights and fluid CSS clamp() tokens."
+  },
+  "spacing-calculator": {
+    "name": "Spacing Scale Calculator",
+    "shortDesc": "Build consistent linear, geometric, Fibonacci, or utility spacing token systems as CSS custom properties."
+  },
+  "svg-inspector": {
+    "name": "SVG Inspector",
+    "shortDesc": "Sanitize SVG markup via DOMPurify and inspect viewBox, element counts, path commands, IDs, and palette colors."
+  },
+  "svg-optimizer": {
+    "name": "SVG Optimizer",
+    "shortDesc": "Minify and sanitize SVG files locally by stripping metadata, rounding coordinates, and collapsing empty groups."
+  },
+  "svg-to-png": {
+    "name": "SVG to PNG Converter",
+    "shortDesc": "Sanitize SVG artwork with DOMPurify and rasterize it onto Canvas at 1x–4x scale for instant PNG download."
+  },
+  "svg-tools": {
+    "name": "SVG Studio & Converter",
+    "shortDesc": "All-in-one local SVG toolkit to sanitize, optimize, inspect, encode as CSS Data URIs, convert to React JSX, or export PNG."
+  },
+  "text-shadow-generator": {
+    "name": "CSS Text Shadow Generator",
+    "shortDesc": "Layer crisp, retro, or glowing CSS text-shadow effects with live typography controls and presets."
+  },
+  "type-scale": {
+    "name": "Modular Type Scale Generator",
+    "shortDesc": "Build harmonious typographic hierarchies from Minor Second to Golden Ratio and export CSS variables."
+  },
+  "viewport-calculator": {
+    "name": "Viewport Unit Calculator",
+    "shortDesc": "Convert vw, vh, vmin, vmax, and px values across phone, tablet, and desktop viewport presets."
+  }
+}

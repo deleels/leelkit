@@ -1,0 +1,50 @@
+{
+  "batch-images": {
+    "name": "Batch Image Converter & Resizer",
+    "shortDesc": "Resize and convert multiple images between PNG, JPEG, and WebP locally and export as a ZIP."
+  },
+  "batch-rename": {
+    "name": "Batch File Renamer",
+    "shortDesc": "Rename multiple files using find/replace, regex, prefixes, numbering, and case rules with ZIP export."
+  },
+  "duplicate-files": {
+    "name": "Duplicate File Finder",
+    "shortDesc": "Detect exact duplicate files using streaming SHA-256 content hashes and measure reclaimable space."
+  },
+  "file-compare": {
+    "name": "File Compare (Binary & Text)",
+    "shortDesc": "Compare two files side by side with windowed byte-level diffs and line-by-line text diffs."
+  },
+  "file-inspector": {
+    "name": "File Inspector",
+    "shortDesc": "Inspect file magic bytes, Shannon entropy, printable text ratio, size, and SHA-256 checksum locally."
+  },
+  "file-size-analyzer": {
+    "name": "File Size Analyzer",
+    "shortDesc": "Analyze storage distribution across multiple files by size bucket, file extension, and largest items."
+  },
+  "file-type-detector": {
+    "name": "File Type & Magic-Byte Detector",
+    "shortDesc": "Identify true file formats via header magic bytes without loading large files completely into memory."
+  },
+  "folder-inspector": {
+    "name": "Folder Inspector",
+    "shortDesc": "Explore directory trees, folder sizes, and extension breakdowns with CSV and JSON report export."
+  },
+  "hex-viewer": {
+    "name": "Hex Viewer & Binary Inspector",
+    "shortDesc": "Page through huge binary files via File.slice() windows with ASCII sidebar and endian value decoding."
+  },
+  "zip-browser": {
+    "name": "ZIP Archive Browser",
+    "shortDesc": "Browse ZIP folder trees, inspect compression ratios, preview entries, and extract individual files."
+  },
+  "zip-create": {
+    "name": "Create ZIP Archive",
+    "shortDesc": "Bundle files and custom text entries into a compressed ZIP archive with configurable Deflate level."
+  },
+  "zip-tool": {
+    "name": "ZIP Archive Toolkit",
+    "shortDesc": "Extract, add, remove, and re-compress ZIP archive entries locally in your browser."
+  }
+}

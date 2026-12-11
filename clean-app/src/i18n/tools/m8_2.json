@@ -1,0 +1,118 @@
+{
+  "blur-image": {
+    "name": "Blur Image",
+    "shortDesc": "Apply smooth Gaussian or fast box blur to images locally with live before/after comparison."
+  },
+  "color-extractor": {
+    "name": "Image Color Extractor",
+    "shortDesc": "Extract dominant colors from any image using K-Means or Median-Cut clustering and export Hex, CSS, or JSON."
+  },
+  "colorize-image": {
+    "name": "Colorize Image",
+    "shortDesc": "Tint monochrome or full-color photos with a custom HSL hue, saturation, and blend intensity."
+  },
+  "duotone-generator": {
+    "name": "Duotone Image Generator",
+    "shortDesc": "Map image shadows and highlights onto two custom colors with adjustable contrast."
+  },
+  "edge-detection": {
+    "name": "Edge Detection (Sobel)",
+    "shortDesc": "Highlight object contours and gradients using a 3x3 Sobel convolution kernel with threshold and color modes."
+  },
+  "emboss-image": {
+    "name": "Emboss Image",
+    "shortDesc": "Create directional 3D bas-relief textures using a configurable 3x3 emboss convolution filter."
+  },
+  "film-grain": {
+    "name": "Film Grain Effect",
+    "shortDesc": "Add authentic analog monochrome or color film grain with tunable intensity and grain size."
+  },
+  "gamma-correction": {
+    "name": "Gamma Correction",
+    "shortDesc": "Adjust midtone luminance accurately using a 256-step gamma lookup table without clipping highlights."
+  },
+  "grayscale-image": {
+    "name": "Grayscale Image Converter",
+    "shortDesc": "Convert photos to black and white using Rec.709 luminance, average, lightness, or single-channel modes."
+  },
+  "green-screen-remover": {
+    "name": "Green Screen Remover",
+    "shortDesc": "Remove chroma-key green or blue backdrops with edge feathering and spill suppression to transparent PNG."
+  },
+  "halftone-generator": {
+    "name": "Halftone Dot Generator",
+    "shortDesc": "Transform photos into rotated monochrome or CMYK print halftone dot screens."
+  },
+  "hue-shift": {
+    "name": "Hue, Saturation & Lightness",
+    "shortDesc": "Rotate image hues across 360 degrees and fine-tune HSL saturation and lightness locally."
+  },
+  "image-color-blindness": {
+    "name": "Image Color Blindness Simulator",
+    "shortDesc": "Preview how images appear under protanopia, deuteranopia, tritanopia, and achromatopsia."
+  },
+  "image-effects": {
+    "name": "Image Effects Studio",
+    "shortDesc": "Combine brightness, contrast, saturation, blur, sharpen, sepia, vignette, and film grain in one pipeline."
+  },
+  "image-filters": {
+    "name": "Image Filter Presets",
+    "shortDesc": "Apply curated one-click photo filters like Vivid, Noir, Vintage, Cyberpunk, and Blueprint with intensity control."
+  },
+  "image-palette": {
+    "name": "Image Palette Generator",
+    "shortDesc": "Build balanced color palettes from any picture and copy CSS custom properties or JSON swatches."
+  },
+  "image-pixelate": {
+    "name": "Pixelate Image",
+    "shortDesc": "Create square or circular mosaic pixelation effects for censoring faces, text, or stylized graphics."
+  },
+  "invert-image": {
+    "name": "Invert Image Colors",
+    "shortDesc": "Flip RGB channels to produce film negatives or high-contrast inverted graphics with blend control."
+  },
+  "photo-to-sketch": {
+    "name": "Photo to Pencil Sketch",
+    "shortDesc": "Convert photographs into hand-drawn pencil sketches using Gaussian blur and Color Dodge blending."
+  },
+  "pixel-art-maker": {
+    "name": "Pixel Art Maker",
+    "shortDesc": "Turn any image into retro 8-bit pixel art with median-cut palette quantization and Floyd-Steinberg dithering."
+  },
+  "posterize-image": {
+    "name": "Posterize Image",
+    "shortDesc": "Reduce tonal steps per color channel for crisp graphic poster and pop-art banding effects."
+  },
+  "remove-background": {
+    "name": "Remove Image Background",
+    "shortDesc": "Strip uniform or clicked background regions via corner sampling and feathered flood fill to transparent PNG."
+  },
+  "remove-white-background": {
+    "name": "Remove White Background",
+    "shortDesc": "Make white paper or studio backdrops transparent with contiguous flood-fill or global threshold modes."
+  },
+  "sepia-filter": {
+    "name": "Sepia Tone Filter",
+    "shortDesc": "Apply warm archival sepia toning to photos with adjustable blend intensity."
+  },
+  "sharpen-image": {
+    "name": "Sharpen Image",
+    "shortDesc": "Enhance fine details and edge crispness using a tunable 3x3 sharpen convolution kernel."
+  },
+  "signature-extractor": {
+    "name": "Signature Extractor",
+    "shortDesc": "Isolate handwritten signatures from photographed paper onto a clean transparent PNG with optional ink recoloring."
+  },
+  "solarize-image": {
+    "name": "Solarize Image",
+    "shortDesc": "Apply classic darkroom Sabattier solarization by inverting pixel channels past a luminance threshold."
+  },
+  "threshold-image": {
+    "name": "Threshold Image (Binary & Otsu)",
+    "shortDesc": "Binarize images using manual, automatic Otsu variance, or adaptive local thresholding with custom colors."
+  },
+  "vignette-effect": {
+    "name": "Vignette Effect",
+    "shortDesc": "Add smooth radial edge shading with configurable intensity, inner radius, softness, and tint color."
+  }
+}

@@ -1,0 +1,94 @@
+{
+  "bill-generator": {
+    "name": "Bill Generator",
+    "shortDesc": "Create clean itemized billing statements with credits, taxes, live A4 preview, and direct PDF export."
+  },
+  "break-even-calculator": {
+    "name": "Break-Even Calculator",
+    "shortDesc": "Find break-even units, revenue threshold, contribution margin, and target profit volume scenarios."
+  },
+  "commission-calculator": {
+    "name": "Commission Calculator",
+    "shortDesc": "Compute flat or tiered progressive sales commissions, attainment bonuses, and effective payout rates."
+  },
+  "conversion-rate": {
+    "name": "Conversion Rate Calculator",
+    "shortDesc": "Calculate visitor-to-customer conversion rates, revenue per visitor, and conversion lift projections."
+  },
+  "cpc-calculator": {
+    "name": "CPC Calculator",
+    "shortDesc": "Measure cost per click, cost per acquisition, click efficiency, and bid sensitivity across ad budgets."
+  },
+  "cpm-calculator": {
+    "name": "CPM Calculator",
+    "shortDesc": "Solve for cost per thousand impressions, total campaign spend, or impression volume with scale tables."
+  },
+  "credit-note": {
+    "name": "Credit Note Generator",
+    "shortDesc": "Issue formal credit memos referencing original invoices with tax adjustments and instant PDF download."
+  },
+  "ctr-calculator": {
+    "name": "CTR Calculator",
+    "shortDesc": "Compute click-through rates, effective CPC/CPM metrics, and campaign click projections locally."
+  },
+  "expense-report": {
+    "name": "Expense Report Generator",
+    "shortDesc": "Compile itemized employee expense claims with advance deductions, mileage, and printable PDF reports."
+  },
+  "freelance-rate-calculator": {
+    "name": "Freelance Rate Calculator",
+    "shortDesc": "Calculate minimum hourly, daily, and retainer rates factoring expenses, taxes, profit buffer, and PTO."
+  },
+  "invoice-generator": {
+    "name": "Invoice Generator",
+    "shortDesc": "Design printable neo-brutalist A4 invoices with line items, taxes, discounts, and client-side PDF export."
+  },
+  "invoice-hours": {
+    "name": "Hourly Invoice Generator",
+    "shortDesc": "Turn billable project hours and hourly rates into clean timesheet invoices with instant PDF download."
+  },
+  "markup-calculator": {
+    "name": "Markup Calculator",
+    "shortDesc": "Convert between cost, markup percentage, selling price, and equivalent gross margin with pricing tiers."
+  },
+  "packing-slip": {
+    "name": "Packing Slip Generator",
+    "shortDesc": "Produce warehouse packing slips with SKU quantities, carton counts, item weights, and printable PDF."
+  },
+  "profit-margin": {
+    "name": "Profit Margin Calculator",
+    "shortDesc": "Analyze gross profit, gross margin, net margin after operating expenses, and target-margin pricing tiers."
+  },
+  "proforma-invoice": {
+    "name": "Proforma Invoice Generator",
+    "shortDesc": "Generate pre-shipment proforma invoices with Incoterms, freight, HS details, and multi-page PDF export."
+  },
+  "purchase-order": {
+    "name": "Purchase Order Generator",
+    "shortDesc": "Draft formal vendor purchase orders with SKUs, delivery dates, shipping terms, and downloadable PDFs."
+  },
+  "quote-generator": {
+    "name": "Quote Generator",
+    "shortDesc": "Build itemized project estimates and client quotes with validity dates, live A4 preview, and PDF export."
+  },
+  "receipt-generator": {
+    "name": "Receipt Generator",
+    "shortDesc": "Issue paid-in-full payment receipts with payment method references, tax totals, and printable PDFs."
+  },
+  "revenue-calculator": {
+    "name": "Revenue Calculator",
+    "shortDesc": "Calculate gross and net sales revenue, discounts, taxes, MRR/ARR run rate, and volume projections."
+  },
+  "roas-calculator": {
+    "name": "ROAS Calculator",
+    "shortDesc": "Evaluate Return on Ad Spend, ACoS, net profit after COGS, and break-even ROAS targets."
+  },
+  "roi-calculator": {
+    "name": "ROI Calculator",
+    "shortDesc": "Compute Return on Investment, annualized ROI, payback multiples, and multi-year compounding scenarios."
+  },
+  "salary-calculator": {
+    "name": "Salary Calculator",
+    "shortDesc": "Convert hourly, daily, weekly, bi-weekly, monthly, and annual pay with gross and net tax breakdowns."
+  }
+}

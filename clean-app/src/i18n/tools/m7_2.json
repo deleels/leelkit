@@ -1,0 +1,70 @@
+{
+  "instagram-post-image": {
+    "name": "Instagram Post Image Maker",
+    "shortDesc": "Design crisp 1080×1080 square Instagram feed graphics with gradients, image overlays, safe margins, and PNG, JPG, or WebP export."
+  },
+  "instagram-story-image": {
+    "name": "Instagram Story Image Maker",
+    "shortDesc": "Create vertical 1080×1920 Instagram Stories and Reels covers with UI safe-zone guides, custom typography, and local export."
+  },
+  "linkedin-banner-image": {
+    "name": "LinkedIn Banner Image Maker",
+    "shortDesc": "Build 1584×396 LinkedIn profile cover banners with avatar-overlap safe guides, gradients, and instant high-res download."
+  },
+  "linkedin-post-image": {
+    "name": "LinkedIn Post Image Maker",
+    "shortDesc": "Compose 1200×627 LinkedIn feed cards with headlines, subheads, badge pills, and local image overlays."
+  },
+  "og-image-maker": {
+    "name": "OG Image Maker",
+    "shortDesc": "Design 1200×630 Open Graph link preview images and generate ready-to-paste HTML og: and twitter: meta tags."
+  },
+  "profile-picture-maker": {
+    "name": "Profile Picture Maker",
+    "shortDesc": "Frame circular 800×800 social avatars with customizable border rings, zoom and pan controls, and transparent PNG or JPG export."
+  },
+  "social-image-maker": {
+    "name": "Social Image Maker",
+    "shortDesc": "Switch between social platform canvas presets or custom dimensions to craft shareable graphics with live safe-area previews."
+  },
+  "social-image-resizer": {
+    "name": "Social Image Resizer",
+    "shortDesc": "Resize one image across multiple social media aspect ratios using cover, contain, or fill modes and export a ZIP bundle locally."
+  },
+  "x-header-image": {
+    "name": "X Header Image Maker",
+    "shortDesc": "Create 1500×500 X profile header banners with avatar-safe placement guides, gradient backdrops, and local download."
+  },
+  "x-post-image": {
+    "name": "X Post Image Maker",
+    "shortDesc": "Generate 1200×675 16:9 X timeline images with bold typography, badges, image scrims, and PNG, JPG, or WebP export."
+  },
+  "youtube-banner-image": {
+    "name": "YouTube Banner Image Maker",
+    "shortDesc": "Design 2560×1440 YouTube channel art with toggleable TV, Desktop, Tablet, and Mobile safe-zone guides."
+  },
+  "youtube-thumbnail-image": {
+    "name": "YouTube Thumbnail Maker",
+    "shortDesc": "Craft high-contrast 1280×720 YouTube video thumbnails with timestamp safe-zone guides, badges, and instant image export."
+  },
+  "caption-formatter": {
+    "name": "Social Caption Formatter",
+    "shortDesc": "Format social captions with Unicode bold or italic highlights, clean bullet styles, CTA blocks, and spacing preservation."
+  },
+  "hashtag-formatter": {
+    "name": "Hashtag Formatter",
+    "shortDesc": "Clean, deduplicate, sort, and convert hashtag lists between lowercase, camelCase, and PascalCase with platform count hints."
+  },
+  "line-break-formatter": {
+    "name": "Line Break Formatter",
+    "shortDesc": "Convert blank lines into invisible spacer characters so Instagram and LinkedIn keep your exact paragraph spacing."
+  },
+  "social-character-counter": {
+    "name": "Social Character Counter",
+    "shortDesc": "Check text length live against X, Instagram, LinkedIn, TikTok, YouTube, and Threads limits with weighted URL counting."
+  },
+  "thread-splitter": {
+    "name": "Thread Splitter",
+    "shortDesc": "Split long posts into numbered X or Threads posts at smart word boundaries with 1/N, (1), or 1. markers and one-click copy."
+  }
+}

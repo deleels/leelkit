@@ -1,0 +1,86 @@
+{
+  "axios-generator": {
+    "name": "Axios Request Generator",
+    "shortDesc": "Generate clean JavaScript or TypeScript Axios request snippets with headers, params, auth, and body."
+  },
+  "cidr-splitter": {
+    "name": "CIDR Subnet Splitter",
+    "shortDesc": "Divide IPv4 or IPv6 CIDR network blocks into smaller equal subnets with host ranges."
+  },
+  "curl-converter": {
+    "name": "cURL Converter",
+    "shortDesc": "Parse cURL commands locally and convert them into Fetch, Axios, and HTTPie snippets."
+  },
+  "curl-generator": {
+    "name": "cURL Command Generator",
+    "shortDesc": "Build ready-to-run single-line or multiline cURL commands from methods, headers, auth, and payloads."
+  },
+  "fetch-generator": {
+    "name": "Fetch API Generator",
+    "shortDesc": "Create standards-compliant JavaScript or TypeScript fetch() snippets with headers and JSON handling."
+  },
+  "github-url-parser": {
+    "name": "GitHub URL Parser",
+    "shortDesc": "Extract owner, repo, branch, path, raw file URL, API endpoint, and git clone commands from GitHub links."
+  },
+  "http-client": {
+    "name": "HTTP Request Client",
+    "shortDesc": "Compose and send local browser HTTP requests on demand with headers, query params, and cURL export."
+  },
+  "http-headers-reference": {
+    "name": "HTTP Headers Reference",
+    "shortDesc": "Search request and response HTTP headers covering CORS, caching, security, auth, and routing."
+  },
+  "http-status": {
+    "name": "HTTP Status Codes",
+    "shortDesc": "Browse and filter 1xx–5xx HTTP status codes with RFC notes, cacheability, and retry guidance."
+  },
+  "httpie-generator": {
+    "name": "HTTPie Command Generator",
+    "shortDesc": "Generate concise HTTPie CLI commands with typed JSON fields, query params, headers, and auth."
+  },
+  "ip-converter": {
+    "name": "IP Address Converter",
+    "shortDesc": "Convert IPv4 and IPv6 addresses across dotted, 32/128-bit integer, hex, binary, octal, and PTR formats."
+  },
+  "ip-range-to-cidr": {
+    "name": "IP Range to CIDR",
+    "shortDesc": "Aggregate any start-to-end IPv4 or IPv6 address range into the minimal list of aligned CIDR blocks."
+  },
+  "ipv6-calculator": {
+    "name": "IPv6 Subnet Calculator",
+    "shortDesc": "Compress, expand, and subnet 128-bit IPv6 CIDR blocks using exact BigInt arithmetic."
+  },
+  "mime-lookup": {
+    "name": "MIME Type Lookup",
+    "shortDesc": "Look up MIME media types, file extensions, compressibility, and text/binary flags offline."
+  },
+  "query-string-builder": {
+    "name": "Query String Builder",
+    "shortDesc": "Assemble URL-encoded query strings and complete URLs from key-value pairs with sorting and spacing options."
+  },
+  "query-string-parser": {
+    "name": "Query String Parser",
+    "shortDesc": "Decode URL query strings into flat key-value tables, repeated arrays, and nested bracket JSON."
+  },
+  "subnet-calculator": {
+    "name": "IPv4 Subnet Calculator",
+    "shortDesc": "Compute IPv4 network, broadcast, wildcard mask, usable host range, class, and binary layout from CIDR or netmask."
+  },
+  "url-cleaner": {
+    "name": "URL Tracking Cleaner",
+    "shortDesc": "Strip UTM, fbclid, gclid, and custom tracking parameters from single or multi-line URL lists."
+  },
+  "url-parser": {
+    "name": "URL Parser",
+    "shortDesc": "Break any URL into scheme, credentials, host, port, path segments, query parameters, and fragment."
+  },
+  "utm-builder": {
+    "name": "UTM Campaign Builder",
+    "shortDesc": "Build campaign-tagged marketing URLs with utm_source, utm_medium, utm_campaign, term, and content."
+  },
+  "utm-cleaner": {
+    "name": "UTM Parameter Cleaner",
+    "shortDesc": "Remove utm_* campaign tags cleanly across one or many URLs while keeping functional query parameters."
+  }
+}

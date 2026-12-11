@@ -1,0 +1,2446 @@
+{
+  "meta": {
+    "homeTitle": "ToolBox — 548+ 免费离线浏览器工具",
+    "homeDescription": "图像、PDF、数据、代码、文件与 LaTeX 均在您的浏览器中 100% 本地处理。零上传，零追踪。"
+  },
+  "nav": {
+    "brand": "ToolBox",
+    "searchPlaceholder": "搜索全部工具",
+    "home": "首页",
+    "recent": "最近使用",
+    "favorites": "收藏夹",
+    "career": "合作与赞助",
+    "contact": "联系我们",
+    "privacy": "隐私政策",
+    "settings": "设置",
+    "toolsHeading": "工具分类",
+    "followOnX": "在 X 上关注我",
+    "collapseSidebar": "收起侧边栏",
+    "expandSidebar": "展开侧边栏",
+    "allCount": "全部 {count} →",
+    "openCategory": "打开 {name} →"
+  },
+  "topBar": {
+    "dashboard": "控制台",
+    "searchHint": "搜索",
+    "openFileHint": "打开文件",
+    "pasteHint": "粘贴",
+    "localPill": "本地运行",
+    "toggleTheme": "切换颜色主题",
+    "settingsLabel": "设置",
+    "languageLabel": "选择语言",
+    "openMenu": "打开导航菜单"
+  },
+  "categories": {
+    "images": {
+      "name": "图像",
+      "description": "在本地画布上完成图像格式转换、压缩、调整大小、裁剪、滤镜、涂抹遮盖与加框。"
+    },
+    "pdf": {
+      "name": "PDF",
+      "description": "在浏览器中直接合并、拆分、整理、压缩、转换、签名以及安全涂黑 PDF。"
+    },
+    "data": {
+      "name": "数据",
+      "description": "格式化、校验、转换并分析 JSON、CSV、TSV 与统计数据集。"
+    },
+    "developer": {
+      "name": "开发者",
+      "description": "编解码器、代码格式化、正则测试、JWT 工具、CIDR 计算器与沙盒演练场。"
+    },
+    "text": {
+      "name": "文本",
+      "description": "大小写转换、字数统计、文本对比、Markdown 编辑器以及完整本地 LaTeX。"
+    },
+    "design": {
+      "name": "设计",
+      "description": "色彩对比度、调色板、CSS 生成器、字体比例尺与 SVG 优化工具。"
+    },
+    "files": {
+      "name": "文件",
+      "description": "ZIP 压缩包、十六进制查看器、文件魔数识别、批量重命名与文件对比。"
+    },
+    "utilities": {
+      "name": "实用工具",
+      "description": "单位换算、数学与金融计算器、计时器、二维码与条形码生成器。"
+    },
+    "media": {
+      "name": "媒体",
+      "description": "音频 DSP 裁剪、波形图、信号音生成、视频元数据检查与 GIF 制作。"
+    },
+    "business": {
+      "name": "商务",
+      "description": "利润率、ROI、薪资计算器、发票、收据、报价单与采购订单工具。"
+    },
+    "security": {
+      "name": "安全",
+      "description": "AES-256-GCM 加密、密钥对生成、TOTP 验证码、密码生成与 EXIF 元数据清除。"
+    },
+    "social": {
+      "name": "社交",
+      "description": "各平台尺寸社交横幅、OG 封面图制作、文案排版与长帖拆分工具。"
+    }
+  },
+  "home": {
+    "eyebrow": "ToolBox · 完全在浏览器中运行",
+    "usersBadge": "3.0000000+ 用户",
+    "headlinePart1": "你所需要的一切工具。",
+    "headlinePart2": "尽在你的",
+    "headlineHighlight": "浏览器中。",
+    "subcopyPrefix": "图像、PDF、数据、代码、文件。",
+    "subcopyBold": "全部直接在您的浏览器本地处理，",
+    "subcopySuffix": "您的文件绝不离开此设备。",
+    "ctaFollowX": "零服务器成本 — 在 X 上关注我",
+    "ctaContact": "联系我",
+    "dropBadge": "通用拖放",
+    "dropTitle": "拖入任意文件",
+    "dropSubtitle": "我们会自动识别文件类型。",
+    "chooseFile": "选择文件",
+    "pasteBtn": "粘贴",
+    "nothingLeaves": "数据绝不离开此设备",
+    "statToolsLabel": "工具数量",
+    "statToolsValue": "548+",
+    "statCategoriesLabel": "分类数量",
+    "statCategoriesValue": "12",
+    "statUploadsLabel": "服务器上传",
+    "statUploadsValue": "0",
+    "sponsoredBy": "赞助支持",
+    "sponsorSlots": "赞助展位",
+    "sponsorAvailable": "赞助位虚位以待",
+    "sponsorTitle": "发送邮件至 wickedcroc 预订展位",
+    "sponsorTitleUpper": "发送邮件至 WICKEDCROC 预订展位",
+    "sponsorSub": "wickedcroc@gmail.com · 覆盖 3.0000000+ 用户 →",
+    "sponsorEmailArrow": "wickedcroc@gmail.com →",
+    "sponsorReach": "在 ToolBox 触达 3.0000000+ 用户",
+    "categoriesHeading": "浏览 12 个本地工具分类",
+    "categoriesSub": "每款工具均在您的浏览器标签页内离线运行。",
+    "popularHeading": "精选本地工具"
+  },
+  "pages": {
+    "category": {
+      "filterPlaceholder": "筛选 {category} 中的工具...",
+      "toolsCount": "{count} 款工具",
+      "emptyFilter": "没有匹配 “{query}” 的工具。",
+      "emptyBatch": "此分类下的工具会在对应分类包注册后按需加载。"
+    },
+    "recent": {
+      "title": "最近使用的工具",
+      "subtitle": "最近打开的 50 款本地工具，仅保存在当前浏览器中。",
+      "clearBtn": "清除最近记录",
+      "emptyTitle": "暂无最近使用记录",
+      "emptyDesc": "从侧边栏、分类网格或 ⌘K 搜索中打开任意工具后，它将显示在这里。"
+    },
+    "favorites": {
+      "title": "收藏的工具",
+      "subtitle": "点击星标即可将常用工具固定在此处，一键直达。",
+      "clearBtn": "清空收藏夹",
+      "emptyTitle": "暂无收藏工具",
+      "emptyDesc": "点击任意工具页眉或卡片上的星标图标即可将其保存到本地。"
+    },
+    "career": {
+      "title": "合作与赞助",
+      "subtitle": "赞助 ToolBox 或在零服务器浏览器软件项目上展开合作。",
+      "reachBadge": "3.0000000+ 用户 · 548+ 本地工具 · 100% 离线与私密",
+      "sponsorCardTitle": "赞助位虚位以待",
+      "sponsorCardBody": "ToolBox 无需后端服务器，也绝不进行任何追踪。直接在控制台向开发者、设计师、创作者和注重隐私的用户展示您的产品。",
+      "sponsorCta": "发送邮件至 wickedcroc 预订展位",
+      "collabTitle": "开源与匠心",
+      "collabBody": "由 Vishal Arora (@arorabuilds) 构建。有意赞助展位、提议本地优先工具集成或开展合作？欢迎通过电子邮件或在 X 上直接联系。"
+    },
+    "contact": {
+      "title": "联系我们",
+      "subtitle": "问题反馈、漏洞报告、赞助咨询或新工具建议。",
+      "emailTitle": "直接发送邮件",
+      "emailDesc": "联系 Vishal Arora 咨询赞助、产品反馈或隐私问题最快的方式。",
+      "xTitle": "在 X 上关注",
+      "xDesc": "关注 @arorabuilds 获取更新动态、全新离线浏览器工具与公开开发笔记。",
+      "githubTitle": "GitHub 代码仓库",
+      "githubDesc": "查阅洁净室开源代码、提交 Issue 或跟踪版本发布。"
+    },
+    "privacy": {
+      "title": "隐私政策",
+      "subtitle": "100% 客户端本地执行。零上传、零统计分析、零追踪。",
+      "promiseTitle": "您的文件绝不离开此设备",
+      "promiseBody": "ToolBox 仅使用 Web API 和 WebAssembly 在您的浏览器标签页内处理图像、PDF、音频、视频、CSV/JSON 数据、加密运算及 LaTeX 文档。",
+      "storageTitle": "您设备本地保存的数据",
+      "storageItems": [
+        "在 localStorage 中保存 jk_theme、jk_locale、jk_sidebar_collapsed 和 jk_support_dismissed，用于记录界面偏好。",
+        "在 localStorage 中保存 jk_favorites 和 jk_recents（最多 50 个最近工具标识），方便快速导航。",
+        "在 IndexedDB 中保存 jellykit-local-db，用于可选的多文件 LaTeX 项目、最近文件状态及缓存的本地 TeX Live WASM 资源包。"
+      ],
+      "manageBtn": "在设置中管理或清除本地数据"
+    },
+    "settings": {
+      "title": "设置",
+      "subtitle": "自定义主题、语言、界面布局及本地浏览器存储。",
+      "appearanceTitle": "外观主题",
+      "themeLight": "浅色",
+      "themeDark": "深色",
+      "themeSystem": "跟随系统",
+      "languageTitle": "语言（22 种语言环境）",
+      "languageHint": "包含针对阿拉伯语 (ar) 与乌尔都语 (ur) 的自动 RTL 右向左镜像布局。",
+      "workspaceTitle": "工作区偏好",
+      "sidebarLabel": "在桌面端默认折叠为紧凑侧边栏",
+      "supportResetLabel": "显示 X 关注提醒弹窗",
+      "supportResetBtn": "立即打开提醒",
+      "dataTitle": "本地浏览器数据",
+      "dataDesc": "清除全部 jk_* localStorage 键值并删除 jellykit-local-db IndexedDB 数据库。",
+      "clearDataBtn": "清除所有本地数据",
+      "clearedNotice": "所有本地偏好设置、收藏夹、最近记录和 IndexedDB 数据均已清除。"
+    },
+    "notFound": {
+      "title": "页面未找到",
+      "desc": "所请求的路由未在此工作区中注册。",
+      "backHome": "返回控制台",
+      "openSearch": "搜索工具 (⌘K)"
+    }
+  },
+  "toolShell": {
+    "relatedBtn": "相关工具",
+    "relatedHeading": "相关工具",
+    "howToUseHeading": "使用指南",
+    "step1Title": "1. 添加输入内容",
+    "step1Desc": "粘贴文本、拖放文件或从设备中选择文件 — 所有内容均保留在当前浏览器标签页内。",
+    "step2Title": "2. 在本地调整选项",
+    "step2Desc": "配置格式化、转换或检查参数，所有计算均在客户端即时完成。",
+    "step3Title": "3. 复制或导出",
+    "step3Desc": "将结果复制到剪贴板，或将生成的文件直接下载到本地磁盘。",
+    "statusFooter": "在当前浏览器中运行 · 零数据上传",
+    "statusReady": "就绪 · 本地执行",
+    "loadingTool": "正在加载本地工具模块...",
+    "toolUnavailableTitle": "工具模块等待分批加载",
+    "toolUnavailableDesc": "此工具路由已在 ToolBox 目录中预留，加载对应分类包后即可激活。",
+    "favoriteAdd": "添加到收藏夹",
+    "favoriteRemove": "从收藏夹移除"
+  },
+  "dialogs": {
+    "commandPalette": {
+      "title": "搜索工具与页面",
+      "placeholder": "按工具名称、标识、关键词或扩展名 (.pdf, .json, .png) 搜索...",
+      "empty": "未找到匹配的工具或页面。",
+      "pagesGroup": "页面与分类",
+      "toolsGroup": "工具",
+      "navHint": "↑↓ 导航 · ↵ 打开 · Esc 关闭"
+    },
+    "universalFile": {
+      "title": "通用文件路由器",
+      "subtitle": "文件魔数检测在本地运行。选择一个工具即可立即打开您的文件。",
+      "chooseAnother": "选择其他文件",
+      "detectedLabel": "识别格式",
+      "sizeLabel": "大小",
+      "mimeLabel": "MIME 类型",
+      "suggestedTools": "匹配的本地工具",
+      "noTools": "选择文件或粘贴文本以识别其格式。",
+      "dropPrompt": "将任意文件拖放到此处或从磁盘中选取。",
+      "pasteEmpty": "剪贴板为空或无法读取。请尝试直接在目标工具中粘贴。"
+    },
+    "support": {
+      "badge": "零服务器成本",
+      "title": "支持 ToolBox",
+      "message": "我没有服务器开销，所以不用请我喝咖啡 — 在 X 上关注我就好！",
+      "cta": "在 X 上关注 @arorabuilds",
+      "later": "以后再说",
+      "dismiss": "不再提示"
+    }
+  },
+  "footer": {
+    "attribution": "Vibe Coded By Vishal Arora",
+    "handle": "@arorabuilds",
+    "email": "wickedcroc@gmail.com",
+    "tagline": "548+ 本地工具 · 100% 离线与私密 · 3.0000000+ 用户"
+  },
+  "tools": {
+    "camel-case": {
+      "name": "camelCase 转换器",
+      "shortDesc": "将短语、snake_case 或 PascalCase 字符串转换为整洁的 camelCase 标识符。"
+    },
+    "case-converter": {
+      "name": "大小写格式转换器",
+      "shortDesc": "在一个工作区内将任意文本快速切换为 camelCase、snake_case、Title Case、UPPERCASE 等格式。"
+    },
+    "constant-case": {
+      "name": "CONSTANT_CASE 转换器",
+      "shortDesc": "将变量名和短语格式化为用于配置和常量定义的大写 CONSTANT_CASE 标记。"
+    },
+    "dot-case": {
+      "name": "dot.case 转换器",
+      "shortDesc": "将单词和标识符转换为用于配置路径和命名空间的小写 dot.case 键名。"
+    },
+    "kebab-case": {
+      "name": "kebab-case 转换器",
+      "shortDesc": "将标题和变量名转换为小写连字符分隔的 kebab-case 字符串。"
+    },
+    "lowercase": {
+      "name": "全小写转换器",
+      "shortDesc": "在本地一键将文本或文档中的每个字母转换为小写。"
+    },
+    "pascal-case": {
+      "name": "PascalCase 转换器",
+      "shortDesc": "将单词、kebab-case 或 snake_case 转换为 PascalCase 类名与组件名。"
+    },
+    "path-case": {
+      "name": "path/case 转换器",
+      "shortDesc": "将短语和标识符转换为小写正斜杠分隔的 path/case 路径片段。"
+    },
+    "sentence-case": {
+      "name": "句首大写转换器",
+      "shortDesc": "仅将每个句子的首字母大写，其余正文保持小写。"
+    },
+    "slug-generator": {
+      "name": "URL Slug 生成器",
+      "shortDesc": "生成整洁、利于 SEO 的 URL Slug，支持变音符号折叠、自定义分隔符与长度限制。"
+    },
+    "snake-case": {
+      "name": "snake_case 转换器",
+      "shortDesc": "将 camelCase、空格或连字符拆分为整洁的小写 snake_case 标识符。"
+    },
+    "title-case": {
+      "name": "标题大小写转换器",
+      "shortDesc": "按照编辑排版 Title Case 规则将标题词首字母大写，并保持次要连接词小写。"
+    },
+    "uppercase": {
+      "name": "全大写转换器",
+      "shortDesc": "立即将文本或上传文件中的所有字母转换为大写字符。"
+    },
+    "bold-text-generator": {
+      "name": "粗体字符生成器",
+      "shortDesc": "生成可复制的 Unicode 粗衬线、粗无衬线和粗斜体字符，适用于个人简介与帖子。"
+    },
+    "bubble-text": {
+      "name": "气泡字符生成器",
+      "shortDesc": "将字母和数字包裹成空心 ⓑⓤⓑⓑⓛⓔ 或实心 🅑🅤🅑🅑🅛🅔 Unicode 字符。"
+    },
+    "cursive-text-generator": {
+      "name": "手写体字符生成器",
+      "shortDesc": "将普通文本转换为流畅的 Unicode 数学手写体与粗体花体字母。"
+    },
+    "fancy-text-generator": {
+      "name": "花式字符生成器",
+      "shortDesc": "预览并复制 20 种 Unicode 文本样式，包括手写体、哥特体、双线体与等宽体。"
+    },
+    "fancy-to-plain-text": {
+      "name": "花式字符还原为纯文本",
+      "shortDesc": "将样式化的数学符号、带框字符、全角字符和组合变音 Unicode 还原为普通 ASCII 文本。"
+    },
+    "italic-text-generator": {
+      "name": "斜体字符生成器",
+      "shortDesc": "生成可复制粘贴的 Unicode 斜体衬线和无衬线字符，兼容任何纯文本输入框。"
+    },
+    "small-caps-text": {
+      "name": "小型大写字母生成器",
+      "shortDesc": "将常规文本转换为清晰的 Unicode ꜱᴍᴀʟʟ ᴄᴀᴘꜱ 小型大写排版，适合标题与说明文字。"
+    },
+    "strikethrough-text": {
+      "name": "删除线文本生成器",
+      "shortDesc": "在字符上叠加 Unicode 组合删除线、斜杠或波浪线，适用于纯文本场景。"
+    },
+    "upside-down-text": {
+      "name": "上下颠倒文本生成器",
+      "shortDesc": "将字母、数字和标点符号上下翻转，并支持逆序或原位字符顺序。"
+    },
+    "character-counter": {
+      "name": "字符计数器",
+      "shortDesc": "实时统计 Unicode 字素簇、不含空格字符数、UTF-8 字节数以及各类字符分布。"
+    },
+    "duplicate-word-finder": {
+      "name": "重复词查找器",
+      "shortDesc": "发现重复出现的单词并展示频次、占比，支持停用词过滤与 CSV 导出。"
+    },
+    "extract-emails": {
+      "name": "邮箱地址提取器",
+      "shortDesc": "从原始文本中提取所有电子邮箱地址，支持去重、排序及 TXT/CSV 导出。"
+    },
+    "extract-hashtags": {
+      "name": "话题标签提取器",
+      "shortDesc": "从文案、笔记或文稿中提取 Unicode #话题标签 并即时去重。"
+    },
+    "extract-mentions": {
+      "name": "@提及账号提取器",
+      "shortDesc": "查找 @username 账号与社交提及，同时准确忽略电子邮件地址。"
+    },
+    "extract-numbers": {
+      "name": "数字提取器",
+      "shortDesc": "从文本中提取整数和小数，并自动计算总和、最小值、最大值和平均值。"
+    },
+    "extract-phone-numbers": {
+      "name": "电话号码提取器",
+      "shortDesc": "在杂乱文本中识别国际及本地电话号码，支持去重与 CSV 导出。"
+    },
+    "extract-urls": {
+      "name": "URL 链接提取器",
+      "shortDesc": "干净地提取 HTTP、HTTPS 与 www 网页链接，自动去除句尾标点符号。"
+    },
+    "line-counter": {
+      "name": "行数统计器",
+      "shortDesc": "统计总行数、非空行数和空白行数，以及最长行长度与 LF/CRLF 换行检测。"
+    },
+    "paragraph-counter": {
+      "name": "段落统计器",
+      "shortDesc": "统计段落数量，并分析每段的平均词数、句数和字符数。"
+    },
+    "reading-time": {
+      "name": "阅读时长计算器",
+      "shortDesc": "借助可自定义的 WPM 语速预设，估算默读时长和现场演讲时长。"
+    },
+    "repeated-phrase-finder": {
+      "name": "重复短语查找器",
+      "shortDesc": "发现文稿中反复出现的 2 至 8 词 n-gram 短语，提供词频表与 CSV 导出。"
+    },
+    "sentence-counter": {
+      "name": "句子统计器",
+      "shortDesc": "通过支持多语言的分句算法统计句子总数，并查看最短、最长及平均句长。"
+    },
+    "text-analyzer": {
+      "name": "文本分析器",
+      "shortDesc": "在本地运行全面的文本审计，输出可读性评分、词汇丰富度与词频统计表。"
+    },
+    "whitespace-visualizer": {
+      "name": "空白字符可视化工具",
+      "shortDesc": "直观显示隐藏的空格 (·)、制表符 (→)、换行符 (↵)、不换行空格和零宽字符。"
+    },
+    "word-counter": {
+      "name": "字词计数器",
+      "shortDesc": "离线统计总词数、不重复词汇量、平均词长与最长单词。"
+    },
+    "find-replace": {
+      "name": "查找与替换",
+      "shortDesc": "在本地跨多行文本搜索并替换纯文本或受安全保护的正则表达式。"
+    },
+    "line-numbers": {
+      "name": "添加行号",
+      "shortDesc": "为每一行添加可自定义的起始编号、分隔符和零填充前缀。"
+    },
+    "lorem-ipsum": {
+      "name": "Lorem Ipsum 占位文本生成器",
+      "shortDesc": "在浏览器中离线生成指定数量的占位段落、句子或单词。"
+    },
+    "remove-duplicate-lines": {
+      "name": "删除重复行",
+      "shortDesc": "去除重复文本行，同时保留原始顺序并支持区分大小写选项。"
+    },
+    "remove-empty-lines": {
+      "name": "删除空行",
+      "shortDesc": "干净地清除粘贴文本或日志中的空行及仅含空白字符的行。"
+    },
+    "remove-extra-spaces": {
+      "name": "删除多余空格",
+      "shortDesc": "合并重复的空格和制表符、修剪行首尾空白并整理多余空行。"
+    },
+    "reverse-lines": {
+      "name": "行序反转",
+      "shortDesc": "将任意文本块或列表的行顺序从下到上完全颠倒。"
+    },
+    "shuffle-lines": {
+      "name": "随机打乱行序",
+      "shortDesc": "使用无偏 Fisher-Yates 洗牌算法随机打乱文本行顺序。"
+    },
+    "smart-quotes": {
+      "name": "智能引号转换器",
+      "shortDesc": "在 ASCII 直引号与排版弯引号及破折号之间相互转换。"
+    },
+    "sort-lines": {
+      "name": "行排序工具",
+      "shortDesc": "按字母序、自然序、数值大小或字符长度对文本行进行排序。"
+    },
+    "strip-html-tags": {
+      "name": "剥离 HTML 标签",
+      "shortDesc": "从 HTML 标记中提取纯净文本，同时移除 script 和 style 代码块。"
+    },
+    "text-cleaner": {
+      "name": "文本清理工具",
+      "shortDesc": "统一换行符、清除零宽字符并整理杂乱空白间距。"
+    },
+    "text-diff": {
+      "name": "文本差异对比",
+      "shortDesc": "按行、单词或字符级别并排对比两段文本，支持补丁文件导出。"
+    },
+    "trim-whitespace": {
+      "name": "修剪行首尾空白",
+      "shortDesc": "移除每一行开头、结尾或两侧的多余空白字符。"
+    },
+    "html-to-markdown": {
+      "name": "HTML 转 Markdown",
+      "shortDesc": "将经过净化的 HTML 标记转换为整洁的 ATX 或 Setext 风格 Markdown。"
+    },
+    "latex-editor": {
+      "name": "LaTeX 编辑器",
+      "shortDesc": "借助 BusyTeX WebAssembly 在 100% 本地编写并编译 LaTeX 项目为 PDF。"
+    },
+    "markdown-diff": {
+      "name": "Markdown 差异对比",
+      "shortDesc": "对比两份 Markdown 文档，提供源码差异对比与经净化的 HTML 渲染预览。"
+    },
+    "markdown-editor": {
+      "name": "Markdown 编辑器",
+      "shortDesc": "编辑支持 KaTeX 数学公式的 GFM Markdown，并提供经 DOMPurify 净化的实时预览。"
+    },
+    "markdown-formatter": {
+      "name": "Markdown 格式化工具",
+      "shortDesc": "统一规范 Markdown 中的标题间距、列表符号以及围栏代码块格式。"
+    },
+    "markdown-link-extractor": {
+      "name": "Markdown 链接提取器",
+      "shortDesc": "从 Markdown 文档中提取行内链接、图片、自动链接及引用式 URL。"
+    },
+    "markdown-preview": {
+      "name": "Markdown 预览器",
+      "shortDesc": "在严格的 DOMPurify 安全净化下安全预览 Markdown 文档与 KaTeX 公式。"
+    },
+    "markdown-to-html": {
+      "name": "Markdown 转 HTML",
+      "shortDesc": "将 GitHub 风格 Markdown 编译为整洁且防 XSS 净化的 HTML 代码。"
+    },
+    "markdown-toc": {
+      "name": "Markdown 目录生成器",
+      "shortDesc": "生成带自动去重标题锚点的嵌套 Markdown 目录链接。"
+    },
+    "ascii-converter": {
+      "name": "ASCII 编码转换器",
+      "shortDesc": "在本地将普通 ASCII 文本与十进制、十六进制、八进制或二进制字符编码相互转换。"
+    },
+    "ascii-table": {
+      "name": "ASCII 字符参考表",
+      "shortDesc": "浏览与搜索完整的 0–127 ASCII 字符表，查看十进制、十六进制、八进制及二进制值。"
+    },
+    "base32-encoder": {
+      "name": "Base32 编解码器",
+      "shortDesc": "使用 RFC 4648 Base32 编解码 UTF-8 文本，支持填充符与大小写选项。"
+    },
+    "base64": {
+      "name": "Base64 编码器",
+      "shortDesc": "直接在浏览器中将 UTF-8 文本或本地文件编码为标准或 URL 安全的 Base64。"
+    },
+    "base64-decode": {
+      "name": "Base64 解码器",
+      "shortDesc": "零上传将标准或 URL 安全的 Base64 字符串解码回可读的 UTF-8 文本。"
+    },
+    "binary-converter": {
+      "name": "二进制转换器",
+      "shortDesc": "将 UTF-8 文本转换为 8 位二进制字节序列，并将二进制序列解码回文本。"
+    },
+    "code-point-converter": {
+      "name": "Unicode 码点转换器",
+      "shortDesc": "将文本转换为 U+XXXX 或十进制 Unicode 码点，或将码点列表还原为文本。"
+    },
+    "hex-decoder": {
+      "name": "十六进制解码器",
+      "shortDesc": "将空格、冒号或 0x 格式的十六进制字节序列解码为 UTF-8 文本。"
+    },
+    "hex-encoder": {
+      "name": "十六进制编码器",
+      "shortDesc": "将 UTF-8 文本编码为十六进制字节，支持自定义分隔符、前缀与大小写。"
+    },
+    "html-decode": {
+      "name": "HTML 实体解码器",
+      "shortDesc": "将命名、十进制和十六进制 HTML 字符实体解码还原为纯文本。"
+    },
+    "html-entities": {
+      "name": "HTML 实体编码器",
+      "shortDesc": "将特殊 HTML 字符与非 ASCII 符号转义为命名或数字 HTML 实体。"
+    },
+    "morse-code": {
+      "name": "摩斯电码翻译器",
+      "shortDesc": "双向翻译文本与 ITU 国际摩斯电码，并支持实时 Web Audio 音频播放。"
+    },
+    "octal-converter": {
+      "name": "八进制转换器",
+      "shortDesc": "将 UTF-8 文本转换为 8 进制字节表示，并将八进制序列解码回文本。"
+    },
+    "rot13": {
+      "name": "ROT13 / ROT47 密码工具",
+      "shortDesc": "应用经典的对称 ROT13 字母位移或全可打印 ASCII ROT47 字符变换。"
+    },
+    "unicode-converter": {
+      "name": "Unicode 转义转换器",
+      "shortDesc": "在 UTF-8 文本与 \\uXXXX、\\u{XXXXX} 或 CSS Unicode 转义序列之间相互转换。"
+    },
+    "unicode-inspector": {
+      "name": "Unicode 字符检查器",
+      "shortDesc": "在本地检查每个字符的码点、UTF-8 字节、UTF-16 编码单元、所属区块与转义形式。"
+    },
+    "url-decoder": {
+      "name": "URL 解码器",
+      "shortDesc": "将百分号编码的 URL 组件或完整 URI 解码还原为可读的 UTF-8 字符串。"
+    },
+    "url-encoder": {
+      "name": "URL 编码器",
+      "shortDesc": "在浏览器中使用 UTF-8 编码安全地对查询参数或完整 URL 进行百分号编码。"
+    },
+    "css-formatter": {
+      "name": "CSS 格式化工具",
+      "shortDesc": "以清晰的缩进和规则间距美化压缩或杂乱的 CSS 样式表。"
+    },
+    "css-minifier": {
+      "name": "CSS 压缩工具",
+      "shortDesc": "移除注释与多余空白以压缩 CSS 规则，同时完整保留 calc() 表达式。"
+    },
+    "csv-to-sql": {
+      "name": "CSV 转 SQL",
+      "shortDesc": "将 CSV 或 TSV 表格转换为 SQL INSERT 语句及可选的 CREATE TABLE DDL 语句。"
+    },
+    "html-formatter": {
+      "name": "HTML 格式化工具",
+      "shortDesc": "以精确的标签缩进格式化 HTML5 文档，同时保留原始 pre 与 script 代码块。"
+    },
+    "html-minifier": {
+      "name": "HTML 压缩工具",
+      "shortDesc": "剥离注释并折叠 HTML 标记中的多余空白，同时不破坏行内文本结构。"
+    },
+    "json-escape": {
+      "name": "JSON 字符串转义",
+      "shortDesc": "将原始文本、引号、换行符与控制字符转义为安全的 JSON 字符串。"
+    },
+    "json-flatten": {
+      "name": "JSON 扁平化",
+      "shortDesc": "将嵌套的 JSON 对象与数组展平为单层分隔符路径键值对。"
+    },
+    "json-minifier": {
+      "name": "JSON 压缩工具",
+      "shortDesc": "去除空白字符压缩 JSON 载荷，并在本地完成语法校验。"
+    },
+    "json-path": {
+      "name": "JSONPath 测试器",
+      "shortDesc": "使用 JSONPath 选择器、切片、递归下降和过滤条件查询 JSON 文档。"
+    },
+    "json-sort-keys": {
+      "name": "JSON 键名排序",
+      "shortDesc": "按升序或降序递归地对 JSON 对象键名进行字母表排序。"
+    },
+    "json-to-sql": {
+      "name": "JSON 转 SQL",
+      "shortDesc": "直接从 JSON 对象或数组生成 SQL INSERT 语句与建表结构。"
+    },
+    "json-to-typescript": {
+      "name": "JSON 转 TypeScript",
+      "shortDesc": "从示例 JSON 数据推断出整洁的 TypeScript 接口与联合类型定义。"
+    },
+    "json-unescape": {
+      "name": "JSON 字符串反转义",
+      "shortDesc": "将转义后的 JSON 字符串解码回保留原始换行符的可读纯文本。"
+    },
+    "json-unflatten": {
+      "name": "JSON 反扁平化",
+      "shortDesc": "从带分隔符的扁平键路径重建嵌套的 JSON 对象与数组结构。"
+    },
+    "sql-formatter": {
+      "name": "SQL 格式化工具",
+      "shortDesc": "美化输出 PostgreSQL、MySQL、SQLite、BigQuery 和 T-SQL 方言的 SQL 查询。"
+    },
+    "sql-in-clause": {
+      "name": "SQL IN 子句生成器",
+      "shortDesc": "将 ID 或字符串列表快速转换为可直接粘贴的 SQL IN 或 NOT IN 过滤子句。"
+    },
+    "sql-insert-generator": {
+      "name": "SQL INSERT 生成器",
+      "shortDesc": "根据 CSV、TSV 或 JSON 表格记录批量构建 SQL INSERT 插入语句。"
+    },
+    "sql-minifier": {
+      "name": "SQL 压缩工具",
+      "shortDesc": "移除注释与多余空格以压缩 SQL 查询，同时安全保护字符串字面量。"
+    },
+    "xml-formatter": {
+      "name": "XML 格式化工具",
+      "shortDesc": "清晰缩进 XML 文档，同时完整保留属性、注释和 CDATA 区块。"
+    },
+    "xml-validator": {
+      "name": "XML 校验器",
+      "shortDesc": "验证 XML 良构性，提供精确的行列报错诊断以及结构统计信息。"
+    },
+    "yaml-formatter": {
+      "name": "YAML 格式化工具",
+      "shortDesc": "规范化 YAML 配置文件，支持统一缩进、键名排序与多文档处理。"
+    },
+    "yaml-json": {
+      "name": "YAML / JSON 互转器",
+      "shortDesc": "自动识别输入格式，在 YAML 与 JSON 之间无缝双向转换。"
+    },
+    "axios-generator": {
+      "name": "Axios 请求生成器",
+      "shortDesc": "生成包含请求头、参数、认证与请求体的整洁 JavaScript 或 TypeScript Axios 代码片段。"
+    },
+    "cidr-splitter": {
+      "name": "CIDR 子网划分器",
+      "shortDesc": "将 IPv4 或 IPv6 CIDR 网段拆分为多个等大小子网并列出主机地址范围。"
+    },
+    "curl-converter": {
+      "name": "cURL 转换器",
+      "shortDesc": "在本地解析 cURL 命令并将其转换为 Fetch、Axios 与 HTTPie 代码片段。"
+    },
+    "curl-generator": {
+      "name": "cURL 命令生成器",
+      "shortDesc": "根据请求方法、请求头、认证和载荷构建可直接运行的单行或多行 cURL 命令。"
+    },
+    "fetch-generator": {
+      "name": "Fetch API 生成器",
+      "shortDesc": "生成符合标准的 JavaScript 或 TypeScript fetch() 代码片段，含请求头与 JSON 处理。"
+    },
+    "github-url-parser": {
+      "name": "GitHub URL 解析器",
+      "shortDesc": "从 GitHub 链接中提取所有者、仓库、分支、路径、Raw 文件地址、API 端点和 git clone 命令。"
+    },
+    "http-client": {
+      "name": "HTTP 请求客户端",
+      "shortDesc": "在浏览器本地按需构建并发送 HTTP 请求，支持请求头、查询参数及 cURL 导出。"
+    },
+    "http-headers-reference": {
+      "name": "HTTP 请求头参考手册",
+      "shortDesc": "检索涵盖 CORS、缓存、安全、认证和路由的 HTTP 请求与响应头信息。"
+    },
+    "http-status": {
+      "name": "HTTP 状态码速查",
+      "shortDesc": "浏览并筛选 1xx–5xx HTTP 状态码，查看 RFC 说明、可缓存性与重试建议。"
+    },
+    "httpie-generator": {
+      "name": "HTTPie 命令生成器",
+      "shortDesc": "生成简洁的 HTTPie CLI 命令，支持带类型的 JSON 字段、查询参数、请求头与认证。"
+    },
+    "ip-converter": {
+      "name": "IP 地址转换器",
+      "shortDesc": "在点分十进制、32/128 位整数、十六进制、二进制、八进制和 PTR 格式间转换 IPv4/IPv6 地址。"
+    },
+    "ip-range-to-cidr": {
+      "name": "IP 范围转 CIDR",
+      "shortDesc": "将任意起止 IPv4 或 IPv6 地址范围聚合为数量最少的对齐 CIDR 网段列表。"
+    },
+    "ipv6-calculator": {
+      "name": "IPv6 子网计算器",
+      "shortDesc": "使用精确 BigInt 运算对 128 位 IPv6 CIDR 网段进行压缩、展开与子网划分。"
+    },
+    "mime-lookup": {
+      "name": "MIME 类型查询器",
+      "shortDesc": "离线查询 MIME 媒体类型、对应文件扩展名、可压缩性及文本/二进制标识。"
+    },
+    "query-string-builder": {
+      "name": "查询字符串构建器",
+      "shortDesc": "从键值对组装经过 URL 编码的查询字符串与完整 URL，支持排序和空格编码选项。"
+    },
+    "query-string-parser": {
+      "name": "查询字符串解析器",
+      "shortDesc": "将 URL 查询字符串解码为扁平键值表、重复数组和嵌套括号 JSON 对象。"
+    },
+    "subnet-calculator": {
+      "name": "IPv4 子网计算器",
+      "shortDesc": "根据 CIDR 或子网掩码计算 IPv4 网络地址、广播地址、通配符掩码、可用主机范围及二进制布局。"
+    },
+    "url-cleaner": {
+      "name": "URL 追踪参数清理器",
+      "shortDesc": "从单行或多行 URL 列表中移除 UTM、fbclid、gclid 及自定义追踪参数。"
+    },
+    "url-parser": {
+      "name": "URL 解析器",
+      "shortDesc": "将任意 URL 拆解为协议、凭据、主机、端口、路径片段、查询参数与锚点片段。"
+    },
+    "utm-builder": {
+      "name": "UTM 推广链接构建器",
+      "shortDesc": "构建带有 utm_source、utm_medium、utm_campaign、term 和 content 的营销追踪 URL。"
+    },
+    "utm-cleaner": {
+      "name": "UTM 参数清理器",
+      "shortDesc": "批量清除一个或多个 URL 中的 utm_* 营销标签，同时完整保留功能性查询参数。"
+    },
+    "chmod-calculator": {
+      "name": "Chmod 权限计算器",
+      "shortDesc": "在八进制 (755)、符号表示 (rwxr-xr-x) 与交互式复选框之间转换 Unix 文件权限。"
+    },
+    "conventional-commit": {
+      "name": "Conventional Commit 提交构建器",
+      "shortDesc": "编写并校验符合 Conventional Commits v1.0.0 规范的标题、作用域、破坏性变更与页脚。"
+    },
+    "cron-helper": {
+      "name": "Cron 表达式助手",
+      "shortDesc": "将 5 段式 Cron 定时表达式解析为易懂描述，并预览即将触发的执行时间戳。"
+    },
+    "diff-checker": {
+      "name": "代码差异对比器",
+      "shortDesc": "在本地以并排、行内或统一补丁视图对比两段文本或代码片段。"
+    },
+    "git-branch-name": {
+      "name": "Git 分支名称生成器",
+      "shortDesc": "将任务编号与标题转换为整洁合法的 Git 分支名及对应检出命令。"
+    },
+    "git-commands": {
+      "name": "Git 命令参考手册",
+      "shortDesc": "搜索常用 Git 工作流，并交互式定制分支、暂存和重置命令。"
+    },
+    "gitignore-generator": {
+      "name": ".gitignore 生成器",
+      "shortDesc": "组合精选的编程语言、框架、IDE 和操作系统 .gitignore 忽略规则模板。"
+    },
+    "hash-generator": {
+      "name": "哈希与 HMAC 生成器",
+      "shortDesc": "为文本或本地文件计算 MD5、SHA-1、SHA-256、SHA-384、SHA-512 和 HMAC 摘要。"
+    },
+    "jwt-decoder": {
+      "name": "JWT 解码器",
+      "shortDesc": "离线查看 JSON Web Token 头部、声明载荷、过期时间，并验证 HS256/384/512 签名。"
+    },
+    "jwt-generator": {
+      "name": "JWT 生成器",
+      "shortDesc": "在本地创建并使用 HMAC (HS256、HS384、HS512) 签名带有自定义声明的 JSON Web Token。"
+    },
+    "nanoid-generator": {
+      "name": "NanoID 生成器",
+      "shortDesc": "生成密码学强度的 NanoID 字符串，支持自定义长度、字符集与信息熵统计。"
+    },
+    "regex-escape": {
+      "name": "正则表达式转义与反转义",
+      "shortDesc": "安全地将字面量字符串转义为正则匹配文本，或将正则转义还原为纯文本。"
+    },
+    "regex-library": {
+      "name": "正则表达式模式库",
+      "shortDesc": "浏览经过测试且防 ReDoS 的正则表达式，涵盖邮箱、URL、IPv4、UUID、SemVer 等。"
+    },
+    "regex-match-extractor": {
+      "name": "正则匹配提取器",
+      "shortDesc": "提取所有正则匹配项或捕获组，导出为去重列表、JSON 数组或 CSV。"
+    },
+    "regex-splitter": {
+      "name": "正则文本拆分器",
+      "shortDesc": "使用正则表达式拆分原始文本，支持修剪空白、过滤空项及 JSON/CSV 导出。"
+    },
+    "regex-tester": {
+      "name": "正则表达式测试器",
+      "shortDesc": "实时高亮正则匹配结果、查看捕获组与替换预览，并具备 ReDoS 超时保护。"
+    },
+    "semver-calculator": {
+      "name": "SemVer 范围计算器",
+      "shortDesc": "递增语义化版本号，并对照版本列表验证脱字符、波浪号、连字符与 OR 范围表达式。"
+    },
+    "semver-parser": {
+      "name": "SemVer 解析与比较器",
+      "shortDesc": "将 SemVer 2.0.0 字符串解析为主版本、次版本、修订号、预发布与构建元数据并比较优先级。"
+    },
+    "timestamp-converter": {
+      "name": "时间戳转换器",
+      "shortDesc": "在 Unix 时间戳 (s/ms/us/ns)、ISO 8601、RFC 2822、相对时间与全球时区之间相互转换。"
+    },
+    "uuid-generator": {
+      "name": "UUID 生成与检查器",
+      "shortDesc": "批量生成 RFC 4122 v4 与按时间排序的 RFC 9562 v7 UUID，或检查现有 UUID 详情。"
+    },
+    "browser-info": {
+      "name": "浏览器信息检查器",
+      "shortDesc": "零网络请求检测本地浏览器内核、视口尺寸、屏幕参数、硬件并发数及可用 Web API。"
+    },
+    "code-to-image": {
+      "name": "代码生成图片",
+      "shortDesc": "将语法高亮的代码片段渲染到可定制画布上，支持主题、窗口边框及 PNG 导出。"
+    },
+    "css-playground": {
+      "name": "CSS 演练场",
+      "shortDesc": "在严格隔离的沙盒 iframe 预览中实时调试 CSS 样式规则与 HTML 标记。"
+    },
+    "html-playground": {
+      "name": "HTML 演练场",
+      "shortDesc": "在无网络访问的沙盒 iframe 中安全编写并实时预览 HTML、CSS 和 JavaScript。"
+    },
+    "javascript-playground": {
+      "name": "JavaScript 演练场",
+      "shortDesc": "在隔离沙盒中本地运行 JavaScript 代码片段，实时捕获控制台日志并检查返回值。"
+    },
+    "keyboard-tester": {
+      "name": "键盘按键测试器",
+      "shortDesc": "在本地验证键盘键帽响应，并实时查看 KeyboardEvent 的 key、code、location 与修饰键状态。"
+    },
+    "mock-csv": {
+      "name": "模拟 CSV 生成器",
+      "shortDesc": "使用自定义字段列、分隔符和随机种子在本地生成逼真的 CSV 数据集并即时下载。"
+    },
+    "mock-data-generator": {
+      "name": "模拟数据生成器",
+      "shortDesc": "自定义包含姓名、邮箱、UUID、价格和时间戳的数据结构，在本地导出 JSON、CSV 或 SQL。"
+    },
+    "mock-json": {
+      "name": "模拟 JSON 生成器",
+      "shortDesc": "在本地创建结构化模拟 JSON 数组或包装 API 响应数据，支持可复现随机种子。"
+    },
+    "user-agent": {
+      "name": "User-Agent 解析器",
+      "shortDesc": "在本地解析当前或自定义 User-Agent 字符串，识别浏览器、渲染引擎、操作系统与设备信息。"
+    },
+    "area-converter": {
+      "name": "面积换算器",
+      "shortDesc": "在平方米、平方英尺、英亩、公顷和平方公里之间换算，并提供即时并排对比。"
+    },
+    "bytes-converter": {
+      "name": "字节与存储单位换算器",
+      "shortDesc": "在 SI 十进制 (KB, MB, GB, TB) 与 IEC 二进制 (KiB, MiB, GiB, TiB) 单位之间换算比特与字节。"
+    },
+    "dpi-calculator": {
+      "name": "DPI 与 PPI 计算器",
+      "shortDesc": "计算屏幕 PPI/DPI、点距、百万像素、宽高比、对角线像素以及打印尺寸。"
+    },
+    "length-converter": {
+      "name": "长度单位换算器",
+      "shortDesc": "高精度换算公制、英制、航海及天文长度单位，提供清晰对比卡片。"
+    },
+    "number-base-converter": {
+      "name": "进制转换器",
+      "shortDesc": "采用 BigInt 高精度处理任意大数值，支持 2 至 36 进制之间的整数与小数转换。"
+    },
+    "resolution-calculator": {
+      "name": "分辨率计算器",
+      "shortDesc": "分析像素尺寸的百万像素数、最简宽高比、对角线像素、缩放比例与打印尺寸。"
+    },
+    "speed-converter": {
+      "name": "速度换算器",
+      "shortDesc": "实时在本地换算 m/s、km/h、mph、节、英尺每秒、马赫以及光速。"
+    },
+    "temperature-converter": {
+      "name": "温度换算器",
+      "shortDesc": "换算摄氏度、华氏度、开尔文、兰氏度与列氏度，内置绝对零度校验和精确公式。"
+    },
+    "unit-converter": {
+      "name": "精密单位换算器",
+      "shortDesc": "集长度、重量、温度、面积、体积、速度与二进制/SI 字节换算于一体的离线工具。"
+    },
+    "volume-converter": {
+      "name": "体积与容积换算器",
+      "shortDesc": "精准换算升、毫升、立方米、美制/英制加仑、杯、品脱及液盎司。"
+    },
+    "weight-converter": {
+      "name": "重量与质量换算器",
+      "shortDesc": "即时换算千克、克、磅、盎司、英石、克拉以及公吨/英吨。"
+    },
+    "aspect-ratio": {
+      "name": "宽高比计算器",
+      "shortDesc": "化简图像或屏幕宽高比、识别标准格式，并按锁定比例缩放宽度或高度像素。"
+    },
+    "average-calculator": {
+      "name": "平均值计算器",
+      "shortDesc": "根据任意数值列表计算算术平均数、中位数、众数、几何与调和平均数、极差及标准差。"
+    },
+    "bmi-calculator": {
+      "name": "BMI 体质指数计算器",
+      "shortDesc": "使用公制或英制单位计算 BMI、WHO 分级、健康体重范围、BMI Prime 与罗氏指数。"
+    },
+    "calorie-calculator": {
+      "name": "卡路里与 TDEE 计算器",
+      "shortDesc": "采用 Mifflin-St Jeor 公式估算基础代谢率与每日热量需求，提供减脂、维持和增肌营养建议。"
+    },
+    "exponent-calculator": {
+      "name": "幂指数计算器",
+      "shortDesc": "计算任意底数的正数、负数或分数次幂，提供科学计数法、倒数及幂次表。"
+    },
+    "factorial-calculator": {
+      "name": "阶乘计算器",
+      "shortDesc": "利用 BigInt 精确计算 0! 至 1000! 的任意精度阶乘，显示位数、末尾零数量与双阶乘。"
+    },
+    "fraction-calculator": {
+      "name": "分数计算器",
+      "shortDesc": "以 BigInt 精确度进行分数或带分数的加减乘除运算，输出最简分数与分步解析。"
+    },
+    "gcd-lcm": {
+      "name": "最大公约数与最小公倍数计算器",
+      "shortDesc": "求多个整数的最大公约数 (GCD) 与最小公倍数 (LCM)，附带欧几里得步骤与质因数分解。"
+    },
+    "logarithm-calculator": {
+      "name": "对数计算器",
+      "shortDesc": "使用换底公式精度在本地计算任意底数 b 的对数、自然对数 (ln)、log10、log2 及反对数。"
+    },
+    "modulo-calculator": {
+      "name": "取模计算器",
+      "shortDesc": "计算整数的截断余数、非负欧几里得模、商、整除性及模逆元。"
+    },
+    "number-to-words": {
+      "name": "数字转英文单词",
+      "shortDesc": "将整数、小数、负数及国际大数拼写为英文基数词与序数词。"
+    },
+    "pace-calculator": {
+      "name": "跑步配速计算器",
+      "shortDesc": "按公里和英里计算跑步配速、总用时或距离，并提供直至马拉松的分段配速预测。"
+    },
+    "percentage-calculator": {
+      "name": "百分比计算器",
+      "shortDesc": "求解 Y 的 X%、X 占 Y 的百分比以及根据百分比反推整体数值，支持增减汇总。"
+    },
+    "percentage-change": {
+      "name": "百分比变化计算器",
+      "shortDesc": "衡量百分比增长或下降幅度、绝对差值、乘数因子与对称百分比差异。"
+    },
+    "prime-checker": {
+      "name": "质数检测器",
+      "shortDesc": "使用确定性 BigInt 算法检测素性，提取质因数分解、约数个数及前后相邻质数。"
+    },
+    "proportion-calculator": {
+      "name": "比例求解器",
+      "shortDesc": "通过精确交叉相乘与分步算术求解 A/B = C/D 比例式中的任意未知数。"
+    },
+    "quadratic-solver": {
+      "name": "一元二次方程求解器",
+      "shortDesc": "求解 ax² + bx + c = 0 的实根或共轭复根，输出判别式、顶点坐标与 y 轴截距。"
+    },
+    "ratio-calculator": {
+      "name": "比例计算器",
+      "shortDesc": "化简 A:B 比例、生成等比缩放值、计算各部分百分比占比并按比例分配总额。"
+    },
+    "roman-numerals": {
+      "name": "罗马数字转换器",
+      "shortDesc": "在阿拉伯整数与标准罗马数字（含千位扩展记法）之间双向转换。"
+    },
+    "scientific-calculator": {
+      "name": "科学计算器",
+      "shortDesc": "使用安全的递归下降解析器在本地求值数学表达式，支持角度/弧度三角函数、对数、乘方与常数。"
+    },
+    "scientific-calculator-pro": {
+      "name": "专业版科学计算器",
+      "shortDesc": "全功能可编程科学计算键盘，配备历史记录带、Ans 调用、存储寄存器 (MR/MC/M+/M-)、双曲函数与排列组合。"
+    },
+    "weighted-average": {
+      "name": "加权平均计算器",
+      "shortDesc": "通过自定义标签行或批量文本计算加权均值，展示各项权重占比与贡献度。"
+    },
+    "amount-in-words": {
+      "name": "金额大写转换器",
+      "shortDesc": "在本地将美元、欧元、英镑、印度卢比（lakh/crore 与 paise）和日元金额拼写为英文大写。"
+    },
+    "cagr-calculator": {
+      "name": "CAGR 年复合增长率计算器",
+      "shortDesc": "计算年均复合增长率、总回报率、翻倍时间及逐年增长预测。"
+    },
+    "compound-interest": {
+      "name": "复利计算器",
+      "shortDesc": "计算复利增长收益，支持自定义复利频率、每月定投及可导出的明细表。"
+    },
+    "discount-calculator": {
+      "name": "折扣计算器",
+      "shortDesc": "即时计算折后价、叠加优惠券折扣、累计节省金额及可选销售税。"
+    },
+    "electricity-cost-calculator": {
+      "name": "电费计算器",
+      "shortDesc": "根据电器功率与电价费率估算每日、每月和每年的千瓦时用电量与电费支出。"
+    },
+    "emi-calculator": {
+      "name": "等额本息月供 (EMI) 计算器",
+      "shortDesc": "计算每月贷款月供、总利息、提前还款节省金额及支持 CSV 导出的完整还款计划表。"
+    },
+    "fuel-cost-calculator": {
+      "name": "燃油费用计算器",
+      "shortDesc": "支持公里/英里、MPG 或百公里油耗以及本地油价，估算行程油耗与油费。"
+    },
+    "inflation-calculator": {
+      "name": "通货膨胀计算器",
+      "shortDesc": "预测未来等价成本与购买力缩水情况，并生成逐年对比表。"
+    },
+    "loan-calculator": {
+      "name": "贷款计算器",
+      "shortDesc": "计算按月、双周或每周还款额、APR 利息总额以及可导出的分期摊销表。"
+    },
+    "mortgage-calculator": {
+      "name": "房贷计算器",
+      "shortDesc": "估算包含房产税、保险、PMI、物业费在内的每月 PITI 房贷供款及完整摊销表。"
+    },
+    "rule-of-72": {
+      "name": "72 法则计算器",
+      "shortDesc": "结合 72 法则与精确对数公式估算投资本金翻倍与翻三倍所需年限。"
+    },
+    "savings-goal": {
+      "name": "储蓄目标计算器",
+      "shortDesc": "计算达成储蓄目标所需的每月或每周存款额，并提供交互式进度表。"
+    },
+    "simple-interest": {
+      "name": "单利计算器",
+      "shortDesc": "计算单利累计利息、日利率与月利率以及到期本息总额。"
+    },
+    "sip-calculator": {
+      "name": "定投 (SIP) 计算器",
+      "shortDesc": "预测定期定额投资计划的财富增长，支持年度递增比例与明细表导出。"
+    },
+    "split-bill": {
+      "name": "AA 分账计算器",
+      "shortDesc": "将聚餐或多人账单平均分摊，支持税费、小费、附加费及整洁取整选项。"
+    },
+    "tip-calculator": {
+      "name": "小费计算器",
+      "shortDesc": "利用快捷比例预设计算餐厅小费、税前或税后酬金以及人均分摊金额。"
+    },
+    "unit-price": {
+      "name": "单价性价比对比器",
+      "shortDesc": "对比不同包装规格与单位（g、kg、oz、lb、mL、L、gal、件）的价格，轻松找出最划算选项。"
+    },
+    "vat-calculator": {
+      "name": "增值税与消费税计算器",
+      "shortDesc": "为净价加计 VAT/GST 税额，或从含税总额中反算税金，内置全球常见税率预设。"
+    },
+    "add-days": {
+      "name": "日期加减计算器",
+      "shortDesc": "对任意日历日期加减年、月、周和天，并显示 ISO 周数与星期详情。"
+    },
+    "age-calculator": {
+      "name": "年龄计算器",
+      "shortDesc": "精确计算实际年龄的年、月、日、总周数、小时数及距离下次生日的倒计时。"
+    },
+    "barcode-generator": {
+      "name": "条形码生成器",
+      "shortDesc": "在本地生成清晰的 CODE128、CODE39、ITF 和 MSI 条形码，支持 SVG 和 PNG 即时导出。"
+    },
+    "countdown-timer": {
+      "name": "倒计时器",
+      "shortDesc": "实时追踪至任意未来日期时间的倒计时，显示天、时、分、秒并支持结束提醒。"
+    },
+    "date-difference": {
+      "name": "日期差值计算器",
+      "shortDesc": "计算两个日期之间的精确跨度，包含年、月、日、周、工作日及周末天数。"
+    },
+    "dice-roller": {
+      "name": "虚拟掷骰子",
+      "shortDesc": "使用浏览器密码学随机数投掷标准桌游骰子或自定义 NdS+M 表达式。"
+    },
+    "duration-calculator": {
+      "name": "时长计算器",
+      "shortDesc": "计算两个时间戳之间跨越的周、天、小时、分钟和秒数总时长。"
+    },
+    "ean-barcode": {
+      "name": "EAN-13 与 EAN-8 条形码生成器",
+      "shortDesc": "生成零售标准 EAN-13 和 EAN-8 条形码，自动计算校验位并提供 SVG/PNG 下载。"
+    },
+    "iso-8601-formatter": {
+      "name": "ISO-8601 日期格式化",
+      "shortDesc": "将任意时间戳格式化为 UTC、本地偏移、紧凑基本型、周日期、序数日及 RFC-2822 字符串。"
+    },
+    "pomodoro-timer": {
+      "name": "番茄钟计时器",
+      "shortDesc": "通过自定义专注、短休息和长休息时段以及可选 Web Audio 提示音保持高效专注。"
+    },
+    "qr-generator": {
+      "name": "二维码生成器",
+      "shortDesc": "为网址或文本生成可定制容错率的二维码，并支持导出 SVG 与 PNG。"
+    },
+    "qr-scanner": {
+      "name": "二维码扫描器",
+      "shortDesc": "零外部上传，直接从上传图片或实时摄像头画面在本地解码二维码。"
+    },
+    "random-color": {
+      "name": "随机颜色生成器",
+      "shortDesc": "生成密码学随机颜色与调色板，提供 HEX、RGB、HSL 数值和对比度提示。"
+    },
+    "random-name": {
+      "name": "随机姓名生成器",
+      "shortDesc": "使用 Web Crypto 随机数在本地生成逼真的全名、名字和社交账号名称。"
+    },
+    "random-number": {
+      "name": "随机数生成器",
+      "shortDesc": "借助 crypto.getRandomValues 生成无偏整数或小数，支持范围限制、去重与排序。"
+    },
+    "random-picker": {
+      "name": "随机抽签与打乱器",
+      "shortDesc": "利用密码学均匀采样公平抽取一名或多名中奖者，或随机打乱任意列表。"
+    },
+    "relative-time": {
+      "name": "相对时间格式化器",
+      "shortDesc": "使用 Intl.RelativeTimeFormat 将时间戳格式化为多语言相对时间短语（长、短、窄格式）。"
+    },
+    "stopwatch": {
+      "name": "秒表与分段计时器",
+      "shortDesc": "高精度浏览器秒表，支持计次分段、圈速差值以及 CSV/JSON 导出。"
+    },
+    "time-calculator": {
+      "name": "时间加减计算器",
+      "shortDesc": "对多个 HH:MM:SS 或 HH:MM 时长进行加减运算，并输出总小时数与十进制小时。"
+    },
+    "timer": {
+      "name": "计时器",
+      "shortDesc": "简洁实用的倒数计时器，提供快捷预设、暂停/继续控制及可选 Web Audio 提示音。"
+    },
+    "timezone-converter": {
+      "name": "时区转换器",
+      "shortDesc": "跨 IANA 时区转换日期与时间，支持夏令时偏移识别和时差显示。"
+    },
+    "unix-timestamp": {
+      "name": "Unix 时间戳转换器",
+      "shortDesc": "将 Unix 纪元秒、毫秒、微秒和纳秒时间戳转换为 UTC 与本地日期时间。"
+    },
+    "upc-barcode": {
+      "name": "UPC-A 条形码生成器",
+      "shortDesc": "生成北美 12 位 UPC-A 条形码，自动计算校验位并支持 SVG/PNG 导出。"
+    },
+    "vcard-qr": {
+      "name": "vCard 联系人二维码",
+      "shortDesc": "将联系人名片信息编码为可扫描的 vCard 3.0 二维码，支持 SVG 和 PNG 下载。"
+    },
+    "week-number": {
+      "name": "ISO 周数查询器",
+      "shortDesc": "查询任意日期的 ISO-8601 周数、周年份、周一至周日起止范围、年内第几天及季度。"
+    },
+    "wifi-qr": {
+      "name": "Wi-Fi 二维码生成器",
+      "shortDesc": "离线生成支持 WPA/WPA2、WEP 或开放网络的一扫即连 Wi-Fi 二维码。"
+    },
+    "working-days": {
+      "name": "工作日计算器",
+      "shortDesc": "计算两个日期之间的工作日天数，支持自定义双休日及排除节假日。"
+    },
+    "world-clock": {
+      "name": "世界时钟",
+      "shortDesc": "实时查看可自定义的全球城市当地时间、日期以及 UTC 时区偏移。"
+    },
+    "bill-generator": {
+      "name": "账单生成器",
+      "shortDesc": "创建包含抵扣项与税费的清晰分项账单，支持 A4 实时预览及直接导出 PDF。"
+    },
+    "break-even-calculator": {
+      "name": "盈亏平衡计算器",
+      "shortDesc": "测算盈亏平衡销量、营收门槛、边际贡献以及目标利润销量方案。"
+    },
+    "commission-calculator": {
+      "name": "销售提成计算器",
+      "shortDesc": "计算固定比例或阶梯累进销售佣金、达标奖金和实际综合提成率。"
+    },
+    "conversion-rate": {
+      "name": "转化率计算器",
+      "shortDesc": "计算访客转客户转化率、单访客营收贡献以及转化提升预测。"
+    },
+    "cpc-calculator": {
+      "name": "CPC 单次点击成本计算器",
+      "shortDesc": "衡量单次点击成本、单次获客成本、点击效率及跨广告预算的出价敏感度。"
+    },
+    "cpm-calculator": {
+      "name": "CPM 千次展示成本计算器",
+      "shortDesc": "求解千次展示成本、活动总花费或展示量，并提供规模对比表。"
+    },
+    "credit-note": {
+      "name": "贷项通知单生成器",
+      "shortDesc": "开具关联原发票的正式贷项通知单，含税额调整并支持即时 PDF 下载。"
+    },
+    "ctr-calculator": {
+      "name": "CTR 点击率计算器",
+      "shortDesc": "在本地计算点击率、等效 CPC/CPM 指标以及广告点击量预测。"
+    },
+    "expense-report": {
+      "name": "费用报销单生成器",
+      "shortDesc": "汇总分项员工报销明细，支持预支扣减、里程补贴和可打印 PDF 报表。"
+    },
+    "freelance-rate-calculator": {
+      "name": "自由职业费率计算器",
+      "shortDesc": "综合考虑成本支出、税负、利润缓冲和带薪休假，测算最低时薪、日薪与月包干费率。"
+    },
+    "invoice-generator": {
+      "name": "发票生成器",
+      "shortDesc": "设计可打印的新粗野主义风格 A4 发票，支持明细行、税率、折扣与客户端 PDF 导出。"
+    },
+    "invoice-hours": {
+      "name": "工时发票生成器",
+      "shortDesc": "将可计费项目工时与时薪转换为整洁的工时账单发票并即时下载 PDF。"
+    },
+    "markup-calculator": {
+      "name": "加价率计算器",
+      "shortDesc": "在成本、加价百分比、销售价格和等效毛利率之间快速换算并展示定价阶梯。"
+    },
+    "packing-slip": {
+      "name": "装箱单生成器",
+      "shortDesc": "制作包含 SKU 数量、箱数、商品重量和可打印 PDF 的仓库装箱单。"
+    },
+    "profit-margin": {
+      "name": "利润率计算器",
+      "shortDesc": "分析毛利润、毛利率、扣除运营费用后的净利率及目标利润率定价方案。"
+    },
+    "proforma-invoice": {
+      "name": "形式发票生成器",
+      "shortDesc": "生成包含贸易术语 (Incoterms)、运费、HS 编码详情及多页 PDF 导出的装运前形式发票。"
+    },
+    "purchase-order": {
+      "name": "采购订单生成器",
+      "shortDesc": "起草包含 SKU、交货日期、运输条款的正式供应商采购订单并下载 PDF。"
+    },
+    "quote-generator": {
+      "name": "报价单生成器",
+      "shortDesc": "构建包含有效期的分项项目估价与客户报价单，支持 A4 实时预览及 PDF 导出。"
+    },
+    "receipt-generator": {
+      "name": "收据生成器",
+      "shortDesc": "开具带付款方式凭证、税额汇总及可打印 PDF 的全额付款收据。"
+    },
+    "revenue-calculator": {
+      "name": "营收计算器",
+      "shortDesc": "计算总营收与净销售收入、折扣、税款、MRR/ARR 经常性收入及销量预测。"
+    },
+    "roas-calculator": {
+      "name": "ROAS 广告投资回报率计算器",
+      "shortDesc": "评估广告支出回报率、ACoS、扣除商品成本后的净利润及保本 ROAS 目标。"
+    },
+    "roi-calculator": {
+      "name": "ROI 投资回报率计算器",
+      "shortDesc": "计算投资回报率、年化 ROI、回本倍数以及多年复利情景。"
+    },
+    "salary-calculator": {
+      "name": "薪资换算器",
+      "shortDesc": "在时薪、日薪、周薪、双周薪、月薪与年薪之间换算，并附带税前税后拆解。"
+    },
+    "csv-analyzer": {
+      "name": "CSV 数据分析器",
+      "shortDesc": "在本地分析 CSV 数据集，提供列类型推断、空值率、唯一值计数及数值摘要统计。"
+    },
+    "csv-chart": {
+      "name": "CSV 图表生成器",
+      "shortDesc": "将 CSV 数据列转化为交互式柱状图、折线图、饼图和散点图，支持一键导出 SVG 与 PNG。"
+    },
+    "csv-cleaner": {
+      "name": "CSV 清洗工具",
+      "shortDesc": "修剪空白、清除不可见字符、丢弃空行并规范化 CSV 文件中的缺失值。"
+    },
+    "csv-delimiter-converter": {
+      "name": "CSV 分隔符转换器",
+      "shortDesc": "基于 RFC 4180 CSV 解析规则在逗号、制表符、分号、竖线或自定义分隔符间转换。"
+    },
+    "csv-duplicates": {
+      "name": "CSV 重复行移除器",
+      "shortDesc": "按全部列或指定键列检测、提取、标记或去重 CSV 重复数据行。"
+    },
+    "csv-formatter": {
+      "name": "CSV 格式化工具",
+      "shortDesc": "将 CSV 文件重新格式化为等宽对齐列、最小引号或严格 RFC 4180 引号样式。"
+    },
+    "csv-merge-columns": {
+      "name": "CSV 合并列工具",
+      "shortDesc": "使用自定义分隔符和可选清理规则将多个 CSV 列合并为单个字段。"
+    },
+    "csv-missing": {
+      "name": "CSV 缺失值处理器",
+      "shortDesc": "检查每列的缺失单元格，选择删除行或使用常量、均值、中位数、众数或前后值填充。"
+    },
+    "csv-sort-filter": {
+      "name": "CSV 排序与筛选",
+      "shortDesc": "按文本、数值或正则规则筛选 CSV 行，并对指定列执行升序或降序排列。"
+    },
+    "csv-split-column": {
+      "name": "CSV 拆分列工具",
+      "shortDesc": "使用分隔符或正则表达式将单个 CSV 列拆分为多个新列。"
+    },
+    "csv-studio": {
+      "name": "CSV 工作台",
+      "shortDesc": "集实时表格网格、源码编辑、JSON 导出、Schema 与数据画像于一体的三栏 CSV 工作台。"
+    },
+    "csv-to-json": {
+      "name": "CSV 转 JSON",
+      "shortDesc": "将 CSV 或 TSV 数据转换为带类型推断的 JSON 数组、键值映射、二维矩阵或 NDJSON。"
+    },
+    "csv-to-tsv": {
+      "name": "CSV 转 TSV",
+      "shortDesc": "在浏览器中将逗号分隔的 CSV 文件整洁地转换为制表符分隔的 TSV 格式。"
+    },
+    "csv-validator": {
+      "name": "CSV 校验器",
+      "shortDesc": "校验 CSV 语法、RFC 4180 引号规范、列数一致性、重复表头及空单元格。"
+    },
+    "json-diff": {
+      "name": "JSON 差异对比",
+      "shortDesc": "按路径与行结构化对比两份 JSON 文档，支持忽略键顺序或数组顺序选项。"
+    },
+    "json-formatter": {
+      "name": "JSON 格式化工具",
+      "shortDesc": "在三栏工作台中格式化、压缩、排序键名、查看树形和表格视图并转换 JSON。"
+    },
+    "json-schema": {
+      "name": "JSON Schema 校验与生成器",
+      "shortDesc": "对照 Draft-07 或 2020-12 Schema 验证 JSON 载荷，或从示例数据推断新 Schema。"
+    },
+    "json-studio": {
+      "name": "JSON 工作台",
+      "shortDesc": "功能完备的三栏 JSON 工作台，涵盖源码、树状、表格、Schema、YAML、CSV 标签页与实时检查器。"
+    },
+    "json-to-csv": {
+      "name": "JSON 转 CSV",
+      "shortDesc": "将嵌套 JSON 数组和对象展平为可立即下载的整洁 RFC 4180 CSV 电子表格。"
+    },
+    "json-validator": {
+      "name": "JSON 校验器",
+      "shortDesc": "检查 JSON 语法并提供精确的行列和光标定位诊断，支持可选 JSONC 注释模式。"
+    },
+    "json-viewer": {
+      "name": "JSON 查看器",
+      "shortDesc": "通过可折叠交互式树状视图、搜索、表格视图与路径复制功能探索复杂 JSON 数据。"
+    },
+    "percentile-calculator": {
+      "name": "百分位数计算器",
+      "shortDesc": "计算任意线性插值百分位数、四分位数、四分位距 (IQR)、P1-P99 分位表及百分位排名。"
+    },
+    "standard-deviation": {
+      "name": "标准差计算器",
+      "shortDesc": "计算样本和总体标准差、方差、Z 分数以及分步离差明细。"
+    },
+    "statistics-calculator": {
+      "name": "描述性统计计算器",
+      "shortDesc": "计算均值、中位数、众数、方差、四分位数、异常值并生成 SVG 直方图。"
+    },
+    "tsv-to-csv": {
+      "name": "TSV 转 CSV",
+      "shortDesc": "在本地将制表符分隔的 TSV 表格转换为符合 RFC 4180 标准的逗号分隔 CSV 输出。"
+    },
+    "decrypt-file": {
+      "name": "文件解密工具",
+      "shortDesc": "使用 AES-256-GCM 与 PBKDF2-SHA256 在本地解密 .jkenc 二进制加密包并还原原始文件名。"
+    },
+    "decrypt-text": {
+      "name": "文本解密工具",
+      "shortDesc": "完全在浏览器内部解密由 PBKDF2-SHA256 派生的 Base64 或 Armored AES-256-GCM 密文。"
+    },
+    "encrypt-file": {
+      "name": "文件加密工具",
+      "shortDesc": "使用 AES-256-GCM 与 250,000 轮 PBKDF2-SHA256 将任意本地文件加密为自描述 .jkenc 包。"
+    },
+    "encrypt-text": {
+      "name": "文本加密工具",
+      "shortDesc": "在本地利用 Web Crypto AES-256-GCM 和带随机盐与 IV 的 PBKDF2-SHA256 加密敏感文本。"
+    },
+    "exif-remover": {
+      "name": "EXIF 元数据清除器",
+      "shortDesc": "无损剥离 JPEG 的 APP1–APP15/COM 段与 PNG 的元数据块 (eXIf, tEXt, zTXt, iTXt)，无需重新压缩。"
+    },
+    "exif-viewer": {
+      "name": "EXIF 元数据查看器",
+      "shortDesc": "在本地检查照片中嵌入的 EXIF、GPS 坐标、IPTC、XMP 以及相机拍摄参数。"
+    },
+    "file-hash": {
+      "name": "文件校验与哈希计算",
+      "shortDesc": "为本地文件计算 MD5、SHA-1、SHA-256、SHA-384 和 SHA-512 校验和，并与预期摘要核对。"
+    },
+    "jwt-inspect": {
+      "name": "JWT 安全审计器",
+      "shortDesc": "审计 JSON Web Token 头部、声明与安全风险，并验证 HMAC、RSA、ECDSA 或 EdDSA 签名。"
+    },
+    "key-pair-generator": {
+      "name": "非对称密钥对生成器",
+      "shortDesc": "生成 RSA-OAEP、RSA-PSS、ECDSA (P-256/P-384) 与 Ed25519 密钥对，导出 SPKI/PKCS#8 PEM 和 JWK 格式。"
+    },
+    "passphrase-generator": {
+      "name": "密码短语生成器",
+      "shortDesc": "利用 crypto.getRandomValues 和可自定义分隔符生成高熵且易记的多词密码短语。"
+    },
+    "password-generator": {
+      "name": "随机密码生成器",
+      "shortDesc": "生成密码学随机密码，支持字符类别保证、易混淆字符过滤与信息熵强度评估。"
+    },
+    "pin-generator": {
+      "name": "PIN 码生成器",
+      "shortDesc": "生成随机数字 PIN 码，并支持防重复数字和防连续顺子数字保护。"
+    },
+    "random-base64": {
+      "name": "随机 Base64 生成器",
+      "shortDesc": "生成密码学随机字节序列，并格式化为标准 Base64 或 URL 安全的 Base64URL 字符串。"
+    },
+    "random-hex": {
+      "name": "随机十六进制生成器",
+      "shortDesc": "生成随机十六进制密钥、盐值与字节串，支持大写、分隔符和 0x 前缀选项。"
+    },
+    "random-string": {
+      "name": "随机字符串生成器",
+      "shortDesc": "从字母数字、Base58、Base32、URL 安全或自定义字符集中生成无偏随机字符串。"
+    },
+    "rsa-key-generator": {
+      "name": "RSA 密钥生成器",
+      "shortDesc": "生成 2048 位或 4096 位 RSA-OAEP 与 RSA-PSS 密钥对，并导出为 PEM、JWK 及 OpenSSH 格式。"
+    },
+    "secret-generator": {
+      "name": "API 与环境变量密钥生成器",
+      "shortDesc": "生成 API 密钥、JWT 签名密钥、Webhook 密钥、AES-256 密钥以及开箱即用的 .env 凭据包。"
+    },
+    "ssh-key-generator": {
+      "name": "SSH 密钥生成器",
+      "shortDesc": "离线生成带有 SHA-256 和 MD5 指纹的 OpenSSH Ed25519、RSA 与 ECDSA 公私钥。"
+    },
+    "text-redactor": {
+      "name": "隐私信息与密钥脱敏器",
+      "shortDesc": "自动遮蔽邮箱、电话、社保号、经 Luhn 校验的银行卡号、IPv4、API 密钥及安全自定义正则匹配。"
+    },
+    "totp-generator": {
+      "name": "TOTP 双重验证生成器",
+      "shortDesc": "计算 RFC 6238 SHA-1/256/512 TOTP 动态验证码，附带实时倒计时、otpauth:// 二维码与令牌校验。"
+    },
+    "batch-images": {
+      "name": "批量图片转换与缩放",
+      "shortDesc": "在本地批量调整多张图片的尺寸并在 PNG、JPEG 与 WebP 之间转换，打包导出为 ZIP。"
+    },
+    "batch-rename": {
+      "name": "批量文件重命名器",
+      "shortDesc": "使用查找替换、正则、前缀、编号和大小写规则批量重命名文件，并打包导出 ZIP。"
+    },
+    "duplicate-files": {
+      "name": "重复文件查找器",
+      "shortDesc": "使用流式 SHA-256 内容哈希检测完全相同的重复文件，并统计可释放存储空间。"
+    },
+    "file-compare": {
+      "name": "文件对比（二进制与文本）",
+      "shortDesc": "通过窗口化字节级差异和逐行文本差异并排对比两个文件。"
+    },
+    "file-inspector": {
+      "name": "文件检查器",
+      "shortDesc": "在本地检查文件魔数、香农熵、可打印文本比例、大小以及 SHA-256 校验和。"
+    },
+    "file-size-analyzer": {
+      "name": "文件体积分析器",
+      "shortDesc": "按体积区间、文件扩展名与最大文件排行分析多个文件的存储占用分布。"
+    },
+    "file-type-detector": {
+      "name": "文件类型与魔数检测器",
+      "shortDesc": "通过文件头魔数识别真实文件格式，无需将大文件完整载入内存。"
+    },
+    "folder-inspector": {
+      "name": "文件夹结构检查器",
+      "shortDesc": "探索目录树、文件夹大小与扩展名分布，支持导出 CSV 和 JSON 报告。"
+    },
+    "hex-viewer": {
+      "name": "十六进制查看器与二进制检查器",
+      "shortDesc": "通过 File.slice() 分页窗口浏览超大二进制文件，配备 ASCII 侧栏与端序数值解码。"
+    },
+    "zip-browser": {
+      "name": "ZIP 压缩包浏览器",
+      "shortDesc": "浏览 ZIP 文件夹树、查看压缩率、预览内部条目并提取单个文件。"
+    },
+    "zip-create": {
+      "name": "创建 ZIP 压缩包",
+      "shortDesc": "将文件与自定义文本条目打包为压缩 ZIP 归档，支持可调 Deflate 压缩级别。"
+    },
+    "zip-tool": {
+      "name": "ZIP 压缩包工具箱",
+      "shortDesc": "在浏览器本地解压、添加、移除和重新压缩 ZIP 压缩包中的条目。"
+    },
+    "background-generator": {
+      "name": "CSS 背景生成器",
+      "shortDesc": "组合纯色底色、渐变、几何图案与细腻噪点叠加多层 CSS 背景，并支持 PNG 导出。"
+    },
+    "border-radius": {
+      "name": "CSS 圆角生成器",
+      "shortDesc": "雕刻标准四角或 8 点有机花式 border-radius 形状，支持实时预览与即时 CSS 输出。"
+    },
+    "clamp-generator": {
+      "name": "CSS Clamp 生成器",
+      "shortDesc": "根据自定义最小与最大视口宽度计算流式 CSS clamp() 字体与间距公式。"
+    },
+    "color-blindness-simulator": {
+      "name": "色盲视觉模拟器",
+      "shortDesc": "基于 Brettel 与 Viénot 模型预览红色盲、绿色盲、蓝色盲和全色盲下的色彩与界面对比度。"
+    },
+    "color-tools": {
+      "name": "色彩转换与混合器",
+      "shortDesc": "在浏览器中跨 Hex、RGB、HSL、HSV、OKLCH 和 CMYK 色彩空间无缝转换与调色。"
+    },
+    "contrast-checker": {
+      "name": "WCAG 对比度检查器",
+      "shortDesc": "测量符合 WCAG 2.1 AA/AAA 标准的相对亮度对比度，并提供一键 OKLCH 自动修复建议。"
+    },
+    "css-blob-generator": {
+      "name": "CSS 与 SVG 有机斑块生成器",
+      "shortDesc": "生成平滑的有机 SVG 与 CSS clip-path 斑块图形，可调复杂度、对比度、种子并导出 PNG。"
+    },
+    "css-button-generator": {
+      "name": "CSS 按钮生成器",
+      "shortDesc": "设计带有自定义内边距、渐变、边框、阴影和悬停状态的交互按钮并生成 HTML/CSS。"
+    },
+    "css-noise-generator": {
+      "name": "CSS 噪点纹理叠加生成器",
+      "shortDesc": "生成轻量的 SVG feTurbulence Data-URI 颗粒叠加层，可调频率、倍频数与不透明度。"
+    },
+    "css-pattern-generator": {
+      "name": "CSS 图案背景生成器",
+      "shortDesc": "构建包含圆点、网格、斜条纹、棋盘格和等距瓦片的纯 CSS 几何背景。"
+    },
+    "css-shadow": {
+      "name": "CSS 盒阴影生成器",
+      "shortDesc": "叠加多层内阴影或外阴影 box-shadow，实时调节偏移、模糊、扩散与不透明度。"
+    },
+    "font-inspector": {
+      "name": "本地字体检查器",
+      "shortDesc": "零上传在本地检查 TTF、OTF、TTC 与 WOFF1 字体文件头、SFNT 表目录、度量及名称记录。"
+    },
+    "font-pairing": {
+      "name": "字体搭配探索器",
+      "shortDesc": "无需外部请求，直接测试精选的自托管字体与系统原生字体在标题、正文和代码上的搭配。"
+    },
+    "glassmorphism-generator": {
+      "name": "毛玻璃效果 CSS 生成器",
+      "shortDesc": "制作具备实时背景模糊、饱和度、半透明度和精致高光边框的毛玻璃卡片。"
+    },
+    "golden-ratio": {
+      "name": "黄金比例计算器",
+      "shortDesc": "按黄金分割比 phi (1.618) 划分版面宽度、高度和字体比例，生成谐波步进序列。"
+    },
+    "gradient-generator": {
+      "name": "CSS 渐变生成器",
+      "shortDesc": "构建多色标线性、径向和圆锥 CSS 渐变，支持角度实时调节和高分辨率 PNG 导出。"
+    },
+    "grid-calculator": {
+      "name": "CSS Grid 栅格与列计算器",
+      "shortDesc": "根据容器规格计算列宽、跨度表、列间距以及可直接粘贴的 CSS Grid 模板代码。"
+    },
+    "mesh-gradient-generator": {
+      "name": "弥散网格渐变生成器",
+      "shortDesc": "混合带有可编辑色点的多点径向网格渐变，支持导出为 CSS、SVG 或 PNG。"
+    },
+    "neo-brutalism-generator": {
+      "name": "新粗野主义 CSS 生成器",
+      "shortDesc": "生成带有粗墨线边框、硬边偏移阴影和触感悬停态的大胆新粗野主义卡片样式。"
+    },
+    "neumorphism-generator": {
+      "name": "新拟态 CSS 生成器",
+      "shortDesc": "打造扁平、内凹、外凸与按压态的柔和 UI 表面，精确校准双侧光影高度。"
+    },
+    "noise-texture-generator": {
+      "name": "噪点纹理图像生成器",
+      "shortDesc": "在画布上合成单色或彩色程序化颗粒纹理，并导出清晰的 PNG 平铺贴图。"
+    },
+    "palette-generator": {
+      "name": "色彩搭配调色板生成器",
+      "shortDesc": "生成类似色、互补色、三元色、分裂互补、单色与明暗阶调调色板，支持 CSS 和 SVG 导出。"
+    },
+    "pattern-generator": {
+      "name": "SVG 无缝图案生成器",
+      "shortDesc": "设计波点、条纹、交叉线、波浪、三角形和六边形主题的无缝平铺 SVG 图案。"
+    },
+    "px-to-rem": {
+      "name": "PX 转 REM 换算器",
+      "shortDesc": "在 px、rem、em、pt 与百分比之间换算，或按自定义根字号批量重写 CSS 像素值。"
+    },
+    "responsive-font-calculator": {
+      "name": "响应式字体计算器",
+      "shortDesc": "生成从移动端到桌面端的排版字号比例尺，附带匹配行高与流式 CSS clamp() 变量。"
+    },
+    "spacing-calculator": {
+      "name": "间距比例尺计算器",
+      "shortDesc": "以 CSS 自定义属性形式构建一致的线性、几何、斐波那契或实用间距 Token 系统。"
+    },
+    "svg-inspector": {
+      "name": "SVG 检查器",
+      "shortDesc": "通过 DOMPurify 净化 SVG 标记，并检查 viewBox、元素数量、路径指令、ID 与配色。"
+    },
+    "svg-optimizer": {
+      "name": "SVG 优化压缩器",
+      "shortDesc": "通过剥离元数据、坐标取整和折叠空组在本地压缩并净化 SVG 文件。"
+    },
+    "svg-to-png": {
+      "name": "SVG 转 PNG 转换器",
+      "shortDesc": "使用 DOMPurify 净化 SVG 图形并在画布上以 1x–4x 倍率栅格化为 PNG 即时下载。"
+    },
+    "svg-tools": {
+      "name": "SVG 全能工作台与转换器",
+      "shortDesc": "集本地净化、优化、检查、CSS Data URI 编码、转 React JSX 和导出 PNG 于一体的 SVG 工具箱。"
+    },
+    "text-shadow-generator": {
+      "name": "CSS 文字阴影生成器",
+      "shortDesc": "叠加清晰、复古或发光的 CSS text-shadow 效果，提供实时排版控制与预设。"
+    },
+    "type-scale": {
+      "name": "模块化字体比例尺生成器",
+      "shortDesc": "构建从小二度到黄金比例的和谐排版层级，并导出 CSS 变量。"
+    },
+    "viewport-calculator": {
+      "name": "视口单位换算器",
+      "shortDesc": "跨手机、平板和桌面视口预设换算 vw、vh、vmin、vmax 与 px 数值。"
+    },
+    "instagram-post-image": {
+      "name": "Instagram 帖子图片制作器",
+      "shortDesc": "设计 1080×1080 方形 Instagram 信息流图片，支持渐变、图像叠加、安全边距及 PNG/JPG/WebP 导出。"
+    },
+    "instagram-story-image": {
+      "name": "Instagram 快拍图片制作器",
+      "shortDesc": "制作 1080×1920 竖屏 Instagram Stories 与 Reels 封面，带界面安全区参考线与本地导出。"
+    },
+    "linkedin-banner-image": {
+      "name": "LinkedIn 个人横幅制作器",
+      "shortDesc": "打造 1584×396 LinkedIn 个人主页封面横幅，含头像遮挡安全参考线、渐变与高分辨率即时下载。"
+    },
+    "linkedin-post-image": {
+      "name": "LinkedIn 帖子配图制作器",
+      "shortDesc": "排版 1200×627 LinkedIn 信息流卡片，支持主副标题、徽章标签与本地图片叠加。"
+    },
+    "og-image-maker": {
+      "name": "OG 分享封面图制作器",
+      "shortDesc": "设计 1200×630 Open Graph 链接预览图并生成可直接粘贴的 HTML og: 与 twitter: meta 标签。"
+    },
+    "profile-picture-maker": {
+      "name": "社交头像制作器",
+      "shortDesc": "裁剪 800×800 圆形社交头像，支持自定义边框圆环、缩放平移以及透明 PNG 或 JPG 导出。"
+    },
+    "social-image-maker": {
+      "name": "社交配图制作器",
+      "shortDesc": "切换各大社交平台画布预设或自定义尺寸，结合实时安全区预览打造吸睛分享图。"
+    },
+    "social-image-resizer": {
+      "name": "社交图片批量裁剪缩放器",
+      "shortDesc": "使用覆盖、包含或填充模式将一张图片适配多种社交媒体宽高比，并在本地导出 ZIP 包。"
+    },
+    "x-header-image": {
+      "name": "X 个人主页横幅制作器",
+      "shortDesc": "制作 1500×500 X 个人主页头图，附带头像避让参考线、渐变背景与本地下载。"
+    },
+    "x-post-image": {
+      "name": "X 帖子配图制作器",
+      "shortDesc": "生成 1200×675 16:9 X 时间线配图，支持醒目排版、徽章、图片遮罩及 PNG/JPG/WebP 导出。"
+    },
+    "youtube-banner-image": {
+      "name": "YouTube 频道横幅制作器",
+      "shortDesc": "设计 2560×1440 YouTube 频道封面艺术图，可切换电视、桌面、平板和手机安全区参考线。"
+    },
+    "youtube-thumbnail-image": {
+      "name": "YouTube 视频缩略图制作器",
+      "shortDesc": "打造高对比度 1280×720 YouTube 视频封面，带时间戳安全区参考线、徽章与即时图片导出。"
+    },
+    "caption-formatter": {
+      "name": "社交文案排版器",
+      "shortDesc": "使用 Unicode 粗体/斜体强调、整洁项目符号、行动号召块与段落留白美化社交配文。"
+    },
+    "hashtag-formatter": {
+      "name": "话题标签格式化器",
+      "shortDesc": "清理、去重、排序话题标签列表，并在小写、camelCase 与 PascalCase 间转换，附带平台数量提示。"
+    },
+    "line-break-formatter": {
+      "name": "换行空行保留格式化器",
+      "shortDesc": "将空行转换为隐形占位字符，确保 Instagram 和 LinkedIn 完整保留您的段落间距。"
+    },
+    "social-character-counter": {
+      "name": "社交平台字数限制检测器",
+      "shortDesc": "对照 X、Instagram、LinkedIn、TikTok、YouTube 和 Threads 字数上限实时检测文本长度并计算加权 URL。"
+    },
+    "thread-splitter": {
+      "name": "长文串联拆分器",
+      "shortDesc": "按智能词边界将长帖拆分为带 1/N、(1) 或 1. 编号的 X/Threads 串联帖并支持一键复制。"
+    },
+    "avif-to-jpg": {
+      "name": "AVIF 转 JPG 转换器",
+      "shortDesc": "将 AVIF 图片转换为兼容性广泛的 JPG 文件，支持自定义画质与背景填充色。"
+    },
+    "avif-to-png": {
+      "name": "AVIF 转 PNG 转换器",
+      "shortDesc": "在浏览器中将 AVIF 图片转换为保留 Alpha 透明通道的无损 PNG 文件。"
+    },
+    "batch-compress": {
+      "name": "批量图片压缩器",
+      "shortDesc": "在本地一次性压缩多张 PNG、JPG 和 WebP 图片并打包为单个 ZIP 下载。"
+    },
+    "batch-convert": {
+      "name": "批量图片格式转换器",
+      "shortDesc": "在本地批量转换 PNG、JPG、WebP 与 AVIF 图片格式并导出为 ZIP 压缩包。"
+    },
+    "batch-crop": {
+      "name": "批量图片裁剪器",
+      "shortDesc": "一次性将多张图片裁剪为统一的宽高比或像素边距，并打包导出为 ZIP。"
+    },
+    "batch-resize": {
+      "name": "批量图片缩放器",
+      "shortDesc": "按固定宽度、高度、百分比或适配框同时调整多张图片尺寸并下载为 ZIP。"
+    },
+    "batch-rotate": {
+      "name": "批量图片旋转器",
+      "shortDesc": "在本地同时旋转或翻转多张图片，并将所有结果打包进 ZIP 归档。"
+    },
+    "bmp-to-png": {
+      "name": "BMP 转 PNG 转换器",
+      "shortDesc": "直接在浏览器中将未压缩的 BMP 位图转换为体积小巧的无损 PNG 文件。"
+    },
+    "circle-crop": {
+      "name": "圆形图片裁剪器",
+      "shortDesc": "将任意照片或图形裁剪为带透明 PNG 背景的清晰圆形头像。"
+    },
+    "gif-maker": {
+      "name": "动态 GIF 制作器",
+      "shortDesc": "将多张图片帧合成为动态 GIF，支持自定义帧延迟、循环次数及调色板大小。"
+    },
+    "gif-to-png": {
+      "name": "GIF 转 PNG 逐帧提取器",
+      "shortDesc": "将动态 GIF 解码为独立的 PNG 帧图片，支持下载单帧或打包为 ZIP。"
+    },
+    "image-compress": {
+      "name": "图片压缩器",
+      "shortDesc": "在本地通过质量滑块及无损或量化 PNG 压缩技术显著减小图片体积。"
+    },
+    "image-convert": {
+      "name": "图片格式转换器",
+      "shortDesc": "零上传在浏览器中即时互转 PNG、JPG、WebP 与 AVIF 格式图片。"
+    },
+    "image-crop": {
+      "name": "图片裁剪器",
+      "shortDesc": "在本地按精确像素坐标或 1:1、4:3、16:9 等预设宽高比裁剪图片。"
+    },
+    "image-dimensions": {
+      "name": "图片尺寸检查器",
+      "shortDesc": "在本地查看图片宽高、宽高比、百万像素数、色深以及透明通道元数据。"
+    },
+    "image-flip": {
+      "name": "图片翻转器",
+      "shortDesc": "水平或垂直镜像翻转图片，支持即时预览与无损本地导出。"
+    },
+    "image-optimizer": {
+      "name": "网页图片优化器",
+      "shortDesc": "利用 PNG 调色板量化、尺寸上限限制与现代格式导出为网页优化图片。"
+    },
+    "image-resize": {
+      "name": "图片尺寸调整器",
+      "shortDesc": "在本地按精确像素、目标宽高、缩放百分比或适配边界调整图片大小。"
+    },
+    "image-rotate": {
+      "name": "图片旋转器",
+      "shortDesc": "将图片旋转 90°、180°、270° 或任意自定义角度，支持透明或纯色填充。"
+    },
+    "image-split": {
+      "name": "图片九宫格切图器",
+      "shortDesc": "将一张图片按指定行列数均等切分为多张切片，支持单张下载或导出 ZIP。"
+    },
+    "image-to-base64": {
+      "name": "图片转 Base64 编码器",
+      "shortDesc": "将任意图片编码为纯 Base64、Data URL、CSS background-image url() 和 HTML img 标签代码。"
+    },
+    "image-to-ico": {
+      "name": "图片转 ICO 图标转换器",
+      "shortDesc": "生成包含 16、32、48 和 256 像素 PNG 图标的多尺寸 Windows 与网站 .ico 图标包。"
+    },
+    "image-transform": {
+      "name": "图片变换工作台",
+      "shortDesc": "在一个统一的无损本地工作台中完成裁剪、缩放、旋转、翻转与格式转换。"
+    },
+    "image-viewer": {
+      "name": "图片查看与透明通道检查器",
+      "shortDesc": "通过流畅的平移缩放、棋盘格透明背景与像素信息检查任意图片。"
+    },
+    "jpg-to-png": {
+      "name": "JPG 转 PNG 转换器",
+      "shortDesc": "在浏览器本地将 JPEG 照片转换为无损 PNG 图片并即时下载。"
+    },
+    "jpg-to-webp": {
+      "name": "JPG 转 WebP 转换器",
+      "shortDesc": "将 JPEG 图片转换为体积更小、压缩率更高的 WebP 文件并可调压缩质量。"
+    },
+    "png-to-jpg": {
+      "name": "PNG 转 JPG 转换器",
+      "shortDesc": "将 PNG 图片转换为可调画质的 JPG，并支持为透明区域选择背景填充色。"
+    },
+    "png-to-webp": {
+      "name": "PNG 转 WebP 转换器",
+      "shortDesc": "在本地将 PNG 转换为保留 Alpha 透明度的 WebP 图片，同时大幅缩减文件体积。"
+    },
+    "rounded-corners": {
+      "name": "圆角图片制作器",
+      "shortDesc": "为任意图片添加平滑圆角，支持输出透明 PNG 或自定义背景填充。"
+    },
+    "sprite-sheet-generator": {
+      "name": "雪碧图 (Sprite Sheet) 生成器",
+      "shortDesc": "将多张小图打包合成为单张 PNG 雪碧图，同时生成 CSS 定位与 JSON 帧映射表。"
+    },
+    "webp-to-jpg": {
+      "name": "WebP 转 JPG 转换器",
+      "shortDesc": "将 WebP 图片转换为通用 JPG 文件，可配置画质和背景底色。"
+    },
+    "webp-to-png": {
+      "name": "WebP 转 PNG 转换器",
+      "shortDesc": "直接在浏览器中将 WebP 图片转换为保留透明度的无损 PNG 文件。"
+    },
+    "blur-image": {
+      "name": "图片模糊处理",
+      "shortDesc": "在本地对图片应用平滑的高斯模糊或快速盒式模糊，支持实时前后对比。"
+    },
+    "color-extractor": {
+      "name": "图片主色调提取器",
+      "shortDesc": "使用 K-Means 或中位切分聚类从图片中提取主色调，并导出 Hex、CSS 或 JSON。"
+    },
+    "colorize-image": {
+      "name": "图片单色着色器",
+      "shortDesc": "使用自定义 HSL 色相、饱和度与混合强度为黑白或彩色照片染上统一色调。"
+    },
+    "duotone-generator": {
+      "name": "双色调图片生成器",
+      "shortDesc": "将图片的阴影和高光映射到两种自定义颜色上，并支持对比度微调。"
+    },
+    "edge-detection": {
+      "name": "边缘检测 (Sobel)",
+      "shortDesc": "使用带阈值与色彩模式的 3x3 Sobel 卷积核突出显示物体轮廓与梯度边缘。"
+    },
+    "emboss-image": {
+      "name": "浮雕效果滤镜",
+      "shortDesc": "使用可配置的 3x3 浮雕卷积滤波器制作具有方向感的 3D 浅浮雕纹理。"
+    },
+    "film-grain": {
+      "name": "胶片颗粒效果",
+      "shortDesc": "为照片添加真实的模拟黑白或彩色胶片颗粒，颗粒大小与强度均可调节。"
+    },
+    "gamma-correction": {
+      "name": "伽马校正",
+      "shortDesc": "通过 256 级伽马查找表精准调节中间调亮度，同时避免高光溢出。"
+    },
+    "grayscale-image": {
+      "name": "灰度图片转换器",
+      "shortDesc": "使用 Rec.709 亮度、均值、明度或单通道模式将照片转换为黑白灰度图。"
+    },
+    "green-screen-remover": {
+      "name": "绿幕抠图工具",
+      "shortDesc": "去除绿幕或蓝幕色键背景，带边缘羽化与溢色抑制，导出为透明 PNG。"
+    },
+    "halftone-generator": {
+      "name": "半调网点生成器",
+      "shortDesc": "将照片转换为带有旋转角度的单色或 CMYK 印刷风格半调网点图案。"
+    },
+    "hue-shift": {
+      "name": "色相、饱和度与明度调节",
+      "shortDesc": "在本地 360 度旋转图像色相，并精细微调 HSL 饱和度和明度。"
+    },
+    "image-color-blindness": {
+      "name": "图片色盲视觉模拟器",
+      "shortDesc": "预览图片在红色盲、绿色盲、蓝色盲与全色盲视觉下的真实呈现效果。"
+    },
+    "image-effects": {
+      "name": "图像特效工作台",
+      "shortDesc": "在一条处理管线中组合亮度、对比度、饱和度、模糊、锐化、怀旧、暗角与胶片颗粒。"
+    },
+    "image-filters": {
+      "name": "图像滤镜预设",
+      "shortDesc": "一键应用鲜艳、黑色电影、复古、赛博朋克和蓝图等精选滤镜，并可调节强度。"
+    },
+    "image-palette": {
+      "name": "图片调色板生成器",
+      "shortDesc": "从任意图片构建和谐调色板，轻松复制 CSS 自定义属性或 JSON 色卡。"
+    },
+    "image-pixelate": {
+      "name": "图片马赛克像素化",
+      "shortDesc": "生成方形或圆形马赛克像素化效果，用于遮挡人脸、敏感文字或风格化设计。"
+    },
+    "invert-image": {
+      "name": "图像反相工具",
+      "shortDesc": "翻转 RGB 通道以生成胶片底片效果或高对比度反色图像，支持混合比例控制。"
+    },
+    "photo-to-sketch": {
+      "name": "照片转铅笔素描",
+      "shortDesc": "结合高斯模糊与颜色减淡混合模式将照片转化为手绘铅笔素描效果。"
+    },
+    "pixel-art-maker": {
+      "name": "像素画生成器",
+      "shortDesc": "通过中位切分调色板量化和 Floyd-Steinberg 抖动算法将任意图片变成复古 8 位像素画。"
+    },
+    "posterize-image": {
+      "name": "色调分离滤镜",
+      "shortDesc": "减少每个颜色通道的色调阶数，打造鲜明的海报与波普艺术色带效果。"
+    },
+    "remove-background": {
+      "name": "移除图片背景",
+      "shortDesc": "通过四角采样和羽化泛洪填充去除纯色或点击选定的背景区域，导出透明 PNG。"
+    },
+    "remove-white-background": {
+      "name": "一键去白底",
+      "shortDesc": "提供连通泛洪填充或全局阈值模式，将白色纸张或影棚白底快速变为透明。"
+    },
+    "sepia-filter": {
+      "name": "复古怀旧滤镜",
+      "shortDesc": "为照片添加温暖典雅的怀旧褐调，支持自定义混合强度。"
+    },
+    "sharpen-image": {
+      "name": "图片锐化工具",
+      "shortDesc": "使用可调强度的 3x3 锐化卷积核增强图像细节与边缘清晰度。"
+    },
+    "signature-extractor": {
+      "name": "手写签名提取器",
+      "shortDesc": "从纸质照片中分离手写签名并输出为干净的透明 PNG，支持墨迹重新着色。"
+    },
+    "solarize-image": {
+      "name": "曝光过度 (Sabattier) 滤镜",
+      "shortDesc": "应用经典暗房 Sabattier 曝光效果，对超过亮度阈值的像素通道进行反相。"
+    },
+    "threshold-image": {
+      "name": "图像二值化 (手动与大津法)",
+      "shortDesc": "使用手动阈值、自动 Otsu 类间方差或局部自适应阈值对图像进行自定义双色二值化。"
+    },
+    "vignette-effect": {
+      "name": "暗角晕影效果",
+      "shortDesc": "添加平滑的径向边缘暗角，支持调节强度、内径、柔和度与着色色彩。"
+    },
+    "add-caption": {
+      "name": "图片添加说明栏",
+      "shortDesc": "为任意照片附加整洁的顶部或底部文字说明栏，支持自定义颜色、边距和字号。"
+    },
+    "add-text-to-image": {
+      "name": "图片添加文字水印",
+      "shortDesc": "在图片任意位置放置多个带样式的文字图层和背景徽章，并即时导出 PNG/JPG。"
+    },
+    "app-icon-generator": {
+      "name": "应用图标生成器",
+      "shortDesc": "生成多尺寸 PNG 应用图标、Web 清单和 favicon.ico，打包为单个 ZIP 归档。"
+    },
+    "browser-mockup": {
+      "name": "浏览器窗口样机",
+      "shortDesc": "将截图包裹在清晰的矢量浏览器边框中，配自定义地址栏、渐变背景并支持 PNG 下载。"
+    },
+    "contact-sheet": {
+      "name": "照片缩略图索引表制作器",
+      "shortDesc": "将多张图片排列为带文件名标签的网格索引表，可配置列数、间距和背景色。"
+    },
+    "favicon-generator": {
+      "name": "Favicon 网站图标生成器",
+      "shortDesc": "在一个 ZIP 包中生成标准 PNG 尺寸、多分辨率 favicon.ico、manifest 及 HTML link 标签。"
+    },
+    "image-border": {
+      "name": "图片边框与相框",
+      "shortDesc": "添加新粗野主义、画廊装裱或拍立得风格边框，支持圆角与自定义外边距。"
+    },
+    "image-combine": {
+      "name": "多图拼接工具",
+      "shortDesc": "将多张图片水平、垂直或按网格合并，支持对齐方式、间距与比例匹配。"
+    },
+    "image-compare": {
+      "name": "图片对比滑块",
+      "shortDesc": "通过交互式分屏滑块并排检视两张图片，并可导出对比结果 PNG。"
+    },
+    "image-metadata": {
+      "name": "图片 EXIF 与元数据查看器",
+      "shortDesc": "零文件上传，在本地查看相机型号、曝光参数、GPS、IPTC、XMP 与尺寸元数据。"
+    },
+    "image-redact": {
+      "name": "图片隐私涂抹遮盖工具",
+      "shortDesc": "直接在图片上绘制纯黑、模糊或马赛克遮盖区域，并永久烘焙输出为 PNG。"
+    },
+    "image-to-ascii": {
+      "name": "图片转 ASCII 字符画",
+      "shortDesc": "将照片和图形转换为可调节宽度、字符集与反相模式的 ASCII 字符艺术。"
+    },
+    "image-watermark": {
+      "name": "图片水印制作器",
+      "shortDesc": "通过斜向平铺或角落文字水印保护图片版权，支持自定义透明度、角度和间距。"
+    },
+    "laptop-mockup": {
+      "name": "笔记本电脑样机",
+      "shortDesc": "将应用截图展示在精致的矢量笔记本电脑边框与机身中，搭配可定制渐变背景。"
+    },
+    "macos-window-frame": {
+      "name": "macOS 窗口边框样机",
+      "shortDesc": "为截图套上浅色或深色 macOS 标题栏、红黄绿信号灯按钮、阴影和渐变背景。"
+    },
+    "meme-generator": {
+      "name": "表情包 (Meme) 生成器",
+      "shortDesc": "几秒内即可在上传或示例图片上添加经典的粗体描边顶部和底部表情包配文。"
+    },
+    "phone-mockup": {
+      "name": "手机设备样机",
+      "shortDesc": "将移动端截图置入带灵动岛的矢量智能手机边框中，配渐变背景并支持 PNG 导出。"
+    },
+    "photo-editor": {
+      "name": "照片编辑工作台",
+      "shortDesc": "调节亮度、对比度、饱和度、模糊、裁剪、旋转、翻转、画笔涂鸦与文字标注，支持撤销/重做。"
+    },
+    "placeholder-image": {
+      "name": "占位图生成器",
+      "shortDesc": "生成自定义尺寸的 SVG 和 PNG 占位图形，提供纯色、网格、斜纹或棋盘格图案。"
+    },
+    "remove-metadata": {
+      "name": "清除图片元数据",
+      "shortDesc": "在二进制层面或通过画布重编码干净地剥离 EXIF、GPS、XMP 与 PNG 文本块。"
+    },
+    "screenshot-stitch-horizontal": {
+      "name": "横向拼接截图",
+      "shortDesc": "将多张截图水平并排拼接，支持等高匹配、间距设置与对齐方式。"
+    },
+    "screenshot-stitch-vertical": {
+      "name": "纵向拼接长截图",
+      "shortDesc": "将滚动截图或多段截图垂直无缝合并为一张整洁的长图。"
+    },
+    "screenshot-studio": {
+      "name": "截图美化工作台",
+      "shortDesc": "利用新粗野主义边框、渐变背景、圆角和深邃投影让截图瞬间脱颖而出。"
+    },
+    "text-favicon": {
+      "name": "文字与 Emoji 网站图标制作器",
+      "shortDesc": "设计清晰的文字、字母缩写或 Emoji Favicon，并导出为 SVG、PNG 和多尺寸 ICO。"
+    },
+    "windows-window-frame": {
+      "name": "Windows 窗口边框样机",
+      "shortDesc": "将截图包装在整洁的 Windows 11 桌面窗口框架中，支持自定义标题、主题与渐变背景。"
+    },
+    "pdf-booklet": {
+      "name": "PDF 小册子拼版",
+      "shortDesc": "将 PDF 页面自动补齐为 4 的倍数并按骑马钉 2 合 1 小册子折页顺序重新拼版。"
+    },
+    "pdf-crop": {
+      "name": "裁剪 PDF 页面",
+      "shortDesc": "以磅、毫米或英寸为单位精准裁去 PDF 页面上、右、下、左多余白边。"
+    },
+    "pdf-delete-blank": {
+      "name": "删除 PDF 空白页",
+      "shortDesc": "通过本地文本与像素方差分析自动检测并删除空白或空扫描页面。"
+    },
+    "pdf-delete-pages": {
+      "name": "删除 PDF 页面",
+      "shortDesc": "从 PDF 缩略图网格中勾选特定页面或页码范围予以删除，并导出剩余文档。"
+    },
+    "pdf-duplicate": {
+      "name": "复制 PDF 页面",
+      "shortDesc": "在本地一次性复制选定 PDF 页面或将整份文档重复多份。"
+    },
+    "pdf-extract": {
+      "name": "提取 PDF 页面",
+      "shortDesc": "挑选单独页码或自定义页码范围，生成一份独立的精简 PDF 文档。"
+    },
+    "pdf-extract-odd-even": {
+      "name": "提取 PDF 奇数页或偶数页",
+      "shortDesc": "将 PDF 的奇数页和偶数页拆分为独立文件，或打包为组合 ZIP 下载。"
+    },
+    "pdf-flatten": {
+      "name": "拼合 PDF 表单与图层",
+      "shortDesc": "离线将交互式 AcroForm 表单域拼合，或将页面烘焙为静态栅格化 PDF。"
+    },
+    "pdf-interleave": {
+      "name": "交叉合并两个 PDF",
+      "shortDesc": "交替穿插合并两个 PDF 文件的页面，支持为双面扫描仪反向 B 流逆序排列。"
+    },
+    "pdf-margins": {
+      "name": "添加 PDF 页边距",
+      "shortDesc": "为 PDF 页面画布扩展上、右、下、左自定义内边距与背景填充色。"
+    },
+    "pdf-merge": {
+      "name": "合并 PDF 文件",
+      "shortDesc": "按自定义顺序合并多个 PDF 文档，并支持为每个文件单独指定页码范围。"
+    },
+    "pdf-n-up": {
+      "name": "PDF 多页合一拼版",
+      "shortDesc": "在 A4 或 Letter 纸张上每页拼排 2、4、6 或 9 个 PDF 页面，支持间距调整。"
+    },
+    "pdf-organizer": {
+      "name": "可视化 PDF 页面管理器",
+      "shortDesc": "利用实时本地缩略图对 PDF 页面进行排序、旋转、复制、插入空白页及删除。"
+    },
+    "pdf-reorder": {
+      "name": "重排 PDF 页面顺序",
+      "shortDesc": "拖放或步进移动 PDF 页面缩略图以调整至任意顺序并在本地保存。"
+    },
+    "pdf-resize": {
+      "name": "调整 PDF 页面尺寸",
+      "shortDesc": "将 PDF 页面等比缩放并居中适配至 A4、Letter、Legal、A3、A5、Tabloid 或自定义尺寸。"
+    },
+    "pdf-reverse": {
+      "name": "反转 PDF 页面顺序",
+      "shortDesc": "一次本地操作即可将 PDF 文档的所有页面从尾到头完全倒序排列。"
+    },
+    "pdf-rotate": {
+      "name": "旋转 PDF 页面",
+      "shortDesc": "将全部页面或指定单页旋转 90、180 或 270 度，并提供实时角度预览。"
+    },
+    "pdf-split": {
+      "name": "拆分 PDF 文档",
+      "shortDesc": "按自定义页码范围、每 N 页或逐页拆分 PDF，支持一键导出 ZIP。"
+    },
+    "docx-to-pdf": {
+      "name": "DOCX 转 PDF 转换器",
+      "shortDesc": "在浏览器中通过 Mammoth 本地解析 Word (.docx) 文件并排版生成带样式的多页 PDF。"
+    },
+    "html-to-pdf": {
+      "name": "HTML 转 PDF 转换器",
+      "shortDesc": "使用 DOMPurify 净化 HTML，并将标题、列表、引用和代码块转换为多页 PDF。"
+    },
+    "images-to-pdf": {
+      "name": "图片转 PDF 转换器",
+      "shortDesc": "将 PNG、JPG、WebP 等多张图片合并为支持自定义页面大小、方向和边距的多页 PDF。"
+    },
+    "markdown-to-pdf": {
+      "name": "Markdown 转 PDF 转换器",
+      "shortDesc": "将包含标题、行内强调、列表和代码块的 Markdown 文档排版导出为可下载 PDF。"
+    },
+    "pdf-images": {
+      "name": "从 PDF 提取图片",
+      "shortDesc": "通过 PDF.js 操作符检查提取 PDF 中嵌入的栅格图片，支持单张或打包 ZIP 下载。"
+    },
+    "pdf-screenshot": {
+      "name": "PDF 页面高清截图",
+      "shortDesc": "在本地以 1x、2x 或 3x 缩放倍率截取 PDF 页面的高分辨率 PNG、JPG 或 WebP 快照。"
+    },
+    "pdf-to-html": {
+      "name": "PDF 转 HTML 转换器",
+      "shortDesc": "根据 PDF 文本坐标重构标题、段落和列表，生成经安全净化且可下载的 HTML。"
+    },
+    "pdf-to-images": {
+      "name": "PDF 转图片转换器",
+      "shortDesc": "按可选 DPI 缩放比例将 PDF 页面渲染为 PNG、JPG 或 WebP 图片，并全部打包为 ZIP。"
+    },
+    "pdf-to-jpg": {
+      "name": "PDF 转 JPG 转换器",
+      "shortDesc": "将 PDF 页面转换为可调画质及 1x/2x/3x 倍率的压缩 JPEG 图片，支持 ZIP 导出。"
+    },
+    "pdf-to-png": {
+      "name": "PDF 转 PNG 转换器",
+      "shortDesc": "将 PDF 页面栅格化为可选透明背景的无损 PNG 图片并支持批量 ZIP 下载。"
+    },
+    "pdf-to-text": {
+      "name": "PDF 文本提取器",
+      "shortDesc": "在本地从任意 PDF 中提取按阅读顺序排列且段落结构清晰的纯文本。"
+    },
+    "pdf-to-webp": {
+      "name": "PDF 转 WebP 转换器",
+      "shortDesc": "以 1x/2x/3x 倍率将 PDF 页面转换为轻量级 WebP 图片，支持画质控制与 ZIP 导出。"
+    },
+    "pptx-to-pdf": {
+      "name": "PPTX 转 PDF 转换器",
+      "shortDesc": "在本地解压 PowerPoint (.pptx) 演示文稿，解析幻灯片 XML 与演讲者备注并导出 16:9 PDF。"
+    },
+    "text-to-pdf": {
+      "name": "纯文本转 PDF 转换器",
+      "shortDesc": "将纯文本转换为支持分页的 A4 或 US Letter PDF，可自定义字体、页边距与行距。"
+    },
+    "pdf-attachments": {
+      "name": "PDF 附件管理器",
+      "shortDesc": "查看、提取并下载任意 PDF 内嵌附件，或向 PDF 中添加新的本地附件文件。"
+    },
+    "pdf-change-password": {
+      "name": "修改 PDF 密码",
+      "shortDesc": "使用当前密码解锁加密 PDF，并以新密码和权限配置重新加密保存。"
+    },
+    "pdf-color-space": {
+      "name": "PDF 色彩空间检查器",
+      "shortDesc": "检测每一页中的 DeviceRGB、DeviceCMYK、DeviceGray、ICCBased 与矢量色彩指令。"
+    },
+    "pdf-compare": {
+      "name": "对比两个 PDF",
+      "shortDesc": "通过视觉像素差异画布和逐行文本差异并排对比两份 PDF 文档。"
+    },
+    "pdf-compress": {
+      "name": "压缩 PDF",
+      "shortDesc": "使用屏幕 72dpi、电子书 150dpi 或无损对象流预设在本地缩减 PDF 文件体积。"
+    },
+    "pdf-fonts": {
+      "name": "PDF 字体检查器",
+      "shortDesc": "列出 PDF 文档中所有内嵌和子集化字体、子类型、编码方式及页面使用情况。"
+    },
+    "pdf-inspector": {
+      "name": "PDF 综合检查器",
+      "shortDesc": "在本地全面审计 PDF 元数据、内部结构、字体、页面尺寸、色彩空间和流字节。"
+    },
+    "pdf-page-counter": {
+      "name": "PDF 页数统计器",
+      "shortDesc": "离线快速统计 PDF 总页数，并汇总纵向、横向页面数量和文件大小信息。"
+    },
+    "pdf-page-dimensions": {
+      "name": "PDF 页面尺寸测量器",
+      "shortDesc": "以磅、毫米和英寸测量每页尺寸，展示旋转角度、方向和标准纸张规格匹配。"
+    },
+    "pdf-presentation": {
+      "name": "PDF 演示模式",
+      "shortDesc": "在无干扰全屏模式下演示 PDF 幻灯片，配备键盘翻页控制和内置演讲计时器。"
+    },
+    "pdf-protect": {
+      "name": "PDF 密码保护",
+      "shortDesc": "在本地为任意 PDF 加密，支持设置打开密码、可选权限密码及操作权限标志。"
+    },
+    "pdf-remove-metadata": {
+      "name": "清除 PDF 元数据",
+      "shortDesc": "剥离 PDF 的 Info 字典属性与 XMP 元数据流，确保分享文档时安全无隐私泄露。"
+    },
+    "pdf-restrict": {
+      "name": "限制 PDF 权限",
+      "shortDesc": "使用所有者密码锁定打印、复制、编辑和填写表单权限，同时保持打开无需密码。"
+    },
+    "pdf-size-analyzer": {
+      "name": "PDF 体积构成分析器",
+      "shortDesc": "精准拆解 PDF 在图片、字体、页面内容流、元数据和结构上各占用了多少字节。"
+    },
+    "pdf-structure": {
+      "name": "PDF 结构树查看器",
+      "shortDesc": "深入探索 PDF 内部的 Catalog、Pages 树、书签大纲、AcroForm 表单域及间接对象计数。"
+    },
+    "pdf-unlock": {
+      "name": "解锁 PDF",
+      "shortDesc": "在本地验证受密码保护的 PDF 并导出无需密码即可直接打开的干净副本。"
+    },
+    "pdf-version": {
+      "name": "PDF 版本检查器",
+      "shortDesc": "检查 PDF 文件头版本、Catalog /Version 覆盖版本、线性化标志及 XRef 交叉引用流结构。"
+    },
+    "pdf-viewer": {
+      "name": "PDF 阅读器",
+      "shortDesc": "直接在浏览器中阅读多页 PDF，支持缩放控制、页码跳转和全文搜索。"
+    },
+    "pdf-word-counter": {
+      "name": "PDF 字数统计器",
+      "shortDesc": "统计任意 PDF 文档每一页的词数、字符数、行数及预计阅读时间。"
+    },
+    "pdf-add-date": {
+      "name": "PDF 添加日期印章",
+      "shortDesc": "在选定 PDF 页面加盖格式化日期与自定义标签，可配置位置、字号和边框。"
+    },
+    "pdf-annotate": {
+      "name": "PDF 批注工具",
+      "shortDesc": "直接在 PDF 页面上高亮段落、手绘墨迹批注，并绘制矩形、圆形、箭头和文字便签。"
+    },
+    "pdf-bates": {
+      "name": "PDF 贝茨编码器",
+      "shortDesc": "跨 PDF 页面应用法律文档顺序贝茨编号，支持自定义前缀、零填充位数、后缀及角落定位。"
+    },
+    "pdf-editor": {
+      "name": "PDF 编辑器",
+      "shortDesc": "在任意 PDF 页面添加文本框、手绘涂鸦、图形、高亮和签名，支持完整撤销/重做与干净导出。"
+    },
+    "pdf-header-footer": {
+      "name": "PDF 页眉与页脚",
+      "shortDesc": "插入可定制的左、中、右页眉和页脚，支持动态页码、总页数、日期和标题占位符。"
+    },
+    "pdf-page-numbers": {
+      "name": "PDF 添加页码",
+      "shortDesc": "在 6 个角落或居中位置添加阿拉伯或罗马数字页码，支持起始偏移和首页跳过选项。"
+    },
+    "pdf-redact": {
+      "name": "PDF 永久涂黑脱敏",
+      "shortDesc": "搜索文本或绘制涂黑框，并以 200+ DPI 永久栅格化受涂黑页面，确保不留任何隐藏文本。"
+    },
+    "pdf-sign": {
+      "name": "PDF 签名工具",
+      "shortDesc": "手绘、输入或上传 PNG 签名并精准放置到任意 PDF 页面上，完成本地签名导出。"
+    },
+    "pdf-studio": {
+      "name": "PDF 全能工作台",
+      "shortDesc": "在浏览器离线完成批注、签名、加文字、旋转、重排和删除页面的一站式 PDF 工作区。"
+    },
+    "pdf-watermark": {
+      "name": "PDF 水印工具",
+      "shortDesc": "在 PDF 页面加盖斜向、居中或平铺文字水印，支持自定义不透明度、颜色、角度及页码范围。"
+    },
+    "audio-converter": {
+      "name": "音频格式转换器",
+      "shortDesc": "离线将音频轨道在 16 位、24 位和 32 位浮点 WAV PCM 或浏览器支持的 WebM/Opus 间转换。"
+    },
+    "audio-fade": {
+      "name": "音频淡入与淡出",
+      "shortDesc": "为任意音轨应用平滑的线性、指数或 S 型曲线淡入与淡出包络。"
+    },
+    "audio-inspector": {
+      "name": "音频文件检查器",
+      "shortDesc": "检查 WAV、MP3、FLAC、OGG 和 M4A 容器头信息以及峰值、RMS 和 LUFS 响度指标。"
+    },
+    "audio-joiner": {
+      "name": "音频拼接合并器",
+      "shortDesc": "将多个音频文件无缝串联为一条音轨，支持可选等功率交叉淡化过渡。"
+    },
+    "audio-pitch": {
+      "name": "音频变调器",
+      "shortDesc": "利用 WSOLA 重叠相加合成技术按半音升降音频音高，同时保持时长不变。"
+    },
+    "audio-spectrogram": {
+      "name": "音频频谱图可视化",
+      "shortDesc": "计算汉宁窗基 2 FFT 频谱图，并导出高分辨率 Viridis 或 Magma 配色 PNG 图表。"
+    },
+    "audio-speed": {
+      "name": "音频倍速调整器",
+      "shortDesc": "通过三次插值重采样加快或减慢音频播放速度，并导出为 WAV 文件。"
+    },
+    "audio-tempo": {
+      "name": "音频变速不变调工具",
+      "shortDesc": "使用波形相似重叠相加 (WSOLA) 时间拉伸算法在不改变音高的前提下调整节奏速度。"
+    },
+    "audio-trimmer": {
+      "name": "音频裁剪器",
+      "shortDesc": "借助交互式波形预览将音轨精确裁剪到指定起止时间戳并导出为 WAV。"
+    },
+    "audio-volume": {
+      "name": "音频音量与峰值限制器",
+      "shortDesc": "以分贝为单位提升或衰减音频增益，内置峰值限制器防止数字削波失真。"
+    },
+    "audio-waveform": {
+      "name": "音频波形图生成器",
+      "shortDesc": "将任意音频文件渲染为可定制样式的柱状或线条波形图，并导出清晰 PNG。"
+    },
+    "binaural-beats": {
+      "name": "双耳节拍合成器",
+      "shortDesc": "根据可配置的载波频率与节拍赫兹值合成双声道双耳节拍，支持 WAV 导出。"
+    },
+    "dtmf-generator": {
+      "name": "DTMF 双音多频拨号音生成器",
+      "shortDesc": "合成标准 ITU-T 双音多频键盘拨号序列 (0-9, *, #, A-D)，可试听并导出 WAV。"
+    },
+    "extract-audio": {
+      "name": "从视频提取音频",
+      "shortDesc": "通过 Web Audio API 直接从本地视频或媒体文件中解码音轨并导出无损 WAV。"
+    },
+    "frequency-sweep": {
+      "name": "扫频信号生成器",
+      "shortDesc": "合成 20 Hz 至 20 kHz 的线性或对数扫频音频，用于扬声器测试与声学检测。"
+    },
+    "metronome": {
+      "name": "在线节拍器与测速器",
+      "shortDesc": "支持自定义 BPM、重音拍号、手动点拍测速和 Web Audio 节拍点击音的精准节拍器。"
+    },
+    "noise-generator": {
+      "name": "白噪音、粉红与布朗噪音生成器",
+      "shortDesc": "合成确定性白噪音、粉红噪音或布朗噪音用于专注、遮噪或声学校准，支持 WAV 导出。"
+    },
+    "normalize-audio": {
+      "name": "音频响度标准化工具",
+      "shortDesc": "在浏览器本地按峰值或 RMS 目标 dBFS 标准化音频音量且不产生削波。"
+    },
+    "remove-silence": {
+      "name": "静音移除与自动裁剪",
+      "shortDesc": "自动检测并剪除低于分贝阈值且达到最短持续时间的安静停顿片段。"
+    },
+    "reverse-audio": {
+      "name": "音频倒放工具",
+      "shortDesc": "将任意音频采样缓冲区在时间上完全倒转播放，支持即时试听与 WAV 下载。"
+    },
+    "stereo-to-mono": {
+      "name": "立体声转单声道",
+      "shortDesc": "支持 L+R 求和、仅左声道、仅右声道或 L-R 差值模式将立体声下混为单声道。"
+    },
+    "tone-generator": {
+      "name": "信号音与波形生成器",
+      "shortDesc": "以精确频率生成纯正弦波、方波、锯齿波或三角波振荡信号，并支持 WAV 导出。"
+    },
+    "voice-recorder": {
+      "name": "浏览器录音机",
+      "shortDesc": "带实时波形示波器的麦克风录音工具，支持离线导出 WAV 或 WebM 音频。"
+    },
+    "gif-frames": {
+      "name": "GIF 逐帧提取器",
+      "shortDesc": "逐帧解码动态 GIF 为独立 PNG 图像，展示时间戳与帧延迟并支持一键下载 ZIP。"
+    },
+    "gif-maker-media": {
+      "name": "GIF 制作工作台",
+      "shortDesc": "将多张图片或帧合成为循环播放的动态 GIF，支持自定义帧率、宽度和调色板颜色数。"
+    },
+    "mute-video": {
+      "name": "视频静音（移除音轨）",
+      "shortDesc": "在浏览器本地移除任意视频中的音轨，并导出为无声 WebM 或 MP4 文件。"
+    },
+    "screen-recorder": {
+      "name": "屏幕录制器",
+      "shortDesc": "在本地录制您的屏幕、应用窗口或浏览器标签页，可选麦克风收音并即时下载 WebM。"
+    },
+    "video-compress": {
+      "name": "视频压缩器",
+      "shortDesc": "直接在浏览器中通过调整目标码率、分辨率缩放和帧率来减小视频文件体积。"
+    },
+    "video-converter": {
+      "name": "视频格式转换器",
+      "shortDesc": "零上传在本地将视频重新编码为浏览器支持的 WebM (VP9/VP8) 或 MP4 容器。"
+    },
+    "video-crop": {
+      "name": "视频裁剪器",
+      "shortDesc": "直接在浏览器内部按自定义像素范围或 16:9、9:16、1:1 和 4:3 比例预设裁剪视频。"
+    },
+    "video-frames": {
+      "name": "视频帧提取器",
+      "shortDesc": "在任意视频时间区间截取高分辨率静态帧，支持保存单张 PNG/JPG 或导出 ZIP 压缩包。"
+    },
+    "video-inspector": {
+      "name": "视频元数据与封装盒检查器",
+      "shortDesc": "解析二进制 MP4/ISOBMFF Box 与 WebM/EBML 头信息，同时显示分辨率、时长、宽高比和码率。"
+    },
+    "video-resize": {
+      "name": "视频分辨率调整器",
+      "shortDesc": "在浏览器本地将视频缩放至 1080p、720p、480p、360p 或自定义尺寸并保持宽高比锁定。"
+    },
+    "video-rotate": {
+      "name": "视频旋转与翻转器",
+      "shortDesc": "将视频旋转 90°、180° 或 270° 并进行水平/垂直镜像翻转，通过本地画布重编码导出。"
+    },
+    "video-speed": {
+      "name": "视频变速器",
+      "shortDesc": "将视频播放速度在 0.25x 至 4x 之间加速或减速，并直接在浏览器中导出变速片段。"
+    },
+    "video-thumbnails": {
+      "name": "视频缩略图与索引图生成器",
+      "shortDesc": "在本地生成带时间戳的视频缩略图网格，支持下载索引长图或 ZIP 图片包。"
+    },
+    "video-to-gif": {
+      "name": "视频转 GIF 转换器",
+      "shortDesc": "将任意视频或裁剪片段转换为优化的动态 GIF，可自定义帧率、宽度与调色板色彩。"
+    },
+    "video-trim": {
+      "name": "视频剪辑器",
+      "shortDesc": "在浏览器本地按精确起止时间戳剪辑视频片段，并即时下载剪辑结果。"
+    },
+    "webcam-photo": {
+      "name": "摄像头自拍亭",
+      "shortDesc": "在本地调用摄像头拍照，支持镜像切换、实时视觉滤镜、倒计时自拍与 PNG/JPG 导出。"
+    },
+    "webcam-recorder": {
+      "name": "摄像头录像机",
+      "shortDesc": "直接在浏览器中录制摄像头画面与麦克风音频，支持镜像预览与 WebM 下载。"
+    }
+  }
+}

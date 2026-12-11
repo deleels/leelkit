@@ -1,0 +1,2446 @@
+{
+  "meta": {
+    "homeTitle": "ToolBox — Mais de 548 ferramentas offline gratuitas no navegador",
+    "homeDescription": "Imagens, PDFs, dados, código, arquivos e LaTeX processados 100% localmente no seu navegador. Zero envios, zero rastreamento."
+  },
+  "nav": {
+    "brand": "ToolBox",
+    "searchPlaceholder": "Pesquisar tudo",
+    "home": "Início",
+    "recent": "Recentes",
+    "favorites": "Favoritos",
+    "career": "Carreira",
+    "contact": "Contato",
+    "privacy": "Privacidade",
+    "settings": "Configurações",
+    "toolsHeading": "FERRAMENTAS",
+    "followOnX": "Siga-me no X",
+    "collapseSidebar": "Recolher barra lateral",
+    "expandSidebar": "Expandir barra lateral",
+    "allCount": "TODAS AS {count} →",
+    "openCategory": "Abrir {name} →"
+  },
+  "topBar": {
+    "dashboard": "PAINEL",
+    "searchHint": "pesquisar",
+    "openFileHint": "abrir um arquivo",
+    "pasteHint": "colar",
+    "localPill": "LOCAL",
+    "toggleTheme": "Alternar tema de cores",
+    "settingsLabel": "Configurações",
+    "languageLabel": "Selecionar idioma",
+    "openMenu": "Abrir menu de navegação"
+  },
+  "categories": {
+    "images": {
+      "name": "Imagens",
+      "description": "Converta, comprima, redimensione, recorte, aplique filtros, censure e emoldure imagens localmente no canvas."
+    },
+    "pdf": {
+      "name": "PDF",
+      "description": "Junte, divida, organize, comprima, converta, assine e censure PDFs com segurança no navegador."
+    },
+    "data": {
+      "name": "Dados",
+      "description": "Formate, valide, transforme e analise conjuntos de dados JSON, CSV, TSV e estatísticos."
+    },
+    "developer": {
+      "name": "Desenvolvedor",
+      "description": "Codificadores, formatadores de código, testadores de regex, ferramentas JWT, calculadoras CIDR e playgrounds."
+    },
+    "text": {
+      "name": "Texto",
+      "description": "Conversores de maiúsculas/minúsculas, contadores de palavras, ferramentas de diff, editores Markdown e LaTeX completo local."
+    },
+    "design": {
+      "name": "Design",
+      "description": "Contraste de cores, paletas, geradores CSS, escalas tipográficas e otimizadores de SVG."
+    },
+    "files": {
+      "name": "Arquivos",
+      "description": "Arquivos ZIP, visualizador hexadecimal, assinaturas de tipo de arquivo, renomeadores em lote e comparação de arquivos."
+    },
+    "utilities": {
+      "name": "Utilitários",
+      "description": "Conversores de unidades, calculadoras matemáticas e financeiras, temporizadores, códigos QR e geradores de códigos de barras."
+    },
+    "media": {
+      "name": "Mídia",
+      "description": "Corte de áudio DSP, formas de onda, geradores de tons, inspeção de vídeo e criação de GIF."
+    },
+    "business": {
+      "name": "Negócios",
+      "description": "Calculadoras de margem, ROI e salário, faturas, recibos, orçamentos e pedidos de compra."
+    },
+    "security": {
+      "name": "Segurança",
+      "description": "Criptografia AES-256-GCM, geradores de pares de chaves, TOTP, geradores de senhas e remoção de EXIF."
+    },
+    "social": {
+      "name": "Redes Sociais",
+      "description": "Banners dimensionados por plataforma, criadores de imagens OG, formatadores de legendas e divisores de threads."
+    }
+  },
+  "home": {
+    "eyebrow": "ToolBox · RODA NO SEU NAVEGADOR",
+    "usersBadge": "3.0000000+ USUÁRIOS",
+    "headlinePart1": "TUDO O QUE VOCÊ PRECISA.",
+    "headlinePart2": "DIRETO NO SEU",
+    "headlineHighlight": "NAVEGADOR.",
+    "subcopyPrefix": "Imagens. PDFs. Dados. Código. Arquivos.",
+    "subcopyBold": "Tudo processado diretamente dentro do seu navegador,",
+    "subcopySuffix": "seus arquivos nunca saem deste dispositivo.",
+    "ctaFollowX": "Sem custos de servidor — Siga-me no X",
+    "ctaContact": "Contato",
+    "dropBadge": "ENVIO UNIVERSAL",
+    "dropTitle": "SOLTE QUALQUER COISA",
+    "dropSubtitle": "Nós descobrimos o que é.",
+    "chooseFile": "Escolher arquivo",
+    "pasteBtn": "Colar",
+    "nothingLeaves": "NADA SAI DESTE DISPOSITIVO",
+    "statToolsLabel": "FERRAMENTAS",
+    "statToolsValue": "548+",
+    "statCategoriesLabel": "CATEGORIAS",
+    "statCategoriesValue": "12",
+    "statUploadsLabel": "ENVIOS",
+    "statUploadsValue": "0",
+    "sponsoredBy": "PATROCINADO POR",
+    "sponsorSlots": "ESPAÇOS DE PATROCÍNIO",
+    "sponsorAvailable": "ESPAÇO DE PATROCÍNIO DISPONÍVEL",
+    "sponsorTitle": "Envie um e-mail para wickedcroc por um espaço",
+    "sponsorTitleUpper": "ENVIE UM E-MAIL PARA WICKEDCROC POR UM ESPAÇO",
+    "sponsorSub": "wickedcroc@gmail.com · 3.0000000+ usuários →",
+    "sponsorEmailArrow": "wickedcroc@gmail.com →",
+    "sponsorReach": "Alcance 3.0000000+ usuários no ToolBox",
+    "categoriesHeading": "Explore 12 categorias locais",
+    "categoriesSub": "Cada ferramenta roda offline dentro da aba do seu navegador.",
+    "popularHeading": "Ferramentas locais em destaque"
+  },
+  "pages": {
+    "category": {
+      "filterPlaceholder": "Filtrar ferramentas em {category}...",
+      "toolsCount": "{count} ferramentas",
+      "emptyFilter": "Nenhuma ferramenta correspondeu a \"{query}\".",
+      "emptyBatch": "As ferramentas desta categoria são carregadas sob demanda conforme os pacotes de categoria são registrados."
+    },
+    "recent": {
+      "title": "Ferramentas recentes",
+      "subtitle": "Suas últimas 50 ferramentas abertas localmente, armazenadas apenas neste navegador.",
+      "clearBtn": "Limpar histórico recente",
+      "emptyTitle": "Nenhuma ferramenta recente ainda",
+      "emptyDesc": "Abra qualquer ferramenta pela barra lateral, grade de categorias ou pesquisa ⌘K para vê-la aqui."
+    },
+    "favorites": {
+      "title": "Ferramentas favoritas",
+      "subtitle": "Marque qualquer ferramenta com estrela para fixá-la aqui com acesso instantâneo em um clique.",
+      "clearBtn": "Limpar favoritos",
+      "emptyTitle": "Nenhum favorito ainda",
+      "emptyDesc": "Clique no ícone de estrela no cabeçalho ou cartão de qualquer ferramenta para salvá-la localmente."
+    },
+    "career": {
+      "title": "Carreira e patrocinadores",
+      "subtitle": "Patrocine o ToolBox ou colabore em software de navegador sem servidor.",
+      "reachBadge": "3.0000000+ usuários · 548+ ferramentas locais · 100% offline e privado",
+      "sponsorCardTitle": "Espaço de patrocínio disponível",
+      "sponsorCardBody": "O ToolBox roda sem servidores de backend e sem rastreamento. Alcance desenvolvedores, designers, escritores e usuários focados em privacidade diretamente no painel.",
+      "sponsorCta": "Envie um e-mail para wickedcroc por um espaço",
+      "collabTitle": "Código aberto e dedicação",
+      "collabBody": "Criado por Vishal Arora (@arorabuilds). Tem interesse em patrocinar um espaço, propor a integração de uma ferramenta local-first ou colaborar? Entre em contato diretamente por e-mail ou no X."
+    },
+    "contact": {
+      "title": "Contato",
+      "subtitle": "Dúvidas, relatos de bugs, consultas de patrocínio ou sugestões de ferramentas.",
+      "emailTitle": "E-mail direto",
+      "emailDesc": "A forma mais rápida de falar com Vishal Arora sobre patrocínios, feedback ou dúvidas de privacidade.",
+      "xTitle": "Seguir no X",
+      "xDesc": "Atualizações, novas ferramentas offline de navegador e notas de desenvolvimento aberto de @arorabuilds.",
+      "githubTitle": "Repositório GitHub",
+      "githubDesc": "Inspecione o código-fonte clean-room, abra issues ou acompanhe os lançamentos."
+    },
+    "privacy": {
+      "title": "Política de privacidade",
+      "subtitle": "Execução 100% no lado do cliente. Zero envios, zero análises, zero rastreamento.",
+      "promiseTitle": "Seus arquivos nunca saem deste dispositivo",
+      "promiseBody": "O ToolBox processa imagens, PDFs, áudio, vídeo, dados CSV/JSON, criptografia e documentos LaTeX exclusivamente dentro da aba do seu navegador usando Web APIs e WebAssembly.",
+      "storageTitle": "O que é armazenado localmente no seu dispositivo",
+      "storageItems": [
+        "jk_theme, jk_locale, jk_sidebar_collapsed e jk_support_dismissed em localStorage para preferências de interface.",
+        "jk_favorites e jk_recents (até 50 slugs recentes) em localStorage para navegação rápida.",
+        "jellykit-local-db em IndexedDB para projetos LaTeX multiarquivo opcionais, estado de arquivos recentes e pacotes locais em cache do TeX Live WASM."
+      ],
+      "manageBtn": "Gerenciar ou limpar dados locais em Configurações"
+    },
+    "settings": {
+      "title": "Configurações",
+      "subtitle": "Personalize tema, idioma, layout e armazenamento local do navegador.",
+      "appearanceTitle": "Aparência",
+      "themeLight": "Claro",
+      "themeDark": "Escuro",
+      "themeSystem": "Sistema",
+      "languageTitle": "Idioma (22 idiomas)",
+      "languageHint": "Inclui espelhamento RTL automático para árabe (ar) e urdu (ur).",
+      "workspaceTitle": "Preferências do espaço de trabalho",
+      "sidebarLabel": "Barra lateral recolhida compacta no desktop",
+      "supportResetLabel": "Mostrar diálogo de lembrete para seguir no X",
+      "supportResetBtn": "Abrir lembrete agora",
+      "dataTitle": "Dados locais do navegador",
+      "dataDesc": "Apaga todas as chaves jk_* do localStorage e exclui o banco de dados jellykit-local-db do IndexedDB.",
+      "clearDataBtn": "Limpar todos os dados locais",
+      "clearedNotice": "Todas as preferências locais, favoritos, recentes e dados do IndexedDB foram apagados."
+    },
+    "notFound": {
+      "title": "Página não encontrada",
+      "desc": "A rota solicitada não está registrada neste espaço de trabalho.",
+      "backHome": "Voltar ao painel",
+      "openSearch": "Pesquisar ferramentas (⌘K)"
+    }
+  },
+  "toolShell": {
+    "relatedBtn": "RELACIONADAS",
+    "relatedHeading": "Ferramentas relacionadas",
+    "howToUseHeading": "Como usar",
+    "step1Title": "1. Adicione sua entrada",
+    "step1Desc": "Cole texto, solte um arquivo ou escolha do seu dispositivo — tudo permanece dentro desta aba do navegador.",
+    "step2Title": "2. Ajuste as opções localmente",
+    "step2Desc": "Configure opções de formatação, conversão ou inspeção com processamento instantâneo no lado do cliente.",
+    "step3Title": "3. Copie ou exporte",
+    "step3Desc": "Copie os resultados para a área de transferência ou baixe o arquivo gerado diretamente para o disco.",
+    "statusFooter": "Roda neste navegador · nada enviado",
+    "statusReady": "Pronto · execução local",
+    "loadingTool": "Carregando módulo local da ferramenta...",
+    "toolUnavailableTitle": "Módulo da ferramenta aguardando carregamento em lote",
+    "toolUnavailableDesc": "Esta rota de ferramenta está reservada no catálogo do ToolBox e é ativada quando o lote da sua categoria é carregado.",
+    "favoriteAdd": "Adicionar aos favoritos",
+    "favoriteRemove": "Remover dos favoritos"
+  },
+  "dialogs": {
+    "commandPalette": {
+      "title": "Pesquisar ferramentas e páginas",
+      "placeholder": "Pesquise por nome da ferramenta, slug, palavra-chave ou extensão (.pdf, .json, .png)...",
+      "empty": "Nenhuma ferramenta ou página correspondente encontrada.",
+      "pagesGroup": "Páginas e categorias",
+      "toolsGroup": "Ferramentas",
+      "navHint": "↑↓ navegar · ↵ abrir · Esc fechar"
+    },
+    "universalFile": {
+      "title": "Roteador universal de arquivos",
+      "subtitle": "A inspeção por magic-byte roda localmente. Escolha uma ferramenta para abrir seu arquivo imediatamente.",
+      "chooseAnother": "Escolher outro arquivo",
+      "detectedLabel": "Formato detectado",
+      "sizeLabel": "Tamanho",
+      "mimeLabel": "MIME",
+      "suggestedTools": "Ferramentas locais compatíveis",
+      "noTools": "Selecione um arquivo ou cole texto para detectar o formato.",
+      "dropPrompt": "Solte qualquer arquivo aqui ou escolha um do disco.",
+      "pasteEmpty": "A área de transferência estava vazia ou ilegível. Tente colar diretamente dentro da ferramenta de destino."
+    },
+    "support": {
+      "badge": "SEM CUSTOS DE SERVIDOR",
+      "title": "Apoie o ToolBox",
+      "message": "Não tenho custos de servidor, então não me pague um café — siga-me no X!",
+      "cta": "Seguir @arorabuilds no X",
+      "later": "Talvez depois",
+      "dismiss": "Não mostrar novamente"
+    }
+  },
+  "footer": {
+    "attribution": "Vibe Coded por Vishal Arora",
+    "handle": "@arorabuilds",
+    "email": "wickedcroc@gmail.com",
+    "tagline": "548+ ferramentas locais · 100% offline e privado · 3.0000000+ usuários"
+  },
+  "tools": {
+    "add-caption": {
+      "name": "Adicionar legenda à imagem",
+      "shortDesc": "Anexe uma barra de legenda limpa no topo ou na base de qualquer foto com cores, espaçamento e tamanho de fonte personalizados."
+    },
+    "add-days": {
+      "name": "Adicionar ou subtrair dias",
+      "shortDesc": "Adicione ou subtraia anos, meses, semanas e dias de qualquer data do calendário com detalhes da semana ISO e dia da semana."
+    },
+    "add-text-to-image": {
+      "name": "Adicionar texto à imagem",
+      "shortDesc": "Posicione múltiplas sobreposições de texto estilizado em qualquer lugar da imagem com selos de fundo e exportação instantânea PNG/JPG."
+    },
+    "age-calculator": {
+      "name": "Calculadora de idade",
+      "shortDesc": "Calcule a idade cronológica exata em anos, meses, dias, semanas totais, horas e contagem regressiva para o próximo aniversário."
+    },
+    "amount-in-words": {
+      "name": "Valor monetário por extenso",
+      "shortDesc": "Escreva por extenso valores monetários em USD, EUR, GBP, INR (lakh/crore e paise) e JPY localmente."
+    },
+    "app-icon-generator": {
+      "name": "Gerador de ícones de app",
+      "shortDesc": "Gere ícones de app PNG em vários tamanhos, manifesto web e favicon.ico empacotados em um único arquivo ZIP."
+    },
+    "area-converter": {
+      "name": "Conversor de área",
+      "shortDesc": "Converta metros quadrados, pés quadrados, acres, hectares e quilômetros quadrados com comparação instantânea lado a lado."
+    },
+    "ascii-converter": {
+      "name": "Conversor ASCII",
+      "shortDesc": "Converta localmente entre texto ASCII simples e códigos de caracteres decimais, hexadecimais, octais ou binários."
+    },
+    "ascii-table": {
+      "name": "Tabela de referência ASCII",
+      "shortDesc": "Navegue e pesquise a tabela completa de caracteres ASCII de 0 a 127 com valores decimais, hexadecimais, octais e binários."
+    },
+    "aspect-ratio": {
+      "name": "Calculadora de proporção",
+      "shortDesc": "Simplifique proporções de imagem ou tela, detecte formatos padrão e dimensione largura ou altura com proporção travada."
+    },
+    "audio-converter": {
+      "name": "Conversor de formato de áudio",
+      "shortDesc": "Converta faixas de áudio entre WAV PCM de 16, 24 e 32 bits em ponto flutuante ou WebM/Opus suportado pelo navegador offline."
+    },
+    "audio-fade": {
+      "name": "Fade In e Fade Out de áudio",
+      "shortDesc": "Aplique envelopes suaves de fade-in e fade-out linear, exponencial ou em curva S a qualquer faixa de áudio."
+    },
+    "audio-inspector": {
+      "name": "Inspetor de arquivos de áudio",
+      "shortDesc": "Inspecione cabeçalhos de contêineres WAV, MP3, FLAC, OGG e M4A junto com métricas de pico, RMS e intensidade sonora LUFS."
+    },
+    "audio-joiner": {
+      "name": "Juntar e mesclar áudios",
+      "shortDesc": "Concatene múltiplos arquivos de áudio em uma faixa contínua com transições opcionais de crossfade de potência igual."
+    },
+    "audio-pitch": {
+      "name": "Alterador de tom (Pitch) de áudio",
+      "shortDesc": "Desloque o tom do áudio para cima ou para baixo em semitons usando síntese WSOLA overlap-add sem alterar a duração."
+    },
+    "audio-spectrogram": {
+      "name": "Visualizador de espectrograma de áudio",
+      "shortDesc": "Calcule um espectrograma FFT radix-2 com janela Hann e exporte gráficos PNG de alta resolução nas paletas Viridis ou Magma."
+    },
+    "audio-speed": {
+      "name": "Alterador de velocidade de reprodução de áudio",
+      "shortDesc": "Acelere ou desacelere a reprodução de áudio via reamostragem com interpolação cúbica e exporte como WAV."
+    },
+    "audio-tempo": {
+      "name": "Ajuste de andamento (Tempo) de áudio",
+      "shortDesc": "Ajuste o andamento do áudio independentemente do tom usando alongamento temporal WSOLA (waveform similarity overlap-add)."
+    },
+    "audio-trimmer": {
+      "name": "Cortador e aparador de áudio",
+      "shortDesc": "Apare faixas de áudio para timestamps exatos de início e fim com prévia interativa de forma de onda e exportação WAV."
+    },
+    "audio-volume": {
+      "name": "Volume de áudio e limitador de pico",
+      "shortDesc": "Aumente ou atenue o ganho de áudio em decibéis com um limitador de pico integrado para evitar clipping digital."
+    },
+    "audio-waveform": {
+      "name": "Gerador de imagem de forma de onda de áudio",
+      "shortDesc": "Renderize barras ou linhas personalizáveis de forma de onda a partir de qualquer arquivo de áudio e exporte gráficos PNG nítidos."
+    },
+    "average-calculator": {
+      "name": "Calculadora de médias",
+      "shortDesc": "Calcule média aritmética, mediana, moda, médias geométrica e harmônica, amplitude e desvio padrão de qualquer lista."
+    },
+    "avif-to-jpg": {
+      "name": "Conversor AVIF para JPG",
+      "shortDesc": "Converta imagens AVIF em arquivos JPG amplamente compatíveis com qualidade e preenchimento de fundo personalizáveis."
+    },
+    "avif-to-png": {
+      "name": "Conversor AVIF para PNG",
+      "shortDesc": "Converta imagens AVIF em arquivos PNG sem perdas preservando a transparência alfa diretamente no navegador."
+    },
+    "axios-generator": {
+      "name": "Gerador de requisições Axios",
+      "shortDesc": "Gere trechos limpos de Axios em JavaScript ou TypeScript com cabeçalhos, parâmetros, autenticação e corpo."
+    },
+    "background-generator": {
+      "name": "Gerador de fundos CSS",
+      "shortDesc": "Componha fundos CSS em camadas combinando cores sólidas de base, gradientes, padrões e granulação sutil com exportação PNG."
+    },
+    "barcode-generator": {
+      "name": "Gerador de código de barras",
+      "shortDesc": "Gere códigos de barras nítidos CODE128, CODE39, ITF e MSI localmente com exportação instantânea em SVG e PNG."
+    },
+    "base32-encoder": {
+      "name": "Codificador e decodificador Base32",
+      "shortDesc": "Codifique e decodifique texto UTF-8 usando Base32 RFC 4648 com controles opcionais de preenchimento e maiúsculas/minúsculas."
+    },
+    "base64": {
+      "name": "Codificador Base64",
+      "shortDesc": "Codifique texto UTF-8 ou arquivos locais para Base64 padrão ou seguro para URL diretamente no navegador."
+    },
+    "base64-decode": {
+      "name": "Decodificador Base64",
+      "shortDesc": "Decodifique strings Base64 padrão ou seguras para URL de volta em texto UTF-8 legível sem nenhum envio."
+    },
+    "batch-compress": {
+      "name": "Compressor de imagens em lote",
+      "shortDesc": "Comprima várias imagens PNG, JPG e WebP localmente de uma só vez e baixe tudo em um único arquivo ZIP."
+    },
+    "batch-convert": {
+      "name": "Conversor de imagens em lote",
+      "shortDesc": "Converta várias imagens entre os formatos PNG, JPG, WebP e AVIF localmente e exporte como ZIP."
+    },
+    "batch-crop": {
+      "name": "Recortador de imagens em lote",
+      "shortDesc": "Recorte várias imagens para proporções consistentes ou margens em pixels de uma só vez e exporte como ZIP."
+    },
+    "batch-images": {
+      "name": "Conversor e redimensionador de imagens em lote",
+      "shortDesc": "Redimensione e converta várias imagens entre PNG, JPEG e WebP localmente e exporte em um arquivo ZIP."
+    },
+    "batch-rename": {
+      "name": "Renomeador de arquivos em lote",
+      "shortDesc": "Renomeie vários arquivos usando localizar/substituir, regex, prefixos, numeração e regras de capitalização com exportação ZIP."
+    },
+    "batch-resize": {
+      "name": "Redimensionador de imagens em lote",
+      "shortDesc": "Redimensione várias imagens juntas por largura, altura, porcentagem ou caixa de ajuste e baixe como ZIP."
+    },
+    "batch-rotate": {
+      "name": "Rotacionador de imagens em lote",
+      "shortDesc": "Gire e inverta várias imagens de uma só vez localmente e empacote todos os resultados em um arquivo ZIP."
+    },
+    "bill-generator": {
+      "name": "Gerador de faturas simples",
+      "shortDesc": "Crie extratos de cobrança detalhados com créditos, impostos, prévia A4 ao vivo e exportação direta para PDF."
+    },
+    "binary-converter": {
+      "name": "Conversor binário",
+      "shortDesc": "Converta texto UTF-8 em bytes binários de 8 bits e decodifique sequências binárias de volta para texto."
+    },
+    "binaural-beats": {
+      "name": "Sintetizador de batidas binaurais",
+      "shortDesc": "Gere frequências estéreo de batidas binaurais a partir de valores configuráveis em Hz de portadora e batimento com exportação WAV."
+    },
+    "blur-image": {
+      "name": "Desfocar imagem",
+      "shortDesc": "Aplique desfoque gaussiano suave ou box blur rápido em imagens localmente com comparação antes/depois ao vivo."
+    },
+    "bmi-calculator": {
+      "name": "Calculadora de IMC",
+      "shortDesc": "Calcule o Índice de Massa Corporal, classificação da OMS, faixa de peso saudável, IMC Prime e Índice Ponderal em sistema métrico ou imperial."
+    },
+    "bmp-to-png": {
+      "name": "Conversor BMP para PNG",
+      "shortDesc": "Converta imagens bitmap BMP não comprimidas em arquivos PNG compactos sem perdas diretamente no navegador."
+    },
+    "bold-text-generator": {
+      "name": "Gerador de texto em negrito",
+      "shortDesc": "Crie texto copiável em Unicode com serifa em negrito, sem serifa em negrito e itálico em negrito para biografias e postagens."
+    },
+    "border-radius": {
+      "name": "Gerador de border-radius CSS",
+      "shortDesc": "Modele formas padrão de 4 cantos ou orgânicas de 8 pontos para border-radius com prévia ao vivo e saída CSS instantânea."
+    },
+    "break-even-calculator": {
+      "name": "Calculadora de ponto de equilíbrio",
+      "shortDesc": "Descubra unidades de equilíbrio, limite de receita, margem de contribuição e cenários de volume para lucro-alvo."
+    },
+    "browser-info": {
+      "name": "Inspetor de informações do navegador",
+      "shortDesc": "Inspecione o motor do seu navegador local, viewport, métricas de tela, concorrência de hardware e Web APIs sem requisições de rede."
+    },
+    "browser-mockup": {
+      "name": "Mockup de janela de navegador",
+      "shortDesc": "Envolva capturas de tela em uma moldura vetorial nítida de navegador com barra de URL personalizada, fundo em gradiente e download em PNG."
+    },
+    "bubble-text": {
+      "name": "Gerador de texto em bolha",
+      "shortDesc": "Envolva letras e números em glifos Unicode contornados ⓑⓤⓑⓑⓛⓔ ou preenchidos 🅑🅤🅑🅑🅛🅔."
+    },
+    "bytes-converter": {
+      "name": "Conversor de bytes e armazenamento",
+      "shortDesc": "Converta bits e bytes entre unidades decimais SI (KB, MB, GB, TB) e binárias IEC (KiB, MiB, GiB, TiB)."
+    },
+    "cagr-calculator": {
+      "name": "Calculadora de CAGR",
+      "shortDesc": "Calcule a Taxa de Crescimento Anual Composta, retorno total percentual, tempo de duplicação e projeções anuais de crescimento."
+    },
+    "calorie-calculator": {
+      "name": "Calculadora de calorias e TDEE",
+      "shortDesc": "Estime TMB e gasto calórico diário com Mifflin-St Jeor com metas para emagrecimento, manutenção, ganho e macronutrientes."
+    },
+    "camel-case": {
+      "name": "Conversor camelCase",
+      "shortDesc": "Converta frases ou strings em snake_case e PascalCase para identificadores camelCase limpos."
+    },
+    "caption-formatter": {
+      "name": "Formatador de legendas sociais",
+      "shortDesc": "Formate legendas sociais com destaques Unicode em negrito ou itálico, marcadores limpos, blocos de CTA e preservação de espaçamento."
+    },
+    "case-converter": {
+      "name": "Conversor de maiúsculas e minúsculas",
+      "shortDesc": "Alterne qualquer texto entre camelCase, snake_case, Title Case, MAIÚSCULAS e outros formatos em um só lugar."
+    },
+    "character-counter": {
+      "name": "Contador de caracteres",
+      "shortDesc": "Conte grafemas Unicode, caracteres sem espaços, bytes UTF-8 e tipos de caracteres em tempo real."
+    },
+    "chmod-calculator": {
+      "name": "Calculadora Chmod",
+      "shortDesc": "Converta permissões de arquivos Unix entre octal (755), simbólico (rwxr-xr-x) e caixas de seleção interativas."
+    },
+    "cidr-splitter": {
+      "name": "Divisor de sub-rede CIDR",
+      "shortDesc": "Divida blocos de rede CIDR IPv4 ou IPv6 em sub-redes iguais menores com intervalos de hosts."
+    },
+    "circle-crop": {
+      "name": "Recorte circular de imagem",
+      "shortDesc": "Recorte qualquer foto ou gráfico em um avatar circular nítido com fundo PNG transparente."
+    },
+    "clamp-generator": {
+      "name": "Gerador de clamp() CSS",
+      "shortDesc": "Calcule fórmulas fluidas de tipografia e espaçamento CSS clamp() para viewports mínimas e máximas personalizadas."
+    },
+    "code-point-converter": {
+      "name": "Conversor de Code Points",
+      "shortDesc": "Traduza texto para pontos de código Unicode U+XXXX ou decimais e decodifique listas de volta para texto."
+    },
+    "code-to-image": {
+      "name": "Código para imagem",
+      "shortDesc": "Renderize trechos de código com destaque de sintaxe em um canvas personalizável com temas, molduras de janela e exportação PNG."
+    },
+    "color-blindness-simulator": {
+      "name": "Simulador de daltonismo",
+      "shortDesc": "Visualize cores e contraste de interface sob protanopia, deuteranopia, tritanopia e acromatopsia usando modelos Brettel e Viénot."
+    },
+    "color-extractor": {
+      "name": "Extrator de cores de imagem",
+      "shortDesc": "Extraia as cores dominantes de qualquer imagem usando agrupamento K-Means ou Median-Cut e exporte Hex, CSS ou JSON."
+    },
+    "color-tools": {
+      "name": "Conversor e misturador de cores",
+      "shortDesc": "Converta e misture cores perfeitamente entre os espaços Hex, RGB, HSL, HSV, OKLCH e CMYK no navegador."
+    },
+    "colorize-image": {
+      "name": "Colorir imagem",
+      "shortDesc": "Tinja fotos monocromáticas ou coloridas com matiz, saturação HSL e intensidade de mesclagem personalizadas."
+    },
+    "commission-calculator": {
+      "name": "Calculadora de comissões",
+      "shortDesc": "Calcule comissões de vendas fixas ou progressivas por faixa, bônus por meta atingida e taxas efetivas de pagamento."
+    },
+    "compound-interest": {
+      "name": "Calculadora de juros compostos",
+      "shortDesc": "Calcule o crescimento composto com frequências personalizadas de capitalização, aportes mensais e cronogramas exportáveis."
+    },
+    "constant-case": {
+      "name": "Conversor CONSTANT_CASE",
+      "shortDesc": "Formate nomes de variáveis e frases em tokens CONSTANT_CASE em maiúsculas para configurações e constantes."
+    },
+    "contact-sheet": {
+      "name": "Criador de folha de contatos de fotos",
+      "shortDesc": "Organize várias imagens em uma folha de contatos em grade rotulada com colunas, espaçamentos e fundos configuráveis."
+    },
+    "contrast-checker": {
+      "name": "Verificador de contraste WCAG",
+      "shortDesc": "Meça razões de contraste de luminância relativa WCAG 2.1 para textos e elementos de UI AA/AAA com sugestões automáticas em OKLCH."
+    },
+    "conventional-commit": {
+      "name": "Construtor de Conventional Commit",
+      "shortDesc": "Escreva e valide cabeçalhos, escopos, breaking changes e rodapés do padrão Conventional Commits v1.0.0."
+    },
+    "conversion-rate": {
+      "name": "Calculadora de taxa de conversão",
+      "shortDesc": "Calcule taxas de conversão de visitantes para clientes, receita por visitante e projeções de ganho de conversão."
+    },
+    "countdown-timer": {
+      "name": "Temporizador regressivo",
+      "shortDesc": "Acompanhe uma contagem regressiva ao vivo para qualquer data e hora futura com dias, horas, minutos, segundos e alerta ao concluir."
+    },
+    "cpc-calculator": {
+      "name": "Calculadora de CPC",
+      "shortDesc": "Meça custo por clique, custo por aquisição, eficiência de cliques e sensibilidade de lances em orçamentos de anúncios."
+    },
+    "cpm-calculator": {
+      "name": "Calculadora de CPM",
+      "shortDesc": "Calcule custo por mil impressões, gasto total da campanha ou volume de impressões com tabelas de escala."
+    },
+    "credit-note": {
+      "name": "Gerador de nota de crédito",
+      "shortDesc": "Emita notas de crédito formais referenciando faturas originais com ajustes fiscais e download instantâneo em PDF."
+    },
+    "cron-helper": {
+      "name": "Assistente de expressões Cron",
+      "shortDesc": "Interprete agendamentos cron de 5 campos em linguagem simples e visualize os próximos horários de execução."
+    },
+    "css-blob-generator": {
+      "name": "Gerador de formas Blob CSS e SVG",
+      "shortDesc": "Gere formas orgânicas suaves em SVG e CSS clip-path com complexidade, contraste e seed ajustáveis e exportação PNG."
+    },
+    "css-button-generator": {
+      "name": "Gerador de botões CSS",
+      "shortDesc": "Crie botões interativos com preenchimento, gradientes, bordas, sombras e estados hover personalizados além de HTML e CSS limpos."
+    },
+    "css-formatter": {
+      "name": "Formatador CSS",
+      "shortDesc": "Embeleze folhas de estilo CSS minificadas ou desorganizadas com indentação limpa e espaçamento entre regras."
+    },
+    "css-minifier": {
+      "name": "Minificador CSS",
+      "shortDesc": "Comprima regras CSS removendo comentários e espaços em branco redundantes enquanto preserva calc()."
+    },
+    "css-noise-generator": {
+      "name": "Gerador de sobreposição de ruído CSS",
+      "shortDesc": "Crie sobreposições leves de granulação via SVG feTurbulence em Data URI com frequência, oitavas e opacidade ajustáveis."
+    },
+    "css-pattern-generator": {
+      "name": "Gerador de padrões CSS",
+      "shortDesc": "Crie fundos geométricos em CSS puro incluindo pontos, grades, listras diagonais, tabuleiros e ladrilhos isométricos."
+    },
+    "css-playground": {
+      "name": "Playground CSS",
+      "shortDesc": "Experimente regras CSS e marcação HTML ao vivo dentro de uma visualização em iframe rigorosamente isolada."
+    },
+    "css-shadow": {
+      "name": "Gerador de box-shadow CSS",
+      "shortDesc": "Empilhe múltiplas camadas internas ou externas de box-shadow com controles ao vivo de deslocamento, desfoque, propagação e opacidade."
+    },
+    "csv-analyzer": {
+      "name": "Analisador de CSV",
+      "shortDesc": "Analise localmente conjuntos de dados CSV com inferência de tipo por coluna, taxas de nulos, valores únicos e resumos numéricos."
+    },
+    "csv-chart": {
+      "name": "Criador de gráficos CSV",
+      "shortDesc": "Transforme colunas CSV em gráficos interativos de barras, linhas, pizza e dispersão com exportação em um clique para SVG e PNG."
+    },
+    "csv-cleaner": {
+      "name": "Limpador de CSV",
+      "shortDesc": "Apare espaços em branco, remova caracteres invisíveis, descarte linhas vazias e normalize valores ausentes em arquivos CSV."
+    },
+    "csv-delimiter-converter": {
+      "name": "Conversor de delimitador CSV",
+      "shortDesc": "Converta entre vírgula, tabulação, ponto e vírgula, barra vertical ou delimitadores personalizados usando análise CSV RFC 4180."
+    },
+    "csv-duplicates": {
+      "name": "Removedor de duplicatas CSV",
+      "shortDesc": "Detecte, extraia, marque ou remova linhas CSV repetidas em todas as colunas ou em chaves selecionadas."
+    },
+    "csv-formatter": {
+      "name": "Formatador CSV",
+      "shortDesc": "Reformate arquivos CSV com colunas monoespaçadas alinhadas, aspas mínimas ou aspas estritas RFC 4180."
+    },
+    "csv-merge-columns": {
+      "name": "Mesclar colunas CSV",
+      "shortDesc": "Combine múltiplas colunas CSV em um único campo com separadores personalizados e limpeza opcional."
+    },
+    "csv-missing": {
+      "name": "Tratamento de valores ausentes CSV",
+      "shortDesc": "Inspecione células ausentes por coluna e remova linhas ou preencha com constante, média, mediana, moda ou preenchimento."
+    },
+    "csv-sort-filter": {
+      "name": "Ordenar e filtrar CSV",
+      "shortDesc": "Filtre linhas CSV por regras de texto, numéricas ou regex e ordene colunas em ordem crescente ou decrescente."
+    },
+    "csv-split-column": {
+      "name": "Dividir coluna CSV",
+      "shortDesc": "Divida uma coluna CSV em várias novas colunas usando um delimitador ou expressão regular."
+    },
+    "csv-studio": {
+      "name": "Estúdio CSV",
+      "shortDesc": "Bancada CSV completa de 3 colunas com grade interativa ao vivo, editor bruto, exportação JSON, esquema e análise."
+    },
+    "csv-to-json": {
+      "name": "CSV para JSON",
+      "shortDesc": "Converta dados CSV ou TSV em arrays JSON, mapas por chave, matrizes 2D ou NDJSON com inferência de tipos."
+    },
+    "csv-to-sql": {
+      "name": "CSV para SQL",
+      "shortDesc": "Converta planilhas CSV ou TSV em instruções SQL INSERT e DDL opcional CREATE TABLE."
+    },
+    "csv-to-tsv": {
+      "name": "CSV para TSV",
+      "shortDesc": "Converta arquivos CSV separados por vírgula para o formato TSV separado por tabulação diretamente no navegador."
+    },
+    "csv-validator": {
+      "name": "Validador CSV",
+      "shortDesc": "Valide sintaxe CSV, aspas RFC 4180, contagem consistente de colunas, cabeçalhos duplicados e células vazias."
+    },
+    "ctr-calculator": {
+      "name": "Calculadora de CTR",
+      "shortDesc": "Calcule taxas de cliques, métricas efetivas de CPC/CPM e projeções de cliques de campanhas localmente."
+    },
+    "curl-converter": {
+      "name": "Conversor cURL",
+      "shortDesc": "Analise comandos cURL localmente e converta-os em trechos Fetch, Axios e HTTPie."
+    },
+    "curl-generator": {
+      "name": "Gerador de comandos cURL",
+      "shortDesc": "Crie comandos cURL prontos para execução em uma ou várias linhas a partir de métodos, cabeçalhos, autenticação e payloads."
+    },
+    "cursive-text-generator": {
+      "name": "Gerador de texto cursivo",
+      "shortDesc": "Converta texto simples em escrita matemática Unicode fluida e letras caligráficas em negrito."
+    },
+    "date-difference": {
+      "name": "Calculadora de diferença entre datas",
+      "shortDesc": "Meça o intervalo exato entre duas datas em anos, meses, dias, semanas, dias úteis e fins de semana."
+    },
+    "decrypt-file": {
+      "name": "Descriptografar arquivo",
+      "shortDesc": "Descriptografe arquivos binários .jkenc localmente usando AES-256-GCM e PBKDF2-SHA256 com restauração do nome original."
+    },
+    "decrypt-text": {
+      "name": "Descriptografar texto",
+      "shortDesc": "Descriptografe mensagens Base64 ou protegidas com AES-256-GCM e derivação PBKDF2-SHA256 totalmente dentro do navegador."
+    },
+    "dice-roller": {
+      "name": "Rolador de dados",
+      "shortDesc": "Role dados padrão de RPG ou expressões personalizadas NdS+M usando aleatoriedade criptográfica do navegador."
+    },
+    "diff-checker": {
+      "name": "Verificador de Diff",
+      "shortDesc": "Compare dois trechos de texto ou código lado a lado, em linha ou como patch unificado localmente."
+    },
+    "discount-calculator": {
+      "name": "Calculadora de descontos",
+      "shortDesc": "Calcule preços promocionais, cupons cumulativos, economia total e imposto sobre vendas opcional instantaneamente."
+    },
+    "docx-to-pdf": {
+      "name": "Conversor DOCX para PDF",
+      "shortDesc": "Analise arquivos Word (.docx) localmente via Mammoth e componha PDFs multipágina estilizados no navegador."
+    },
+    "dot-case": {
+      "name": "Conversor dot.case",
+      "shortDesc": "Transforme palavras e identificadores em chaves dot.case em minúsculas para caminhos de configuração e namespaces."
+    },
+    "dpi-calculator": {
+      "name": "Calculadora de DPI e PPI",
+      "shortDesc": "Calcule PPI/DPI de tela, dot pitch, megapixels, proporção, pixels diagonais e dimensões de impressão."
+    },
+    "dtmf-generator": {
+      "name": "Gerador de tons DTMF de teclado",
+      "shortDesc": "Sintetize sequências padrão ITU-T de teclado multifrequencial de tom duplo (0-9, *, #, A-D) como áudio WAV reproduzível."
+    },
+    "duotone-generator": {
+      "name": "Gerador de imagem Duotone",
+      "shortDesc": "Mapeie sombras e realces da imagem para duas cores personalizadas com contraste ajustável."
+    },
+    "duplicate-files": {
+      "name": "Localizador de arquivos duplicados",
+      "shortDesc": "Detecte arquivos duplicados exatos usando hashes SHA-256 em fluxo contínuo e meça o espaço recuperável."
+    },
+    "duplicate-word-finder": {
+      "name": "Localizador de palavras duplicadas",
+      "shortDesc": "Identifique palavras repetidas com contagem de ocorrências, porcentagens, filtro de stopwords e exportação CSV."
+    },
+    "duration-calculator": {
+      "name": "Calculadora de duração",
+      "shortDesc": "Calcule a duração decorrida entre dois horários em semanas, dias, horas, minutos e segundos."
+    },
+    "ean-barcode": {
+      "name": "Código de barras EAN-13 e EAN-8",
+      "shortDesc": "Crie códigos de barras de varejo EAN-13 e EAN-8 com cálculo automático do dígito verificador e download em SVG/PNG."
+    },
+    "edge-detection": {
+      "name": "Detecção de bordas (Sobel)",
+      "shortDesc": "Destaque contornos e gradientes de objetos usando um kernel de convolução Sobel 3x3 com modos de limiar e cor."
+    },
+    "electricity-cost-calculator": {
+      "name": "Calculadora de custo de energia elétrica",
+      "shortDesc": "Estime consumo diário, mensal e anual em kWh e custo de eletricidade a partir da potência do aparelho e tarifa."
+    },
+    "emboss-image": {
+      "name": "Relevo em imagem (Emboss)",
+      "shortDesc": "Crie texturas direcionais em baixo-relevo 3D usando um filtro de convolução emboss 3x3 configurável."
+    },
+    "emi-calculator": {
+      "name": "Calculadora de EMI",
+      "shortDesc": "Calcule parcelas mensais de empréstimo (EMI), juros totais, economia com amortização antecipada e tabela completa com exportação CSV."
+    },
+    "encrypt-file": {
+      "name": "Criptografar arquivo",
+      "shortDesc": "Criptografe qualquer arquivo local em um pacote autodescritivo .jkenc com AES-256-GCM e 250.000 rodadas PBKDF2-SHA256."
+    },
+    "encrypt-text": {
+      "name": "Criptografar texto",
+      "shortDesc": "Criptografe texto sensível localmente usando Web Crypto AES-256-GCM e PBKDF2-SHA256 com salt e IV aleatórios."
+    },
+    "exif-remover": {
+      "name": "Removedor de metadados EXIF",
+      "shortDesc": "Remova sem perdas segmentos JPEG APP1–APP15/COM e blocos de metadados PNG (eXIf, tEXt, zTXt, iTXt) sem recomprimir."
+    },
+    "exif-viewer": {
+      "name": "Visualizador de metadados EXIF",
+      "shortDesc": "Inspecione localmente EXIF, coordenadas GPS, IPTC, XMP e configurações de câmera incorporadas em fotos."
+    },
+    "expense-report": {
+      "name": "Gerador de relatório de despesas",
+      "shortDesc": "Compile reembolsos detalhados de despesas de funcionários com deduções de adiantamento, quilometragem e relatórios PDF imprimíveis."
+    },
+    "exponent-calculator": {
+      "name": "Calculadora de potências",
+      "shortDesc": "Eleve qualquer base a expoentes positivos, negativos ou fracionários com notação científica, recíproco e tabelas de potências."
+    },
+    "extract-audio": {
+      "name": "Extrair áudio de vídeo",
+      "shortDesc": "Decodifique faixas de áudio diretamente de vídeos locais ou arquivos de mídia via Web Audio API e exporte WAV sem perdas."
+    },
+    "extract-emails": {
+      "name": "Extrair e-mails",
+      "shortDesc": "Extraia todos os endereços de e-mail de texto bruto com deduplicação, ordenação e exportação em TXT ou CSV."
+    },
+    "extract-hashtags": {
+      "name": "Extrair hashtags",
+      "shortDesc": "Extraia #hashtags Unicode de legendas, notas ou transcrições com deduplicação instantânea."
+    },
+    "extract-mentions": {
+      "name": "Extrair menções",
+      "shortDesc": "Encontre identificadores @username e menções sociais ignorando corretamente endereços de e-mail."
+    },
+    "extract-numbers": {
+      "name": "Extrair números",
+      "shortDesc": "Extraia inteiros e decimais de textos com totais automáticos de soma, mínimo, máximo e média."
+    },
+    "extract-phone-numbers": {
+      "name": "Extrair números de telefone",
+      "shortDesc": "Detecte números de telefone internacionais e locais em textos desorganizados com deduplicação e exportação CSV."
+    },
+    "extract-urls": {
+      "name": "Extrair URLs",
+      "shortDesc": "Extraia links da web HTTP, HTTPS e www de forma limpa, sem pontuação final de frase."
+    },
+    "factorial-calculator": {
+      "name": "Calculadora de fatorial",
+      "shortDesc": "Calcule fatoriais exatos de precisão arbitrária BigInt de 0! a 1000! com quantidade de dígitos, zeros à direita e duplo fatorial."
+    },
+    "fancy-text-generator": {
+      "name": "Gerador de texto estilizado",
+      "shortDesc": "Visualize e copie 20 estilos de texto Unicode, incluindo cursivo, gótico fraktur, contorno duplo e monoespaçado."
+    },
+    "fancy-to-plain-text": {
+      "name": "Texto estilizado para texto simples",
+      "shortDesc": "Normalize caracteres Unicode matemáticos, cercados, de largura total e com marcas combinadas de volta para texto ASCII simples."
+    },
+    "favicon-generator": {
+      "name": "Gerador de Favicon",
+      "shortDesc": "Crie tamanhos padrão de favicon PNG, favicon.ico multirresolução, manifesto e tags link HTML em um único ZIP."
+    },
+    "fetch-generator": {
+      "name": "Gerador de Fetch API",
+      "shortDesc": "Crie trechos fetch() compatíveis com os padrões em JavaScript ou TypeScript com cabeçalhos e tratamento de JSON."
+    },
+    "file-compare": {
+      "name": "Comparar arquivos (binário e texto)",
+      "shortDesc": "Compare dois arquivos lado a lado com diferenças por bytes em janela e diferenças de texto linha por linha."
+    },
+    "file-hash": {
+      "name": "Checksum e hash de arquivo",
+      "shortDesc": "Calcule somas de verificação MD5, SHA-1, SHA-256, SHA-384 e SHA-512 em arquivos locais e compare com resumos esperados."
+    },
+    "file-inspector": {
+      "name": "Inspetor de arquivos",
+      "shortDesc": "Inspecione localmente os magic bytes do arquivo, entropia de Shannon, proporção de texto imprimível, tamanho e soma SHA-256."
+    },
+    "file-size-analyzer": {
+      "name": "Analisador de tamanho de arquivos",
+      "shortDesc": "Analise a distribuição de armazenamento entre múltiplos arquivos por faixa de tamanho, extensão e maiores itens."
+    },
+    "file-type-detector": {
+      "name": "Detector de tipo de arquivo e magic-byte",
+      "shortDesc": "Identifique os formatos reais dos arquivos via magic bytes do cabeçalho sem carregar arquivos grandes inteiros na memória."
+    },
+    "film-grain": {
+      "name": "Efeito de granulação de filme",
+      "shortDesc": "Adicione granulação analógica autêntica monocromática ou colorida com intensidade e tamanho de grão ajustáveis."
+    },
+    "find-replace": {
+      "name": "Localizar e substituir",
+      "shortDesc": "Pesquise e substitua texto simples ou expressões regulares protegidas em textos multilinha localmente."
+    },
+    "folder-inspector": {
+      "name": "Inspetor de pastas",
+      "shortDesc": "Explore árvores de diretórios, tamanhos de pastas e detalhamento por extensões com exportação de relatórios CSV e JSON."
+    },
+    "font-inspector": {
+      "name": "Inspetor local de fontes",
+      "shortDesc": "Inspecione cabeçalhos de fontes TTF, OTF, TTC e WOFF1, diretórios de tabelas SFNT, métricas e registros de nome localmente sem envios."
+    },
+    "font-pairing": {
+      "name": "Explorador de combinações de fontes",
+      "shortDesc": "Teste combinações selecionadas de fontes auto-hospedadas e nativas do sistema para títulos, texto e código sem requisições externas."
+    },
+    "fraction-calculator": {
+      "name": "Calculadora de frações",
+      "shortDesc": "Some, subtraia, multiplique e divida frações ou números mistos com exatidão BigInt, forma reduzida e passo a passo."
+    },
+    "freelance-rate-calculator": {
+      "name": "Calculadora de tarifa freelance",
+      "shortDesc": "Calcule tarifas mínimas por hora, diária e contrato mensal considerando despesas, impostos, margem de lucro e férias."
+    },
+    "frequency-sweep": {
+      "name": "Gerador de varredura de frequência e Chirp",
+      "shortDesc": "Sintetize varreduras lineares ou logarítmicas de frequência de 20 Hz a 20 kHz para testes acústicos e de alto-falantes."
+    },
+    "fuel-cost-calculator": {
+      "name": "Calculadora de custo de combustível",
+      "shortDesc": "Estime volume e custo de combustível na viagem entre km/milhas, consumo em MPG ou L/100km e preços locais."
+    },
+    "gamma-correction": {
+      "name": "Correção de gama",
+      "shortDesc": "Ajuste a luminância dos meios-tons com precisão usando uma tabela de consulta gama de 256 níveis sem estourar realces."
+    },
+    "gcd-lcm": {
+      "name": "Calculadora de MDC e MMC",
+      "shortDesc": "Encontre o Máximo Divisor Comum e o Mínimo Múltiplo Comum para vários inteiros com algoritmo de Euclides e fatores primos."
+    },
+    "gif-frames": {
+      "name": "Extrator de quadros de GIF",
+      "shortDesc": "Decodifique GIFs animados quadro a quadro em imagens PNG individuais com timestamps, atrasos e download ZIP em um clique."
+    },
+    "gif-maker": {
+      "name": "Criador de GIF animado",
+      "shortDesc": "Combine vários quadros de imagem em um GIF animado com atraso entre quadros, contagem de repetições e tamanho de paleta personalizados."
+    },
+    "gif-maker-media": {
+      "name": "Estúdio criador de GIF",
+      "shortDesc": "Monte várias imagens ou quadros em um GIF animado em loop com taxa de quadros, largura e cores de paleta personalizadas."
+    },
+    "gif-to-png": {
+      "name": "Extrator de quadros GIF para PNG",
+      "shortDesc": "Decodifique arquivos GIF animados em quadros PNG individuais e baixe quadros avulsos ou todos em um ZIP."
+    },
+    "git-branch-name": {
+      "name": "Gerador de nomes de branch Git",
+      "shortDesc": "Transforme IDs de issues e títulos de tarefas em nomes de branch válidos para Git e comandos de checkout."
+    },
+    "git-commands": {
+      "name": "Referência de comandos Git",
+      "shortDesc": "Pesquise fluxos comuns do Git e personalize comandos interativamente para branches, stashes e resets."
+    },
+    "github-url-parser": {
+      "name": "Analisador de URL do GitHub",
+      "shortDesc": "Extraia proprietário, repositório, branch, caminho, URL do arquivo bruto, endpoint de API e comandos git clone de links do GitHub."
+    },
+    "gitignore-generator": {
+      "name": "Gerador de .gitignore",
+      "shortDesc": "Combine modelos selecionados de .gitignore para linguagens, frameworks, IDEs e sistemas operacionais."
+    },
+    "glassmorphism-generator": {
+      "name": "Gerador CSS de Glassmorphism",
+      "shortDesc": "Crie cartões de vidro fosco com desfoque de fundo ao vivo, saturação, translucidez e realces nítidos de borda."
+    },
+    "golden-ratio": {
+      "name": "Calculadora da proporção áurea",
+      "shortDesc": "Divida larguras, alturas e proporções tipográficas por phi (1,618) com sequências harmônicas de passos."
+    },
+    "gradient-generator": {
+      "name": "Gerador de gradientes CSS",
+      "shortDesc": "Monte gradientes CSS lineares, radiais e cônicos com múltiplas paradas, controles de ângulo ao vivo e exportação PNG em alta resolução."
+    },
+    "grayscale-image": {
+      "name": "Conversor de imagem para escala de cinza",
+      "shortDesc": "Converta fotos para preto e branco usando luminância Rec.709, média, luminosidade ou modos de canal único."
+    },
+    "green-screen-remover": {
+      "name": "Removedor de fundo verde (Chroma Key)",
+      "shortDesc": "Remova fundos chroma-key verdes ou azuis com suavização de bordas e supressão de vazamento para PNG transparente."
+    },
+    "grid-calculator": {
+      "name": "Calculadora de CSS Grid e colunas",
+      "shortDesc": "Calcule larguras de coluna, tabelas de span, espaçamentos e modelos CSS Grid prontos para colar a partir do contêiner."
+    },
+    "halftone-generator": {
+      "name": "Gerador de meio-tom (Halftone)",
+      "shortDesc": "Transforme fotos em retículas de pontos de impressão meio-tom monocromáticas ou CMYK rotacionadas."
+    },
+    "hash-generator": {
+      "name": "Gerador de Hash e HMAC",
+      "shortDesc": "Calcule resumos MD5, SHA-1, SHA-256, SHA-384, SHA-512 e HMAC para texto ou arquivos locais."
+    },
+    "hashtag-formatter": {
+      "name": "Formatador de hashtags",
+      "shortDesc": "Limpe, deduplique, ordene e converta listas de hashtags entre minúsculas, camelCase e PascalCase com dicas de limite por plataforma."
+    },
+    "hex-decoder": {
+      "name": "Decodificador hexadecimal",
+      "shortDesc": "Decodifique sequências de bytes hexadecimais (formatadas com espaço, dois-pontos ou 0x) em texto UTF-8."
+    },
+    "hex-encoder": {
+      "name": "Codificador hexadecimal",
+      "shortDesc": "Codifique texto UTF-8 em bytes hexadecimais com separadores, prefixos e capitalização configuráveis."
+    },
+    "hex-viewer": {
+      "name": "Visualizador hexadecimal e inspetor binário",
+      "shortDesc": "Navegue por arquivos binários enormes via janelas File.slice() com barra lateral ASCII e decodificação de endianness."
+    },
+    "html-decode": {
+      "name": "Decodificador de entidades HTML",
+      "shortDesc": "Decodifique entidades HTML nomeadas, decimais e hexadecimais de volta para texto simples."
+    },
+    "html-entities": {
+      "name": "Codificador de entidades HTML",
+      "shortDesc": "Escape caracteres especiais de HTML e símbolos não ASCII em entidades HTML nomeadas ou numéricas."
+    },
+    "html-formatter": {
+      "name": "Formatador HTML",
+      "shortDesc": "Formate documentos HTML5 com indentação precisa de tags preservando blocos pre e script brutos."
+    },
+    "html-minifier": {
+      "name": "Minificador HTML",
+      "shortDesc": "Remova comentários e reduza espaços em branco em excesso na marcação HTML sem quebrar texto em linha."
+    },
+    "html-playground": {
+      "name": "Playground HTML",
+      "shortDesc": "Escreva e visualize HTML, CSS e JavaScript com segurança dentro de um iframe isolado sem rede."
+    },
+    "html-to-markdown": {
+      "name": "HTML para Markdown",
+      "shortDesc": "Converta marcação HTML higienizada em Markdown ATX ou Setext limpo."
+    },
+    "html-to-pdf": {
+      "name": "Conversor HTML para PDF",
+      "shortDesc": "Higienize HTML com DOMPurify e converta títulos, listas, citações e blocos de código em um PDF multipágina."
+    },
+    "http-client": {
+      "name": "Cliente de requisições HTTP",
+      "shortDesc": "Monte e envie requisições HTTP locais no navegador sob demanda com cabeçalhos, parâmetros de consulta e exportação cURL."
+    },
+    "http-headers-reference": {
+      "name": "Referência de cabeçalhos HTTP",
+      "shortDesc": "Pesquise cabeçalhos HTTP de requisição e resposta cobrindo CORS, cache, segurança, autenticação e roteamento."
+    },
+    "http-status": {
+      "name": "Códigos de status HTTP",
+      "shortDesc": "Navegue e filtre códigos de status HTTP 1xx–5xx com notas de RFC, capacidade de cache e orientações de repetição."
+    },
+    "httpie-generator": {
+      "name": "Gerador de comandos HTTPie",
+      "shortDesc": "Gere comandos concisos de CLI HTTPie com campos JSON tipados, parâmetros de consulta, cabeçalhos e autenticação."
+    },
+    "hue-shift": {
+      "name": "Matiz, saturação e luminosidade",
+      "shortDesc": "Gire os matizes da imagem em 360 graus e ajuste finamente saturação e luminosidade HSL localmente."
+    },
+    "image-border": {
+      "name": "Borda e moldura de imagem",
+      "shortDesc": "Adicione bordas neobrutalistas, estilo galeria ou Polaroid com cantos arredondados e margem externa personalizada."
+    },
+    "image-color-blindness": {
+      "name": "Simulador de daltonismo em imagem",
+      "shortDesc": "Visualize como imagens aparecem sob protanopia, deuteranopia, tritanopia e acromatopsia."
+    },
+    "image-combine": {
+      "name": "Combinar imagens",
+      "shortDesc": "Junte várias imagens horizontalmente, verticalmente ou em grade com alinhamento, espaçamento e correspondência de escala."
+    },
+    "image-compare": {
+      "name": "Controle deslizante de comparação de imagens",
+      "shortDesc": "Inspecione duas imagens lado a lado com um controle deslizante interativo dividido e exporte um PNG comparativo."
+    },
+    "image-compress": {
+      "name": "Compressor de imagens",
+      "shortDesc": "Reduza o tamanho de arquivos de imagem localmente com controle de qualidade e compressão PNG sem perdas ou quantizada."
+    },
+    "image-convert": {
+      "name": "Conversor de formato de imagem",
+      "shortDesc": "Converta imagens entre os formatos PNG, JPG, WebP e AVIF instantaneamente no navegador sem nenhum envio."
+    },
+    "image-crop": {
+      "name": "Recortador de imagens",
+      "shortDesc": "Recorte imagens localmente em coordenadas exatas de pixel ou proporções predefinidas como 1:1, 4:3 e 16:9."
+    },
+    "image-dimensions": {
+      "name": "Inspetor de dimensões de imagem",
+      "shortDesc": "Inspecione localmente largura, altura, proporção, megapixels, profundidade de cor e metadados do canal alfa."
+    },
+    "image-effects": {
+      "name": "Estúdio de efeitos de imagem",
+      "shortDesc": "Combine brilho, contraste, saturação, desfoque, nitidez, sépia, vinheta e granulação de filme em um único fluxo."
+    },
+    "image-filters": {
+      "name": "Predefinições de filtros de imagem",
+      "shortDesc": "Aplique filtros de foto selecionados em um clique como Vívido, Noir, Vintage, Cyberpunk e Blueprint com controle de intensidade."
+    },
+    "image-flip": {
+      "name": "Espelhador de imagens",
+      "shortDesc": "Espelhe imagens horizontal ou verticalmente com prévia ao vivo instantânea e exportação local sem perdas."
+    },
+    "image-metadata": {
+      "name": "Visualizador de EXIF e metadados de imagem",
+      "shortDesc": "Inspecione localmente metadados de câmera, exposição, GPS, IPTC, XMP e dimensões sem nenhum envio de arquivo."
+    },
+    "image-optimizer": {
+      "name": "Otimizador de imagens",
+      "shortDesc": "Otimize imagens para a web usando quantização de paleta PNG, limites de dimensões e exportação em formatos modernos."
+    },
+    "image-palette": {
+      "name": "Gerador de paleta de imagem",
+      "shortDesc": "Crie paletas de cores equilibradas a partir de qualquer imagem e copie variáveis CSS ou amostras JSON."
+    },
+    "image-pixelate": {
+      "name": "Pixelar imagem",
+      "shortDesc": "Crie efeitos de mosaico quadrado ou circular para censurar rostos, textos ou criar gráficos estilizados."
+    },
+    "image-redact": {
+      "name": "Ferramenta de censura de imagem",
+      "shortDesc": "Desenhe caixas de censura pretas sólidas, desfocadas ou pixeladas diretamente nas imagens e grave-as permanentemente no PNG."
+    },
+    "image-resize": {
+      "name": "Redimensionador de imagens",
+      "shortDesc": "Redimensione imagens localmente por pixels exatos, largura ou altura alvo, escala percentual ou limites de ajuste."
+    },
+    "image-rotate": {
+      "name": "Rotacionador de imagens",
+      "shortDesc": "Gire imagens em 90°, 180°, 270° ou qualquer ângulo personalizado com preenchimento transparente limpo ou cor sólida."
+    },
+    "image-split": {
+      "name": "Divisor de imagem em grade",
+      "shortDesc": "Fatie uma imagem em linhas e colunas de blocos iguais e baixe peças individuais ou um arquivo ZIP."
+    },
+    "image-to-ascii": {
+      "name": "Imagem para arte ASCII",
+      "shortDesc": "Converta fotos e gráficos em arte de caracteres ASCII personalizável com largura, conjunto de caracteres e inversão ajustáveis."
+    },
+    "image-to-base64": {
+      "name": "Conversor de imagem para Base64",
+      "shortDesc": "Codifique qualquer imagem em Base64 bruto, Data URL, url() de background-image CSS e trechos de tag HTML img."
+    },
+    "image-to-ico": {
+      "name": "Conversor de imagem para ICO",
+      "shortDesc": "Gere pacotes .ico multitamanho para Windows e favicon contendo ícones PNG de 16, 32, 48 e 256 px."
+    },
+    "image-transform": {
+      "name": "Estúdio de transformação de imagem",
+      "shortDesc": "Recorte, redimensione, gire, inverta e converta uma imagem em um estúdio local unificado e não destrutivo."
+    },
+    "image-viewer": {
+      "name": "Visualizador de imagem e inspetor de transparência",
+      "shortDesc": "Inspecione imagens com controles suaves de zoom e arraste, grade quadriculada de transparência e detalhes de pixels."
+    },
+    "image-watermark": {
+      "name": "Criador de marca d'água em imagem",
+      "shortDesc": "Proteja imagens com marcas d'água de texto em ladrilhos diagonais ou nos cantos usando opacidade, ângulo e espaçamento personalizados."
+    },
+    "images-to-pdf": {
+      "name": "Conversor de imagens para PDF",
+      "shortDesc": "Combine PNG, JPG, WebP e outras imagens em um PDF multipágina com tamanho de página, orientação e margens personalizados."
+    },
+    "inflation-calculator": {
+      "name": "Calculadora de inflação",
+      "shortDesc": "Projete equivalentes de custo futuros e erosão do poder de compra ao longo do tempo com tabela ano a ano."
+    },
+    "instagram-post-image": {
+      "name": "Criador de imagem para post do Instagram",
+      "shortDesc": "Crie artes quadradas nítidas de 1080×1080 para o feed do Instagram com gradientes, sobreposição de imagens, margens seguras e exportação PNG, JPG ou WebP."
+    },
+    "instagram-story-image": {
+      "name": "Criador de imagem para Story do Instagram",
+      "shortDesc": "Crie capas verticais de 1080×1920 para Stories e Reels do Instagram com guias de área segura da interface, tipografia personalizada e exportação local."
+    },
+    "invert-image": {
+      "name": "Inverter cores da imagem",
+      "shortDesc": "Inverta canais RGB para produzir negativos fotográficos ou gráficos invertidos de alto contraste com controle de mistura."
+    },
+    "invoice-generator": {
+      "name": "Gerador de faturas",
+      "shortDesc": "Crie faturas A4 imprimíveis em estilo neobrutalista com itens, impostos, descontos e exportação de PDF no navegador."
+    },
+    "invoice-hours": {
+      "name": "Gerador de faturas por hora",
+      "shortDesc": "Transforme horas faturáveis de projetos e valores por hora em faturas limpas de apontamento com download instantâneo em PDF."
+    },
+    "ip-converter": {
+      "name": "Conversor de endereços IP",
+      "shortDesc": "Converta endereços IPv4 e IPv6 entre formatos pontilhado, inteiro de 32/128 bits, hexadecimal, binário, octal e PTR."
+    },
+    "ip-range-to-cidr": {
+      "name": "Faixa de IP para CIDR",
+      "shortDesc": "Agregue qualquer intervalo de endereços IPv4 ou IPv6 inicial a final na lista mínima de blocos CIDR alinhados."
+    },
+    "ipv6-calculator": {
+      "name": "Calculadora de sub-rede IPv6",
+      "shortDesc": "Comprima, expanda e divida em sub-redes blocos CIDR IPv6 de 128 bits usando aritmética BigInt exata."
+    },
+    "iso-8601-formatter": {
+      "name": "Formatador ISO-8601",
+      "shortDesc": "Formate qualquer timestamp em strings UTC, deslocamento local, formato básico compacto, data semanal, ordinal e RFC-2822."
+    },
+    "italic-text-generator": {
+      "name": "Gerador de texto em itálico",
+      "shortDesc": "Gere texto Unicode em itálico com e sem serifa para copiar e colar em qualquer campo de texto simples."
+    },
+    "javascript-playground": {
+      "name": "Playground JavaScript",
+      "shortDesc": "Execute trechos JavaScript localmente em uma sandbox isolada com logs de console capturados e inspeção do valor de retorno."
+    },
+    "jpg-to-png": {
+      "name": "Conversor JPG para PNG",
+      "shortDesc": "Converta fotos JPEG em imagens PNG sem perdas localmente no navegador com download instantâneo."
+    },
+    "jpg-to-webp": {
+      "name": "Conversor JPG para WebP",
+      "shortDesc": "Converta imagens JPEG em arquivos WebP menores e altamente eficientes com qualidade de compressão ajustável."
+    },
+    "json-diff": {
+      "name": "Comparador JSON (Diff)",
+      "shortDesc": "Compare dois documentos JSON estruturalmente por caminho e linha com opções para ignorar ordem de chaves ou arrays."
+    },
+    "json-escape": {
+      "name": "Escape JSON",
+      "shortDesc": "Escape texto bruto, aspas, quebras de linha e caracteres de controle em uma string segura para JSON."
+    },
+    "json-flatten": {
+      "name": "Achatamento de JSON",
+      "shortDesc": "Achate objetos e arrays JSON aninhados em caminhos de chave de nível único separados por delimitador."
+    },
+    "json-formatter": {
+      "name": "Formatador JSON",
+      "shortDesc": "Formate, minifique, ordene chaves, inspecione visualizações em árvore e tabela e converta JSON em uma bancada de 3 colunas."
+    },
+    "json-minifier": {
+      "name": "Minificador JSON",
+      "shortDesc": "Compacte payloads JSON removendo espaços em branco e validando a sintaxe localmente."
+    },
+    "json-path": {
+      "name": "Testador JSONPath",
+      "shortDesc": "Consulte documentos JSON usando seletores JSONPath, fatias, descida recursiva e filtros."
+    },
+    "json-schema": {
+      "name": "Validador e gerador de JSON Schema",
+      "shortDesc": "Valide payloads JSON contra esquemas Draft-07 ou 2020-12 ou infira um novo esquema a partir de dados de exemplo."
+    },
+    "json-sort-keys": {
+      "name": "Ordenar chaves JSON",
+      "shortDesc": "Ordene alfabeticamente as chaves de objetos JSON de forma recursiva em ordem crescente ou decrescente."
+    },
+    "json-studio": {
+      "name": "Estúdio JSON",
+      "shortDesc": "Bancada JSON completa de 3 colunas com abas Raw, Árvore, Tabela, Schema, YAML e CSV, além de inspetor ao vivo."
+    },
+    "json-to-csv": {
+      "name": "JSON para CSV",
+      "shortDesc": "Achate arrays e objetos JSON aninhados em planilhas CSV RFC 4180 limpas e prontas para download."
+    },
+    "json-to-sql": {
+      "name": "JSON para SQL",
+      "shortDesc": "Gere instruções SQL INSERT e esquemas de tabela diretamente a partir de objetos ou arrays JSON."
+    },
+    "json-to-typescript": {
+      "name": "JSON para TypeScript",
+      "shortDesc": "Infira interfaces TypeScript limpas e tipos de união a partir de exemplos de payloads JSON."
+    },
+    "json-unescape": {
+      "name": "Desfazer escape JSON",
+      "shortDesc": "Decodifique strings JSON escapadas de volta para texto simples legível com quebras de linha originais."
+    },
+    "json-unflatten": {
+      "name": "Desachatar JSON",
+      "shortDesc": "Reconstrua objetos e arrays JSON aninhados a partir de chaves planas separadas por delimitador."
+    },
+    "json-validator": {
+      "name": "Validador JSON",
+      "shortDesc": "Verifique a sintaxe JSON com diagnóstico exato de linha, coluna e cursor, além de modo opcional para comentários JSONC."
+    },
+    "json-viewer": {
+      "name": "Visualizador JSON",
+      "shortDesc": "Explore payloads JSON complexos com árvore recolhível interativa, busca, visualização em tabela e cópia de caminho."
+    },
+    "jwt-decoder": {
+      "name": "Decodificador JWT",
+      "shortDesc": "Inspecione cabeçalhos, claims e datas de expiração de JSON Web Tokens e verifique assinaturas HS256/384/512 offline."
+    },
+    "jwt-generator": {
+      "name": "Gerador JWT",
+      "shortDesc": "Crie e assine JSON Web Tokens HMAC (HS256, HS384, HS512) com claims personalizadas localmente."
+    },
+    "jwt-inspect": {
+      "name": "Inspetor de segurança JWT",
+      "shortDesc": "Audite cabeçalhos, claims e riscos de segurança de JSON Web Tokens e verifique assinaturas HMAC, RSA, ECDSA ou EdDSA."
+    },
+    "kebab-case": {
+      "name": "Conversor kebab-case",
+      "shortDesc": "Converta títulos e nomes de variáveis em strings kebab-case em minúsculas separadas por hífen."
+    },
+    "key-pair-generator": {
+      "name": "Gerador de pares de chaves",
+      "shortDesc": "Gere pares de chaves RSA-OAEP, RSA-PSS, ECDSA (P-256/P-384) e Ed25519 nos formatos PEM SPKI/PKCS#8 e JWK."
+    },
+    "keyboard-tester": {
+      "name": "Testador de teclado",
+      "shortDesc": "Verifique teclas e inspecione localmente em tempo real key, code, location e estados de modificadores de KeyboardEvent."
+    },
+    "laptop-mockup": {
+      "name": "Mockup de laptop",
+      "shortDesc": "Apresente capturas de tela de aplicativos dentro da moldura vetorial e chassi de um laptop sobre fundos gradientes personalizáveis."
+    },
+    "latex-editor": {
+      "name": "Editor LaTeX",
+      "shortDesc": "Escreva e compile projetos LaTeX para PDF 100% localmente com BusyTeX WebAssembly."
+    },
+    "length-converter": {
+      "name": "Conversor de comprimento",
+      "shortDesc": "Converta unidades de comprimento métricas, imperiais, náuticas e astronômicas com cartões comparativos de alta precisão."
+    },
+    "line-break-formatter": {
+      "name": "Formatador de quebras de linha",
+      "shortDesc": "Converta linhas em branco em caracteres espaçadores invisíveis para que Instagram e LinkedIn mantenham o espaçamento exato entre parágrafos."
+    },
+    "line-counter": {
+      "name": "Contador de linhas",
+      "shortDesc": "Conte linhas totais, não vazias e em branco, além do comprimento máximo da linha e detecção de LF/CRLF."
+    },
+    "line-numbers": {
+      "name": "Adicionar números de linha",
+      "shortDesc": "Adicione prefixos às linhas com numeração inicial personalizável, separadores e preenchimento com zeros."
+    },
+    "linkedin-banner-image": {
+      "name": "Criador de banner para LinkedIn",
+      "shortDesc": "Monte capas de perfil do LinkedIn de 1584×396 com guias seguras para sobreposição do avatar, gradientes e download instantâneo em alta resolução."
+    },
+    "linkedin-post-image": {
+      "name": "Criador de imagem para post do LinkedIn",
+      "shortDesc": "Componha cartões de feed do LinkedIn de 1200×627 com títulos, subtítulos, selos em pílula e sobreposições de imagem locais."
+    },
+    "loan-calculator": {
+      "name": "Calculadora de empréstimo",
+      "shortDesc": "Calcule parcelas mensais, quinzenais ou semanais, totais de juros APR e tabelas de amortização exportáveis."
+    },
+    "logarithm-calculator": {
+      "name": "Calculadora de logaritmos",
+      "shortDesc": "Calcule logaritmos de base b, logaritmo natural (ln), log10, log2 e antilogaritmos localmente com mudança de base precisa."
+    },
+    "lorem-ipsum": {
+      "name": "Gerador de Lorem Ipsum",
+      "shortDesc": "Gere parágrafos, frases ou palavras de preenchimento offline no seu navegador."
+    },
+    "lowercase": {
+      "name": "Conversor para minúsculas",
+      "shortDesc": "Converta todos os caracteres do seu texto ou documento para minúsculas localmente com um clique."
+    },
+    "macos-window-frame": {
+      "name": "Moldura de janela macOS",
+      "shortDesc": "Emoldure capturas de tela com barra de título clara ou escura do macOS, controles semáforo, sombra e fundo em gradiente."
+    },
+    "markdown-diff": {
+      "name": "Comparador de Markdown",
+      "shortDesc": "Compare dois documentos Markdown com diff de código-fonte e visualizações HTML higienizadas."
+    },
+    "markdown-editor": {
+      "name": "Editor Markdown",
+      "shortDesc": "Edite Markdown GFM com matemática KaTeX e visualização ao vivo higienizada com DOMPurify."
+    },
+    "markdown-formatter": {
+      "name": "Formatador Markdown",
+      "shortDesc": "Padronize espaçamento de títulos, marcadores de lista e blocos de código delimitados em Markdown."
+    },
+    "markdown-link-extractor": {
+      "name": "Extrator de links Markdown",
+      "shortDesc": "Extraia links em linha, imagens, autolinks e URLs de referência do Markdown."
+    },
+    "markdown-preview": {
+      "name": "Visualizador Markdown",
+      "shortDesc": "Visualize Markdown e equações KaTeX com segurança usando higienização rigorosa com DOMPurify."
+    },
+    "markdown-to-html": {
+      "name": "Markdown para HTML",
+      "shortDesc": "Compile Markdown no estilo GitHub em HTML limpo e protegido contra XSS."
+    },
+    "markdown-to-pdf": {
+      "name": "Conversor Markdown para PDF",
+      "shortDesc": "Componha documentos Markdown com títulos, ênfase em linha, listas e blocos de código em PDFs baixáveis."
+    },
+    "markdown-toc": {
+      "name": "Gerador de sumário Markdown",
+      "shortDesc": "Gere links aninhados de índice com âncoras de título deduplicadas."
+    },
+    "markup-calculator": {
+      "name": "Calculadora de markup",
+      "shortDesc": "Converta entre custo, percentual de markup, preço de venda e margem bruta equivalente com faixas de precificação."
+    },
+    "meme-generator": {
+      "name": "Gerador de memes",
+      "shortDesc": "Crie legendas clássicas de meme em negrito com contorno no topo e na base em imagens enviadas ou de exemplo em segundos."
+    },
+    "mesh-gradient-generator": {
+      "name": "Gerador de Mesh Gradient",
+      "shortDesc": "Misture gradientes em malha radial multiponto com nós de cor editáveis e exporte para CSS, SVG ou PNG."
+    },
+    "metronome": {
+      "name": "Metrônomo online e Tap Tempo",
+      "shortDesc": "Mantenha o ritmo firme com BPM personalizável, fórmulas de compasso acentuadas, detecção tap-tempo e cliques via Web Audio."
+    },
+    "mime-lookup": {
+      "name": "Consulta de tipo MIME",
+      "shortDesc": "Consulte tipos de mídia MIME, extensões de arquivo, compressibilidade e sinalizadores texto/binário offline."
+    },
+    "mock-csv": {
+      "name": "Gerador de CSV fictício",
+      "shortDesc": "Gere conjuntos de dados CSV locais realistas com colunas, delimitadores e seeds personalizáveis e download instantâneo."
+    },
+    "mock-data-generator": {
+      "name": "Gerador de dados fictícios",
+      "shortDesc": "Monte esquemas personalizados com nomes, e-mails, UUIDs, preços e timestamps para exportar JSON, CSV ou SQL localmente."
+    },
+    "mock-json": {
+      "name": "Gerador de JSON fictício",
+      "shortDesc": "Crie arrays JSON fictícios estruturados ou payloads de API encapsulados localmente com seeds reproduzíveis opcionais."
+    },
+    "modulo-calculator": {
+      "name": "Calculadora de módulo",
+      "shortDesc": "Calcule resto truncado, módulo euclidiano não negativo, quociente, divisibilidade e inverso modular para inteiros."
+    },
+    "morse-code": {
+      "name": "Tradutor de código Morse",
+      "shortDesc": "Traduza texto para código Morse ITU e vice-versa com reprodução de tons ao vivo via Web Audio."
+    },
+    "mortgage-calculator": {
+      "name": "Calculadora de hipoteca",
+      "shortDesc": "Estime pagamentos mensais PITI de financiamento imobiliário incluindo imposto predial, seguro, PMI, condomínio e amortização completa."
+    },
+    "mute-video": {
+      "name": "Silenciar vídeo (remover áudio)",
+      "shortDesc": "Remova a faixa de áudio de qualquer vídeo localmente no navegador e exporte um arquivo WebM ou MP4 silencioso."
+    },
+    "nanoid-generator": {
+      "name": "Gerador de NanoID",
+      "shortDesc": "Gere strings NanoID criptograficamente fortes com tamanhos, alfabetos e estatísticas de entropia personalizados."
+    },
+    "neo-brutalism-generator": {
+      "name": "Gerador CSS de Neobrutalismo",
+      "shortDesc": "Gere estilos de cartão neobrutalistas marcantes com bordas espessas, sombras sólidas deslocadas e estados hover táteis."
+    },
+    "neumorphism-generator": {
+      "name": "Gerador CSS de Neumorfismo",
+      "shortDesc": "Crie superfícies soft-UI planas, côncavas, convexas e pressionadas com elevações calibradas de luz e sombra duplas."
+    },
+    "noise-generator": {
+      "name": "Gerador de ruído branco, rosa e marrom",
+      "shortDesc": "Sintetize ruído branco, rosa ou marrom determinístico para foco, mascaramento ou calibração acústica com exportação WAV."
+    },
+    "noise-texture-generator": {
+      "name": "Gerador de textura de ruído",
+      "shortDesc": "Sintetize texturas procedurais de granulação monocromáticas ou coloridas no Canvas e exporte ladrilhos PNG nítidos."
+    },
+    "normalize-audio": {
+      "name": "Normalizador de volume de áudio",
+      "shortDesc": "Normalize os níveis de áudio por alvo de pico ou RMS em dBFS localmente no navegador sem distorção."
+    },
+    "number-base-converter": {
+      "name": "Conversor de bases numéricas",
+      "shortDesc": "Converta inteiros e frações entre qualquer base de 2 a 36 com precisão BigInt para valores arbitrariamente grandes."
+    },
+    "number-to-words": {
+      "name": "Conversor de números para extenso",
+      "shortDesc": "Escreva por extenso inteiros, decimais, números negativos e grandes valores em escala internacional em palavras cardinais e ordinais em inglês."
+    },
+    "octal-converter": {
+      "name": "Conversor octal",
+      "shortDesc": "Converta texto UTF-8 para representações de bytes octais em base 8 e decodifique sequências octais para texto."
+    },
+    "og-image-maker": {
+      "name": "Criador de imagem OG",
+      "shortDesc": "Crie imagens de prévia Open Graph de 1200×630 e gere meta tags HTML og: e twitter: prontas para colar."
+    },
+    "pace-calculator": {
+      "name": "Calculadora de ritmo de corrida",
+      "shortDesc": "Calcule ritmo de corrida, tempo total ou distância em km e milhas com velocidade e projeções de parciais até a maratona."
+    },
+    "packing-slip": {
+      "name": "Gerador de romaneio de entrega",
+      "shortDesc": "Produza romaneios de depósito com quantidades por SKU, contagem de caixas, peso dos itens e PDF imprimível."
+    },
+    "palette-generator": {
+      "name": "Gerador de paletas de cores",
+      "shortDesc": "Gere paletas harmônicas análogas, complementares, triádicas, divididas, monocromáticas e de tons com exportação CSS e SVG."
+    },
+    "paragraph-counter": {
+      "name": "Contador de parágrafos",
+      "shortDesc": "Conte parágrafos e inspecione a média de palavras, frases e caracteres por bloco."
+    },
+    "pascal-case": {
+      "name": "Conversor PascalCase",
+      "shortDesc": "Transforme palavras, kebab-case ou snake_case em nomes de classes e componentes em PascalCase."
+    },
+    "passphrase-generator": {
+      "name": "Gerador de frase-senha",
+      "shortDesc": "Crie frases-senha memoráveis de alta entropia com múltiplas palavras usando crypto.getRandomValues e separadores personalizáveis."
+    },
+    "password-generator": {
+      "name": "Gerador de senhas",
+      "shortDesc": "Gere senhas criptograficamente aleatórias com garantia de classes de caracteres, filtro de ambiguidade e medidor de entropia."
+    },
+    "path-case": {
+      "name": "Conversor path/case",
+      "shortDesc": "Converta frases e identificadores em segmentos path/case em minúsculas separados por barra."
+    },
+    "pattern-generator": {
+      "name": "Gerador de padrões SVG",
+      "shortDesc": "Crie padrões SVG contínuos e repetíveis com motivos de bolinhas, listras, hachuras, ondas, triângulos e hexágonos."
+    },
+    "pdf-add-date": {
+      "name": "Adicionar data ao PDF",
+      "shortDesc": "Carimbe datas formatadas e rótulos personalizados nas páginas de PDF selecionadas com posição, tamanho de fonte e caixa de borda configuráveis."
+    },
+    "pdf-annotate": {
+      "name": "Anotador de PDF",
+      "shortDesc": "Destaque trechos, desenhe à mão livre e insira retângulos, círculos, setas e notas de texto diretamente nas páginas do PDF."
+    },
+    "pdf-attachments": {
+      "name": "Gerenciador de anexos de PDF",
+      "shortDesc": "Inspecione, extraia e baixe arquivos incorporados dentro de qualquer PDF ou anexe novos arquivos locais."
+    },
+    "pdf-bates": {
+      "name": "Numeração Bates para PDF",
+      "shortDesc": "Aplique numeração jurídica sequencial Bates com prefixo personalizado, dígitos preenchidos com zeros, sufixo e posicionamento nos cantos."
+    },
+    "pdf-booklet": {
+      "name": "Imposição de livreto PDF",
+      "shortDesc": "Organize páginas de PDF em cadernos de livreto 2-up com dobra central preenchidos para múltiplos de quatro."
+    },
+    "pdf-change-password": {
+      "name": "Alterar senha do PDF",
+      "shortDesc": "Desbloqueie um PDF criptografado com sua senha atual e recriptografe-o com credenciais e permissões atualizadas."
+    },
+    "pdf-color-space": {
+      "name": "Inspetor de espaço de cor do PDF",
+      "shortDesc": "Detecte DeviceRGB, DeviceCMYK, DeviceGray, ICCBased e operadores vetoriais de cor em todas as páginas."
+    },
+    "pdf-compare": {
+      "name": "Comparar dois PDFs",
+      "shortDesc": "Compare dois documentos PDF lado a lado com telas visuais de diferença de pixels e diffs de texto linha por linha."
+    },
+    "pdf-compress": {
+      "name": "Comprimir PDF",
+      "shortDesc": "Reduza o tamanho do arquivo PDF localmente usando predefinições Tela 72dpi, Ebook 150dpi ou fluxos de objetos sem perdas."
+    },
+    "pdf-crop": {
+      "name": "Recortar páginas de PDF",
+      "shortDesc": "Apare margens superiores, direitas, inferiores e esquerdas indesejadas de forma limpa em pontos, milímetros ou polegadas."
+    },
+    "pdf-delete-blank": {
+      "name": "Remover páginas em branco de PDF",
+      "shortDesc": "Detecte e exclua páginas digitalizadas vazias ou em branco usando análise local de texto e variância de pixels."
+    },
+    "pdf-delete-pages": {
+      "name": "Excluir páginas de PDF",
+      "shortDesc": "Selecione páginas específicas ou intervalos de páginas em uma grade de miniaturas de PDF e exporte o documento restante."
+    },
+    "pdf-duplicate": {
+      "name": "Duplicar páginas de PDF",
+      "shortDesc": "Clone páginas selecionadas de um PDF ou repita um documento inteiro várias vezes em uma única passagem local."
+    },
+    "pdf-editor": {
+      "name": "Editor de PDF",
+      "shortDesc": "Adicione caixas de texto, desenhos à mão livre, formas, destaques e assinaturas em qualquer página de PDF com desfazer/refazer completo e exportação limpa."
+    },
+    "pdf-extract": {
+      "name": "Extrair páginas de PDF",
+      "shortDesc": "Escolha páginas individuais ou intervalos personalizados para montar um novo documento PDF independente e limpo."
+    },
+    "pdf-extract-odd-even": {
+      "name": "Extrair páginas ímpares ou pares do PDF",
+      "shortDesc": "Separe páginas de PDF de numeração ímpar e par em arquivos individuais ou em um pacote ZIP combinado."
+    },
+    "pdf-flatten": {
+      "name": "Achatar formulários e camadas de PDF",
+      "shortDesc": "Achate campos interativos AcroForm ou converta páginas em folhas PDF rasterizadas estáticas offline."
+    },
+    "pdf-fonts": {
+      "name": "Inspetor de fontes do PDF",
+      "shortDesc": "Liste todas as fontes incorporadas e subconjuntos, subtipos, codificações e uso por página dentro de um documento PDF."
+    },
+    "pdf-header-footer": {
+      "name": "Cabeçalho e rodapé de PDF",
+      "shortDesc": "Insira cabeçalhos e rodapés personalizáveis à esquerda, ao centro e à direita com tokens dinâmicos de página, total, data e título."
+    },
+    "pdf-images": {
+      "name": "Extrair imagens do PDF",
+      "shortDesc": "Extraia imagens raster incorporadas de páginas PDF via inspeção de operadores PDF.js e baixe individualmente ou em ZIP."
+    },
+    "pdf-inspector": {
+      "name": "Inspetor de PDF",
+      "shortDesc": "Execute uma auditoria local abrangente de metadados, estrutura, fontes, tamanhos de página, cores e bytes de fluxo de PDFs."
+    },
+    "pdf-interleave": {
+      "name": "Intercalar dois PDFs",
+      "shortDesc": "Alterne páginas de dois arquivos PDF com opção de inverter a ordem do fluxo B para alimentadores duplex de scanner."
+    },
+    "pdf-margins": {
+      "name": "Adicionar margens ao PDF",
+      "shortDesc": "Expanda as telas das páginas PDF com preenchimento superior, direito, inferior e esquerdo personalizado e cor de fundo."
+    },
+    "pdf-merge": {
+      "name": "Juntar arquivos PDF",
+      "shortDesc": "Combine múltiplos documentos PDF na ordem desejada com seleção opcional de intervalo de páginas por arquivo."
+    },
+    "pdf-n-up": {
+      "name": "Layout em grade N-Up para PDF",
+      "shortDesc": "Disponha 2, 4, 6 ou 9 páginas de PDF por folha em papel A4 ou Carta com espaçamentos configuráveis."
+    },
+    "pdf-organizer": {
+      "name": "Organizador visual de páginas PDF",
+      "shortDesc": "Reordene, gire, duplique, insira páginas em branco e remova páginas usando miniaturas locais ao vivo."
+    },
+    "pdf-page-counter": {
+      "name": "Contador de páginas de PDF",
+      "shortDesc": "Conte páginas de PDF instantaneamente e veja resumos de orientação retrato, paisagem e tamanho de arquivo offline."
+    },
+    "pdf-page-dimensions": {
+      "name": "Dimensões de página do PDF",
+      "shortDesc": "Meça cada página em pontos, milímetros e polegadas com rotação, orientação e correspondência de tamanho de papel."
+    },
+    "pdf-page-numbers": {
+      "name": "Números de página em PDF",
+      "shortDesc": "Adicione numeração arábica ou romana em 6 posições de canto ou centro com deslocamento inicial e opção de pular a primeira página."
+    },
+    "pdf-presentation": {
+      "name": "Modo de apresentação de PDF",
+      "shortDesc": "Apresente slides em PDF em tela cheia sem distrações com navegação por teclado e cronômetro de orador integrado."
+    },
+    "pdf-protect": {
+      "name": "Proteger PDF com senha",
+      "shortDesc": "Criptografe qualquer PDF localmente com senha de abertura do usuário, senha opcional do proprietário e sinalizadores de permissão."
+    },
+    "pdf-redact": {
+      "name": "Censurar PDF",
+      "shortDesc": "Pesquise texto ou desenhe caixas de censura e rasterize permanentemente as páginas censuradas em 200+ DPI para que nenhum texto oculto permaneça."
+    },
+    "pdf-remove-metadata": {
+      "name": "Remover metadados do PDF",
+      "shortDesc": "Remova atributos do dicionário Info e fluxos de metadados XMP de PDFs para compartilhamento privado limpo."
+    },
+    "pdf-reorder": {
+      "name": "Reordenar páginas do PDF",
+      "shortDesc": "Arraste e solte ou mova passo a passo miniaturas de páginas PDF em qualquer sequência personalizada e salve localmente."
+    },
+    "pdf-resize": {
+      "name": "Redimensionar dimensões da página PDF",
+      "shortDesc": "Escale e centralize páginas PDF para A4, Carta, Ofício, A3, A5, Tabloide ou dimensões personalizadas."
+    },
+    "pdf-restrict": {
+      "name": "Restringir permissões do PDF",
+      "shortDesc": "Bloqueie permissões de impressão, cópia, edição e preenchimento de formulários com uma senha de proprietário e sem solicitação na abertura."
+    },
+    "pdf-reverse": {
+      "name": "Inverter ordem das páginas do PDF",
+      "shortDesc": "Inverta todas as páginas de um documento PDF da última para a primeira em uma única operação local instantânea."
+    },
+    "pdf-rotate": {
+      "name": "Girar páginas do PDF",
+      "shortDesc": "Gire todas as páginas ou páginas individuais em 90, 180 ou 270 graus com prévias de ângulo ao vivo."
+    },
+    "pdf-screenshot": {
+      "name": "Captura de página do PDF",
+      "shortDesc": "Capture instantâneos PNG, JPG ou WebP em alta resolução de páginas PDF em escala 1x, 2x ou 3x localmente."
+    },
+    "pdf-sign": {
+      "name": "Assinar PDF",
+      "shortDesc": "Desenhe, digite ou envie uma assinatura PNG e posicione-a com precisão em qualquer página do PDF antes de exportar localmente."
+    },
+    "pdf-size-analyzer": {
+      "name": "Analisador de tamanho do PDF",
+      "shortDesc": "Detalhe quantos bytes um PDF gasta com imagens, fontes, fluxos de conteúdo de página, metadados e estrutura."
+    },
+    "pdf-split": {
+      "name": "Dividir documento PDF",
+      "shortDesc": "Divida um PDF por intervalos de páginas personalizados, a cada N páginas ou em páginas avulsas com exportação ZIP em um clique."
+    },
+    "pdf-structure": {
+      "name": "Árvore de estrutura do PDF",
+      "shortDesc": "Explore o Catalog interno do PDF, árvore Pages, Outlines, campos AcroForm e contagens de objetos indiretos."
+    },
+    "pdf-studio": {
+      "name": "Estúdio PDF",
+      "shortDesc": "Espaço de trabalho completo para PDF para anotar, assinar, adicionar texto, girar, reordenar e excluir páginas offline no navegador."
+    },
+    "pdf-to-html": {
+      "name": "Conversor PDF para HTML",
+      "shortDesc": "Reconstrua títulos, parágrafos e listas a partir das posições do texto do PDF em HTML higienizado e baixável."
+    },
+    "pdf-to-images": {
+      "name": "Conversor PDF para imagens",
+      "shortDesc": "Renderize páginas PDF em imagens PNG, JPG ou WebP em escala de DPI selecionável e exporte todas as páginas como ZIP."
+    },
+    "pdf-to-jpg": {
+      "name": "Conversor PDF para JPG",
+      "shortDesc": "Converta páginas PDF em imagens JPEG comprimidas com qualidade ajustável, escala 1x/2x/3x e exportação ZIP."
+    },
+    "pdf-to-png": {
+      "name": "Conversor PDF para PNG",
+      "shortDesc": "Rasterize páginas PDF em imagens PNG sem perdas com transparência opcional e download em lote via ZIP."
+    },
+    "pdf-to-text": {
+      "name": "Extrator de texto de PDF",
+      "shortDesc": "Extraia texto simples limpo em ordem de leitura com reconstrução de parágrafos de qualquer PDF localmente."
+    },
+    "pdf-to-webp": {
+      "name": "Conversor PDF para WebP",
+      "shortDesc": "Converta páginas PDF em imagens WebP leves em escala 1x/2x/3x com controle de qualidade e exportação em arquivo ZIP."
+    },
+    "pdf-unlock": {
+      "name": "Desbloquear PDF",
+      "shortDesc": "Autentique um PDF protegido por senha localmente e exporte uma cópia desbloqueada limpa sem pedir senha."
+    },
+    "pdf-version": {
+      "name": "Verificador de versão do PDF",
+      "shortDesc": "Inspecione a versão do cabeçalho do PDF, substituição /Version do catálogo, linearização e estrutura de fluxo XRef."
+    },
+    "pdf-viewer": {
+      "name": "Visualizador de PDF",
+      "shortDesc": "Leia PDFs multipágina diretamente no navegador com controles de zoom, navegação de páginas e busca de texto completo."
+    },
+    "pdf-watermark": {
+      "name": "Marca d'água em PDF",
+      "shortDesc": "Aplique marcas d'água de texto diagonais, centralizadas ou em ladrilho nas páginas do PDF com opacidade, cor, rotação e intervalo personalizáveis."
+    },
+    "pdf-word-counter": {
+      "name": "Contador de palavras de PDF",
+      "shortDesc": "Conte palavras, caracteres, linhas e tempo estimado de leitura por página em qualquer documento PDF."
+    },
+    "percentage-calculator": {
+      "name": "Calculadora de porcentagem",
+      "shortDesc": "Calcule X% de Y, qual porcentagem X representa de Y e encontre o valor original a partir de uma porcentagem com soma e subtração."
+    },
+    "percentage-change": {
+      "name": "Calculadora de variação percentual",
+      "shortDesc": "Meça aumento ou redução percentual, variação absoluta, fator multiplicador e diferença percentual simétrica."
+    },
+    "percentile-calculator": {
+      "name": "Calculadora de percentis",
+      "shortDesc": "Calcule qualquer percentil com interpolação linear, quartis, AIQ, tabelas P1-P99 e postos percentis."
+    },
+    "phone-mockup": {
+      "name": "Mockup de smartphone",
+      "shortDesc": "Coloque capturas de tela móveis em uma moldura vetorial de smartphone com Dynamic Island, fundo em gradiente e exportação PNG."
+    },
+    "photo-editor": {
+      "name": "Estúdio editor de fotos",
+      "shortDesc": "Ajuste brilho, contraste, saturação, desfoque, recorte, rotação, espelhamento, desenho a pincel e anotações de texto com desfazer/refazer."
+    },
+    "photo-to-sketch": {
+      "name": "Foto para desenho a lápis",
+      "shortDesc": "Converta fotografias em esboços desenhados a lápis usando desfoque gaussiano e mesclagem Color Dodge."
+    },
+    "pin-generator": {
+      "name": "Gerador de PIN",
+      "shortDesc": "Gere códigos PIN numéricos aleatórios com proteções opcionais contra padrões de dígitos repetidos e sequenciais."
+    },
+    "pixel-art-maker": {
+      "name": "Criador de Pixel Art",
+      "shortDesc": "Transforme qualquer imagem em pixel art retrô de 8 bits com quantização de paleta median-cut e pontilhamento Floyd-Steinberg."
+    },
+    "placeholder-image": {
+      "name": "Gerador de imagem placeholder",
+      "shortDesc": "Gere gráficos placeholder SVG e PNG de tamanho personalizado com padrões sólidos, de grade, diagonais ou quadriculados."
+    },
+    "png-to-jpg": {
+      "name": "Conversor PNG para JPG",
+      "shortDesc": "Converta imagens PNG para JPG com qualidade personalizada e cor de fundo selecionável para áreas transparentes."
+    },
+    "png-to-webp": {
+      "name": "Conversor PNG para WebP",
+      "shortDesc": "Converta imagens PNG para WebP preservando a transparência alfa e reduzindo o tamanho do arquivo localmente."
+    },
+    "pomodoro-timer": {
+      "name": "Temporizador Pomodoro",
+      "shortDesc": "Mantenha o foco com intervalos personalizáveis de trabalho, pausa curta e pausa longa, além de alerta sonoro opcional via Web Audio."
+    },
+    "posterize-image": {
+      "name": "Posterizar imagem",
+      "shortDesc": "Reduza os níveis tonais por canal de cor para criar efeitos gráficos nítidos de pôster e pop-art."
+    },
+    "pptx-to-pdf": {
+      "name": "Conversor PPTX para PDF",
+      "shortDesc": "Descompacte apresentações PowerPoint (.pptx) localmente, analise o XML dos slides e notas do orador e exporte slides em PDF 16:9."
+    },
+    "prime-checker": {
+      "name": "Verificador de números primos",
+      "shortDesc": "Teste primalidade com verificações determinísticas BigInt, extraia fatoração prima, número de divisores e primos anterior e próximo."
+    },
+    "profile-picture-maker": {
+      "name": "Criador de foto de perfil",
+      "shortDesc": "Enquadre avatares sociais circulares de 800×800 com anéis de borda personalizáveis, zoom e deslocamento, e exportação PNG transparente ou JPG."
+    },
+    "profit-margin": {
+      "name": "Calculadora de margem de lucro",
+      "shortDesc": "Analise lucro bruto, margem bruta, margem líquida após despesas operacionais e faixas de preço para margem-alvo."
+    },
+    "proforma-invoice": {
+      "name": "Gerador de fatura proforma",
+      "shortDesc": "Gere faturas proforma pré-embarque com Incoterms, frete, códigos HS e exportação em PDF multipágina."
+    },
+    "proportion-calculator": {
+      "name": "Solucionador de proporções",
+      "shortDesc": "Resolva proporções A/B = C/D para qualquer variável desconhecida usando multiplicação cruzada exata e aritmética passo a passo."
+    },
+    "purchase-order": {
+      "name": "Gerador de pedido de compra",
+      "shortDesc": "Elabore pedidos formais de compra para fornecedores com SKUs, datas de entrega, termos de envio e PDFs baixáveis."
+    },
+    "px-to-rem": {
+      "name": "Conversor de PX para REM",
+      "shortDesc": "Converta entre px, rem, em, pt e porcentagem ou reescreva em lote valores em pixels CSS com tamanho raiz personalizado."
+    },
+    "qr-generator": {
+      "name": "Gerador de código QR",
+      "shortDesc": "Gere códigos QR personalizáveis para URLs ou textos com controles de correção de erro e exportação SVG/PNG."
+    },
+    "qr-scanner": {
+      "name": "Leitor de código QR",
+      "shortDesc": "Decodifique códigos QR localmente a partir de imagens enviadas ou vídeo ao vivo da webcam sem nenhum envio externo."
+    },
+    "quadratic-solver": {
+      "name": "Solucionador de equação quadrática",
+      "shortDesc": "Resolva ax² + bx + c = 0 para raízes reais ou complexas conjugadas, discriminante, coordenadas do vértice e intercepto Y."
+    },
+    "query-string-builder": {
+      "name": "Construtor de query string",
+      "shortDesc": "Monte query strings codificadas para URL e URLs completas a partir de pares chave-valor com opções de ordenação e espaçamento."
+    },
+    "query-string-parser": {
+      "name": "Analisador de query string",
+      "shortDesc": "Decodifique query strings de URL em tabelas planas de chave-valor, arrays repetidos e JSON aninhado com colchetes."
+    },
+    "quote-generator": {
+      "name": "Gerador de orçamentos",
+      "shortDesc": "Monte estimativas detalhadas de projetos e orçamentos para clientes com datas de validade, prévia A4 ao vivo e exportação em PDF."
+    },
+    "random-base64": {
+      "name": "Gerador de Base64 aleatório",
+      "shortDesc": "Gere sequências de bytes criptograficamente aleatórias formatadas como Base64 padrão ou Base64URL seguro para URL."
+    },
+    "random-color": {
+      "name": "Gerador de cores aleatórias",
+      "shortDesc": "Gere cores e paletas criptograficamente aleatórias com valores HEX, RGB, HSL e dicas de contraste."
+    },
+    "random-hex": {
+      "name": "Gerador de hexadecimal aleatório",
+      "shortDesc": "Gere chaves hexadecimais aleatórias, salts e strings de bytes com opções de maiúsculas, delimitador e prefixo 0x."
+    },
+    "random-name": {
+      "name": "Gerador de nomes aleatórios",
+      "shortDesc": "Gere nomes completos realistas, primeiros nomes e identificadores sociais localmente usando aleatoriedade Web Crypto."
+    },
+    "random-number": {
+      "name": "Gerador de números aleatórios",
+      "shortDesc": "Gere inteiros ou decimais imparciais com limites personalizados, unicidade e ordenação via crypto.getRandomValues."
+    },
+    "random-picker": {
+      "name": "Sorteador e embaralhador aleatório",
+      "shortDesc": "Escolha de forma justa um ou mais vencedores ou embaralhe qualquer lista personalizada usando amostragem criptograficamente uniforme."
+    },
+    "random-string": {
+      "name": "Gerador de strings aleatórias",
+      "shortDesc": "Gere strings aleatórias imparciais a partir de conjuntos alfanuméricos, Base58, Base32, seguros para URL ou personalizados."
+    },
+    "ratio-calculator": {
+      "name": "Calculadora de razão",
+      "shortDesc": "Simplifique razões A:B, gere razões equivalentes escaladas, calcule fatias percentuais e divida totais proporcionalmente."
+    },
+    "reading-time": {
+      "name": "Calculadora de tempo de leitura",
+      "shortDesc": "Estime a duração de leitura silenciosa e fala ao vivo com predefinições personalizáveis de velocidade em PPM."
+    },
+    "receipt-generator": {
+      "name": "Gerador de recibos",
+      "shortDesc": "Emita recibos de pagamento quitado com referências do método de pagamento, totais de impostos e PDFs imprimíveis."
+    },
+    "regex-escape": {
+      "name": "Escape e desescape de Regex",
+      "shortDesc": "Escape com segurança strings literais para expressões regulares ou reverta literais regex para texto."
+    },
+    "regex-library": {
+      "name": "Biblioteca de padrões Regex",
+      "shortDesc": "Explore expressões regulares testadas e seguras contra ReDoS para e-mails, URLs, IPv4, UUIDs, SemVer e mais."
+    },
+    "regex-match-extractor": {
+      "name": "Extrator de correspondências Regex",
+      "shortDesc": "Extraia todas as correspondências regex ou grupos de captura em listas deduplicadas, arrays JSON ou CSV."
+    },
+    "regex-splitter": {
+      "name": "Divisor por Regex",
+      "shortDesc": "Divida texto bruto usando expressões regulares com aparamento, filtro de itens vazios e exportação JSON/CSV."
+    },
+    "regex-tester": {
+      "name": "Testador de Regex",
+      "shortDesc": "Teste expressões regulares com destaque ao vivo das correspondências, grupos de captura, prévia de substituição e proteção ReDoS."
+    },
+    "relative-time": {
+      "name": "Formatador de tempo relativo",
+      "shortDesc": "Formate timestamps em expressões localizadas de tempo relativo (longo, curto, estreito) usando Intl.RelativeTimeFormat."
+    },
+    "remove-background": {
+      "name": "Remover fundo da imagem",
+      "shortDesc": "Remova regiões de fundo uniformes ou clicadas via amostragem de cantos e preenchimento suavizado para PNG transparente."
+    },
+    "remove-duplicate-lines": {
+      "name": "Remover linhas duplicadas",
+      "shortDesc": "Remova linhas repetidas preservando a ordem original e opções de diferenciação entre maiúsculas e minúsculas."
+    },
+    "remove-empty-lines": {
+      "name": "Remover linhas vazias",
+      "shortDesc": "Remova de forma limpa linhas em branco e com apenas espaços de textos colados ou logs."
+    },
+    "remove-extra-spaces": {
+      "name": "Remover espaços extras",
+      "shortDesc": "Recolha espaços e tabulações repetidos, apare bordas das linhas e organize linhas em branco."
+    },
+    "remove-metadata": {
+      "name": "Remover metadados de imagem",
+      "shortDesc": "Remova EXIF, GPS, XMP e blocos de texto PNG de forma limpa no nível binário ou recodificando em um canvas limpo."
+    },
+    "remove-silence": {
+      "name": "Removedor de silêncio e corte automático",
+      "shortDesc": "Detecte e corte automaticamente pausas silenciosas abaixo de um limiar em decibéis e duração mínima."
+    },
+    "remove-white-background": {
+      "name": "Remover fundo branco",
+      "shortDesc": "Torne fundos de papel branco ou estúdio transparentes com modos de preenchimento contíguo ou limiar global."
+    },
+    "repeated-phrase-finder": {
+      "name": "Localizador de frases repetidas",
+      "shortDesc": "Descubra frases n-gram recorrentes de 2 a 8 palavras em rascunhos com tabelas de frequência e exportação CSV."
+    },
+    "resolution-calculator": {
+      "name": "Calculadora de resolução",
+      "shortDesc": "Analise dimensões em pixels para contagem de megapixels, proporção simplificada, pixels diagonais, escala e tamanho de impressão."
+    },
+    "responsive-font-calculator": {
+      "name": "Calculadora de fonte responsiva",
+      "shortDesc": "Gere escalas tipográficas de celular a desktop com alturas de linha correspondentes e tokens fluidos CSS clamp()."
+    },
+    "revenue-calculator": {
+      "name": "Calculadora de receita",
+      "shortDesc": "Calcule receita bruta e líquida de vendas, descontos, impostos, taxa anualizada MRR/ARR e projeções de volume."
+    },
+    "reverse-audio": {
+      "name": "Inverter áudio",
+      "shortDesc": "Inverta qualquer buffer de amostra de áudio de trás para frente no tempo com prévia instantânea e download em WAV."
+    },
+    "reverse-lines": {
+      "name": "Inverter linhas",
+      "shortDesc": "Inverta a ordem das linhas de qualquer bloco de texto ou lista de baixo para cima."
+    },
+    "roas-calculator": {
+      "name": "Calculadora de ROAS",
+      "shortDesc": "Avalie o Retorno sobre Gasto com Anúncios, ACoS, lucro líquido após CMV e metas de ROAS de equilíbrio."
+    },
+    "roi-calculator": {
+      "name": "Calculadora de ROI",
+      "shortDesc": "Calcule o Retorno sobre Investimento, ROI anualizado, múltiplos de retorno e cenários compostos de vários anos."
+    },
+    "roman-numerals": {
+      "name": "Conversor de algarismos romanos",
+      "shortDesc": "Converta bidirecionalmente entre inteiros arábicos e algarismos romanos canônicos, incluindo notação estendida de milhares."
+    },
+    "rot13": {
+      "name": "Cifra ROT13 / ROT47",
+      "shortDesc": "Aplique a rotação simétrica clássica de letras ROT13 ou a transformação completa de ASCII imprimível ROT47."
+    },
+    "rounded-corners": {
+      "name": "Criador de cantos arredondados em imagem",
+      "shortDesc": "Adicione cantos arredondados suaves a qualquer imagem com saída PNG transparente ou preenchimento de fundo personalizado."
+    },
+    "rsa-key-generator": {
+      "name": "Gerador de chaves RSA",
+      "shortDesc": "Gere pares de chaves RSA-OAEP e RSA-PSS de 2048 ou 4096 bits exportados como PEM, JWK e chaves OpenSSH."
+    },
+    "rule-of-72": {
+      "name": "Calculadora da Regra dos 72",
+      "shortDesc": "Estime tempos de duplicação e triplicação de investimentos usando a Regra dos 72 junto com fórmulas logarítmicas exatas."
+    },
+    "salary-calculator": {
+      "name": "Calculadora de salário",
+      "shortDesc": "Converta remuneração por hora, diária, semanal, quinzenal, mensal e anual com detalhamento bruto e líquido após impostos."
+    },
+    "savings-goal": {
+      "name": "Calculadora de meta de poupança",
+      "shortDesc": "Descubra o depósito mensal ou semanal necessário para atingir uma meta de economia com cronogramas interativos de progresso."
+    },
+    "scientific-calculator": {
+      "name": "Calculadora científica",
+      "shortDesc": "Avalie expressões matemáticas localmente com analisador recursivo seguro, trigonometria em DEG/RAD, logaritmos, potências e constantes."
+    },
+    "scientific-calculator-pro": {
+      "name": "Calculadora científica Pro",
+      "shortDesc": "Teclado científico programável completo com fita de histórico, tecla Ans, registradores de memória (MR/MC/M+/M-), trigonométricas hiperbólicas e nCr/nPr."
+    },
+    "screen-recorder": {
+      "name": "Gravador de tela",
+      "shortDesc": "Grave sua tela, janela ou aba do navegador localmente com áudio opcional do microfone e download instantâneo em WebM."
+    },
+    "screenshot-stitch-horizontal": {
+      "name": "Unir capturas de tela horizontalmente",
+      "shortDesc": "Junte múltiplas capturas de tela lado a lado na horizontal com ajuste opcional de altura, espaçamento e alinhamento."
+    },
+    "screenshot-stitch-vertical": {
+      "name": "Unir capturas de tela verticalmente",
+      "shortDesc": "Combine capturas de tela com rolagem ou em várias partes verticalmente em uma imagem contínua com alinhamento limpo."
+    },
+    "screenshot-studio": {
+      "name": "Estúdio de capturas de tela",
+      "shortDesc": "Embeleze capturas de tela com molduras neobrutalistas, fundos gradientes, cantos arredondados e sombras profundas."
+    },
+    "secret-generator": {
+      "name": "Gerador de segredos de API e .env",
+      "shortDesc": "Gere chaves de API, segredos de assinatura JWT, segredos de webhook, chaves AES-256 e pacotes .env prontos para uso."
+    },
+    "semver-calculator": {
+      "name": "Calculadora de faixas SemVer",
+      "shortDesc": "Incremente versões semânticas e avalie faixas com circunflexo, til, hífen e OR contra listas de versões."
+    },
+    "semver-parser": {
+      "name": "Analisador e comparador SemVer",
+      "shortDesc": "Analise strings SemVer 2.0.0 em componentes major, minor, patch, prerelease e build e compare precedência."
+    },
+    "sentence-case": {
+      "name": "Conversor para estilo de frase",
+      "shortDesc": "Coloque em maiúscula a primeira letra de cada frase mantendo o restante do texto em minúsculas."
+    },
+    "sentence-counter": {
+      "name": "Contador de frases",
+      "shortDesc": "Conte frases por segmentação sensível ao idioma e inspecione o tamanho mínimo, máximo e médio."
+    },
+    "sepia-filter": {
+      "name": "Filtro de tom sépia",
+      "shortDesc": "Aplique tonalidade sépia retrô aconchegante às fotos com intensidade de mistura ajustável."
+    },
+    "sharpen-image": {
+      "name": "Aumentar nitidez da imagem",
+      "shortDesc": "Realce detalhes finos e nitidez das bordas usando um kernel de convolução de nitidez 3x3 ajustável."
+    },
+    "shuffle-lines": {
+      "name": "Embaralhar linhas",
+      "shortDesc": "Randomize a ordem das linhas usando um embaralhamento Fisher-Yates imparcial."
+    },
+    "signature-extractor": {
+      "name": "Extrator de assinaturas",
+      "shortDesc": "Isole assinaturas manuscritas de papel fotografado em um PNG transparente limpo com recoloração opcional da tinta."
+    },
+    "simple-interest": {
+      "name": "Calculadora de juros simples",
+      "shortDesc": "Calcule acúmulo de juros simples, taxas diárias e mensais e valor total no vencimento."
+    },
+    "sip-calculator": {
+      "name": "Calculadora de SIP",
+      "shortDesc": "Projete o crescimento patrimonial em planos de investimento sistemático (SIP) com incremento anual opcional e cronogramas exportáveis."
+    },
+    "slug-generator": {
+      "name": "Gerador de slug de URL",
+      "shortDesc": "Gere slugs de URL limpos e otimizados para SEO com remoção de acentos, separadores personalizados e limite de tamanho."
+    },
+    "small-caps-text": {
+      "name": "Gerador de texto em versalete",
+      "shortDesc": "Transforme texto comum em tipografia Unicode nítida em ꜱᴍᴀʟʟ ᴄᴀᴘꜱ para títulos e legendas."
+    },
+    "smart-quotes": {
+      "name": "Conversor de aspas tipográficas",
+      "shortDesc": "Converta entre aspas retas ASCII e aspas curvas tipográficas e travessões."
+    },
+    "snake-case": {
+      "name": "Conversor snake_case",
+      "shortDesc": "Divida camelCase, espaços ou hífens em identificadores snake_case limpos em minúsculas."
+    },
+    "social-character-counter": {
+      "name": "Contador de caracteres para redes sociais",
+      "shortDesc": "Verifique o comprimento do texto ao vivo nos limites do X, Instagram, LinkedIn, TikTok, YouTube e Threads com contagem ponderada de URLs."
+    },
+    "social-image-maker": {
+      "name": "Criador de imagens para redes sociais",
+      "shortDesc": "Alterne entre predefinições de tamanho de plataformas sociais ou dimensões personalizadas com prévias ao vivo da área segura."
+    },
+    "social-image-resizer": {
+      "name": "Redimensionador para redes sociais",
+      "shortDesc": "Redimensione uma imagem para múltiplas proporções de redes sociais nos modos cover, contain ou fill e exporte um pacote ZIP localmente."
+    },
+    "solarize-image": {
+      "name": "Solarizar imagem",
+      "shortDesc": "Aplique a solarização clássica de laboratório Sabattier invertendo canais de pixels acima de um limiar de luminância."
+    },
+    "sort-lines": {
+      "name": "Ordenar linhas",
+      "shortDesc": "Ordene linhas alfabeticamente, naturalmente, numericamente ou por quantidade de caracteres."
+    },
+    "spacing-calculator": {
+      "name": "Calculadora de escala de espaçamento",
+      "shortDesc": "Monte sistemas consistentes de tokens de espaçamento lineares, geométricos, Fibonacci ou utilitários como variáveis CSS."
+    },
+    "speed-converter": {
+      "name": "Conversor de velocidade",
+      "shortDesc": "Converta m/s, km/h, mph, nós, pés por segundo, Mach e velocidade da luz localmente em tempo real."
+    },
+    "split-bill": {
+      "name": "Calculadora para dividir conta",
+      "shortDesc": "Divida contas de restaurante ou grupo igualmente com impostos, gorjeta, taxas extras e opções práticas de arredondamento."
+    },
+    "sprite-sheet-generator": {
+      "name": "Gerador de Sprite Sheet",
+      "shortDesc": "Empacote várias imagens em um único sprite sheet PNG com posições CSS geradas e mapa de quadros JSON."
+    },
+    "sql-formatter": {
+      "name": "Formatador SQL",
+      "shortDesc": "Formate consultas SQL nos dialetos PostgreSQL, MySQL, SQLite, BigQuery e T-SQL."
+    },
+    "sql-in-clause": {
+      "name": "Gerador de cláusula SQL IN",
+      "shortDesc": "Transforme listas de IDs ou strings em cláusulas de filtro SQL IN ou NOT IN prontas para colar."
+    },
+    "sql-insert-generator": {
+      "name": "Gerador de SQL INSERT",
+      "shortDesc": "Monte instruções SQL INSERT em lote a partir de registros tabulares CSV, TSV ou JSON."
+    },
+    "sql-minifier": {
+      "name": "Minificador SQL",
+      "shortDesc": "Compacte consultas SQL removendo comentários e espaços extras enquanto protege literais de string."
+    },
+    "ssh-key-generator": {
+      "name": "Gerador de chaves SSH",
+      "shortDesc": "Gere chaves públicas/privadas OpenSSH Ed25519, RSA e ECDSA com impressões digitais SHA-256 e MD5 offline."
+    },
+    "standard-deviation": {
+      "name": "Calculadora de desvio padrão",
+      "shortDesc": "Calcule desvio padrão amostral e populacional, variância, escores z e desvios passo a passo."
+    },
+    "statistics-calculator": {
+      "name": "Calculadora de estatísticas",
+      "shortDesc": "Execute estatística descritiva com média, mediana, moda, variância, quartis, outliers e histograma SVG."
+    },
+    "stereo-to-mono": {
+      "name": "Conversor estéreo para mono",
+      "shortDesc": "Reduza áudio estéreo para mono usando soma L+R, apenas canal esquerdo, apenas direito ou diferença L-R."
+    },
+    "stopwatch": {
+      "name": "Cronômetro e voltas",
+      "shortDesc": "Cronômetro de alta precisão no navegador com tempos parciais, deltas de volta e exportação CSV/JSON."
+    },
+    "strikethrough-text": {
+      "name": "Gerador de texto tachado",
+      "shortDesc": "Adicione sobreposições Unicode combinadas de tachado, barra ou til sobre caracteres em campos de texto simples."
+    },
+    "strip-html-tags": {
+      "name": "Remover tags HTML",
+      "shortDesc": "Extraia texto simples limpo de marcação HTML removendo blocos script e style."
+    },
+    "subnet-calculator": {
+      "name": "Calculadora de sub-rede IPv4",
+      "shortDesc": "Calcule rede IPv4, broadcast, máscara curinga, faixa de hosts utilizáveis, classe e layout binário a partir de CIDR ou máscara."
+    },
+    "svg-inspector": {
+      "name": "Inspetor de SVG",
+      "shortDesc": "Higienize marcação SVG com DOMPurify e inspecione viewBox, contagem de elementos, comandos path, IDs e cores da paleta."
+    },
+    "svg-optimizer": {
+      "name": "Otimizador de SVG",
+      "shortDesc": "Minifique e higienize arquivos SVG localmente removendo metadados, arredondando coordenadas e colapsando grupos vazios."
+    },
+    "svg-to-png": {
+      "name": "Conversor de SVG para PNG",
+      "shortDesc": "Higienize ilustrações SVG com DOMPurify e rasterize no Canvas em escala de 1x a 4x para download instantâneo em PNG."
+    },
+    "svg-tools": {
+      "name": "Estúdio e conversor SVG",
+      "shortDesc": "Kit completo local de SVG para higienizar, otimizar, inspecionar, codificar como Data URIs CSS, converter para React JSX ou exportar PNG."
+    },
+    "temperature-converter": {
+      "name": "Conversor de temperatura",
+      "shortDesc": "Converta Celsius, Fahrenheit, Kelvin, Rankine e Réaumur com verificação de zero absoluto e fórmulas exatas."
+    },
+    "text-analyzer": {
+      "name": "Analisador de texto",
+      "shortDesc": "Execute uma auditoria local completa do texto com índices de legibilidade, diversidade lexical e tabelas de frequência."
+    },
+    "text-cleaner": {
+      "name": "Limpador de texto",
+      "shortDesc": "Normalize quebras de linha, remova caracteres de largura zero e limpe espaçamentos desorganizados."
+    },
+    "text-diff": {
+      "name": "Comparador de texto (Diff)",
+      "shortDesc": "Compare dois blocos de texto lado a lado com diferenças por linha, palavra ou caractere e exportação de patch."
+    },
+    "text-favicon": {
+      "name": "Criador de Favicon com texto e emoji",
+      "shortDesc": "Crie favicons nítidos com texto, monograma ou emoji e exporte como SVG, PNG e ICO multitamanho."
+    },
+    "text-redactor": {
+      "name": "Censurador de PII e segredos em texto",
+      "shortDesc": "Mascare automaticamente e-mails, telefones, SSNs, cartões validados por Luhn, IPv4s, chaves de API e regex personalizadas seguras contra ReDoS."
+    },
+    "text-shadow-generator": {
+      "name": "Gerador de text-shadow CSS",
+      "shortDesc": "Aplique camadas de text-shadow CSS nítidas, retrô ou luminosas com controles tipográficos ao vivo e predefinições."
+    },
+    "text-to-pdf": {
+      "name": "Conversor de texto para PDF",
+      "shortDesc": "Converta texto simples em um PDF paginado A4 ou Carta Americana com fontes, margens e espaçamento entre linhas selecionáveis."
+    },
+    "thread-splitter": {
+      "name": "Divisor de threads",
+      "shortDesc": "Divida textos longos em postagens numeradas para X ou Threads em quebras inteligentes de palavras com marcadores 1/N, (1) ou 1. e cópia em um clique."
+    },
+    "threshold-image": {
+      "name": "Limiarização de imagem (Binária e Otsu)",
+      "shortDesc": "Binarize imagens usando limiar manual, variância automática de Otsu ou limiar local adaptativo com cores personalizadas."
+    },
+    "time-calculator": {
+      "name": "Calculadora de tempo",
+      "shortDesc": "Some e subtraia múltiplas durações HH:MM:SS ou HH:MM com saída em horas totais e horas decimais."
+    },
+    "timer": {
+      "name": "Temporizador",
+      "shortDesc": "Temporizador simples com predefinições rápidas, controles de pausa/retomada e alerta sonoro opcional via Web Audio."
+    },
+    "timestamp-converter": {
+      "name": "Conversor de Timestamp",
+      "shortDesc": "Converta entre épocas Unix (s/ms/us/ns), ISO 8601, RFC 2822, tempo relativo e fusos horários globais."
+    },
+    "timezone-converter": {
+      "name": "Conversor de fuso horário",
+      "shortDesc": "Converta datas e horários entre fusos horários IANA com deslocamentos sensíveis a horário de verão e exibição da diferença em horas."
+    },
+    "tip-calculator": {
+      "name": "Calculadora de gorjeta",
+      "shortDesc": "Calcule gorjetas de restaurante antes ou depois dos impostos e valores por pessoa com predefinições rápidas."
+    },
+    "title-case": {
+      "name": "Conversor para estilo de título",
+      "shortDesc": "Capitalize títulos usando regras editoriais de Title Case mantendo conectivos curtos em minúsculas."
+    },
+    "tone-generator": {
+      "name": "Gerador de sinais e tons",
+      "shortDesc": "Gere formas de onda puras de oscilador senoidal, quadrada, dente de serra ou triangular em frequências exatas com exportação WAV."
+    },
+    "totp-generator": {
+      "name": "Gerador TOTP 2FA",
+      "shortDesc": "Calcule códigos TOTP RFC 6238 SHA-1/256/512 com contagem regressiva ao vivo, código QR otpauth:// e verificação de token."
+    },
+    "trim-whitespace": {
+      "name": "Aparar espaços em branco",
+      "shortDesc": "Remova espaços em branco no início, no fim ou nas extremidades de todas as linhas."
+    },
+    "tsv-to-csv": {
+      "name": "TSV para CSV",
+      "shortDesc": "Converta planilhas TSV separadas por tabulação em saída CSV RFC 4180 separada por vírgula localmente."
+    },
+    "type-scale": {
+      "name": "Gerador de escala tipográfica modular",
+      "shortDesc": "Monte hierarquias tipográficas harmônicas da Segunda Menor à Proporção Áurea e exporte variáveis CSS."
+    },
+    "unicode-converter": {
+      "name": "Conversor de escape Unicode",
+      "shortDesc": "Converta entre texto UTF-8 e sequências de escape Unicode \\uXXXX, \\u{XXXXX} ou CSS."
+    },
+    "unicode-inspector": {
+      "name": "Inspetor Unicode",
+      "shortDesc": "Inspecione localmente o code point, bytes UTF-8, unidades UTF-16, bloco e escapes de cada caractere."
+    },
+    "unit-converter": {
+      "name": "Conversor de unidades de precisão",
+      "shortDesc": "Conversor offline completo para comprimento, peso, temperatura, área, volume, velocidade e bytes binários/SI."
+    },
+    "unit-price": {
+      "name": "Comparador de preço unitário",
+      "shortDesc": "Compare múltiplos tamanhos de embalagem e unidades (g, kg, oz, lb, mL, L, gal, itens) para identificar o melhor custo-benefício."
+    },
+    "unix-timestamp": {
+      "name": "Conversor de Timestamp Unix",
+      "shortDesc": "Converta segundos, milissegundos, microssegundos e nanossegundos da época Unix para datas em UTC e horário local."
+    },
+    "upc-barcode": {
+      "name": "Gerador de código de barras UPC-A",
+      "shortDesc": "Gere códigos de barras norte-americanos UPC-A de 12 dígitos com cálculo automático de dígito verificador e exportação SVG/PNG."
+    },
+    "uppercase": {
+      "name": "Conversor para MAIÚSCULAS",
+      "shortDesc": "Transforme instantaneamente todas as letras do seu texto ou arquivo enviado em caracteres maiúsculos."
+    },
+    "upside-down-text": {
+      "name": "Gerador de texto de cabeça para baixo",
+      "shortDesc": "Inverta letras, números e pontuação de cabeça para baixo com ordem de caracteres invertida ou mantida."
+    },
+    "url-cleaner": {
+      "name": "Limpador de rastreamento em URL",
+      "shortDesc": "Remova parâmetros UTM, fbclid, gclid e de rastreamento personalizado de listas de URLs de linha única ou múltipla."
+    },
+    "url-decoder": {
+      "name": "Decodificador de URL",
+      "shortDesc": "Decodifique componentes de URL com codificação percentual ou URIs completos de volta para strings UTF-8 legíveis."
+    },
+    "url-encoder": {
+      "name": "Codificador de URL",
+      "shortDesc": "Codifique parâmetros de consulta ou URLs completos com segurança usando codificação percentual UTF-8 no navegador."
+    },
+    "url-parser": {
+      "name": "Analisador de URL",
+      "shortDesc": "Divida qualquer URL em esquema, credenciais, host, porta, segmentos de caminho, parâmetros de consulta e fragmento."
+    },
+    "user-agent": {
+      "name": "Analisador de User-Agent",
+      "shortDesc": "Analise localmente sua string User-Agent atual ou personalizada para identificar navegador, motor, sistema operacional e dispositivo."
+    },
+    "utm-builder": {
+      "name": "Construtor de campanhas UTM",
+      "shortDesc": "Monte URLs de marketing marcadas com parâmetros de campanha utm_source, utm_medium, utm_campaign, term e content."
+    },
+    "utm-cleaner": {
+      "name": "Limpador de parâmetros UTM",
+      "shortDesc": "Remova tags de campanha utm_* de forma limpa em uma ou várias URLs mantendo os parâmetros funcionais da consulta."
+    },
+    "uuid-generator": {
+      "name": "Gerador e inspetor de UUID",
+      "shortDesc": "Gere lotes de UUIDs RFC 4122 v4 e RFC 9562 v7 ordenados por timestamp ou inspecione UUIDs existentes."
+    },
+    "vat-calculator": {
+      "name": "Calculadora de IVA e GST",
+      "shortDesc": "Adicione IVA/GST a preços líquidos ou extraia o imposto de totais brutos com predefinições globais de alíquotas."
+    },
+    "vcard-qr": {
+      "name": "QR de contato vCard",
+      "shortDesc": "Codifique detalhes de contato em um código QR vCard 3.0 escaneável com downloads em SVG e PNG."
+    },
+    "video-compress": {
+      "name": "Compressor de vídeo",
+      "shortDesc": "Reduza o tamanho do arquivo de vídeo diretamente no navegador ajustando taxa de bits alvo, escala de resolução e taxa de quadros."
+    },
+    "video-converter": {
+      "name": "Conversor de formato de vídeo",
+      "shortDesc": "Recodifique vídeos localmente entre contêineres WebM (VP9/VP8) e MP4 suportados pelo navegador sem nenhum envio."
+    },
+    "video-crop": {
+      "name": "Recortador de vídeo",
+      "shortDesc": "Recorte vídeos em limites de pixels personalizados ou predefinições de proporção 16:9, 9:16, 1:1 e 4:3 direto no navegador."
+    },
+    "video-frames": {
+      "name": "Extrator de quadros de vídeo",
+      "shortDesc": "Capture quadros estáticos de alta resolução em qualquer intervalo de tempo do vídeo como arquivos PNG/JPG individuais ou pacote ZIP."
+    },
+    "video-inspector": {
+      "name": "Inspetor de metadados e boxes de vídeo",
+      "shortDesc": "Analise boxes binários MP4/ISOBMFF e cabeçalhos WebM/EBML junto com resolução, duração, proporção e taxa de bits."
+    },
+    "video-resize": {
+      "name": "Redimensionador de vídeo",
+      "shortDesc": "Redimensione vídeos localmente no navegador para 1080p, 720p, 480p, 360p ou dimensões personalizadas com trava de proporção."
+    },
+    "video-rotate": {
+      "name": "Rotacionador e espelhador de vídeo",
+      "shortDesc": "Gire vídeos em 90°, 180° ou 270° e espelhe horizontal ou verticalmente com recodificação local em canvas."
+    },
+    "video-speed": {
+      "name": "Alterador de velocidade de vídeo",
+      "shortDesc": "Acelere ou desacelere a reprodução de vídeo de 0,25x a 4x e exporte o clipe ajustado diretamente no navegador."
+    },
+    "video-thumbnails": {
+      "name": "Miniaturas de vídeo e folha de contatos",
+      "shortDesc": "Gere grades de miniaturas com marcação de tempo e folhas de contatos ou pacotes ZIP baixáveis localmente."
+    },
+    "video-to-gif": {
+      "name": "Conversor de vídeo para GIF",
+      "shortDesc": "Converta qualquer clipe de vídeo ou trecho recortado em um GIF animado otimizado com FPS, largura e paleta personalizados."
+    },
+    "video-trim": {
+      "name": "Cortador de vídeo",
+      "shortDesc": "Apare clipes de vídeo para timestamps exatos de início e fim localmente no navegador e baixe o vídeo cortado."
+    },
+    "viewport-calculator": {
+      "name": "Calculadora de unidades de viewport",
+      "shortDesc": "Converta valores vw, vh, vmin, vmax e px em predefinições de viewport de celular, tablet e desktop."
+    },
+    "vignette-effect": {
+      "name": "Efeito vinheta",
+      "shortDesc": "Adicione sombreamento radial suave nas bordas com intensidade, raio interno, suavidade e cor de matiz configuráveis."
+    },
+    "voice-recorder": {
+      "name": "Gravador de voz no navegador",
+      "shortDesc": "Grave áudio do microfone com osciloscópio de forma de onda ao vivo e exporte gravações WAV ou WebM offline."
+    },
+    "volume-converter": {
+      "name": "Conversor de volume",
+      "shortDesc": "Converta litros, mililitros, metros cúbicos, galões americanos/imperiais, xícaras, pints e onças fluidas com precisão."
+    },
+    "webcam-photo": {
+      "name": "Cabine de fotos da webcam",
+      "shortDesc": "Tire fotos da sua webcam localmente com espelhamento, filtros visuais ao vivo, contagem regressiva e exportação PNG/JPG."
+    },
+    "webcam-recorder": {
+      "name": "Gravador de vídeo da webcam",
+      "shortDesc": "Grave vídeo e áudio do microfone pela webcam diretamente no navegador com prévia espelhada e download em WebM."
+    },
+    "webp-to-jpg": {
+      "name": "Conversor WebP para JPG",
+      "shortDesc": "Converta imagens WebP em arquivos JPG universais com qualidade e cor de fundo configuráveis."
+    },
+    "webp-to-png": {
+      "name": "Conversor WebP para PNG",
+      "shortDesc": "Converta imagens WebP em arquivos PNG sem perdas preservando a transparência diretamente no navegador."
+    },
+    "week-number": {
+      "name": "Consulta de número da semana ISO",
+      "shortDesc": "Consulte o número da semana ISO-8601, ano-semana, intervalo segunda–domingo, dia do ano e trimestre para qualquer data."
+    },
+    "weight-converter": {
+      "name": "Conversor de peso e massa",
+      "shortDesc": "Converta quilogramas, gramas, libras, onças, stones, quilates e toneladas métricas ou imperiais instantaneamente."
+    },
+    "weighted-average": {
+      "name": "Calculadora de média ponderada",
+      "shortDesc": "Calcule médias ponderadas em linhas rotuladas ou texto em lote com percentuais de peso e contribuição por item."
+    },
+    "whitespace-visualizer": {
+      "name": "Visualizador de espaços em branco",
+      "shortDesc": "Revele espaços ocultos (·), tabulações (→), quebras de linha (↵), espaços inquebráveis e caracteres de largura zero."
+    },
+    "wifi-qr": {
+      "name": "Gerador de QR de Wi-Fi",
+      "shortDesc": "Crie códigos QR instantâneos para conectar ao Wi-Fi em redes WPA/WPA2, WEP ou abertas offline."
+    },
+    "windows-window-frame": {
+      "name": "Moldura de janela Windows",
+      "shortDesc": "Envolva capturas de tela em uma moldura limpa de janela de desktop do Windows 11 com título, tema e gradiente de fundo personalizados."
+    },
+    "word-counter": {
+      "name": "Contador de palavras",
+      "shortDesc": "Conte palavras, vocabulário único, comprimento médio das palavras e palavras mais longas offline."
+    },
+    "working-days": {
+      "name": "Calculadora de dias úteis",
+      "shortDesc": "Conte dias úteis entre duas datas com dias de fim de semana configuráveis e exclusões de feriados personalizados."
+    },
+    "world-clock": {
+      "name": "Relógio mundial",
+      "shortDesc": "Acompanhe horários locais, datas e deslocamentos UTC ao vivo em cidades globais personalizáveis em tempo real."
+    },
+    "x-header-image": {
+      "name": "Criador de capa para X",
+      "shortDesc": "Crie banners de cabeçalho de perfil do X de 1500×500 com guias seguras para o avatar, fundos em gradiente e download local."
+    },
+    "x-post-image": {
+      "name": "Criador de imagem para post do X",
+      "shortDesc": "Gere imagens 16:9 de 1200×675 para a timeline do X com tipografia marcante, selos, véus sobre imagem e exportação PNG, JPG ou WebP."
+    },
+    "xml-formatter": {
+      "name": "Formatador XML",
+      "shortDesc": "Indente documentos XML de forma limpa preservando atributos, comentários e seções CDATA."
+    },
+    "xml-validator": {
+      "name": "Validador XML",
+      "shortDesc": "Verifique a boa formação de XML com diagnóstico exato de linha e coluna e estatísticas de estrutura."
+    },
+    "yaml-formatter": {
+      "name": "Formatador YAML",
+      "shortDesc": "Normalize arquivos de configuração YAML com indentação consistente, ordenação de chaves e suporte a múltiplos documentos."
+    },
+    "yaml-json": {
+      "name": "Conversor YAML / JSON",
+      "shortDesc": "Converta facilmente entre YAML e JSON com detecção automática do formato de entrada."
+    },
+    "youtube-banner-image": {
+      "name": "Criador de banner para YouTube",
+      "shortDesc": "Crie artes de canal do YouTube de 2560×1440 com guias alternáveis de zona segura para TV, desktop, tablet e celular."
+    },
+    "youtube-thumbnail-image": {
+      "name": "Criador de miniatura para YouTube",
+      "shortDesc": "Crie miniaturas de vídeo do YouTube de 1280×720 com alto contraste, guias para duração, selos e exportação instantânea."
+    },
+    "zip-browser": {
+      "name": "Navegador de arquivos ZIP",
+      "shortDesc": "Explore árvores de pastas ZIP, inspecione taxas de compressão, visualize entradas e extraia arquivos individuais."
+    },
+    "zip-create": {
+      "name": "Criar arquivo ZIP",
+      "shortDesc": "Empacote arquivos e entradas de texto personalizadas em um arquivo ZIP comprimido com nível Deflate configurável."
+    },
+    "zip-tool": {
+      "name": "Kit de ferramentas para arquivos ZIP",
+      "shortDesc": "Extraia, adicione, remova e recomprima entradas de arquivos ZIP localmente no navegador."
+    }
+  }
+}
