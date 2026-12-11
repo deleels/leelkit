@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, '..');
 const distExt = path.join(rootDir, 'dist-ext');
-const zipPath = path.join(rootDir, 'jellykit-site-ext.zip');
+const zipPath = path.join(rootDir, 'toolbox-ext.zip');
 const MAX_ZIP_BYTES = 2 * 1024 * 1024 * 1024; // 2 GiB CWS max
 
 if (!fs.existsSync(distExt)) {

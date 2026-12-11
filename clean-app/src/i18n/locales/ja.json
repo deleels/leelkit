@@ -9,12 +9,9 @@
     "home": "ホーム",
     "recent": "最近使ったツール",
     "favorites": "お気に入り",
-    "career": "キャリア＆スポンサー",
-    "contact": "お問い合わせ",
     "privacy": "プライバシー",
     "settings": "設定",
     "toolsHeading": "ツール",
-    "followOnX": "X でフォロー",
     "collapseSidebar": "サイドバーを折りたたむ",
     "expandSidebar": "サイドバーを展開",
     "allCount": "すべて ({count}) →",
@@ -83,15 +80,12 @@
   },
   "home": {
     "eyebrow": "ToolBox · ブラウザ上で動作",
-    "usersBadge": "3.0000000+ ユーザー",
     "headlinePart1": "必要なツールがすべて。",
     "headlinePart2": "すべてあなたの",
     "headlineHighlight": "ブラウザ内で。",
     "subcopyPrefix": "画像、PDF、データ、コード、ファイル。",
     "subcopyBold": "すべてお使いのブラウザ内で直接処理され、",
     "subcopySuffix": "ファイルがこの端末の外に出ることはありません。",
-    "ctaFollowX": "サーバー費用ゼロ — X でフォローする",
-    "ctaContact": "お問い合わせ",
     "dropBadge": "ユニバーサルドロップ",
     "dropTitle": "何でもドロップ",
     "dropSubtitle": "ファイル形式を自動で判定します。",
@@ -104,14 +98,6 @@
     "statCategoriesValue": "12",
     "statUploadsLabel": "アップロード",
     "statUploadsValue": "0",
-    "sponsoredBy": "スポンサー",
-    "sponsorSlots": "スポンサー枠",
-    "sponsorAvailable": "スポンサー枠 空きあり",
-    "sponsorTitle": "掲載のご相談は wickedcroc までメールでどうぞ",
-    "sponsorTitleUpper": "掲載のご相談は wickedcroc までメールでどうぞ",
-    "sponsorSub": "wickedcroc@gmail.com · 3.0000000+ ユーザー →",
-    "sponsorEmailArrow": "wickedcroc@gmail.com →",
-    "sponsorReach": "ToolBox の 3.0000000+ ユーザーにリーチ",
     "categoriesHeading": "12 のローカルカテゴリーから探す",
     "categoriesSub": "すべてのツールがブラウザのタブ内でオフライン動作します。",
     "popularHeading": "注目のローカルツール"
@@ -137,26 +123,6 @@
       "emptyTitle": "お気に入りはまだありません",
       "emptyDesc": "ツールのヘッダーやカードにあるスターアイコンをクリックしてローカルに保存できます。"
     },
-    "career": {
-      "title": "キャリア＆スポンサー",
-      "subtitle": "ToolBox へのスポンサー協賛や、サーバーレスなブラウザソフトウェアでの連携について。",
-      "reachBadge": "3.0000000+ ユーザー · 548+ ローカルツール · 100% オフライン＆プライベート",
-      "sponsorCardTitle": "スポンサー枠 空きあり",
-      "sponsorCardBody": "ToolBox はバックエンドサーバーもトラッキングも一切なしで動作します。開発者、デザイナー、ライター、プライバシー重視のユーザーへダッシュボード上から直接リーチできます。",
-      "sponsorCta": "スポンサー枠について wickedcroc にメールする",
-      "collabTitle": "オープンソース＆クラフト",
-      "collabBody": "Vishal Arora (@arorabuilds) が開発しています。スポンサー枠の掲載、ローカルファーストなツール連携の提案、コラボレーションにご興味がある場合は、メールまたは X からお気軽にご連絡ください。"
-    },
-    "contact": {
-      "title": "お問い合わせ",
-      "subtitle": "ご質問、不具合の報告、スポンサーのご相談、新ツールのリクエストなどをお受けしています。",
-      "emailTitle": "直接メール",
-      "emailDesc": "スポンサー協賛、フィードバック、プライバシーに関するお問い合わせで Vishal Arora へ最も早く連絡できます。",
-      "xTitle": "X でフォロー",
-      "xDesc": "@arorabuilds の最新情報、新しいオフラインブラウザツール、開発ログを公開中です。",
-      "githubTitle": "GitHub リポジトリ",
-      "githubDesc": "クリーンルーム実装のソースコード閲覧、Issue の登録、リリースの確認ができます。"
-    },
     "privacy": {
       "title": "プライバシーポリシー",
       "subtitle": "100% クライアントサイド実行。アップロードなし、アクセス解析なし、トラッキングなし。",
@@ -164,9 +130,9 @@
       "promiseBody": "ToolBox は、画像、PDF、音声、動画、CSV/JSON データ、暗号処理、LaTeX 文書を Web API と WebAssembly のみを使ってブラウザのタブ内で完結して処理します。",
       "storageTitle": "お使いの端末にローカル保存されるデータ",
       "storageItems": [
-        "UI 設定のため localStorage に jk_theme、jk_locale、jk_sidebar_collapsed、jk_support_dismissed を保存します。",
-        "素早い移動のため localStorage に jk_favorites と jk_recents（最近使ったスラッグ最大50件）を保存します。",
-        "任意の複数ファイル LaTeX プロジェクト、最近のファイル状態、キャッシュされたローカル TeX Live WASM バンドルのために IndexedDB に jellykit-local-db を保存します。"
+        "UI 設定のため localStorage に tb_theme、tb_locale、tb_sidebar_collapsed を保存します。",
+        "素早い移動のため localStorage に tb_favorites と tb_recents（最近使ったスラッグ最大50件）を保存します。",
+        "任意の複数ファイル LaTeX プロジェクト、最近のファイル状態、キャッシュされたローカル TeX Live WASM バンドルのために IndexedDB に toolbox-local-db を保存します。"
       ],
       "manageBtn": "設定でローカルデータを管理・削除する"
     },
@@ -181,10 +147,8 @@
       "languageHint": "アラビア語（ar）およびウルドゥー語（ur）の自動 RTL 反転表示に対応しています。",
       "workspaceTitle": "ワークスペース設定",
       "sidebarLabel": "デスクトップでサイドバーをコンパクトに折りたたむ",
-      "supportResetLabel": "X フォロー案内ダイアログを表示する",
-      "supportResetBtn": "今すぐ案内を開く",
       "dataTitle": "ローカルブラウザデータ",
-      "dataDesc": "すべての jk_* localStorage キーを削除し、jellykit-local-db IndexedDB データベースを消去します。",
+      "dataDesc": "すべての tb_* localStorage キーを削除し、toolbox-local-db IndexedDB データベースを消去します。",
       "clearDataBtn": "すべてのローカルデータを削除",
       "clearedNotice": "すべてのローカル設定、お気に入り、履歴、IndexedDB データが削除されました。"
     },
@@ -233,21 +197,10 @@
       "noTools": "形式を判別するにはファイルを選択するかテキストを貼り付けてください。",
       "dropPrompt": "ここにファイルをドロップするか、端末から選択してください。",
       "pasteEmpty": "クリップボードが空か読み取れませんでした。対象のツール内に直接貼り付けてみてください。"
-    },
-    "support": {
-      "badge": "サーバー費用ゼロ",
-      "title": "ToolBox を応援する",
-      "message": "サーバー費用がかかっていないのでコーヒーの差し入れは不要です。代わりに X でフォローしてもらえると嬉しいです！",
-      "cta": "X で @arorabuilds をフォロー",
-      "later": "あとで",
-      "dismiss": "今後表示しない"
     }
   },
   "footer": {
-    "attribution": "Vishal Arora によるバイブコーディング",
-    "handle": "@arorabuilds",
-    "email": "wickedcroc@gmail.com",
-    "tagline": "548+ ローカルツール · 100% オフライン＆プライベート · 3.0000000+ ユーザー"
+    "tagline": "548+ ローカルツール · 100% オフライン＆プライベート"
   },
   "tools": {
     "camel-case": {

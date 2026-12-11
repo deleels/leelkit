@@ -14,7 +14,7 @@ import {
 } from '../../engines/csv-json-engine';
 
 const SAMPLE_LEFT = `{
-  "service": "jellykit-data",
+  "service": "toolbox-data",
   "version": 1,
   "features": ["csv", "json"],
   "limits": { "maxMb": 50, "retries": 2 }
@@ -22,7 +22,7 @@ const SAMPLE_LEFT = `{
 
 const SAMPLE_RIGHT = `{
   "limits": { "retries": 3, "maxMb": 100 },
-  "service": "jellykit-data",
+  "service": "toolbox-data",
   "version": 2,
   "features": ["csv", "json", "stats"],
   "offline": true

@@ -297,15 +297,15 @@ describe('M4.2 YAML & XML Tools', () => {
     const multiDoc = formatYaml('---\na: 1\n---\nb: 2');
     expect(multiDoc).toContain('---');
 
-    const toJson = convertYamlJson('name: jellykit\nversion: 2');
+    const toJson = convertYamlJson('name: toolbox\nversion: 2');
     expect(toJson.detectedInput).toBe('yaml');
     expect(toJson.outputFormat).toBe('json');
-    expect(JSON.parse(toJson.output)).toEqual({ name: 'jellykit', version: 2 });
+    expect(JSON.parse(toJson.output)).toEqual({ name: 'toolbox', version: 2 });
 
-    const toYaml = convertYamlJson('{"name":"jellykit","items":[1,2]}');
+    const toYaml = convertYamlJson('{"name":"toolbox","items":[1,2]}');
     expect(toYaml.detectedInput).toBe('json');
     expect(toYaml.outputFormat).toBe('yaml');
-    expect(toYaml.output).toContain('name: jellykit');
+    expect(toYaml.output).toContain('name: toolbox');
   });
 
   it('formats and validates XML with line/column errors', () => {

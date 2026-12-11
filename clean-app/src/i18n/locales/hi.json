@@ -9,12 +9,9 @@
     "home": "होम",
     "recent": "हाल के टूल",
     "favorites": "पसंदीदा",
-    "career": "करियर",
-    "contact": "संपर्क",
     "privacy": "गोपनीयता",
     "settings": "सेटिंग्स",
     "toolsHeading": "टूल",
-    "followOnX": "X पर फ़ॉलो करें",
     "collapseSidebar": "साइडबार छोटा करें",
     "expandSidebar": "साइडबार बड़ा करें",
     "allCount": "सभी {count} →",
@@ -83,15 +80,12 @@
   },
   "home": {
     "eyebrow": "ToolBox · आपके ब्राउज़र में चलता है",
-    "usersBadge": "3.0000000+ उपयोगकर्ता",
     "headlinePart1": "जो कुछ आपको चाहिए।",
     "headlinePart2": "सीधे आपके",
     "headlineHighlight": "ब्राउज़र में।",
     "subcopyPrefix": "इमेज। PDF। डेटा। कोड। फ़ाइलें।",
     "subcopyBold": "सब कुछ सीधे आपके ब्राउज़र के भीतर प्रोसेस होता है,",
     "subcopySuffix": "आपकी फ़ाइलें कभी इस डिवाइस से बाहर नहीं जातीं।",
-    "ctaFollowX": "कोई सर्वर लागत नहीं — X पर फ़ॉलो करें",
-    "ctaContact": "संपर्क करें",
     "dropBadge": "यूनिवर्सल ड्रॉप",
     "dropTitle": "कुछ भी यहाँ ड्रॉप करें",
     "dropSubtitle": "हम खुद पहचान लेंगे कि यह क्या है।",
@@ -104,14 +98,6 @@
     "statCategoriesValue": "12",
     "statUploadsLabel": "अपलोड",
     "statUploadsValue": "0",
-    "sponsoredBy": "प्रायोजक",
-    "sponsorSlots": "प्रायोजक स्लॉट",
-    "sponsorAvailable": "प्रायोजक स्थान उपलब्ध",
-    "sponsorTitle": "स्थान के लिए wickedcroc को ईमेल करें",
-    "sponsorTitleUpper": "स्थान के लिए WICKEDCROC को ईमेल करें",
-    "sponsorSub": "wickedcroc@gmail.com · 3.0000000+ उपयोगकर्ता →",
-    "sponsorEmailArrow": "wickedcroc@gmail.com →",
-    "sponsorReach": "ToolBox पर 3.0000000+ उपयोगकर्ताओं तक पहुँचें",
     "categoriesHeading": "12 लोकल श्रेणियाँ ब्राउज़ करें",
     "categoriesSub": "हर टूल आपके ब्राउज़र टैब के अंदर ऑफ़लाइन चलता है।",
     "popularHeading": "प्रमुख लोकल टूल"
@@ -137,26 +123,6 @@
       "emptyTitle": "अभी कोई पसंदीदा टूल नहीं",
       "emptyDesc": "किसी भी टूल को लोकल रूप से सहेजने के लिए उसके हेडर या कार्ड पर स्टार आइकन क्लिक करें।"
     },
-    "career": {
-      "title": "करियर और प्रायोजक",
-      "subtitle": "ToolBox को प्रायोजित करें या बिना-सर्वर ब्राउज़र सॉफ़्टवेयर पर सहयोग करें।",
-      "reachBadge": "3.0000000+ उपयोगकर्ता · 548+ लोकल टूल · 100% ऑफ़लाइन और निजी",
-      "sponsorCardTitle": "प्रायोजक स्थान उपलब्ध",
-      "sponsorCardBody": "ToolBox बिना किसी बैकएंड सर्वर और बिना किसी ट्रैकिंग के चलता है। सीधे डैशबोर्ड पर डेवलपर्स, डिज़ाइनर्स, लेखकों और गोपनीयता-सचेत उपयोगकर्ताओं तक पहुँचें।",
-      "sponsorCta": "स्थान के लिए wickedcroc को ईमेल करें",
-      "collabTitle": "ओपन सोर्स और शिल्प",
-      "collabBody": "Vishal Arora (@arorabuilds) द्वारा निर्मित। स्लॉट प्रायोजित करने, लोकल-फ़र्स्ट टूल एकीकरण का प्रस्ताव देने या सहयोग करने में रुचि है? सीधे ईमेल या X पर संपर्क करें।"
-    },
-    "contact": {
-      "title": "संपर्क",
-      "subtitle": "प्रश्न, बग रिपोर्ट, प्रायोजन पूछताछ या टूल सुझाव।",
-      "emailTitle": "सीधा ईमेल",
-      "emailDesc": "प्रायोजन, फ़ीडबैक या गोपनीयता संबंधी पूछताछ के लिए Vishal Arora तक पहुँचने का सबसे तेज़ तरीका।",
-      "xTitle": "X पर फ़ॉलो करें",
-      "xDesc": "@arorabuilds से अपडेट, नए ऑफ़लाइन ब्राउज़र टूल और बिल्ड-इन-पब्लिक नोट्स।",
-      "githubTitle": "GitHub रिपॉज़िटरी",
-      "githubDesc": "क्लीन-रूम सोर्स कोड देखें, इश्यू दर्ज करें या रिलीज़ फ़ॉलो करें।"
-    },
     "privacy": {
       "title": "गोपनीयता नीति",
       "subtitle": "100% क्लाइंट-साइड निष्पादन। शून्य अपलोड, शून्य एनालिटिक्स, शून्य ट्रैकिंग।",
@@ -164,9 +130,9 @@
       "promiseBody": "ToolBox वेब API और WebAssembly का उपयोग करके इमेज, PDF, ऑडियो, वीडियो, CSV/JSON डेटा, क्रिप्टोग्राफ़ी और LaTeX दस्तावेज़ों को विशेष रूप से आपके ब्राउज़र टैब के अंदर प्रोसेस करता है।",
       "storageTitle": "आपके डिवाइस पर लोकल रूप से क्या संग्रहीत होता है",
       "storageItems": [
-        "UI प्राथमिकताओं के लिए localStorage में jk_theme, jk_locale, jk_sidebar_collapsed और jk_support_dismissed।",
-        "त्वरित नेविगेशन के लिए localStorage में jk_favorites और jk_recents (अधिकतम 50 हालिया स्लग)।",
-        "वैकल्पिक मल्टी-फ़ाइल LaTeX प्रोजेक्ट, हाल की फ़ाइल स्थिति और कैश्ड लोकल TeX Live WASM बंडलों के लिए IndexedDB में jellykit-local-db।"
+        "UI प्राथमिकताओं के लिए localStorage में tb_theme, tb_locale और tb_sidebar_collapsed।",
+        "त्वरित नेविगेशन के लिए localStorage में tb_favorites और tb_recents (अधिकतम 50 हालिया स्लग)।",
+        "वैकल्पिक मल्टी-फ़ाइल LaTeX प्रोजेक्ट, हाल की फ़ाइल स्थिति और कैश्ड लोकल TeX Live WASM बंडलों के लिए IndexedDB में toolbox-local-db।"
       ],
       "manageBtn": "सेटिंग्स में लोकल डेटा प्रबंधित या साफ़ करें"
     },
@@ -181,10 +147,8 @@
       "languageHint": "अरबी (ar) और उर्दू (ur) के लिए स्वचालित RTL मिररिंग शामिल है।",
       "workspaceTitle": "वर्कस्पेस प्राथमिकताएँ",
       "sidebarLabel": "डेस्कटॉप पर कॉम्पैक्ट संकुचित साइडबार",
-      "supportResetLabel": "X फ़ॉलो अनुस्मारक संवाद दिखाएँ",
-      "supportResetBtn": "अभी अनुस्मारक खोलें",
       "dataTitle": "लोकल ब्राउज़र डेटा",
-      "dataDesc": "सभी jk_* localStorage कुंजियों को हटाता है और jellykit-local-db IndexedDB डेटाबेस को डिलीट करता है।",
+      "dataDesc": "सभी tb_* localStorage कुंजियों को हटाता है और toolbox-local-db IndexedDB डेटाबेस को डिलीट करता है।",
       "clearDataBtn": "सभी लोकल डेटा साफ़ करें",
       "clearedNotice": "सभी लोकल प्राथमिकताएँ, पसंदीदा, हाल के टूल और IndexedDB डेटा साफ़ कर दिए गए हैं।"
     },
@@ -233,21 +197,10 @@
       "noTools": "फ़ॉर्मेट पहचानने के लिए फ़ाइल चुनें या टेक्स्ट पेस्ट करें।",
       "dropPrompt": "यहाँ कोई भी फ़ाइल ड्रॉप करें या डिस्क से चुनें।",
       "pasteEmpty": "क्लिपबोर्ड खाली या अपठनीय था। लक्षित टूल के अंदर सीधे पेस्ट करने का प्रयास करें।"
-    },
-    "support": {
-      "badge": "कोई सर्वर लागत नहीं",
-      "title": "ToolBox का समर्थन करें",
-      "message": "मेरा कोई सर्वर खर्च नहीं है, इसलिए मुझे कॉफ़ी न दिलाएँ — इसके बजाय X पर मुझे फ़ॉलो करें!",
-      "cta": "X पर @arorabuilds को फ़ॉलो करें",
-      "later": "शायद बाद में",
-      "dismiss": "दोबारा न दिखाएँ"
     }
   },
   "footer": {
-    "attribution": "Vishal Arora द्वारा वाइब कोडेड",
-    "handle": "@arorabuilds",
-    "email": "wickedcroc@gmail.com",
-    "tagline": "548+ लोकल टूल · 100% ऑफ़लाइन और निजी · 3.0000000+ उपयोगकर्ता"
+    "tagline": "548+ लोकल टूल · 100% ऑफ़लाइन और निजी"
   },
   "tools": {
     "audio-converter": {

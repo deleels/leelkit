@@ -18,23 +18,23 @@ export function M54QrUi({
   initialFile,
   onClearInitialFile
 }: ToolComponentProps & { mode: M54Mode }) {
-  const [qrText, setQrText] = useState('https://jellykitsite.github.io/');
+  const [qrText, setQrText] = useState('https://example.com/');
   const [qrLevel, setQrLevel] = useState<QrErrorLevel>('M');
   const [qrMargin, setQrMargin] = useState(2);
   const [qrDark, setQrDark] = useState('#111111');
   const [qrLight, setQrLight] = useState('#ffffff');
 
-  const [wifiSsid, setWifiSsid] = useState('JellykitGuest');
+  const [wifiSsid, setWifiSsid] = useState('ToolBoxGuest');
   const [wifiPass, setWifiPass] = useState('local-privacy-2026');
   const [wifiEnc, setWifiEnc] = useState<'WPA' | 'WEP' | 'nopass'>('WPA');
   const [wifiHidden, setWifiHidden] = useState(false);
 
-  const [vcFirst, setVcFirst] = useState('Vishal');
-  const [vcLast, setVcLast] = useState('Arora');
-  const [vcOrg, setVcOrg] = useState('Jellykit Site');
+  const [vcFirst, setVcFirst] = useState('Jane');
+  const [vcLast, setVcLast] = useState('Doe');
+  const [vcOrg, setVcOrg] = useState('ToolBox');
   const [vcPhone, setVcPhone] = useState('+1-555-0199');
-  const [vcEmail, setVcEmail] = useState('wickedcroc@gmail.com');
-  const [vcUrl, setVcUrl] = useState('https://jellykitsite.github.io/');
+  const [vcEmail, setVcEmail] = useState('jane@example.com');
+  const [vcUrl, setVcUrl] = useState('https://example.com/');
 
   const [qrOutput, setQrOutput] = useState<QrRenderResult | null>(null);
   const [qrError, setQrError] = useState<string | null>(null);

@@ -9,12 +9,9 @@
     "home": "Beranda",
     "recent": "Terbaru",
     "favorites": "Favorit",
-    "career": "Karier",
-    "contact": "Kontak",
     "privacy": "Privasi",
     "settings": "Pengaturan",
     "toolsHeading": "ALAT",
-    "followOnX": "Ikuti saya di X",
     "collapseSidebar": "Ciutkan bilah sisi",
     "expandSidebar": "Bentangkan bilah sisi",
     "allCount": "SEMUA {count} →",
@@ -83,15 +80,12 @@
   },
   "home": {
     "eyebrow": "ToolBox · BERJALAN DI BROWSER ANDA",
-    "usersBadge": "3.0000000+ PENGGUNA",
     "headlinePart1": "SEMUA YANG ANDA BUTUHKAN.",
     "headlinePart2": "LANGSUNG DI",
     "headlineHighlight": "BROWSER ANDA.",
     "subcopyPrefix": "Gambar. PDF. Data. Kode. File.",
     "subcopyBold": "Semua diproses langsung di dalam browser Anda,",
     "subcopySuffix": "file Anda tidak pernah meninggalkan perangkat ini.",
-    "ctaFollowX": "Tanpa biaya server — Ikuti saya di X",
-    "ctaContact": "Kontak",
     "dropBadge": "LEPAS UNIVERSAL",
     "dropTitle": "LEPAS FILE APA SAJA",
     "dropSubtitle": "Kami akan mengenali jenisnya.",
@@ -104,14 +98,6 @@
     "statCategoriesValue": "12",
     "statUploadsLabel": "UNGGAHAN",
     "statUploadsValue": "0",
-    "sponsoredBy": "DISPONSORI OLEH",
-    "sponsorSlots": "SLOT SPONSOR",
-    "sponsorAvailable": "SLOT SPONSOR TERSEDIA",
-    "sponsorTitle": "Kirim email ke wickedcroc untuk slot",
-    "sponsorTitleUpper": "KIRIM EMAIL KE WICKEDCROC UNTUK SLOT",
-    "sponsorSub": "wickedcroc@gmail.com · 3.0000000+ pengguna →",
-    "sponsorEmailArrow": "wickedcroc@gmail.com →",
-    "sponsorReach": "Jangkau 3.0000000+ pengguna di ToolBox",
     "categoriesHeading": "Jelajahi 12 Kategori Lokal",
     "categoriesSub": "Setiap alat berjalan offline di dalam tab browser Anda.",
     "popularHeading": "Alat Lokal Unggulan"
@@ -137,26 +123,6 @@
       "emptyTitle": "Belum ada favorit",
       "emptyDesc": "Klik ikon bintang pada header atau kartu alat mana saja untuk menyimpannya secara lokal."
     },
-    "career": {
-      "title": "Karier & Sponsor",
-      "subtitle": "Sponsori ToolBox atau berkolaborasi dalam perangkat lunak browser tanpa server.",
-      "reachBadge": "3.0000000+ pengguna · 548+ Alat Lokal · 100% Offline & Privat",
-      "sponsorCardTitle": "Slot Sponsor Tersedia",
-      "sponsorCardBody": "ToolBox berjalan tanpa server backend dan tanpa pelacakan. Jangkau pengembang, desainer, penulis, dan pengguna yang mengutamakan privasi langsung di dasbor.",
-      "sponsorCta": "Kirim email ke wickedcroc untuk slot",
-      "collabTitle": "Sumber Terbuka & Karya",
-      "collabBody": "Dibuat oleh Vishal Arora (@arorabuilds). Tertarik mensponsori slot, mengusulkan integrasi alat local-first, atau berkolaborasi? Hubungi langsung melalui email atau di X."
-    },
-    "contact": {
-      "title": "Kontak",
-      "subtitle": "Pertanyaan, laporan bug, pertanyaan sponsor, atau saran alat.",
-      "emailTitle": "Email Langsung",
-      "emailDesc": "Cara tercepat menghubungi Vishal Arora untuk sponsor, masukan, atau pertanyaan privasi.",
-      "xTitle": "Ikuti di X",
-      "xDesc": "Pembaruan, alat browser offline baru, dan catatan pengembangan terbuka dari @arorabuilds.",
-      "githubTitle": "Repositori GitHub",
-      "githubDesc": "Periksa kode sumber clean-room, laporkan masalah, atau ikuti rilis terbaru."
-    },
     "privacy": {
       "title": "Kebijakan Privasi",
       "subtitle": "100% eksekusi sisi klien. Tanpa unggahan, tanpa analitik, tanpa pelacakan.",
@@ -164,9 +130,9 @@
       "promiseBody": "ToolBox memproses gambar, PDF, audio, video, data CSV/JSON, kriptografi, dan dokumen LaTeX secara eksklusif di dalam tab browser Anda menggunakan Web API dan WebAssembly.",
       "storageTitle": "Apa yang disimpan secara lokal di perangkat Anda",
       "storageItems": [
-        "jk_theme, jk_locale, jk_sidebar_collapsed, dan jk_support_dismissed di localStorage untuk preferensi antarmuka.",
-        "jk_favorites dan jk_recents (hingga 50 slug terbaru) di localStorage untuk navigasi cepat.",
-        "jellykit-local-db di IndexedDB untuk proyek LaTeX multi-file opsional, status file terbaru, dan bundel TeX Live WASM lokal yang di-cache."
+        "tb_theme, tb_locale, dan tb_sidebar_collapsed di localStorage untuk preferensi antarmuka.",
+        "tb_favorites dan tb_recents (hingga 50 slug terbaru) di localStorage untuk navigasi cepat.",
+        "toolbox-local-db di IndexedDB untuk proyek LaTeX multi-file opsional, status file terbaru, dan bundel TeX Live WASM lokal yang di-cache."
       ],
       "manageBtn": "Kelola atau hapus data lokal di Pengaturan"
     },
@@ -181,10 +147,8 @@
       "languageHint": "Mencakup pencerminan RTL otomatis untuk bahasa Arab (ar) dan Urdu (ur).",
       "workspaceTitle": "Preferensi Ruang Kerja",
       "sidebarLabel": "Bilah sisi ringkas yang diciutkan di desktop",
-      "supportResetLabel": "Tampilkan dialog pengingat ikuti X",
-      "supportResetBtn": "Buka pengingat sekarang",
       "dataTitle": "Data Browser Lokal",
-      "dataDesc": "Menghapus semua kunci localStorage jk_* dan menghapus basis data IndexedDB jellykit-local-db.",
+      "dataDesc": "Menghapus semua kunci localStorage tb_* dan menghapus basis data IndexedDB toolbox-local-db.",
       "clearDataBtn": "Hapus Semua Data Lokal",
       "clearedNotice": "Semua preferensi lokal, favorit, riwayat terbaru, dan data IndexedDB telah dihapus."
     },
@@ -233,21 +197,10 @@
       "noTools": "Pilih file atau tempel teks untuk mendeteksi formatnya.",
       "dropPrompt": "Lepas file apa saja di sini atau pilih dari disk.",
       "pasteEmpty": "Papan klip kosong atau tidak dapat dibaca. Coba tempel langsung di dalam alat tujuan."
-    },
-    "support": {
-      "badge": "TANPA BIAYA SERVER",
-      "title": "Dukung ToolBox",
-      "message": "Saya tidak punya biaya server, jadi jangan traktir saya kopi — ikuti saja saya di X!",
-      "cta": "Ikuti @arorabuilds di X",
-      "later": "Nanti saja",
-      "dismiss": "Jangan tampilkan lagi"
     }
   },
   "footer": {
-    "attribution": "Vibe Coded oleh Vishal Arora",
-    "handle": "@arorabuilds",
-    "email": "wickedcroc@gmail.com",
-    "tagline": "548+ Alat Lokal · 100% Offline & Privat · 3.0000000+ pengguna"
+    "tagline": "548+ Alat Lokal · 100% Offline & Privat"
   },
   "tools": {
     "audio-converter": {

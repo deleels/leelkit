@@ -128,8 +128,6 @@ export type ParsedRoute =
   | { kind: 'category'; category: CategoryId; locale: LocaleCode }
   | { kind: 'recent'; locale: LocaleCode }
   | { kind: 'favorites'; locale: LocaleCode }
-  | { kind: 'career'; locale: LocaleCode }
-  | { kind: 'contact'; locale: LocaleCode }
   | { kind: 'privacy'; locale: LocaleCode }
   | { kind: 'settings'; locale: LocaleCode }
   | { kind: 'tool'; slug: string; locale: LocaleCode }

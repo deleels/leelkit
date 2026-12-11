@@ -9,12 +9,9 @@
     "home": "Accueil",
     "recent": "Récents",
     "favorites": "Favoris",
-    "career": "Partenariats",
-    "contact": "Contact",
     "privacy": "Confidentialité",
     "settings": "Paramètres",
     "toolsHeading": "OUTILS",
-    "followOnX": "Me suivre sur X",
     "collapseSidebar": "Réduire la barre latérale",
     "expandSidebar": "Développer la barre latérale",
     "allCount": "TOUS ({count}) →",
@@ -83,15 +80,12 @@
   },
   "home": {
     "eyebrow": "ToolBox · EXÉCUTÉ DANS VOTRE NAVIGATEUR",
-    "usersBadge": "3.0000000+ UTILISATEURS",
     "headlinePart1": "TOUT CE DONT VOUS AVEZ BESOIN.",
     "headlinePart2": "DIRECTEMENT DANS VOTRE",
     "headlineHighlight": "NAVIGATEUR.",
     "subcopyPrefix": "Images. PDF. Données. Code. Fichiers.",
     "subcopyBold": "Tout est traité directement dans votre navigateur,",
     "subcopySuffix": "vos fichiers ne quittent jamais cet appareil.",
-    "ctaFollowX": "Zéro coût serveur — Suivez-moi sur X",
-    "ctaContact": "Contact",
     "dropBadge": "DÉPÔT UNIVERSEL",
     "dropTitle": "DÉPOSEZ N'IMPORTE QUOI",
     "dropSubtitle": "Nous détecterons automatiquement de quoi il s'agit.",
@@ -104,14 +98,6 @@
     "statCategoriesValue": "12",
     "statUploadsLabel": "ENVOIS",
     "statUploadsValue": "0",
-    "sponsoredBy": "SPONSORISÉ PAR",
-    "sponsorSlots": "EMPLACEMENTS SPONSORS",
-    "sponsorAvailable": "EMPLACEMENT SPONSOR DISPONIBLE",
-    "sponsorTitle": "Écrivez à wickedcroc pour un emplacement",
-    "sponsorTitleUpper": "ÉCRIVEZ À WICKEDCROC POUR UN EMPLACEMENT",
-    "sponsorSub": "wickedcroc@gmail.com · 3.0000000+ utilisateurs →",
-    "sponsorEmailArrow": "wickedcroc@gmail.com →",
-    "sponsorReach": "Touchez 3.0000000+ utilisateurs sur ToolBox",
     "categoriesHeading": "Parcourir les 12 catégories locales",
     "categoriesSub": "Chaque outil fonctionne hors ligne dans votre onglet de navigateur.",
     "popularHeading": "Outils locaux populaires"
@@ -137,26 +123,6 @@
       "emptyTitle": "Aucun favori pour l'instant",
       "emptyDesc": "Cliquez sur l'icône d'étoile dans l'en-tête ou la carte d'un outil pour l'enregistrer localement."
     },
-    "career": {
-      "title": "Partenariats & Sponsors",
-      "subtitle": "Sponsorisez ToolBox ou collaborez sur des logiciels web sans serveur.",
-      "reachBadge": "3.0000000+ utilisateurs · 548+ outils locaux · 100 % hors ligne et privé",
-      "sponsorCardTitle": "Emplacement sponsor disponible",
-      "sponsorCardBody": "ToolBox fonctionne sans aucun serveur backend et sans aucun suivi. Touchez développeurs, designers, rédacteurs et utilisateurs soucieux de leur confidentialité directement sur le tableau de bord.",
-      "sponsorCta": "Écrivez à wickedcroc pour un emplacement",
-      "collabTitle": "Open source & savoir-faire",
-      "collabBody": "Créé par Vishal Arora (@arorabuilds). Envie de sponsoriser un emplacement, de proposer l'intégration d'un outil local-first ou de collaborer ? Contactez-moi directement par e-mail ou sur X."
-    },
-    "contact": {
-      "title": "Contact",
-      "subtitle": "Questions, signalements de bugs, demandes de sponsoring ou suggestions d'outils.",
-      "emailTitle": "E-mail direct",
-      "emailDesc": "Le moyen le plus rapide de contacter Vishal Arora pour du sponsoring, des retours ou des questions sur la confidentialité.",
-      "xTitle": "Suivre sur X",
-      "xDesc": "Nouveautés, nouveaux outils hors ligne dans le navigateur et notes de création en public de @arorabuilds.",
-      "githubTitle": "Dépôt GitHub",
-      "githubDesc": "Inspectez le code source clean-room, ouvrez des tickets ou suivez les versions."
-    },
     "privacy": {
       "title": "Politique de confidentialité",
       "subtitle": "Exécution 100 % côté client. Zéro envoi, zéro analytique, zéro suivi.",
@@ -164,9 +130,9 @@
       "promiseBody": "ToolBox traite images, PDF, audio, vidéo, données CSV/JSON, cryptographie et documents LaTeX exclusivement dans votre onglet de navigateur grâce aux API Web et à WebAssembly.",
       "storageTitle": "Ce qui est stocké localement sur votre appareil",
       "storageItems": [
-        "jk_theme, jk_locale, jk_sidebar_collapsed et jk_support_dismissed dans localStorage pour les préférences d'interface.",
-        "jk_favorites et jk_recents (jusqu'à 50 identifiants récents) dans localStorage pour une navigation rapide.",
-        "jellykit-local-db dans IndexedDB pour les projets LaTeX multi-fichiers optionnels, l'état des fichiers récents et les paquets TeX Live WASM mis en cache localement."
+        "tb_theme, tb_locale et tb_sidebar_collapsed dans localStorage pour les préférences d'interface.",
+        "tb_favorites et tb_recents (jusqu'à 50 identifiants récents) dans localStorage pour une navigation rapide.",
+        "toolbox-local-db dans IndexedDB pour les projets LaTeX multi-fichiers optionnels, l'état des fichiers récents et les paquets TeX Live WASM mis en cache localement."
       ],
       "manageBtn": "Gérer ou effacer les données locales dans les Paramètres"
     },
@@ -181,10 +147,8 @@
       "languageHint": "Inclut la mise en miroir RTL automatique pour l'arabe (ar) et l'ourdou (ur).",
       "workspaceTitle": "Préférences de l'espace de travail",
       "sidebarLabel": "Barre latérale compacte réduite sur ordinateur",
-      "supportResetLabel": "Afficher la boîte de rappel pour suivre sur X",
-      "supportResetBtn": "Ouvrir le rappel maintenant",
       "dataTitle": "Données locales du navigateur",
-      "dataDesc": "Supprime toutes les clés jk_* de localStorage et efface la base IndexedDB jellykit-local-db.",
+      "dataDesc": "Supprime toutes les clés tb_* de localStorage et efface la base IndexedDB toolbox-local-db.",
       "clearDataBtn": "Effacer toutes les données locales",
       "clearedNotice": "Toutes les préférences locales, favoris, récents et données IndexedDB ont été effacés."
     },
@@ -233,21 +197,10 @@
       "noTools": "Sélectionnez un fichier ou collez du texte pour détecter son format.",
       "dropPrompt": "Déposez n'importe quel fichier ici ou choisissez-en un sur le disque.",
       "pasteEmpty": "Le presse-papiers était vide ou illisible. Essayez de coller directement dans l'outil cible."
-    },
-    "support": {
-      "badge": "ZÉRO COÛT SERVEUR",
-      "title": "Soutenir ToolBox",
-      "message": "Je n'ai aucun coût de serveur, alors ne m'offrez pas de café — suivez-moi plutôt sur X !",
-      "cta": "Suivre @arorabuilds sur X",
-      "later": "Plus tard",
-      "dismiss": "Ne plus afficher"
     }
   },
   "footer": {
-    "attribution": "Vibe Coded par Vishal Arora",
-    "handle": "@arorabuilds",
-    "email": "wickedcroc@gmail.com",
-    "tagline": "548+ outils locaux · 100 % hors ligne et privé · 3.0000000+ utilisateurs"
+    "tagline": "548+ outils locaux · 100 % hors ligne et privé"
   },
   "tools": {
     "audio-converter": {

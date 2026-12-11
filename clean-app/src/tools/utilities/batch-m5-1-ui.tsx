@@ -680,7 +680,7 @@ export default function BatchM51Ui({ tool, initialFile, onClearInitialFile }: To
                   { label: '11111111 (Bin)', val: '11111111', from: 2, to: 10 },
                   { label: 'DEADBEEF (Hex)', val: 'DEADBEEF', from: 16, to: 2 },
                   { label: '2^64 - 1', val: '18446744073709551615', from: 10, to: 16 },
-                  { label: 'JELLYKIT (B36)', val: 'JELLYKIT', from: 36, to: 10 }
+                  { label: 'TOOLBOX (B36)', val: 'TOOLBOX', from: 36, to: 10 }
                 ].map((p) => (
                   <button
                     key={p.label}

@@ -1,6 +1,6 @@
 {
   "manifest_version": 3,
-  "name": "ToolBox-Jellykit Site Offline",
+  "name": "ToolBox Offline",
   "version": "1.0.3",
   "description": "Open 548+ offline tools for PDFs, images, data, code, and LaTeX in a private tab. Zero uploads, zero sign-up, 22 languages.",
   "action": {

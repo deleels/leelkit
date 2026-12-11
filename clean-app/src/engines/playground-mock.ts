@@ -17,7 +17,7 @@ export const PLAYGROUND_SAMPLES: Record<PlaygroundKind, PlaygroundSample> = {
   'html-playground': {
     html: `<main class="card">
   <span class="badge">SANDBOXED</span>
-  <h1>Hello, Jellykit Site!</h1>
+  <h1>Hello, ToolBox!</h1>
   <p>Edit HTML, CSS, or JS and preview it locally inside an isolated iframe.</p>
   <button id="demo-btn" type="button">Click counter: 0</button>
 </main>`,
@@ -195,7 +195,7 @@ function buildConsoleBridgeScript(runId: string, renderInDoc: boolean): string {
     }
     var text = parts.join(' ');
     appendDocEntry(level, text);
-    postToParent({ type: 'jellykit-playground-console', runId: RUN_ID, level: level, text: text });
+    postToParent({ type: 'toolbox-playground-console', runId: RUN_ID, level: level, text: text });
   }
   var orig = {
     log: console.log ? console.log.bind(console) : function () {},
@@ -215,7 +215,7 @@ function buildConsoleBridgeScript(runId: string, renderInDoc: boolean): string {
       var container = document.getElementById('jk-console-output');
       if (container) container.textContent = '';
     }
-    postToParent({ type: 'jellykit-playground-clear', runId: RUN_ID });
+    postToParent({ type: 'toolbox-playground-clear', runId: RUN_ID });
     orig.clear();
   };
   window.__jkReportResult = function (val) {
@@ -228,7 +228,7 @@ function buildConsoleBridgeScript(runId: string, renderInDoc: boolean): string {
         if (valEl) valEl.textContent = text;
       }
     }
-    postToParent({ type: 'jellykit-playground-result', runId: RUN_ID, text: text });
+    postToParent({ type: 'toolbox-playground-result', runId: RUN_ID, text: text });
   };
   window.addEventListener('error', function (event) {
     var msg = event && event.error ? serializeValue(event.error) : (event && event.message ? event.message : 'Script error');
@@ -428,8 +428,8 @@ ${bridge}
  * ============================================================================ */
 
 export type CodeImageThemeId =
-  | 'jellykit-dark'
-  | 'jellykit-light'
+  | 'toolbox-dark'
+  | 'toolbox-light'
   | 'dracula'
   | 'nord'
   | 'monokai'
@@ -474,9 +474,9 @@ export interface CodeImageTheme {
 }
 
 export const CODE_IMAGE_THEMES: Record<CodeImageThemeId, CodeImageTheme> = {
-  'jellykit-dark': {
-    id: 'jellykit-dark',
-    label: 'Jellykit Dark',
+  'toolbox-dark': {
+    id: 'toolbox-dark',
+    label: 'ToolBox Dark',
     cardBg: '#18181b',
     titlebarBg: '#222226',
     borderColor: '#111111',
@@ -491,9 +491,9 @@ export const CODE_IMAGE_THEMES: Record<CodeImageThemeId, CodeImageTheme> = {
     operator: '#ffa94d',
     fn: '#7fd8ff'
   },
-  'jellykit-light': {
-    id: 'jellykit-light',
-    label: 'Jellykit Cream',
+  'toolbox-light': {
+    id: 'toolbox-light',
+    label: 'ToolBox Cream',
     cardBg: '#fffdf8',
     titlebarBg: '#eae4d7',
     borderColor: '#111111',
@@ -781,7 +781,7 @@ export function renderCodeToCanvas(
   const ctx = typeof canvas.getContext === 'function' ? canvas.getContext('2d') : null;
   if (!ctx) return layout;
 
-  const theme = CODE_IMAGE_THEMES[options.themeId] ?? CODE_IMAGE_THEMES['jellykit-dark'];
+  const theme = CODE_IMAGE_THEMES[options.themeId] ?? CODE_IMAGE_THEMES['toolbox-dark'];
   const bg = CODE_IMAGE_BACKGROUNDS[options.backgroundId] ?? CODE_IMAGE_BACKGROUNDS.sunset;
 
   ctx.save();

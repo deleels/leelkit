@@ -16,13 +16,11 @@ const NON_TOOL_ROUTES = [
   '/social/',
   '/recent/',
   '/favorites/',
-  '/career/',
-  '/contact/',
   '/privacy/',
   '/settings/'
 ];
 
-test('M2.1 verifies all 19 non-tool routes, Cmd+K search, ?support=1, theme persistence, RTL & zero network/console errors', async ({
+test('M2.1 verifies all 17 non-tool routes, Cmd+K search, theme persistence, RTL & zero network/console errors', async ({
   page,
   context
 }) => {
@@ -45,7 +43,7 @@ test('M2.1 verifies all 19 non-tool routes, Cmd+K search, ?support=1, theme pers
     }
   });
 
-  // 1. Verify all 19 non-tool routes return HTTP 200
+  // 1. Verify all 17 non-tool routes return HTTP 200
   for (const route of NON_TOOL_ROUTES) {
     const res = await page.goto(route);
     expect(res?.status()).toBe(200);
@@ -54,11 +52,9 @@ test('M2.1 verifies all 19 non-tool routes, Cmd+K search, ?support=1, theme pers
 
   // 2. Verify Home dashboard parity elements
   await page.goto('/');
-  await expect(page.getByText('3.0000000+ USERS', { exact: true })).toBeVisible();
   await expect(page.getByRole('heading', { name: /EVERYTHING YOU NEED/i })).toBeVisible();
   await expect(page.getByText('DROP ANYTHING', { exact: true })).toBeVisible();
   await expect(page.getByText('548+', { exact: true })).toBeVisible();
-  await expect(page.getByText('Vibe Coded By Vishal Arora')).toBeVisible();
 
   // 3. Verify Command Palette (Ctrl+K / Cmd+K) opens, filters, and navigates
   await page.keyboard.press('Control+k');
@@ -75,29 +71,20 @@ test('M2.1 verifies all 19 non-tool routes, Cmd+K search, ?support=1, theme pers
   await fileInput.setInputFiles({
     name: 'sample.json',
     mimeType: 'application/json',
-    buffer: Buffer.from('{"app":"Jellykit Site","offline":true}')
+    buffer: Buffer.from('{"app":"ToolBox","offline":true}')
   });
   await expect(page.getByText('Universal File Router')).toBeVisible();
   await expect(page.getByText('JSON · heuristic')).toBeVisible();
   await page.keyboard.press('Escape');
 
-  // 5. Verify ?support=1 triggers SupportDialog & persists dismissal
-  await page.goto('/?support=1');
-  await expect(
-    page.getByText(/I have no server costs, so don’t buy me a coffee — follow me on X instead!/i)
-  ).toBeVisible();
-  await page.getByRole('button', { name: "Don't show again" }).click();
-  await page.reload();
-  await expect(
-    page.getByText(/I have no server costs, so don’t buy me a coffee — follow me on X instead!/i)
-  ).toBeHidden();
+  await page.goto('/');
 
   // 6. Verify dark mode & RTL locale persistence + Favorites persistence + Clear All Local Data + offline reload
   await page.getByTestId('theme-toggle').click();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
 
   await page.evaluate(() => {
-    localStorage.setItem('jk_favorites', JSON.stringify(['json-formatter']));
+    localStorage.setItem('tb_favorites', JSON.stringify(['json-formatter']));
   });
 
   await page.getByLabel('Select language').selectOption('ar');
@@ -121,7 +108,7 @@ test('M2.1 verifies all 19 non-tool routes, Cmd+K search, ?support=1, theme pers
   const offlineRes = await page.reload();
   expect(offlineRes?.status()).toBe(200);
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
-  const persistedFavs = await page.evaluate(() => localStorage.getItem('jk_favorites'));
+  const persistedFavs = await page.evaluate(() => localStorage.getItem('tb_favorites'));
   expect(persistedFavs).toBe('["json-formatter"]');
 
   expect(consoleErrors).toEqual([]);

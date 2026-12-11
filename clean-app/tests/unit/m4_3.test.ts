@@ -244,13 +244,13 @@ describe('M4.3 URL, UTM, Query String & GitHub Parsers/Cleaners', () => {
     expect(cleanUrlBatch(`${dirty}\nhttps://a.test/?utm_medium=cpc`, { mode: 'utm-only' })).toHaveLength(2);
 
     const builtUtm = buildUtmUrl({
-      baseUrl: 'https://jellykitsite.github.io/',
+      baseUrl: 'https://example.com/',
       source: 'X',
       medium: 'Social',
       campaign: 'Launch_2026',
       lowercaseValues: true
     });
-    expect(builtUtm.url).toBe('https://jellykitsite.github.io/?utm_source=x&utm_medium=social&utm_campaign=launch_2026');
+    expect(builtUtm.url).toBe('https://example.com/?utm_source=x&utm_medium=social&utm_campaign=launch_2026');
     expect(builtUtm.warnings).toHaveLength(0);
   });
 

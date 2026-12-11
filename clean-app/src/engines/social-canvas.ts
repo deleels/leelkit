@@ -90,7 +90,7 @@ export const SOCIAL_CANVAS_PRESETS: readonly SocialCanvasPreset[] = [
     aspectLabel: '4:1',
     defaultHeadline: 'Building Privacy-First Developer Tools',
     defaultSubhead: 'Open source · Local-first · Zero server uploads',
-    defaultBadge: '@ARORABUILDS',
+    defaultBadge: '@EXAMPLE',
     safeZones: [
       { label: 'Text Safe Area (Right of Avatar)', x: 460, y: 40, width: 1060, height: 316, color: '#6ee7b7' },
       { label: 'Avatar Overlap Zone', x: 48, y: 180, width: 280, height: 216, color: '#ff6b5e', shape: 'circle' }
@@ -119,9 +119,9 @@ export const SOCIAL_CANVAS_PRESETS: readonly SocialCanvasPreset[] = [
     width: 1200,
     height: 630,
     aspectLabel: '1.91:1',
-    defaultHeadline: 'Jellykit Site — 548+ Local Browser Tools',
+    defaultHeadline: 'ToolBox — 548+ Local Browser Tools',
     defaultSubhead: 'Images, PDFs, Data, Code & Social graphics with zero uploads.',
-    defaultBadge: 'JELLYKITSITE.GITHUB.IO',
+    defaultBadge: 'EXAMPLE.COM',
     safeZones: [
       { label: 'OG Card Safe Area', x: 72, y: 64, width: 1056, height: 502, color: '#6ee7b7' }
     ]
@@ -150,7 +150,7 @@ export const SOCIAL_CANVAS_PRESETS: readonly SocialCanvasPreset[] = [
     height: 500,
     aspectLabel: '3:1',
     defaultHeadline: 'Crafting Fast Local-First Software',
-    defaultSubhead: 'Follow @arorabuilds for weekly browser tool releases',
+    defaultSubhead: 'Fast, private tools that run in your browser',
     defaultBadge: 'BUILDER',
     safeZones: [
       { label: 'Header Safe Area', x: 80, y: 60, width: 1340, height: 360, color: '#6ee7b7' },
@@ -759,7 +759,7 @@ export function generateOgMetaTags(input: OgMetaInput): string {
   const desc = escapeHtmlAttr(input.description.trim() || 'Shared page preview');
   const url = escapeHtmlAttr(input.url.trim() || 'https://example.com/');
   const imageUrl = escapeHtmlAttr(input.imageUrl.trim() || 'https://example.com/og-image.png');
-  const siteName = escapeHtmlAttr(input.siteName?.trim() || 'Jellykit Site');
+  const siteName = escapeHtmlAttr(input.siteName?.trim() || 'ToolBox');
   const width = Math.max(1, Math.round(input.width ?? 1200));
   const height = Math.max(1, Math.round(input.height ?? 630));
   const handle = input.twitterHandle?.trim();

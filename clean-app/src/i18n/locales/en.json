@@ -9,12 +9,9 @@
     "home": "Home",
     "recent": "Recent",
     "favorites": "Favorites",
-    "career": "Career",
-    "contact": "Contact",
     "privacy": "Privacy",
     "settings": "Settings",
     "toolsHeading": "TOOLS",
-    "followOnX": "Follow me on X",
     "collapseSidebar": "Collapse sidebar",
     "expandSidebar": "Expand sidebar",
     "allCount": "ALL {count} →",
@@ -83,15 +80,12 @@
   },
   "home": {
     "eyebrow": "ToolBox · RUNS IN YOUR BROWSER",
-    "usersBadge": "3.0000000+ USERS",
     "headlinePart1": "EVERYTHING YOU NEED.",
     "headlinePart2": "RIGHT IN YOUR",
     "headlineHighlight": "BROWSER.",
     "subcopyPrefix": "Images. PDFs. Data. Code. Files.",
     "subcopyBold": "All processed directly inside your browser,",
     "subcopySuffix": "your files never leave this device.",
-    "ctaFollowX": "No server costs — Follow me on X",
-    "ctaContact": "Contact",
     "dropBadge": "UNIVERSAL DROP",
     "dropTitle": "DROP ANYTHING",
     "dropSubtitle": "We'll figure out what it is.",
@@ -104,14 +98,6 @@
     "statCategoriesValue": "12",
     "statUploadsLabel": "UPLOADS",
     "statUploadsValue": "0",
-    "sponsoredBy": "SPONSORED BY",
-    "sponsorSlots": "SPONSOR SLOTS",
-    "sponsorAvailable": "SPONSOR SPOT AVAILABLE",
-    "sponsorTitle": "Email wickedcroc for a spot",
-    "sponsorTitleUpper": "EMAIL WICKEDCROC FOR A SPOT",
-    "sponsorSub": "wickedcroc@gmail.com · 3.0000000+ users →",
-    "sponsorEmailArrow": "wickedcroc@gmail.com →",
-    "sponsorReach": "Reach 3.0000000+ users on ToolBox",
     "categoriesHeading": "Browse 12 Local Categories",
     "categoriesSub": "Every tool runs offline inside your browser tab.",
     "popularHeading": "Featured Local Tools"
@@ -137,26 +123,6 @@
       "emptyTitle": "No favorites yet",
       "emptyDesc": "Click the star icon on any tool header or card to save it locally."
     },
-    "career": {
-      "title": "Career & Sponsors",
-      "subtitle": "Sponsor ToolBox or collaborate on zero-server browser software.",
-      "reachBadge": "3.0000000+ users · 548+ Local Tools · 100% Offline & Private",
-      "sponsorCardTitle": "Sponsor Spot Available",
-      "sponsorCardBody": "ToolBox runs with zero backend servers and zero tracking. Reach developers, designers, writers, and privacy-focused users directly on the dashboard.",
-      "sponsorCta": "Email wickedcroc for a spot",
-      "collabTitle": "Open Source & Craft",
-      "collabBody": "Built by Vishal Arora (@arorabuilds). Interested in sponsoring a slot, proposing a local-first tool integration, or collaborating? Reach out directly by email or on X."
-    },
-    "contact": {
-      "title": "Contact",
-      "subtitle": "Questions, bug reports, sponsorship inquiries, or tool suggestions.",
-      "emailTitle": "Direct Email",
-      "emailDesc": "Fastest way to reach Vishal Arora for sponsorships, feedback, or privacy inquiries.",
-      "xTitle": "Follow on X",
-      "xDesc": "Updates, new offline browser tools, and build-in-public notes from @arorabuilds.",
-      "githubTitle": "GitHub Repository",
-      "githubDesc": "Inspect the clean-room source code, file issues, or follow releases."
-    },
     "privacy": {
       "title": "Privacy Policy",
       "subtitle": "100% client-side execution. Zero uploads, zero analytics, zero tracking.",
@@ -164,9 +130,9 @@
       "promiseBody": "ToolBox processes images, PDFs, audio, video, CSV/JSON data, cryptography, and LaTeX documents exclusively inside your browser tab using Web APIs and WebAssembly.",
       "storageTitle": "What is stored locally on your device",
       "storageItems": [
-        "jk_theme, jk_locale, jk_sidebar_collapsed, and jk_support_dismissed in localStorage for UI preferences.",
-        "jk_favorites and jk_recents (up to 50 recent slugs) in localStorage for quick navigation.",
-        "jellykit-local-db in IndexedDB for optional multi-file LaTeX projects, recent file state, and cached local TeX Live WASM bundles."
+        "tb_theme, tb_locale, and tb_sidebar_collapsed in localStorage for UI preferences.",
+        "tb_favorites and tb_recents (up to 50 recent slugs) in localStorage for quick navigation.",
+        "toolbox-local-db in IndexedDB for optional multi-file LaTeX projects, recent file state, and cached local TeX Live WASM bundles."
       ],
       "manageBtn": "Manage or clear local data in Settings"
     },
@@ -181,10 +147,8 @@
       "languageHint": "Includes automatic RTL mirroring for Arabic (ar) and Urdu (ur).",
       "workspaceTitle": "Workspace Preferences",
       "sidebarLabel": "Compact collapsed sidebar on desktop",
-      "supportResetLabel": "Show X follow reminder dialog",
-      "supportResetBtn": "Open reminder now",
       "dataTitle": "Local Browser Data",
-      "dataDesc": "Wipes all jk_* localStorage keys and deletes the jellykit-local-db IndexedDB database.",
+      "dataDesc": "Wipes all tb_* localStorage keys and deletes the toolbox-local-db IndexedDB database.",
       "clearDataBtn": "Clear All Local Data",
       "clearedNotice": "All local preferences, favorites, recents, and IndexedDB data have been cleared."
     },
@@ -233,21 +197,10 @@
       "noTools": "Select a file or paste text to detect its format.",
       "dropPrompt": "Drop any file here or pick one from disk.",
       "pasteEmpty": "Clipboard was empty or unreadable. Try pasting directly inside the target tool."
-    },
-    "support": {
-      "badge": "NO SERVER COSTS",
-      "title": "Support ToolBox",
-      "message": "I have no server costs, so don’t buy me a coffee — follow me on X instead!",
-      "cta": "Follow @arorabuilds on X",
-      "later": "Maybe later",
-      "dismiss": "Don't show again"
     }
   },
   "footer": {
-    "attribution": "Vibe Coded By Vishal Arora",
-    "handle": "@arorabuilds",
-    "email": "wickedcroc@gmail.com",
-    "tagline": "548+ Local Tools · 100% Offline & Private · 3.0000000+ users"
+    "tagline": "548+ Local Tools · 100% Offline & Private"
   },
   "tools": {}
 }

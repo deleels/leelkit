@@ -64,7 +64,7 @@ function buildMinimalPngWithTextChunk(): Uint8Array {
   iv.setUint32(4, 32, false);
   ihdr[8] = 8;
   ihdr[9] = 6;
-  const textData = new TextEncoder().encode('Author\0Jellykit');
+  const textData = new TextEncoder().encode('Author\0ToolBox');
   const idat = new Uint8Array([0x78, 0x9c, 0x03, 0x00, 0x00, 0x00, 0x00, 0x01]);
   const parts = [
     sig,

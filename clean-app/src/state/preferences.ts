@@ -3,15 +3,14 @@ import type { LocaleCode, ThemeMode } from '../types/tool';
 import { isRtlLocaleCode, isValidLocale, parseRoutePath } from '../utils/router';
 
 export const STORAGE_KEYS = {
-  theme: 'jk_theme',
-  locale: 'jk_locale',
-  sidebarCollapsed: 'jk_sidebar_collapsed',
-  favorites: 'jk_favorites',
-  recents: 'jk_recents',
-  supportDismissed: 'jk_support_dismissed'
+  theme: 'tb_theme',
+  locale: 'tb_locale',
+  sidebarCollapsed: 'tb_sidebar_collapsed',
+  favorites: 'tb_favorites',
+  recents: 'tb_recents'
 } as const;
 
-export const LOCAL_DB_NAME = 'jellykit-local-db';
+export const LOCAL_DB_NAME = 'toolbox-local-db';
 export const LOCAL_DB_VERSION = 1;
 export const LOCAL_DB_STORES = ['recentFiles', 'latexProjects', 'texCache'] as const;
 
@@ -20,7 +19,6 @@ export interface PreferencesSnapshot {
   resolvedTheme: 'light' | 'dark';
   locale: LocaleCode;
   sidebarCollapsed: boolean;
-  supportDismissed: boolean;
 }
 
 const listeners = new Set<() => void>();
@@ -40,16 +38,6 @@ function safeStorageSet(key: string, value: string): void {
     }
   } catch {
     // Ignore storage quota or private-mode failures
-  }
-}
-
-function safeStorageRemove(key: string): void {
-  try {
-    if (typeof localStorage !== 'undefined') {
-      localStorage.removeItem(key);
-    }
-  } catch {
-    // Ignore
   }
 }
 
@@ -90,18 +78,13 @@ export function getSidebarCollapsed(): boolean {
   return safeStorageGet(STORAGE_KEYS.sidebarCollapsed) === '1';
 }
 
-export function isSupportDismissed(): boolean {
-  return safeStorageGet(STORAGE_KEYS.supportDismissed) === '1';
-}
-
 function buildSnapshot(): PreferencesSnapshot {
   const theme = getTheme();
   return {
     theme,
     resolvedTheme: resolveTheme(theme),
     locale: getSavedLocale(),
-    sidebarCollapsed: getSidebarCollapsed(),
-    supportDismissed: isSupportDismissed()
+    sidebarCollapsed: getSidebarCollapsed()
   };
 }
 
@@ -150,16 +133,6 @@ export function setSavedLocale(locale: LocaleCode): void {
 
 export function setSidebarCollapsed(collapsed: boolean): void {
   safeStorageSet(STORAGE_KEYS.sidebarCollapsed, collapsed ? '1' : '0');
-  notifyListeners();
-}
-
-export function dismissSupportDialog(): void {
-  safeStorageSet(STORAGE_KEYS.supportDismissed, '1');
-  notifyListeners();
-}
-
-export function resetSupportDismissed(): void {
-  safeStorageRemove(STORAGE_KEYS.supportDismissed);
   notifyListeners();
 }
 
@@ -236,7 +209,7 @@ export async function clearAllLocalData(): Promise<void> {
       const keysToRemove: string[] = [];
       for (let i = 0; i < localStorage.length; i++) {
         const key = localStorage.key(i);
-        if (key && key.startsWith('jk_')) {
+        if (key && key.startsWith('tb_')) {
           keysToRemove.push(key);
         }
       }

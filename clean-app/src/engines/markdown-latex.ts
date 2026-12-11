@@ -964,7 +964,7 @@ export const DEFAULT_LATEX_MAIN = `\\documentclass[11pt,a4paper]{article}
 \\usepackage{hyperref}
 
 \\title{Offline \\LaTeX\\ Research Note}
-\\author{Jellykit Local Workspace}
+\\author{ToolBox Local Workspace}
 \\date{\\today}
 
 \\begin{document}
@@ -1208,13 +1208,13 @@ export const M33_TOOL_SAMPLES: Record<string, string> = {
   'smart-quotes': '"Hello," she said, "it\'s a \'local\' browser tool -- really!"',
   'strip-html-tags': '<article><h1>Local Note</h1><p>Safe &amp; <strong>clean</strong> text.</p><script>alert(1)</script></article>',
   'text-cleaner': 'Hello\u200B\u00A0World!\r\n\r\n\r\nLine\t\twith   extra\u200B spaces.',
-  'html-to-markdown': '<h1>Jellykit Guide</h1><p>Edit <strong>Markdown</strong> and <code>code</code> locally.</p><ul><li>Zero uploads</li><li>Offline ready</li></ul>',
+  'html-to-markdown': '<h1>ToolBox Guide</h1><p>Edit <strong>Markdown</strong> and <code>code</code> locally.</p><ul><li>Zero uploads</li><li>Offline ready</li></ul>',
   'markdown-formatter': '#   Messy Heading\n*  First item\n+   Second item\n```ts\nconst x=1;\n```',
   'markdown-link-extractor': '# Resources\nRead [Docs](https://example.com/docs) and ![Logo](https://example.com/logo.png).\nAlso see <https://example.org/spec>.\n[ref]: https://example.net/ref',
   'markdown-toc': '# Overview\n## Installation\n### Browser Extension\n## Architecture\n### Local Engines\n## FAQ',
   'markdown-editor': '# Local Markdown Workspace\n\nWrite **Markdown** with live sanitized HTML and KaTeX math: $E = mc^2$.\n\n$$\n\\sum_{k=1}^{n} k = \\frac{n(n+1)}{2}\n$$\n\n- Zero server uploads\n- Instant DOMPurify sanitization',
   'markdown-preview': '# Document Preview\n\nInspect formatted prose, tables, and math $a^2 + b^2 = c^2$ safely offline.\n\n| Feature | Status |\n| --- | --- |\n| Local | Yes |\n| Sanitized | Yes |',
-  'markdown-to-html': '# Hello Jellykit\n\nConvert **Markdown** into clean, `DOMPurify`-sanitized HTML.\n\n- Fast\n- Private'
+  'markdown-to-html': '# Hello ToolBox\n\nConvert **Markdown** into clean, `DOMPurify`-sanitized HTML.\n\n- Fast\n- Private'
 };
 
 

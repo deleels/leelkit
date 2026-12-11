@@ -46,8 +46,8 @@ export function IconPackGeneratorTool({
 }) {
   const { setStatusText } = useToolShell();
   const imgState = useImageInput(initialFile, onClearInitialFile, 'portrait');
-  const [appName, setAppName] = useState('Jellykit App');
-  const [shortName, setShortName] = useState('Jellykit');
+  const [appName, setAppName] = useState('ToolBox App');
+  const [shortName, setShortName] = useState('ToolBox');
   const [themeColor, setThemeColor] = useState('#ffd84d');
   const [bgColor, setBgColor] = useState('#f4f0e8');
   const [radiusPct, setRadiusPct] = useState(mode === 'app-icon' ? 18 : 10);

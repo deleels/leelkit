@@ -165,7 +165,7 @@ export function createSampleSvgDataUrl(
       <polygon points="0,${height} ${width * 0.34},${height * 0.42} ${width * 0.68},${height}" fill="#6ee7b7" stroke="#111111" stroke-width="5"/>
       <polygon points="${width * 0.36},${height} ${width * 0.68},${height * 0.36} ${width},${height}" fill="#ff6b5e" stroke="#111111" stroke-width="5"/>
       <rect x="44" y="40" width="290" height="58" rx="10" fill="#ffffff" stroke="#111111" stroke-width="4"/>
-      <text x="64" y="77" font-family="sans-serif" font-weight="800" font-size="24" fill="#111111">JELLYKIT SAMPLE</text>
+      <text x="64" y="77" font-family="sans-serif" font-weight="800" font-size="24" fill="#111111">TOOLBOX SAMPLE</text>
     `;
   } else if (variant === 'after') {
     body = `
@@ -194,7 +194,7 @@ export function createSampleSvgDataUrl(
     body = `
       <rect width="${width}" height="${height}" fill="#f4f0e8"/>
       <rect x="36" y="32" width="${width - 72}" height="74" rx="12" fill="#ffd84d" stroke="#111111" stroke-width="4"/>
-      <text x="64" y="78" font-family="sans-serif" font-weight="800" font-size="28" fill="#111111">JELLYKIT STUDIO · LOCAL WORKSPACE</text>
+      <text x="64" y="78" font-family="sans-serif" font-weight="800" font-size="28" fill="#111111">TOOLBOX STUDIO · LOCAL WORKSPACE</text>
       <rect x="36" y="128" width="${(width - 96) * 0.38}" height="${height - 172}" rx="12" fill="#ffffff" stroke="#111111" stroke-width="4"/>
       <rect x="60" y="156" width="180" height="24" rx="6" fill="#6ee7b7" stroke="#111111" stroke-width="3"/>
       <rect x="60" y="200" width="240" height="18" rx="4" fill="#eae4d7"/>
@@ -202,7 +202,7 @@ export function createSampleSvgDataUrl(
       <rect x="60" y="276" width="240" height="140" rx="10" fill="#c4b5fd" stroke="#111111" stroke-width="3"/>
       <rect x="${60 + (width - 96) * 0.38}" y="128" width="${(width - 96) * 0.62}" height="${height - 172}" rx="12" fill="#ffffff" stroke="#111111" stroke-width="4"/>
       <rect x="${88 + (width - 96) * 0.38}" y="160" width="420" height="220" rx="10" fill="#7fd8ff" stroke="#111111" stroke-width="3"/>
-      <text x="${112 + (width - 96) * 0.38}" y="220" font-family="monospace" font-weight="700" font-size="22" fill="#111111">API_KEY=jk_demo_secret_9821</text>
+      <text x="${112 + (width - 96) * 0.38}" y="220" font-family="monospace" font-weight="700" font-size="22" fill="#111111">API_KEY=tb_demo_secret_9821</text>
       <text x="${112 + (width - 96) * 0.38}" y="264" font-family="monospace" font-weight="700" font-size="20" fill="#111111">Email: user@example.local</text>
       <rect x="${88 + (width - 96) * 0.38}" y="406" width="180" height="48" rx="8" fill="#ff6b5e" stroke="#111111" stroke-width="3"/>
       <text x="${118 + (width - 96) * 0.38}" y="438" font-family="sans-serif" font-weight="800" font-size="18" fill="#111111">100% OFFLINE</text>
@@ -680,14 +680,14 @@ export function renderMockupToCanvas(
     ctx.fill();
     ctx.fillStyle = chromeText;
     ctx.font = '700 12px sans-serif';
-    ctx.fillText((opts.title || 'Jellykit Preview').slice(0, 26), cardX + 98, cardY + 25);
+    ctx.fillText((opts.title || 'ToolBox Preview').slice(0, 26), cardX + 98, cardY + 25);
     // Address bar
     drawRoundedRectPath(ctx, cardX + 16, cardY + 38, cardW - 32, 22, 6);
     ctx.fillStyle = chromeBg;
     ctx.fill();
     ctx.fillStyle = isDark ? '#a1a1aa' : '#52525b';
     ctx.font = '600 12px monospace';
-    ctx.fillText(opts.url || 'https://jellykitsite.github.io/', cardX + 26, cardY + 53);
+    ctx.fillText(opts.url || 'https://example.com/', cardX + 26, cardY + 53);
     ctx.drawImage(img, cardX, cardY + topBarH, imgW, imgH);
   } else if (opts.kind === 'macos') {
     ctx.fillStyle = chromeSub;
@@ -825,8 +825,8 @@ export function buildWebManifestJson(
   }));
   return JSON.stringify(
     {
-      name: appName || 'Jellykit App',
-      short_name: shortName || appName || 'Jellykit',
+      name: appName || 'ToolBox App',
+      short_name: shortName || appName || 'ToolBox',
       start_url: '/',
       display: 'standalone',
       theme_color: themeColor,

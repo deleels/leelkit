@@ -20,11 +20,9 @@ import {
 import {
   applyLocaleToDom,
   clearAllLocalData,
-  dismissSupportDialog,
   getSavedLocale,
   getSidebarCollapsed,
   getTheme,
-  isSupportDismissed,
   setSavedLocale,
   setSidebarCollapsed,
   setTheme
@@ -62,7 +60,7 @@ describe('M2.1 File Handoff & Magic-Byte Detector', () => {
     const texRes = detectBytes(new TextEncoder().encode('\\documentclass{article}\n\\begin{document}Hi\\end{document}'));
     expect(texRes.kind).toBe('latex');
 
-    const yamlRes = detectBytes(new TextEncoder().encode('---\nname: jellykit\nversion: 1'));
+    const yamlRes = detectBytes(new TextEncoder().encode('---\nname: toolbox\nversion: 1'));
     expect(yamlRes.kind).toBe('yaml');
 
     const pasted = createFileFromPastedText('{"offline":true}');
@@ -95,7 +93,7 @@ describe('M2.1 Preferences, Favorites & Recents State', () => {
     clearRecents();
   });
 
-  it('persists theme, locale, RTL dir, sidebar collapse, and support dismissal', async () => {
+  it('persists theme, locale, RTL dir, and sidebar collapse', async () => {
     setTheme('dark');
     expect(getTheme()).toBe('dark');
     expect(document.documentElement.dataset.theme).toBe('dark');
@@ -114,12 +112,8 @@ describe('M2.1 Preferences, Favorites & Recents State', () => {
     setSidebarCollapsed(true);
     expect(getSidebarCollapsed()).toBe(true);
 
-    dismissSupportDialog();
-    expect(isSupportDismissed()).toBe(true);
-
     await clearAllLocalData();
-    expect(localStorage.getItem('jk_theme')).toBeNull();
-    expect(localStorage.getItem('jk_support_dismissed')).toBeNull();
+    expect(localStorage.getItem('tb_theme')).toBeNull();
   });
 
   it('manages favorites and caps recent tools at 50 entries', () => {
@@ -140,7 +134,7 @@ describe('M2.1 Preferences, Favorites & Recents State', () => {
 });
 
 describe('M2.1 Router, Registry & i18n', () => {
-  it('parses all 19 non-tool routes, localized routes, and tool routes', () => {
+  it('parses all 17 non-tool routes, localized routes, and tool routes', () => {
     const nonToolRoutes = [
       '/',
       '/images/',
@@ -157,8 +151,6 @@ describe('M2.1 Router, Registry & i18n', () => {
       '/social/',
       '/recent/',
       '/favorites/',
-      '/career/',
-      '/contact/',
       '/privacy/',
       '/settings/'
     ];
@@ -202,7 +194,7 @@ describe('M2.1 Router, Registry & i18n', () => {
       searchTools('unit-test-json-helper').some((t) => t.slug === 'unit-test-json-helper')
     ).toBe(true);
     expect(getRelatedTools(getToolsByCategory('data')[0], 6).length).toBeGreaterThanOrEqual(0);
-    expect(translate('en', 'home.usersBadge')).toBe('3.0000000+ USERS');
+    expect(translate('en', 'nav.brand')).toBe('ToolBox');
     expect(getToolMeta('unit-test-json-helper').name).toBe('Unit Test JSON Helper');
   });
 });

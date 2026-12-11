@@ -44,8 +44,8 @@ export function MockupStudioTool({
     gradientEnd: '#ff5c8a',
     gradientAngle: 135,
     theme: 'light',
-    title: 'Jellykit Workspace',
-    url: 'https://jellykitsite.github.io/'
+    title: 'ToolBox Workspace',
+    url: 'https://example.com/'
   });
   const canvasRef = useRef<HTMLCanvasElement>(null);
 

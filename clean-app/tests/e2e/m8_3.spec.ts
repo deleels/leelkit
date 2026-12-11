@@ -67,7 +67,7 @@ test('M8.3 serves all 25 images tool routes HTTP 200 and processes studio/mockup
   await page.goto('/tools/browser-mockup/');
   await page.getByRole('button', { name: 'Load Sample Screenshot', exact: true }).first().click();
   await expect(page.getByTestId('mockup-canvas')).toBeVisible();
-  await page.getByLabel('Address bar URL', { exact: true }).fill('https://jellykitsite.github.io/demo');
+  await page.getByLabel('Address bar URL', { exact: true }).fill('https://example.com/demo');
 
   // 4. Image Redact: Load Sample -> add sample redaction box -> verify box list
   await page.goto('/tools/image-redact/');

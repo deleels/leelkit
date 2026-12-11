@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { ArrowRight, ClipboardPaste, Mail, Plus, Star, Users } from 'lucide-react';
+import { ClipboardPaste, Plus, Star } from 'lucide-react';
 import { useT } from '../../i18n';
 import { toggleFavorite, useFavorites } from '../../state/favorites-recents';
 import {
@@ -7,8 +7,7 @@ import {
   getFeaturedTools,
   getToolsByCategory
 } from '../../tools/registry';
-import { resolveAssetUrl } from '../../utils/assets';
-import { CategoryIcon, XLogoIcon } from '../layout/Icons';
+import { CategoryIcon } from '../layout/Icons';
 
 export interface HomePageProps {
   onNavigate: (canonicalPath: string) => void;
@@ -30,11 +29,10 @@ export function HomePage({
 
   return (
     <div className="px-4 sm:px-8 py-6 sm:py-8 max-w-6xl mx-auto space-y-10">
-      {/* 2-Column Hero Grid matching screenshot-1-dashboard.png */}
-      <section className="grid grid-cols-1 lg:grid-cols-[1.35fr_0.9fr] gap-6 lg:gap-8 items-start">
+      <section className="max-w-3xl">
         {/* Left Hero Column */}
         <div className="space-y-5">
-          {/* Eyebrow + 3.0000000+ USERS badge */}
+          {/* Eyebrow */}
           <div className="flex flex-wrap items-center gap-2.5">
             <span className="inline-flex items-center gap-2 font-mono-jk text-xs font-bold tracking-wider uppercase">
               <span
@@ -42,11 +40,6 @@ export function HomePage({
                 aria-hidden="true"
               />
               <span>{t('home.eyebrow')}</span>
-            </span>
-
-            <span className="jk-pill jk-pill-yellow">
-              <Users className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>{t('home.usersBadge')}</span>
             </span>
           </div>
 
@@ -65,43 +58,6 @@ export function HomePage({
             <strong className="text-[var(--ink)] font-bold">{t('home.subcopyBold')}</strong>{' '}
             {t('home.subcopySuffix')}
           </p>
-
-            <p className="max-w-xl text-sm text-[var(--ink-muted)]">
-              An independent browser toolbox inspired by{' '}
-              <a href="https://jellykit.site/" className="underline underline-offset-2">
-                Abhinav Jha’s Jellykit
-              </a>
-              . ToolBox is unaffiliated with jellykit.site.
-            </p>
-
-          {/* Primary CTAs */}
-          <div className="flex flex-wrap items-center gap-3">
-            <a
-              href="https://x.com/arorabuilds"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-extrabold jk-tactile-sm"
-              style={{
-                backgroundColor: 'var(--accent-yellow)',
-                color: '#111111',
-                border: '2px solid #111111',
-                borderRadius: 'var(--radius-sm)'
-              }}
-            >
-              <XLogoIcon className="w-4 h-4" />
-              <span>{t('home.ctaFollowX')}</span>
-            </a>
-
-            <button
-              type="button"
-              onClick={() => onNavigate('/contact/')}
-              className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-extrabold bg-[var(--surface)] jk-tactile-sm cursor-pointer"
-              style={{ borderRadius: 'var(--radius-sm)' }}
-            >
-              <Mail className="w-4 h-4" aria-hidden="true" />
-              <span>{t('home.ctaContact')}</span>
-            </button>
-          </div>
 
           {/* Striped Yellow Universal Dropzone Card */}
           <div
@@ -239,88 +195,6 @@ export function HomePage({
             </div>
           </div>
         </div>
-
-        {/* Right Sponsor Column */}
-        <aside className="space-y-5" aria-label="Sponsors">
-          <div className="space-y-2">
-            <div className="font-mono-jk text-[11px] font-bold uppercase tracking-wider text-[var(--ink-muted)]">
-              {t('home.sponsoredBy')}
-            </div>
-            <a
-              href="mailto:wickedcroc@gmail.com?subject=Sponsoring%20Jellykit%20Site"
-              className="flex items-center justify-between gap-3 p-3.5 bg-[var(--surface)] jk-tactile-sm"
-              style={{
-                border: '2px dashed var(--ink)',
-                borderRadius: 'var(--radius-md)'
-              }}
-            >
-              <div className="flex items-center gap-3 min-w-0">
-                <span
-                  className="w-10 h-10 shrink-0 inline-flex items-center justify-center bg-[var(--bg-subtle)]"
-                  style={{
-                    border: '2px dashed var(--ink)',
-                    borderRadius: 'var(--radius-sm)'
-                  }}
-                >
-                  <Plus className="w-4 h-4" aria-hidden="true" />
-                </span>
-                <div className="min-w-0">
-                  <div className="text-sm font-extrabold truncate">{t('home.sponsorTitle')}</div>
-                  <div className="text-xs text-[var(--ink-muted)] truncate">
-                    {t('home.sponsorSub')}
-                  </div>
-                </div>
-              </div>
-              <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
-            </a>
-          </div>
-
-          <div className="space-y-2">
-            <div className="font-mono-jk text-[11px] font-bold uppercase tracking-wider text-[var(--ink-muted)]">
-              {t('home.sponsorSlots')}
-            </div>
-            <a
-              href="mailto:wickedcroc@gmail.com?subject=Sponsoring%20Jellykit%20Site"
-              className="block p-5 jk-tactile"
-              style={{
-                backgroundColor: 'var(--accent-yellow)',
-                color: '#111111',
-                border: '2px solid #111111',
-                borderRadius: 'var(--radius-lg)',
-                boxShadow: '6px 6px 0 #111111'
-              }}
-            >
-              <div className="flex items-start gap-4">
-                <img
-                  src={resolveAssetUrl('icon.svg')}
-                  alt="ToolBox"
-                  width={56}
-                  height={56}
-                  className="w-14 h-14 shrink-0"
-                  style={{
-                    backgroundColor: '#111111',
-                    border: '2px solid #111111',
-                    borderRadius: 'var(--radius-md)'
-                  }}
-                />
-                <div className="min-w-0 space-y-1">
-                  <div className="font-mono-jk text-[11px] font-bold uppercase tracking-wider opacity-80">
-                    {t('home.sponsorAvailable')}
-                  </div>
-                  <div className="text-xl font-black uppercase leading-tight">
-                    {t('home.sponsorTitleUpper')}
-                  </div>
-                  <div className="font-mono-jk text-xs font-extrabold">
-                    {t('home.sponsorEmailArrow')}
-                  </div>
-                  <div className="text-xs font-medium opacity-90 pt-0.5">
-                    {t('home.sponsorReach')}
-                  </div>
-                </div>
-              </div>
-            </a>
-          </div>
-        </aside>
       </section>
 
       {/* Featured Tools (shown as category batches register) */}

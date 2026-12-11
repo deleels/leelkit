@@ -1861,7 +1861,7 @@ export interface FontPairingItem {
 
 export const LOCAL_FONT_PAIRINGS: readonly FontPairingItem[] = [
   {
-    id: 'jellykit-brutal',
+    id: 'toolbox-brutal',
     name: 'Space Grotesk + Noto Sans',
     mood: 'neo-brutalist',
     headingFont: "'Space Grotesk Variable', system-ui, sans-serif",
@@ -2202,11 +2202,11 @@ export function createSampleSfntFont(): Uint8Array {
   os2V.setUint16(6, 5, false); // Medium width
 
   const entries: Array<[number, string]> = [
-    [1, 'Jellykit Sans Specimen'],
+    [1, 'ToolBox Sans Specimen'],
     [2, 'Bold'],
-    [4, 'Jellykit Sans Specimen Bold'],
+    [4, 'ToolBox Sans Specimen Bold'],
     [5, 'Version 1.000'],
-    [6, 'JellykitSansSpecimen-Bold'],
+    [6, 'ToolBoxSansSpecimen-Bold'],
     [13, 'OFL-1.1 Clean-Room Local Specimen']
   ];
   const encodedStrings = entries.map(([, txt]) => encodeUtf16Be(txt));

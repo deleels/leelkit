@@ -55,7 +55,7 @@ export function PhotoEditorTool({
   const [mode, setMode] = useState<'adjust' | 'brush' | 'text' | 'crop'>('adjust');
   const [brushColor, setBrushColor] = useState('#ff5c8a');
   const [brushSize, setBrushSize] = useState(8);
-  const [draftText, setDraftText] = useState('Jellykit Note');
+  const [draftText, setDraftText] = useState('ToolBox Note');
   const [textColor, setTextColor] = useState('#111111');
   const [textBg, setTextBg] = useState('#ffd84d');
   const [textSize, setTextSize] = useState(32);

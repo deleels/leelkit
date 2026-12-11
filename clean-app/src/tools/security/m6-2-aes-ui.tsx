@@ -45,7 +45,7 @@ function EnvelopeBadges({ envelope }: { envelope: JkencEnvelopeInfo }) {
 
 export function EncryptTextView({ initialFile, onClearInitialFile }: ToolComponentProps) {
   const { setStatusText } = useToolShell();
-  const [plaintext, setPlaintext] = useState('Confidential API token: jk_demo_local_secret');
+  const [plaintext, setPlaintext] = useState('Confidential API token: tb_demo_local_secret');
   const [password, setPassword] = useState('');
   const [armor, setArmor] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -265,7 +265,7 @@ export function DecryptTextView({ initialFile, onClearInitialFile }: ToolCompone
             value={ciphertext}
             onChange={(e) => setCiphertext(e.target.value)}
             rows={9}
-            placeholder="Paste Base64 JKENC envelope or -----BEGIN JELLYKIT ENCRYPTED MESSAGE----- block..."
+            placeholder="Paste Base64 JKENC envelope or -----BEGIN TOOLBOX ENCRYPTED MESSAGE----- block..."
             className="w-full p-3 font-mono-jk text-xs leading-6 bg-[var(--surface)] break-all resize-y focus:outline-none"
           />
         </div>

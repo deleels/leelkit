@@ -1,6 +1,6 @@
 /**
  * Pure TypeScript pixel-buffer image filter, convolution, color extraction,
- * and background removal engine for Jellykit Site (M8.2).
+ * and background removal engine for ToolBox (M8.2).
  * Operates directly on RGBA Uint8ClampedArray buffers with zero external dependencies.
  */
 

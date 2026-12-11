@@ -56,7 +56,7 @@ function createSampleBinaryFile(kind: string): File {
     }
     default: {
       const buf = new Uint8Array(512);
-      const header = new TextEncoder().encode('JELLYKIT-BIN\x00\x01\x02\x03');
+      const header = new TextEncoder().encode('TOOLBOX-BIN\x00\x01\x02\x03');
       buf.set(header, 0);
       const view = new DataView(buf.buffer);
       view.setInt32(16, 424242, true);
@@ -258,7 +258,7 @@ export function HexViewerTool({ initialFile, onClearInitialFile }: { initialFile
           aria-label="Search bytes or ASCII"
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
-          placeholder={searchHexMode ? 'Hex pattern e.g. 50 4B 03 04' : 'ASCII text e.g. JELLYKIT'}
+          placeholder={searchHexMode ? 'Hex pattern e.g. 50 4B 03 04' : 'ASCII text e.g. TOOLBOX'}
           className="jk-input py-1 px-2 text-xs font-mono-jk flex-1 min-w-[180px]"
         />
         <label className="inline-flex items-center gap-1.5 text-xs font-bold cursor-pointer">

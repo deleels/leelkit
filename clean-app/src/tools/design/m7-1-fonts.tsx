@@ -125,7 +125,7 @@ function FontInspectorPanel({
         </button>
         <button
           type="button"
-          onClick={() => inspectBytes(createSampleSfntFont(), 'jellykit-specimen.ttf')}
+          onClick={() => inspectBytes(createSampleSfntFont(), 'toolbox-specimen.ttf')}
           className="px-3 py-1.5 text-xs font-extrabold bg-[var(--accent-mint)] text-[#111111] jk-tactile-sm cursor-pointer"
           style={{ borderRadius: 'var(--radius-sm)' }}
         >

@@ -15,8 +15,8 @@ import {
   tokenizeLatexLine, type LatexEngineChoice, type LatexProject
 } from '../../engines/markdown-latex';
 
-const NOTICE_DISMISS_KEY = 'jk_latex_notice_dismissed';
-const ACTIVE_PROJECT_KEY = 'jk_latex_active_project';
+const NOTICE_DISMISS_KEY = 'tb_latex_notice_dismissed';
+const ACTIVE_PROJECT_KEY = 'tb_latex_active_project';
 const TOKEN_CLS = {
   plain: '',
   comment: 'text-emerald-600 dark:text-emerald-400 italic',

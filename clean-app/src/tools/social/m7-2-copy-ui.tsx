@@ -327,7 +327,7 @@ export function SocialCopyFormatterWorkspace({
               type="text"
               value={ctaLine}
               onChange={(e) => setCtaLine(e.target.value)}
-              placeholder="Follow @arorabuilds for more local tools"
+              placeholder="Follow @example for updates"
               className="jk-input py-1.5 text-xs"
             />
           </label>

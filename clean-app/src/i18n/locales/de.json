@@ -9,12 +9,9 @@
     "home": "Startseite",
     "recent": "Zuletzt verwendet",
     "favorites": "Favoriten",
-    "career": "Karriere",
-    "contact": "Kontakt",
     "privacy": "Datenschutz",
     "settings": "Einstellungen",
     "toolsHeading": "TOOLS",
-    "followOnX": "Folge mir auf X",
     "collapseSidebar": "Seitenleiste einklappen",
     "expandSidebar": "Seitenleiste ausklappen",
     "allCount": "ALLE {count} →",
@@ -83,15 +80,12 @@
   },
   "home": {
     "eyebrow": "ToolBox · LÄUFT IN DEINEM BROWSER",
-    "usersBadge": "3.0000000+ NUTZER",
     "headlinePart1": "ALLES, WAS DU BRAUCHST.",
     "headlinePart2": "DIREKT IN DEINEM",
     "headlineHighlight": "BROWSER.",
     "subcopyPrefix": "Bilder. PDFs. Daten. Code. Dateien.",
     "subcopyBold": "Alles wird direkt in deinem Browser verarbeitet,",
     "subcopySuffix": "deine Dateien verlassen dieses Gerät nie.",
-    "ctaFollowX": "Keine Serverkosten — Folge mir auf X",
-    "ctaContact": "Kontakt",
     "dropBadge": "UNIVERSELLE ABLAGE",
     "dropTitle": "ALLES HIER ABLEGEN",
     "dropSubtitle": "Wir erkennen automatisch, was es ist.",
@@ -104,14 +98,6 @@
     "statCategoriesValue": "12",
     "statUploadsLabel": "UPLOADS",
     "statUploadsValue": "0",
-    "sponsoredBy": "GESPONSERT VON",
-    "sponsorSlots": "SPONSOR-PLÄTZE",
-    "sponsorAvailable": "SPONSOR-PLATZ VERFÜGBAR",
-    "sponsorTitle": "E-Mail an wickedcroc für einen Platz",
-    "sponsorTitleUpper": "E-MAIL AN WICKEDCROC FÜR EINEN PLATZ",
-    "sponsorSub": "wickedcroc@gmail.com · 3.0000000+ Nutzer →",
-    "sponsorEmailArrow": "wickedcroc@gmail.com →",
-    "sponsorReach": "Erreiche 3.0000000+ Nutzer auf ToolBox",
     "categoriesHeading": "12 lokale Kategorien durchsuchen",
     "categoriesSub": "Jedes Tool läuft offline direkt in deinem Browser-Tab.",
     "popularHeading": "Ausgewählte lokale Tools"
@@ -137,26 +123,6 @@
       "emptyTitle": "Noch keine Favoriten",
       "emptyDesc": "Klicke auf das Sternsymbol in einer Tool-Kopfzeile oder -Karte, um das Tool lokal zu speichern."
     },
-    "career": {
-      "title": "Karriere & Sponsoren",
-      "subtitle": "Sponsere ToolBox oder arbeite an serverloser Browser-Software mit.",
-      "reachBadge": "3.0000000+ Nutzer · 548+ lokale Tools · 100 % offline & privat",
-      "sponsorCardTitle": "Sponsor-Platz verfügbar",
-      "sponsorCardBody": "ToolBox läuft ganz ohne Backend-Server und ohne Tracking. Erreiche Entwickler, Designer, Autoren und datenschutzbewusste Nutzer direkt auf dem Dashboard.",
-      "sponsorCta": "E-Mail an wickedcroc für einen Platz",
-      "collabTitle": "Open Source & Handwerk",
-      "collabBody": "Entwickelt von Vishal Arora (@arorabuilds). Interesse an einem Sponsor-Platz, einer Local-First-Tool-Integration oder einer Zusammenarbeit? Melde dich direkt per E-Mail oder auf X."
-    },
-    "contact": {
-      "title": "Kontakt",
-      "subtitle": "Fragen, Fehlerberichte, Sponsoring-Anfragen oder Tool-Vorschläge.",
-      "emailTitle": "Direkte E-Mail",
-      "emailDesc": "Der schnellste Weg, Vishal Arora für Sponsoring, Feedback oder Datenschutzanfragen zu erreichen.",
-      "xTitle": "Auf X folgen",
-      "xDesc": "Updates, neue Offline-Browser-Tools und Build-in-Public-Notizen von @arorabuilds.",
-      "githubTitle": "GitHub-Repository",
-      "githubDesc": "Clean-Room-Quellcode einsehen, Issues melden oder Releases verfolgen."
-    },
     "privacy": {
       "title": "Datenschutzerklärung",
       "subtitle": "100 % clientseitige Ausführung. Keine Uploads, keine Analysen, kein Tracking.",
@@ -164,9 +130,9 @@
       "promiseBody": "ToolBox verarbeitet Bilder, PDFs, Audio, Video, CSV-/JSON-Daten, Kryptografie und LaTeX-Dokumente ausschließlich in deinem Browser-Tab mithilfe von Web-APIs und WebAssembly.",
       "storageTitle": "Was lokal auf deinem Gerät gespeichert wird",
       "storageItems": [
-        "jk_theme, jk_locale, jk_sidebar_collapsed und jk_support_dismissed in localStorage für UI-Einstellungen.",
-        "jk_favorites und jk_recents (bis zu 50 zuletzt verwendete Slugs) in localStorage für die schnelle Navigation.",
-        "jellykit-local-db in IndexedDB für optionale Multi-Datei-LaTeX-Projekte, den Status zuletzt verwendeter Dateien und zwischengespeicherte lokale TeX Live WASM-Bundles."
+        "tb_theme, tb_locale und tb_sidebar_collapsed in localStorage für UI-Einstellungen.",
+        "tb_favorites und tb_recents (bis zu 50 zuletzt verwendete Slugs) in localStorage für die schnelle Navigation.",
+        "toolbox-local-db in IndexedDB für optionale Multi-Datei-LaTeX-Projekte, den Status zuletzt verwendeter Dateien und zwischengespeicherte lokale TeX Live WASM-Bundles."
       ],
       "manageBtn": "Lokale Daten in den Einstellungen verwalten oder löschen"
     },
@@ -181,10 +147,8 @@
       "languageHint": "Enthält automatische RTL-Spiegelung für Arabisch (ar) und Urdu (ur).",
       "workspaceTitle": "Arbeitsbereich-Einstellungen",
       "sidebarLabel": "Kompakte eingeklappte Seitenleiste auf dem Desktop",
-      "supportResetLabel": "Erinnerungsdialog zum Folgen auf X anzeigen",
-      "supportResetBtn": "Erinnerung jetzt öffnen",
       "dataTitle": "Lokale Browserdaten",
-      "dataDesc": "Löscht alle jk_*-Schlüssel in localStorage und entfernt die IndexedDB-Datenbank jellykit-local-db.",
+      "dataDesc": "Löscht alle tb_*-Schlüssel in localStorage und entfernt die IndexedDB-Datenbank toolbox-local-db.",
       "clearDataBtn": "Alle lokalen Daten löschen",
       "clearedNotice": "Alle lokalen Einstellungen, Favoriten, Verlaufsdaten und IndexedDB-Daten wurden gelöscht."
     },
@@ -233,21 +197,10 @@
       "noTools": "Wähle eine Datei aus oder füge Text ein, um das Format zu erkennen.",
       "dropPrompt": "Lege hier eine beliebige Datei ab oder wähle eine von der Festplatte.",
       "pasteEmpty": "Die Zwischenablage war leer oder nicht lesbar. Versuche, direkt im Ziel-Tool einzufügen."
-    },
-    "support": {
-      "badge": "KEINE SERVERKOSTEN",
-      "title": "ToolBox unterstützen",
-      "message": "Ich habe keine Serverkosten — kauf mir also keinen Kaffee, sondern folge mir einfach auf X!",
-      "cta": "@arorabuilds auf X folgen",
-      "later": "Vielleicht später",
-      "dismiss": "Nicht mehr anzeigen"
     }
   },
   "footer": {
-    "attribution": "Vibe-Coded von Vishal Arora",
-    "handle": "@arorabuilds",
-    "email": "wickedcroc@gmail.com",
-    "tagline": "548+ lokale Tools · 100 % offline & privat · 3.0000000+ Nutzer"
+    "tagline": "548+ lokale Tools · 100 % offline & privat"
   },
   "tools": {
     "camel-case": {

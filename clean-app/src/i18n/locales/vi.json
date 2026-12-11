@@ -9,12 +9,9 @@
     "home": "Trang chủ",
     "recent": "Gần đây",
     "favorites": "Yêu thích",
-    "career": "Hợp tác",
-    "contact": "Liên hệ",
     "privacy": "Quyền riêng tư",
     "settings": "Cài đặt",
     "toolsHeading": "CÔNG CỤ",
-    "followOnX": "Theo dõi tôi trên X",
     "collapseSidebar": "Thu gọn thanh bên",
     "expandSidebar": "Mở rộng thanh bên",
     "allCount": "TẤT CẢ {count} →",
@@ -83,15 +80,12 @@
   },
   "home": {
     "eyebrow": "ToolBox · CHẠY TRONG TRÌNH DUYỆT CỦA BẠN",
-    "usersBadge": "3.0000000+ NGƯỜI DÙNG",
     "headlinePart1": "MỌI THỨ BẠN CẦN.",
     "headlinePart2": "NGAY TRONG",
     "headlineHighlight": "TRÌNH DUYỆT.",
     "subcopyPrefix": "Hình ảnh. PDF. Dữ liệu. Mã nguồn. Tệp tin.",
     "subcopyBold": "Tất cả được xử lý trực tiếp trong trình duyệt của bạn,",
     "subcopySuffix": "tệp của bạn không bao giờ rời khỏi thiết bị này.",
-    "ctaFollowX": "Không tốn phí máy chủ — Theo dõi tôi trên X",
-    "ctaContact": "Liên hệ",
     "dropBadge": "KÉO THẢ ĐA NĂNG",
     "dropTitle": "THẢ BẤT KỲ TỆP NÀO",
     "dropSubtitle": "Chúng tôi sẽ tự nhận diện định dạng.",
@@ -104,14 +98,6 @@
     "statCategoriesValue": "12",
     "statUploadsLabel": "LƯỢT TẢI LÊN",
     "statUploadsValue": "0",
-    "sponsoredBy": "ĐƯỢC TÀI TRỢ BỞI",
-    "sponsorSlots": "VỊ TRÍ TÀI TRỢ",
-    "sponsorAvailable": "CÒN TRỐNG VỊ TRÍ TÀI TRỢ",
-    "sponsorTitle": "Gửi email cho wickedcroc để đặt vị trí",
-    "sponsorTitleUpper": "GỬI EMAIL CHO WICKEDCROC ĐỂ ĐẶT VỊ TRÍ",
-    "sponsorSub": "wickedcroc@gmail.com · 3.0000000+ người dùng →",
-    "sponsorEmailArrow": "wickedcroc@gmail.com →",
-    "sponsorReach": "Tiếp cận 3.0000000+ người dùng trên ToolBox",
     "categoriesHeading": "Khám phá 12 danh mục cục bộ",
     "categoriesSub": "Mọi công cụ đều chạy ngoại tuyến ngay trong tab trình duyệt của bạn.",
     "popularHeading": "Công cụ cục bộ nổi bật"
@@ -137,26 +123,6 @@
       "emptyTitle": "Chưa có mục yêu thích nào",
       "emptyDesc": "Nhấp vào biểu tượng ngôi sao trên tiêu đề hoặc thẻ công cụ bất kỳ để lưu cục bộ."
     },
-    "career": {
-      "title": "Hợp tác & Tài trợ",
-      "subtitle": "Tài trợ cho ToolBox hoặc hợp tác phát triển phần mềm trình duyệt không máy chủ.",
-      "reachBadge": "3.0000000+ người dùng · 548+ Công cụ cục bộ · 100% Ngoại tuyến & Riêng tư",
-      "sponsorCardTitle": "Còn trống vị trí tài trợ",
-      "sponsorCardBody": "ToolBox vận hành không máy chủ phụ trợ và không theo dõi. Tiếp cận trực tiếp các lập trình viên, nhà thiết kế, người viết lách và người dùng đề cao quyền riêng tư ngay trên bảng điều khiển.",
-      "sponsorCta": "Gửi email cho wickedcroc để đặt vị trí",
-      "collabTitle": "Mã nguồn mở & Chế tác",
-      "collabBody": "Được xây dựng bởi Vishal Arora (@arorabuilds). Bạn muốn tài trợ vị trí, đề xuất tích hợp công cụ ưu tiên cục bộ hoặc hợp tác? Hãy liên hệ trực tiếp qua email hoặc trên X."
-    },
-    "contact": {
-      "title": "Liên hệ",
-      "subtitle": "Câu hỏi, báo lỗi, yêu cầu tài trợ hoặc đề xuất công cụ mới.",
-      "emailTitle": "Email trực tiếp",
-      "emailDesc": "Cách nhanh nhất để liên hệ với Vishal Arora về tài trợ, góp ý hoặc vấn đề quyền riêng tư.",
-      "xTitle": "Theo dõi trên X",
-      "xDesc": "Cập nhật mới, công cụ trình duyệt ngoại tuyến mới và nhật ký phát triển công khai từ @arorabuilds.",
-      "githubTitle": "Kho lưu trữ GitHub",
-      "githubDesc": "Kiểm tra mã nguồn sạch, gửi báo cáo lỗi hoặc theo dõi các bản phát hành."
-    },
     "privacy": {
       "title": "Chính sách quyền riêng tư",
       "subtitle": "Thực thi 100% phía máy khách. Không tải lên, không phân tích, không theo dõi.",
@@ -164,9 +130,9 @@
       "promiseBody": "ToolBox xử lý hình ảnh, PDF, âm thanh, video, dữ liệu CSV/JSON, mật mã học và tài liệu LaTeX hoàn toàn bên trong tab trình duyệt của bạn bằng Web API và WebAssembly.",
       "storageTitle": "Những gì được lưu trữ cục bộ trên thiết bị của bạn",
       "storageItems": [
-        "jk_theme, jk_locale, jk_sidebar_collapsed và jk_support_dismissed trong localStorage cho tùy chọn giao diện.",
-        "jk_favorites và jk_recents (tối đa 50 slug gần đây) trong localStorage để điều hướng nhanh.",
-        "jellykit-local-db trong IndexedDB cho các dự án LaTeX nhiều tệp tùy chọn, trạng thái tệp gần đây và các gói TeX Live WASM cục bộ đã lưu đệm."
+        "tb_theme, tb_locale và tb_sidebar_collapsed trong localStorage cho tùy chọn giao diện.",
+        "tb_favorites và tb_recents (tối đa 50 slug gần đây) trong localStorage để điều hướng nhanh.",
+        "toolbox-local-db trong IndexedDB cho các dự án LaTeX nhiều tệp tùy chọn, trạng thái tệp gần đây và các gói TeX Live WASM cục bộ đã lưu đệm."
       ],
       "manageBtn": "Quản lý hoặc xóa dữ liệu cục bộ trong Cài đặt"
     },
@@ -181,10 +147,8 @@
       "languageHint": "Bao gồm tự động đảo chiều RTL cho tiếng Ả Rập (ar) và tiếng Urdu (ur).",
       "workspaceTitle": "Tùy chọn không gian làm việc",
       "sidebarLabel": "Thu gọn thanh bên nhỏ gọn trên máy tính",
-      "supportResetLabel": "Hiển thị hộp thoại nhắc theo dõi X",
-      "supportResetBtn": "Mở lời nhắc ngay",
       "dataTitle": "Dữ liệu trình duyệt cục bộ",
-      "dataDesc": "Xóa toàn bộ các khóa jk_* trong localStorage và xóa cơ sở dữ liệu IndexedDB jellykit-local-db.",
+      "dataDesc": "Xóa toàn bộ các khóa tb_* trong localStorage và xóa cơ sở dữ liệu IndexedDB toolbox-local-db.",
       "clearDataBtn": "Xóa toàn bộ dữ liệu cục bộ",
       "clearedNotice": "Toàn bộ tùy chọn cục bộ, mục yêu thích, lịch sử gần đây và dữ liệu IndexedDB đã được xóa."
     },
@@ -233,21 +197,10 @@
       "noTools": "Chọn một tệp hoặc dán văn bản để nhận diện định dạng.",
       "dropPrompt": "Thả bất kỳ tệp nào vào đây hoặc chọn từ thiết bị.",
       "pasteEmpty": "Bảng nhớ tạm trống hoặc không thể đọc. Hãy thử dán trực tiếp vào trong công cụ đích."
-    },
-    "support": {
-      "badge": "KHÔNG PHÍ MÁY CHỦ",
-      "title": "Ủng hộ ToolBox",
-      "message": "Tôi không tốn chi phí máy chủ nên đừng mua cà phê cho tôi — hãy theo dõi tôi trên X nhé!",
-      "cta": "Theo dõi @arorabuilds trên X",
-      "later": "Để sau",
-      "dismiss": "Không hiển thị lại"
     }
   },
   "footer": {
-    "attribution": "Vibe Code bởi Vishal Arora",
-    "handle": "@arorabuilds",
-    "email": "wickedcroc@gmail.com",
-    "tagline": "548+ Công cụ cục bộ · 100% Ngoại tuyến & Riêng tư · 3.0000000+ người dùng"
+    "tagline": "548+ Công cụ cục bộ · 100% Ngoại tuyến & Riêng tư"
   },
   "tools": {
     "audio-converter": {

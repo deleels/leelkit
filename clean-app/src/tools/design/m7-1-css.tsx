@@ -194,7 +194,7 @@ function BoxShadowPanel() {
 
 function TextShadowPanel() {
   const { setStatusText } = useToolShell();
-  const [text, setText] = useState('JELLYKIT');
+  const [text, setText] = useState('TOOLBOX');
   const [textColor, setTextColor] = useState('#111111');
   const [layers, setLayers] = useState<TextShadowLayer[]>([
     { x: 3, y: 3, blur: 0, color: '#ffd84d', opacity: 1 },

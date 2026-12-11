@@ -2055,7 +2055,7 @@ export const HTTP_HEADER_ENTRIES: readonly HttpHeaderEntry[] = [
   { name: 'If-None-Match', direction: 'Request', category: 'Conditional', description: 'Requests body only if ETag changed; otherwise server returns 304.', example: 'If-None-Match: W/"64a2-f8b19c"' },
   { name: 'Last-Modified', direction: 'Response', category: 'Caching', description: 'HTTP-date timestamp when the origin last modified the resource.', example: 'Last-Modified: Wed, 21 Oct 2025 07:28:00 GMT' },
   { name: 'Location', direction: 'Response', category: 'Routing', description: 'Target URI for 3xx redirects or newly created 201 resources.', example: 'Location: /api/v1/orders/9812' },
-  { name: 'Origin', direction: 'Request', category: 'CORS', description: 'Scheme, host, and port initiating a fetch, XHR, or form submission.', example: 'Origin: https://jellykitsite.github.io' },
+  { name: 'Origin', direction: 'Request', category: 'CORS', description: 'Scheme, host, and port initiating a fetch, XHR, or form submission.', example: 'Origin: https://example.com' },
   { name: 'Range', direction: 'Request', category: 'Transport', description: 'Requests specific byte intervals of a resource for resume or seeking.', example: 'Range: bytes=0-1048575' },
   { name: 'Referer', direction: 'Request', category: 'Routing', description: 'Partial or full address of the previous page linking to the request.', example: 'Referer: https://example.com/docs/' },
   { name: 'Referrer-Policy', direction: 'Response', category: 'Security', description: 'Controls how much referrer information is shared on outbound navigation.', example: 'Referrer-Policy: strict-origin-when-cross-origin' },

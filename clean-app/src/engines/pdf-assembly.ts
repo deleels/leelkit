@@ -223,8 +223,8 @@ export type SamplePdfVariant = 'standard' | 'with-blanks' | 'with-form' | 'pair-
 
 export async function generateSamplePdf(variant: SamplePdfVariant = 'standard'): Promise<Uint8Array> {
   const doc = await PDFDocument.create();
-  doc.setTitle(`Jellykit Sample PDF (${variant})`);
-  doc.setAuthor('Jellykit Site');
+  doc.setTitle(`ToolBox Sample PDF (${variant})`);
+  doc.setAuthor('ToolBox');
   const fontBold = await doc.embedFont(StandardFonts.HelveticaBold);
   const fontReg = await doc.embedFont(StandardFonts.Helvetica);
 
@@ -331,7 +331,7 @@ export async function generateSamplePdf(variant: SamplePdfVariant = 'standard'):
     [0.77, 0.71, 0.99]
   ];
   for (let i = 0; i < 4; i++) {
-    drawDecoratedPage(`JELLYKIT SAMPLE · PAGE ${i + 1}`, `Clean test sheet #${i + 1}`, accents[i], i + 1, 4, fontBold, fontReg);
+    drawDecoratedPage(`TOOLBOX SAMPLE · PAGE ${i + 1}`, `Clean test sheet #${i + 1}`, accents[i], i + 1, 4, fontBold, fontReg);
   }
   return doc.save();
 }

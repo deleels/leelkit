@@ -9,12 +9,9 @@
     "home": "ہوم",
     "recent": "حالیہ",
     "favorites": "پسندیدہ",
-    "career": "کیرئیر اور اسپانسرز",
-    "contact": "رابطہ",
     "privacy": "رازداری",
     "settings": "ترتیبات",
     "toolsHeading": "ٹولز",
-    "followOnX": "X پر فالو کریں",
     "collapseSidebar": "سائڈبار سمیٹیں",
     "expandSidebar": "سائڈبار پھیلائیں",
     "allCount": "تمام {count} ←",
@@ -83,15 +80,12 @@
   },
   "home": {
     "eyebrow": "ToolBox · آپ کے براؤزر میں چلتا ہے",
-    "usersBadge": "3.0000000+ صارفین",
     "headlinePart1": "ہر وہ چیز جو آپ کو چاہیے۔",
     "headlinePart2": "سیدھا آپ کے",
     "headlineHighlight": "براؤزر میں۔",
     "subcopyPrefix": "تصاویر۔ PDFs۔ ڈیٹا۔ کوڈ۔ فائلیں۔",
     "subcopyBold": "سب کچھ براہِ راست آپ کے براؤزر کے اندر پروسیس ہوتا ہے،",
     "subcopySuffix": "آپ کی فائلیں کبھی اس ڈیوائس سے باہر نہیں جاتیں۔",
-    "ctaFollowX": "کوئی سرور لاگت نہیں — X پر فالو کریں",
-    "ctaContact": "رابطہ",
     "dropBadge": "یونیورسل ڈراپ",
     "dropTitle": "کچھ بھی یہاں چھوڑیں",
     "dropSubtitle": "ہم خود پہچان لیں گے کہ یہ کیا ہے۔",
@@ -104,14 +98,6 @@
     "statCategoriesValue": "12",
     "statUploadsLabel": "اپ لوڈز",
     "statUploadsValue": "0",
-    "sponsoredBy": "اسپانسر کردہ",
-    "sponsorSlots": "اسپانسر سلاٹس",
-    "sponsorAvailable": "اسپانسر جگہ دستیاب ہے",
-    "sponsorTitle": "جگہ کے لیے wickedcroc کو ای میل کریں",
-    "sponsorTitleUpper": "جگہ کے لیے WICKEDCROC کو ای میل کریں",
-    "sponsorSub": "wickedcroc@gmail.com · 3.0000000+ صارفین ←",
-    "sponsorEmailArrow": "wickedcroc@gmail.com ←",
-    "sponsorReach": "ToolBox پر 3.0000000+ صارفین تک پہنچیں",
     "categoriesHeading": "12 مقامی زمرے دیکھیں",
     "categoriesSub": "ہر ٹول آپ کے براؤزر ٹیب کے اندر آف لائن چلتا ہے۔",
     "popularHeading": "نمایاں مقامی ٹولز"
@@ -137,26 +123,6 @@
       "emptyTitle": "ابھی کوئی پسندیدہ ٹول نہیں",
       "emptyDesc": "کسی بھی ٹول کے ہیڈر یا کارڈ پر ستارے کے آئیکن پر کلک کر کے اسے مقامی طور پر محفوظ کریں۔"
     },
-    "career": {
-      "title": "کیرئیر اور اسپانسرز",
-      "subtitle": "ToolBox کو اسپانسر کریں یا زیرو سرور براؤزر سافٹ ویئر پر تعاون کریں۔",
-      "reachBadge": "3.0000000+ صارفین · 548+ مقامی ٹولز · 100% آف لائن اور نجی",
-      "sponsorCardTitle": "اسپانسر جگہ دستیاب ہے",
-      "sponsorCardBody": "ToolBox بغیر کسی بیک اینڈ سرور اور بغیر کسی ٹریکنگ کے چلتا ہے۔ ڈیش بورڈ پر براہِ راست ڈویلپرز، ڈیزائنرز، مصنفین اور رازداری پسند صارفین تک پہنچیں۔",
-      "sponsorCta": "جگہ کے لیے wickedcroc کو ای میل کریں",
-      "collabTitle": "اوپن سورس اور مہارت",
-      "collabBody": "Vishal Arora (@arorabuilds) کا تیار کردہ۔ اسپانسر سلاٹ لینے، لوکل فرسٹ ٹول انضمام تجویز کرنے، یا تعاون کرنے میں دلچسپی رکھتے ہیں؟ ای میل یا X پر براہِ راست رابطہ کریں۔"
-    },
-    "contact": {
-      "title": "رابطہ",
-      "subtitle": "سوالات، بگ رپورٹس، اسپانسرشپ کی معلومات، یا ٹول کی تجاویز۔",
-      "emailTitle": "براہِ راست ای میل",
-      "emailDesc": "اسپانسرشپ، تاثرات، یا رازداری سے متعلق سوالات کے لیے Vishal Arora تک پہنچنے کا تیز ترین طریقہ۔",
-      "xTitle": "X پر فالو کریں",
-      "xDesc": "@arorabuilds کی جانب سے اپ ڈیٹس، نئے آف لائن براؤزر ٹولز اور عوامی تعمیر کے نوٹس۔",
-      "githubTitle": "GitHub ریپوزٹری",
-      "githubDesc": "کلین روم سورس کوڈ دیکھیں، مسائل درج کریں، یا ریلیزز کی پیروی کریں۔"
-    },
     "privacy": {
       "title": "رازداری کی پالیسی",
       "subtitle": "100% کلائنٹ سائیڈ عمل درآمد۔ صفر اپ لوڈز، صفر اینالیٹکس، صفر ٹریکنگ۔",
@@ -164,9 +130,9 @@
       "promiseBody": "ToolBox آپ کے براؤزر ٹیب کے اندر ہی Web APIs اور WebAssembly کے ذریعے تصاویر، PDFs، آڈیو، ویڈیو، CSV/JSON ڈیٹا، کرپٹوگرافی اور LaTeX دستاویزات کو پروسیس کرتا ہے۔",
       "storageTitle": "آپ کی ڈیوائس پر مقامی طور پر کیا محفوظ ہوتا ہے",
       "storageItems": [
-        "UI ترجیحات کے لیے localStorage میں jk_theme، jk_locale، jk_sidebar_collapsed اور jk_support_dismissed۔",
-        "فوری نیویگیشن کے لیے localStorage میں jk_favorites اور jk_recents (زیادہ سے زیادہ 50 حالیہ سلگز)۔",
-        "اختیاری ملٹی فائل LaTeX پروجیکٹس، حالیہ فائل کی حالت اور کیش کردہ مقامی TeX Live WASM بنڈلز کے لیے IndexedDB میں jellykit-local-db۔"
+        "UI ترجیحات کے لیے localStorage میں tb_theme، tb_locale اور tb_sidebar_collapsed۔",
+        "فوری نیویگیشن کے لیے localStorage میں tb_favorites اور tb_recents (زیادہ سے زیادہ 50 حالیہ سلگز)۔",
+        "اختیاری ملٹی فائل LaTeX پروجیکٹس، حالیہ فائل کی حالت اور کیش کردہ مقامی TeX Live WASM بنڈلز کے لیے IndexedDB میں toolbox-local-db۔"
       ],
       "manageBtn": "ترتیبات میں مقامی ڈیٹا کا نظم کریں یا صاف کریں"
     },
@@ -181,10 +147,8 @@
       "languageHint": "عربی (ar) اور اردو (ur) کے لیے خودکار RTL عکس بندی شامل ہے۔",
       "workspaceTitle": "ورک اسپیس کی ترجیحات",
       "sidebarLabel": "ڈیسک ٹاپ پر کمپیکٹ سمٹا ہوا سائڈبار استعمال کریں",
-      "supportResetLabel": "X فالو یاددہانی ڈائیلاگ دکھائیں",
-      "supportResetBtn": "ابھی یاددہانی کھولیں",
       "dataTitle": "مقامی براؤزر ڈیٹا",
-      "dataDesc": "تمام jk_* localStorage کلیدیں مٹا دیتا ہے اور jellykit-local-db IndexedDB ڈیٹا بیس کو حذف کر دیتا ہے۔",
+      "dataDesc": "تمام tb_* localStorage کلیدیں مٹا دیتا ہے اور toolbox-local-db IndexedDB ڈیٹا بیس کو حذف کر دیتا ہے۔",
       "clearDataBtn": "تمام مقامی ڈیٹا صاف کریں",
       "clearedNotice": "تمام مقامی ترجیحات، پسندیدہ، حالیہ اور IndexedDB ڈیٹا صاف کر دیا گیا ہے۔"
     },
@@ -233,21 +197,10 @@
       "noTools": "فارمیٹ کی شناخت کے لیے کوئی فائل منتخب کریں یا متن چسپاں کریں۔",
       "dropPrompt": "کوئی بھی فائل یہاں چھوڑیں یا ڈسک سے منتخب کریں۔",
       "pasteEmpty": "کلپ بورڈ خالی تھا یا پڑھا نہیں جا سکا۔ براہِ راست مطلوبہ ٹول کے اندر چسپاں کرنے کی کوشش کریں۔"
-    },
-    "support": {
-      "badge": "کوئی سرور لاگت نہیں",
-      "title": "ToolBox کو سپورٹ کریں",
-      "message": "میرے کوئی سرور اخراجات نہیں ہیں، اس لیے مجھے کافی مت پلائیں — اس کے بجائے مجھے X پر فالو کریں!",
-      "cta": "X پر @arorabuilds کو فالو کریں",
-      "later": "شاید بعد میں",
-      "dismiss": "دوبارہ نہ دکھائیں"
     }
   },
   "footer": {
-    "attribution": "Vishal Arora کا تیار کردہ",
-    "handle": "@arorabuilds",
-    "email": "wickedcroc@gmail.com",
-    "tagline": "548+ مقامی ٹولز · 100% آف لائن اور نجی · 3.0000000+ صارفین"
+    "tagline": "548+ مقامی ٹولز · 100% آف لائن اور نجی"
   },
   "tools": {
     "audio-converter": {

@@ -135,7 +135,7 @@ export function ImageWatermarkTool({
 }) {
   const { setStatusText } = useToolShell();
   const imgState = useImageInput(initialFile, onClearInitialFile, 'photo');
-  const [text, setText] = useState('© JELLYKIT LOCAL');
+  const [text, setText] = useState('© TOOLBOX LOCAL');
   const [mode, setMode] = useState<'tiled' | 'corner' | 'center'>('tiled');
   const [corner, setCorner] = useState<'br' | 'bl' | 'tr' | 'tl'>('br');
   const [opacity, setOpacity] = useState(0.32);

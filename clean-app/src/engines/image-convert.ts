@@ -1404,7 +1404,7 @@ export function generateSampleCanvas(
 
   ctx.fillStyle = '#111111';
   ctx.font = 'bold 28px sans-serif';
-  ctx.fillText('JELLYKIT SAMPLE', 56, Math.round(height * 0.45));
+  ctx.fillText('TOOLBOX SAMPLE', 56, Math.round(height * 0.45));
   ctx.font = 'bold 16px monospace';
   ctx.fillText(`${width}×${height} · LOCAL CANVAS`, 56, Math.round(height * 0.62));
   return canvas;

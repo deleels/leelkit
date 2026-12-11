@@ -6,7 +6,6 @@ import {
   createFileFromPastedText
 } from './state/file-handoff';
 import {
-  isSupportDismissed,
   setSavedLocale,
   usePreferences
 } from './state/preferences';
@@ -18,11 +17,8 @@ import { isExtensionRuntime } from './utils/assets';
 import { buildHref, buildRoutePath, parseRoutePath } from './utils/router';
 import { AppLayout } from './components/layout/AppLayout';
 import { CommandPaletteDialog } from './components/modals/CommandPaletteDialog';
-import { SupportDialog } from './components/modals/SupportDialog';
 import { UniversalFileDialog } from './components/modals/UniversalFileDialog';
-import { CareerSponsorsPage } from './components/pages/CareerSponsorsPage';
 import { CategoryPage } from './components/pages/CategoryPage';
-import { ContactPage } from './components/pages/ContactPage';
 import { FavoritesPage } from './components/pages/FavoritesPage';
 import { HomePage } from './components/pages/HomePage';
 import { NotFoundPage } from './components/pages/NotFoundPage';
@@ -45,18 +41,6 @@ function readCurrentRawPath(hashMode: boolean): string {
     return hash.startsWith('/') ? hash : `/${hash}`;
   }
   return window.location.pathname || '/';
-}
-
-function hasSupportQueryParam(): boolean {
-  if (typeof window === 'undefined') return false;
-  const params = new URLSearchParams(window.location.search);
-  if (params.get('support') === '1') return true;
-  const hashQueryIdx = window.location.hash.indexOf('?');
-  if (hashQueryIdx !== -1) {
-    const hashParams = new URLSearchParams(window.location.hash.slice(hashQueryIdx));
-    return hashParams.get('support') === '1';
-  }
-  return false;
 }
 
 export default function App() {
@@ -136,28 +120,10 @@ export default function App() {
   const [routedFile, setRoutedFile] = useState<File | null>(null);
   const [routedSource, setRoutedSource] = useState<'drop' | 'pick' | 'paste'>('pick');
   const [fileNotice, setFileNotice] = useState<string | null>(null);
-  const [supportOpen, setSupportOpen] = useState<boolean>(() => {
-    return hasSupportQueryParam() && !isSupportDismissed();
-  });
   const [globalDragOver, setGlobalDragOver] = useState(false);
   const [toolHeaderActions, setToolHeaderActions] = useState<ReactNode>(null);
 
   const hiddenFileInputRef = useRef<HTMLInputElement>(null);
-
-  // 60-second SupportDialog timer
-  useEffect(() => {
-    if (isSupportDismissed()) return;
-    if (hasSupportQueryParam()) {
-      setSupportOpen(true);
-      return;
-    }
-    const timer = window.setTimeout(() => {
-      if (!isSupportDismissed()) {
-        setSupportOpen(true);
-      }
-    }, 60_000);
-    return () => window.clearTimeout(timer);
-  }, []);
 
   const openFileInRouter = useCallback(
     (file: File, source: 'drop' | 'pick' | 'paste') => {
@@ -312,10 +278,6 @@ export default function App() {
         return t('nav.recent').toUpperCase();
       case 'favorites':
         return t('nav.favorites').toUpperCase();
-      case 'career':
-        return t('nav.career').toUpperCase();
-      case 'contact':
-        return t('nav.contact').toUpperCase();
       case 'privacy':
         return t('nav.privacy').toUpperCase();
       case 'settings':
@@ -357,17 +319,12 @@ export default function App() {
         return <RecentPage onNavigate={navigate} />;
       case 'favorites':
         return <FavoritesPage onNavigate={navigate} />;
-      case 'career':
-        return <CareerSponsorsPage />;
-      case 'contact':
-        return <ContactPage />;
       case 'privacy':
         return <PrivacyPage onNavigate={navigate} />;
       case 'settings':
         return (
           <SettingsPage
             onChangeLocale={(loc) => void handleChangeLocale(loc)}
-            onOpenSupportDialog={() => setSupportOpen(true)}
           />
         );
       case 'tool':
@@ -450,11 +407,6 @@ export default function App() {
         onClose={() => setFileDialogOpen(false)}
         onSelectFile={openFileInRouter}
         onNavigate={navigate}
-      />
-
-      <SupportDialog
-        open={supportOpen}
-        onClose={() => setSupportOpen(false)}
       />
 
       {globalDragOver && (

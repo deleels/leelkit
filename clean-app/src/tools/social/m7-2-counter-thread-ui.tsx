@@ -10,7 +10,7 @@ import {
 import { copyToClipboard, readTextFile } from './m7-2-shared';
 
 const SAMPLE_COUNTER_TEXT =
-  'Launching Jellykit Site v1.0 today! Every tool runs 100% inside your browser with zero server uploads. Check https://jellykitsite.github.io/ and follow @arorabuilds #LocalFirst #WebDev';
+  'Launching ToolBox v1.0 today! Every tool runs 100% inside your browser with zero server uploads. Check https://example.com/ #LocalFirst #WebDev';
 
 const SAMPLE_THREAD_TEXT =
   'Building local-first browser tools changes how users trust software. When every image canvas, PDF transform, and data formatter runs directly on your own machine, latency drops to zero and privacy becomes automatic.\n\nInstead of uploading private documents to an API server, modern browsers give us WebAssembly, Canvas 2D, Web Crypto, and IndexedDB right out of the box.\n\nTry splitting long announcements into clean numbered posts so every paragraph stays readable across X, Threads, and Bluesky without cutting words in half.';

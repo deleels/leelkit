@@ -10,7 +10,7 @@ const buildTarget = process.env.BUILD_TARGET === 'ext' ? 'ext' : 'web';
 
 function cleanOutDirPlugin(): Plugin {
   return {
-    name: 'jellykit-clean-outdir',
+    name: 'toolbox-clean-outdir',
     buildStart() {
       const outDir = path.resolve(__dirname, buildTarget === 'ext' ? 'dist-ext' : 'dist-web');
       if (fs.existsSync(outDir)) {
@@ -28,7 +28,7 @@ function cleanOutDirPlugin(): Plugin {
 
 function copyExtFilesPlugin(): Plugin {
   return {
-    name: 'jellykit-copy-ext-files',
+    name: 'toolbox-copy-ext-files',
     closeBundle() {
       if (buildTarget !== 'ext') return;
       const outDir = path.resolve(__dirname, 'dist-ext');
@@ -49,7 +49,7 @@ function patchSiglumEnginePlugin(): Plugin {
     /const contentEncoding = response\.headers\.get\('Content-Encoding'\);\s*const format = contentEncoding === 'br' \? 'none' : 'gzip';/;
 
   return {
-    name: 'jellykit-patch-siglum-engine',
+    name: 'toolbox-patch-siglum-engine',
     enforce: 'pre',
     transform(code, id) {
       const cleanId = id.split('?')[0];

@@ -234,15 +234,15 @@ describe('M7.2 social canvas engine, OG tags & fflate ZIP', () => {
     const tags = generateOgMetaTags({
       title: 'Hello "World" & <Friends>',
       description: 'Fast offline tools',
-      url: 'https://jellykitsite.github.io/',
-      imageUrl: 'https://jellykitsite.github.io/og.png',
-      twitterHandle: 'arorabuilds',
+      url: 'https://example.com/',
+      imageUrl: 'https://example.com/og.png',
+      twitterHandle: 'example',
       width: 1200,
       height: 630
     });
     expect(tags).toContain('content="Hello &quot;World&quot; &amp; &lt;Friends&gt;"');
     expect(tags).toContain('property="og:image:width" content="1200"');
-    expect(tags).toContain('name="twitter:site" content="@arorabuilds"');
+    expect(tags).toContain('name="twitter:site" content="@example"');
 
     const zipBytes = buildResizedZipBytes([
       { filename: 'instagram-post-1080x1080.png', bytes: new Uint8Array([1, 2, 3, 4]) },
@@ -314,7 +314,7 @@ describe('M7.2 social copy formatters & counters', () => {
     expect(lb.formatted).toBe('Line 1\n\u2063\n\u2063\nLine 2');
 
     const counts = analyzeSocialCharacterCounts(
-      'Check https://jellykitsite.github.io/tools/og-image-maker/ #webdev @arorabuilds'
+      'Check https://example.com/tools/og-image-maker/ #webdev @example'
     );
     expect(counts.urls).toBe(1);
     expect(counts.hashtags).toBe(1);

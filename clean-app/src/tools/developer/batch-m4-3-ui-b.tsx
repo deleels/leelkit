@@ -136,7 +136,7 @@ export function UrlOrUtmCleanerTool({ mode, initialText }: { mode: 'all-tracking
 
 export function UtmBuilderTool() {
   const { setStatusText } = useToolShell();
-  const [baseUrl, setBaseUrl] = useState('https://jellykitsite.github.io/tools/json-formatter/');
+  const [baseUrl, setBaseUrl] = useState('https://example.com/tools/json-formatter/');
   const [source, setSource] = useState('newsletter');
   const [medium, setMedium] = useState('email');
   const [campaign, setCampaign] = useState('spring_launch');
@@ -307,7 +307,7 @@ export function QueryStringBuilderTool() {
 
 export function GitHubUrlParserTool() {
   const { setStatusText } = useToolShell();
-  const [input, setInput] = useState('https://github.com/jellykitsite/jellykitsite.github.io/blob/main/src/App.tsx#L10-L42');
+  const [input, setInput] = useState('https://github.com/example/toolbox/blob/main/src/App.tsx#L10-L42');
 
   const outcome = useMemo(() => {
     try {

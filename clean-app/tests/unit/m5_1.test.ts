@@ -133,8 +133,8 @@ describe('M5.1 Number Base Converter (2..36 & BigInt)', () => {
     expect(backToHex.targetValue).toBe(hex128);
 
     // Base 36 text -> Base 10 -> Base 2
-    const b36 = convertNumberBase('jellykit', 36, 10, { uppercase: false });
-    expect(convertNumberBase(b36.targetValue, 10, 36, { uppercase: false }).targetValue).toBe('jellykit');
+    const b36 = convertNumberBase('toolbox', 36, 10, { uppercase: false });
+    expect(convertNumberBase(b36.targetValue, 10, 36, { uppercase: false }).targetValue).toBe('toolbox');
   });
 
   it('supports prefixes, negative values, fractions, grouping, and rejects invalid digits', () => {

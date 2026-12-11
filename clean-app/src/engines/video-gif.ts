@@ -1376,7 +1376,7 @@ export async function createSamplePlayableVideoFile(
 
     ctx.fillStyle = '#111111';
     ctx.font = 'bold 14px monospace';
-    ctx.fillText(`JELLYKIT DEMO · ${(progress * durationSec).toFixed(2)}s`, 16, height - 16);
+    ctx.fillText(`TOOLBOX DEMO · ${(progress * durationSec).toFixed(2)}s`, 16, height - 16);
   };
 
   drawDemoFrame(0);

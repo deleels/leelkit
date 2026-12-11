@@ -25,7 +25,7 @@ export function AddCaptionTool({
 }) {
   const { setStatusText } = useToolShell();
   const imgState = useImageInput(initialFile, onClearInitialFile, 'photo');
-  const [caption, setCaption] = useState('Captured locally in Jellykit Site');
+  const [caption, setCaption] = useState('Captured locally in ToolBox');
   const [position, setPosition] = useState<'bottom' | 'top'>('bottom');
   const [bgColor, setBgColor] = useState('#111111');
   const [textColor, setTextColor] = useState('#ffd84d');
@@ -145,7 +145,7 @@ export function AddTextToImageTool({
   const { setStatusText } = useToolShell();
   const imgState = useImageInput(initialFile, onClearInitialFile, 'photo');
   const [layers, setLayers] = useState<PhotoTextAnnotation[]>([
-    { id: 't1', text: 'JELLYKIT STUDIO', x: 0.5, y: 0.16, size: 42, color: '#111111', bgColor: '#ffd84d' }
+    { id: 't1', text: 'TOOLBOX STUDIO', x: 0.5, y: 0.16, size: 42, color: '#111111', bgColor: '#ffd84d' }
   ]);
   const [format, setFormat] = useState<ImageExportFormat>('image/png');
   const canvasRef = useRef<HTMLCanvasElement>(null);

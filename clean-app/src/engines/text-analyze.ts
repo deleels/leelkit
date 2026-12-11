@@ -1175,7 +1175,7 @@ export function runExtractorBySlug(
 
 export const M32_SAMPLE_TEXTS: Record<string, string> = {
   'word-counter':
-    'Jellykit Site processes every document locally inside your browser tab. No server uploads, no analytics, and instant word counting across multilingual Unicode text like café and 🚀.',
+    'ToolBox processes every document locally inside your browser tab. No server uploads, no analytics, and instant word counting across multilingual Unicode text like café and 🚀.',
   'character-counter':
     'Count characters with grapheme precision: café, naïve, emojis like 👨‍👩‍👧‍👦, and line breaks!\nCheck UTF-8 bytes and non-whitespace length in real time.',
   'sentence-counter':
@@ -1195,15 +1195,15 @@ export const M32_SAMPLE_TEXTS: Record<string, string> = {
   'whitespace-visualizer':
     'const greet = (name) => {\n\treturn "Hello,\u00A0" + name + "!";  \n};\n',
   'extract-emails':
-    'Contact support@jellykit.example or sales.team+eu@acme.co.uk for billing. Duplicate: support@jellykit.example and dev-ops@sub.domain.org.',
+    'Contact support@toolbox.example or sales.team+eu@acme.co.uk for billing. Duplicate: support@toolbox.example and dev-ops@sub.domain.org.',
   'extract-hashtags':
     'Building #LocalFirst tools with #WebAssembly and #TypeScript! Follow #localfirst updates or explore #CleanRoom2026.',
   'extract-mentions':
-    'Shoutout to @arorabuilds and @design_team for shipping v2! Note: alice@example.com is an email, not a mention, unlike @dev.ops.',
+    'Shoutout to @example and @design_team for shipping v2! Note: alice@example.com is an email, not a mention, unlike @dev.ops.',
   'extract-numbers':
     'Q1 revenue reached $12,450.75 across 38 orders, with a -4.2% dip in returns and an average basket of 327.65.',
   'extract-phone-numbers':
     'US Office: +1 (415) 555-0199\nUK Desk: +44 20 7946 0958\nSupport: 800-555-0144 (repeat: +1 (415) 555-0199)\nDate 2026-12-06 ignored.',
   'extract-urls':
-    'Docs: https://jellykit.example/docs/getting-started?tab=offline#top, API: http://localhost:4179/health, and www.mozilla.org/en-US/ (also https://jellykit.example/docs/getting-started?tab=offline#top).'
+    'Docs: https://toolbox.example/docs/getting-started?tab=offline#top, API: http://localhost:4179/health, and www.mozilla.org/en-US/ (also https://toolbox.example/docs/getting-started?tab=offline#top).'
 };

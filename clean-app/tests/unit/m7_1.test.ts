@@ -324,7 +324,7 @@ describe('M7.1 Typography, Layout & Local Font Parsing', () => {
     expect(report.unitsPerEm).toBe(1000);
     expect(report.numGlyphs).toBe(256);
     expect(report.weightClass).toBe(700);
-    expect(report.names.fontFamily).toBe('Jellykit Sans Specimen');
+    expect(report.names.fontFamily).toBe('ToolBox Sans Specimen');
 
     // Construct a minimal WOFF1 wrapper with zlib-compressed `head` table
     const headRaw = new Uint8Array(54);

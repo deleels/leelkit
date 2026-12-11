@@ -19,7 +19,7 @@ describe('M1.1 Clean-Room Workspace & Harness', () => {
       fs.readFileSync(path.join(rootDir, 'specs', 'progress.json'), 'utf8')
     );
 
-    expect(routes).toHaveLength(568);
+    expect(routes).toHaveLength(566);
     expect(locales).toHaveLength(21);
 
     const routeToolSlugs = routes
@@ -38,7 +38,7 @@ describe('M1.1 Clean-Room Workspace & Harness', () => {
       fs.readFileSync(path.join(rootDir, 'ext', 'manifest.json'), 'utf8')
     );
     expect(manifest.manifest_version).toBe(3);
-    expect(manifest.name).toBe('ToolBox-Jellykit Site Offline');
+    expect(manifest.name).toBe('ToolBox Offline');
     expect(manifest.permissions).toBeUndefined();
     expect(manifest.host_permissions).toBeUndefined();
     expect(manifest.sandbox?.pages).toEqual(['playground.html']);

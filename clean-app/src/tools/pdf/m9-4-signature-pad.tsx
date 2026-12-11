@@ -17,7 +17,7 @@ export function SignaturePadPanel({
 }) {
   const [tab, setTab] = useState<'draw' | 'type' | 'upload'>('draw');
   const [penColor, setPenColor] = useState('#111111');
-  const [typedName, setTypedName] = useState('Vishal Arora');
+  const [typedName, setTypedName] = useState('Jane Doe');
   const [typedStyle, setTypedStyle] = useState<'script' | 'serif' | 'mono'>('script');
   const [hasInk, setHasInk] = useState(false);
 

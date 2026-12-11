@@ -2489,7 +2489,7 @@ export const M42_TOOL_SPECS: Record<string, M42ToolSpec> = {
     outputLang: 'json',
     ext: 'min.json',
     mime: 'application/json',
-    sample: '{\n  "app": "Jellykit",\n  "offline": true,\n  "tools": [1, 2, 3]\n}',
+    sample: '{\n  "app": "ToolBox",\n  "offline": true,\n  "tools": [1, 2, 3]\n}',
     controls: []
   },
   'json-sort-keys': {
@@ -2589,7 +2589,7 @@ export const M42_TOOL_SPECS: Record<string, M42ToolSpec> = {
     outputLang: 'yaml',
     ext: 'yaml',
     mime: 'application/yaml',
-    sample: 'service:   jellykit\nports:\n- 8080\n- 8443\nenv:\n  mode: offline',
+    sample: 'service:   toolbox\nports:\n- 8080\n- 8443\nenv:\n  mode: offline',
     controls: ['indent', 'sortKeys']
   },
   'yaml-json': {
@@ -2598,7 +2598,7 @@ export const M42_TOOL_SPECS: Record<string, M42ToolSpec> = {
     outputLang: 'json',
     ext: 'json',
     mime: 'application/json',
-    sample: 'name: jellykit\nversion: 2\nfeatures:\n  - offline\n  - private',
+    sample: 'name: toolbox\nversion: 2\nfeatures:\n  - offline\n  - private',
     controls: ['yamlDir', 'indent', 'sortKeys']
   }
 };

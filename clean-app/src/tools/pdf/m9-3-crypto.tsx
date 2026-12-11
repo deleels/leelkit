@@ -171,7 +171,7 @@ export function PdfProtectTool({ initialFile, onClearInitialFile }: PdfToolProps
   const { setStatusText } = useToolShell();
   const pdf = usePdfInput(initialFile, onClearInitialFile);
   const { busy, run } = useAsyncOp(pdf);
-  const [userPw, setUserPw] = useState('jellykit');
+  const [userPw, setUserPw] = useState('toolbox');
   const [ownerPw, setOwnerPw] = useState('');
   const [perms, setPerms] = useState<PdfPermissionsOptions>({ ...DEFAULT_PDF_PERMISSIONS });
   const [outBytes, setOutBytes] = useState<Uint8Array | null>(null);
@@ -218,7 +218,7 @@ export function PdfRestrictTool({ initialFile, onClearInitialFile }: PdfToolProp
   const { setStatusText } = useToolShell();
   const pdf = usePdfInput(initialFile, onClearInitialFile);
   const { busy, run } = useAsyncOp(pdf);
-  const [ownerPw, setOwnerPw] = useState('jellykit-owner');
+  const [ownerPw, setOwnerPw] = useState('toolbox-owner');
   const [perms, setPerms] = useState<PdfPermissionsOptions>({
     ...DEFAULT_PDF_PERMISSIONS, allowModifying: false, allowCopying: false, allowAnnotating: false, allowAssembly: false
   });
@@ -270,7 +270,7 @@ export function PdfUnlockTool({ initialFile, onClearInitialFile }: PdfToolProps)
   const { setStatusText } = useToolShell();
   const pdf = usePdfInput(initialFile, onClearInitialFile);
   const { busy, run } = useAsyncOp(pdf);
-  const [password, setPassword] = useState('jellykit');
+  const [password, setPassword] = useState('toolbox');
   const [scale, setScale] = useState(2);
   const [result, setResult] = useState<{ bytes: Uint8Array; wasEncrypted: boolean; pageCount: number } | null>(null);
 
@@ -282,7 +282,7 @@ export function PdfUnlockTool({ initialFile, onClearInitialFile }: PdfToolProps)
       <div className="space-y-4">
         <div className="p-4 bg-[var(--surface)] jk-surface space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-[1fr_180px] gap-3">
-            <PasswordInput id="unlock-pw" label="PDF Password (Sample encrypted: jellykit)" value={password} onChange={setPassword} placeholder="User or owner password" />
+            <PasswordInput id="unlock-pw" label="PDF Password (Sample encrypted: toolbox)" value={password} onChange={setPassword} placeholder="User or owner password" />
             <div className="space-y-1">
               <label htmlFor="unlock-scale" className="block font-mono-jk text-[11px] font-bold uppercase">Decrypt Render Scale</label>
               <select id="unlock-scale" value={scale} onChange={(e) => setScale(Number(e.target.value))} className="jk-select w-full">
@@ -317,7 +317,7 @@ export function PdfChangePasswordTool({ initialFile, onClearInitialFile }: PdfTo
   const { setStatusText } = useToolShell();
   const pdf = usePdfInput(initialFile, onClearInitialFile);
   const { busy, run } = useAsyncOp(pdf);
-  const [oldPw, setOldPw] = useState('jellykit');
+  const [oldPw, setOldPw] = useState('toolbox');
   const [newUserPw, setNewUserPw] = useState('new-secret-2026');
   const [newOwnerPw, setNewOwnerPw] = useState('');
   const [perms, setPerms] = useState<PdfPermissionsOptions>({ ...DEFAULT_PDF_PERMISSIONS });
@@ -331,7 +331,7 @@ export function PdfChangePasswordTool({ initialFile, onClearInitialFile }: PdfTo
       <div className="space-y-4">
         <div className="p-4 bg-[var(--surface)] jk-surface space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <PasswordInput id="chg-old-pw" label="Current Password" value={oldPw} onChange={setOldPw} placeholder="jellykit" />
+            <PasswordInput id="chg-old-pw" label="Current Password" value={oldPw} onChange={setOldPw} placeholder="toolbox" />
             <PasswordInput id="chg-new-user" label="New User Password" value={newUserPw} onChange={setNewUserPw} placeholder="New open password" />
             <PasswordInput id="chg-new-owner" label="New Owner Password" value={newOwnerPw} onChange={setNewOwnerPw} placeholder="Optional" />
           </div>

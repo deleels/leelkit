@@ -23,7 +23,7 @@ export function MockDataWorkspace({ toolId }: { toolId: MockDataSlug }) {
     MOCK_PRESETS[0].fields.map((f) => ({ ...f }))
   );
   const [rowCount, setRowCount] = useState(25);
-  const [seed, setSeed] = useState('jellykit-42');
+  const [seed, setSeed] = useState('toolbox-42');
   const [nonce, setNonce] = useState(0);
   const [outputFormat, setOutputFormat] = useState<'json' | 'csv' | 'sql'>(defaultFormat);
   const [jsonPretty, setJsonPretty] = useState(true);

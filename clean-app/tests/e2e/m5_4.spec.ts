@@ -109,7 +109,7 @@ test('M5.4 serves all 28 date, timer, QR/barcode & randomizer tools HTTP 200 and
   // 4. QR & Barcodes: qr-generator, ean-barcode, upc-barcode, qr-scanner
   await page.goto('/tools/qr-generator/');
   await expect(page.locator('#m54-qr-text')).toBeVisible();
-  await page.locator('#m54-qr-text').fill('https://jellykitsite.github.io/m54-test');
+  await page.locator('#m54-qr-text').fill('https://example.com/m54-test');
   await expect(page.getByTestId('m54-primary-output').locator('img')).toBeVisible();
 
   await page.goto('/tools/ean-barcode/');
@@ -124,7 +124,7 @@ test('M5.4 serves all 28 date, timer, QR/barcode & randomizer tools HTTP 200 and
   await expect(page.getByTestId('m54-primary-output')).toContainText('036000291452');
 
   // Generate a real PNG QR code buffer in Node and upload it to qr-scanner
-  const qrPngBuffer = await QRCode.toBuffer('JELLYKIT-QR-ROUNDTRIP-OK', {
+  const qrPngBuffer = await QRCode.toBuffer('TOOLBOX-QR-ROUNDTRIP-OK', {
     type: 'png',
     width: 240,
     margin: 4
@@ -136,7 +136,7 @@ test('M5.4 serves all 28 date, timer, QR/barcode & randomizer tools HTTP 200 and
     mimeType: 'image/png',
     buffer: qrPngBuffer
   });
-  await expect(page.getByTestId('m54-primary-output')).toContainText('JELLYKIT-QR-ROUNDTRIP-OK');
+  await expect(page.getByTestId('m54-primary-output')).toContainText('TOOLBOX-QR-ROUNDTRIP-OK');
 
   // 5. Randomizers: dice-roller
   await page.goto('/tools/dice-roller/');

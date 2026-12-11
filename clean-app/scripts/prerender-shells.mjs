@@ -6,7 +6,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, '..');
 const spreadsheetPdf = JSON.parse(fs.readFileSync(path.join(rootDir, 'src/i18n/spreadsheet-pdf.json'), 'utf8'));
 const distDir = path.join(rootDir, 'dist-web');
-const SITE_ORIGIN = 'https://jellykitsite.github.io';
+const SITE_ORIGIN = 'https://toolboxsite.github.io';
 
 if (!fs.existsSync(path.join(distDir, 'index.html'))) {
   console.error('[prerender] dist-web/index.html not found. Run vite build first.');
@@ -165,7 +165,7 @@ if (fs.existsSync(assetsDir)) {
   }
 }
 
-const swSource = `const CACHE_NAME = 'jellykit-site-offline-v1';
+const swSource = `const CACHE_NAME = 'toolbox-offline-v1';
 const PRECACHE_URLS = ${JSON.stringify(precacheUrls, null, 2)};
 
 self.addEventListener('install', (event) => {

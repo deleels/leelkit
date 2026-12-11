@@ -195,8 +195,8 @@ describe('M3.2 Pattern Extractors & CSV/TXT Export', () => {
   });
 
   it('extract-mentions extracts @handles while ignoring emails', () => {
-    const res = extractMentions('Ping @arorabuilds or @dev.team, not alice@example.com!');
-    expect(res.items).toEqual(['@arorabuilds', '@dev.team']);
+    const res = extractMentions('Ping @example or @dev.team, not alice@example.com!');
+    expect(res.items).toEqual(['@example', '@dev.team']);
   });
 
   it('extract-numbers parses integers, decimals, negatives & summary math', () => {

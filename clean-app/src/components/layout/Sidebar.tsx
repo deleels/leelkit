@@ -3,9 +3,7 @@ import {
   ChevronDown,
   ChevronRight,
   Clock,
-  GraduationCap,
   Home,
-  Mail,
   PanelLeftClose,
   PanelLeftOpen,
   Search,
@@ -18,7 +16,7 @@ import { useT } from '../../i18n';
 import { setSidebarCollapsed, usePreferences } from '../../state/preferences';
 import { CATEGORY_METAS, getToolsByCategory } from '../../tools/registry';
 import { resolveAssetUrl } from '../../utils/assets';
-import { CategoryIcon, XLogoIcon } from './Icons';
+import { CategoryIcon } from './Icons';
 
 export interface SidebarProps {
   route: ParsedRoute;
@@ -270,41 +268,6 @@ export function Sidebar({
           )}
           {firstSix.map((meta) => renderCategoryRow(meta.id, meta.accentVar))}
 
-          {/* Career / Sponsors entry matching screenshot-1 */}
-          <button
-            type="button"
-            onClick={() => navigateAndClose('/career/')}
-            title={collapsed ? t('nav.career') : undefined}
-            className="w-full flex items-center justify-between gap-2 px-2.5 py-1.5 text-sm font-semibold cursor-pointer"
-            style={{
-              borderRadius: 'var(--radius-sm)',
-              backgroundColor: route.kind === 'career' ? 'var(--accent-sky)' : 'transparent',
-              color: route.kind === 'career' ? '#111111' : 'var(--ink)',
-              border: route.kind === 'career' ? '2px solid #111111' : '2px solid transparent'
-            }}
-          >
-            <span className="flex items-center gap-2.5 min-w-0">
-              <span
-                className="w-6 h-6 shrink-0 inline-flex items-center justify-center"
-                style={{
-                  backgroundColor: 'var(--accent-sky)',
-                  color: '#111111',
-                  border: '1.5px solid #111111',
-                  borderRadius: '5px'
-                }}
-              >
-                <GraduationCap className="w-3.5 h-3.5" aria-hidden="true" />
-              </span>
-              {!collapsed && <span className="truncate">{t('nav.career')}</span>}
-            </span>
-            {!collapsed && (
-              <span className="flex items-center gap-1.5 shrink-0 font-mono-jk text-xs opacity-80">
-                <span>1</span>
-                <ChevronRight className="w-3.5 h-3.5" aria-hidden="true" />
-              </span>
-            )}
-          </button>
-
           {remainingSix.map((meta) => renderCategoryRow(meta.id, meta.accentVar))}
         </div>
       </nav>
@@ -314,33 +277,6 @@ export function Sidebar({
         className="p-2.5 space-y-1 shrink-0 bg-[var(--bg-subtle)]"
         style={{ borderBlockStart: 'var(--border)' }}
       >
-        <a
-          href="https://x.com/arorabuilds"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="w-full flex items-center justify-center gap-2 px-2.5 py-2 text-xs font-extrabold jk-tactile-sm"
-          style={{
-            backgroundColor: 'var(--accent-yellow)',
-            color: '#111111',
-            border: '2px solid #111111',
-            borderRadius: 'var(--radius-sm)'
-          }}
-          title={t('nav.followOnX')}
-        >
-          <XLogoIcon className="w-3.5 h-3.5 shrink-0" />
-          {!collapsed && <span className="truncate">{t('nav.followOnX')}</span>}
-        </a>
-
-        <button
-          type="button"
-          onClick={() => navigateAndClose('/contact/')}
-          className="w-full flex items-center gap-2.5 px-2.5 py-1.5 text-xs font-bold cursor-pointer"
-          style={primaryBtnStyle(route.kind === 'contact')}
-          title={collapsed ? t('nav.contact') : undefined}
-        >
-          <Mail className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-          {!collapsed && <span>{t('nav.contact')}</span>}
-        </button>
 
         <button
           type="button"

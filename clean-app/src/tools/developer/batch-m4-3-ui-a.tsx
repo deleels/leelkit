@@ -371,7 +371,7 @@ export function IpConverterTool() {
   );
 }
 
-const SAMPLE_CURL = `curl -X POST 'https://api.example.com/v1/projects?env=prod' \\\n  -H 'Authorization: Bearer token_123' \\\n  -H 'Content-Type: application/json' \\\n  -d '{"name":"Jellykit","offline":true}'`;
+const SAMPLE_CURL = `curl -X POST 'https://api.example.com/v1/projects?env=prod' \\\n  -H 'Authorization: Bearer token_123' \\\n  -H 'Content-Type: application/json' \\\n  -d '{"name":"ToolBox","offline":true}'`;
 
 export function CurlConverterTool({ initialText }: { initialText?: string }) {
   const { setStatusText } = useToolShell();

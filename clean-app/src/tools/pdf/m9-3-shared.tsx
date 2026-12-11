@@ -59,7 +59,7 @@ export function usePdfInput(
     setIsLoading(true);
     setError(null);
     try {
-      const encBytes = await createSampleEncryptedPdf('jellykit', 'jellykit-owner');
+      const encBytes = await createSampleEncryptedPdf('toolbox', 'toolbox-owner');
       setBytes(encBytes);
       setFileName('sample-protected.pdf');
     } catch (err) {

@@ -9,12 +9,9 @@
     "home": "الرئيسية",
     "recent": "الأخيرة",
     "favorites": "المفضلة",
-    "career": "الرعاية والتعاون",
-    "contact": "تواصل معنا",
     "privacy": "الخصوصية",
     "settings": "الإعدادات",
     "toolsHeading": "الأدوات",
-    "followOnX": "تابعني على X",
     "collapseSidebar": "طيّ الشريط الجانبي",
     "expandSidebar": "توسيع الشريط الجانبي",
     "allCount": "الكل {count} ←",
@@ -83,15 +80,12 @@
   },
   "home": {
     "eyebrow": "ToolBox · يعمل داخل متصفحك",
-    "usersBadge": "3.0000000+ مستخدم",
     "headlinePart1": "كل ما تحتاج إليه.",
     "headlinePart2": "مباشرةً داخل",
     "headlineHighlight": "متصفحك.",
     "subcopyPrefix": "صور. ملفات PDF. بيانات. أكواد. ملفات.",
     "subcopyBold": "يُعالَج كل شيء مباشرةً داخل متصفحك،",
     "subcopySuffix": "فملفاتك لا تغادر هذا الجهاز أبداً.",
-    "ctaFollowX": "بلا تكاليف خادم — تابعني على X",
-    "ctaContact": "تواصل معنا",
     "dropBadge": "إفلات شامل للملفات",
     "dropTitle": "أسقط أي ملف هنا",
     "dropSubtitle": "وسنتعرّف على نوعه تلقائياً.",
@@ -104,14 +98,6 @@
     "statCategoriesValue": "12",
     "statUploadsLabel": "عمليات رفع",
     "statUploadsValue": "0",
-    "sponsoredBy": "برعاية",
-    "sponsorSlots": "مساحات الرعاية",
-    "sponsorAvailable": "مساحة رعاية متاحة",
-    "sponsorTitle": "راسل wickedcroc عبر البريد لحجز مساحة",
-    "sponsorTitleUpper": "راسل WICKEDCROC عبر البريد لحجز مساحة",
-    "sponsorSub": "wickedcroc@gmail.com · 3.0000000+ مستخدم ←",
-    "sponsorEmailArrow": "wickedcroc@gmail.com ←",
-    "sponsorReach": "اوصل إلى 3.0000000+ مستخدم على ToolBox",
     "categoriesHeading": "تصفّح 12 تصنيفاً محلياً",
     "categoriesSub": "تعمل كل أداة دون اتصال بالإنترنت داخل تبويب متصفحك.",
     "popularHeading": "أدوات محلية مميزة"
@@ -137,26 +123,6 @@
       "emptyTitle": "لا توجد مفضلة بعد",
       "emptyDesc": "انقر على أيقونة النجمة في رأس أي أداة أو بطاقتها لحفظها محلياً."
     },
-    "career": {
-      "title": "الفرص والرعاية",
-      "subtitle": "ارعَ ToolBox أو تعاون في بناء برمجيات متصفح بلا خوادم.",
-      "reachBadge": "3.0000000+ مستخدم · 548+ أداة محلية · 100% دون إنترنت وبخصوصية تامة",
-      "sponsorCardTitle": "مساحة رعاية متاحة",
-      "sponsorCardBody": "يعمل ToolBox دون خوادم خلفية ودون أي تتبع. اوصل مباشرة إلى المطورين والمصممين والكتّاب والمستخدمين المهتمين بالخصوصية في لوحة التحكم.",
-      "sponsorCta": "راسل wickedcroc عبر البريد لحجز مساحة",
-      "collabTitle": "المصدر المفتوح والإتقان",
-      "collabBody": "من تطوير Vishal Arora (@arorabuilds). هل تهتم برعاية مساحة إعلانية، أو اقتراح تكامل أداة محلية أولاً، أو التعاون؟ تواصل مباشرة عبر البريد الإلكتروني أو على X."
-    },
-    "contact": {
-      "title": "تواصل معنا",
-      "subtitle": "للأسئلة، الإبلاغ عن الأخطاء، استفسارات الرعاية، أو اقتراحات الأدوات.",
-      "emailTitle": "البريد الإلكتروني المباشر",
-      "emailDesc": "أسرع طريقة للتواصل مع Vishal Arora بخصوص الرعاية أو الملاحظات أو استفسارات الخصوصية.",
-      "xTitle": "تابعنا على X",
-      "xDesc": "التحديثات، وأدوات المتصفح الجديدة دون إنترنت، وملاحظات البناء العلني من @arorabuilds.",
-      "githubTitle": "مستودع GitHub",
-      "githubDesc": "افحص الشيفرة المصدرية النظيفة، أو أبلغ عن المشكلات، أو تابع الإصدارات."
-    },
     "privacy": {
       "title": "سياسة الخصوصية",
       "subtitle": "تنفيذ على جهاز العميل بنسبة 100%. بلا رفع، بلا تحليلات، وبلا تتبع.",
@@ -164,9 +130,9 @@
       "promiseBody": "يعالج ToolBox الصور وملفات PDF والصوت والفيديو وبيانات CSV/JSON والتشفير ومستندات LaTeX حصرياً داخل تبويب متصفحك باستخدام Web APIs وWebAssembly.",
       "storageTitle": "ما الذي يُحفَظ محلياً على جهازك",
       "storageItems": [
-        "jk_theme وjk_locale وjk_sidebar_collapsed وjk_support_dismissed في localStorage لحفظ تفضيلات الواجهة.",
-        "jk_favorites وjk_recents (حتى 50 أداة مفتوحة مؤخراً) في localStorage للتنقل السريع.",
-        "jellykit-local-db في IndexedDB لمشاريع LaTeX الاختيارية متعددة الملفات وحالة الملفات الأخيرة وحزم TeX Live WASM المخزنة مؤقتاً."
+        "tb_theme وtb_locale وtb_sidebar_collapsed في localStorage لحفظ تفضيلات الواجهة.",
+        "tb_favorites وtb_recents (حتى 50 أداة مفتوحة مؤخراً) في localStorage للتنقل السريع.",
+        "toolbox-local-db في IndexedDB لمشاريع LaTeX الاختيارية متعددة الملفات وحالة الملفات الأخيرة وحزم TeX Live WASM المخزنة مؤقتاً."
       ],
       "manageBtn": "إدارة أو مسح البيانات المحلية في الإعدادات"
     },
@@ -181,10 +147,8 @@
       "languageHint": "تتضمن عكس اتجاه الواجهة تلقائياً (RTL) للغة العربية (ar) والأردية (ur).",
       "workspaceTitle": "تفضيلات مساحة العمل",
       "sidebarLabel": "استخدام الشريط الجانبي المطوي المدمج على سطح المكتب",
-      "supportResetLabel": "إظهار نافذة التذكير بالمتابعة على X",
-      "supportResetBtn": "فتح التذكير الآن",
       "dataTitle": "بيانات المتصفح المحلية",
-      "dataDesc": "يمسح جميع مفاتيح jk_* من localStorage ويحذف قاعدة بيانات jellykit-local-db في IndexedDB.",
+      "dataDesc": "يمسح جميع مفاتيح tb_* من localStorage ويحذف قاعدة بيانات toolbox-local-db في IndexedDB.",
       "clearDataBtn": "مسح جميع البيانات المحلية",
       "clearedNotice": "تم مسح جميع التفضيلات المحلية والمفضلة والسجل الأخير وبيانات IndexedDB."
     },
@@ -233,21 +197,10 @@
       "noTools": "اختر ملفاً أو ألصق نصاً لاكتشاف تنسيقه.",
       "dropPrompt": "أسقط أي ملف هنا أو اختر واحداً من القرص.",
       "pasteEmpty": "كانت الحافظة فارغة أو غير قابلة للقراءة. جرّب اللصق مباشرةً داخل الأداة المستهدفة."
-    },
-    "support": {
-      "badge": "بلا تكاليف خادم",
-      "title": "ادعم ToolBox",
-      "message": "لا أتحمل أي تكاليف خادم، لذا لا تشترِ لي قهوة — تابعني على X بدلاً من ذلك!",
-      "cta": "تابع @arorabuilds على X",
-      "later": "ربما لاحقاً",
-      "dismiss": "عدم الإظهار مجدداً"
     }
   },
   "footer": {
-    "attribution": "تمت البرمجة بواسطة Vishal Arora",
-    "handle": "@arorabuilds",
-    "email": "wickedcroc@gmail.com",
-    "tagline": "548+ أداة محلية · 100% دون إنترنت وبخصوصية تامة · 3.0000000+ مستخدم"
+    "tagline": "548+ أداة محلية · 100% دون إنترنت وبخصوصية تامة"
   },
   "tools": {
     "audio-converter": {

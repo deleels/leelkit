@@ -9,7 +9,7 @@ import {
 import { downloadSvgAsPng, readFileText, triggerDownload, useM54ShellSync, type ExportSpec } from './m5-4-shared';
 
 const BARCODE_FORMATS: Array<{ id: SupportedBarcodeFormat; label: string; sample: string }> = [
-  { id: 'CODE128', label: 'CODE 128', sample: 'JELLYKIT-2026' },
+  { id: 'CODE128', label: 'CODE 128', sample: 'TOOLBOX-2026' },
   { id: 'CODE39', label: 'CODE 39', sample: 'HELLO-WORLD' },
   { id: 'ITF', label: 'ITF (Interleaved 2 of 5)', sample: '1234567890' },
   { id: 'MSI', label: 'MSI Plessey', sample: '987654321' }
@@ -22,7 +22,7 @@ export function M54BarcodeUi({
   onClearInitialFile
 }: ToolComponentProps & { mode: M54Mode }) {
   const [barcodeFormat, setBarcodeFormat] = useState<SupportedBarcodeFormat>('CODE128');
-  const [barcodeValue, setBarcodeValue] = useState('JELLYKIT-2026');
+  const [barcodeValue, setBarcodeValue] = useState('TOOLBOX-2026');
   const [eanVariant, setEanVariant] = useState<'EAN13' | 'EAN8'>('EAN13');
   const [eanValue, setEanValue] = useState('590123412345');
   const [upcValue, setUpcValue] = useState('03600029145');

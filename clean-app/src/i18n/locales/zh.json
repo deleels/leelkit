@@ -9,12 +9,9 @@
     "home": "首页",
     "recent": "最近使用",
     "favorites": "收藏夹",
-    "career": "合作与赞助",
-    "contact": "联系我们",
     "privacy": "隐私政策",
     "settings": "设置",
     "toolsHeading": "工具分类",
-    "followOnX": "在 X 上关注我",
     "collapseSidebar": "收起侧边栏",
     "expandSidebar": "展开侧边栏",
     "allCount": "全部 {count} →",
@@ -83,15 +80,12 @@
   },
   "home": {
     "eyebrow": "ToolBox · 完全在浏览器中运行",
-    "usersBadge": "3.0000000+ 用户",
     "headlinePart1": "你所需要的一切工具。",
     "headlinePart2": "尽在你的",
     "headlineHighlight": "浏览器中。",
     "subcopyPrefix": "图像、PDF、数据、代码、文件。",
     "subcopyBold": "全部直接在您的浏览器本地处理，",
     "subcopySuffix": "您的文件绝不离开此设备。",
-    "ctaFollowX": "零服务器成本 — 在 X 上关注我",
-    "ctaContact": "联系我",
     "dropBadge": "通用拖放",
     "dropTitle": "拖入任意文件",
     "dropSubtitle": "我们会自动识别文件类型。",
@@ -104,14 +98,6 @@
     "statCategoriesValue": "12",
     "statUploadsLabel": "服务器上传",
     "statUploadsValue": "0",
-    "sponsoredBy": "赞助支持",
-    "sponsorSlots": "赞助展位",
-    "sponsorAvailable": "赞助位虚位以待",
-    "sponsorTitle": "发送邮件至 wickedcroc 预订展位",
-    "sponsorTitleUpper": "发送邮件至 WICKEDCROC 预订展位",
-    "sponsorSub": "wickedcroc@gmail.com · 覆盖 3.0000000+ 用户 →",
-    "sponsorEmailArrow": "wickedcroc@gmail.com →",
-    "sponsorReach": "在 ToolBox 触达 3.0000000+ 用户",
     "categoriesHeading": "浏览 12 个本地工具分类",
     "categoriesSub": "每款工具均在您的浏览器标签页内离线运行。",
     "popularHeading": "精选本地工具"
@@ -137,26 +123,6 @@
       "emptyTitle": "暂无收藏工具",
       "emptyDesc": "点击任意工具页眉或卡片上的星标图标即可将其保存到本地。"
     },
-    "career": {
-      "title": "合作与赞助",
-      "subtitle": "赞助 ToolBox 或在零服务器浏览器软件项目上展开合作。",
-      "reachBadge": "3.0000000+ 用户 · 548+ 本地工具 · 100% 离线与私密",
-      "sponsorCardTitle": "赞助位虚位以待",
-      "sponsorCardBody": "ToolBox 无需后端服务器，也绝不进行任何追踪。直接在控制台向开发者、设计师、创作者和注重隐私的用户展示您的产品。",
-      "sponsorCta": "发送邮件至 wickedcroc 预订展位",
-      "collabTitle": "开源与匠心",
-      "collabBody": "由 Vishal Arora (@arorabuilds) 构建。有意赞助展位、提议本地优先工具集成或开展合作？欢迎通过电子邮件或在 X 上直接联系。"
-    },
-    "contact": {
-      "title": "联系我们",
-      "subtitle": "问题反馈、漏洞报告、赞助咨询或新工具建议。",
-      "emailTitle": "直接发送邮件",
-      "emailDesc": "联系 Vishal Arora 咨询赞助、产品反馈或隐私问题最快的方式。",
-      "xTitle": "在 X 上关注",
-      "xDesc": "关注 @arorabuilds 获取更新动态、全新离线浏览器工具与公开开发笔记。",
-      "githubTitle": "GitHub 代码仓库",
-      "githubDesc": "查阅洁净室开源代码、提交 Issue 或跟踪版本发布。"
-    },
     "privacy": {
       "title": "隐私政策",
       "subtitle": "100% 客户端本地执行。零上传、零统计分析、零追踪。",
@@ -164,9 +130,9 @@
       "promiseBody": "ToolBox 仅使用 Web API 和 WebAssembly 在您的浏览器标签页内处理图像、PDF、音频、视频、CSV/JSON 数据、加密运算及 LaTeX 文档。",
       "storageTitle": "您设备本地保存的数据",
       "storageItems": [
-        "在 localStorage 中保存 jk_theme、jk_locale、jk_sidebar_collapsed 和 jk_support_dismissed，用于记录界面偏好。",
-        "在 localStorage 中保存 jk_favorites 和 jk_recents（最多 50 个最近工具标识），方便快速导航。",
-        "在 IndexedDB 中保存 jellykit-local-db，用于可选的多文件 LaTeX 项目、最近文件状态及缓存的本地 TeX Live WASM 资源包。"
+        "在 localStorage 中保存 tb_theme、tb_locale 和 tb_sidebar_collapsed，用于记录界面偏好。",
+        "在 localStorage 中保存 tb_favorites 和 tb_recents（最多 50 个最近工具标识），方便快速导航。",
+        "在 IndexedDB 中保存 toolbox-local-db，用于可选的多文件 LaTeX 项目、最近文件状态及缓存的本地 TeX Live WASM 资源包。"
       ],
       "manageBtn": "在设置中管理或清除本地数据"
     },
@@ -181,10 +147,8 @@
       "languageHint": "包含针对阿拉伯语 (ar) 与乌尔都语 (ur) 的自动 RTL 右向左镜像布局。",
       "workspaceTitle": "工作区偏好",
       "sidebarLabel": "在桌面端默认折叠为紧凑侧边栏",
-      "supportResetLabel": "显示 X 关注提醒弹窗",
-      "supportResetBtn": "立即打开提醒",
       "dataTitle": "本地浏览器数据",
-      "dataDesc": "清除全部 jk_* localStorage 键值并删除 jellykit-local-db IndexedDB 数据库。",
+      "dataDesc": "清除全部 tb_* localStorage 键值并删除 toolbox-local-db IndexedDB 数据库。",
       "clearDataBtn": "清除所有本地数据",
       "clearedNotice": "所有本地偏好设置、收藏夹、最近记录和 IndexedDB 数据均已清除。"
     },
@@ -233,21 +197,10 @@
       "noTools": "选择文件或粘贴文本以识别其格式。",
       "dropPrompt": "将任意文件拖放到此处或从磁盘中选取。",
       "pasteEmpty": "剪贴板为空或无法读取。请尝试直接在目标工具中粘贴。"
-    },
-    "support": {
-      "badge": "零服务器成本",
-      "title": "支持 ToolBox",
-      "message": "我没有服务器开销，所以不用请我喝咖啡 — 在 X 上关注我就好！",
-      "cta": "在 X 上关注 @arorabuilds",
-      "later": "以后再说",
-      "dismiss": "不再提示"
     }
   },
   "footer": {
-    "attribution": "Vibe Coded By Vishal Arora",
-    "handle": "@arorabuilds",
-    "email": "wickedcroc@gmail.com",
-    "tagline": "548+ 本地工具 · 100% 离线与私密 · 3.0000000+ 用户"
+    "tagline": "548+ 本地工具 · 100% 离线与私密"
   },
   "tools": {
     "camel-case": {
