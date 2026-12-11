@@ -1,116 +1,113 @@
 # ToolBox
 
-An independent browser toolbox inspired by [Abhinav Jha’s Jellykit](https://jellykit.site/). ToolBox is unaffiliated with jellykit.site.
+ToolBox is a set of 549 browser tools for images, PDFs, data, code, files, audio, video, security and LaTeX. Every tool runs inside the browser tab. Files never leave the device, and the app has no accounts, ads or analytics.
 
-**548+ free, offline, privacy-first browser tools** — images, PDFs, data, code, files, audio/video, security, and LaTeX processed 100% locally inside your browser tab. Zero uploads, zero tracking, zero server costs.
+ToolBox builds two targets from one codebase in `clean-app/`:
 
-- **Web App**: [https://jellykitsite.github.io/](https://jellykitsite.github.io/)
-- **Chrome Extension ID**: `aecifbkdefokfejliledmnckbjghbmpg`
-- **Author**: Vibe Coded By Vishal Arora ([`@arorabuilds`](https://x.com/arorabuilds)) · `wickedcroc@gmail.com`
-- **License**: [MIT](./LICENSE)
+- a static web app with an offline service worker, for GitHub Pages or any static host
+- a Chrome Manifest V3 extension that declares no permissions
 
-Dont buy me a coffee instead [follow me on X](https://x.com/arorabuilds)
+## Tool categories
 
----
+| Category | Examples |
+|---|---|
+| Images | Format conversion, compression, crop, filters, redaction, EXIF removal, device mockups |
+| PDF | Merge, split, organize, compress, redact, sign, watermark, password protect, DOCX/HTML/Markdown/PPTX/XLSX to PDF |
+| Data | JSON and CSV workbenches, schema validation, diffs, charts, SQL conversion, statistics |
+| Developer | Encoders, formatters, regex tester, JWT tools, CIDR calculators, request code generators, sandboxed playgrounds |
+| Text | Counters, extractors, diffs, Markdown editor with KaTeX, LaTeX editor using BusyTeX WebAssembly |
+| Design | Color converters, WCAG contrast checker, color blindness simulator, CSS and SVG generators, font inspector |
+| Files | ZIP browser and creator, hex viewer, file type detection, duplicate finder, batch renamer |
+| Utilities | Unit converters, calculators, loan and investment calculators, timers, QR codes, barcodes |
+| Media | Web Audio pitch, tempo, trim, normalize, spectrogram, synths, and Canvas/MediaRecorder video tools |
+| Business | Invoices, quotes, receipts, purchase orders, expense reports, margin and ROI calculators |
+| Security | AES-256-GCM encryption with PBKDF2-SHA256, RSA/ECDSA/Ed25519/SSH key generators, TOTP, password generator |
+| Social | Platform-sized graphic makers, caption formatters, thread splitter |
 
-## Highlights
+The interface has 22 languages. Arabic and Urdu switch the layout to right to left.
 
-- **548+ Local Tools across 12 Categories**:
-  - **Images**: Format conversion (PNG, JPG, WebP, AVIF, BMP, ICO, GIF), compression, cropping, filters, redaction, EXIF removal, and device/window mockups.
-  - **PDF**: Merge, split, organize, crop, flatten, compress, redact (rasterized at 200+ DPI), sign, annotate, watermark, password-protect/unlock, and DOCX/HTML/Markdown/PPTX/Images to PDF.
-  - **Data**: JSON/CSV/TSV studio workbenches, schema validation, diffs, charts, SQL conversion, and descriptive statistics.
-  - **Developer**: Encoders/decoders, formatters/minifiers, regex tester & library, JWT inspector/generator, IPv4/IPv6 CIDR calculators, cURL/Fetch/Axios/HTTPie generators, and sandboxed playgrounds.
-  - **Text**: Word/character/sentence counters, extractors, diffs, Markdown editor/preview with KaTeX, and an offline **LaTeX Editor** powered by BusyTeX WebAssembly (`@siglum/engine`).
-  - **Design**: Color converters (Hex, RGB, HSL, OKLCH, CMYK), WCAG contrast checker, color-blindness simulator, CSS & SVG generators, and local font inspector.
-  - **Files**: ZIP archive browser/creator/toolkit, windowed hex viewer, magic-byte file detector, duplicate finder, and batch renamer.
-  - **Utilities**: Unit converters, scientific calculators, finance/mortgage/loan/SIP/EMI calculators, timers, QR codes, and barcodes.
-  - **Media**: Client-side Web Audio DSP (pitch, tempo, trim, normalize, spectrogram, DTMF, noise/tone synths) and Canvas/MediaRecorder video tools.
-  - **Business**: Invoices, proforma invoices, purchase orders, quotes, receipts, expense reports, and margin/ROI/ROAS calculators.
-  - **Security**: AES-256-GCM file & text encryption (`PBKDF2-SHA256`), Web Crypto RSA/ECDSA/Ed25519/SSH key generators, TOTP 2FA, password generators, and PII redactor.
-  - **Social**: Platform-sized graphic makers (X, Instagram, LinkedIn, YouTube, OG), caption/hashtag formatters, and thread splitters.
-- **22 Locales with Automatic RTL**:
-  - Supports English (`en`) plus 21 localized languages (`zh`, `ja`, `es`, `fr`, `de`, `hi`, `pt`, `ru`, `te`, `ta`, `pl`, `nl`, `kn`, `vi`, `id`, `ur`, `bho`, `mai`, `ko`, `bn`, `ar`), including automatic right-to-left (`dir="rtl"`) mirroring for Arabic (`ar`) and Urdu (`ur`).
-- **Dual Target (Web + Chrome MV3 Extension)**:
-  - Built from a single clean-room codebase in `clean-app/` with zero external CDNs, zero inline `<script>` tags, zero `blob:` workers, and zero extension permissions declared in `manifest.json`.
+## Build and run
 
----
-
-## Architecture (`clean-app/`)
-
-```text
-clean-app/
-├── ext/                     # Chrome Manifest V3 manifest.json & background service worker
-├── public/                  # Static icons, manifest, sandboxed playground.html, staged pdfjs/ & tex/
-├── scripts/
-│   ├── stage-pdfjs-assets.mjs   # Copies PDF.js worker & CMaps into public/pdfjs/
-│   ├── stage-tex-assets.mjs     # Stages BusyTeX WASM & TeX Live bundles into public/tex/
-│   ├── prerender-shells.mjs     # Emits 12,342 localized static HTML shells, 404.html, .nojekyll & sw.js
-│   ├── generate-i18n-check.mjs  # Verifies 100% key, placeholder & brand parity across all 22 locales
-│   ├── check-progress.mjs       # Validates 548-tool catalog integrity against specs/routes.json
-│   └── build-ext-zip.mjs        # Validates MV3 CSP invariants and packages jellykit-site-ext.zip
-├── specs/                   # Canonical route list (routes.json), locale codes (locales.json) & progress
-├── src/
-│   ├── components/          # Shared shell, navigation, command palette, universal file router, UI
-│   ├── engines/             # Pure client-side processing & WASM engines
-│   ├── i18n/                # Translation runtime, per-batch English tool metadata (tools/) & 22 locales
-│   ├── state/               # Local-only preferences, favorites, and recents state
-│   ├── tools/               # Lazy-loaded category tool batches across all 12 categories
-│   └── utils/               # Router, magic-byte file detection, storage helpers
-└── tests/                   # Vitest unit tests & Playwright offline E2E suites
-```
-
----
-
-## Local Development & Build Commands
-
-Run all commands from inside `clean-app/`:
+Run every command from `clean-app/` with Node.js 22.
 
 ```bash
 cd clean-app
+```
+
+```bash
 npm ci
 ```
 
-### Verify Catalog & Locales
+Start the dev server:
 
 ```bash
-# Verify 548-tool catalog integrity and route parity
-npm run check:progress
-
-# Verify 100% key, placeholder, and brand parity across all 22 locales
-npm run check:i18n
+npm run dev
 ```
 
-### Build Web App (GitHub Pages / Static Hosting)
-
-Stages PDF.js and BusyTeX WASM assets, builds the Vite web bundle, and prerenders localized HTML shells and the offline service worker into `clean-app/dist-web/`:
+Build the web app into `clean-app/dist-web/`. Set `SITE_ORIGIN` to the public URL so canonical links and preview images point at your site:
 
 ```bash
-npm run build:web
+SITE_ORIGIN=https://example.github.io npm run build:web
 ```
 
-### Package Chrome MV3 Extension
-
-Stages assets, builds the Vite extension bundle into `clean-app/dist-ext/`, verifies MV3 CSP invariants, and packages `clean-app/jellykit-site-ext.zip`:
+Build and package the Chrome extension into `clean-app/toolbox-ext.zip`:
 
 ```bash
 npm run package:ext
 ```
 
-### Development & Tests
+The build downloads PDF.js files from npm and TeX Live bundles from `packages.siglum.org`. The TeX download checks each file against a SHA-256 hash from that host's `runtime.json`.
+
+## Checks and tests
 
 ```bash
-# Start local Vite dev server
-npm run dev
+npm run check:progress
+```
 
-# Run unit tests (Vitest)
+```bash
+npm run check:i18n
+```
+
+```bash
 npm run test:unit
+```
 
-# Run offline browser E2E tests (Playwright)
+```bash
 npm run test:e2e
 ```
 
----
+`check:progress` confirms every tool in `specs/routes.json` is registered. `check:i18n` confirms all 22 locale files have the same keys and placeholders. The unit test for the TeX worker needs `npm run build:web` or `npm run stage:tex` first.
 
-## Privacy & Offline Execution
+## Deploy to GitHub Pages
 
-All file inspection, conversion, encryption, rendering, and compilation run locally in the browser tab using Web APIs and bundled WebAssembly. Only optional UI preferences (`jk_theme`, `jk_locale`, `jk_sidebar_collapsed`, `jk_support_dismissed`), local quick-access lists (`jk_favorites`, `jk_recents`), and optional IndexedDB storage (`jellykit-local-db`) are kept on your device.
+`.github/workflows/deploy-pages.yml` builds, tests and deploys on every push to `main`. In the repository settings, set Pages to deploy from GitHub Actions.
+
+The app uses absolute paths from `/`. Serve it from a domain root: a `<user>.github.io` repository or a custom domain. A project page such as `<user>.github.io/toolbox/` will not load its files.
+
+## Offline use
+
+The service worker caches the app shell on the first visit, about 0.6 MB. Each tool is cached the first time it is opened. Settings has a "Download all tools" button that caches every tool, about 12.5 MB. A new deploy uses a new cache name and deletes the old cache.
+
+## Privacy and security
+
+- The tools make no network requests, except the API request tester, which sends a request only when the user presses Send.
+- A Content-Security-Policy in `index.html` allows scripts only from the site itself and blocks `eval`.
+- User HTML, Markdown and SVG pass through DOMPurify before display.
+- The HTML/CSS/JS playground runs in a sandboxed iframe without same-origin access.
+- The app keeps preferences in `localStorage` under `tb_*` keys and optional LaTeX project data in the `toolbox-local-db` IndexedDB database. Settings has a button that deletes both.
+
+## Project layout
+
+```text
+clean-app/
+├── ext/        Chrome extension manifest and background worker
+├── public/     Icons, web app manifest, sandboxed playground page; the build stages pdfjs/ and tex/ here
+├── scripts/    Asset staging, prerender and service worker generation, catalog and i18n checks, extension packaging
+├── specs/      Route list, locale codes, tool catalog
+├── src/        React app: components, engines, i18n, state, tools, utils
+└── tests/      Vitest unit tests and Playwright browser tests
+```
+
+## License
+
+MIT. See [LICENSE](./LICENSE).

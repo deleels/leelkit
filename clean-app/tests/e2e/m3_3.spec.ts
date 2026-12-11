@@ -8,7 +8,11 @@ test('M3.3 Text, Diff, and Markdown tools operate locally with DOMPurify XSS san
   const externalRequests: string[] = [];
 
   page.on('console', (msg) => {
-    if (msg.type() === 'error') consoleErrors.push(msg.text());
+    // The XSS payload below makes DOMPurify parse an onerror attribute. The page CSP refuses to
+    // compile that handler and logs it; DOMPurify then strips it. Any other CSP message still fails.
+    if (msg.type() !== 'error') return;
+    if (/^Executing inline event handler violates the following Content Security Policy/.test(msg.text())) return;
+    consoleErrors.push(msg.text());
   });
   page.on('pageerror', (err) => pageErrors.push(err.message));
   page.on('request', (req) => {
@@ -75,7 +79,11 @@ test('M3.3 LaTeX Editor two-phase BusyTeX WASM compile (online localhost-only ->
   const blockedExternalRequests: string[] = [];
 
   page.on('console', (msg) => {
-    if (msg.type() === 'error') consoleErrors.push(msg.text());
+    // The XSS payload below makes DOMPurify parse an onerror attribute. The page CSP refuses to
+    // compile that handler and logs it; DOMPurify then strips it. Any other CSP message still fails.
+    if (msg.type() !== 'error') return;
+    if (/^Executing inline event handler violates the following Content Security Policy/.test(msg.text())) return;
+    consoleErrors.push(msg.text());
   });
   page.on('pageerror', (err) => pageErrors.push(err.message));
 

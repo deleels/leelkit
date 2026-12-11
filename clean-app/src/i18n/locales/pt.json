@@ -150,7 +150,13 @@
       "dataTitle": "Dados locais do navegador",
       "dataDesc": "Apaga todas as chaves tb_* do localStorage e exclui o banco de dados toolbox-local-db do IndexedDB.",
       "clearDataBtn": "Limpar todos os dados locais",
-      "clearedNotice": "Todas as preferências locais, favoritos, recentes e dados do IndexedDB foram apagados."
+      "clearedNotice": "Todas as preferências locais, favoritos, recentes e dados do IndexedDB foram apagados.",
+      "offlineTitle": "Acesso offline",
+      "offlineDesc": "O app funciona offline depois da sua primeira visita. As outras ferramentas são salvas na primeira vez que você as abre. Baixe todas agora para usar qualquer ferramenta sem conexão.",
+      "offlineBtn": "Baixar todas as ferramentas",
+      "offlineProgress": "Salvando {done} de {total} arquivos…",
+      "offlineDone": "Todas as ferramentas foram salvas para uso offline.",
+      "offlineError": "Alguns arquivos não foram baixados. Verifique sua conexão e tente novamente."
     },
     "notFound": {
       "title": "Página não encontrada",

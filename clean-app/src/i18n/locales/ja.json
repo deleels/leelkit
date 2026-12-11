@@ -150,7 +150,13 @@
       "dataTitle": "ローカルブラウザデータ",
       "dataDesc": "すべての tb_* localStorage キーを削除し、toolbox-local-db IndexedDB データベースを消去します。",
       "clearDataBtn": "すべてのローカルデータを削除",
-      "clearedNotice": "すべてのローカル設定、お気に入り、履歴、IndexedDB データが削除されました。"
+      "clearedNotice": "すべてのローカル設定、お気に入り、履歴、IndexedDB データが削除されました。",
+      "offlineTitle": "オフラインアクセス",
+      "offlineDesc": "初回アクセス後、アプリ本体はオフラインで動作します。その他のツールは初めて開いたときに保存されます。今すぐすべてをダウンロードすると、接続なしで全ツールを使えます。",
+      "offlineBtn": "すべてのツールをダウンロード",
+      "offlineProgress": "{total} 件中 {done} 件を保存中…",
+      "offlineDone": "すべてのツールがオフライン用に保存されました。",
+      "offlineError": "一部のファイルのダウンロードに失敗しました。接続を確認して再試行してください。"
     },
     "notFound": {
       "title": "ページが見つかりません",

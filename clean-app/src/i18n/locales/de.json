@@ -150,7 +150,13 @@
       "dataTitle": "Lokale Browserdaten",
       "dataDesc": "Löscht alle tb_*-Schlüssel in localStorage und entfernt die IndexedDB-Datenbank toolbox-local-db.",
       "clearDataBtn": "Alle lokalen Daten löschen",
-      "clearedNotice": "Alle lokalen Einstellungen, Favoriten, Verlaufsdaten und IndexedDB-Daten wurden gelöscht."
+      "clearedNotice": "Alle lokalen Einstellungen, Favoriten, Verlaufsdaten und IndexedDB-Daten wurden gelöscht.",
+      "offlineTitle": "Offline-Zugriff",
+      "offlineDesc": "Die App funktioniert nach deinem ersten Besuch offline. Andere Tools werden beim ersten Öffnen gespeichert. Lade jetzt alle herunter, um jedes Tool ohne Verbindung zu nutzen.",
+      "offlineBtn": "Alle Tools herunterladen",
+      "offlineProgress": "Speichere {done} von {total} Dateien…",
+      "offlineDone": "Alle Tools sind für die Offline-Nutzung gespeichert.",
+      "offlineError": "Einige Dateien konnten nicht geladen werden. Prüfe deine Verbindung und versuche es erneut."
     },
     "notFound": {
       "title": "Seite nicht gefunden",

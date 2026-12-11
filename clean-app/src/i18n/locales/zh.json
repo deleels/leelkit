@@ -150,7 +150,13 @@
       "dataTitle": "本地浏览器数据",
       "dataDesc": "清除全部 tb_* localStorage 键值并删除 toolbox-local-db IndexedDB 数据库。",
       "clearDataBtn": "清除所有本地数据",
-      "clearedNotice": "所有本地偏好设置、收藏夹、最近记录和 IndexedDB 数据均已清除。"
+      "clearedNotice": "所有本地偏好设置、收藏夹、最近记录和 IndexedDB 数据均已清除。",
+      "offlineTitle": "离线访问",
+      "offlineDesc": "首次访问后，应用框架即可离线使用。其他工具会在首次打开时保存。立即全部下载，即可在无网络时使用所有工具。",
+      "offlineBtn": "下载全部工具",
+      "offlineProgress": "正在保存第 {done} / {total} 个文件…",
+      "offlineDone": "所有工具均已保存，可离线使用。",
+      "offlineError": "部分文件下载失败。请检查网络连接后重试。"
     },
     "notFound": {
       "title": "页面未找到",

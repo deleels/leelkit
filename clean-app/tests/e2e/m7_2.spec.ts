@@ -109,7 +109,7 @@ test('M7.2 serves all 17 social tool routes HTTP 200 and processes canvas & copy
 
   await page.goto('/tools/social-character-counter/');
   await page.locator('#m72-counter-input').fill('Hello ToolBox');
-  await expect(page.locator('[data-platform-id="x-post"]')).toContainText('14 / 280');
+  await expect(page.locator('[data-platform-id="x-post"]')).toContainText('13 / 280');
 
   await page.goto('/tools/thread-splitter/');
   await page.locator('#m72-thread-input').fill('First post content\n---\nSecond post content');

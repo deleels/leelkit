@@ -86,7 +86,10 @@ export function CommandPaletteDialog({
         )
       : staticPages.slice(0, 8);
 
-    return [...matchedTools, ...filteredPages].slice(0, 24);
+    // A page whose name starts with the query ranks above tools that only match on keywords.
+    const leadingPages = q ? filteredPages.filter((p) => p.title.toLowerCase().startsWith(q)) : [];
+    const otherPages = filteredPages.filter((p) => !leadingPages.includes(p));
+    return [...leadingPages, ...matchedTools, ...otherPages].slice(0, 24);
   }, [query, t, toolMeta]);
 
   useEffect(() => {

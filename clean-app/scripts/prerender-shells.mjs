@@ -1,3 +1,4 @@
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -6,7 +7,9 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, '..');
 const spreadsheetPdf = JSON.parse(fs.readFileSync(path.join(rootDir, 'src/i18n/spreadsheet-pdf.json'), 'utf8'));
 const distDir = path.join(rootDir, 'dist-web');
-const SITE_ORIGIN = 'https://toolboxsite.github.io';
+// Public origin used for canonical, hreflang and og:image URLs. Set SITE_ORIGIN at build time,
+// for example SITE_ORIGIN=https://you.github.io npm run build:web. CI passes the GitHub Pages URL.
+const SITE_ORIGIN = (process.env.SITE_ORIGIN || 'http://localhost:4173').replace(/\/+$/, '');
 
 if (!fs.existsSync(path.join(distDir, 'index.html'))) {
   console.error('[prerender] dist-web/index.html not found. Run vite build first.');
@@ -156,30 +159,95 @@ for (const locale of allLocales) {
 fs.copyFileSync(path.join(distDir, 'index.html'), path.join(distDir, '404.html'));
 fs.writeFileSync(path.join(distDir, '.nojekyll'), '', 'utf8');
 
-// Collect built asset URLs for precache manifest
-const precacheUrls = ['/', '/index.html', '/404.html', '/icon.svg', '/favicon.ico', '/playground.html'];
+// Service worker.
+// The core list holds what the app needs to start: the HTML shell, the entry script and stylesheet with
+// their static imports, and the icons. Everything else under /assets/ is cached the first time it is
+// fetched. The full list is cached only when the user asks for it from Settings.
 const assetsDir = path.join(distDir, 'assets');
-if (fs.existsSync(assetsDir)) {
-  for (const f of fs.readdirSync(assetsDir)) {
-    precacheUrls.push(`/assets/${f}`);
-  }
+const allAssets = fs.existsSync(assetsDir)
+  ? fs.readdirSync(assetsDir).sort().map((f) => `/assets/${f}`)
+  : [];
+const entryAssets = [...template.matchAll(/(?:src|href)="(\/assets\/[^"]+)"/g)].map((m) => m[1]);
+const coreUrls = [
+  '/',
+  '/index.html',
+  '/404.html',
+  '/icon.svg',
+  '/favicon.ico',
+  '/manifest.webmanifest',
+  '/logo.png',
+  '/playground.html',
+  ...new Set(entryAssets)
+];
+// PDF tools need the PDF.js worker, fonts and WASM. CJK cmaps and TeX bundles stay on demand.
+function listPublicFiles(rel) {
+  const dir = path.join(distDir, rel);
+  if (!fs.existsSync(dir)) return [];
+  return fs.readdirSync(dir, { withFileTypes: true })
+    .filter((e) => e.isFile())
+    .map((e) => `/${rel}/${e.name}`)
+    .sort();
 }
+const pdfjsUrls = [...listPublicFiles('pdfjs'), ...listPublicFiles('pdfjs/standard_fonts'), ...listPublicFiles('pdfjs/wasm')];
+const fullUrls = [...new Set([...coreUrls, ...allAssets, ...pdfjsUrls])];
 
-const swSource = `const CACHE_NAME = 'toolbox-offline-v1';
-const PRECACHE_URLS = ${JSON.stringify(precacheUrls, null, 2)};
+const swBody = `const CORE_URLS = ${JSON.stringify(coreUrls)};
+const FULL_URLS = ${JSON.stringify(fullUrls)};
+const CACHEABLE_PREFIXES = ['/assets/', '/pdfjs/', '/tex/', '/icons/'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(PRECACHE_URLS)).then(() => self.skipWaiting())
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(CORE_URLS)).then(() => self.skipWaiting())
   );
 });
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
-    ).then(() => self.clients.claim())
+    caches.keys()
+      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))))
+      .then(() => self.clients.claim())
   );
+});
+
+async function cacheAll(port) {
+  const cache = await caches.open(CACHE_NAME);
+  let done = 0;
+  let failed = 0;
+  const queue = FULL_URLS.slice();
+  async function worker() {
+    while (queue.length > 0) {
+      const url = queue.shift();
+      try {
+        if (!(await cache.match(url))) {
+          const res = await fetch(url, { cache: 'no-cache' });
+          if (!res.ok) throw new Error(String(res.status));
+          await cache.put(url, res);
+        }
+      } catch {
+        failed++;
+      }
+      done++;
+      if (port) port.postMessage({ type: 'progress', done, total: FULL_URLS.length });
+    }
+  }
+  await Promise.all(Array.from({ length: 6 }, worker));
+  if (port) port.postMessage({ type: 'complete', done, failed, total: FULL_URLS.length });
+}
+
+async function cacheStatus(port) {
+  const cache = await caches.open(CACHE_NAME);
+  const keys = await cache.keys();
+  const have = new Set(keys.map((r) => new URL(r.url).pathname));
+  const cached = FULL_URLS.filter((u) => have.has(u)).length;
+  port.postMessage({ type: 'status', cached, total: FULL_URLS.length });
+}
+
+self.addEventListener('message', (event) => {
+  const data = event.data;
+  const port = event.ports && event.ports[0];
+  if (!data || typeof data.type !== 'string') return;
+  if (data.type === 'cache-all') event.waitUntil(cacheAll(port));
+  if (data.type === 'cache-status' && port) event.waitUntil(cacheStatus(port));
 });
 
 self.addEventListener('fetch', (event) => {
@@ -189,22 +257,22 @@ self.addEventListener('fetch', (event) => {
   if (url.origin !== self.location.origin) return;
 
   const isStatic =
-    url.pathname.startsWith('/assets/') ||
-    url.pathname.startsWith('/pdfjs/') ||
-    url.pathname.startsWith('/tex/') ||
-    url.pathname.startsWith('/icons/') ||
+    CACHEABLE_PREFIXES.some((p) => url.pathname.startsWith(p)) ||
     url.pathname === '/playground.html' ||
     url.pathname === '/icon.svg' ||
     url.pathname === '/favicon.ico' ||
-    url.pathname === '/logo.png' ||
-    url.pathname === '/og.png';
+    url.pathname === '/manifest.webmanifest' ||
+    url.pathname === '/logo.png';
 
   if (isStatic) {
+    // Hashed or versioned files: serve from cache, fetch and store on a miss.
+    // ignoreVary: a host that sends "Vary: Origin" would otherwise miss module scripts,
+    // which the browser requests in CORS mode with an Origin header.
     event.respondWith(
-      caches.match(req).then((cached) => {
+      caches.match(req, { ignoreVary: true }).then((cached) => {
         if (cached) return cached;
         return fetch(req).then((res) => {
-          if (res && res.ok) {
+          if (res && res.ok && res.type === 'basic') {
             const clone = res.clone();
             caches.open(CACHE_NAME).then((cache) => cache.put(req, clone));
           }
@@ -215,6 +283,9 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
+  if (req.mode !== 'navigate') return;
+
+  // Pages: network first so a deploy shows up at once, cached shell when offline.
   event.respondWith(
     fetch(req)
       .then((res) => {
@@ -225,14 +296,25 @@ self.addEventListener('fetch', (event) => {
         return res;
       })
       .catch(async () => {
-        const cached = await caches.match(req, { ignoreSearch: true });
+        const cached = await caches.match(req, { ignoreSearch: true, ignoreVary: true });
         if (cached) return cached;
-        const shell = await caches.match('/index.html');
+        const shell = await caches.match('/index.html', { ignoreVary: true });
         return shell || Response.error();
       })
   );
 });
 `;
 
+// The cache name changes whenever the file list or the worker code changes.
+const buildId = crypto.createHash('sha256').update(JSON.stringify(fullUrls)).update(swBody).digest('hex').slice(0, 12);
+const swSource = `const CACHE_NAME = 'toolbox-${buildId}';\n` + swBody;
 fs.writeFileSync(path.join(distDir, 'sw.js'), swSource, 'utf8');
-console.log(`[prerender] Emitted ${shellCount} HTML shells, 404.html, .nojekyll, and sw.js (${precacheUrls.length} precache entries).`);
+const bytes = (list) =>
+  list
+    .filter((u) => u.startsWith('/assets/') || u.startsWith('/pdfjs/'))
+    .reduce((sum, u) => sum + fs.statSync(path.join(distDir, u)).size, 0);
+console.log(
+  `[prerender] Emitted ${shellCount} HTML shells, 404.html, .nojekyll, and sw.js ` +
+    `(core ${coreUrls.length} files, ${(bytes(coreUrls) / 1048576).toFixed(2)} MB; ` +
+    `full ${fullUrls.length} files, ${(bytes(fullUrls) / 1048576).toFixed(2)} MB; cache toolbox-${buildId}).`
+);

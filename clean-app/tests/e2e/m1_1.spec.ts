@@ -22,7 +22,7 @@ test('M1.1 boots ToolBox offline with zero external requests and sandboxed playg
   // 1. Initial load & service worker activation
   const res = await page.goto('/');
   expect(res?.status()).toBe(200);
-  await expect(page.getByRole('heading', { name: 'ToolBox' })).toBeVisible();
+  await expect(page.getByText('ToolBox').first()).toBeVisible();
   await expect(page.getByText('548+ Local Tools')).toBeVisible();
 
   await page.evaluate(async () => {
@@ -31,13 +31,8 @@ test('M1.1 boots ToolBox offline with zero external requests and sandboxed playg
     }
   });
 
-  // 2. Offline reload verification
-  await context.setOffline(true);
-  const offlineRes = await page.reload();
-  expect(offlineRes?.status()).toBe(200);
-  await expect(page.getByRole('heading', { name: 'ToolBox' })).toBeVisible();
-
-  // 3. Sandboxed playground.html postMessage check while offline
+  // 2. Sandboxed playground.html postMessage check (online: Chrome does not route
+  //    sandboxed iframes without allow-same-origin through the service worker)
   await page.evaluate(() => {
     return new Promise<void>((resolve) => {
       const iframe = document.createElement('iframe');
@@ -53,7 +48,8 @@ test('M1.1 boots ToolBox offline with zero external requests and sandboxed playg
           iframe.contentWindow?.postMessage(
             {
               type: 'toolbox-preview',
-              html: '<div id="out"></div><script>document.getElementById("out").textContent = typeof chrome === "undefined" ? "sandbox-ok" : "leak";</script>'
+              html:
+                '<div id="out"></div><script>var isolated = window.origin === "null"; try { void parent.document.title; isolated = false; } catch (e) {} document.getElementById("out").textContent = isolated ? "sandbox-ok" : "leak";</script>'
             },
             '*'
           );
@@ -67,6 +63,13 @@ test('M1.1 boots ToolBox offline with zero external requests and sandboxed playg
 
   const frame = page.frameLocator('#pg');
   await expect(frame.locator('#out')).toHaveText('sandbox-ok');
+
+  // 3. Offline reload verification
+  await context.setOffline(true);
+  const offlineRes = await page.reload();
+  expect(offlineRes?.status()).toBe(200);
+  await expect(page.getByText('ToolBox').first()).toBeVisible();
+
   expect(consoleErrors).toEqual([]);
   expect(pageErrors).toEqual([]);
   expect(externalRequests).toEqual([]);

@@ -150,7 +150,13 @@
       "dataTitle": "Lokalne dane przeglądarki",
       "dataDesc": "Usuwa wszystkie klucze tb_* z localStorage oraz bazę danych toolbox-local-db w IndexedDB.",
       "clearDataBtn": "Wyczyść wszystkie dane lokalne",
-      "clearedNotice": "Wszystkie lokalne preferencje, ulubione, ostatnie narzędzia oraz dane IndexedDB zostały wyczyszczone."
+      "clearedNotice": "Wszystkie lokalne preferencje, ulubione, ostatnie narzędzia oraz dane IndexedDB zostały wyczyszczone.",
+      "offlineTitle": "Dostęp offline",
+      "offlineDesc": "Po pierwszej wizycie aplikacja działa offline. Pozostałe narzędzia zapisują się przy pierwszym otwarciu. Pobierz wszystkie teraz, aby korzystać z nich bez połączenia.",
+      "offlineBtn": "Pobierz wszystkie narzędzia",
+      "offlineProgress": "Zapisywanie {done} z {total} plików…",
+      "offlineDone": "Wszystkie narzędzia zapisano do użytku offline.",
+      "offlineError": "Nie udało się pobrać niektórych plików. Sprawdź połączenie i spróbuj ponownie."
     },
     "notFound": {
       "title": "Nie znaleziono strony",

@@ -150,7 +150,13 @@
       "dataTitle": "Data Browser Lokal",
       "dataDesc": "Menghapus semua kunci localStorage tb_* dan menghapus basis data IndexedDB toolbox-local-db.",
       "clearDataBtn": "Hapus Semua Data Lokal",
-      "clearedNotice": "Semua preferensi lokal, favorit, riwayat terbaru, dan data IndexedDB telah dihapus."
+      "clearedNotice": "Semua preferensi lokal, favorit, riwayat terbaru, dan data IndexedDB telah dihapus.",
+      "offlineTitle": "Akses offline",
+      "offlineDesc": "Aplikasi berjalan offline setelah kunjungan pertama Anda. Alat lain disimpan saat pertama kali dibuka. Unduh semuanya sekarang agar setiap alat bisa dipakai tanpa koneksi.",
+      "offlineBtn": "Unduh semua alat",
+      "offlineProgress": "Menyimpan {done} dari {total} file…",
+      "offlineDone": "Semua alat telah disimpan untuk penggunaan offline.",
+      "offlineError": "Beberapa file gagal diunduh. Periksa koneksi Anda lalu coba lagi."
     },
     "notFound": {
       "title": "Halaman tidak ditemukan",

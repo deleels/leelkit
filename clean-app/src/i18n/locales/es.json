@@ -150,7 +150,13 @@
       "dataTitle": "Datos locales del navegador",
       "dataDesc": "Borra todas las claves tb_* de localStorage y elimina la base de datos toolbox-local-db de IndexedDB.",
       "clearDataBtn": "Borrar todos los datos locales",
-      "clearedNotice": "Se han borrado todas las preferencias locales, favoritos, recientes y datos de IndexedDB."
+      "clearedNotice": "Se han borrado todas las preferencias locales, favoritos, recientes y datos de IndexedDB.",
+      "offlineTitle": "Acceso sin conexión",
+      "offlineDesc": "La aplicación funciona sin conexión después de tu primera visita. Las demás herramientas se guardan la primera vez que las abres. Descárgalas todas ahora para usarlas sin conexión.",
+      "offlineBtn": "Descargar todas las herramientas",
+      "offlineProgress": "Guardando {done} de {total} archivos…",
+      "offlineDone": "Todas las herramientas están guardadas para usarlas sin conexión.",
+      "offlineError": "No se pudieron descargar algunos archivos. Revisa tu conexión e inténtalo de nuevo."
     },
     "notFound": {
       "title": "Página no encontrada",

@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Monitor, Moon, Sun, Trash2 } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { Download, Monitor, Moon, Sun, Trash2 } from 'lucide-react';
 import type { LocaleCode, ThemeMode } from '../../types/tool';
 import { SUPPORTED_LOCALES, useT } from '../../i18n';
 import {
@@ -8,6 +8,7 @@ import {
   setTheme,
   usePreferences
 } from '../../state/preferences';
+import { cacheAllForOffline, getOfflineStatus } from '../../state/offline';
 
 export interface SettingsPageProps {
   onChangeLocale: (locale: LocaleCode) => void;
@@ -19,6 +20,36 @@ export function SettingsPage({
   const { t } = useT();
   const { theme, locale, sidebarCollapsed } = usePreferences();
   const [cleared, setCleared] = useState(false);
+  const [offline, setOffline] = useState<
+    | { state: 'unavailable' }
+    | { state: 'idle'; cached: number; total: number }
+    | { state: 'working'; done: number; total: number }
+    | { state: 'done' }
+    | { state: 'error' }
+  >({ state: 'unavailable' });
+
+  useEffect(() => {
+    let cancelled = false;
+    void getOfflineStatus().then((status) => {
+      if (cancelled || !status) return;
+      setOffline(
+        status.cached >= status.total ? { state: 'done' } : { state: 'idle', ...status }
+      );
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const handleCacheAll = async () => {
+    setOffline({ state: 'working', done: 0, total: 0 });
+    try {
+      const result = await cacheAllForOffline((p) => setOffline({ state: 'working', ...p }));
+      setOffline(result.failed > 0 ? { state: 'error' } : { state: 'done' });
+    } catch {
+      setOffline({ state: 'error' });
+    }
+  };
 
   const themes: Array<{ mode: ThemeMode; label: string; icon: typeof Sun }> = [
     { mode: 'light', label: t('pages.settings.themeLight'), icon: Sun },
@@ -108,6 +139,41 @@ export function SettingsPage({
           />
         </label>
       </section>
+
+      {/* Offline access (web build with an active service worker only) */}
+      {offline.state !== 'unavailable' && (
+        <section className="p-5 sm:p-6 bg-[var(--surface)] jk-surface space-y-3">
+          <h2 className="text-base font-extrabold uppercase tracking-tight">
+            {t('pages.settings.offlineTitle')}
+          </h2>
+          <p className="text-xs text-[var(--ink-muted)]">{t('pages.settings.offlineDesc')}</p>
+          <div className="flex flex-wrap items-center gap-3">
+            <button
+              type="button"
+              onClick={() => void handleCacheAll()}
+              disabled={offline.state === 'working'}
+              className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-extrabold jk-tactile-sm cursor-pointer disabled:opacity-60 disabled:cursor-wait"
+              style={{
+                backgroundColor: 'var(--accent-mint)',
+                color: '#111111',
+                border: '2px solid #111111',
+                borderRadius: 'var(--radius-sm)'
+              }}
+            >
+              <Download className="w-4 h-4" aria-hidden="true" />
+              <span>{t('pages.settings.offlineBtn')}</span>
+            </button>
+            <span role="status" aria-live="polite" className="text-xs font-bold">
+              {offline.state === 'working' && offline.total > 0 &&
+                t('pages.settings.offlineProgress', { done: offline.done, total: offline.total })}
+              {offline.state === 'done' && (
+                <span className="jk-pill jk-pill-mint">{t('pages.settings.offlineDone')}</span>
+              )}
+              {offline.state === 'error' && t('pages.settings.offlineError')}
+            </span>
+          </div>
+        </section>
+      )}
 
       {/* Data Wipe */}
       <section className="p-5 sm:p-6 bg-[var(--surface)] jk-surface space-y-3">

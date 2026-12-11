@@ -150,7 +150,13 @@
       "dataTitle": "Données locales du navigateur",
       "dataDesc": "Supprime toutes les clés tb_* de localStorage et efface la base IndexedDB toolbox-local-db.",
       "clearDataBtn": "Effacer toutes les données locales",
-      "clearedNotice": "Toutes les préférences locales, favoris, récents et données IndexedDB ont été effacés."
+      "clearedNotice": "Toutes les préférences locales, favoris, récents et données IndexedDB ont été effacés.",
+      "offlineTitle": "Accès hors ligne",
+      "offlineDesc": "L'application fonctionne hors ligne après votre première visite. Les autres outils sont enregistrés à leur première ouverture. Téléchargez-les tous maintenant pour les utiliser sans connexion.",
+      "offlineBtn": "Télécharger tous les outils",
+      "offlineProgress": "Enregistrement de {done} fichiers sur {total}…",
+      "offlineDone": "Tous les outils sont enregistrés pour une utilisation hors ligne.",
+      "offlineError": "Certains fichiers n'ont pas pu être téléchargés. Vérifiez votre connexion et réessayez."
     },
     "notFound": {
       "title": "Page introuvable",

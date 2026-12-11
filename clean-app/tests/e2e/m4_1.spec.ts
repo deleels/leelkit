@@ -101,7 +101,7 @@ test('M4.1 serves all 18 developer tool routes HTTP 200 and processes real input
 
   await page.goto('/tools/morse-code/');
   await page.locator('#m41-input').fill('SOS TOOLBOX');
-  await expect(page.locator('#m41-output')).toHaveValue('... --- ... / .--- . .-.. .-.. -.-- -.- .. -');
+  await expect(page.locator('#m41-output')).toHaveValue('... --- ... / - --- --- .-.. -... --- -..-');
   await page.getByRole('button', { name: 'Swap' }).click();
   await expect(page.locator('#m41-output')).toHaveValue('SOS TOOLBOX');
 

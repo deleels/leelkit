@@ -150,7 +150,13 @@
       "dataTitle": "Lokale browsergegevens",
       "dataDesc": "Wist alle tb_* localStorage-sleutels en verwijdert de IndexedDB-database toolbox-local-db.",
       "clearDataBtn": "Alle lokale gegevens wissen",
-      "clearedNotice": "Alle lokale voorkeuren, favorieten, recente items en IndexedDB-gegevens zijn gewist."
+      "clearedNotice": "Alle lokale voorkeuren, favorieten, recente items en IndexedDB-gegevens zijn gewist.",
+      "offlineTitle": "Offline toegang",
+      "offlineDesc": "Na je eerste bezoek werkt de app offline. Andere tools worden opgeslagen wanneer je ze voor het eerst opent. Download ze nu allemaal om elke tool zonder verbinding te gebruiken.",
+      "offlineBtn": "Alle tools downloaden",
+      "offlineProgress": "{done} van {total} bestanden opslaan…",
+      "offlineDone": "Alle tools zijn opgeslagen voor offline gebruik.",
+      "offlineError": "Sommige bestanden konden niet worden gedownload. Controleer je verbinding en probeer het opnieuw."
     },
     "notFound": {
       "title": "Pagina niet gevonden",

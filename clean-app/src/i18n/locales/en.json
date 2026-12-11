@@ -150,7 +150,13 @@
       "dataTitle": "Local Browser Data",
       "dataDesc": "Wipes all tb_* localStorage keys and deletes the toolbox-local-db IndexedDB database.",
       "clearDataBtn": "Clear All Local Data",
-      "clearedNotice": "All local preferences, favorites, recents, and IndexedDB data have been cleared."
+      "clearedNotice": "All local preferences, favorites, recents, and IndexedDB data have been cleared.",
+      "offlineTitle": "Offline access",
+      "offlineDesc": "The app shell works offline after your first visit. Other tools are saved the first time you open them. Download them all now to use every tool without a connection.",
+      "offlineBtn": "Download all tools",
+      "offlineProgress": "Saving {done} of {total} files…",
+      "offlineDone": "All tools are saved for offline use.",
+      "offlineError": "Some files failed to download. Check your connection and try again."
     },
     "notFound": {
       "title": "Page not found",

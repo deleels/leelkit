@@ -150,7 +150,13 @@
       "dataTitle": "Dữ liệu trình duyệt cục bộ",
       "dataDesc": "Xóa toàn bộ các khóa tb_* trong localStorage và xóa cơ sở dữ liệu IndexedDB toolbox-local-db.",
       "clearDataBtn": "Xóa toàn bộ dữ liệu cục bộ",
-      "clearedNotice": "Toàn bộ tùy chọn cục bộ, mục yêu thích, lịch sử gần đây và dữ liệu IndexedDB đã được xóa."
+      "clearedNotice": "Toàn bộ tùy chọn cục bộ, mục yêu thích, lịch sử gần đây và dữ liệu IndexedDB đã được xóa.",
+      "offlineTitle": "Truy cập ngoại tuyến",
+      "offlineDesc": "Sau lần truy cập đầu tiên, ứng dụng chạy được khi ngoại tuyến. Các công cụ khác được lưu khi bạn mở lần đầu. Tải tất cả ngay để dùng mọi công cụ khi không có mạng.",
+      "offlineBtn": "Tải tất cả công cụ",
+      "offlineProgress": "Đang lưu {done}/{total} tệp…",
+      "offlineDone": "Tất cả công cụ đã được lưu để dùng ngoại tuyến.",
+      "offlineError": "Một số tệp tải không thành công. Hãy kiểm tra kết nối và thử lại."
     },
     "notFound": {
       "title": "Không tìm thấy trang",
