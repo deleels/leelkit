@@ -297,7 +297,7 @@ describe('M6.1 UI Workbench & Tool Component Rendering', () => {
 
     const yamlTab = Array.from(container.querySelectorAll('[role="tab"]')).find((el) => el.textContent === 'YAML') as HTMLButtonElement;
     act(() => yamlTab.click());
-    expect(container.querySelector('[data-testid="m61-output"]')?.textContent).toContain('app: ToolBox');
+    expect(container.querySelector('[data-testid="m61-output"]')?.textContent).toContain('app: LeelKit');
     unmount();
   });
 

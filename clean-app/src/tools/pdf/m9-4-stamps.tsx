@@ -97,7 +97,7 @@ export function PdfStampTool({ variant, initialFile, onClearInitialFile }: Stamp
     footerCenter: 'Page {page} of {total}',
     footerRight: ''
   });
-  const [hfTitle, setHfTitle] = useState('ToolBox Document');
+  const [hfTitle, setHfTitle] = useState('LeelKit Document');
   const [hfDate, setHfDate] = useState(todayIso);
   const [hfDivider, setHfDivider] = useState(true);
 

@@ -1,10 +1,10 @@
 {
   "meta": {
-    "homeTitle": "ToolBox — Mais de 548 ferramentas offline gratuitas no navegador",
+    "homeTitle": "LeelKit — Mais de 548 ferramentas offline gratuitas no navegador",
     "homeDescription": "Imagens, PDFs, dados, código, arquivos e LaTeX processados 100% localmente no seu navegador. Zero envios, zero rastreamento."
   },
   "nav": {
-    "brand": "ToolBox",
+    "brand": "LeelKit",
     "searchPlaceholder": "Pesquisar tudo",
     "home": "Início",
     "recent": "Recentes",
@@ -79,7 +79,7 @@
     }
   },
   "home": {
-    "eyebrow": "ToolBox · RODA NO SEU NAVEGADOR",
+    "eyebrow": "LeelKit · RODA NO SEU NAVEGADOR",
     "headlinePart1": "TUDO O QUE VOCÊ PRECISA.",
     "headlinePart2": "DIRETO NO SEU",
     "headlineHighlight": "NAVEGADOR.",
@@ -127,12 +127,12 @@
       "title": "Política de privacidade",
       "subtitle": "Execução 100% no lado do cliente. Zero envios, zero análises, zero rastreamento.",
       "promiseTitle": "Seus arquivos nunca saem deste dispositivo",
-      "promiseBody": "O ToolBox processa imagens, PDFs, áudio, vídeo, dados CSV/JSON, criptografia e documentos LaTeX exclusivamente dentro da aba do seu navegador usando Web APIs e WebAssembly.",
+      "promiseBody": "O LeelKit processa imagens, PDFs, áudio, vídeo, dados CSV/JSON, criptografia e documentos LaTeX exclusivamente dentro da aba do seu navegador usando Web APIs e WebAssembly.",
       "storageTitle": "O que é armazenado localmente no seu dispositivo",
       "storageItems": [
         "tb_theme, tb_locale e tb_sidebar_collapsed em localStorage para preferências de interface.",
         "tb_favorites e tb_recents (até 50 slugs recentes) em localStorage para navegação rápida.",
-        "toolbox-local-db em IndexedDB para projetos LaTeX multiarquivo opcionais, estado de arquivos recentes e pacotes locais em cache do TeX Live WASM."
+        "leelkit-local-db em IndexedDB para projetos LaTeX multiarquivo opcionais, estado de arquivos recentes e pacotes locais em cache do TeX Live WASM."
       ],
       "manageBtn": "Gerenciar ou limpar dados locais em Configurações"
     },
@@ -148,7 +148,7 @@
       "workspaceTitle": "Preferências do espaço de trabalho",
       "sidebarLabel": "Barra lateral recolhida compacta no desktop",
       "dataTitle": "Dados locais do navegador",
-      "dataDesc": "Apaga todas as chaves tb_* do localStorage e exclui o banco de dados toolbox-local-db do IndexedDB.",
+      "dataDesc": "Apaga todas as chaves tb_* do localStorage e exclui o banco de dados leelkit-local-db do IndexedDB.",
       "clearDataBtn": "Limpar todos os dados locais",
       "clearedNotice": "Todas as preferências locais, favoritos, recentes e dados do IndexedDB foram apagados.",
       "offlineTitle": "Acesso offline",
@@ -179,7 +179,7 @@
     "statusReady": "Pronto · execução local",
     "loadingTool": "Carregando módulo local da ferramenta...",
     "toolUnavailableTitle": "Módulo da ferramenta aguardando carregamento em lote",
-    "toolUnavailableDesc": "Esta rota de ferramenta está reservada no catálogo do ToolBox e é ativada quando o lote da sua categoria é carregado.",
+    "toolUnavailableDesc": "Esta rota de ferramenta está reservada no catálogo do LeelKit e é ativada quando o lote da sua categoria é carregado.",
     "favoriteAdd": "Adicionar aos favoritos",
     "favoriteRemove": "Remover dos favoritos"
   },

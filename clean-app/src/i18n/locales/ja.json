@@ -1,10 +1,10 @@
 {
   "meta": {
-    "homeTitle": "ToolBox — 548種類以上の無料オフラインブラウザツール",
+    "homeTitle": "LeelKit — 548種類以上の無料オフラインブラウザツール",
     "homeDescription": "画像、PDF、データ、コード、ファイル、LaTeX をブラウザ内で100%ローカル処理。アップロードなし、トラッキングなし。"
   },
   "nav": {
-    "brand": "ToolBox",
+    "brand": "LeelKit",
     "searchPlaceholder": "すべてを検索",
     "home": "ホーム",
     "recent": "最近使ったツール",
@@ -79,7 +79,7 @@
     }
   },
   "home": {
-    "eyebrow": "ToolBox · ブラウザ上で動作",
+    "eyebrow": "LeelKit · ブラウザ上で動作",
     "headlinePart1": "必要なツールがすべて。",
     "headlinePart2": "すべてあなたの",
     "headlineHighlight": "ブラウザ内で。",
@@ -127,12 +127,12 @@
       "title": "プライバシーポリシー",
       "subtitle": "100% クライアントサイド実行。アップロードなし、アクセス解析なし、トラッキングなし。",
       "promiseTitle": "ファイルが端末の外に出ることはありません",
-      "promiseBody": "ToolBox は、画像、PDF、音声、動画、CSV/JSON データ、暗号処理、LaTeX 文書を Web API と WebAssembly のみを使ってブラウザのタブ内で完結して処理します。",
+      "promiseBody": "LeelKit は、画像、PDF、音声、動画、CSV/JSON データ、暗号処理、LaTeX 文書を Web API と WebAssembly のみを使ってブラウザのタブ内で完結して処理します。",
       "storageTitle": "お使いの端末にローカル保存されるデータ",
       "storageItems": [
         "UI 設定のため localStorage に tb_theme、tb_locale、tb_sidebar_collapsed を保存します。",
         "素早い移動のため localStorage に tb_favorites と tb_recents（最近使ったスラッグ最大50件）を保存します。",
-        "任意の複数ファイル LaTeX プロジェクト、最近のファイル状態、キャッシュされたローカル TeX Live WASM バンドルのために IndexedDB に toolbox-local-db を保存します。"
+        "任意の複数ファイル LaTeX プロジェクト、最近のファイル状態、キャッシュされたローカル TeX Live WASM バンドルのために IndexedDB に leelkit-local-db を保存します。"
       ],
       "manageBtn": "設定でローカルデータを管理・削除する"
     },
@@ -148,7 +148,7 @@
       "workspaceTitle": "ワークスペース設定",
       "sidebarLabel": "デスクトップでサイドバーをコンパクトに折りたたむ",
       "dataTitle": "ローカルブラウザデータ",
-      "dataDesc": "すべての tb_* localStorage キーを削除し、toolbox-local-db IndexedDB データベースを消去します。",
+      "dataDesc": "すべての tb_* localStorage キーを削除し、leelkit-local-db IndexedDB データベースを消去します。",
       "clearDataBtn": "すべてのローカルデータを削除",
       "clearedNotice": "すべてのローカル設定、お気に入り、履歴、IndexedDB データが削除されました。",
       "offlineTitle": "オフラインアクセス",
@@ -179,7 +179,7 @@
     "statusReady": "準備完了 · ローカル実行",
     "loadingTool": "ローカルツールモジュールを読み込み中...",
     "toolUnavailableTitle": "ツールモジュールはバッチ読み込み待ちです",
-    "toolUnavailableDesc": "このツールルートは ToolBox カタログに予約されており、対応するカテゴリーバッチが読み込まれると有効になります。",
+    "toolUnavailableDesc": "このツールルートは LeelKit カタログに予約されており、対応するカテゴリーバッチが読み込まれると有効になります。",
     "favoriteAdd": "お気に入りに追加",
     "favoriteRemove": "お気に入りから削除"
   },

@@ -124,7 +124,7 @@ test('M5.4 serves all 28 date, timer, QR/barcode & randomizer tools HTTP 200 and
   await expect(page.getByTestId('m54-primary-output')).toContainText('036000291452');
 
   // Generate a real PNG QR code buffer in Node and upload it to qr-scanner
-  const qrPngBuffer = await QRCode.toBuffer('TOOLBOX-QR-ROUNDTRIP-OK', {
+  const qrPngBuffer = await QRCode.toBuffer('LEELKIT-QR-ROUNDTRIP-OK', {
     type: 'png',
     width: 240,
     margin: 4
@@ -136,7 +136,7 @@ test('M5.4 serves all 28 date, timer, QR/barcode & randomizer tools HTTP 200 and
     mimeType: 'image/png',
     buffer: qrPngBuffer
   });
-  await expect(page.getByTestId('m54-primary-output')).toContainText('TOOLBOX-QR-ROUNDTRIP-OK');
+  await expect(page.getByTestId('m54-primary-output')).toContainText('LEELKIT-QR-ROUNDTRIP-OK');
 
   // 5. Randomizers: dice-roller
   await page.goto('/tools/dice-roller/');

@@ -10,7 +10,7 @@ export const STORAGE_KEYS = {
   recents: 'tb_recents'
 } as const;
 
-export const LOCAL_DB_NAME = 'toolbox-local-db';
+export const LOCAL_DB_NAME = 'leelkit-local-db';
 export const LOCAL_DB_VERSION = 1;
 export const LOCAL_DB_STORES = ['recentFiles', 'latexProjects', 'texCache'] as const;
 

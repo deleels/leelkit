@@ -1,6 +1,6 @@
 {
-  "name": "ToolBox",
-  "short_name": "ToolBox",
+  "name": "LeelKit",
+  "short_name": "LeelKit",
   "description": "Browser tools for images, PDFs, data, code, files and LaTeX. Everything runs on your device.",
   "start_url": "./",
   "scope": "./",

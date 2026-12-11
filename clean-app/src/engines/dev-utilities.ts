@@ -1758,7 +1758,7 @@ export interface RegexLibraryEntry {
 }
 
 export const REGEX_LIBRARY: readonly RegexLibraryEntry[] = [
-  { id: 'email', title: 'Email Address (Standard)', category: 'Web & Identity', pattern: '^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$', flags: 'gm', description: 'Validates standard email format without nested backtracking.', sample: 'ada@toolbox.dev\ninvalid@@email\nuser.name+tag@sub.example.org' },
+  { id: 'email', title: 'Email Address (Standard)', category: 'Web & Identity', pattern: '^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$', flags: 'gm', description: 'Validates standard email format without nested backtracking.', sample: 'ada@leelkit.dev\ninvalid@@email\nuser.name+tag@sub.example.org' },
   { id: 'url', title: 'HTTP / HTTPS URL', category: 'Web & Identity', pattern: 'https?:\\/\\/[A-Za-z0-9.-]+(?::\\d{1,5})?(?:\\/[^\\s"\'<>]*)?', flags: 'g', description: 'Matches HTTP and HTTPS URLs with optional port and path.', sample: 'Visit https://example.com/tools/regex-tester/ or http://127.0.0.1:4179/health' },
   { id: 'ipv4', title: 'IPv4 Address', category: 'Networking', pattern: '\\b(?:25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)(?:\\.(?:25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)){3}\\b', flags: 'g', description: 'Matches valid IPv4 dotted-quad addresses (0.0.0.0–255.255.255.255).', sample: '192.168.1.1\n10.0.0.255\n999.1.2.3' },
   { id: 'uuid', title: 'UUID (v1–v8)', category: 'Identifiers', pattern: '\\b[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}\\b', flags: 'g', description: 'Matches canonical RFC 4122 / RFC 9562 UUID strings.', sample: '550e8400-e29b-41d4-a716-446655440000' },

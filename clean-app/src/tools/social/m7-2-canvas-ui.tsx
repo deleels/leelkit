@@ -69,7 +69,7 @@ export function SocialCanvasWorkspace({
 
   const [ogUrl, setOgUrl] = useState('https://example.com/');
   const [ogImageUrl, setOgImageUrl] = useState('https://example.com/og.png');
-  const [ogSiteName, setOgSiteName] = useState('ToolBox');
+  const [ogSiteName, setOgSiteName] = useState('LeelKit');
   const [ogTwitter, setOgTwitter] = useState('@example');
   const [copiedOg, setCopiedOg] = useState(false);
 

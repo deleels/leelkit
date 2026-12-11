@@ -79,7 +79,7 @@ export function useAudioFileLoader(
   }, []);
 
   const loadSample = useCallback(async () => {
-    const sample = createSampleAudioFile('toolbox-sample.wav');
+    const sample = createSampleAudioFile('leelkit-sample.wav');
     await loadFile(sample);
   }, [loadFile]);
 

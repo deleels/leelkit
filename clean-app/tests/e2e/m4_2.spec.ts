@@ -77,8 +77,8 @@ test('M4.2 serves all 22 developer tool routes HTTP 200 and processes real input
   await expect(page.getByTestId('m42-output')).toContainText('INSERT INTO "records" ("id", "name") VALUES');
 
   await page.goto('/tools/yaml-json/');
-  await page.locator('#m42-input').fill('app: toolbox\noffline: true');
-  await expect(page.getByTestId('m42-output')).toContainText('"app": "toolbox"');
+  await page.locator('#m42-input').fill('app: leelkit\noffline: true');
+  await expect(page.getByTestId('m42-output')).toContainText('"app": "leelkit"');
 
   await page.goto('/tools/xml-validator/');
   await page.locator('#m42-input').fill('<root id="1"><item>ok</item></root>');

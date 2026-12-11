@@ -1009,7 +1009,7 @@ export interface M41ToolConfig {
 }
 
 export const M41_TOOL_CONFIGS: Record<string, M41ToolConfig> = {
-  'ascii-converter': { direction: 'encode', sampleEncode: 'Hello, ToolBox! 123', sampleDecode: '72 101 108 108 111 33', encodeLabel: 'Text → ASCII', decodeLabel: 'ASCII → Text' },
+  'ascii-converter': { direction: 'encode', sampleEncode: 'Hello, LeelKit! 123', sampleDecode: '72 101 108 108 111 33', encodeLabel: 'Text → ASCII', decodeLabel: 'ASCII → Text' },
   'base32-encoder': { direction: 'encode', sampleEncode: 'Hello 🌍 café', sampleDecode: 'JBSWY3DPEB4I75KNEMQGGYLDMPRQ====', encodeLabel: 'Encode Base32', decodeLabel: 'Decode Base32' },
   base64: { direction: 'encode', sampleEncode: 'Hello 🌍 café 日本語', sampleDecode: 'SGVsbG8g8J+MjSBjYWbDqSDml6XmnKzoqp4=', encodeLabel: 'Encode Base64', decodeLabel: 'Decode Base64' },
   'base64-decode': { direction: 'decode', sampleEncode: 'Hello 🌍 café 日本語', sampleDecode: 'SGVsbG8g8J+MjSBjYWbDqSDml6XmnKzoqp4=', encodeLabel: 'Encode Base64', decodeLabel: 'Decode Base64' },
@@ -1019,7 +1019,7 @@ export const M41_TOOL_CONFIGS: Record<string, M41ToolConfig> = {
   'hex-decoder': { direction: 'decode', sampleEncode: 'Hello 🌍', sampleDecode: '48 65 6c 6c 6f 20 f0 9f 8c 8d', encodeLabel: 'Encode Hex', decodeLabel: 'Decode Hex' },
   'html-entities': { direction: 'encode', sampleEncode: '<div class="tag">Fish & Chips © 2026 — €5</div>', sampleDecode: '&lt;div class=&quot;tag&quot;&gt;Fish &amp; Chips &copy; 2026&lt;/div&gt;', encodeLabel: 'Encode Entities', decodeLabel: 'Decode Entities' },
   'html-decode': { direction: 'decode', sampleEncode: '<a href="?a=1&b=2">5 < 10</a>', sampleDecode: '&lt;a href=&quot;?a=1&amp;b=2&quot;&gt;5 &lt; 10 &mdash; &euro;5&lt;/a&gt;', encodeLabel: 'Encode Entities', decodeLabel: 'Decode Entities' },
-  'morse-code': { direction: 'encode', sampleEncode: 'SOS TOOLBOX', sampleDecode: '... --- ... / .--- . .-.. .-.. -.-- -.- .. -', encodeLabel: 'Text → Morse', decodeLabel: 'Morse → Text' },
+  'morse-code': { direction: 'encode', sampleEncode: 'SOS LEELKIT', sampleDecode: '... --- ... / .--- . .-.. .-.. -.-- -.- .. -', encodeLabel: 'Text → Morse', decodeLabel: 'Morse → Text' },
   'octal-converter': { direction: 'encode', sampleEncode: 'Hello!', sampleDecode: '110 145 154 154 157 041', encodeLabel: 'Text → Octal', decodeLabel: 'Octal → Text' },
   rot13: { direction: 'encode', sampleEncode: 'Hello, Secret World 123!', sampleDecode: 'Uryyb, Frperg Jbeyq 123!', encodeLabel: 'Transform', decodeLabel: 'Transform' },
   'unicode-converter': { direction: 'encode', sampleEncode: 'Café 🌍 日本語', sampleDecode: 'Caf\\u00E9 \\u{1F30D} \\u65E5\\u672C\\u8A9E', encodeLabel: 'Text → Escapes', decodeLabel: 'Escapes → Text' },

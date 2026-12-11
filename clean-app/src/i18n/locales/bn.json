@@ -1,10 +1,10 @@
 {
   "meta": {
-    "homeTitle": "ToolBox — ৫৪৮+ বিনামূল্যের অফলাইন ব্রাউজার টুল",
+    "homeTitle": "LeelKit — ৫৪৮+ বিনামূল্যের অফলাইন ব্রাউজার টুল",
     "homeDescription": "ছবি, PDF, ডেটা, কোড, ফাইল এবং LaTeX সম্পূর্ণ ১০০% স্থানীয়ভাবে আপনার ব্রাউজারেই প্রসেস হয়। কোনো আপলোড নেই, কোনো ট্র্যাকিং নেই।"
   },
   "nav": {
-    "brand": "ToolBox",
+    "brand": "LeelKit",
     "searchPlaceholder": "সবকিছু খুঁজুন",
     "home": "হোম",
     "recent": "সাম্প্রতিক",
@@ -79,7 +79,7 @@
     }
   },
   "home": {
-    "eyebrow": "ToolBox · আপনার ব্রাউজারেই চলে",
+    "eyebrow": "LeelKit · আপনার ব্রাউজারেই চলে",
     "headlinePart1": "আপনার প্রয়োজনীয় সবকিছু।",
     "headlinePart2": "সরাসরি আপনার",
     "headlineHighlight": "ব্রাউজারেই।",
@@ -127,12 +127,12 @@
       "title": "গোপনীয়তা নীতি",
       "subtitle": "১০০% ক্লায়েন্ট-সাইড সম্পাদন। শূন্য আপলোড, শূন্য অ্যানালিটিক্স, শূন্য ট্র্যাকিং।",
       "promiseTitle": "আপনার ফাইল কখনোই এই ডিভাইসের বাইরে যায় না",
-      "promiseBody": "ToolBox Web API এবং WebAssembly ব্যবহার করে শুধুমাত্র আপনার ব্রাউজার ট্যাবের ভেতরেই ছবি, PDF, অডিও, ভিডিও, CSV/JSON ডেটা, ক্রিপ্টোগ্রাফি এবং LaTeX ডকুমেন্ট প্রসেস করে।",
+      "promiseBody": "LeelKit Web API এবং WebAssembly ব্যবহার করে শুধুমাত্র আপনার ব্রাউজার ট্যাবের ভেতরেই ছবি, PDF, অডিও, ভিডিও, CSV/JSON ডেটা, ক্রিপ্টোগ্রাফি এবং LaTeX ডকুমেন্ট প্রসেস করে।",
       "storageTitle": "আপনার ডিভাইসে স্থানীয়ভাবে যা সংরক্ষিত থাকে",
       "storageItems": [
         "UI পছন্দের জন্য localStorage-এ tb_theme, tb_locale এবং tb_sidebar_collapsed।",
         "দ্রুত নেভিগেশনের জন্য localStorage-এ tb_favorites এবং tb_recents (সর্বোচ্চ ৫০টি সাম্প্রতিক স্লাগ)।",
-        "ঐচ্ছিক মাল্টি-ফাইল LaTeX প্রজেক্ট, সাম্প্রতিক ফাইলের অবস্থা এবং ক্যাশ করা লোকাল TeX Live WASM বান্ডেলের জন্য IndexedDB-তে toolbox-local-db।"
+        "ঐচ্ছিক মাল্টি-ফাইল LaTeX প্রজেক্ট, সাম্প্রতিক ফাইলের অবস্থা এবং ক্যাশ করা লোকাল TeX Live WASM বান্ডেলের জন্য IndexedDB-তে leelkit-local-db।"
       ],
       "manageBtn": "সেটিংসে গিয়ে লোকাল ডেটা পরিচালনা বা পরিষ্কার করুন"
     },
@@ -148,7 +148,7 @@
       "workspaceTitle": "ওয়ার্কস্পেস পছন্দসমূহ",
       "sidebarLabel": "ডেস্কটপে সংকুচিত কমপ্যাক্ট সাইডবার ব্যবহার করুন",
       "dataTitle": "লোকাল ব্রাউজার ডেটা",
-      "dataDesc": "সমস্ত tb_* localStorage কী মুছে ফেলে এবং toolbox-local-db IndexedDB ডেটাবেস অপসারণ করে।",
+      "dataDesc": "সমস্ত tb_* localStorage কী মুছে ফেলে এবং leelkit-local-db IndexedDB ডেটাবেস অপসারণ করে।",
       "clearDataBtn": "সমস্ত লোকাল ডেটা মুছুন",
       "clearedNotice": "সমস্ত লোকাল পছন্দ, পছন্দের তালিকা, সাম্প্রতিক ইতিহাস এবং IndexedDB ডেটা মুছে ফেলা হয়েছে।",
       "offlineTitle": "অফলাইন অ্যাক্সেস",
@@ -179,7 +179,7 @@
     "statusReady": "প্রস্তুত · লোকাল এক্সিকিউশন",
     "loadingTool": "লোকাল টুল মডিউল লোড হচ্ছে...",
     "toolUnavailableTitle": "টুল মডিউল ব্যাচ লোডের অপেক্ষায় আছে",
-    "toolUnavailableDesc": "এই টুলের রুটটি ToolBox ক্যাটালগে সংরক্ষিত আছে এবং এর ক্যাটাগরি ব্যাচ লোড হলেই সক্রিয় হবে।",
+    "toolUnavailableDesc": "এই টুলের রুটটি LeelKit ক্যাটালগে সংরক্ষিত আছে এবং এর ক্যাটাগরি ব্যাচ লোড হলেই সক্রিয় হবে।",
     "favoriteAdd": "পছন্দের তালিকায় যোগ করুন",
     "favoriteRemove": "পছন্দের তালিকা থেকে সরান"
   },

@@ -8,7 +8,7 @@ import { defineConfig, type Plugin } from 'vite';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const buildTarget = process.env.BUILD_TARGET === 'ext' ? 'ext' : 'web';
 
-// Path the web app is served from, such as /toolbox/ for a GitHub Pages project site.
+// Path the web app is served from, such as /leelkit/ for a GitHub Pages project site.
 // CI sets BASE_PATH from the Pages configuration. Locally it defaults to /.
 function normalizeBase(raw: string | undefined): string {
   const trimmed = (raw ?? '').trim().replace(/^\/+|\/+$/g, '');
@@ -18,7 +18,7 @@ const webBase = normalizeBase(process.env.BASE_PATH);
 
 function cleanOutDirPlugin(): Plugin {
   return {
-    name: 'toolbox-clean-outdir',
+    name: 'leelkit-clean-outdir',
     buildStart() {
       const outDir = path.resolve(__dirname, buildTarget === 'ext' ? 'dist-ext' : 'dist-web');
       if (fs.existsSync(outDir)) {
@@ -36,7 +36,7 @@ function cleanOutDirPlugin(): Plugin {
 
 function copyExtFilesPlugin(): Plugin {
   return {
-    name: 'toolbox-copy-ext-files',
+    name: 'leelkit-copy-ext-files',
     closeBundle() {
       if (buildTarget !== 'ext') return;
       const outDir = path.resolve(__dirname, 'dist-ext');
@@ -57,7 +57,7 @@ function patchSiglumEnginePlugin(): Plugin {
     /const contentEncoding = response\.headers\.get\('Content-Encoding'\);\s*const format = contentEncoding === 'br' \? 'none' : 'gzip';/;
 
   return {
-    name: 'toolbox-patch-siglum-engine',
+    name: 'leelkit-patch-siglum-engine',
     enforce: 'pre',
     transform(code, id) {
       const cleanId = id.split('?')[0];

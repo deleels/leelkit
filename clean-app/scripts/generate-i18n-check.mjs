@@ -21,7 +21,7 @@ const targetLocales = localesArg
   : allLocales;
 
 const BRAND_STRINGS = [
-  'ToolBox'
+  'LeelKit'
 ];
 
 function loadCanonicalEnglish() {

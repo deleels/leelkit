@@ -161,7 +161,7 @@ describe('M6.3 Hex Rows & Endian Data Inspector', () => {
 
 describe('M6.3 ZIP Archive Engine (fflate)', () => {
   it('creates, inspects tree, extracts entries, and respects compression levels', () => {
-    const repeatable = 'ToolBox offline ZIP compression test line.\n'.repeat(50);
+    const repeatable = 'LeelKit offline ZIP compression test line.\n'.repeat(50);
     const storeZip = createZipArchive([{ path: 'docs/notes.txt', data: repeatable }], 0);
     const bestZip = createZipArchive([{ path: 'docs/notes.txt', data: repeatable }, { path: 'bin/a.bin', data: new Uint8Array([1, 2, 3, 4]) }], 9);
 

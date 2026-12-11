@@ -265,7 +265,7 @@ export function DecryptTextView({ initialFile, onClearInitialFile }: ToolCompone
             value={ciphertext}
             onChange={(e) => setCiphertext(e.target.value)}
             rows={9}
-            placeholder="Paste Base64 JKENC envelope or -----BEGIN TOOLBOX ENCRYPTED MESSAGE----- block..."
+            placeholder="Paste Base64 JKENC envelope or -----BEGIN LEELKIT ENCRYPTED MESSAGE----- block..."
             className="w-full p-3 font-mono-jk text-xs leading-6 bg-[var(--surface)] break-all resize-y focus:outline-none"
           />
         </div>

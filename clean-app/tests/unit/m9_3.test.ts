@@ -119,10 +119,10 @@ describe('pdf-inspect-crypto engine', () => {
     expect(fastUnlock.wasEncrypted).toBe(false);
     expect(fastUnlock.pageCount).toBe(2);
 
-    // Change password from encrypted sample ('toolbox') -> 'rotated-pw'
-    const sampleEnc = await createSampleEncryptedPdf('toolbox', 'toolbox-owner');
+    // Change password from encrypted sample ('leelkit') -> 'rotated-pw'
+    const sampleEnc = await createSampleEncryptedPdf('leelkit', 'leelkit-owner');
     const changed = await changePdfPassword(sampleEnc, {
-      oldPassword: 'toolbox',
+      oldPassword: 'leelkit',
       newUserPassword: 'rotated-pw',
       rasterizer: mockRasterizer
     });
@@ -150,7 +150,7 @@ describe('pdf-inspect-crypto engine', () => {
   it('strips Info dictionary & XMP metadata and manages embedded attachments', async () => {
     const sample = await createSamplePdf('metadata');
     const before = await inspectPdfMetadata(sample);
-    expect(before.title).toContain('ToolBox');
+    expect(before.title).toContain('LeelKit');
     expect(before.author).toBe('Jane Doe');
     expect(before.hasXmpMetadata).toBe(true);
 
@@ -200,7 +200,7 @@ describe('pdf-inspect-crypto engine', () => {
     const words = await inspectPdfWords(report);
     expect(words.pageCount).toBe(2);
     expect(words.totalWords).toBeGreaterThan(20);
-    expect(words.fullText).toContain('TOOLBOX ENGINEERING REPORT');
+    expect(words.fullText).toContain('LEELKIT ENGINEERING REPORT');
 
     const textDiff = await comparePdfText(report, modified);
     expect(textDiff.leftPages).toBe(2);

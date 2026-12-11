@@ -43,7 +43,7 @@ test('M12.1 offline full crawl of all 566 routes, localized/RTL routes, and bran
   expect(homeRes?.status()).toBe(200);
   await expect(page.locator('h1')).toBeVisible();
 
-  await expect(page.getByText('ToolBox').first()).toBeVisible();
+  await expect(page.getByText('LeelKit').first()).toBeVisible();
 
   await page.evaluate(async () => {
     if ('serviceWorker' in navigator) {

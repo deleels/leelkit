@@ -1,10 +1,10 @@
 {
   "meta": {
-    "homeTitle": "ToolBox — 548+ Free Offline Browser Tools",
+    "homeTitle": "LeelKit — 548+ Free Offline Browser Tools",
     "homeDescription": "Images, PDFs, data, code, files, and LaTeX processed 100% locally in your browser. Zero uploads, zero tracking."
   },
   "nav": {
-    "brand": "ToolBox",
+    "brand": "LeelKit",
     "searchPlaceholder": "Search everything",
     "home": "Home",
     "recent": "Recent",
@@ -79,7 +79,7 @@
     }
   },
   "home": {
-    "eyebrow": "ToolBox · RUNS IN YOUR BROWSER",
+    "eyebrow": "LeelKit · RUNS IN YOUR BROWSER",
     "headlinePart1": "EVERYTHING YOU NEED.",
     "headlinePart2": "RIGHT IN YOUR",
     "headlineHighlight": "BROWSER.",
@@ -127,12 +127,12 @@
       "title": "Privacy Policy",
       "subtitle": "100% client-side execution. Zero uploads, zero analytics, zero tracking.",
       "promiseTitle": "Your files never leave this device",
-      "promiseBody": "ToolBox processes images, PDFs, audio, video, CSV/JSON data, cryptography, and LaTeX documents exclusively inside your browser tab using Web APIs and WebAssembly.",
+      "promiseBody": "LeelKit processes images, PDFs, audio, video, CSV/JSON data, cryptography, and LaTeX documents exclusively inside your browser tab using Web APIs and WebAssembly.",
       "storageTitle": "What is stored locally on your device",
       "storageItems": [
         "tb_theme, tb_locale, and tb_sidebar_collapsed in localStorage for UI preferences.",
         "tb_favorites and tb_recents (up to 50 recent slugs) in localStorage for quick navigation.",
-        "toolbox-local-db in IndexedDB for optional multi-file LaTeX projects, recent file state, and cached local TeX Live WASM bundles."
+        "leelkit-local-db in IndexedDB for optional multi-file LaTeX projects, recent file state, and cached local TeX Live WASM bundles."
       ],
       "manageBtn": "Manage or clear local data in Settings"
     },
@@ -148,7 +148,7 @@
       "workspaceTitle": "Workspace Preferences",
       "sidebarLabel": "Compact collapsed sidebar on desktop",
       "dataTitle": "Local Browser Data",
-      "dataDesc": "Wipes all tb_* localStorage keys and deletes the toolbox-local-db IndexedDB database.",
+      "dataDesc": "Wipes all tb_* localStorage keys and deletes the leelkit-local-db IndexedDB database.",
       "clearDataBtn": "Clear All Local Data",
       "clearedNotice": "All local preferences, favorites, recents, and IndexedDB data have been cleared.",
       "offlineTitle": "Offline access",
@@ -179,7 +179,7 @@
     "statusReady": "Ready · local execution",
     "loadingTool": "Loading local tool module...",
     "toolUnavailableTitle": "Tool module pending batch load",
-    "toolUnavailableDesc": "This tool route is reserved in the ToolBox catalog and activates when its category batch is loaded.",
+    "toolUnavailableDesc": "This tool route is reserved in the LeelKit catalog and activates when its category batch is loaded.",
     "favoriteAdd": "Add to favorites",
     "favoriteRemove": "Remove from favorites"
   },

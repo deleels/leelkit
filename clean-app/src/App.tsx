@@ -294,13 +294,13 @@ export default function App() {
     if (route.kind === 'home') {
       document.title = t('meta.homeTitle');
     } else if (route.kind === 'tool') {
-      document.title = `${toolMeta(route.slug).name} — ToolBox`;
+      document.title = `${toolMeta(route.slug).name} — LeelKit`;
     } else if (route.kind === 'category') {
-      document.title = `${t(`categories.${route.category}.name`)} — ToolBox`;
+      document.title = `${t(`categories.${route.category}.name`)} — LeelKit`;
     } else if (route.kind !== 'not-found') {
-      document.title = `${t(`nav.${route.kind}`)} — ToolBox`;
+      document.title = `${t(`nav.${route.kind}`)} — LeelKit`;
     } else {
-      document.title = `404 — ToolBox`;
+      document.title = `404 — LeelKit`;
     }
   }, [route, t, toolMeta]);
 

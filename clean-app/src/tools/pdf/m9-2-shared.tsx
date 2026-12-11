@@ -91,7 +91,7 @@ export function usePdfBytesSource(options: {
     setError(null);
     try {
       const bytes = await createSamplePdfBytes();
-      await loadBytes(bytes, 'toolbox-sample.pdf');
+      await loadBytes(bytes, 'leelkit-sample.pdf');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to generate sample PDF.');
       setLoading(false);

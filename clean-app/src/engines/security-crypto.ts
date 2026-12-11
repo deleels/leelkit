@@ -32,8 +32,8 @@ const JKENC_SALT_LEN = 16;
 const JKENC_IV_LEN = 12;
 export const DEFAULT_PBKDF2_ITERATIONS = 250_000;
 
-const ARMOR_HEADER = '-----BEGIN TOOLBOX ENCRYPTED MESSAGE-----';
-const ARMOR_FOOTER = '-----END TOOLBOX ENCRYPTED MESSAGE-----';
+const ARMOR_HEADER = '-----BEGIN LEELKIT ENCRYPTED MESSAGE-----';
+const ARMOR_FOOTER = '-----END LEELKIT ENCRYPTED MESSAGE-----';
 
 function getSubtle(): SubtleCrypto {
   const subtle = globalThis.crypto?.subtle;
@@ -534,7 +534,7 @@ export async function generateRsaKeyPair(options?: {
   const algorithm = options?.algorithm ?? 'RSA-OAEP';
   const modulusLength = options?.modulusBits ?? 2048;
   const hash = options?.hash ?? 'SHA-256';
-  const comment = options?.comment?.trim() || 'toolbox-local';
+  const comment = options?.comment?.trim() || 'leelkit-local';
   const usages: KeyUsage[] = algorithm === 'RSA-OAEP' ? ['encrypt', 'decrypt'] : ['sign', 'verify'];
   const subtle = getSubtle();
 
@@ -610,7 +610,7 @@ export async function generateAsymmetricKeyPair(options?: {
   comment?: string;
 }): Promise<GeneratedKeyPairResult> {
   const choice = options?.algorithm ?? 'ECDSA-P256';
-  const comment = options?.comment?.trim() || 'toolbox-local';
+  const comment = options?.comment?.trim() || 'leelkit-local';
 
   if (choice === 'RSA-OAEP' || choice === 'RSA-PSS') {
     return generateRsaKeyPair({
@@ -736,7 +736,7 @@ export async function generateSshKeyPair(options?: {
   comment?: string;
 }): Promise<GeneratedKeyPairResult> {
   const keyType = options?.keyType ?? 'ed25519';
-  const comment = options?.comment?.trim() || 'user@toolbox.local';
+  const comment = options?.comment?.trim() || 'user@leelkit.local';
   switch (keyType) {
     case 'ed25519':
       return generateAsymmetricKeyPair({ algorithm: 'Ed25519', comment });
@@ -827,7 +827,7 @@ export function buildOtpAuthUri(options: {
   period?: number;
 }): string {
   const secretClean = base32Encode(base32Decode(options.secret));
-  const issuer = (options.issuer ?? 'ToolBox').trim() || 'ToolBox';
+  const issuer = (options.issuer ?? 'LeelKit').trim() || 'LeelKit';
   const account = (options.account ?? 'user@example.com').trim() || 'user';
   const algorithm = options.algorithm ?? 'SHA-1';
   const digits = options.digits ?? 6;

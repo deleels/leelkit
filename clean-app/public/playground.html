@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; media-src data: blob:; connect-src 'none'; form-action 'none';">
-  <title>ToolBox — Sandboxed Playground</title>
+  <title>LeelKit — Sandboxed Playground</title>
 </head>
 <body>
   <script>
@@ -21,7 +21,7 @@
       function onPreviewMessage(event) {
         if (event.source !== window.parent) return;
         const payload = event.data;
-        if (!payload || payload.type !== 'toolbox-preview' || typeof payload.html !== 'string') return;
+        if (!payload || payload.type !== 'leelkit-preview' || typeof payload.html !== 'string') return;
         window.removeEventListener('message', onPreviewMessage);
         const safeDoc = injectCsp(payload.html);
         document.open();
@@ -31,7 +31,7 @@
 
       window.addEventListener('message', onPreviewMessage);
       try {
-        window.parent.postMessage({ type: 'toolbox-playground-ready' }, '*');
+        window.parent.postMessage({ type: 'leelkit-playground-ready' }, '*');
       } catch (_) {
         // Ignore if parent cannot receive readiness ping
       }

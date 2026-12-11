@@ -119,7 +119,7 @@ export const SOCIAL_CANVAS_PRESETS: readonly SocialCanvasPreset[] = [
     width: 1200,
     height: 630,
     aspectLabel: '1.91:1',
-    defaultHeadline: 'ToolBox — 548+ Local Browser Tools',
+    defaultHeadline: 'LeelKit — 548+ Local Browser Tools',
     defaultSubhead: 'Images, PDFs, Data, Code & Social graphics with zero uploads.',
     defaultBadge: 'EXAMPLE.COM',
     safeZones: [
@@ -759,7 +759,7 @@ export function generateOgMetaTags(input: OgMetaInput): string {
   const desc = escapeHtmlAttr(input.description.trim() || 'Shared page preview');
   const url = escapeHtmlAttr(input.url.trim() || 'https://example.com/');
   const imageUrl = escapeHtmlAttr(input.imageUrl.trim() || 'https://example.com/og-image.png');
-  const siteName = escapeHtmlAttr(input.siteName?.trim() || 'ToolBox');
+  const siteName = escapeHtmlAttr(input.siteName?.trim() || 'LeelKit');
   const width = Math.max(1, Math.round(input.width ?? 1200));
   const height = Math.max(1, Math.round(input.height ?? 630));
   const handle = input.twitterHandle?.trim();

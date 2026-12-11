@@ -191,7 +191,7 @@ describe('M6.2 AES-256-GCM + PBKDF2-SHA256 Text & File Encryption', () => {
     expect(enc1.envelope.iterations).toBe(DEFAULT_PBKDF2_ITERATIONS);
     expect(enc1.envelope.saltHex).not.toBe(enc2.envelope.saltHex);
     expect(enc1.envelope.ivHex).not.toBe(enc2.envelope.ivHex);
-    expect(enc2.ciphertext).toContain('-----BEGIN TOOLBOX ENCRYPTED MESSAGE-----');
+    expect(enc2.ciphertext).toContain('-----BEGIN LEELKIT ENCRYPTED MESSAGE-----');
 
     const dec1 = await decryptText(enc1.ciphertext, 'hunter2-strong');
     const dec2 = await decryptText(enc2.ciphertext, 'hunter2-strong');
@@ -229,12 +229,12 @@ describe('M6.2 Asymmetric Key Pair, RSA, and SSH Generators', () => {
       algorithm: 'RSA-PSS',
       modulusBits: 2048,
       hash: 'SHA-256',
-      comment: 'ci@toolbox.local'
+      comment: 'ci@leelkit.local'
     });
     expect(rsa.supported).toBe(true);
     expect(rsa.publicKeyPem).toContain('-----BEGIN PUBLIC KEY-----');
     expect(rsa.privateKeyPem).toContain('-----BEGIN PRIVATE KEY-----');
-    expect(rsa.sshPublicKey).toMatch(/^ssh-rsa AAAA.+ ci@toolbox\.local$/);
+    expect(rsa.sshPublicKey).toMatch(/^ssh-rsa AAAA.+ ci@leelkit\.local$/);
     expect(rsa.sshPrivateKey).toContain('-----BEGIN OPENSSH PRIVATE KEY-----');
     expect(rsa.fingerprintSha256).toMatch(/^SHA256:[A-Za-z0-9+/]+$/);
     expect(rsa.publicKeyJwk?.kty).toBe('RSA');

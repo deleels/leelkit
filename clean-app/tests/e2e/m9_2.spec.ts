@@ -60,13 +60,13 @@ test('M9.2 serves all 14 pdf conversion routes HTTP 200 and processes PDF/images
   await page.getByRole('button', { name: 'Load Sample PDF', exact: true }).first().click();
   await expect(page.getByTestId('pdf-text-stats')).toContainText('2 page(s)');
   await expect(page.getByLabel('Extracted plain text', { exact: true })).toContainText(
-    'ToolBox Local PDF Sample'
+    'LeelKit Local PDF Sample'
   );
 
   // 4. PDF to HTML
   await page.goto('/tools/pdf-to-html/');
   await page.getByRole('button', { name: 'Load Sample PDF', exact: true }).first().click();
-  await expect(page.getByTestId('pdf-html-preview')).toContainText('ToolBox Local PDF Sample');
+  await expect(page.getByTestId('pdf-html-preview')).toContainText('LeelKit Local PDF Sample');
 
   // 5. Extract Embedded PDF Images
   await page.goto('/tools/pdf-images/');
@@ -80,14 +80,14 @@ test('M9.2 serves all 14 pdf conversion routes HTTP 200 and processes PDF/images
 
   // 7. Markdown to PDF
   await page.goto('/tools/markdown-to-pdf/');
-  await expect(page.getByTestId('markup-html-preview')).toContainText('ToolBox Markdown to PDF');
+  await expect(page.getByTestId('markup-html-preview')).toContainText('LeelKit Markdown to PDF');
   await expect(page.getByTestId('pdf-result-summary')).toBeVisible();
 
   // 8. DOCX to PDF & PPTX to PDF
   await page.goto('/tools/docx-to-pdf/');
   await page.getByRole('button', { name: 'Load Sample DOCX', exact: true }).first().click();
   await expect(page.getByTestId('docx-html-preview')).toContainText(
-    'ToolBox Quarterly Architecture Brief'
+    'LeelKit Quarterly Architecture Brief'
   );
   await expect(page.getByTestId('pdf-result-summary')).toBeVisible();
 

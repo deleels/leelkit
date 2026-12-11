@@ -181,7 +181,7 @@ describe('pdf-convert engine', () => {
   it('converts sample DOCX and PPTX archives to PDFs cleanly', async () => {
     const docxBytes = createSampleDocxBytes();
     const docxRes = await convertDocxToPdf(docxBytes, { pageSize: 'a4', fontFamily: 'helvetica' });
-    expect(docxRes.html).toContain('ToolBox Quarterly Architecture Brief');
+    expect(docxRes.html).toContain('LeelKit Quarterly Architecture Brief');
     expect(docxRes.pageCount).toBeGreaterThanOrEqual(1);
     const docxDoc = await PDFDocument.load(docxRes.pdfBytes);
     expect(docxDoc.getPageCount()).toBe(docxRes.pageCount);
@@ -213,9 +213,9 @@ describe('pdf-convert engine', () => {
     });
     expect(extracted.totalPages).toBe(2);
     expect(extracted.pages).toHaveLength(2);
-    expect(extracted.plainText).toContain('ToolBox Local PDF Sample');
+    expect(extracted.plainText).toContain('LeelKit Local PDF Sample');
     expect(extracted.plainText).toContain('--- Page 2 ---');
-    expect(extracted.bodyHtml).toContain('<h1>ToolBox Local PDF Sample</h1>');
+    expect(extracted.bodyHtml).toContain('<h1>LeelKit Local PDF Sample</h1>');
     expect(extracted.fullHtmlDocument).toContain('<title>Sample Extract</title>');
     expect(extracted.totalWords).toBeGreaterThan(15);
   });

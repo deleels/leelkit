@@ -48,7 +48,7 @@ test('M6.3 serves all 12 files tool routes HTTP 200 and processes binary/ZIP/bat
   // 2. Hex Viewer: Load Sample -> inspect offset grid & endian inspector
   await page.goto('/tools/hex-viewer/');
   await page.getByRole('button', { name: 'Load Sample' }).click();
-  await expect(page.getByTestId('hex-grid')).toContainText('TOOLBOX-BIN');
+  await expect(page.getByTestId('hex-grid')).toContainText('LEELKIT-BIN');
   await expect(page.getByTestId('endian-inspector')).toContainText('424242');
 
   // 3. File Type Detector: magic bytes + mismatch warning
@@ -68,7 +68,7 @@ test('M6.3 serves all 12 files tool routes HTTP 200 and processes binary/ZIP/bat
   await page.getByRole('button', { name: 'Load Sample ZIP' }).click();
   await expect(page.getByTestId('zip-tree')).toContainText('README.md');
   await page.getByTestId('zip-tree').getByText('README.md').click();
-  await expect(page.getByTestId('zip-entry-preview')).toContainText('ToolBox Sample Archive');
+  await expect(page.getByTestId('zip-entry-preview')).toContainText('LeelKit Sample Archive');
 
   await page.goto('/tools/zip-create/');
   await page.getByLabel('Entry text content').fill('hello zip');

@@ -44,7 +44,7 @@ export function MockupStudioTool({
     gradientEnd: '#ff5c8a',
     gradientAngle: 135,
     theme: 'light',
-    title: 'ToolBox Workspace',
+    title: 'LeelKit Workspace',
     url: 'https://example.com/'
   });
   const canvasRef = useRef<HTMLCanvasElement>(null);

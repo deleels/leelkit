@@ -1,10 +1,10 @@
 {
   "meta": {
-    "homeTitle": "ToolBox — 548+ Công Cụ Trình Duyệt Ngoại Tuyến Miễn Phí",
+    "homeTitle": "LeelKit — 548+ Công Cụ Trình Duyệt Ngoại Tuyến Miễn Phí",
     "homeDescription": "Xử lý hình ảnh, PDF, dữ liệu, mã nguồn, tệp tin và LaTeX 100% cục bộ ngay trên trình duyệt. Không tải lên, không theo dõi."
   },
   "nav": {
-    "brand": "ToolBox",
+    "brand": "LeelKit",
     "searchPlaceholder": "Tìm kiếm mọi thứ",
     "home": "Trang chủ",
     "recent": "Gần đây",
@@ -79,7 +79,7 @@
     }
   },
   "home": {
-    "eyebrow": "ToolBox · CHẠY TRONG TRÌNH DUYỆT CỦA BẠN",
+    "eyebrow": "LeelKit · CHẠY TRONG TRÌNH DUYỆT CỦA BẠN",
     "headlinePart1": "MỌI THỨ BẠN CẦN.",
     "headlinePart2": "NGAY TRONG",
     "headlineHighlight": "TRÌNH DUYỆT.",
@@ -127,12 +127,12 @@
       "title": "Chính sách quyền riêng tư",
       "subtitle": "Thực thi 100% phía máy khách. Không tải lên, không phân tích, không theo dõi.",
       "promiseTitle": "Tệp của bạn không bao giờ rời khỏi thiết bị này",
-      "promiseBody": "ToolBox xử lý hình ảnh, PDF, âm thanh, video, dữ liệu CSV/JSON, mật mã học và tài liệu LaTeX hoàn toàn bên trong tab trình duyệt của bạn bằng Web API và WebAssembly.",
+      "promiseBody": "LeelKit xử lý hình ảnh, PDF, âm thanh, video, dữ liệu CSV/JSON, mật mã học và tài liệu LaTeX hoàn toàn bên trong tab trình duyệt của bạn bằng Web API và WebAssembly.",
       "storageTitle": "Những gì được lưu trữ cục bộ trên thiết bị của bạn",
       "storageItems": [
         "tb_theme, tb_locale và tb_sidebar_collapsed trong localStorage cho tùy chọn giao diện.",
         "tb_favorites và tb_recents (tối đa 50 slug gần đây) trong localStorage để điều hướng nhanh.",
-        "toolbox-local-db trong IndexedDB cho các dự án LaTeX nhiều tệp tùy chọn, trạng thái tệp gần đây và các gói TeX Live WASM cục bộ đã lưu đệm."
+        "leelkit-local-db trong IndexedDB cho các dự án LaTeX nhiều tệp tùy chọn, trạng thái tệp gần đây và các gói TeX Live WASM cục bộ đã lưu đệm."
       ],
       "manageBtn": "Quản lý hoặc xóa dữ liệu cục bộ trong Cài đặt"
     },
@@ -148,7 +148,7 @@
       "workspaceTitle": "Tùy chọn không gian làm việc",
       "sidebarLabel": "Thu gọn thanh bên nhỏ gọn trên máy tính",
       "dataTitle": "Dữ liệu trình duyệt cục bộ",
-      "dataDesc": "Xóa toàn bộ các khóa tb_* trong localStorage và xóa cơ sở dữ liệu IndexedDB toolbox-local-db.",
+      "dataDesc": "Xóa toàn bộ các khóa tb_* trong localStorage và xóa cơ sở dữ liệu IndexedDB leelkit-local-db.",
       "clearDataBtn": "Xóa toàn bộ dữ liệu cục bộ",
       "clearedNotice": "Toàn bộ tùy chọn cục bộ, mục yêu thích, lịch sử gần đây và dữ liệu IndexedDB đã được xóa.",
       "offlineTitle": "Truy cập ngoại tuyến",
@@ -179,7 +179,7 @@
     "statusReady": "Sẵn sàng · thực thi cục bộ",
     "loadingTool": "Đang tải mô-đun công cụ cục bộ...",
     "toolUnavailableTitle": "Mô-đun công cụ đang chờ tải theo gói",
-    "toolUnavailableDesc": "Đường dẫn công cụ này được dành sẵn trong danh mục ToolBox và sẽ kích hoạt khi gói danh mục được tải.",
+    "toolUnavailableDesc": "Đường dẫn công cụ này được dành sẵn trong danh mục LeelKit và sẽ kích hoạt khi gói danh mục được tải.",
     "favoriteAdd": "Thêm vào mục yêu thích",
     "favoriteRemove": "Xóa khỏi mục yêu thích"
   },

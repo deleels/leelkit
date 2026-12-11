@@ -307,7 +307,7 @@ export function QueryStringBuilderTool() {
 
 export function GitHubUrlParserTool() {
   const { setStatusText } = useToolShell();
-  const [input, setInput] = useState('https://github.com/example/toolbox/blob/main/src/App.tsx#L10-L42');
+  const [input, setInput] = useState('https://github.com/example/leelkit/blob/main/src/App.tsx#L10-L42');
 
   const outcome = useMemo(() => {
     try {

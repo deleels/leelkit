@@ -1636,7 +1636,7 @@ export function createSampleAudioBuffer(sampleRate = 44100): AudioBufferData {
   return { sampleRate, channels: [left, right] };
 }
 
-export function createSampleAudioFile(filename = 'toolbox-sample.wav'): File {
+export function createSampleAudioFile(filename = 'leelkit-sample.wav'): File {
   const buf = createSampleAudioBuffer(44100);
   return audioBufferToWavFile(buf, filename, 16);
 }

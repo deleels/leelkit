@@ -1,10 +1,10 @@
 {
   "meta": {
-    "homeTitle": "ToolBox — 548+ 무료 오프라인 브라우저 도구",
+    "homeTitle": "LeelKit — 548+ 무료 오프라인 브라우저 도구",
     "homeDescription": "이미지, PDF, 데이터, 코드, 파일 및 LaTeX를 브라우저에서 100% 로컬로 처리합니다. 업로드 없음, 추적 없음."
   },
   "nav": {
-    "brand": "ToolBox",
+    "brand": "LeelKit",
     "searchPlaceholder": "전체 검색",
     "home": "홈",
     "recent": "최근 기록",
@@ -79,7 +79,7 @@
     }
   },
   "home": {
-    "eyebrow": "ToolBox · 브라우저에서 바로 실행",
+    "eyebrow": "LeelKit · 브라우저에서 바로 실행",
     "headlinePart1": "필요한 모든 도구.",
     "headlinePart2": "바로 당신의",
     "headlineHighlight": "브라우저 안에서.",
@@ -127,12 +127,12 @@
       "title": "개인정보 처리방침",
       "subtitle": "100% 클라이언트 측 실행. 업로드 없음, 애널리틱스 없음, 추적 없음.",
       "promiseTitle": "파일은 이 기기를 절대 떠나지 않습니다",
-      "promiseBody": "ToolBox는 Web API와 WebAssembly를 사용하여 브라우저 탭 내부에서만 이미지, PDF, 오디오, 비디오, CSV/JSON 데이터, 암호화 및 LaTeX 문서를 처리합니다.",
+      "promiseBody": "LeelKit는 Web API와 WebAssembly를 사용하여 브라우저 탭 내부에서만 이미지, PDF, 오디오, 비디오, CSV/JSON 데이터, 암호화 및 LaTeX 문서를 처리합니다.",
       "storageTitle": "기기에 로컬로 저장되는 항목",
       "storageItems": [
         "UI 환경설정을 위해 localStorage에 저장되는 tb_theme, tb_locale 및 tb_sidebar_collapsed.",
         "빠른 탐색을 위해 localStorage에 저장되는 tb_favorites 및 tb_recents (최대 50개의 최근 슬러그).",
-        "선택적 다중 파일 LaTeX 프로젝트, 최근 파일 상태 및 캐시된 로컬 TeX Live WASM 번들을 위해 IndexedDB에 저장되는 toolbox-local-db."
+        "선택적 다중 파일 LaTeX 프로젝트, 최근 파일 상태 및 캐시된 로컬 TeX Live WASM 번들을 위해 IndexedDB에 저장되는 leelkit-local-db."
       ],
       "manageBtn": "설정에서 로컬 데이터 관리 또는 삭제"
     },
@@ -148,7 +148,7 @@
       "workspaceTitle": "작업 공간 환경설정",
       "sidebarLabel": "데스크톱에서 컴팩트하게 접힌 사이드바 사용",
       "dataTitle": "로컬 브라우저 데이터",
-      "dataDesc": "모든 tb_* localStorage 키를 지우고 toolbox-local-db IndexedDB 데이터베이스를 삭제합니다.",
+      "dataDesc": "모든 tb_* localStorage 키를 지우고 leelkit-local-db IndexedDB 데이터베이스를 삭제합니다.",
       "clearDataBtn": "모든 로컬 데이터 지우기",
       "clearedNotice": "모든 로컬 환경설정, 즐겨찾기, 최근 기록 및 IndexedDB 데이터가 삭제되었습니다.",
       "offlineTitle": "오프라인 사용",
@@ -179,7 +179,7 @@
     "statusReady": "준비 완료 · 로컬 실행",
     "loadingTool": "로컬 도구 모듈 불러오는 중...",
     "toolUnavailableTitle": "도구 모듈 배치 로드 대기 중",
-    "toolUnavailableDesc": "이 도구 경로는 ToolBox 카탈로그에 예약되어 있으며 해당 카테고리 배치가 로드되면 활성화됩니다.",
+    "toolUnavailableDesc": "이 도구 경로는 LeelKit 카탈로그에 예약되어 있으며 해당 카테고리 배치가 로드되면 활성화됩니다.",
     "favoriteAdd": "즐겨찾기에 추가",
     "favoriteRemove": "즐겨찾기에서 제거"
   },

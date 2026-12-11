@@ -166,7 +166,7 @@ export function Sidebar({
         >
           <img
             src={resolveAssetUrl('icon.svg')}
-            alt="ToolBox"
+            alt="LeelKit"
             width={28}
             height={28}
             className="w-7 h-7 shrink-0"

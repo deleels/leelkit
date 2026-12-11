@@ -1,10 +1,10 @@
 {
   "meta": {
-    "homeTitle": "ToolBox — 548+ Alat Browser Offline Gratis",
+    "homeTitle": "LeelKit — 548+ Alat Browser Offline Gratis",
     "homeDescription": "Gambar, PDF, data, kode, file, dan LaTeX diproses 100% secara lokal di browser Anda. Tanpa unggahan, tanpa pelacakan."
   },
   "nav": {
-    "brand": "ToolBox",
+    "brand": "LeelKit",
     "searchPlaceholder": "Cari apa saja",
     "home": "Beranda",
     "recent": "Terbaru",
@@ -79,7 +79,7 @@
     }
   },
   "home": {
-    "eyebrow": "ToolBox · BERJALAN DI BROWSER ANDA",
+    "eyebrow": "LeelKit · BERJALAN DI BROWSER ANDA",
     "headlinePart1": "SEMUA YANG ANDA BUTUHKAN.",
     "headlinePart2": "LANGSUNG DI",
     "headlineHighlight": "BROWSER ANDA.",
@@ -127,12 +127,12 @@
       "title": "Kebijakan Privasi",
       "subtitle": "100% eksekusi sisi klien. Tanpa unggahan, tanpa analitik, tanpa pelacakan.",
       "promiseTitle": "File Anda tidak pernah meninggalkan perangkat ini",
-      "promiseBody": "ToolBox memproses gambar, PDF, audio, video, data CSV/JSON, kriptografi, dan dokumen LaTeX secara eksklusif di dalam tab browser Anda menggunakan Web API dan WebAssembly.",
+      "promiseBody": "LeelKit memproses gambar, PDF, audio, video, data CSV/JSON, kriptografi, dan dokumen LaTeX secara eksklusif di dalam tab browser Anda menggunakan Web API dan WebAssembly.",
       "storageTitle": "Apa yang disimpan secara lokal di perangkat Anda",
       "storageItems": [
         "tb_theme, tb_locale, dan tb_sidebar_collapsed di localStorage untuk preferensi antarmuka.",
         "tb_favorites dan tb_recents (hingga 50 slug terbaru) di localStorage untuk navigasi cepat.",
-        "toolbox-local-db di IndexedDB untuk proyek LaTeX multi-file opsional, status file terbaru, dan bundel TeX Live WASM lokal yang di-cache."
+        "leelkit-local-db di IndexedDB untuk proyek LaTeX multi-file opsional, status file terbaru, dan bundel TeX Live WASM lokal yang di-cache."
       ],
       "manageBtn": "Kelola atau hapus data lokal di Pengaturan"
     },
@@ -148,7 +148,7 @@
       "workspaceTitle": "Preferensi Ruang Kerja",
       "sidebarLabel": "Bilah sisi ringkas yang diciutkan di desktop",
       "dataTitle": "Data Browser Lokal",
-      "dataDesc": "Menghapus semua kunci localStorage tb_* dan menghapus basis data IndexedDB toolbox-local-db.",
+      "dataDesc": "Menghapus semua kunci localStorage tb_* dan menghapus basis data IndexedDB leelkit-local-db.",
       "clearDataBtn": "Hapus Semua Data Lokal",
       "clearedNotice": "Semua preferensi lokal, favorit, riwayat terbaru, dan data IndexedDB telah dihapus.",
       "offlineTitle": "Akses offline",
@@ -179,7 +179,7 @@
     "statusReady": "Siap · eksekusi lokal",
     "loadingTool": "Memuat modul alat lokal...",
     "toolUnavailableTitle": "Modul alat menunggu pemuatan paket",
-    "toolUnavailableDesc": "Rute alat ini dicadangkan dalam katalog ToolBox dan aktif saat paket kategorinya dimuat.",
+    "toolUnavailableDesc": "Rute alat ini dicadangkan dalam katalog LeelKit dan aktif saat paket kategorinya dimuat.",
     "favoriteAdd": "Tambahkan ke favorit",
     "favoriteRemove": "Hapus dari favorit"
   },

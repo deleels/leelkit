@@ -195,22 +195,22 @@ export async function createSamplePdf(
   const doc = await PDFDocument.create();
   doc.setTitle(
     variant === 'deck'
-      ? 'ToolBox Local Presentation Deck'
+      ? 'LeelKit Local Presentation Deck'
       : variant === 'modified'
-        ? 'ToolBox Q4 Engineering Summary (Revised)'
-        : 'ToolBox Q4 Engineering Summary'
+        ? 'LeelKit Q4 Engineering Summary (Revised)'
+        : 'LeelKit Q4 Engineering Summary'
   );
   doc.setAuthor('Jane Doe');
   doc.setSubject('Offline Browser PDF Processing & Inspection');
-  doc.setKeywords(['toolbox', 'offline', 'pdf', 'local']);
-  doc.setCreator('ToolBox Local Engine');
-  doc.setProducer('pdf-lib + ToolBox');
+  doc.setKeywords(['leelkit', 'offline', 'pdf', 'local']);
+  doc.setCreator('LeelKit Local Engine');
+  doc.setProducer('pdf-lib + LeelKit');
 
   const xmpPayload = `<?xpacket begin="" id="W5M0MpCehiHzreSzNTczkc9d"?>
 <x:xmpmeta xmlns:x="adobe:ns:meta/">
   <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
     <rdf:Description rdf:about="" xmlns:dc="http://purl.org/dc/elements/1.1/">
-      <dc:title><rdf:Alt><rdf:li xml:lang="x-default">ToolBox Local Sample PDF</rdf:li></rdf:Alt></dc:title>
+      <dc:title><rdf:Alt><rdf:li xml:lang="x-default">LeelKit Local Sample PDF</rdf:li></rdf:Alt></dc:title>
       <dc:creator><rdf:Seq><rdf:li>Jane Doe</rdf:li></rdf:Seq></dc:creator>
     </rdf:Description>
   </rdf:RDF>
@@ -230,7 +230,7 @@ export async function createSamplePdf(
   if (variant === 'deck') {
     const slides: Array<{ title: string; subtitle: string; bullets: string[]; accent: [number, number, number] }> = [
       {
-        title: 'ToolBox: Offline First',
+        title: 'LeelKit: Offline First',
         subtitle: 'Slide 1 — Zero-Upload Browser Architecture',
         bullets: [
           'Every PDF tool runs strictly in local browser memory',
@@ -315,8 +315,8 @@ export async function createSamplePdf(
   });
   p1.drawText(
     variant === 'modified'
-      ? 'TOOLBOX ENGINEERING REPORT (REV B)'
-      : 'TOOLBOX ENGINEERING REPORT',
+      ? 'LEELKIT ENGINEERING REPORT (REV B)'
+      : 'LEELKIT ENGINEERING REPORT',
     { x: 58, y: 752, size: 18, font: helveticaBold, color: rgb(0.07, 0.07, 0.07) }
   );
   p1.drawText('Local Browser PDF Inspection & Encryption Fixture', {
@@ -388,7 +388,7 @@ export async function createSamplePdf(
 
   await doc.attach(
     new TextEncoder().encode(
-      JSON.stringify({ generatedBy: 'ToolBox', localOnly: true, variant }, null, 2)
+      JSON.stringify({ generatedBy: 'LeelKit', localOnly: true, variant }, null, 2)
     ),
     'manifest-sample.json',
     { mimeType: 'application/json', description: 'Sample JSON attachment' }
@@ -398,8 +398,8 @@ export async function createSamplePdf(
 }
 
 export async function createSampleEncryptedPdf(
-  userPassword = 'toolbox',
-  ownerPassword = 'toolbox-owner'
+  userPassword = 'leelkit',
+  ownerPassword = 'leelkit-owner'
 ): Promise<Uint8Array> {
   const base = await createSamplePdf('report');
   return encryptPDF(base, userPassword, {

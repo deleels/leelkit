@@ -79,7 +79,7 @@ describe('M4.5 sandboxed playground document builders', () => {
     expect(htmlDoc).toContain('<!doctype html>');
     expect(htmlDoc).toContain('<style>');
     expect(htmlDoc).toContain('#box{color:red}');
-    expect(htmlDoc).toContain('toolbox-playground-console');
+    expect(htmlDoc).toContain('leelkit-playground-console');
     expect(htmlDoc).toContain('console.log("ok")');
 
     const cssDoc = buildCssPlaygroundDoc('.a{display:grid}', '<div class="a"></div>', 'run-2');
@@ -92,7 +92,7 @@ describe('M4.5 sandboxed playground document builders', () => {
     const jsDoc = buildJsPlaygroundDoc('console.warn("careful"); return 42;', 'run-3');
     expect(jsDoc).toContain('id="jk-console-output"');
     expect(jsDoc).toContain('id="jk-return-value"');
-    expect(jsDoc).toContain('toolbox-playground-result');
+    expect(jsDoc).toContain('leelkit-playground-result');
     expect(jsDoc).toContain('return 42;');
   });
 });
@@ -113,7 +113,7 @@ describe('M4.5 code-to-image engine', () => {
     const withFrame = computeCodeCanvasLayout({
       code: CODE_IMAGE_SAMPLE,
       language: 'auto',
-      themeId: 'toolbox-dark',
+      themeId: 'leelkit-dark',
       backgroundId: 'sunset',
       title: 'app.ts',
       windowStyle: 'macos',
@@ -126,7 +126,7 @@ describe('M4.5 code-to-image engine', () => {
     const noFrame = computeCodeCanvasLayout({
       code: CODE_IMAGE_SAMPLE,
       language: 'auto',
-      themeId: 'toolbox-dark',
+      themeId: 'leelkit-dark',
       backgroundId: 'transparent',
       title: '',
       windowStyle: 'none',
@@ -292,12 +292,12 @@ describe('M4.5 React UI integration', () => {
       window.dispatchEvent(
         new MessageEvent('message', {
           source: iframe.contentWindow as unknown as Window,
-          data: { type: 'toolbox-playground-ready' }
+          data: { type: 'leelkit-playground-ready' }
         })
       );
     });
     expect(postMessageSpy).toHaveBeenCalledWith(
-      expect.objectContaining({ type: 'toolbox-preview', html: expect.stringContaining('jk-console-output') }),
+      expect.objectContaining({ type: 'leelkit-preview', html: expect.stringContaining('jk-console-output') }),
       '*'
     );
 
@@ -305,13 +305,13 @@ describe('M4.5 React UI integration', () => {
       window.dispatchEvent(
         new MessageEvent('message', {
           source: iframe.contentWindow as unknown as Window,
-          data: { type: 'toolbox-playground-console', runId: 'javascript-playground-1', level: 'log', text: 'hello sandbox' }
+          data: { type: 'leelkit-playground-console', runId: 'javascript-playground-1', level: 'log', text: 'hello sandbox' }
         })
       );
       window.dispatchEvent(
         new MessageEvent('message', {
           source: iframe.contentWindow as unknown as Window,
-          data: { type: 'toolbox-playground-result', runId: 'javascript-playground-1', text: '42' }
+          data: { type: 'leelkit-playground-result', runId: 'javascript-playground-1', text: '42' }
         })
       );
     });

@@ -1,10 +1,10 @@
 {
   "meta": {
-    "homeTitle": "ToolBox — 548+ Gratis Offline Browsertools",
+    "homeTitle": "LeelKit — 548+ Gratis Offline Browsertools",
     "homeDescription": "Afbeeldingen, PDF's, data, code, bestanden en LaTeX 100% lokaal verwerkt in je browser. Geen uploads, geen tracking."
   },
   "nav": {
-    "brand": "ToolBox",
+    "brand": "LeelKit",
     "searchPlaceholder": "Alles doorzoeken",
     "home": "Home",
     "recent": "Recent",
@@ -79,7 +79,7 @@
     }
   },
   "home": {
-    "eyebrow": "ToolBox · DRAAIT IN JE BROWSER",
+    "eyebrow": "LeelKit · DRAAIT IN JE BROWSER",
     "headlinePart1": "ALLES WAT JE NODIG HEBT.",
     "headlinePart2": "GEWOON IN JE",
     "headlineHighlight": "BROWSER.",
@@ -127,12 +127,12 @@
       "title": "Privacybeleid",
       "subtitle": "100% client-side uitvoering. Geen uploads, geen analyses, geen tracking.",
       "promiseTitle": "Je bestanden verlaten dit apparaat nooit",
-      "promiseBody": "ToolBox verwerkt afbeeldingen, PDF's, audio, video, CSV/JSON-data, cryptografie en LaTeX-documenten uitsluitend binnen je browsertabblad met behulp van Web API's en WebAssembly.",
+      "promiseBody": "LeelKit verwerkt afbeeldingen, PDF's, audio, video, CSV/JSON-data, cryptografie en LaTeX-documenten uitsluitend binnen je browsertabblad met behulp van Web API's en WebAssembly.",
       "storageTitle": "Wat lokaal op je apparaat wordt opgeslagen",
       "storageItems": [
         "tb_theme, tb_locale en tb_sidebar_collapsed in localStorage voor UI-voorkeuren.",
         "tb_favorites en tb_recents (tot 50 recente slugs) in localStorage voor snelle navigatie.",
-        "toolbox-local-db in IndexedDB voor optionele LaTeX-projecten met meerdere bestanden, recente bestandsstatus en lokaal gecachte TeX Live WASM-bundels."
+        "leelkit-local-db in IndexedDB voor optionele LaTeX-projecten met meerdere bestanden, recente bestandsstatus en lokaal gecachte TeX Live WASM-bundels."
       ],
       "manageBtn": "Beheer of wis lokale gegevens in Instellingen"
     },
@@ -148,7 +148,7 @@
       "workspaceTitle": "Werkruimtevoorkeuren",
       "sidebarLabel": "Compacte ingeklapte zijbalk op desktop",
       "dataTitle": "Lokale browsergegevens",
-      "dataDesc": "Wist alle tb_* localStorage-sleutels en verwijdert de IndexedDB-database toolbox-local-db.",
+      "dataDesc": "Wist alle tb_* localStorage-sleutels en verwijdert de IndexedDB-database leelkit-local-db.",
       "clearDataBtn": "Alle lokale gegevens wissen",
       "clearedNotice": "Alle lokale voorkeuren, favorieten, recente items en IndexedDB-gegevens zijn gewist.",
       "offlineTitle": "Offline toegang",
@@ -179,7 +179,7 @@
     "statusReady": "Gereed · lokale uitvoering",
     "loadingTool": "Lokale toolmodule laden...",
     "toolUnavailableTitle": "Toolmodule wacht op batch-lading",
-    "toolUnavailableDesc": "Deze toolroute is gereserveerd in de ToolBox-catalogus en wordt geactiveerd zodra het categoriepakket geladen is.",
+    "toolUnavailableDesc": "Deze toolroute is gereserveerd in de LeelKit-catalogus en wordt geactiveerd zodra het categoriepakket geladen is.",
     "favoriteAdd": "Toevoegen aan favorieten",
     "favoriteRemove": "Verwijderen uit favorieten"
   },

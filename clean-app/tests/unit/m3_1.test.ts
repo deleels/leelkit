@@ -189,7 +189,7 @@ describe('M3.1 Unicode Style Generators & Reverse Normalizer', () => {
   });
 
   it('generates all 20 fancy styles and dispatches fancy-text-generator cleanly', () => {
-    const all = generateAllFancyStyles('ToolBox 2026');
+    const all = generateAllFancyStyles('LeelKit 2026');
     expect(all.length).toBe(20);
     for (const entry of all) {
       expect(entry.output.length).toBeGreaterThan(0);

@@ -16,7 +16,7 @@ const DEFAULT_SECRET = 'JBSWY3DPEHPK3PXP';
 export function TotpGeneratorView() {
   const { setStatusText } = useToolShell();
   const [secret, setSecret] = useState(DEFAULT_SECRET);
-  const [issuer, setIssuer] = useState('ToolBox');
+  const [issuer, setIssuer] = useState('LeelKit');
   const [account, setAccount] = useState('ada@example.com');
   const [algorithm, setAlgorithm] = useState<TotpAlgorithm>('SHA-1');
   const [digits, setDigits] = useState<6 | 7 | 8>(6);

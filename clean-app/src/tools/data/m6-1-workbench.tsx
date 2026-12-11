@@ -27,7 +27,7 @@ type JsonTab = 'raw' | 'tree' | 'table' | 'schema' | 'yaml' | 'csv';
 type CsvTab = 'raw' | 'table' | 'json' | 'schema' | 'profile';
 
 const SAMPLE_JSON = `{
-  "app": "ToolBox",
+  "app": "LeelKit",
   "offline": true,
   "version": 1,
   "users": [

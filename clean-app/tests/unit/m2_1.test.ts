@@ -60,7 +60,7 @@ describe('M2.1 File Handoff & Magic-Byte Detector', () => {
     const texRes = detectBytes(new TextEncoder().encode('\\documentclass{article}\n\\begin{document}Hi\\end{document}'));
     expect(texRes.kind).toBe('latex');
 
-    const yamlRes = detectBytes(new TextEncoder().encode('---\nname: toolbox\nversion: 1'));
+    const yamlRes = detectBytes(new TextEncoder().encode('---\nname: leelkit\nversion: 1'));
     expect(yamlRes.kind).toBe('yaml');
 
     const pasted = createFileFromPastedText('{"offline":true}');
@@ -194,7 +194,7 @@ describe('M2.1 Router, Registry & i18n', () => {
       searchTools('unit-test-json-helper').some((t) => t.slug === 'unit-test-json-helper')
     ).toBe(true);
     expect(getRelatedTools(getToolsByCategory('data')[0], 6).length).toBeGreaterThanOrEqual(0);
-    expect(translate('en', 'nav.brand')).toBe('ToolBox');
+    expect(translate('en', 'nav.brand')).toBe('LeelKit');
     expect(getToolMeta('unit-test-json-helper').name).toBe('Unit Test JSON Helper');
   });
 });

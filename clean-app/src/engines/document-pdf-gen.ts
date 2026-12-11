@@ -448,7 +448,7 @@ export async function generateBusinessDocumentPdf(doc: BusinessDocumentData): Pr
   const totals = computeDocumentTotals(doc);
   const pdfDoc = await PDFDocument.create();
   pdfDoc.setTitle(`${tpl.title} ${safePdfText(doc.docNumber)}`);
-  pdfDoc.setProducer('ToolBox Local Document Engine');
+  pdfDoc.setProducer('LeelKit Local Document Engine');
 
   const fontReg = await pdfDoc.embedFont(StandardFonts.Helvetica);
   const fontBold = await pdfDoc.embedFont(StandardFonts.HelveticaBold);
@@ -739,7 +739,7 @@ export async function generateBusinessDocumentPdf(doc: BusinessDocumentData): Pr
   // Page Footers
   const totalPages = pages.length;
   pages.forEach((p, idx) => {
-    p.drawText(`Generated locally by ToolBox · Zero server uploads · Page ${idx + 1} of ${totalPages}`, {
+    p.drawText(`Generated locally by LeelKit · Zero server uploads · Page ${idx + 1} of ${totalPages}`, {
       x: margin,
       y: 22,
       size: 7.5,

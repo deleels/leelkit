@@ -1,10 +1,10 @@
 {
   "meta": {
-    "homeTitle": "ToolBox — 548+ مفت آف لائن براؤزر ٹولز",
+    "homeTitle": "LeelKit — 548+ مفت آف لائن براؤزر ٹولز",
     "homeDescription": "تصاویر، PDFs، ڈیٹا، کوڈ، فائلیں اور LaTeX آپ کے براؤزر میں 100% مقامی طور پر پروسیس ہوتے ہیں۔ کوئی اپ لوڈ نہیں، کوئی ٹریکنگ نہیں۔"
   },
   "nav": {
-    "brand": "ToolBox",
+    "brand": "LeelKit",
     "searchPlaceholder": "ہر چیز تلاش کریں",
     "home": "ہوم",
     "recent": "حالیہ",
@@ -79,7 +79,7 @@
     }
   },
   "home": {
-    "eyebrow": "ToolBox · آپ کے براؤزر میں چلتا ہے",
+    "eyebrow": "LeelKit · آپ کے براؤزر میں چلتا ہے",
     "headlinePart1": "ہر وہ چیز جو آپ کو چاہیے۔",
     "headlinePart2": "سیدھا آپ کے",
     "headlineHighlight": "براؤزر میں۔",
@@ -127,12 +127,12 @@
       "title": "رازداری کی پالیسی",
       "subtitle": "100% کلائنٹ سائیڈ عمل درآمد۔ صفر اپ لوڈز، صفر اینالیٹکس، صفر ٹریکنگ۔",
       "promiseTitle": "آپ کی فائلیں کبھی اس ڈیوائس سے باہر نہیں جاتیں",
-      "promiseBody": "ToolBox آپ کے براؤزر ٹیب کے اندر ہی Web APIs اور WebAssembly کے ذریعے تصاویر، PDFs، آڈیو، ویڈیو، CSV/JSON ڈیٹا، کرپٹوگرافی اور LaTeX دستاویزات کو پروسیس کرتا ہے۔",
+      "promiseBody": "LeelKit آپ کے براؤزر ٹیب کے اندر ہی Web APIs اور WebAssembly کے ذریعے تصاویر، PDFs، آڈیو، ویڈیو، CSV/JSON ڈیٹا، کرپٹوگرافی اور LaTeX دستاویزات کو پروسیس کرتا ہے۔",
       "storageTitle": "آپ کی ڈیوائس پر مقامی طور پر کیا محفوظ ہوتا ہے",
       "storageItems": [
         "UI ترجیحات کے لیے localStorage میں tb_theme، tb_locale اور tb_sidebar_collapsed۔",
         "فوری نیویگیشن کے لیے localStorage میں tb_favorites اور tb_recents (زیادہ سے زیادہ 50 حالیہ سلگز)۔",
-        "اختیاری ملٹی فائل LaTeX پروجیکٹس، حالیہ فائل کی حالت اور کیش کردہ مقامی TeX Live WASM بنڈلز کے لیے IndexedDB میں toolbox-local-db۔"
+        "اختیاری ملٹی فائل LaTeX پروجیکٹس، حالیہ فائل کی حالت اور کیش کردہ مقامی TeX Live WASM بنڈلز کے لیے IndexedDB میں leelkit-local-db۔"
       ],
       "manageBtn": "ترتیبات میں مقامی ڈیٹا کا نظم کریں یا صاف کریں"
     },
@@ -148,7 +148,7 @@
       "workspaceTitle": "ورک اسپیس کی ترجیحات",
       "sidebarLabel": "ڈیسک ٹاپ پر کمپیکٹ سمٹا ہوا سائڈبار استعمال کریں",
       "dataTitle": "مقامی براؤزر ڈیٹا",
-      "dataDesc": "تمام tb_* localStorage کلیدیں مٹا دیتا ہے اور toolbox-local-db IndexedDB ڈیٹا بیس کو حذف کر دیتا ہے۔",
+      "dataDesc": "تمام tb_* localStorage کلیدیں مٹا دیتا ہے اور leelkit-local-db IndexedDB ڈیٹا بیس کو حذف کر دیتا ہے۔",
       "clearDataBtn": "تمام مقامی ڈیٹا صاف کریں",
       "clearedNotice": "تمام مقامی ترجیحات، پسندیدہ، حالیہ اور IndexedDB ڈیٹا صاف کر دیا گیا ہے۔",
       "offlineTitle": "آف لائن رسائی",
@@ -179,7 +179,7 @@
     "statusReady": "تیار · مقامی عمل درآمد",
     "loadingTool": "مقامی ٹول ماڈیول لوڈ ہو رہا ہے...",
     "toolUnavailableTitle": "ٹول ماڈیول بیچ لوڈ کے انتظار میں ہے",
-    "toolUnavailableDesc": "اس ٹول کا راستہ ToolBox کیٹلاگ میں محفوظ ہے اور اس کا زمرہ بیچ لوڈ ہونے پر فعال ہو جائے گا۔",
+    "toolUnavailableDesc": "اس ٹول کا راستہ LeelKit کیٹلاگ میں محفوظ ہے اور اس کا زمرہ بیچ لوڈ ہونے پر فعال ہو جائے گا۔",
     "favoriteAdd": "پسندیدہ میں شامل کریں",
     "favoriteRemove": "پسندیدہ سے ہٹائیں"
   },

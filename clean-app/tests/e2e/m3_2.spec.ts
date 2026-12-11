@@ -85,8 +85,8 @@ test('M3.2 renders all 16 text analysis & extractor tools offline with real inpu
   await expect(page.getByTestId('m32-output')).toContainText('Sum: 30');
 
   await page.goto('/tools/extract-urls/');
-  await page.getByTestId('m32-input').fill('Check (https://toolbox.example/docs).');
-  await expect(page.getByTestId('m32-output')).toContainText('https://toolbox.example/docs');
+  await page.getByTestId('m32-input').fill('Check (https://leelkit.example/docs).');
+  await expect(page.getByTestId('m32-output')).toContainText('https://leelkit.example/docs');
 
   // 6. Verify Service Worker offline reload & live execution
   await page.goto('/tools/word-counter/');

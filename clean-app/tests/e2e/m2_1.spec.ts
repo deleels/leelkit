@@ -71,7 +71,7 @@ test('M2.1 verifies all 17 non-tool routes, Cmd+K search, theme persistence, RTL
   await fileInput.setInputFiles({
     name: 'sample.json',
     mimeType: 'application/json',
-    buffer: Buffer.from('{"app":"ToolBox","offline":true}')
+    buffer: Buffer.from('{"app":"LeelKit","offline":true}')
   });
   await expect(page.getByText('Universal File Router')).toBeVisible();
   await expect(page.getByText('JSON · heuristic')).toBeVisible();

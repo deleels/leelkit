@@ -38,7 +38,7 @@ describe('M1.1 Clean-Room Workspace & Harness', () => {
       fs.readFileSync(path.join(rootDir, 'ext', 'manifest.json'), 'utf8')
     );
     expect(manifest.manifest_version).toBe(3);
-    expect(manifest.name).toBe('ToolBox Offline');
+    expect(manifest.name).toBe('LeelKit Offline');
     expect(manifest.permissions).toBeUndefined();
     expect(manifest.host_permissions).toBeUndefined();
     expect(manifest.sandbox?.pages).toEqual(['playground.html']);

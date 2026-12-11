@@ -109,7 +109,7 @@ export async function exportCanvasDownload(
   quality = 0.92
 ): Promise<void> {
   const ext = format === 'image/jpeg' ? 'jpg' : format === 'image/webp' ? 'webp' : 'png';
-  const cleanBase = baseName.replace(/\.[^.]+$/, '') || 'toolbox-image';
+  const cleanBase = baseName.replace(/\.[^.]+$/, '') || 'leelkit-image';
   const blob = await canvasToBlob(canvas, format, quality);
   downloadBlob(blob, `${cleanBase}.${ext}`);
 }

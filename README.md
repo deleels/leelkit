@@ -1,8 +1,8 @@
-# ToolBox
+# LeelKit
 
-ToolBox is a set of 549 browser tools for images, PDFs, data, code, files, audio, video, security and LaTeX. Every tool runs inside the browser tab. Files never leave the device, and the app has no accounts, ads or analytics.
+LeelKit is a set of 549 browser tools for images, PDFs, data, code, files, audio, video, security and LaTeX. Every tool runs inside the browser tab. Files never leave the device, and the app has no accounts, ads or analytics.
 
-ToolBox builds two targets from one codebase in `clean-app/`:
+LeelKit builds two targets from one codebase in `clean-app/`:
 
 - a static web app with an offline service worker, for GitHub Pages or any static host
 - a Chrome Manifest V3 extension that declares no permissions
@@ -47,10 +47,10 @@ npm run dev
 Build the web app into `clean-app/dist-web/`. Set `SITE_ORIGIN` to the public URL so canonical links and preview images point at your site. When the site is served from a subpath, set `BASE_PATH` to that path:
 
 ```bash
-BASE_PATH=/toolbox/ SITE_ORIGIN=https://example.github.io/toolbox npm run build:web
+BASE_PATH=/leelkit/ SITE_ORIGIN=https://example.github.io/leelkit npm run build:web
 ```
 
-Build and package the Chrome extension into `clean-app/toolbox-ext.zip`:
+Build and package the Chrome extension into `clean-app/leelkit-ext.zip`:
 
 ```bash
 npm run package:ext
@@ -82,7 +82,7 @@ npm run test:e2e
 
 `.github/workflows/deploy-pages.yml` builds, tests and deploys on every push to `main`. In the repository settings, set Pages to deploy from GitHub Actions.
 
-Any repository name works. The workflow reads the base path from the Pages configuration, so a repository named `toolbox` is served at `<user>.github.io/toolbox/` and a repository named `<user>.github.io` at the domain root.
+Any repository name works. The workflow reads the base path from the Pages configuration, so a repository named `leelkit` is served at `<user>.github.io/leelkit/` and a repository named `<user>.github.io` at the domain root.
 
 ## Offline use
 
@@ -94,7 +94,7 @@ The service worker caches the app shell on the first visit, about 0.6 MB. Each t
 - A Content-Security-Policy in `index.html` allows scripts only from the site itself and blocks `eval`.
 - User HTML, Markdown and SVG pass through DOMPurify before display.
 - The HTML/CSS/JS playground runs in a sandboxed iframe without same-origin access.
-- The app keeps preferences in `localStorage` under `tb_*` keys and optional LaTeX project data in the `toolbox-local-db` IndexedDB database. Settings has a button that deletes both.
+- The app keeps preferences in `localStorage` under `tb_*` keys and optional LaTeX project data in the `leelkit-local-db` IndexedDB database. Settings has a button that deletes both.
 
 ## Project layout
 

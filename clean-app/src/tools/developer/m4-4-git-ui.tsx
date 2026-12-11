@@ -426,8 +426,8 @@ export function GitignoreGeneratorView() {
 
 export function DiffCheckerView({ initialFile, onClearInitialFile }: ToolComponentProps) {
   const { setStatusText } = useToolShell();
-  const [left, setLeft] = useState('name: ToolBox\nversion: 1.0.0\nmode: online\nfeature: basic');
-  const [right, setRight] = useState('name: ToolBox\nversion: 1.1.0\nmode: offline\nfeature: local-first\nprivacy: zero-upload');
+  const [left, setLeft] = useState('name: LeelKit\nversion: 1.0.0\nmode: online\nfeature: basic');
+  const [right, setRight] = useState('name: LeelKit\nversion: 1.1.0\nmode: offline\nfeature: local-first\nprivacy: zero-upload');
   const [mode, setMode] = useState<DiffMode>('lines');
   const [ignoreWhitespace, setIgnoreWhitespace] = useState(false);
   const [ignoreCase, setIgnoreCase] = useState(false);

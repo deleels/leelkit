@@ -13,7 +13,7 @@ export function PrivacyPage({ onNavigate }: PrivacyPageProps) {
     : [
         'tb_theme, tb_locale, and tb_sidebar_collapsed in localStorage for UI preferences.',
         'tb_favorites and tb_recents (up to 50 recent slugs) in localStorage for quick navigation.',
-        'toolbox-local-db in IndexedDB for optional multi-file LaTeX projects, recent file state, and cached local TeX Live WASM bundles.'
+        'leelkit-local-db in IndexedDB for optional multi-file LaTeX projects, recent file state, and cached local TeX Live WASM bundles.'
       ];
 
   return (

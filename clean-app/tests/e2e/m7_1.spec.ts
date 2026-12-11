@@ -93,7 +93,7 @@ test('M7.1 serves all 33 design tool routes HTTP 200 and processes color, CSS, t
 
   await page.goto('/tools/font-inspector/');
   await page.getByRole('button', { name: 'Load Sample Font' }).click();
-  await expect(page.getByTestId('m71-output')).toContainText('ToolBox Sans Specimen');
+  await expect(page.getByTestId('m71-output')).toContainText('LeelKit Sans Specimen');
 
   // 5. SVG Suite: sanitize, optimize, and inspect
   await page.goto('/tools/svg-optimizer/');

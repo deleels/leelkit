@@ -161,9 +161,9 @@ export async function generateSamplePdfBytes(
       ? 'Confidential Personnel Brief'
       : variant === 'contract'
         ? 'Master Services Agreement'
-        : 'ToolBox Sample Document'
+        : 'LeelKit Sample Document'
   );
-  doc.setAuthor('ToolBox Local Studio');
+  doc.setAuthor('LeelKit Local Studio');
   const fontBold = await doc.embedFont(StandardFonts.HelveticaBold);
   const fontReg = await doc.embedFont(StandardFonts.Helvetica);
   const fontMono = await doc.embedFont(StandardFonts.Courier);
@@ -175,7 +175,7 @@ export async function generateSamplePdfBytes(
       ? 'CONFIDENTIAL INTERNAL MEMORANDUM'
       : variant === 'contract'
         ? 'SERVICE AGREEMENT & SIGN-OFF'
-        : 'TOOLBOX LOCAL PDF WORKBENCH',
+        : 'LEELKIT LOCAL PDF WORKBENCH',
     { x: 52, y: 736, size: 15, font: fontBold, color: rgb(0.067, 0.067, 0.067) }
   );
 
@@ -197,7 +197,7 @@ export async function generateSamplePdfBytes(
             'Agreement Number: MSA-2026-108',
             'Effective Date: 2026-12-07',
             'Client Organization: Acme Digital Labs',
-            'Provider: ToolBox Browser Tools',
+            'Provider: LeelKit Browser Tools',
             '',
             'Scope of Delivery:',
             '1. All document processing runs locally inside the user browser.',
@@ -445,8 +445,8 @@ export async function exportSecureRedactedPdf(
     outDoc.setAuthor('');
     outDoc.setSubject('');
     outDoc.setKeywords([]);
-    outDoc.setCreator('ToolBox Secure Redactor');
-    outDoc.setProducer('ToolBox');
+    outDoc.setCreator('LeelKit Secure Redactor');
+    outDoc.setProducer('LeelKit');
   }
 
   let pdfJsDoc: PDFDocumentProxy | null = null;

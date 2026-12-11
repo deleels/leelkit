@@ -50,7 +50,7 @@ export function RegexTesterView({ initialFile, onClearInitialFile }: ToolCompone
   const fileRef = useRef<HTMLInputElement>(null);
   const [pattern, setPattern] = useState('\\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}\\b');
   const [flags, setFlags] = useState('gi');
-  const [text, setText] = useState('Contact alice@example.com or support@toolbox.dev for offline builds.');
+  const [text, setText] = useState('Contact alice@example.com or support@leelkit.dev for offline builds.');
   const [replacement, setReplacement] = useState('[REDACTED]');
   const [showReplace, setShowReplace] = useState(false);
 
@@ -103,7 +103,7 @@ export function RegexTesterView({ initialFile, onClearInitialFile }: ToolCompone
             onClick={() => {
               setPattern('(?<user>[a-z0-9._-]+)@(?<domain>[a-z0-9.-]+\\.[a-z]{2,})');
               setFlags('gi');
-              setText('Team: ada@toolbox.dev, linus@kernel.org, grace@navy.mil');
+              setText('Team: ada@leelkit.dev, linus@kernel.org, grace@navy.mil');
             }}
           >
             <Play className="w-3.5 h-3.5" aria-hidden="true" />

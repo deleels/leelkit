@@ -24,14 +24,14 @@ export function M54QrUi({
   const [qrDark, setQrDark] = useState('#111111');
   const [qrLight, setQrLight] = useState('#ffffff');
 
-  const [wifiSsid, setWifiSsid] = useState('ToolBoxGuest');
+  const [wifiSsid, setWifiSsid] = useState('LeelKitGuest');
   const [wifiPass, setWifiPass] = useState('local-privacy-2026');
   const [wifiEnc, setWifiEnc] = useState<'WPA' | 'WEP' | 'nopass'>('WPA');
   const [wifiHidden, setWifiHidden] = useState(false);
 
   const [vcFirst, setVcFirst] = useState('Jane');
   const [vcLast, setVcLast] = useState('Doe');
-  const [vcOrg, setVcOrg] = useState('ToolBox');
+  const [vcOrg, setVcOrg] = useState('LeelKit');
   const [vcPhone, setVcPhone] = useState('+1-555-0199');
   const [vcEmail, setVcEmail] = useState('jane@example.com');
   const [vcUrl, setVcUrl] = useState('https://example.com/');

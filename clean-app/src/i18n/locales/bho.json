@@ -1,10 +1,10 @@
 {
   "meta": {
-    "homeTitle": "ToolBox — 548+ मुफ्त ऑफलाइन ब्राउज़र टूल",
+    "homeTitle": "LeelKit — 548+ मुफ्त ऑफलाइन ब्राउज़र टूल",
     "homeDescription": "फोटो, PDF, डेटा, कोड, फाइल आ LaTeX सभे 100% रउआ ब्राउज़र में स्थानीय स्तर प प्रोसेस होला। कवनो अपलोड ना, कवनो ट्रैकिंग ना।"
   },
   "nav": {
-    "brand": "ToolBox",
+    "brand": "LeelKit",
     "searchPlaceholder": "सभे कुछ खोजीं",
     "home": "होम",
     "recent": "हाल के",
@@ -79,7 +79,7 @@
     }
   },
   "home": {
-    "eyebrow": "ToolBox · रउआ ब्राउज़र में चलेला",
+    "eyebrow": "LeelKit · रउआ ब्राउज़र में चलेला",
     "headlinePart1": "हर जरूरी चीज जे रउआ चाहीं।",
     "headlinePart2": "सीधे राउर",
     "headlineHighlight": "ब्राउज़र में।",
@@ -127,12 +127,12 @@
       "title": "निजता नीति",
       "subtitle": "100% क्लाइंट-साइड संचालन। कवनो अपलोड ना, कवनो एनालिटिक्स ना, कवनो ट्रैकिंग ना।",
       "promiseTitle": "राउर फाइल्स कबो एह डिवाइस से बाहर ना जालीं",
-      "promiseBody": "ToolBox Web API आ WebAssembly के मदद से फोटो, PDF, ऑडियो, वीडियो, CSV/JSON डेटा, क्रिप्टोग्राफी आ LaTeX दस्तावेज खाली राउर ब्राउज़र टैब के अंदर प्रोसेस करेला।",
+      "promiseBody": "LeelKit Web API आ WebAssembly के मदद से फोटो, PDF, ऑडियो, वीडियो, CSV/JSON डेटा, क्रिप्टोग्राफी आ LaTeX दस्तावेज खाली राउर ब्राउज़र टैब के अंदर प्रोसेस करेला।",
       "storageTitle": "राउर डिवाइस प स्थानीय स्तर प का सहेजल जाला",
       "storageItems": [
         "UI पसंद खातिर localStorage में tb_theme, tb_locale आ tb_sidebar_collapsed।",
         "जल्दी नेविगेशन खातिर localStorage में tb_favorites आ tb_recents (अधिकतम 50 हाल के स्लग)।",
-        "वैकल्पिक मल्टी-फाइल LaTeX प्रोजेक्ट, हाल के फाइल स्थिति आ कैश कइल लोकल TeX Live WASM बंडल खातिर IndexedDB में toolbox-local-db।"
+        "वैकल्पिक मल्टी-फाइल LaTeX प्रोजेक्ट, हाल के फाइल स्थिति आ कैश कइल लोकल TeX Live WASM बंडल खातिर IndexedDB में leelkit-local-db।"
       ],
       "manageBtn": "सेटिंग्स में जाके लोकल डेटा संभालीं भा साफ करीं"
     },
@@ -148,7 +148,7 @@
       "workspaceTitle": "वर्कस्पेस पसंद",
       "sidebarLabel": "डेस्कटॉप प छोट समेटल साइडबार इस्तेमाल करीं",
       "dataTitle": "लोकल ब्राउज़र डेटा",
-      "dataDesc": "सभे tb_* localStorage की मिटा देला आ toolbox-local-db IndexedDB डेटाबेस हटा देला।",
+      "dataDesc": "सभे tb_* localStorage की मिटा देला आ leelkit-local-db IndexedDB डेटाबेस हटा देला।",
       "clearDataBtn": "सभे लोकल डेटा साफ करीं",
       "clearedNotice": "सभे लोकल पसंद, पसंदीदा, हाल के इतिहास आ IndexedDB डेटा साफ क दिहल गइल बा।",
       "offlineTitle": "ऑफलाइन एक्सेस",
@@ -179,7 +179,7 @@
     "statusReady": "तैयार · लोकल संचालन",
     "loadingTool": "लोकल टूल मॉड्यूल लोड होत बा...",
     "toolUnavailableTitle": "टूल मॉड्यूल बैच लोड के इंतजार में बा",
-    "toolUnavailableDesc": "ई टूल के रास्ता ToolBox कैटलॉग में सुरक्षित बा आ एकर श्रेणी बैच लोड होखते चालू हो जाई।",
+    "toolUnavailableDesc": "ई टूल के रास्ता LeelKit कैटलॉग में सुरक्षित बा आ एकर श्रेणी बैच लोड होखते चालू हो जाई।",
     "favoriteAdd": "पसंदीदा में जोड़ीं",
     "favoriteRemove": "पसंदीदा से हटाईं"
   },

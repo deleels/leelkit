@@ -1,10 +1,10 @@
 {
   "meta": {
-    "homeTitle": "ToolBox — +548 أداة متصفح مجانية بدون إنترنت",
+    "homeTitle": "LeelKit — +548 أداة متصفح مجانية بدون إنترنت",
     "homeDescription": "تُعالَج الصور وملفات PDF والبيانات والأكواد والملفات وLaTeX محلياً بنسبة 100% داخل متصفحك. بلا رفع للملفات وبلا تتبع."
   },
   "nav": {
-    "brand": "ToolBox",
+    "brand": "LeelKit",
     "searchPlaceholder": "ابحث في كل شيء",
     "home": "الرئيسية",
     "recent": "الأخيرة",
@@ -79,7 +79,7 @@
     }
   },
   "home": {
-    "eyebrow": "ToolBox · يعمل داخل متصفحك",
+    "eyebrow": "LeelKit · يعمل داخل متصفحك",
     "headlinePart1": "كل ما تحتاج إليه.",
     "headlinePart2": "مباشرةً داخل",
     "headlineHighlight": "متصفحك.",
@@ -127,12 +127,12 @@
       "title": "سياسة الخصوصية",
       "subtitle": "تنفيذ على جهاز العميل بنسبة 100%. بلا رفع، بلا تحليلات، وبلا تتبع.",
       "promiseTitle": "ملفاتك لا تغادر هذا الجهاز أبداً",
-      "promiseBody": "يعالج ToolBox الصور وملفات PDF والصوت والفيديو وبيانات CSV/JSON والتشفير ومستندات LaTeX حصرياً داخل تبويب متصفحك باستخدام Web APIs وWebAssembly.",
+      "promiseBody": "يعالج LeelKit الصور وملفات PDF والصوت والفيديو وبيانات CSV/JSON والتشفير ومستندات LaTeX حصرياً داخل تبويب متصفحك باستخدام Web APIs وWebAssembly.",
       "storageTitle": "ما الذي يُحفَظ محلياً على جهازك",
       "storageItems": [
         "tb_theme وtb_locale وtb_sidebar_collapsed في localStorage لحفظ تفضيلات الواجهة.",
         "tb_favorites وtb_recents (حتى 50 أداة مفتوحة مؤخراً) في localStorage للتنقل السريع.",
-        "toolbox-local-db في IndexedDB لمشاريع LaTeX الاختيارية متعددة الملفات وحالة الملفات الأخيرة وحزم TeX Live WASM المخزنة مؤقتاً."
+        "leelkit-local-db في IndexedDB لمشاريع LaTeX الاختيارية متعددة الملفات وحالة الملفات الأخيرة وحزم TeX Live WASM المخزنة مؤقتاً."
       ],
       "manageBtn": "إدارة أو مسح البيانات المحلية في الإعدادات"
     },
@@ -148,7 +148,7 @@
       "workspaceTitle": "تفضيلات مساحة العمل",
       "sidebarLabel": "استخدام الشريط الجانبي المطوي المدمج على سطح المكتب",
       "dataTitle": "بيانات المتصفح المحلية",
-      "dataDesc": "يمسح جميع مفاتيح tb_* من localStorage ويحذف قاعدة بيانات toolbox-local-db في IndexedDB.",
+      "dataDesc": "يمسح جميع مفاتيح tb_* من localStorage ويحذف قاعدة بيانات leelkit-local-db في IndexedDB.",
       "clearDataBtn": "مسح جميع البيانات المحلية",
       "clearedNotice": "تم مسح جميع التفضيلات المحلية والمفضلة والسجل الأخير وبيانات IndexedDB.",
       "offlineTitle": "الوصول دون اتصال",
@@ -179,7 +179,7 @@
     "statusReady": "جاهز · تنفيذ محلي",
     "loadingTool": "جارٍ تحميل وحدة الأداة المحلية...",
     "toolUnavailableTitle": "وحدة الأداة بانتظار التحميل الدفعي",
-    "toolUnavailableDesc": "مسار هذه الأداة محجوز في فهرس ToolBox وسيعمل فور تحميل حزمة التصنيف الخاصة به.",
+    "toolUnavailableDesc": "مسار هذه الأداة محجوز في فهرس LeelKit وسيعمل فور تحميل حزمة التصنيف الخاصة به.",
     "favoriteAdd": "إضافة إلى المفضلة",
     "favoriteRemove": "إزالة من المفضلة"
   },

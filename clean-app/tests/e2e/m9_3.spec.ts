@@ -100,7 +100,7 @@ test('M9.3 serves all 19 pdf inspect/crypto/viewer routes HTTP 200 and runs inte
   await page.goto('/tools/pdf-viewer/');
   await page.getByRole('button', { name: 'Load Sample PDF', exact: true }).first().click();
   await expect(page.getByTestId('pdf-viewer-page-1')).toBeVisible();
-  await page.getByLabel('Search PDF text', { exact: true }).fill('ToolBox');
+  await page.getByLabel('Search PDF text', { exact: true }).fill('LeelKit');
   await expect(page.getByTestId('pdf-search-results')).toContainText('Found on');
 
   await page.goto('/tools/pdf-presentation/');
@@ -118,7 +118,7 @@ test('M9.3 serves all 19 pdf inspect/crypto/viewer routes HTTP 200 and runs inte
   const offlineRes = await page.goto('/tools/pdf-word-counter/');
   expect(offlineRes?.status()).toBe(200);
   await page.getByRole('button', { name: 'Load Sample PDF', exact: true }).first().click();
-  await expect(page.getByText('TOOLBOX ENGINEERING REPORT').first()).toBeVisible();
+  await expect(page.getByText('LEELKIT ENGINEERING REPORT').first()).toBeVisible();
 
   expect(consoleErrors).toEqual([]);
   expect(pageErrors).toEqual([]);

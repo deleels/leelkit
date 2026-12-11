@@ -1662,7 +1662,7 @@ export function createSampleDocxBytes(): Uint8Array {
   <w:body>
     <w:p>
       <w:pPr><w:pStyle w:val="Heading1"/></w:pPr>
-      <w:r><w:t>ToolBox Quarterly Architecture Brief</w:t></w:r>
+      <w:r><w:t>LeelKit Quarterly Architecture Brief</w:t></w:r>
     </w:p>
     <w:p>
       <w:r><w:t>This Word (.docx) document was parsed and typeset into a multi-page PDF </w:t></w:r>
@@ -1682,7 +1682,7 @@ export function createSampleDocxBytes(): Uint8Array {
       <w:r><w:t>Crisp vector typography via pdf-lib with automatic pagination.</w:t></w:r>
     </w:p>
     <w:p>
-      <w:r><w:rPr><w:i/></w:rPr><w:t>Generated offline by ToolBox.</w:t></w:r>
+      <w:r><w:rPr><w:i/></w:rPr><w:t>Generated offline by LeelKit.</w:t></w:r>
     </w:p>
   </w:body>
 </w:document>`;
@@ -2094,7 +2094,7 @@ export function createSamplePptxBytes(): Uint8Array {
     'ppt/slides/_rels/slide1.xml.rels': strToU8(makeSlideRels(1)),
     'ppt/slides/_rels/slide2.xml.rels': strToU8(makeSlideRels(2)),
     'ppt/notesSlides/notesSlide1.xml': strToU8(
-      makeNotes('Welcome! This sample deck demonstrates offline PPTX-to-PDF conversion inside ToolBox.')
+      makeNotes('Welcome! This sample deck demonstrates offline PPTX-to-PDF conversion inside LeelKit.')
     ),
     'ppt/notesSlides/notesSlide2.xml': strToU8(
       makeNotes('Emphasize that files stay on the user device at all times.')
@@ -2169,7 +2169,7 @@ export async function createSamplePdfBytes(): Promise<Uint8Array> {
 
   const p1 = pdfDoc.addPage([595.28, 841.89]);
   p1.drawRectangle({ x: 48, y: 740, width: 499, height: 52, color: rgb(1, 0.85, 0.3), borderColor: rgb(0.07, 0.07, 0.07), borderWidth: 2 });
-  p1.drawText('ToolBox Local PDF Sample', { x: 64, y: 760, size: 22, font: fontBold, color: rgb(0.07, 0.07, 0.07) });
+  p1.drawText('LeelKit Local PDF Sample', { x: 64, y: 760, size: 22, font: fontBold, color: rgb(0.07, 0.07, 0.07) });
 
   p1.drawText('Overview', { x: 48, y: 700, size: 15, font: fontBold, color: rgb(0.07, 0.07, 0.07) });
   p1.drawText(
@@ -2196,7 +2196,7 @@ export async function createSamplePdfBytes(): Promise<Uint8Array> {
 }
 
 export const M92_DEFAULT_SAMPLES = {
-  text: `ToolBox Local Text-to-PDF Sample
+  text: `LeelKit Local Text-to-PDF Sample
 
 Every line in this document is wrapped and paginated locally inside your browser using pdf-lib.
 
@@ -2204,7 +2204,7 @@ Key Features:
 - Instant A4 or US Letter layout
 - Selectable Helvetica, Times, or Courier typography
 - Automatic WinAnsi character normalization and page numbering`,
-  markdown: `# ToolBox Markdown to PDF
+  markdown: `# LeelKit Markdown to PDF
 
 Convert **Markdown** documents into cleanly typeset multi-page PDFs *entirely offline*.
 

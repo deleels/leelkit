@@ -80,9 +80,9 @@ function getDefaultSample(slug: TextToolSlug): string {
     case 'title-case':
       return 'a guide to building fast offline tools in the browser';
     case 'uppercase':
-      return 'Hello ToolBox! Everything runs locally.';
+      return 'Hello LeelKit! Everything runs locally.';
     case 'lowercase':
-      return 'HELLO TOOLBOX! EVERYTHING RUNS LOCALLY.';
+      return 'HELLO LEELKIT! EVERYTHING RUNS LOCALLY.';
     case 'camel-case':
     case 'pascal-case':
     case 'snake-case':
@@ -93,7 +93,7 @@ function getDefaultSample(slug: TextToolSlug): string {
     case 'case-converter':
       return 'userProfile_settings\nAPI response parser\nget-http-status-code';
     default:
-      return 'ToolBox — 100% Offline Text Lab 2026!';
+      return 'LeelKit — 100% Offline Text Lab 2026!';
   }
 }
 

@@ -94,8 +94,8 @@ export function FileCompareTool({ initialFile, onClearInitialFile }: { initialFi
   }, [mode, textDiff, binResult, setStatusText]);
 
   const loadSamples = () => {
-    const a = new File(['{\n  "name": "toolbox",\n  "version": 1,\n  "offline": true\n}\n'], 'config-v1.json', { type: 'application/json' });
-    const b = new File(['{\n  "name": "toolbox",\n  "version": 2,\n  "offline": true,\n  "target": "ext"\n}\n'], 'config-v2.json', { type: 'application/json' });
+    const a = new File(['{\n  "name": "leelkit",\n  "version": 1,\n  "offline": true\n}\n'], 'config-v1.json', { type: 'application/json' });
+    const b = new File(['{\n  "name": "leelkit",\n  "version": 2,\n  "offline": true,\n  "target": "ext"\n}\n'], 'config-v2.json', { type: 'application/json' });
     void loadIntoSlot('a', a);
     void loadIntoSlot('b', b);
   };

@@ -1,10 +1,10 @@
 {
   "meta": {
-    "homeTitle": "ToolBox — 548+ outils gratuits hors ligne dans le navigateur",
+    "homeTitle": "LeelKit — 548+ outils gratuits hors ligne dans le navigateur",
     "homeDescription": "Images, PDF, données, code, fichiers et LaTeX traités à 100 % localement dans votre navigateur. Zéro envoi, zéro suivi."
   },
   "nav": {
-    "brand": "ToolBox",
+    "brand": "LeelKit",
     "searchPlaceholder": "Tout rechercher",
     "home": "Accueil",
     "recent": "Récents",
@@ -79,7 +79,7 @@
     }
   },
   "home": {
-    "eyebrow": "ToolBox · EXÉCUTÉ DANS VOTRE NAVIGATEUR",
+    "eyebrow": "LeelKit · EXÉCUTÉ DANS VOTRE NAVIGATEUR",
     "headlinePart1": "TOUT CE DONT VOUS AVEZ BESOIN.",
     "headlinePart2": "DIRECTEMENT DANS VOTRE",
     "headlineHighlight": "NAVIGATEUR.",
@@ -127,12 +127,12 @@
       "title": "Politique de confidentialité",
       "subtitle": "Exécution 100 % côté client. Zéro envoi, zéro analytique, zéro suivi.",
       "promiseTitle": "Vos fichiers ne quittent jamais cet appareil",
-      "promiseBody": "ToolBox traite images, PDF, audio, vidéo, données CSV/JSON, cryptographie et documents LaTeX exclusivement dans votre onglet de navigateur grâce aux API Web et à WebAssembly.",
+      "promiseBody": "LeelKit traite images, PDF, audio, vidéo, données CSV/JSON, cryptographie et documents LaTeX exclusivement dans votre onglet de navigateur grâce aux API Web et à WebAssembly.",
       "storageTitle": "Ce qui est stocké localement sur votre appareil",
       "storageItems": [
         "tb_theme, tb_locale et tb_sidebar_collapsed dans localStorage pour les préférences d'interface.",
         "tb_favorites et tb_recents (jusqu'à 50 identifiants récents) dans localStorage pour une navigation rapide.",
-        "toolbox-local-db dans IndexedDB pour les projets LaTeX multi-fichiers optionnels, l'état des fichiers récents et les paquets TeX Live WASM mis en cache localement."
+        "leelkit-local-db dans IndexedDB pour les projets LaTeX multi-fichiers optionnels, l'état des fichiers récents et les paquets TeX Live WASM mis en cache localement."
       ],
       "manageBtn": "Gérer ou effacer les données locales dans les Paramètres"
     },
@@ -148,7 +148,7 @@
       "workspaceTitle": "Préférences de l'espace de travail",
       "sidebarLabel": "Barre latérale compacte réduite sur ordinateur",
       "dataTitle": "Données locales du navigateur",
-      "dataDesc": "Supprime toutes les clés tb_* de localStorage et efface la base IndexedDB toolbox-local-db.",
+      "dataDesc": "Supprime toutes les clés tb_* de localStorage et efface la base IndexedDB leelkit-local-db.",
       "clearDataBtn": "Effacer toutes les données locales",
       "clearedNotice": "Toutes les préférences locales, favoris, récents et données IndexedDB ont été effacés.",
       "offlineTitle": "Accès hors ligne",
@@ -179,7 +179,7 @@
     "statusReady": "Prêt · exécution locale",
     "loadingTool": "Chargement du module d'outil local...",
     "toolUnavailableTitle": "Module d'outil en attente de chargement",
-    "toolUnavailableDesc": "Cette route d'outil est réservée dans le catalogue ToolBox et s'active lorsque son lot de catégorie est chargé.",
+    "toolUnavailableDesc": "Cette route d'outil est réservée dans le catalogue LeelKit et s'active lorsque son lot de catégorie est chargé.",
     "favoriteAdd": "Ajouter aux favoris",
     "favoriteRemove": "Retirer des favoris"
   },

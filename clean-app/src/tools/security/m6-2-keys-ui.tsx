@@ -361,7 +361,7 @@ export function RsaKeyGeneratorView() {
 export function SshKeyGeneratorView() {
   const { setStatusText } = useToolShell();
   const [keyType, setKeyType] = useState<SshKeyTypeChoice>('ed25519');
-  const [comment, setComment] = useState('user@toolbox.local');
+  const [comment, setComment] = useState('user@leelkit.local');
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<GeneratedKeyPairResult | null>(null);
   const [error, setError] = useState<string | null>(null);

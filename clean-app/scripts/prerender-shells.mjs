@@ -7,7 +7,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, '..');
 const spreadsheetPdf = JSON.parse(fs.readFileSync(path.join(rootDir, 'src/i18n/spreadsheet-pdf.json'), 'utf8'));
 const distDir = path.join(rootDir, 'dist-web');
-// BASE_PATH is the path the site is served from, such as /toolbox/ for a GitHub Pages project
+// BASE_PATH is the path the site is served from, such as /leelkit/ for a GitHub Pages project
 // site. It must match the BASE_PATH given to vite build.
 const BASE = (() => {
   const trimmed = (process.env.BASE_PATH || '').trim().replace(/^\/+|\/+$/g, '');
@@ -16,7 +16,7 @@ const BASE = (() => {
 const withBase = (p) => `${BASE}${p.replace(/^\/+/, '')}`;
 
 // Public URL of the site, base path included, for canonical, hreflang and og:image URLs.
-// For example SITE_ORIGIN=https://you.github.io/toolbox. CI passes the GitHub Pages URL.
+// For example SITE_ORIGIN=https://you.github.io/leelkit. CI passes the GitHub Pages URL.
 const SITE_ORIGIN = (process.env.SITE_ORIGIN || `http://localhost:4173${BASE}`).replace(/\/+$/, '');
 
 if (!fs.existsSync(path.join(distDir, 'index.html'))) {
@@ -83,7 +83,7 @@ function getMetaForRoute(route, locale) {
   const dict = dicts[locale] || dicts.en;
   if (route === '/') {
     return {
-      title: dict?.meta?.homeTitle || 'ToolBox — 548+ Free Offline Browser Tools',
+      title: dict?.meta?.homeTitle || 'LeelKit — 548+ Free Offline Browser Tools',
       description:
         dict?.meta?.homeDescription ||
         'Images, PDFs, data, code, files, and LaTeX processed 100% locally in your browser. Zero uploads, zero tracking.'
@@ -94,10 +94,10 @@ function getMetaForRoute(route, locale) {
     const toolEntry = slug === 'xlsx-to-pdf' ? spreadsheetPdf[locale] : dict?.tools?.[slug] || dicts.en?.tools?.[slug];
     const name = toolEntry?.name || titleCaseSlug(slug);
     return {
-      title: `${name} — ToolBox`,
+      title: `${name} — LeelKit`,
       description:
         toolEntry?.shortDesc ||
-        `Free offline ${name} running directly in your browser with ToolBox. Nothing leaves your device.`
+        `Free offline ${name} running directly in your browser with LeelKit. Nothing leaves your device.`
     };
   }
   const pageKey = route.replace(/^\/|\/$/g, '');
@@ -108,8 +108,8 @@ function getMetaForRoute(route, locale) {
     dicts.en?.nav?.[pageKey] ||
     titleCaseSlug(pageKey);
   return {
-    title: `${label} — ToolBox`,
-    description: `${label} on ToolBox — 548+ private, 100% offline browser tools.`
+    title: `${label} — LeelKit`,
+    description: `${label} on LeelKit — 548+ private, 100% offline browser tools.`
   };
 }
 
@@ -317,7 +317,7 @@ self.addEventListener('fetch', (event) => {
 
 // The cache name changes whenever the file list or the worker code changes.
 const buildId = crypto.createHash('sha256').update(JSON.stringify(fullUrls)).update(swBody).digest('hex').slice(0, 12);
-const swSource = `const CACHE_NAME = 'toolbox-${buildId}';\n` + swBody;
+const swSource = `const CACHE_NAME = 'leelkit-${buildId}';\n` + swBody;
 fs.writeFileSync(path.join(distDir, 'sw.js'), swSource, 'utf8');
 const bytes = (list) =>
   list
@@ -326,5 +326,5 @@ const bytes = (list) =>
 console.log(
   `[prerender] Emitted ${shellCount} HTML shells, 404.html, .nojekyll, and sw.js ` +
     `(core ${coreUrls.length} files, ${(bytes(coreUrls) / 1048576).toFixed(2)} MB; ` +
-    `full ${fullUrls.length} files, ${(bytes(fullUrls) / 1048576).toFixed(2)} MB; cache toolbox-${buildId}; base ${BASE}).`
+    `full ${fullUrls.length} files, ${(bytes(fullUrls) / 1048576).toFixed(2)} MB; cache leelkit-${buildId}; base ${BASE}).`
 );

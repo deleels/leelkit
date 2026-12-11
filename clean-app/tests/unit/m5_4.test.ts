@@ -219,7 +219,7 @@ describe('M5.4 QR & Barcode engine', () => {
     expect(normalizeBarcodeInput('590123412345', 'EAN13').normalizedValue).toBe('5901234123457');
     expect(() => normalizeBarcodeInput('5901234123459', 'EAN13')).toThrow(/check digit/i);
 
-    const code128 = renderBarcodeSvg('TOOLBOX-2026', 'CODE128', { displayValue: false });
+    const code128 = renderBarcodeSvg('LEELKIT-2026', 'CODE128', { displayValue: false });
     expect(code128.svg).toContain('<svg');
     expect(code128.svg).toContain('<rect');
 

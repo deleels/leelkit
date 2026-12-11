@@ -26,7 +26,7 @@ export function CodeToImageWorkspace({
 
   const [code, setCode] = useState(CODE_IMAGE_SAMPLE);
   const [language, setLanguage] = useState<CodeImageLanguage>('auto');
-  const [themeId, setThemeId] = useState<CodeImageThemeId>('toolbox-dark');
+  const [themeId, setThemeId] = useState<CodeImageThemeId>('leelkit-dark');
   const [backgroundId, setBackgroundId] = useState<CodeImageBackgroundId>('sunset');
   const [title, setTitle] = useState('tool-result.ts');
   const [windowStyle, setWindowStyle] = useState<CodeWindowStyle>('macos');
