@@ -71,6 +71,8 @@ export interface ImageCompressStats {
   pageCount: number;
   imagesFound: number;
   imagesRecompressed: number;
+  /** Images already at or below the target DPI, so only re-encoding could help. */
+  imagesAtTarget: number;
   skipped: Partial<Record<SkipReason, number>>;
 }
 
@@ -634,6 +636,7 @@ export async function compressPdfImages(pdfBytes: Uint8Array, options: ImageComp
   let recompressed = 0;
   let done = 0;
   const skipped: Partial<Record<SkipReason, number>> = {};
+  let atTarget = 0;
   const skip = (reason: SkipReason) => { skipped[reason] = (skipped[reason] ?? 0) + 1; };
   const shrunkMasks = new Set<string>();
   const total = images.length - smaskRefs.size;
@@ -667,6 +670,7 @@ export async function compressPdfImages(pdfBytes: Uint8Array, options: ImageComp
   const targetSize = (ref: PDFRef, width: number, height: number) => {
     const cap = caps.get(ref.toString()) ?? fallback;
     const ratio = Math.min(1, cap.w / width, cap.h / height);
+    if (ratio >= 0.95) atTarget++;
     return { w: Math.max(1, Math.round(width * ratio)), h: Math.max(1, Math.round(height * ratio)) };
   };
 
@@ -722,5 +726,5 @@ export async function compressPdfImages(pdfBytes: Uint8Array, options: ImageComp
   pruneUnneededObjects(doc, options.pruneMetadata !== false);
   deflateUncompressedStreams(doc);
   const bytes = await doc.save({ useObjectStreams: true, addDefaultPage: false });
-  return { bytes, pageCount: doc.getPageCount(), imagesFound: total, imagesRecompressed: recompressed, skipped };
+  return { bytes, pageCount: doc.getPageCount(), imagesFound: total, imagesRecompressed: recompressed, imagesAtTarget: atTarget, skipped };
 }

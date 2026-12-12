@@ -389,7 +389,13 @@ export function PdfCompressTool({ initialFile, onClearInitialFile }: PdfToolProp
   const presetHint = COMPRESS_PRESETS.find(([id]) => id === preset)?.[2];
 
   const summary = (res: CompressPdfResult) => {
-    if (res.keptOriginal) return `${pdf.fileName} is already as small as this preset can make it. The original file is kept.`;
+    const lowDpi = res.imagesFound && res.imagesAtTarget && res.imagesAtTarget / res.imagesFound >= 0.5 && res.savingsPct < 25;
+    const hint = !lowDpi
+      ? ''
+      : res.mode === 'ebook'
+        ? ` Most images are already at ${dpi} DPI or lower, so they can only be re-encoded. Try Strong for a much smaller file.`
+        : ` Most images are already at ${dpi} DPI or lower. Lower the Target DPI or JPEG Quality for a smaller file.`;
+    if (res.keptOriginal) return `${pdf.fileName} is already as small as this preset can make it. The original file is kept.${hint}`;
     const images = res.imagesFound !== undefined ? ` Shrank ${res.imagesRecompressed} of ${res.imagesFound} images.` : '';
     const s = res.skipped ?? {};
     const labels: Array<[number | undefined, string]> = [
@@ -401,7 +407,7 @@ export function PdfCompressTool({ initialFile, onClearInitialFile }: PdfToolProp
     ];
     const left = labels.filter(([n]) => n).map(([n, label]) => `${n} ${label}`);
     const leftText = left.length ? ` Left as is: ${left.join(', ')}.` : '';
-    return `Compressed ${pdf.fileName}: ${res.savingsPct}% smaller.${images}${leftText}`;
+    return `Compressed ${pdf.fileName}: ${res.savingsPct}% smaller.${images}${leftText}${hint}`;
   };
 
   return (

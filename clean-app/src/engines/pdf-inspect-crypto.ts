@@ -590,6 +590,8 @@ export interface CompressPdfResult {
   imagesRecompressed?: number;
   /** True when compression could not beat the original, so the original bytes are returned. */
   keptOriginal?: boolean;
+  /** Images already at or below the target DPI (image presets only). */
+  imagesAtTarget?: number;
   /** Images left as is, by reason (image presets only). */
   skipped?: Partial<Record<SkipReason, number>>;
 }
@@ -700,6 +702,7 @@ export async function compressPdf(
     return finishCompression(pdfBytes, stats.bytes, stats.pageCount, preset, {
       imagesFound: stats.imagesFound,
       imagesRecompressed: stats.imagesRecompressed,
+      imagesAtTarget: stats.imagesAtTarget,
       skipped: stats.skipped
     });
   }
