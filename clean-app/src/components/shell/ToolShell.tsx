@@ -250,11 +250,16 @@ export function ToolShell({
   onNavigate,
   onHeaderActionsChange
 }: ToolShellProps) {
-  const { t, toolMeta } = useT();
+  const { t, toolMeta, modeMeta, locale } = useT();
   const [statusText, setStatusText] = useState<string>('');
   // A grouped tool renders the definition of its active mode, so each mode keeps its own component.
   const modeSlug = activeMode && tool.modes?.includes(activeMode) ? activeMode : tool.slug;
   const modeTool = useMemo(() => getModeDefinition(modeSlug) ?? tool, [modeSlug, tool]);
+  // File types this tool opens, from its extensions, for the About section.
+  const acceptedTypes = useMemo(() => {
+    const extensions = [...new Set((tool.accepts?.extensions ?? []).map((ext) => ext.replace(/^\./, '').toUpperCase()))];
+    return extensions.length > 18 ? [...extensions.slice(0, 18), `+${extensions.length - 18}`] : extensions;
+  }, [tool]);
 
   // A component that is already loaded renders at once, so switching tabs shows no loading state.
   const [ToolComponent, setToolComponent] = useState<ToolComponentType | null>(() =>
@@ -416,32 +421,51 @@ export function ToolShell({
           <span className="text-[var(--ink-muted)]">{t('toolShell.statusFooter')}</span>
         </div>
 
-        {/* 3-Step How To Use + 6 Related Tools */}
+        {/* About this tool: its modes and the files it opens, then related tools */}
         <div className="px-4 sm:px-6 py-8 max-w-6xl w-full mx-auto space-y-8">
           <section
-            aria-labelledby="how-to-use-heading"
-            className="p-5 sm:p-6 bg-[var(--surface)] jk-surface"
+            aria-labelledby="about-tool-heading"
+            className="p-5 sm:p-6 bg-[var(--surface)] jk-surface space-y-4"
           >
-            <h2 id="how-to-use-heading" className="text-lg font-extrabold uppercase tracking-tight mb-4">
-              {t('toolShell.howToUseHeading')} · {meta.name}
+            <h2 id="about-tool-heading" className="text-lg font-extrabold uppercase tracking-tight">
+              {t('toolShell.aboutHeading')} · {meta.name}
             </h2>
-            <p className="text-sm text-[var(--ink-muted)] mb-5">{meta.shortDesc}</p>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              {[
-                { title: t('toolShell.step1Title'), desc: t('toolShell.step1Desc') },
-                { title: t('toolShell.step2Title'), desc: t('toolShell.step2Desc') },
-                { title: t('toolShell.step3Title'), desc: t('toolShell.step3Desc') }
-              ].map((step) => (
-                <div
-                  key={step.title}
-                  className="p-4 bg-[var(--bg-subtle)]"
-                  style={{ border: 'var(--border)', borderRadius: 'var(--radius-sm)' }}
-                >
-                  <h3 className="text-sm font-extrabold mb-1">{step.title}</h3>
-                  <p className="text-xs text-[var(--ink-muted)] leading-relaxed">{step.desc}</p>
-                </div>
-              ))}
-            </div>
+            <p className="text-sm text-[var(--ink-muted)]">{meta.shortDesc}</p>
+            {acceptedTypes.length > 0 && (
+              <p className="text-xs font-mono-jk">
+                <span className="font-extrabold">{t('toolShell.opensLabel')}:</span> {acceptedTypes.join(', ')}
+              </p>
+            )}
+            {(tool.modes?.length ?? 0) > 1 && (
+              <>
+                <h3 className="text-sm font-extrabold">{t('toolShell.modesHeading', { count: tool.modes!.length })}</h3>
+                <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+                  {tool.modes!.map((slug) => {
+                    const active = slug === modeSlug;
+                    return (
+                      <li key={slug}>
+                        <a
+                          href={withBasePath(buildRoutePath(`/tools/${slug}/`, locale))}
+                          aria-current={active ? 'page' : undefined}
+                          onMouseEnter={() => prefetchTool(slug)}
+                          onClick={(event) => {
+                            if (event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return;
+                            event.preventDefault();
+                            if (!active) onNavigate(`/tools/${slug}/`);
+                            window.scrollTo({ top: 0, behavior: 'smooth' });
+                          }}
+                          className={`block h-full p-3 ${active ? 'bg-[var(--accent-yellow)] text-[#111111]' : 'bg-[var(--bg-subtle)] hover:bg-[var(--surface)]'}`}
+                          style={{ border: 'var(--border)', borderRadius: 'var(--radius-sm)' }}
+                        >
+                          <span className="block text-sm font-extrabold">{modeMeta(slug).name}</span>
+                          <span className={`block text-xs leading-relaxed ${active ? '' : 'text-[var(--ink-muted)]'}`}>{modeMeta(slug).shortDesc}</span>
+                        </a>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </>
+            )}
           </section>
 
           {related.length > 0 && (
