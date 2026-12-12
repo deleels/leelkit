@@ -27,6 +27,7 @@ import {
   prefetchTool
 } from '../../tools/registry';
 import { CategoryIcon } from '../layout/Icons';
+import { buildRoutePath, withBasePath } from '../../utils/router';
 
 export interface ToolShellContextValue {
   setStatusText: (text: string) => void;
@@ -167,12 +168,13 @@ interface ToolModeTabsProps {
 }
 
 function ToolModeTabs({ tool, activeMode, onNavigate }: ToolModeTabsProps) {
-  const { modeMeta, toolMeta } = useT();
+  const { modeMeta, toolMeta, locale } = useT();
   const listRef = useRef<HTMLUListElement>(null);
   const modes = tool.modes ?? [];
   if (modes.length < 2) return null;
 
-  // Arrow keys, Home and End move between tabs, as the WAI-ARIA tabs pattern describes.
+  // Each mode has its own URL, so the tabs are links in a navigation landmark.
+  // Arrow keys, Home and End move between them.
   const onKeyDown = (event: React.KeyboardEvent<HTMLUListElement>) => {
     const index = modes.indexOf(activeMode);
     const step = event.key === 'ArrowRight' || event.key === 'ArrowDown' ? 1 : -1;
@@ -188,24 +190,25 @@ function ToolModeTabs({ tool, activeMode, onNavigate }: ToolModeTabsProps) {
     event.preventDefault();
     onNavigate(`/tools/${modes[next]}/`);
     requestAnimationFrame(() => {
-      listRef.current?.querySelectorAll<HTMLButtonElement>('[role="tab"]')[next]?.focus();
+      listRef.current?.querySelectorAll<HTMLAnchorElement>('a')[next]?.focus();
     });
   };
 
   return (
     <nav aria-label={toolMeta(tool.slug).name} className="mb-3 sm:mb-4">
-      <ul ref={listRef} role="tablist" onKeyDown={onKeyDown} className="flex flex-wrap gap-1.5">
+      <ul ref={listRef} onKeyDown={onKeyDown} className="flex flex-wrap gap-1.5">
         {modes.map((slug) => {
           const active = slug === activeMode;
           return (
-            <li key={slug} role="presentation">
-              <button
-                type="button"
-                role="tab"
-                aria-selected={active}
-                tabIndex={active ? 0 : -1}
+            <li key={slug}>
+              <a
+                href={withBasePath(buildRoutePath(`/tools/${slug}/`, locale))}
+                aria-current={active ? 'page' : undefined}
                 onMouseEnter={() => prefetchTool(slug)}
-                onClick={() => {
+                onClick={(event) => {
+                  // Let modified clicks open a new tab; a plain click switches in place.
+                  if (event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return;
+                  event.preventDefault();
                   if (!active) onNavigate(`/tools/${slug}/`);
                 }}
                 className={`inline-block px-2.5 py-1 text-xs font-bold cursor-pointer ${
@@ -216,7 +219,7 @@ function ToolModeTabs({ tool, activeMode, onNavigate }: ToolModeTabsProps) {
                 style={{ border: 'var(--border)', borderRadius: 'var(--radius-sm)' }}
               >
                 {modeMeta(slug).name}
-              </button>
+              </a>
             </li>
           );
         })}

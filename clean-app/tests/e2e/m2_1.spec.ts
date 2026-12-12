@@ -96,8 +96,8 @@ test('M2.1 verifies all 17 non-tool routes, Cmd+K search, theme persistence, RTL
   );
   expect(overflow).toBe(false);
 
-  // Switch back to English (the label is now in Arabic) and verify SW offline reload retains dark theme & favorites
-  await page.getByLabel('اختر اللغة').selectOption('en');
+  // Switch back to English (the label is now in Indonesian) and verify SW offline reload retains dark theme & favorites
+  await page.getByLabel('Pilih bahasa').selectOption('en');
   await page.evaluate(async () => {
     if ('serviceWorker' in navigator) {
       await navigator.serviceWorker.ready;
