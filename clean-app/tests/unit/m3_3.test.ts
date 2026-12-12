@@ -237,3 +237,23 @@ describe('LaTeX syntax highlighting', () => {
     expect(tokenizeLatexLine('a \\\\ b').find((t) => t.text === '\\\\')?.kind).toBe('command');
   });
 });
+
+describe('LaTeX online packages', () => {
+  it('stays offline by default and uses packages.siglum.org only when allowed', async () => {
+    const { getBusyTexConfig, SIGLUM_RELEASE_URL } = await import('../../src/engines/latex');
+    const offline = getBusyTexConfig();
+    expect(offline.enableCtan).toBe(false);
+    expect(offline.ctanProxyUrl).toBeNull();
+    const online = getBusyTexConfig(true);
+    expect(online.enableCtan).toBe(true);
+    expect(online.ctanProxyUrl).toBe(SIGLUM_RELEASE_URL);
+    expect(online.xzwasmUrl).toMatch(/\/tex\/xzwasm\.js$/);
+  });
+
+  it('lists the files a failed compile could not find', async () => {
+    const { findMissingTexFiles } = await import('../../src/engines/latex');
+    const log = "! LaTeX Error: File `tikz.sty' not found.\n! LaTeX Error: File `siunitx.sty' not found.\n! LaTeX Error: File `tikz.sty' not found.";
+    expect(findMissingTexFiles(log)).toEqual(['tikz.sty', 'siunitx.sty']);
+    expect(findMissingTexFiles('Output written on main.pdf')).toEqual([]);
+  });
+});

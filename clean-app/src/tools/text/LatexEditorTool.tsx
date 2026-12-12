@@ -18,6 +18,7 @@ import {
   createLatexCompiler,
   exportLatexProjectZip,
   extractLatexOutline,
+  findMissingTexFiles,
   idbDeleteLatexProject,
   idbGetAllLatexProjects,
   idbSaveLatexProject,
@@ -31,6 +32,7 @@ import {
 
 const NOTICE_DISMISS_KEY = 'tb_latex_notice_dismissed';
 const ACTIVE_PROJECT_KEY = 'tb_latex_active_project';
+const ONLINE_PACKAGES_KEY = 'tb_latex_online_packages';
 const TOKEN_CLS = {
   plain: '',
   comment: 'text-emerald-600 dark:text-emerald-400 italic',
@@ -63,6 +65,17 @@ export default function LatexEditorTool({ initialFile, onClearInitialFile }: Too
     try { return localStorage.getItem(NOTICE_DISMISS_KEY) === '1'; } catch { return false; }
   });
   const [engine, setEngine] = useState<LatexEngineChoice>('pdflatex');
+  // Off by default: compiles use only the staged TeX files. When on, missing packages are
+  // downloaded from packages.siglum.org. "Remember" stores the choice in this browser.
+  const [onlinePackages, setOnlinePackages] = useState<boolean>(() => {
+    try { return localStorage.getItem(ONLINE_PACKAGES_KEY) === '1'; } catch { return false; }
+  });
+  const [rememberOnline, setRememberOnline] = useState<boolean>(() => {
+    try { return localStorage.getItem(ONLINE_PACKAGES_KEY) === '1'; } catch { return false; }
+  });
+  const onlinePackagesRef = useRef(onlinePackages);
+  onlinePackagesRef.current = onlinePackages;
+  const compilerOnlineRef = useRef(false);
   const [autoCompile, setAutoCompile] = useState(false);
   const [zoom, setZoom] = useState(1);
   const [compiling, setCompiling] = useState(false);
@@ -85,6 +98,7 @@ export default function LatexEditorTool({ initialFile, onClearInitialFile }: Too
   const codeLines = useMemo(() => currentCode.split('\n'), [currentCode]);
   const outline = useMemo(() => extractLatexOutline(project.files[project.mainFile] ?? ''), [project]);
   const diagnostics = useMemo(() => parseTexDiagnostics(compileLog), [compileLog]);
+  const missingFiles = useMemo(() => findMissingTexFiles(compileLog), [compileLog]);
   const errorCount = diagnostics.filter((d) => d.severity === 'error').length;
   const warningCount = diagnostics.filter((d) => d.severity === 'warning').length;
 
@@ -172,13 +186,20 @@ export default function LatexEditorTool({ initialFile, onClearInitialFile }: Too
     setCompiling(true);
     setProgressMsg('Initializing local BusyTeX WASM engine...');
     setStatusText('Compiling LaTeX locally...');
+    setCompileLog('');
 
     try {
+      const wantOnline = onlinePackagesRef.current;
+      if (compilerRef.current && compilerOnlineRef.current !== wantOnline) {
+        compilerRef.current.unload();
+        compilerRef.current = null;
+      }
       if (!compilerRef.current) {
         compilerRef.current = createLatexCompiler({
           onLog: (msg) => setCompileLog((prev) => (prev ? `${prev}\n${msg}` : msg)),
           onProgress: (_stage, detail) => { if (detail) setProgressMsg(detail); }
-        });
+        }, wantOnline);
+        compilerOnlineRef.current = wantOnline;
       }
       await compilerRef.current.init();
       const mainSource = project.files[project.mainFile] ?? '';
@@ -198,6 +219,7 @@ export default function LatexEditorTool({ initialFile, onClearInitialFile }: Too
         const copy = new Uint8Array(result.pdf.byteLength);
         copy.set(result.pdf);
         setPdfBytes(copy);
+        setShowRawLog(false);
         setProgressMsg(`Compiled ${(copy.byteLength / 1024).toFixed(1)} KB PDF locally`);
         setStatusText(`PDF compiled (${(copy.byteLength / 1024).toFixed(1)} KB) · 0 uploads`);
       } else {
@@ -493,11 +515,25 @@ export default function LatexEditorTool({ initialFile, onClearInitialFile }: Too
                 <span>{compiling ? 'Compiling...' : 'Compile'}</span>
               </button>
               <div className="inline-flex border-2 border-[var(--ink)] rounded overflow-hidden bg-[var(--surface)]">
-                {(['pdflatex', 'xelatex', 'bibtex'] as const).map((eng) => (
-                  <button key={eng} type="button" onClick={() => setEngine(eng)} className={`px-2 py-1 text-[11px] font-extrabold cursor-pointer ${engine === eng ? 'bg-[var(--ink)] text-[var(--surface)]' : ''}`}>
-                    {eng === 'pdflatex' ? 'pdfLaTeX' : eng === 'xelatex' ? 'XeLaTeX' : 'BibTeX'}
-                  </button>
-                ))}
+                <button
+                  type="button"
+                  aria-pressed={engine !== 'xelatex'}
+                  title="pdfLaTeX. BibTeX runs automatically when the document has a bibliography."
+                  onClick={() => setEngine('pdflatex')}
+                  className="px-2 py-1 text-[11px] font-extrabold cursor-pointer bg-[var(--ink)] text-[var(--surface)]"
+                >
+                  pdfLaTeX
+                </button>
+                {/* XeTeX in the current engine build aborts at startup ("cannot read font names"),
+                    so the button stays visible but disabled until the engine is fixed upstream. */}
+                <button
+                  type="button"
+                  disabled
+                  title="XeLaTeX does not start in this TeX engine build yet. pdfLaTeX handles most documents, including accented text with \usepackage[T1]{fontenc}."
+                  className="px-2 py-1 text-[11px] font-extrabold opacity-50 cursor-not-allowed"
+                >
+                  XeLaTeX
+                </button>
               </div>
               <button type="button" role="switch" aria-checked={autoCompile} onClick={() => setAutoCompile((v) => !v)} className={`px-2 py-1 text-[11px] font-extrabold border-2 border-[var(--ink)] rounded cursor-pointer ${autoCompile ? 'bg-[var(--accent-mint)] text-[#111111]' : 'bg-[var(--surface)]'}`}>
                 Auto {autoCompile ? 'ON' : 'OFF'}
@@ -523,6 +559,42 @@ export default function LatexEditorTool({ initialFile, onClearInitialFile }: Too
             )}
           </div>
 
+          {missingFiles.length > 0 && !compiling && (
+            <div className="p-3 space-y-2 bg-[var(--accent-yellow)] text-[#111111] text-xs border-t-2 border-[var(--ink)]" data-testid="latex-missing-packages">
+              <p className="font-bold">
+                {onlinePackages
+                  ? `Could not find ${missingFiles.join(', ')}, even on packages.siglum.org. Check the package name.`
+                  : `${missingFiles.join(', ')} ${missingFiles.length === 1 ? 'is' : 'are'} not in the offline TeX files.`}
+              </p>
+              {!onlinePackages && (
+                <>
+                  <p>LeelKit can download the package from packages.siglum.org. Only the package name is sent; your document stays in this browser. Downloaded packages are cached for offline use.</p>
+                  <div className="flex flex-wrap items-center gap-3">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onlinePackagesRef.current = true;
+                        setOnlinePackages(true);
+                        try {
+                          if (rememberOnline) localStorage.setItem(ONLINE_PACKAGES_KEY, '1');
+                        } catch { /* ignore */ }
+                        void handleCompile();
+                      }}
+                      className="inline-flex items-center gap-1 px-2.5 py-1 font-extrabold bg-[var(--surface)] text-[var(--ink)] jk-tactile-sm cursor-pointer rounded"
+                    >
+                      <Download className="w-3.5 h-3.5" aria-hidden="true" />
+                      <span>Download and compile</span>
+                    </button>
+                    <label className="inline-flex items-center gap-1.5 font-bold cursor-pointer">
+                      <input type="checkbox" checked={rememberOnline} onChange={(e) => setRememberOnline(e.target.checked)} />
+                      Always download missing packages
+                    </label>
+                  </div>
+                </>
+              )}
+            </div>
+          )}
+
           {showRawLog && (
             <div className="max-h-48 overflow-auto p-3 bg-[#111111] text-[#f4f0e8] font-mono-jk text-[11px] whitespace-pre-wrap border-t-2 border-[var(--ink)]">
               {compileLog || 'No compiler output yet.'}
@@ -534,9 +606,30 @@ export default function LatexEditorTool({ initialFile, onClearInitialFile }: Too
               {errorCount > 0 && <AlertTriangle className="w-3.5 h-3.5 text-[var(--accent-coral)]" />}
               <span>{errorCount} errors · {warningCount} warnings{pageCount > 0 ? ` · ${pageCount} ${pageCount === 1 ? 'page' : 'pages'}` : ''}</span>
             </span>
-            <button type="button" onClick={() => setShowRawLog((v) => !v)} className="inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-bold bg-[var(--bg-subtle)] border border-[var(--ink)] rounded cursor-pointer">
-              <Terminal className="w-3 h-3" /><span>{showRawLog ? 'Hide log' : 'Raw log'}</span>
-            </button>
+            <span className="inline-flex items-center gap-1.5">
+              <button
+                type="button"
+                role="switch"
+                aria-checked={onlinePackages}
+                title="Download packages missing from the offline TeX files from packages.siglum.org"
+                onClick={() => {
+                  const next = !onlinePackages;
+                  onlinePackagesRef.current = next;
+                  setOnlinePackages(next);
+                  setRememberOnline(next);
+                  try {
+                    if (next) localStorage.setItem(ONLINE_PACKAGES_KEY, '1');
+                    else localStorage.removeItem(ONLINE_PACKAGES_KEY);
+                  } catch { /* ignore */ }
+                }}
+                className={`px-2 py-0.5 text-[11px] font-bold border border-[var(--ink)] rounded cursor-pointer ${onlinePackages ? 'bg-[var(--accent-mint)] text-[#111111]' : 'bg-[var(--bg-subtle)]'}`}
+              >
+                Online packages {onlinePackages ? 'ON' : 'OFF'}
+              </button>
+              <button type="button" onClick={() => setShowRawLog((v) => !v)} className="inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-bold bg-[var(--bg-subtle)] border border-[var(--ink)] rounded cursor-pointer">
+                <Terminal className="w-3 h-3" /><span>{showRawLog ? 'Hide log' : 'Raw log'}</span>
+              </button>
+            </span>
           </div>
         </section>
       </div>

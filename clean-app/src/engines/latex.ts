@@ -6,6 +6,7 @@ import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate';
 import * as pdfjsLib from 'pdfjs-dist';
 import { openLocalDb } from '../state/preferences';
 import { resolveAssetUrl } from '../utils/assets';
+import siglumRelease from './siglum-release.json';
 
 // ---------------------------------------------------------------------------
 // 4. BusyTeX / Siglum LaTeX Compiler Bridge (MV3 CSP & Offline Safe)
@@ -16,21 +17,39 @@ export interface BusyTexConfig {
   wasmUrl: string;
   jsUrl: string;
   bundlesUrl: string;
-  enableCtan: false;
+  xzwasmUrl: string;
+  enableCtan: boolean;
   enableLazyFS: false;
-  ctanProxyUrl: null;
+  ctanProxyUrl: string | null;
 }
 
-export function getBusyTexConfig(): BusyTexConfig {
+/** The TeX Live release the staged bundles come from. Packages outside them come from here. */
+export const SIGLUM_RELEASE_URL = `https://packages.siglum.org/releases/${siglumRelease.releaseId}`;
+
+/**
+ * Compiler settings. By default the compiler uses only the TeX files staged with the app and
+ * makes no network requests. With allowOnlinePackages, a package missing from those files is
+ * downloaded from packages.siglum.org. Only the package name is sent, never the document.
+ */
+export function getBusyTexConfig(allowOnlinePackages = false): BusyTexConfig {
   return {
     workerUrl: resolveAssetUrl('/tex/tex-worker.js'),
     wasmUrl: resolveAssetUrl('/tex/wasm/busytex.wasm'),
     jsUrl: resolveAssetUrl('/tex/wasm/busytex.js'),
     bundlesUrl: resolveAssetUrl('/tex/bundles').replace(/\/+$/, ''),
-    enableCtan: false,
+    xzwasmUrl: resolveAssetUrl('/tex/xzwasm.js'),
+    enableCtan: allowOnlinePackages,
     enableLazyFS: false,
-    ctanProxyUrl: null
+    ctanProxyUrl: allowOnlinePackages ? SIGLUM_RELEASE_URL : null
   };
+}
+
+/** Returns the TeX files a failed compile could not find, such as tikz.sty. */
+export function findMissingTexFiles(log: string): string[] {
+  const found = new Set<string>();
+  for (const match of log.matchAll(/File [`'"]([^'"`\s]+)'? not found/g)) found.add(match[1]);
+  for (const match of log.matchAll(/I can't find file [`'"]([^'"`\s]+)'/g)) found.add(match[1]);
+  return [...found];
 }
 
 export interface LatexDiagnostic {
@@ -118,8 +137,11 @@ export interface LatexCompileCallbacks {
   onProgress?: (stage: string, detail: string) => void;
 }
 
-export function createLatexCompiler(callbacks: LatexCompileCallbacks = {}): SiglumCompiler {
-  const cfg = getBusyTexConfig();
+export function createLatexCompiler(
+  callbacks: LatexCompileCallbacks = {},
+  allowOnlinePackages = false
+): SiglumCompiler {
+  const cfg = getBusyTexConfig(allowOnlinePackages);
   return new SiglumCompiler({
     workerUrl: cfg.workerUrl,
     wasmUrl: cfg.wasmUrl,
@@ -127,7 +149,8 @@ export function createLatexCompiler(callbacks: LatexCompileCallbacks = {}): Sigl
     bundlesUrl: cfg.bundlesUrl,
     enableCtan: cfg.enableCtan,
     enableLazyFS: cfg.enableLazyFS,
-    ctanProxyUrl: cfg.ctanProxyUrl as unknown as string,
+    ctanProxyUrl: cfg.ctanProxyUrl ?? undefined,
+    xzwasmUrl: cfg.xzwasmUrl,
     onLog: callbacks.onLog,
     onProgress: callbacks.onProgress
   });
