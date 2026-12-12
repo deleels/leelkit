@@ -160,14 +160,15 @@ function ToolModeTabs({ tool, activeMode, onNavigate }: ToolModeTabsProps) {
   if (modes.length < 2) return null;
   return (
     <nav aria-label={toolMeta(tool.slug).name} className="mb-3 sm:mb-4">
-      <ul className="flex flex-wrap gap-1.5">
+      <ul role="tablist" className="flex flex-wrap gap-1.5">
         {modes.map((slug) => {
           const active = slug === activeMode;
           return (
-            <li key={slug}>
+            <li key={slug} role="presentation">
               <button
                 type="button"
-                aria-current={active ? 'page' : undefined}
+                role="tab"
+                aria-selected={active}
                 onClick={() => {
                   if (!active) onNavigate(`/tools/${slug}/`);
                 }}
