@@ -1,12 +1,12 @@
 import type { ToolComponentProps } from '../../types/tool';
-import { CodeToImageWorkspace } from './m4-5-code-image';
-import {
-  BrowserInfoWorkspace,
-  KeyboardTesterWorkspace,
-  UserAgentWorkspace
-} from './m4-5-inspectors';
-import { MockDataWorkspace } from './m4-5-mock-data';
-import { PlaygroundWorkspace } from './m4-5-playground';
+import { lazyComponent } from '../../utils/lazy-component';
+
+const CodeToImageWorkspace = lazyComponent(() => import('./m4-5-code-image').then((m) => m.CodeToImageWorkspace));
+const BrowserInfoWorkspace = lazyComponent(() => import('./m4-5-inspectors').then((m) => m.BrowserInfoWorkspace));
+const KeyboardTesterWorkspace = lazyComponent(() => import('./m4-5-inspectors').then((m) => m.KeyboardTesterWorkspace));
+const UserAgentWorkspace = lazyComponent(() => import('./m4-5-inspectors').then((m) => m.UserAgentWorkspace));
+const MockDataWorkspace = lazyComponent(() => import('./m4-5-mock-data').then((m) => m.MockDataWorkspace));
+const PlaygroundWorkspace = lazyComponent(() => import('./m4-5-playground').then((m) => m.PlaygroundWorkspace));
 
 export default function BatchM45Ui({ tool, initialFile, onClearInitialFile }: ToolComponentProps) {
   switch (tool.slug) {

@@ -4,10 +4,12 @@ import type { ToolComponentProps } from '../../types/tool';
 import { useToolShell } from '../../components/shell/ToolShell';
 import type { DocSlug } from '../../engines/document-pdf-gen';
 import { M55_CURRENCIES, type M55ResultMeta } from './m5-5-shared';
-import { M55DocStudio } from './m5-5-doc-studio';
 import { M55CalcCommercePanel, type CommerceCalcMode } from './m5-5-calc-commerce';
 import { M55CalcAdsPanel, type AdsCalcMode } from './m5-5-calc-ads';
 import { M55CalcCompPanel, type CompCalcMode } from './m5-5-calc-comp';
+import { lazyComponent } from '../../utils/lazy-component';
+
+const M55DocStudio = lazyComponent(() => import('./m5-5-doc-studio').then((m) => m.M55DocStudio));
 
 const DOC_SLUGS = new Set<string>([
   'bill-generator',

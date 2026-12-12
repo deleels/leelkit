@@ -215,10 +215,38 @@ self.addEventListener('install', (event) => {
   );
 });
 
+// Files under assets/ have a content hash in their name, so a copy cached by an older version is
+// still correct. Move the ones this version still uses into the new cache before deleting old
+// caches, so an update keeps the user's offline download and does not fetch unchanged files again.
+const ASSET_PREFIX = BASE + 'assets/';
+const FULL_URL_SET = new Set(FULL_URLS);
+
+async function carryOverAssets(oldKeys) {
+  const cache = await caches.open(CACHE_NAME);
+  for (const key of oldKeys) {
+    const old = await caches.open(key);
+    for (const req of await old.keys()) {
+      const pathname = new URL(req.url).pathname;
+      if (!pathname.startsWith(ASSET_PREFIX) || !FULL_URL_SET.has(pathname)) continue;
+      if (await cache.match(req, { ignoreVary: true })) continue;
+      const res = await old.match(req, { ignoreVary: true });
+      if (res) await cache.put(req, res);
+    }
+  }
+}
+
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))))
+      .then(async (keys) => {
+        const oldKeys = keys.filter((k) => k !== CACHE_NAME && k.startsWith('leelkit-'));
+        try {
+          await carryOverAssets(oldKeys);
+        } catch {
+          // Carrying files over is an optimization. The worker fetches anything missing.
+        }
+        await Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)));
+      })
       .then(() => self.clients.claim())
   );
 });

@@ -2,18 +2,30 @@ import {
   Component,
   createContext,
   Suspense,
+  useCallback,
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ErrorInfo,
   type ReactNode
 } from 'react';
 import { GitFork, Star } from 'lucide-react';
-import type { ToolDefinition } from '../../types/tool';
+import type { ToolComponentProps, ToolDefinition } from '../../types/tool';
+
+type ToolComponentType = React.ComponentType<ToolComponentProps>;
 import { useT } from '../../i18n';
 import { recordRecentTool, toggleFavorite, useFavorites } from '../../state/favorites-recents';
-import { getCategoryMeta, getModeDefinition, getRelatedTools } from '../../tools/registry';
+import {
+  fileMatchesTool,
+  getCategoryMeta,
+  getModeDefinition,
+  getRelatedTools,
+  loadToolComponent,
+  peekToolComponent,
+  prefetchTool
+} from '../../tools/registry';
 import { CategoryIcon } from '../layout/Icons';
 
 export interface ToolShellContextValue {
@@ -156,11 +168,33 @@ interface ToolModeTabsProps {
 
 function ToolModeTabs({ tool, activeMode, onNavigate }: ToolModeTabsProps) {
   const { modeMeta, toolMeta } = useT();
+  const listRef = useRef<HTMLUListElement>(null);
   const modes = tool.modes ?? [];
   if (modes.length < 2) return null;
+
+  // Arrow keys, Home and End move between tabs, as the WAI-ARIA tabs pattern describes.
+  const onKeyDown = (event: React.KeyboardEvent<HTMLUListElement>) => {
+    const index = modes.indexOf(activeMode);
+    const step = event.key === 'ArrowRight' || event.key === 'ArrowDown' ? 1 : -1;
+    let next = -1;
+    if (['ArrowRight', 'ArrowDown', 'ArrowLeft', 'ArrowUp'].includes(event.key)) {
+      next = (index + step + modes.length) % modes.length;
+    } else if (event.key === 'Home') {
+      next = 0;
+    } else if (event.key === 'End') {
+      next = modes.length - 1;
+    }
+    if (next < 0) return;
+    event.preventDefault();
+    onNavigate(`/tools/${modes[next]}/`);
+    requestAnimationFrame(() => {
+      listRef.current?.querySelectorAll<HTMLButtonElement>('[role="tab"]')[next]?.focus();
+    });
+  };
+
   return (
     <nav aria-label={toolMeta(tool.slug).name} className="mb-3 sm:mb-4">
-      <ul role="tablist" className="flex flex-wrap gap-1.5">
+      <ul ref={listRef} role="tablist" onKeyDown={onKeyDown} className="flex flex-wrap gap-1.5">
         {modes.map((slug) => {
           const active = slug === activeMode;
           return (
@@ -169,6 +203,8 @@ function ToolModeTabs({ tool, activeMode, onNavigate }: ToolModeTabsProps) {
                 type="button"
                 role="tab"
                 aria-selected={active}
+                tabIndex={active ? 0 : -1}
+                onMouseEnter={() => prefetchTool(slug)}
                 onClick={() => {
                   if (!active) onNavigate(`/tools/${slug}/`);
                 }}
@@ -199,16 +235,56 @@ export function ToolShell({
 }: ToolShellProps) {
   const { t, toolMeta } = useT();
   const [statusText, setStatusText] = useState<string>('');
-  const [ToolComponent, setToolComponent] = useState<React.ComponentType<{
-    tool: ToolDefinition;
-    initialFile?: File | null;
-    onClearInitialFile?: () => void;
-  }> | null>(null);
-  const [loadError, setLoadError] = useState<string | null>(null);
-
   // A grouped tool renders the definition of its active mode, so each mode keeps its own component.
   const modeSlug = activeMode && tool.modes?.includes(activeMode) ? activeMode : tool.slug;
   const modeTool = useMemo(() => getModeDefinition(modeSlug) ?? tool, [modeSlug, tool]);
+
+  // A component that is already loaded renders at once, so switching tabs shows no loading state.
+  const [ToolComponent, setToolComponent] = useState<ToolComponentType | null>(() =>
+    peekToolComponent(modeTool)
+  );
+  const [loadError, setLoadError] = useState<string | null>(null);
+
+  // The last file the user picked or dropped in this tool. A tab switch passes it to the next
+  // mode when that mode accepts the file, so the user does not have to pick it again.
+  const lastFileRef = useRef<File | null>(initialFile ?? null);
+  const [carriedFile, setCarriedFile] = useState<File | null>(null);
+  const previousModeRef = useRef(modeTool.slug);
+
+  useEffect(() => {
+    if (initialFile) lastFileRef.current = initialFile;
+  }, [initialFile]);
+
+  useEffect(() => {
+    if (previousModeRef.current === modeTool.slug) return;
+    previousModeRef.current = modeTool.slug;
+    const file = lastFileRef.current;
+    setCarriedFile(file && fileMatchesTool(file, modeTool) ? file : null);
+  }, [modeTool]);
+
+  useEffect(() => {
+    // A different tool starts without a carried file.
+    lastFileRef.current = initialFile ?? null;
+    setCarriedFile(null);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tool.slug]);
+
+  const rememberInputFile = useCallback((event: React.FormEvent<HTMLElement>) => {
+    const target = event.target;
+    if (target instanceof HTMLInputElement && target.type === 'file' && target.files?.[0]) {
+      lastFileRef.current = target.files[0];
+    }
+  }, []);
+
+  const rememberDroppedFile = useCallback((event: React.DragEvent<HTMLElement>) => {
+    const file = event.dataTransfer?.files?.[0];
+    if (file) lastFileRef.current = file;
+  }, []);
+
+  const clearInitialFile = useCallback(() => {
+    setCarriedFile(null);
+    onClearInitialFile?.();
+  }, [onClearInitialFile]);
 
   useEffect(() => {
     recordRecentTool(tool.slug);
@@ -221,13 +297,17 @@ export function ToolShell({
 
   useEffect(() => {
     let mounted = true;
-    setToolComponent(null);
     setLoadError(null);
-    modeTool
-      .load()
-      .then((mod) => {
+    const ready = peekToolComponent(modeTool);
+    if (ready) {
+      setToolComponent(() => ready);
+      return;
+    }
+    setToolComponent(null);
+    loadToolComponent(modeTool)
+      .then((component) => {
         if (mounted) {
-          setToolComponent(() => mod.default);
+          setToolComponent(() => component);
         }
       })
       .catch((err: unknown) => {
@@ -239,6 +319,19 @@ export function ToolShell({
       mounted = false;
     };
   }, [modeTool]);
+
+  // Load the other modes' code while the browser is idle, so their tabs open without a wait.
+  useEffect(() => {
+    const modes = tool.modes ?? [];
+    if (modes.length < 2) return;
+    const run = () => modes.forEach((slug) => prefetchTool(slug));
+    if (typeof window.requestIdleCallback === 'function') {
+      const id = window.requestIdleCallback(run, { timeout: 4000 });
+      return () => window.cancelIdleCallback(id);
+    }
+    const id = globalThis.setTimeout(run, 1500);
+    return () => globalThis.clearTimeout(id);
+  }, [tool]);
 
   const contextValue = useMemo<ToolShellContextValue>(
     () => ({
@@ -255,7 +348,12 @@ export function ToolShell({
     <ToolShellContext.Provider value={contextValue}>
       <div className="flex flex-col min-h-[calc(100vh-56px)]">
         {/* Interactive Workspace */}
-        <section aria-label={meta.name} className="flex-1 p-3 sm:p-5">
+        <section
+          aria-label={meta.name}
+          className="flex-1 p-3 sm:p-5"
+          onChangeCapture={rememberInputFile}
+          onDropCapture={rememberDroppedFile}
+        >
           <ToolModeTabs tool={tool} activeMode={modeSlug} onNavigate={onNavigate} />
           <ToolErrorBoundary slug={modeTool.slug}>
             {loadError ? (
@@ -274,8 +372,8 @@ export function ToolShell({
                 <ToolComponent
                   key={modeTool.slug}
                   tool={modeTool}
-                  initialFile={initialFile}
-                  onClearInitialFile={onClearInitialFile}
+                  initialFile={initialFile ?? carriedFile}
+                  onClearInitialFile={clearInitialFile}
                 />
               </Suspense>
             ) : (
@@ -342,6 +440,8 @@ export function ToolShell({
                     <button
                       key={rel.slug}
                       type="button"
+                      onMouseEnter={() => prefetchTool(rel.slug)}
+                      onFocus={() => prefetchTool(rel.slug)}
                       onClick={() => onNavigate(`/tools/${rel.slug}/`)}
                       className="p-4 text-start bg-[var(--surface)] jk-tactile cursor-pointer space-y-1.5"
                       style={{ borderRadius: 'var(--radius-md)' }}

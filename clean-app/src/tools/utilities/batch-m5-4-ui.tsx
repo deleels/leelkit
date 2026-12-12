@@ -1,12 +1,14 @@
 import type { ToolComponentProps } from '../../types/tool';
 import { M54_TOOL_SPECS } from '../../engines/datetime-qr-random';
-import { M54DatesUi } from './m5-4-dates-ui';
-import { M54TimestampsUi } from './m5-4-timestamps-ui';
-import { M54TimezonesUi } from './m5-4-timezones-ui';
-import { M54TimersUi } from './m5-4-timers-ui';
-import { M54QrUi } from './m5-4-qr-ui';
-import { M54BarcodeUi } from './m5-4-barcode-ui';
-import { M54RandomUi } from './m5-4-random-ui';
+import { lazyComponent } from '../../utils/lazy-component';
+
+const M54DatesUi = lazyComponent(() => import('./m5-4-dates-ui').then((m) => m.M54DatesUi));
+const M54TimestampsUi = lazyComponent(() => import('./m5-4-timestamps-ui').then((m) => m.M54TimestampsUi));
+const M54TimezonesUi = lazyComponent(() => import('./m5-4-timezones-ui').then((m) => m.M54TimezonesUi));
+const M54TimersUi = lazyComponent(() => import('./m5-4-timers-ui').then((m) => m.M54TimersUi));
+const M54QrUi = lazyComponent(() => import('./m5-4-qr-ui').then((m) => m.M54QrUi));
+const M54BarcodeUi = lazyComponent(() => import('./m5-4-barcode-ui').then((m) => m.M54BarcodeUi));
+const M54RandomUi = lazyComponent(() => import('./m5-4-random-ui').then((m) => m.M54RandomUi));
 
 const DATE_MODES = new Set([
   'date-add',

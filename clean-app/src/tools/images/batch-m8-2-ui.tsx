@@ -3,8 +3,6 @@ import { Copy, Download, ImagePlus, RotateCcw, Sparkles, Upload } from 'lucide-r
 import type { ToolComponentProps } from '../../types/tool';
 import { useToolShell } from '../../components/shell/ToolShell';
 import { rgbToHex, type PaletteColor, type PixelBuffer } from '../../engines/image-filters';
-import { M82ExtractPanel } from './m8-2-extract-panel';
-import { M82FiltersPanel } from './m8-2-filters-panel';
 import { createSamplePixelBuffer } from './m8-2-samples';
 import {
   computeAlphaCoverage,
@@ -17,6 +15,10 @@ import {
   runM82Filter,
   type M82Params
 } from './m8-2-shared';
+import { lazyComponent } from '../../utils/lazy-component';
+
+const M82ExtractPanel = lazyComponent(() => import('./m8-2-extract-panel').then((m) => m.M82ExtractPanel));
+const M82FiltersPanel = lazyComponent(() => import('./m8-2-filters-panel').then((m) => m.M82FiltersPanel));
 
 const EXTRACT_PANEL_IDS = new Set([
   'color-extractor',

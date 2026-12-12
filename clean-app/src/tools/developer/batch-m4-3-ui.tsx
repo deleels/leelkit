@@ -1,25 +1,23 @@
 import { useEffect, useState } from 'react';
 import type { ToolComponentProps } from '../../types/tool';
-import {
-  CidrSplitterTool,
-  CurlConverterTool,
-  IpConverterTool,
-  IpRangeToCidrTool,
-  Ipv6CalculatorTool,
-  RequestGeneratorOrClientTool,
-  SubnetCalculatorTool
-} from './batch-m4-3-ui-a';
-import {
-  GitHubUrlParserTool,
-  HttpHeadersReferenceTool,
-  HttpStatusReferenceTool,
-  MimeLookupTool,
-  QueryStringBuilderTool,
-  QueryStringParserTool,
-  UrlOrUtmCleanerTool,
-  UrlParserTool,
-  UtmBuilderTool
-} from './batch-m4-3-ui-b';
+import { lazyComponent } from '../../utils/lazy-component';
+
+const CidrSplitterTool = lazyComponent(() => import('./batch-m4-3-ui-a').then((m) => m.CidrSplitterTool));
+const CurlConverterTool = lazyComponent(() => import('./batch-m4-3-ui-a').then((m) => m.CurlConverterTool));
+const IpConverterTool = lazyComponent(() => import('./batch-m4-3-ui-a').then((m) => m.IpConverterTool));
+const IpRangeToCidrTool = lazyComponent(() => import('./batch-m4-3-ui-a').then((m) => m.IpRangeToCidrTool));
+const Ipv6CalculatorTool = lazyComponent(() => import('./batch-m4-3-ui-a').then((m) => m.Ipv6CalculatorTool));
+const RequestGeneratorOrClientTool = lazyComponent(() => import('./batch-m4-3-ui-a').then((m) => m.RequestGeneratorOrClientTool));
+const SubnetCalculatorTool = lazyComponent(() => import('./batch-m4-3-ui-a').then((m) => m.SubnetCalculatorTool));
+const GitHubUrlParserTool = lazyComponent(() => import('./batch-m4-3-ui-b').then((m) => m.GitHubUrlParserTool));
+const HttpHeadersReferenceTool = lazyComponent(() => import('./batch-m4-3-ui-b').then((m) => m.HttpHeadersReferenceTool));
+const HttpStatusReferenceTool = lazyComponent(() => import('./batch-m4-3-ui-b').then((m) => m.HttpStatusReferenceTool));
+const MimeLookupTool = lazyComponent(() => import('./batch-m4-3-ui-b').then((m) => m.MimeLookupTool));
+const QueryStringBuilderTool = lazyComponent(() => import('./batch-m4-3-ui-b').then((m) => m.QueryStringBuilderTool));
+const QueryStringParserTool = lazyComponent(() => import('./batch-m4-3-ui-b').then((m) => m.QueryStringParserTool));
+const UrlOrUtmCleanerTool = lazyComponent(() => import('./batch-m4-3-ui-b').then((m) => m.UrlOrUtmCleanerTool));
+const UrlParserTool = lazyComponent(() => import('./batch-m4-3-ui-b').then((m) => m.UrlParserTool));
+const UtmBuilderTool = lazyComponent(() => import('./batch-m4-3-ui-b').then((m) => m.UtmBuilderTool));
 
 function readFileText(file: File): Promise<string> {
   if (typeof file.text === 'function') {

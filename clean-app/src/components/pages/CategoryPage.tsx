@@ -3,7 +3,7 @@ import { ArrowRight, Search, Star } from 'lucide-react';
 import type { CategoryId } from '../../types/tool';
 import { useT } from '../../i18n';
 import { toggleFavorite, useFavorites } from '../../state/favorites-recents';
-import { getCategoryMeta, getToolsByCategory } from '../../tools/registry';
+import { getCategoryMeta, getToolsByCategory, prefetchTool } from '../../tools/registry';
 import { CategoryIcon } from '../layout/Icons';
 
 export interface CategoryPageProps {
@@ -112,6 +112,8 @@ export function CategoryPage({ category, onNavigate }: CategoryPageProps) {
                   <div className="flex items-start justify-between gap-2">
                     <button
                       type="button"
+                      onMouseEnter={() => prefetchTool(tool.slug)}
+                      onFocus={() => prefetchTool(tool.slug)}
                       onClick={() => onNavigate(`/tools/${tool.slug}/`)}
                       className="text-start font-extrabold text-base hover:underline cursor-pointer"
                     >
@@ -143,6 +145,8 @@ export function CategoryPage({ category, onNavigate }: CategoryPageProps) {
                   </span>
                   <button
                     type="button"
+                    onMouseEnter={() => prefetchTool(tool.slug)}
+                    onFocus={() => prefetchTool(tool.slug)}
                     onClick={() => onNavigate(`/tools/${tool.slug}/`)}
                     className="inline-flex items-center gap-1 text-xs font-extrabold hover:underline cursor-pointer"
                   >

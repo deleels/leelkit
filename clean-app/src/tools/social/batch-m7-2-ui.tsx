@@ -1,11 +1,11 @@
 import type { ToolComponentProps } from '../../types/tool';
-import { SocialCanvasWorkspace } from './m7-2-canvas-ui';
-import { SocialCopyFormatterWorkspace } from './m7-2-copy-ui';
-import {
-  SocialCharacterCounterWorkspace,
-  ThreadSplitterWorkspace
-} from './m7-2-counter-thread-ui';
-import { SocialImageResizerWorkspace } from './m7-2-resizer-ui';
+import { lazyComponent } from '../../utils/lazy-component';
+
+const SocialCanvasWorkspace = lazyComponent(() => import('./m7-2-canvas-ui').then((m) => m.SocialCanvasWorkspace));
+const SocialCopyFormatterWorkspace = lazyComponent(() => import('./m7-2-copy-ui').then((m) => m.SocialCopyFormatterWorkspace));
+const SocialCharacterCounterWorkspace = lazyComponent(() => import('./m7-2-counter-thread-ui').then((m) => m.SocialCharacterCounterWorkspace));
+const ThreadSplitterWorkspace = lazyComponent(() => import('./m7-2-counter-thread-ui').then((m) => m.ThreadSplitterWorkspace));
+const SocialImageResizerWorkspace = lazyComponent(() => import('./m7-2-resizer-ui').then((m) => m.SocialImageResizerWorkspace));
 
 export default function BatchM72Ui({ tool, initialFile, onClearInitialFile }: ToolComponentProps) {
   switch (tool.slug) {

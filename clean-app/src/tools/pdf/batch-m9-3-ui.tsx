@@ -1,26 +1,25 @@
 import type { ToolComponentProps } from '../../types/tool';
-import {
-  PdfAttachmentsTool,
-  PdfChangePasswordTool,
-  PdfCompressTool,
-  PdfProtectTool,
-  PdfRemoveMetadataTool,
-  PdfRestrictTool,
-  PdfUnlockTool
-} from './m9-3-crypto';
-import {
-  PdfColorSpaceTool,
-  PdfCompareTool,
-  PdfFontsTool,
-  PdfInspectorTool,
-  PdfPageCounterTool,
-  PdfPageDimensionsTool,
-  PdfSizeAnalyzerTool,
-  PdfStructureTool,
-  PdfVersionTool,
-  PdfWordCounterTool
-} from './m9-3-inspect';
-import { PdfPresentationTool, PdfViewerTool } from './m9-3-viewer-present';
+import { lazyComponent } from '../../utils/lazy-component';
+
+const PdfAttachmentsTool = lazyComponent(() => import('./m9-3-crypto').then((m) => m.PdfAttachmentsTool));
+const PdfChangePasswordTool = lazyComponent(() => import('./m9-3-crypto').then((m) => m.PdfChangePasswordTool));
+const PdfCompressTool = lazyComponent(() => import('./m9-3-crypto').then((m) => m.PdfCompressTool));
+const PdfProtectTool = lazyComponent(() => import('./m9-3-crypto').then((m) => m.PdfProtectTool));
+const PdfRemoveMetadataTool = lazyComponent(() => import('./m9-3-crypto').then((m) => m.PdfRemoveMetadataTool));
+const PdfRestrictTool = lazyComponent(() => import('./m9-3-crypto').then((m) => m.PdfRestrictTool));
+const PdfUnlockTool = lazyComponent(() => import('./m9-3-crypto').then((m) => m.PdfUnlockTool));
+const PdfColorSpaceTool = lazyComponent(() => import('./m9-3-inspect').then((m) => m.PdfColorSpaceTool));
+const PdfCompareTool = lazyComponent(() => import('./m9-3-inspect').then((m) => m.PdfCompareTool));
+const PdfFontsTool = lazyComponent(() => import('./m9-3-inspect').then((m) => m.PdfFontsTool));
+const PdfInspectorTool = lazyComponent(() => import('./m9-3-inspect').then((m) => m.PdfInspectorTool));
+const PdfPageCounterTool = lazyComponent(() => import('./m9-3-inspect').then((m) => m.PdfPageCounterTool));
+const PdfPageDimensionsTool = lazyComponent(() => import('./m9-3-inspect').then((m) => m.PdfPageDimensionsTool));
+const PdfSizeAnalyzerTool = lazyComponent(() => import('./m9-3-inspect').then((m) => m.PdfSizeAnalyzerTool));
+const PdfStructureTool = lazyComponent(() => import('./m9-3-inspect').then((m) => m.PdfStructureTool));
+const PdfVersionTool = lazyComponent(() => import('./m9-3-inspect').then((m) => m.PdfVersionTool));
+const PdfWordCounterTool = lazyComponent(() => import('./m9-3-inspect').then((m) => m.PdfWordCounterTool));
+const PdfPresentationTool = lazyComponent(() => import('./m9-3-viewer-present').then((m) => m.PdfPresentationTool));
+const PdfViewerTool = lazyComponent(() => import('./m9-3-viewer-present').then((m) => m.PdfViewerTool));
 
 export default function BatchM93Ui({
   tool,

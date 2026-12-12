@@ -1,30 +1,24 @@
 import type { ToolComponentProps } from '../../types/tool';
-import {
-  PdfInterleaveTool,
-  PdfMergeTool,
-  PdfSplitTool
-} from './m9-1-assemble';
-import {
-  PdfOrganizerTool,
-  PdfReorderTool,
-  PdfRotateTool
-} from './m9-1-organize';
-import {
-  PdfDeleteBlankTool,
-  PdfDeletePagesTool,
-  PdfDuplicateTool,
-  PdfExtractOddEvenTool,
-  PdfExtractTool,
-  PdfReverseTool
-} from './m9-1-pages';
-import {
-  PdfBookletTool,
-  PdfCropTool,
-  PdfFlattenTool,
-  PdfMarginsTool,
-  PdfNUpTool,
-  PdfResizeTool
-} from './m9-1-layout';
+import { lazyComponent } from '../../utils/lazy-component';
+
+const PdfInterleaveTool = lazyComponent(() => import('./m9-1-assemble').then((m) => m.PdfInterleaveTool));
+const PdfMergeTool = lazyComponent(() => import('./m9-1-assemble').then((m) => m.PdfMergeTool));
+const PdfSplitTool = lazyComponent(() => import('./m9-1-assemble').then((m) => m.PdfSplitTool));
+const PdfOrganizerTool = lazyComponent(() => import('./m9-1-organize').then((m) => m.PdfOrganizerTool));
+const PdfReorderTool = lazyComponent(() => import('./m9-1-organize').then((m) => m.PdfReorderTool));
+const PdfRotateTool = lazyComponent(() => import('./m9-1-organize').then((m) => m.PdfRotateTool));
+const PdfDeleteBlankTool = lazyComponent(() => import('./m9-1-pages').then((m) => m.PdfDeleteBlankTool));
+const PdfDeletePagesTool = lazyComponent(() => import('./m9-1-pages').then((m) => m.PdfDeletePagesTool));
+const PdfDuplicateTool = lazyComponent(() => import('./m9-1-pages').then((m) => m.PdfDuplicateTool));
+const PdfExtractOddEvenTool = lazyComponent(() => import('./m9-1-pages').then((m) => m.PdfExtractOddEvenTool));
+const PdfExtractTool = lazyComponent(() => import('./m9-1-pages').then((m) => m.PdfExtractTool));
+const PdfReverseTool = lazyComponent(() => import('./m9-1-pages').then((m) => m.PdfReverseTool));
+const PdfBookletTool = lazyComponent(() => import('./m9-1-layout').then((m) => m.PdfBookletTool));
+const PdfCropTool = lazyComponent(() => import('./m9-1-layout').then((m) => m.PdfCropTool));
+const PdfFlattenTool = lazyComponent(() => import('./m9-1-layout').then((m) => m.PdfFlattenTool));
+const PdfMarginsTool = lazyComponent(() => import('./m9-1-layout').then((m) => m.PdfMarginsTool));
+const PdfNUpTool = lazyComponent(() => import('./m9-1-layout').then((m) => m.PdfNUpTool));
+const PdfResizeTool = lazyComponent(() => import('./m9-1-layout').then((m) => m.PdfResizeTool));
 
 export default function BatchM91Ui({
   tool,

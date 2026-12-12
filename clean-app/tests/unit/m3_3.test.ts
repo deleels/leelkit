@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
 import m33Tools from '../../src/tools/text/batch-m3-3';
 import m33Locale from '../../src/i18n/tools/m3_3.json';
 import {
@@ -8,19 +8,16 @@ import {
   computeTextDiff,
   convertHtmlToMarkdown,
   convertSmartQuotes,
-  exportLatexProjectZip,
-  extractLatexOutline,
   extractMarkdownLinks,
   findAndReplace,
   formatMarkdown,
   generateLoremIpsum,
   generateMarkdownToc,
-  getBusyTexConfig,
-  parseTexDiagnostics,
   removeDuplicateLines,
   removeEmptyLines,
   removeExtraSpaces,
   renderKatexMath,
+  preloadKatex,
   renderMarkdownToSanitizedHtml,
   reverseLines,
   sanitizeHtml,
@@ -30,6 +27,12 @@ import {
   trimWhitespace,
   validateSafeRegex
 } from '../../src/engines/markdown-latex';
+import {
+  exportLatexProjectZip,
+  extractLatexOutline,
+  getBusyTexConfig,
+  parseTexDiagnostics
+} from '../../src/engines/latex';
 
 const EXPECTED_SLUGS = [
   'find-replace',
@@ -56,6 +59,11 @@ const EXPECTED_SLUGS = [
   'markdown-to-html',
   'markdown-toc'
 ];
+
+
+beforeAll(async () => {
+  await preloadKatex();
+});
 
 describe('M3.3 Tool Manifest & Locale Metadata', () => {
   it('registers all 23 M3.3 tools in text category with i18n entries', () => {

@@ -8,7 +8,7 @@ import {
   convertHtmlToMarkdown, convertSmartQuotes, downloadTextOrBytes,
   extractMarkdownLinks, findAndReplace, formatMarkdown, generateLoremIpsum,
   generateMarkdownToc, M33_TOOL_SAMPLES, removeDuplicateLines, removeEmptyLines,
-  removeExtraSpaces, renderMarkdownToSanitizedHtml, reverseLines, shuffleLines,
+  removeExtraSpaces, renderMarkdownToSanitizedHtml, isKatexReady, preloadKatex, reverseLines, shuffleLines,
   sortLines, stripHtmlTags, trimWhitespace,
   type DiffMode, type LoremUnit, type MarkdownDiffResult, type SortLinesMode, type TrimMode
 } from '../../engines/markdown-latex';
@@ -172,7 +172,25 @@ function MarkdownSuiteTool({ slug, initialFile, onClearInitialFile }: { slug: st
     void initialFile.text().then((txt) => { setInput(txt); onClearInitialFile?.(); });
   }, [initialFile, onClearInitialFile]);
 
-  const sanitizedHtml = useMemo(() => renderMarkdownToSanitizedHtml(input, { gfm, breaks, math: true }), [input, gfm, breaks]);
+  // Only the editor, preview and HTML modes show rendered Markdown. KaTeX loads on demand for them.
+  const rendersMarkdown = slug === 'markdown-editor' || slug === 'markdown-preview' || slug === 'markdown-to-html';
+  const [katexReady, setKatexReady] = useState(isKatexReady);
+  useEffect(() => {
+    if (!rendersMarkdown || katexReady) return;
+    let active = true;
+    void preloadKatex().then(() => {
+      if (active) setKatexReady(true);
+    });
+    return () => {
+      active = false;
+    };
+  }, [rendersMarkdown, katexReady]);
+  const sanitizedHtml = useMemo(
+    () => (rendersMarkdown ? renderMarkdownToSanitizedHtml(input, { gfm, breaks, math: true }) : ''),
+    // katexReady re-renders math after KaTeX loads.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [rendersMarkdown, input, gfm, breaks, katexReady]
+  );
   const mdFromHtml = useMemo(() => (slug === 'html-to-markdown' ? convertHtmlToMarkdown(input, { headingStyle, bulletListMarker: bulletMarker }) : ''), [slug, input, headingStyle, bulletMarker]);
   const formattedMd = useMemo(() => (slug === 'markdown-formatter' ? formatMarkdown(input) : ''), [slug, input]);
   const links = useMemo(() => (slug === 'markdown-link-extractor' ? extractMarkdownLinks(input) : []), [slug, input]);

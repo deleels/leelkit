@@ -8,12 +8,26 @@ import type { ToolComponentProps } from '../../types/tool';
 import { useToolShell } from '../../components/shell/ToolShell';
 import { isExtensionRuntime } from '../../utils/assets';
 import {
-  createDefaultLatexProject, createLatexCompiler, downloadTextOrBytes,
-  exportLatexProjectZip, extractLatexOutline, idbDeleteLatexProject,
-  idbGetAllLatexProjects, idbSaveLatexProject, parseImportedLatexFiles,
-  parseTexDiagnostics, renderKatexMath, renderPdfBytesToContainer,
-  tokenizeLatexLine, type LatexEngineChoice, type LatexProject
+  downloadTextOrBytes,
+  renderKatexMath,
+  isKatexReady,
+  preloadKatex
 } from '../../engines/markdown-latex';
+import {
+  createDefaultLatexProject,
+  createLatexCompiler,
+  exportLatexProjectZip,
+  extractLatexOutline,
+  idbDeleteLatexProject,
+  idbGetAllLatexProjects,
+  idbSaveLatexProject,
+  parseImportedLatexFiles,
+  parseTexDiagnostics,
+  renderPdfBytesToContainer,
+  tokenizeLatexLine,
+  type LatexEngineChoice,
+  type LatexProject
+} from '../../engines/latex';
 
 const NOTICE_DISMISS_KEY = 'tb_latex_notice_dismissed';
 const ACTIVE_PROJECT_KEY = 'tb_latex_active_project';
@@ -29,6 +43,17 @@ export default function LatexEditorTool({ initialFile, onClearInitialFile }: Too
   const { setHeaderActions, setStatusText } = useToolShell();
   const isExt = isExtensionRuntime();
 
+  // KaTeX loads on demand for the math preview. This state re-renders once it has loaded.
+  const [, setKatexReady] = useState(isKatexReady);
+  useEffect(() => {
+    let active = true;
+    void preloadKatex().then(() => {
+      if (active) setKatexReady(true);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
   const [projects, setProjects] = useState<LatexProject[]>(() => [createDefaultLatexProject()]);
   const [activeProjectId, setActiveProjectId] = useState<string>(() => {
     try { return localStorage.getItem(ACTIVE_PROJECT_KEY) || 'default-note'; } catch { return 'default-note'; }

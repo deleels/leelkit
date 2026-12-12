@@ -4,12 +4,11 @@ import type { ToolComponentProps } from '../../types/tool';
 import {
   buildVcardPayload,
   buildWifiQrPayload,
-  decodeQrFromImageData,
-  generateQrOutputs,
   type M54Mode,
   type QrErrorLevel,
   type QrRenderResult
 } from '../../engines/datetime-qr-random';
+import { decodeQrFromImageData, generateQrOutputs } from '../../engines/qr-barcode';
 import { readFileText, triggerDownload, useM54ShellSync, type ExportSpec } from './m5-4-shared';
 
 export function M54QrUi({

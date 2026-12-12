@@ -1,8 +1,10 @@
+import type { ComponentType } from 'react';
 import type {
   CategoryId,
   CategoryMeta,
   DetectedFileKind,
   FileAcceptSpec,
+  ToolComponentProps,
   ToolDefinition
 } from '../types/tool';
 import { getModeMeta, getToolMeta } from '../i18n';
@@ -142,6 +144,58 @@ export function getModeDefinition(slug: string): ToolDefinition | undefined {
 /** Every registered slug, including modes inside groups. */
 export function getAllModeDefinitions(): ToolDefinition[] {
   return Array.from(modeMap.values());
+}
+
+type ToolComponent = ComponentType<ToolComponentProps>;
+
+// Many modes share one loader function, so caching by loader loads each code chunk once.
+const loadedComponents = new Map<ToolDefinition['load'], ToolComponent>();
+const pendingLoads = new Map<ToolDefinition['load'], Promise<ToolComponent>>();
+
+/** Loads a tool's component once and caches it. */
+export function loadToolComponent(def: ToolDefinition): Promise<ToolComponent> {
+  const ready = loadedComponents.get(def.load);
+  if (ready) return Promise.resolve(ready);
+  let pending = pendingLoads.get(def.load);
+  if (!pending) {
+    pending = def
+      .load()
+      .then((mod) => {
+        loadedComponents.set(def.load, mod.default);
+        return mod.default;
+      })
+      .finally(() => pendingLoads.delete(def.load));
+    pendingLoads.set(def.load, pending);
+  }
+  return pending;
+}
+
+/** The component of a tool whose code is already loaded, or null. */
+export function peekToolComponent(def: ToolDefinition): ToolComponent | null {
+  return loadedComponents.get(def.load) ?? null;
+}
+
+/** Starts loading a tool's code in the background, for example when the pointer rests on a link. */
+export function prefetchTool(slug: string): void {
+  const def = modeMap.get(slug) ?? getToolBySlug(slug);
+  if (!def) return;
+  loadToolComponent(def).catch(() => undefined);
+}
+
+/** Whether a file has a MIME type or extension that the tool lists in `accepts`. */
+export function fileMatchesTool(file: File, def: ToolDefinition): boolean {
+  const accepts = def.accepts;
+  if (!accepts) return false;
+  const name = file.name.toLowerCase();
+  const mime = (file.type || '').toLowerCase();
+  const extOk = accepts.extensions?.some((ext) => name.endsWith(ext.toLowerCase()));
+  const mimeOk =
+    Boolean(mime) &&
+    accepts.mimes?.some((m) => {
+      const lower = m.toLowerCase();
+      return lower.endsWith('/*') ? mime.startsWith(lower.slice(0, -1)) : lower === mime;
+    });
+  return Boolean(extOk || mimeOk);
 }
 
 export function getToolsByCategory(category: CategoryId): ToolDefinition[] {

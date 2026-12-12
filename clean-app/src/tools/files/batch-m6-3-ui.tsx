@@ -1,13 +1,18 @@
 import { useState } from 'react';
 import type { ToolComponentProps } from '../../types/tool';
-import { FileTypeDetectorTool, HexViewerTool } from './m6-3-hex-type';
-import { FileInspectorTool } from './m6-3-file-inspector';
-import { ZipBrowserTool } from './m6-3-zip-tools';
-import { ZipCreateTool } from './m6-3-zip-create';
-import { DuplicateFilesTool, FileCompareTool } from './m6-3-compare-dup';
-import { FileSizeAnalyzerTool, FolderInspectorTool } from './m6-3-batch-folder';
-import { BatchRenameTool } from './m6-3-batch-rename';
-import { BatchImagesTool } from './m6-3-batch-images';
+import { lazyComponent } from '../../utils/lazy-component';
+
+const FileTypeDetectorTool = lazyComponent(() => import('./m6-3-hex-type').then((m) => m.FileTypeDetectorTool));
+const HexViewerTool = lazyComponent(() => import('./m6-3-hex-type').then((m) => m.HexViewerTool));
+const FileInspectorTool = lazyComponent(() => import('./m6-3-file-inspector').then((m) => m.FileInspectorTool));
+const ZipBrowserTool = lazyComponent(() => import('./m6-3-zip-tools').then((m) => m.ZipBrowserTool));
+const ZipCreateTool = lazyComponent(() => import('./m6-3-zip-create').then((m) => m.ZipCreateTool));
+const DuplicateFilesTool = lazyComponent(() => import('./m6-3-compare-dup').then((m) => m.DuplicateFilesTool));
+const FileCompareTool = lazyComponent(() => import('./m6-3-compare-dup').then((m) => m.FileCompareTool));
+const FileSizeAnalyzerTool = lazyComponent(() => import('./m6-3-batch-folder').then((m) => m.FileSizeAnalyzerTool));
+const FolderInspectorTool = lazyComponent(() => import('./m6-3-batch-folder').then((m) => m.FolderInspectorTool));
+const BatchRenameTool = lazyComponent(() => import('./m6-3-batch-rename').then((m) => m.BatchRenameTool));
+const BatchImagesTool = lazyComponent(() => import('./m6-3-batch-images').then((m) => m.BatchImagesTool));
 
 function ZipToolkitView({ initialFile, onClearInitialFile }: { initialFile?: File | null; onClearInitialFile?: () => void }) {
   const [tab, setTab] = useState<'edit' | 'browse'>('edit');

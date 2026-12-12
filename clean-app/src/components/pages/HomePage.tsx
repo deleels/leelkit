@@ -2,11 +2,7 @@ import { useRef, useState } from 'react';
 import { ClipboardPaste, Plus, Star } from 'lucide-react';
 import { useT } from '../../i18n';
 import { toggleFavorite, useFavorites } from '../../state/favorites-recents';
-import {
-  CATEGORY_METAS,
-  getFeaturedTools,
-  getToolsByCategory
-} from '../../tools/registry';
+import { CATEGORY_METAS, getFeaturedTools, getToolsByCategory, prefetchTool } from '../../tools/registry';
 import { CategoryIcon } from '../layout/Icons';
 
 export interface HomePageProps {
@@ -242,6 +238,8 @@ export function HomePage({
                     </div>
                     <button
                       type="button"
+                      onMouseEnter={() => prefetchTool(tool.slug)}
+                      onFocus={() => prefetchTool(tool.slug)}
                       onClick={() => onNavigate(`/tools/${tool.slug}/`)}
                       className="block text-start font-extrabold text-sm hover:underline cursor-pointer"
                     >

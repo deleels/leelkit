@@ -10,7 +10,9 @@ import {
   type M42Control,
   type M42RunOptions,
   type SqlFormatLanguage,
-  type SqlInsertDialect
+  type SqlInsertDialect,
+  isSqlFormatterReady,
+  preloadSqlFormatter
 } from '../../engines/code-formatters';
 
 const TOKEN_CLASSES: Record<HighlightTokenType, string> = {
@@ -107,7 +109,25 @@ export default function BatchM42Ui({ tool, initialFile, onClearInitialFile }: To
     };
   }, [initialFile, onClearInitialFile]);
 
-  const result = useMemo(() => runCodeFormatterTool(tool.slug, input, opts), [tool.slug, input, opts]);
+  // The SQL formatter library loads on demand. Re-run the tool once it has loaded.
+  const [sqlReady, setSqlReady] = useState(isSqlFormatterReady);
+  useEffect(() => {
+    if (tool.slug !== 'sql-formatter' || sqlReady) return;
+    let active = true;
+    void preloadSqlFormatter().then(() => {
+      if (active) setSqlReady(true);
+    });
+    return () => {
+      active = false;
+    };
+  }, [tool.slug, sqlReady]);
+
+  const result = useMemo(
+    () => runCodeFormatterTool(tool.slug, input, opts),
+    // sqlReady re-runs the SQL formatter after its library loads.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [tool.slug, input, opts, sqlReady]
+  );
 
   useEffect(() => {
     setStatusText(result.status);

@@ -1,16 +1,14 @@
 import type { ToolComponentProps } from '../../types/tool';
-import {
-  PdfExtractImagesTool,
-  PdfRenderImagesTool,
-  PdfToHtmlTool,
-  PdfToTextTool
-} from './m9-2-from-pdf';
-import {
-  DocxToPdfTool,
-  ImagesToPdfTool,
-  MarkupTextToPdfTool,
-  PptxToPdfTool
-} from './m9-2-to-pdf';
+import { lazyComponent } from '../../utils/lazy-component';
+
+const PdfExtractImagesTool = lazyComponent(() => import('./m9-2-from-pdf').then((m) => m.PdfExtractImagesTool));
+const PdfRenderImagesTool = lazyComponent(() => import('./m9-2-from-pdf').then((m) => m.PdfRenderImagesTool));
+const PdfToHtmlTool = lazyComponent(() => import('./m9-2-from-pdf').then((m) => m.PdfToHtmlTool));
+const PdfToTextTool = lazyComponent(() => import('./m9-2-from-pdf').then((m) => m.PdfToTextTool));
+const DocxToPdfTool = lazyComponent(() => import('./m9-2-to-pdf').then((m) => m.DocxToPdfTool));
+const ImagesToPdfTool = lazyComponent(() => import('./m9-2-to-pdf').then((m) => m.ImagesToPdfTool));
+const MarkupTextToPdfTool = lazyComponent(() => import('./m9-2-to-pdf').then((m) => m.MarkupTextToPdfTool));
+const PptxToPdfTool = lazyComponent(() => import('./m9-2-to-pdf').then((m) => m.PptxToPdfTool));
 
 export default function BatchM92Ui({
   tool,

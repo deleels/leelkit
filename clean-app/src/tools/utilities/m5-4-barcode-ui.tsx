@@ -2,10 +2,10 @@ import { useEffect, useMemo, useState } from 'react';
 import { AlertTriangle, Download } from 'lucide-react';
 import type { ToolComponentProps } from '../../types/tool';
 import {
-  renderBarcodeSvg,
   type M54Mode,
   type SupportedBarcodeFormat
 } from '../../engines/datetime-qr-random';
+import { renderBarcodeSvg } from '../../engines/qr-barcode';
 import { downloadSvgAsPng, readFileText, triggerDownload, useM54ShellSync, type ExportSpec } from './m5-4-shared';
 
 const BARCODE_FORMATS: Array<{ id: SupportedBarcodeFormat; label: string; sample: string }> = [
