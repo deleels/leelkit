@@ -83,6 +83,8 @@ export default function LatexEditorTool({ initialFile, onClearInitialFile }: Too
   const [compileLog, setCompileLog] = useState('');
   const [showRawLog, setShowRawLog] = useState(false);
   const [showMathPreview, setShowMathPreview] = useState(false);
+  // Below the lg breakpoint the editor and the PDF preview share the screen one at a time.
+  const [mobilePane, setMobilePane] = useState<'edit' | 'preview'>('edit');
   const [mathExpr, setMathExpr] = useState('\\int_{-\\infty}^{\\infty} e^{-x^2}\\,dx = \\sqrt{\\pi}');
   const [pdfBytes, setPdfBytes] = useState<Uint8Array | null>(null);
   const [pageCount, setPageCount] = useState(0);
@@ -220,6 +222,7 @@ export default function LatexEditorTool({ initialFile, onClearInitialFile }: Too
         copy.set(result.pdf);
         setPdfBytes(copy);
         setShowRawLog(false);
+        setMobilePane('preview');
         setProgressMsg(`Compiled ${(copy.byteLength / 1024).toFixed(1)} KB PDF locally`);
         setStatusText(`PDF compiled (${(copy.byteLength / 1024).toFixed(1)} KB) · 0 uploads`);
       } else {
@@ -374,8 +377,31 @@ export default function LatexEditorTool({ initialFile, onClearInitialFile }: Too
         </div>
       )}
 
+      <div className="lg:hidden flex items-center gap-2">
+        <div role="tablist" aria-label="Editor or preview" className="inline-flex border-2 border-[var(--ink)] rounded overflow-hidden bg-[var(--surface)]">
+          {(['edit', 'preview'] as const).map((pane) => (
+            <button
+              key={pane}
+              type="button"
+              role="tab"
+              aria-selected={mobilePane === pane}
+              onClick={() => setMobilePane(pane)}
+              className={`px-3 py-1 text-xs font-extrabold cursor-pointer ${mobilePane === pane ? 'bg-[var(--ink)] text-[var(--surface)]' : ''}`}
+            >
+              {pane === 'edit' ? 'Edit' : `Preview${errorCount > 0 ? ` (${errorCount} errors)` : ''}`}
+            </button>
+          ))}
+        </div>
+        {mobilePane === 'edit' && (
+          <button type="button" disabled={compiling} onClick={() => void handleCompile()} className="inline-flex items-center gap-1.5 px-3 py-1 text-xs font-extrabold bg-[var(--accent-yellow)] text-[#111111] jk-tactile-sm cursor-pointer disabled:opacity-60 rounded">
+            <Play className="w-3.5 h-3.5 fill-current" aria-hidden="true" />
+            <span>{compiling ? 'Compiling...' : 'Compile'}</span>
+          </button>
+        )}
+      </div>
+
       <div className="grid grid-cols-1 lg:grid-cols-[220px_minmax(0,1fr)_minmax(0,1fr)] gap-3 items-stretch min-h-[72vh]">
-        <aside className="jk-surface flex flex-col overflow-hidden bg-[var(--surface)]">
+        <aside className={`jk-surface flex flex-col overflow-hidden bg-[var(--surface)] ${mobilePane === 'preview' ? 'max-lg:hidden' : ''}`}>
           <div className="px-3 py-2 flex items-center justify-between bg-[var(--bg-subtle)] border-b-2 border-[var(--ink)]">
             <span className="font-mono-jk text-xs font-extrabold uppercase">FILES</span>
             <button type="button" onClick={() => setAddingFile((v) => !v)} className="inline-flex items-center gap-0.5 px-1.5 py-0.5 text-[11px] font-bold bg-[var(--surface)] jk-tactile-sm cursor-pointer rounded">
@@ -449,7 +475,7 @@ export default function LatexEditorTool({ initialFile, onClearInitialFile }: Too
           </div>
         </aside>
 
-        <section className="jk-surface flex flex-col overflow-hidden bg-[var(--surface)] min-h-[420px]">
+        <section className={`jk-surface flex flex-col overflow-hidden bg-[var(--surface)] min-h-[420px] ${mobilePane === 'preview' ? 'max-lg:hidden' : ''}`}>
           <div className="px-3 py-2 flex flex-wrap items-center justify-between gap-2 bg-[var(--bg-subtle)] border-b-2 border-[var(--ink)]">
             <span className="font-mono-jk text-xs font-extrabold uppercase">{activeFile.toUpperCase()} · {codeLines.length} lines</span>
             <div className="flex flex-wrap items-center gap-1">
@@ -507,7 +533,7 @@ export default function LatexEditorTool({ initialFile, onClearInitialFile }: Too
           </div>
         </section>
 
-        <section className="jk-surface flex flex-col overflow-hidden bg-[var(--surface)] min-h-[420px]">
+        <section className={`jk-surface flex flex-col overflow-hidden bg-[var(--surface)] min-h-[420px] ${mobilePane === 'edit' ? 'max-lg:hidden' : ''}`}>
           <div className="px-3 py-2 flex flex-wrap items-center justify-between gap-2 bg-[var(--bg-subtle)] border-b-2 border-[var(--ink)]">
             <div className="flex flex-wrap items-center gap-1.5">
               <button type="button" disabled={compiling} onClick={() => void handleCompile()} className="inline-flex items-center gap-1.5 px-3 py-1 text-xs font-extrabold bg-[var(--accent-yellow)] text-[#111111] jk-tactile-sm cursor-pointer disabled:opacity-60 rounded">
