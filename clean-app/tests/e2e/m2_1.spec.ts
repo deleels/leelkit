@@ -87,9 +87,9 @@ test('M2.1 verifies all 17 non-tool routes, Cmd+K search, theme persistence, RTL
     localStorage.setItem('tb_favorites', JSON.stringify(['json-formatter']));
   });
 
-  await page.getByLabel('Select language').selectOption('ar');
-  await expect(page.locator('html')).toHaveAttribute('lang', 'ar');
-  await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
+  await page.getByLabel('Select language').selectOption('id');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'id');
+  await expect(page.locator('html')).toHaveAttribute('dir', 'ltr');
 
   const overflow = await page.evaluate(
     () => document.documentElement.scrollWidth > window.innerWidth

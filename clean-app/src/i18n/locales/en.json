@@ -143,8 +143,8 @@
       "themeLight": "Light",
       "themeDark": "Dark",
       "themeSystem": "System",
-      "languageTitle": "Language (22 Locales)",
-      "languageHint": "Includes automatic RTL mirroring for Arabic (ar) and Urdu (ur).",
+      "languageTitle": "Language",
+      "languageHint": "The interface is available in English and Indonesian.",
       "workspaceTitle": "Workspace Preferences",
       "sidebarLabel": "Compact collapsed sidebar on desktop",
       "dataTitle": "Local Browser Data",
@@ -208,5 +208,223 @@
   "footer": {
     "tagline": "100+ Local Tools · 100% Offline & Private"
   },
-  "tools": {}
+  "tools": {},
+  "toolGroups": {
+    "text-analyzer": {
+      "name": "Word Counter & Text Analyzer",
+      "shortDesc": "Count characters, words, sentences, paragraphs and lines, estimate reading time and find repeated words."
+    },
+    "extract-emails": {
+      "name": "Text Extractor",
+      "shortDesc": "Pull emails, URLs, phone numbers, numbers, hashtags, mentions and Markdown links out of any text."
+    },
+    "text-cleaner": {
+      "name": "Text Cleaner & Line Tools",
+      "shortDesc": "Find and replace, sort, deduplicate, shuffle, reverse and number lines, and strip spaces, tags and quotes."
+    },
+    "base64": {
+      "name": "Encoder & Decoder",
+      "shortDesc": "Encode and decode Base64, Base32, hex, URL, HTML entities, Unicode escapes, JSON strings, ROT13 and Morse code."
+    },
+    "ascii-converter": {
+      "name": "Character & Number Code Converter",
+      "shortDesc": "Convert text to ASCII, binary, octal and code points, convert numbers between bases and inspect Unicode characters."
+    },
+    "html-formatter": {
+      "name": "Code Formatter & Minifier",
+      "shortDesc": "Format, minify and validate HTML, CSS, SQL, XML and YAML."
+    },
+    "sql-insert-generator": {
+      "name": "SQL Generator",
+      "shortDesc": "Turn CSV, JSON or a list of values into SQL INSERT statements and IN clauses."
+    },
+    "http-client": {
+      "name": "HTTP Request Client & Code Generator",
+      "shortDesc": "Send HTTP requests and convert them between cURL, Fetch, Axios and HTTPie code."
+    },
+    "http-status": {
+      "name": "HTTP Reference",
+      "shortDesc": "Look up HTTP status codes, HTTP headers and MIME types."
+    },
+    "subnet-calculator": {
+      "name": "IP & Subnet Calculator",
+      "shortDesc": "Calculate IPv4 and IPv6 subnets, split CIDR blocks, convert IP ranges to CIDR and convert IP address formats."
+    },
+    "url-parser": {
+      "name": "URL Tools",
+      "shortDesc": "Parse URLs and query strings, build query strings and UTM links, and remove tracking parameters."
+    },
+    "git-commands": {
+      "name": "Git Helper",
+      "shortDesc": "Look up Git commands and build commit messages, branch names and .gitignore files."
+    },
+    "jwt-decoder": {
+      "name": "JWT Decoder, Generator & Inspector",
+      "shortDesc": "Decode, sign and security-check JSON Web Tokens."
+    },
+    "html-playground": {
+      "name": "Code Playground",
+      "shortDesc": "Write and run HTML, CSS and JavaScript in a sandbox."
+    },
+    "color-tools": {
+      "name": "Color Tools",
+      "shortDesc": "Convert and mix colors, build palettes, check WCAG contrast, simulate color blindness and pick random colors."
+    },
+    "background-generator": {
+      "name": "Background & Pattern Generator",
+      "shortDesc": "Generate CSS gradients, mesh gradients, patterns, noise textures and blobs."
+    },
+    "css-shadow": {
+      "name": "CSS Effects Generator",
+      "shortDesc": "Generate CSS box shadows, text shadows, border radius, buttons, glassmorphism, neumorphism and neo-brutalism."
+    },
+    "px-to-rem": {
+      "name": "CSS Units & Scale Calculator",
+      "shortDesc": "Convert px to rem and viewport units, generate clamp() values, type scales, spacing scales and grids."
+    },
+    "font-inspector": {
+      "name": "Font Inspector & Pairing",
+      "shortDesc": "Inspect TTF, OTF, TTC, and WOFF1 font headers, SFNT table directories, metrics, and name records locally with zero uploads."
+    },
+    "image-transform": {
+      "name": "Resize, Crop & Rotate Image",
+      "shortDesc": "Resize, crop, circle-crop, round the corners of, rotate and flip an image."
+    },
+    "batch-convert": {
+      "name": "Batch Image Processor",
+      "shortDesc": "Convert, compress, resize, crop and rotate many images at once."
+    },
+    "image-metadata": {
+      "name": "Image Metadata Viewer & Remover",
+      "shortDesc": "View EXIF and other metadata in a photo and remove it before sharing."
+    },
+    "image-combine": {
+      "name": "Combine & Split Images",
+      "shortDesc": "Stitch screenshots, combine images, build sprite sheets and contact sheets, and split an image into a grid."
+    },
+    "gif-maker": {
+      "name": "GIF Maker & Frame Extractor",
+      "shortDesc": "Make animated GIFs from images or video and extract frames from GIFs."
+    },
+    "add-text-to-image": {
+      "name": "Add Text, Caption or Watermark",
+      "shortDesc": "Add text, captions, meme text or a watermark to an image."
+    },
+    "favicon-generator": {
+      "name": "Favicon & App Icon Generator",
+      "shortDesc": "Create standard favicon PNG sizes, multi-resolution favicon.ico, manifest, and HTML link tags in one ZIP."
+    },
+    "screenshot-studio": {
+      "name": "Screenshot Studio & Mockups",
+      "shortDesc": "Put screenshots in browser, window, phone and laptop frames."
+    },
+    "audio-trimmer": {
+      "name": "Audio Editor",
+      "shortDesc": "Trim, join, fade, change volume, speed, tempo and pitch, normalize, reverse, remove silence and downmix audio."
+    },
+    "audio-inspector": {
+      "name": "Audio Inspector & Visualizer",
+      "shortDesc": "Inspect WAV, MP3, FLAC, OGG, and M4A container headers alongside peak, RMS, and LUFS loudness metrics."
+    },
+    "video-trim": {
+      "name": "Video Editor",
+      "shortDesc": "Trim, crop, resize, rotate, compress, mute and change the speed of a video."
+    },
+    "video-inspector": {
+      "name": "Video Inspector & Frame Extractor",
+      "shortDesc": "Parse binary MP4/ISOBMFF boxes and WebM/EBML headers alongside resolution, duration, aspect ratio, and bitrate."
+    },
+    "screen-recorder": {
+      "name": "Screen, Webcam & Voice Recorder",
+      "shortDesc": "Record the screen, webcam video, webcam photos or your voice."
+    },
+    "pdf-resize": {
+      "name": "PDF Page Layout",
+      "shortDesc": "Resize and crop PDF pages, add margins, and lay out pages as N-up grids or booklets."
+    },
+    "pdf-to-text": {
+      "name": "PDF to Text & HTML",
+      "shortDesc": "Extract clean, reading-order plain text with paragraph reconstruction from any PDF locally."
+    },
+    "docx-to-pdf": {
+      "name": "Convert to PDF",
+      "shortDesc": "Convert Word, PowerPoint, Excel, images, text, Markdown and HTML to PDF."
+    },
+    "pdf-protect": {
+      "name": "PDF Password & Permissions",
+      "shortDesc": "Add, change or remove a PDF password and restrict printing, copying and editing."
+    },
+    "pdf-header-footer": {
+      "name": "PDF Page Numbers, Headers & Watermarks",
+      "shortDesc": "Stamp page numbers, Bates numbers, dates, headers, footers and watermarks on PDF pages."
+    },
+    "encrypt-file": {
+      "name": "Encrypt & Decrypt",
+      "shortDesc": "Encrypt and decrypt text and files with AES-256-GCM and a password."
+    },
+    "secret-generator": {
+      "name": "Random ID & Secret Generator",
+      "shortDesc": "Generate API secrets, UUIDs, NanoIDs and random hex, Base64 and character strings."
+    },
+    "caption-formatter": {
+      "name": "Social Post Formatter",
+      "shortDesc": "Format captions, hashtags and line breaks, count characters per platform and split long text into threads."
+    },
+    "resolution-calculator": {
+      "name": "Resolution, DPI & Aspect Ratio",
+      "shortDesc": "Analyze pixel dimensions for megapixel count, simplified aspect ratio, diagonal pixels, scaling, and print size."
+    },
+    "number-to-words": {
+      "name": "Number to Words & Roman Numerals",
+      "shortDesc": "Spell out integers, decimals, negative numbers, and large international-scale values in English cardinal and ordinal words."
+    },
+    "fraction-calculator": {
+      "name": "Math Calculator",
+      "shortDesc": "Work with fractions, exponents, logarithms, factorials, modulo, GCD and LCM, primes and quadratic equations."
+    },
+    "bmi-calculator": {
+      "name": "BMI, Calorie & Pace Calculator",
+      "shortDesc": "Calculate Body Mass Index, WHO classification, healthy weight range, BMI Prime, and Ponderal Index in metric or imperial."
+    },
+    "compound-interest": {
+      "name": "Savings & Investment Calculator",
+      "shortDesc": "Calculate compound interest, SIP returns, CAGR, savings goals, inflation and the rule of 72."
+    },
+    "discount-calculator": {
+      "name": "Shopping & Bill Calculator",
+      "shortDesc": "Calculate discounts, VAT and GST, unit prices, tips, split bills and fuel and electricity costs."
+    },
+    "date-difference": {
+      "name": "Date & Time Calculator",
+      "shortDesc": "Count days between dates, add days, count working days, find week numbers and ages, and add up durations."
+    },
+    "timer": {
+      "name": "Timer & Stopwatch",
+      "shortDesc": "Simple countdown timer with quick presets, pause/resume controls, and optional Web Audio chime."
+    },
+    "qr-generator": {
+      "name": "QR Code Generator & Scanner",
+      "shortDesc": "Generate customizable QR codes for URLs or text with error correction controls and SVG/PNG export."
+    },
+    "random-number": {
+      "name": "Random Number, Name & Dice",
+      "shortDesc": "Generate unbiased integers or decimals with custom bounds, uniqueness, and sorting via crypto.getRandomValues."
+    },
+    "invoice-generator": {
+      "name": "Invoice & Business Document Generator",
+      "shortDesc": "Create invoices, quotes, receipts, purchase orders, credit notes, packing slips and expense reports as PDF."
+    },
+    "profit-margin": {
+      "name": "Profit, Markup & ROI Calculator",
+      "shortDesc": "Calculate profit margin, markup, break-even, revenue, ROI and commission."
+    },
+    "roas-calculator": {
+      "name": "Ad Metrics Calculator",
+      "shortDesc": "Calculate ROAS, CPC, CPM, CTR and conversion rate."
+    },
+    "salary-calculator": {
+      "name": "Salary & Freelance Rate Calculator",
+      "shortDesc": "Convert hourly, daily, weekly, bi-weekly, monthly, and annual pay with gross and net tax breakdowns."
+    }
+  }
 }

@@ -9,11 +9,7 @@ import {
   loadLocaleBundle,
   translate
 } from '../../src/i18n';
-import {
-  buildRoutePath,
-  isRtlLocaleCode,
-  parseRoutePath
-} from '../../src/utils/router';
+import { buildRoutePath, parseRoutePath } from '../../src/utils/router';
 import type { LocaleCode } from '../../src/types/tool';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -67,51 +63,33 @@ function extractPlaceholders(str: string): string[] {
   return [...str.matchAll(/\{([a-zA-Z0-9_]+)\}/g)].map((m) => m[1]).sort();
 }
 
-describe('M11.1 i18n runtime, RTL support, and locale completeness', () => {
-  it('registers all 22 SUPPORTED_LOCALES with accurate RTL flags', () => {
-    expect(SUPPORTED_LOCALES).toHaveLength(22);
+describe('M11.1 i18n runtime and locale completeness', () => {
+  it('registers English and Indonesian', () => {
     const codes = SUPPORTED_LOCALES.map((l) => l.code);
     expect(codes).toEqual(['en', ...localesList]);
-
+    expect(codes).toEqual(['en', 'id']);
     for (const loc of SUPPORTED_LOCALES) {
       expect(loc.nativeName.trim().length).toBeGreaterThan(0);
       expect(loc.englishName.trim().length).toBeGreaterThan(0);
-      if (loc.code === 'ar' || loc.code === 'ur') {
-        expect(loc.dir).toBe('rtl');
-        expect(isRtlLocaleCode(loc.code)).toBe(true);
-      } else {
-        expect(loc.dir).toBe('ltr');
-        expect(isRtlLocaleCode(loc.code)).toBe(false);
-      }
     }
   });
 
-  it('parses and builds localized routes cleanly for LTR and RTL locales', () => {
-    expect(parseRoutePath('/es/tools/json-formatter/')).toEqual({
+  it('parses and builds localized routes', () => {
+    expect(parseRoutePath('/id/tools/json-formatter/')).toEqual({
       kind: 'tool',
       slug: 'json-formatter',
-      locale: 'es'
+      locale: 'id'
     });
-    expect(parseRoutePath('/ja/')).toEqual({ kind: 'home', locale: 'ja' });
-    expect(parseRoutePath('/hi/pdf/')).toEqual({
-      kind: 'category',
-      category: 'pdf',
-      locale: 'hi'
-    });
-    expect(parseRoutePath('/ar/')).toEqual({ kind: 'home', locale: 'ar' });
-    expect(parseRoutePath('/ur/')).toEqual({ kind: 'home', locale: 'ur' });
-    expect(parseRoutePath('/ar/tools/word-counter/')).toEqual({
-      kind: 'tool',
-      slug: 'word-counter',
-      locale: 'ar'
-    });
-
-    expect(buildRoutePath('/es/tools/json-formatter/', 'ar')).toBe('/ar/tools/json-formatter/');
-    expect(buildRoutePath('/ar/tools/word-counter/', 'en')).toBe('/tools/word-counter/');
+    expect(parseRoutePath('/id/')).toEqual({ kind: 'home', locale: 'id' });
+    expect(parseRoutePath('/id/pdf/')).toEqual({ kind: 'category', category: 'pdf', locale: 'id' });
+    // Removed locales are no longer prefixes.
+    expect(parseRoutePath('/es/').kind).toBe('not-found');
+    expect(buildRoutePath('/tools/json-formatter/', 'id')).toBe('/id/tools/json-formatter/');
+    expect(buildRoutePath('/id/tools/word-counter/', 'en')).toBe('/tools/word-counter/');
   });
 
-  it('loads locale bundles and resolves translate() and getToolMeta() across es, ja, hi, ar, ur', async () => {
-    const targetLocales: readonly LocaleCode[] = ['es', 'ja', 'hi', 'ar', 'ur'];
+  it('loads the Indonesian bundle and resolves translate() and getToolMeta()', async () => {
+    const targetLocales: readonly LocaleCode[] = ['id'];
     const enHome = translate('en', 'nav.home');
     const enJsonTool = getToolMeta('json-formatter', 'en');
 

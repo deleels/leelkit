@@ -14,29 +14,7 @@ export type CategoryId =
   | 'security'
   | 'social';
 
-export type LocaleCode =
-  | 'en'
-  | 'zh'
-  | 'ja'
-  | 'es'
-  | 'fr'
-  | 'de'
-  | 'hi'
-  | 'pt'
-  | 'ru'
-  | 'te'
-  | 'ta'
-  | 'pl'
-  | 'nl'
-  | 'kn'
-  | 'vi'
-  | 'id'
-  | 'ur'
-  | 'bho'
-  | 'mai'
-  | 'ko'
-  | 'bn'
-  | 'ar';
+export type LocaleCode = 'en' | 'id';
 
 export type ThemeMode = 'light' | 'dark' | 'system';
 

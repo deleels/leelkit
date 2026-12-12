@@ -27,7 +27,7 @@ import {
   setSidebarCollapsed,
   setTheme
 } from '../../src/state/preferences';
-import { getToolMeta, isRtlLocale, translate } from '../../src/i18n';
+import { getToolMeta, translate } from '../../src/i18n';
 import {
   getAllModeDefinitions,
   getAllTools,
@@ -97,18 +97,15 @@ describe('M2.1 Preferences, Favorites & Recents State', () => {
     clearRecents();
   });
 
-  it('persists theme, locale, RTL dir, and sidebar collapse', async () => {
+  it('persists theme, locale and sidebar collapse', async () => {
     setTheme('dark');
     expect(getTheme()).toBe('dark');
     expect(document.documentElement.dataset.theme).toBe('dark');
 
-    setSavedLocale('ar');
-    expect(getSavedLocale()).toBe('ar');
-    expect(document.documentElement.lang).toBe('ar');
-    expect(document.documentElement.dir).toBe('rtl');
-    expect(isRtlLocale('ar')).toBe(true);
-    expect(isRtlLocale('ur')).toBe(true);
-    expect(isRtlLocale('en')).toBe(false);
+    setSavedLocale('id');
+    expect(getSavedLocale()).toBe('id');
+    expect(document.documentElement.lang).toBe('id');
+    expect(document.documentElement.dir).toBe('ltr');
 
     applyLocaleToDom('en');
     expect(document.documentElement.dir).toBe('ltr');
@@ -165,14 +162,14 @@ describe('M2.1 Router, Registry & i18n', () => {
       expect(parsed.locale).toBe('en');
     }
 
-    expect(parseRoutePath('/ar/settings/')).toEqual({ kind: 'settings', locale: 'ar' });
-    expect(parseRoutePath('/es/tools/json-formatter/')).toEqual({
+    expect(parseRoutePath('/id/settings/')).toEqual({ kind: 'settings', locale: 'id' });
+    expect(parseRoutePath('/id/tools/json-formatter/')).toEqual({
       kind: 'tool',
       slug: 'json-formatter',
-      locale: 'es'
+      locale: 'id'
     });
-    expect(buildRoutePath('/settings/', 'ur')).toBe('/ur/settings/');
-    expect(buildHref('/settings/', 'ur', true)).toBe('#/ur/settings/');
+    expect(buildRoutePath('/settings/', 'id')).toBe('/id/settings/');
+    expect(buildHref('/settings/', 'id', true)).toBe('#/id/settings/');
     expect(buildHref('/settings/', 'en', false)).toBe('/settings/');
   });
 

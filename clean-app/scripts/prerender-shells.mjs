@@ -28,7 +28,6 @@ const template = fs.readFileSync(path.join(distDir, 'index.html'), 'utf8');
 const routes = JSON.parse(fs.readFileSync(path.join(rootDir, 'specs', 'routes.json'), 'utf8'));
 const extraLocales = JSON.parse(fs.readFileSync(path.join(rootDir, 'specs', 'locales.json'), 'utf8'));
 const allLocales = ['en', ...extraLocales];
-const RTL_LOCALES = new Set(['ar', 'ur']);
 
 function loadEnglishToolMeta() {
   const toolsDir = path.join(rootDir, 'src', 'i18n', 'tools');
@@ -123,7 +122,7 @@ function buildHreflangs(route) {
 }
 
 function renderShellHtml(route, locale) {
-  const dir = RTL_LOCALES.has(locale) ? 'rtl' : 'ltr';
+  const dir = 'ltr';
   const localizedPath = locale === 'en' ? route : `/${locale}${route}`;
   const canonicalUrl = `${SITE_ORIGIN}${localizedPath}`;
   const { title, description } = getMetaForRoute(route, locale);

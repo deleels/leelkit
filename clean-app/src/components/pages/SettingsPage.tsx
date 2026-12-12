@@ -117,7 +117,7 @@ export function SettingsPage({
         >
           {SUPPORTED_LOCALES.map((loc) => (
             <option key={loc.code} value={loc.code}>
-              {loc.code.toUpperCase()} — {loc.nativeName} ({loc.englishName}) [{loc.dir.toUpperCase()}]
+              {loc.code.toUpperCase()} — {loc.nativeName} ({loc.englishName})
             </option>
           ))}
         </select>

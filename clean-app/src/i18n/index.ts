@@ -3,39 +3,17 @@ import enDict from './locales/en.json';
 import spreadsheetPdf from './spreadsheet-pdf.json';
 import type { LocaleCode } from '../types/tool';
 import { setSavedLocale, usePreferences } from '../state/preferences';
-import { isRtlLocaleCode, isValidLocale } from '../utils/router';
-import { getGroupSpec } from '../tools/groups';
+import { isValidLocale } from '../utils/router';
 
 export interface LocaleInfo {
   code: LocaleCode;
   nativeName: string;
   englishName: string;
-  dir: 'ltr' | 'rtl';
 }
 
 export const SUPPORTED_LOCALES: readonly LocaleInfo[] = [
-  { code: 'en', nativeName: 'English', englishName: 'English', dir: 'ltr' },
-  { code: 'zh', nativeName: '中文', englishName: 'Chinese', dir: 'ltr' },
-  { code: 'ja', nativeName: '日本語', englishName: 'Japanese', dir: 'ltr' },
-  { code: 'es', nativeName: 'Español', englishName: 'Spanish', dir: 'ltr' },
-  { code: 'fr', nativeName: 'Français', englishName: 'French', dir: 'ltr' },
-  { code: 'de', nativeName: 'Deutsch', englishName: 'German', dir: 'ltr' },
-  { code: 'hi', nativeName: 'हिन्दी', englishName: 'Hindi', dir: 'ltr' },
-  { code: 'pt', nativeName: 'Português', englishName: 'Portuguese', dir: 'ltr' },
-  { code: 'ru', nativeName: 'Русский', englishName: 'Russian', dir: 'ltr' },
-  { code: 'te', nativeName: 'తెలుగు', englishName: 'Telugu', dir: 'ltr' },
-  { code: 'ta', nativeName: 'தமிழ்', englishName: 'Tamil', dir: 'ltr' },
-  { code: 'pl', nativeName: 'Polski', englishName: 'Polish', dir: 'ltr' },
-  { code: 'nl', nativeName: 'Nederlands', englishName: 'Dutch', dir: 'ltr' },
-  { code: 'kn', nativeName: 'ಕನ್ನಡ', englishName: 'Kannada', dir: 'ltr' },
-  { code: 'vi', nativeName: 'Tiếng Việt', englishName: 'Vietnamese', dir: 'ltr' },
-  { code: 'id', nativeName: 'Bahasa Indonesia', englishName: 'Indonesian', dir: 'ltr' },
-  { code: 'ur', nativeName: 'اردو', englishName: 'Urdu', dir: 'rtl' },
-  { code: 'bho', nativeName: 'भोजपुरी', englishName: 'Bhojpuri', dir: 'ltr' },
-  { code: 'mai', nativeName: 'मैथिली', englishName: 'Maithili', dir: 'ltr' },
-  { code: 'ko', nativeName: '한국어', englishName: 'Korean', dir: 'ltr' },
-  { code: 'bn', nativeName: 'বাংলা', englishName: 'Bengali', dir: 'ltr' },
-  { code: 'ar', nativeName: 'العربية', englishName: 'Arabic', dir: 'rtl' }
+  { code: 'en', nativeName: 'English', englishName: 'English' },
+  { code: 'id', nativeName: 'Bahasa Indonesia', englishName: 'Indonesian' }
 ] as const;
 
 export type LocaleDict = typeof enDict & {
@@ -89,10 +67,6 @@ export function getLocale(): LocaleCode {
 export async function setLocale(locale: LocaleCode): Promise<void> {
   await loadLocaleBundle(locale);
   setSavedLocale(locale);
-}
-
-export function isRtlLocale(locale?: LocaleCode): boolean {
-  return isRtlLocaleCode(locale ?? getLocale());
 }
 
 export function titleCaseSlug(slug: string): string {
@@ -156,24 +130,22 @@ export function getModeMeta(
   return { name, shortDesc };
 }
 
+type GroupMeta = { name: string; shortDesc: string };
+
 /**
- * Name and description of a tool as users see it. A group can override the English name and
- * description of its parent mode in src/tools/groups.ts. Other locales keep the parent's translation.
+ * Name and description of a tool as users see it. A grouped tool whose parent mode's name is too
+ * narrow has its own entry under `toolGroups.<slug>` in each locale file.
  */
 export function getToolMeta(
   slug: string,
   locale: LocaleCode = getLocale()
 ): { name: string; shortDesc: string } {
-  const modeMeta = getModeMeta(slug, locale);
-  const group = getGroupSpec(slug);
-  if (!group) return modeMeta;
-  const activeDict = loadedLocales.get(locale) as LocaleDict | undefined;
-  const hasTranslation = locale !== 'en' && Boolean(activeDict?.tools?.[slug]?.name);
-  if (hasTranslation) return modeMeta;
-  return {
-    name: group.name ?? modeMeta.name,
-    shortDesc: group.shortDesc ?? modeMeta.shortDesc
-  };
+  const activeDict = loadedLocales.get(locale) as
+    | (LocaleDict & { toolGroups?: Record<string, GroupMeta> })
+    | undefined;
+  const enGroups = (enDict as { toolGroups?: Record<string, GroupMeta> }).toolGroups;
+  const group = activeDict?.toolGroups?.[slug] ?? enGroups?.[slug];
+  return group ? { name: group.name, shortDesc: group.shortDesc } : getModeMeta(slug, locale);
 }
 
 export function useT() {
@@ -197,7 +169,6 @@ export function useT() {
   return {
     t,
     locale,
-    isRtl: isRtlLocaleCode(locale),
     toolMeta,
     modeMeta,
     setLocale

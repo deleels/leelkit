@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react';
 import type { LocaleCode, ThemeMode } from '../types/tool';
-import { isRtlLocaleCode, isValidLocale, parseRoutePath } from '../utils/router';
+import { isValidLocale, parseRoutePath } from '../utils/router';
 
 export const STORAGE_KEYS = {
   theme: 'tb_theme',
@@ -108,7 +108,7 @@ export function applyThemeToDom(mode: ThemeMode): 'light' | 'dark' {
 export function applyLocaleToDom(locale: LocaleCode): void {
   if (typeof document !== 'undefined') {
     document.documentElement.lang = locale;
-    document.documentElement.dir = isRtlLocaleCode(locale) ? 'rtl' : 'ltr';
+    document.documentElement.dir = 'ltr';
   }
 }
 

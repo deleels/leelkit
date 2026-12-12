@@ -11,8 +11,8 @@ import type { CategoryId } from '../types/tool';
  * - `slug` is the group's own slug. It must be one of its modes, and it names the tool.
  * - `modes` lists the member slugs in tab order.
  * - `category` overrides the category of the parent mode.
- * - `name` overrides the English tool name when the parent mode's name is too narrow.
- *   Other locales fall back to the parent mode's translated name.
+ * - A group whose parent mode's name is too narrow gets its own name and description under
+ *   `toolGroups.<slug>` in each locale file (src/i18n/locales/*.json).
  *
  * A slug that is in no group is a tool on its own.
  */
@@ -20,8 +20,6 @@ export interface ToolGroupSpec {
   slug: string;
   modes: readonly string[];
   category?: CategoryId;
-  name?: string;
-  shortDesc?: string;
 }
 
 export const TOOL_GROUPS: readonly ToolGroupSpec[] = [
@@ -60,8 +58,6 @@ export const TOOL_GROUPS: readonly ToolGroupSpec[] = [
   },
   {
     slug: 'text-analyzer',
-    name: 'Word Counter & Text Analyzer',
-    shortDesc: 'Count characters, words, sentences, paragraphs and lines, estimate reading time and find repeated words.',
     modes: [
       'text-analyzer',
       'word-counter',
@@ -77,8 +73,6 @@ export const TOOL_GROUPS: readonly ToolGroupSpec[] = [
   },
   {
     slug: 'extract-emails',
-    name: 'Text Extractor',
-    shortDesc: 'Pull emails, URLs, phone numbers, numbers, hashtags, mentions and Markdown links out of any text.',
     modes: [
       'extract-emails',
       'extract-urls',
@@ -91,8 +85,6 @@ export const TOOL_GROUPS: readonly ToolGroupSpec[] = [
   },
   {
     slug: 'text-cleaner',
-    name: 'Text Cleaner & Line Tools',
-    shortDesc: 'Find and replace, sort, deduplicate, shuffle, reverse and number lines, and strip spaces, tags and quotes.',
     modes: [
       'text-cleaner',
       'find-replace',
@@ -128,8 +120,6 @@ export const TOOL_GROUPS: readonly ToolGroupSpec[] = [
   // ----------------------------------------------------------- Developer
   {
     slug: 'base64',
-    name: 'Encoder & Decoder',
-    shortDesc: 'Encode and decode Base64, Base32, hex, URL, HTML entities, Unicode escapes, JSON strings, ROT13 and Morse code.',
     modes: [
       'base64',
       'base64-decode',
@@ -149,8 +139,6 @@ export const TOOL_GROUPS: readonly ToolGroupSpec[] = [
   },
   {
     slug: 'ascii-converter',
-    name: 'Character & Number Code Converter',
-    shortDesc: 'Convert text to ASCII, binary, octal and code points, convert numbers between bases and inspect Unicode characters.',
     modes: [
       'ascii-converter',
       'binary-converter',
@@ -163,8 +151,6 @@ export const TOOL_GROUPS: readonly ToolGroupSpec[] = [
   },
   {
     slug: 'html-formatter',
-    name: 'Code Formatter & Minifier',
-    shortDesc: 'Format, minify and validate HTML, CSS, SQL, XML and YAML.',
     modes: [
       'html-formatter',
       'html-minifier',
@@ -179,14 +165,10 @@ export const TOOL_GROUPS: readonly ToolGroupSpec[] = [
   },
   {
     slug: 'sql-insert-generator',
-    name: 'SQL Generator',
-    shortDesc: 'Turn CSV, JSON or a list of values into SQL INSERT statements and IN clauses.',
     modes: ['sql-insert-generator', 'csv-to-sql', 'json-to-sql', 'sql-in-clause']
   },
   {
     slug: 'http-client',
-    name: 'HTTP Request Client & Code Generator',
-    shortDesc: 'Send HTTP requests and convert them between cURL, Fetch, Axios and HTTPie code.',
     modes: [
       'http-client',
       'curl-generator',
@@ -198,14 +180,10 @@ export const TOOL_GROUPS: readonly ToolGroupSpec[] = [
   },
   {
     slug: 'http-status',
-    name: 'HTTP Reference',
-    shortDesc: 'Look up HTTP status codes, HTTP headers and MIME types.',
     modes: ['http-status', 'http-headers-reference', 'mime-lookup']
   },
   {
     slug: 'subnet-calculator',
-    name: 'IP & Subnet Calculator',
-    shortDesc: 'Calculate IPv4 and IPv6 subnets, split CIDR blocks, convert IP ranges to CIDR and convert IP address formats.',
     modes: [
       'subnet-calculator',
       'ipv6-calculator',
@@ -216,8 +194,6 @@ export const TOOL_GROUPS: readonly ToolGroupSpec[] = [
   },
   {
     slug: 'url-parser',
-    name: 'URL Tools',
-    shortDesc: 'Parse URLs and query strings, build query strings and UTM links, and remove tracking parameters.',
     modes: [
       'url-parser',
       'query-string-parser',
@@ -240,8 +216,6 @@ export const TOOL_GROUPS: readonly ToolGroupSpec[] = [
   },
   {
     slug: 'git-commands',
-    name: 'Git Helper',
-    shortDesc: 'Look up Git commands and build commit messages, branch names and .gitignore files.',
     modes: ['git-commands', 'conventional-commit', 'git-branch-name', 'gitignore-generator']
   },
   {
@@ -250,8 +224,6 @@ export const TOOL_GROUPS: readonly ToolGroupSpec[] = [
   },
   {
     slug: 'jwt-decoder',
-    name: 'JWT Decoder, Generator & Inspector',
-    shortDesc: 'Decode, sign and security-check JSON Web Tokens.',
     modes: ['jwt-decoder', 'jwt-generator', 'jwt-inspect']
   },
   {
@@ -264,8 +236,6 @@ export const TOOL_GROUPS: readonly ToolGroupSpec[] = [
   },
   {
     slug: 'html-playground',
-    name: 'Code Playground',
-    shortDesc: 'Write and run HTML, CSS and JavaScript in a sandbox.',
     modes: ['html-playground', 'css-playground', 'javascript-playground']
   },
   {
@@ -334,8 +304,6 @@ export const TOOL_GROUPS: readonly ToolGroupSpec[] = [
   {
     slug: 'color-tools',
     category: 'design',
-    name: 'Color Tools',
-    shortDesc: 'Convert and mix colors, build palettes, check WCAG contrast, simulate color blindness and pick random colors.',
     modes: [
       'color-tools',
       'palette-generator',
@@ -346,8 +314,6 @@ export const TOOL_GROUPS: readonly ToolGroupSpec[] = [
   },
   {
     slug: 'background-generator',
-    name: 'Background & Pattern Generator',
-    shortDesc: 'Generate CSS gradients, mesh gradients, patterns, noise textures and blobs.',
     modes: [
       'background-generator',
       'gradient-generator',
@@ -361,8 +327,6 @@ export const TOOL_GROUPS: readonly ToolGroupSpec[] = [
   },
   {
     slug: 'css-shadow',
-    name: 'CSS Effects Generator',
-    shortDesc: 'Generate CSS box shadows, text shadows, border radius, buttons, glassmorphism, neumorphism and neo-brutalism.',
     modes: [
       'css-shadow',
       'text-shadow-generator',
@@ -375,8 +339,6 @@ export const TOOL_GROUPS: readonly ToolGroupSpec[] = [
   },
   {
     slug: 'px-to-rem',
-    name: 'CSS Units & Scale Calculator',
-    shortDesc: 'Convert px to rem and viewport units, generate clamp() values, type scales, spacing scales and grids.',
     modes: [
       'px-to-rem',
       'viewport-calculator',
@@ -390,7 +352,6 @@ export const TOOL_GROUPS: readonly ToolGroupSpec[] = [
   },
   {
     slug: 'font-inspector',
-    name: 'Font Inspector & Pairing',
     modes: ['font-inspector', 'font-pairing']
   },
   {
@@ -438,8 +399,6 @@ export const TOOL_GROUPS: readonly ToolGroupSpec[] = [
   },
   {
     slug: 'image-transform',
-    name: 'Resize, Crop & Rotate Image',
-    shortDesc: 'Resize, crop, circle-crop, round the corners of, rotate and flip an image.',
     modes: [
       'image-transform',
       'image-resize',
@@ -452,8 +411,6 @@ export const TOOL_GROUPS: readonly ToolGroupSpec[] = [
   },
   {
     slug: 'batch-convert',
-    name: 'Batch Image Processor',
-    shortDesc: 'Convert, compress, resize, crop and rotate many images at once.',
     modes: [
       'batch-convert',
       'batch-compress',
@@ -470,14 +427,10 @@ export const TOOL_GROUPS: readonly ToolGroupSpec[] = [
   {
     slug: 'image-metadata',
     category: 'images',
-    name: 'Image Metadata Viewer & Remover',
-    shortDesc: 'View EXIF and other metadata in a photo and remove it before sharing.',
     modes: ['image-metadata', 'exif-viewer', 'remove-metadata', 'exif-remover']
   },
   {
     slug: 'image-combine',
-    name: 'Combine & Split Images',
-    shortDesc: 'Stitch screenshots, combine images, build sprite sheets and contact sheets, and split an image into a grid.',
     modes: [
       'image-combine',
       'screenshot-stitch-vertical',
@@ -490,8 +443,6 @@ export const TOOL_GROUPS: readonly ToolGroupSpec[] = [
   {
     slug: 'gif-maker',
     category: 'images',
-    name: 'GIF Maker & Frame Extractor',
-    shortDesc: 'Make animated GIFs from images or video and extract frames from GIFs.',
     modes: ['gif-maker', 'gif-maker-media', 'video-to-gif', 'gif-to-png', 'gif-frames']
   },
   {
@@ -536,19 +487,14 @@ export const TOOL_GROUPS: readonly ToolGroupSpec[] = [
   },
   {
     slug: 'add-text-to-image',
-    name: 'Add Text, Caption or Watermark',
-    shortDesc: 'Add text, captions, meme text or a watermark to an image.',
     modes: ['add-text-to-image', 'add-caption', 'meme-generator', 'image-watermark']
   },
   {
     slug: 'favicon-generator',
-    name: 'Favicon & App Icon Generator',
     modes: ['favicon-generator', 'text-favicon', 'app-icon-generator']
   },
   {
     slug: 'screenshot-studio',
-    name: 'Screenshot Studio & Mockups',
-    shortDesc: 'Put screenshots in browser, window, phone and laptop frames.',
     modes: [
       'screenshot-studio',
       'browser-mockup',
@@ -562,8 +508,6 @@ export const TOOL_GROUPS: readonly ToolGroupSpec[] = [
   // --------------------------------------------------------------- Media
   {
     slug: 'audio-trimmer',
-    name: 'Audio Editor',
-    shortDesc: 'Trim, join, fade, change volume, speed, tempo and pitch, normalize, reverse, remove silence and downmix audio.',
     modes: [
       'audio-trimmer',
       'audio-joiner',
@@ -584,7 +528,6 @@ export const TOOL_GROUPS: readonly ToolGroupSpec[] = [
   },
   {
     slug: 'audio-inspector',
-    name: 'Audio Inspector & Visualizer',
     modes: ['audio-inspector', 'audio-waveform', 'audio-spectrogram']
   },
   {
@@ -599,8 +542,6 @@ export const TOOL_GROUPS: readonly ToolGroupSpec[] = [
   },
   {
     slug: 'video-trim',
-    name: 'Video Editor',
-    shortDesc: 'Trim, crop, resize, rotate, compress, mute and change the speed of a video.',
     modes: [
       'video-trim',
       'video-crop',
@@ -613,13 +554,10 @@ export const TOOL_GROUPS: readonly ToolGroupSpec[] = [
   },
   {
     slug: 'video-inspector',
-    name: 'Video Inspector & Frame Extractor',
     modes: ['video-inspector', 'video-frames', 'video-thumbnails']
   },
   {
     slug: 'screen-recorder',
-    name: 'Screen, Webcam & Voice Recorder',
-    shortDesc: 'Record the screen, webcam video, webcam photos or your voice.',
     modes: ['screen-recorder', 'webcam-recorder', 'webcam-photo', 'voice-recorder']
   },
 
@@ -644,8 +582,6 @@ export const TOOL_GROUPS: readonly ToolGroupSpec[] = [
   },
   {
     slug: 'pdf-resize',
-    name: 'PDF Page Layout',
-    shortDesc: 'Resize and crop PDF pages, add margins, and lay out pages as N-up grids or booklets.',
     modes: ['pdf-resize', 'pdf-crop', 'pdf-margins', 'pdf-n-up', 'pdf-booklet']
   },
   {
@@ -654,13 +590,10 @@ export const TOOL_GROUPS: readonly ToolGroupSpec[] = [
   },
   {
     slug: 'pdf-to-text',
-    name: 'PDF to Text & HTML',
     modes: ['pdf-to-text', 'pdf-to-html']
   },
   {
     slug: 'docx-to-pdf',
-    name: 'Convert to PDF',
-    shortDesc: 'Convert Word, PowerPoint, Excel, images, text, Markdown and HTML to PDF.',
     modes: [
       'docx-to-pdf',
       'pptx-to-pdf',
@@ -673,8 +606,6 @@ export const TOOL_GROUPS: readonly ToolGroupSpec[] = [
   },
   {
     slug: 'pdf-protect',
-    name: 'PDF Password & Permissions',
-    shortDesc: 'Add, change or remove a PDF password and restrict printing, copying and editing.',
     modes: ['pdf-protect', 'pdf-unlock', 'pdf-change-password', 'pdf-restrict']
   },
   {
@@ -698,8 +629,6 @@ export const TOOL_GROUPS: readonly ToolGroupSpec[] = [
   },
   {
     slug: 'pdf-header-footer',
-    name: 'PDF Page Numbers, Headers & Watermarks',
-    shortDesc: 'Stamp page numbers, Bates numbers, dates, headers, footers and watermarks on PDF pages.',
     modes: ['pdf-header-footer', 'pdf-page-numbers', 'pdf-bates', 'pdf-add-date', 'pdf-watermark']
   },
   {
@@ -710,8 +639,6 @@ export const TOOL_GROUPS: readonly ToolGroupSpec[] = [
   // ------------------------------------------------------------ Security
   {
     slug: 'encrypt-file',
-    name: 'Encrypt & Decrypt',
-    shortDesc: 'Encrypt and decrypt text and files with AES-256-GCM and a password.',
     modes: ['encrypt-file', 'decrypt-file', 'encrypt-text', 'decrypt-text']
   },
   {
@@ -725,8 +652,6 @@ export const TOOL_GROUPS: readonly ToolGroupSpec[] = [
   {
     slug: 'secret-generator',
     category: 'security',
-    name: 'Random ID & Secret Generator',
-    shortDesc: 'Generate API secrets, UUIDs, NanoIDs and random hex, Base64 and character strings.',
     modes: [
       'secret-generator',
       'uuid-generator',
@@ -757,8 +682,6 @@ export const TOOL_GROUPS: readonly ToolGroupSpec[] = [
   },
   {
     slug: 'caption-formatter',
-    name: 'Social Post Formatter',
-    shortDesc: 'Format captions, hashtags and line breaks, count characters per platform and split long text into threads.',
     modes: [
       'caption-formatter',
       'social-character-counter',
@@ -784,12 +707,10 @@ export const TOOL_GROUPS: readonly ToolGroupSpec[] = [
   },
   {
     slug: 'resolution-calculator',
-    name: 'Resolution, DPI & Aspect Ratio',
     modes: ['resolution-calculator', 'aspect-ratio', 'dpi-calculator']
   },
   {
     slug: 'number-to-words',
-    name: 'Number to Words & Roman Numerals',
     modes: ['number-to-words', 'amount-in-words', 'roman-numerals']
   },
   {
@@ -802,8 +723,6 @@ export const TOOL_GROUPS: readonly ToolGroupSpec[] = [
   },
   {
     slug: 'fraction-calculator',
-    name: 'Math Calculator',
-    shortDesc: 'Work with fractions, exponents, logarithms, factorials, modulo, GCD and LCM, primes and quadratic equations.',
     modes: [
       'fraction-calculator',
       'exponent-calculator',
@@ -817,7 +736,6 @@ export const TOOL_GROUPS: readonly ToolGroupSpec[] = [
   },
   {
     slug: 'bmi-calculator',
-    name: 'BMI, Calorie & Pace Calculator',
     modes: ['bmi-calculator', 'calorie-calculator', 'pace-calculator']
   },
   {
@@ -826,8 +744,6 @@ export const TOOL_GROUPS: readonly ToolGroupSpec[] = [
   },
   {
     slug: 'compound-interest',
-    name: 'Savings & Investment Calculator',
-    shortDesc: 'Calculate compound interest, SIP returns, CAGR, savings goals, inflation and the rule of 72.',
     modes: [
       'compound-interest',
       'sip-calculator',
@@ -839,8 +755,6 @@ export const TOOL_GROUPS: readonly ToolGroupSpec[] = [
   },
   {
     slug: 'discount-calculator',
-    name: 'Shopping & Bill Calculator',
-    shortDesc: 'Calculate discounts, VAT and GST, unit prices, tips, split bills and fuel and electricity costs.',
     modes: [
       'discount-calculator',
       'vat-calculator',
@@ -853,8 +767,6 @@ export const TOOL_GROUPS: readonly ToolGroupSpec[] = [
   },
   {
     slug: 'date-difference',
-    name: 'Date & Time Calculator',
-    shortDesc: 'Count days between dates, add days, count working days, find week numbers and ages, and add up durations.',
     modes: [
       'date-difference',
       'add-days',
@@ -867,7 +779,6 @@ export const TOOL_GROUPS: readonly ToolGroupSpec[] = [
   },
   {
     slug: 'timer',
-    name: 'Timer & Stopwatch',
     modes: ['timer', 'countdown-timer', 'stopwatch', 'pomodoro-timer']
   },
   {
@@ -876,7 +787,6 @@ export const TOOL_GROUPS: readonly ToolGroupSpec[] = [
   },
   {
     slug: 'qr-generator',
-    name: 'QR Code Generator & Scanner',
     modes: ['qr-generator', 'wifi-qr', 'vcard-qr', 'qr-scanner']
   },
   {
@@ -885,15 +795,12 @@ export const TOOL_GROUPS: readonly ToolGroupSpec[] = [
   },
   {
     slug: 'random-number',
-    name: 'Random Number, Name & Dice',
     modes: ['random-number', 'random-picker', 'random-name', 'dice-roller']
   },
 
   // ------------------------------------------------------------ Business
   {
     slug: 'invoice-generator',
-    name: 'Invoice & Business Document Generator',
-    shortDesc: 'Create invoices, quotes, receipts, purchase orders, credit notes, packing slips and expense reports as PDF.',
     modes: [
       'invoice-generator',
       'invoice-hours',
@@ -909,8 +816,6 @@ export const TOOL_GROUPS: readonly ToolGroupSpec[] = [
   },
   {
     slug: 'profit-margin',
-    name: 'Profit, Markup & ROI Calculator',
-    shortDesc: 'Calculate profit margin, markup, break-even, revenue, ROI and commission.',
     modes: [
       'profit-margin',
       'markup-calculator',
@@ -922,13 +827,10 @@ export const TOOL_GROUPS: readonly ToolGroupSpec[] = [
   },
   {
     slug: 'roas-calculator',
-    name: 'Ad Metrics Calculator',
-    shortDesc: 'Calculate ROAS, CPC, CPM, CTR and conversion rate.',
     modes: ['roas-calculator', 'cpc-calculator', 'cpm-calculator', 'ctr-calculator', 'conversion-rate']
   },
   {
     slug: 'salary-calculator',
-    name: 'Salary & Freelance Rate Calculator',
     modes: ['salary-calculator', 'freelance-rate-calculator']
   }
 ];
