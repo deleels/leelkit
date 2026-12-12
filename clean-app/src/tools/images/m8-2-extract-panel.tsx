@@ -52,11 +52,7 @@ export function M82ExtractPanel(props: {
                 key={a.id}
                 type="button"
                 onClick={() => onChange({ paletteAlgo: a.id })}
-                className={`px-2 py-1.5 text-xs font-bold jk-tactile-sm cursor-pointer ${
-                  params.paletteAlgo === a.id
-                    ? 'bg-[var(--accent-yellow)] text-[#111111]'
-                    : 'bg-[var(--surface)]'
-                }`}
+                className={`px-2 py-1.5 text-xs font-bold jk-tactile-sm cursor-pointer ${ params.paletteAlgo === a.id ? 'bg-[var(--ink)] text-white' : 'bg-[var(--surface)]' }`}
                 style={{ borderRadius: 'var(--radius-sm)' }}
               >
                 {a.label}
@@ -75,7 +71,7 @@ export function M82ExtractPanel(props: {
         />
 
         <div className="space-y-2" data-testid="palette-swatches">
-          <div className="text-xs font-bold uppercase tracking-wide text-[var(--ink-muted)] font-mono-jk">
+          <div className="text-xs font-bold text-[var(--ink-muted)]">
             Extracted Swatches ({palette.length})
           </div>
           {palette.map((c) => (
@@ -87,7 +83,7 @@ export function M82ExtractPanel(props: {
               style={{ borderRadius: 'var(--radius-sm)' }}
             >
               <span
-                className="w-8 h-8 shrink-0 border-2 border-[var(--ink)] rounded"
+                className="w-8 h-8 shrink-0 border border-[var(--line-strong)] rounded"
                 style={{ backgroundColor: c.hex }}
               />
               <span className="min-w-0 flex-1">
@@ -125,7 +121,7 @@ export function M82ExtractPanel(props: {
           <button
             type="button"
             onClick={downloadJson}
-            className="inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 text-xs font-bold bg-[var(--accent-mint)] text-[#111111] jk-tactile-sm cursor-pointer"
+            className="inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 text-xs font-bold bg-[var(--ink)] text-white jk-tactile-sm cursor-pointer"
             style={{ borderRadius: 'var(--radius-sm)' }}
           >
             <Download className="w-3.5 h-3.5" />
@@ -168,7 +164,7 @@ export function M82ExtractPanel(props: {
         />
         <div
           data-testid="alpha-stats"
-          className="font-mono-jk text-xs p-2 bg-[var(--bg-subtle)] rounded border border-[var(--ink)]"
+          className="font-mono-jk text-xs p-2 bg-[var(--bg-subtle)] rounded border border-[var(--line)]"
         >
           Transparent pixels: <strong>{transparentPct}%</strong> (PNG alpha)
         </div>
@@ -203,7 +199,7 @@ export function M82ExtractPanel(props: {
         </label>
         <div
           data-testid="alpha-stats"
-          className="font-mono-jk text-xs p-2 bg-[var(--bg-subtle)] rounded border border-[var(--ink)]"
+          className="font-mono-jk text-xs p-2 bg-[var(--bg-subtle)] rounded border border-[var(--line)]"
         >
           Transparent pixels: <strong>{transparentPct}%</strong> (PNG alpha)
         </div>
@@ -243,7 +239,7 @@ export function M82ExtractPanel(props: {
         )}
         <div
           data-testid="alpha-stats"
-          className="font-mono-jk text-xs p-2 bg-[var(--bg-subtle)] rounded border border-[var(--ink)]"
+          className="font-mono-jk text-xs p-2 bg-[var(--bg-subtle)] rounded border border-[var(--line)]"
         >
           Transparent pixels: <strong>{transparentPct}%</strong> (PNG alpha)
         </div>
@@ -281,11 +277,7 @@ export function M82ExtractPanel(props: {
               key={opt.val}
               type="button"
               onClick={() => onChange({ sigInkHex: opt.val })}
-              className={`px-2 py-1.5 text-xs font-bold jk-tactile-sm cursor-pointer ${
-                params.sigInkHex === opt.val
-                  ? 'bg-[var(--accent-yellow)] text-[#111111]'
-                  : 'bg-[var(--surface)]'
-              }`}
+              className={`px-2 py-1.5 text-xs font-bold jk-tactile-sm cursor-pointer ${ params.sigInkHex === opt.val ? 'bg-[var(--ink)] text-white' : 'bg-[var(--surface)]' }`}
               style={{ borderRadius: 'var(--radius-sm)' }}
             >
               {opt.label}
@@ -295,7 +287,7 @@ export function M82ExtractPanel(props: {
       </div>
       <div
         data-testid="alpha-stats"
-        className="font-mono-jk text-xs p-2 bg-[var(--bg-subtle)] rounded border border-[var(--ink)]"
+        className="font-mono-jk text-xs p-2 bg-[var(--bg-subtle)] rounded border border-[var(--line)]"
       >
         Transparent background: <strong>{transparentPct}%</strong> (PNG alpha)
       </div>

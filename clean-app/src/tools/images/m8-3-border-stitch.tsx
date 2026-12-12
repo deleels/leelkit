@@ -84,7 +84,7 @@ export function ImageBorderTool({
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-[1fr_300px] gap-4">
           <div className="p-4 bg-[var(--bg-subtle)] jk-surface flex items-center justify-center">
-            <canvas ref={canvasRef} data-testid="border-canvas" className="max-w-full max-h-[520px] border-2 border-[#111111]" />
+            <canvas ref={canvasRef} data-testid="border-canvas" className="max-w-full max-h-[520px] border border-[var(--line-strong)]" />
           </div>
           <aside className="p-4 bg-[var(--surface)] jk-surface space-y-3 text-xs">
             <label className="block space-y-1">
@@ -196,7 +196,7 @@ export function ImageWatermarkTool({
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-[1fr_300px] gap-4">
           <div className="p-4 bg-[var(--bg-subtle)] jk-surface flex items-center justify-center">
-            <canvas ref={canvasRef} data-testid="watermark-canvas" className="max-w-full max-h-[520px] border-2 border-[#111111]" />
+            <canvas ref={canvasRef} data-testid="watermark-canvas" className="max-w-full max-h-[520px] border border-[var(--line-strong)]" />
           </div>
           <aside className="p-4 bg-[var(--surface)] jk-surface space-y-3 text-xs">
             <label className="block space-y-1">
@@ -209,9 +209,7 @@ export function ImageWatermarkTool({
                   key={m}
                   type="button"
                   onClick={() => setMode(m)}
-                  className={`py-1.5 font-bold uppercase cursor-pointer ${
-                    mode === m ? 'bg-[var(--accent-yellow)] text-[#111111]' : 'bg-[var(--bg-subtle)]'
-                  }`}
+                  className={` py-1.5 font-bold cursor-pointer ${ mode === m ? 'bg-[var(--ink)] text-white' : 'bg-[var(--bg-subtle)]' }`}
                   style={{ border: 'var(--border)', borderRadius: 'var(--radius-sm)' }}
                 >
                   {m}
@@ -366,7 +364,7 @@ export function MultiImageStitchTool({
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2 p-3 bg-[var(--surface)] jk-surface">
         <div className="flex flex-wrap items-center gap-2">
-          <label className="px-3 py-1.5 text-xs font-extrabold bg-[var(--accent-yellow)] text-[#111111] jk-tactile-sm cursor-pointer" style={{ borderRadius: 'var(--radius-sm)' }}>
+          <label className="px-3 py-1.5 text-xs font-extrabold bg-white/75 text-[#111111] jk-tactile-sm cursor-pointer" style={{ borderRadius: 'var(--radius-sm)' }}>
             Add Images
             <input
               type="file"
@@ -401,7 +399,7 @@ export function MultiImageStitchTool({
             type="button"
             disabled={items.length === 0}
             onClick={handleDownload}
-            className="px-3.5 py-1.5 text-xs font-extrabold bg-[var(--accent-mint)] text-[#111111] jk-tactile-sm cursor-pointer disabled:opacity-50"
+            className="px-3.5 py-1.5 text-xs font-extrabold bg-[var(--ink)] text-white jk-tactile-sm cursor-pointer disabled:opacity-50"
             style={{ borderRadius: 'var(--radius-sm)' }}
           >
             Export Composite
@@ -415,7 +413,7 @@ export function MultiImageStitchTool({
           <button
             type="button"
             onClick={() => void loadSampleSet()}
-            className="px-4 py-2 text-xs font-extrabold bg-[var(--accent-yellow)] text-[#111111] jk-tactile-sm cursor-pointer"
+            className="px-4 py-2 text-xs font-extrabold bg-white/75 text-[#111111] jk-tactile-sm cursor-pointer"
             style={{ borderRadius: 'var(--radius-sm)' }}
           >
             Load Sample Images
@@ -424,7 +422,7 @@ export function MultiImageStitchTool({
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-[1fr_320px] gap-4">
           <div className="p-4 bg-[var(--bg-subtle)] jk-surface flex items-center justify-center">
-            <canvas ref={canvasRef} data-testid="stitch-canvas" className="max-w-full max-h-[540px] border-2 border-[#111111]" />
+            <canvas ref={canvasRef} data-testid="stitch-canvas" className="max-w-full max-h-[540px] border border-[var(--line-strong)]" />
           </div>
 
           <aside className="p-4 bg-[var(--surface)] jk-surface space-y-3 text-xs">
@@ -434,9 +432,7 @@ export function MultiImageStitchTool({
                   key={dir}
                   type="button"
                   onClick={() => setDirection(dir)}
-                  className={`py-1.5 font-bold uppercase cursor-pointer ${
-                    direction === dir ? 'bg-[var(--accent-yellow)] text-[#111111]' : 'bg-[var(--bg-subtle)]'
-                  }`}
+                  className={` py-1.5 font-bold cursor-pointer ${ direction === dir ? 'bg-[var(--ink)] text-white' : 'bg-[var(--bg-subtle)]' }`}
                   style={{ border: 'var(--border)', borderRadius: 'var(--radius-sm)' }}
                 >
                   {dir}
@@ -477,7 +473,7 @@ export function MultiImageStitchTool({
             )}
 
             <div className="space-y-1.5 pt-2">
-              <div className="font-mono-jk font-bold uppercase">Order ({items.length})</div>
+              <div className="font-bold">Order ({items.length})</div>
               {items.map((item, idx) => (
                 <div
                   key={item.id}

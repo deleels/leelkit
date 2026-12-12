@@ -75,7 +75,7 @@ export function M54BarcodeUi({
         {mode === 'barcode' && (
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div className="space-y-1">
-              <label htmlFor="m54-bc-format" className="block font-mono-jk text-xs font-extrabold uppercase">
+              <label htmlFor="m54-bc-format" className="block text-xs font-semibold">
                 Symbology
               </label>
               <select
@@ -97,7 +97,7 @@ export function M54BarcodeUi({
               </select>
             </div>
             <div className="space-y-1">
-              <label htmlFor="m54-bc-input" className="block font-mono-jk text-xs font-extrabold uppercase">
+              <label htmlFor="m54-bc-input" className="block text-xs font-semibold">
                 Barcode Value
               </label>
               <input
@@ -114,7 +114,7 @@ export function M54BarcodeUi({
         {mode === 'ean' && (
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div className="space-y-1">
-              <label htmlFor="m54-ean-variant" className="block font-mono-jk text-xs font-extrabold uppercase">
+              <label htmlFor="m54-ean-variant" className="block text-xs font-semibold">
                 EAN Variant
               </label>
               <select
@@ -132,7 +132,7 @@ export function M54BarcodeUi({
               </select>
             </div>
             <div className="space-y-1">
-              <label htmlFor="m54-ean-input" className="block font-mono-jk text-xs font-extrabold uppercase">
+              <label htmlFor="m54-ean-input" className="block text-xs font-semibold">
                 Digits (check digit auto-computed)
               </label>
               <input
@@ -148,7 +148,7 @@ export function M54BarcodeUi({
 
         {mode === 'upc' && (
           <div className="space-y-1">
-            <label htmlFor="m54-upc-input" className="block font-mono-jk text-xs font-extrabold uppercase">
+            <label htmlFor="m54-upc-input" className="block text-xs font-semibold">
               UPC-A Digits (11 or 12 digits — check digit auto-computed)
             </label>
             <input
@@ -172,7 +172,7 @@ export function M54BarcodeUi({
       </div>
 
       {barcodeState.error && (
-        <div role="alert" className="p-3 bg-[var(--accent-coral)] text-[#111111] jk-surface flex items-center gap-2 text-xs font-bold">
+        <div role="alert" className="p-3 bg-[var(--accent-danger)] text-[#111111] jk-surface flex items-center gap-2 text-xs font-bold">
           <AlertTriangle className="w-4 h-4 shrink-0" />
           <span>{barcodeState.error}</span>
         </div>
@@ -184,7 +184,7 @@ export function M54BarcodeUi({
             <img
               src={`data:image/svg+xml;utf8,${encodeURIComponent(barcodeState.res.svg)}`}
               alt={`${barcodeState.res.format} barcode for ${barcodeState.res.normalizedValue}`}
-              className="max-w-full bg-white border-2 border-[var(--ink)] p-3"
+              className="max-w-full bg-white border border-[var(--line-strong)] p-3"
             />
             <div className="font-mono-jk text-xs font-extrabold flex flex-wrap items-center gap-3">
               <span>Normalized: {barcodeState.res.normalizedValue}</span>
@@ -202,7 +202,7 @@ export function M54BarcodeUi({
                     mime: 'image/svg+xml;charset=utf-8'
                   })
                 }
-                className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-bold bg-[var(--accent-yellow)] text-[#111111] jk-tactile-sm cursor-pointer"
+                className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-bold bg-white/75 text-[#111111] jk-tactile-sm cursor-pointer"
                 style={{ borderRadius: 'var(--radius-sm)' }}
               >
                 <Download className="w-3.5 h-3.5" aria-hidden="true" />
@@ -211,7 +211,7 @@ export function M54BarcodeUi({
               <button
                 type="button"
                 onClick={() => void downloadSvgAsPng(barcodeState.res!.svg, `${tool.slug}.png`)}
-                className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-bold bg-[var(--accent-mint)] text-[#111111] jk-tactile-sm cursor-pointer"
+                className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-bold bg-[var(--ink)] text-white jk-tactile-sm cursor-pointer"
                 style={{ borderRadius: 'var(--radius-sm)' }}
               >
                 <Download className="w-3.5 h-3.5" aria-hidden="true" />

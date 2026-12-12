@@ -188,7 +188,7 @@ export function M55CalcCommercePanel({
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           <MetricCard
             primary
-            accent="var(--accent-yellow)"
+            accent="var(--accent-primary)"
             label="Break-Even Point"
             value={beRes.viable ? `${beRes.breakEvenUnits.toLocaleString()} units` : 'Not Viable'}
             sub={beRes.viable ? `Revenue: ${formatMoney(beRes.breakEvenRevenue, currencySymbol)}` : 'Price must exceed variable cost'}
@@ -238,7 +238,7 @@ export function M55CalcCommercePanel({
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           <MetricCard
             primary
-            accent="var(--accent-yellow)"
+            accent="var(--accent-primary)"
             label="Gross Margin"
             value={`${fmtNum(pmRes.grossMarginPct)}%`}
             sub={`Gross Profit: ${formatMoney(pmRes.grossProfit, currencySymbol)}`}
@@ -281,9 +281,7 @@ export function M55CalcCommercePanel({
                 key={tab.id}
                 type="button"
                 onClick={() => setMkMode(tab.id)}
-                className={`px-3 py-1.5 text-xs font-extrabold jk-tactile-sm cursor-pointer ${
-                  mkMode === tab.id ? 'bg-[var(--ink)] text-[var(--surface)]' : 'bg-[var(--bg-subtle)] text-[var(--ink)]'
-                }`}
+                className={`px-3 py-1.5 text-xs font-extrabold jk-tactile-sm cursor-pointer ${ mkMode === tab.id ? 'bg-[var(--ink)] text-[var(--surface)]' : 'bg-[var(--bg-subtle)] text-[var(--ink)]' }`}
                 style={{ borderRadius: 'var(--radius-sm)' }}
               >
                 {tab.label}
@@ -302,7 +300,7 @@ export function M55CalcCommercePanel({
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           <MetricCard
             primary
-            accent="var(--accent-yellow)"
+            accent="var(--accent-primary)"
             label={mkMode === 'by-markup' ? 'Selling Price' : 'Markup Percentage'}
             value={mkMode === 'by-markup' ? formatMoney(mkRes.sellingPrice, currencySymbol) : `${fmtNum(mkRes.markupPct)}%`}
             sub={`Profit: ${formatMoney(mkRes.profit, currencySymbol)}`}
@@ -337,7 +335,7 @@ export function M55CalcCommercePanel({
           <NumField id="m55-rev-disc" label="Discount (%)" value={revDisc} onChange={setRevDisc} />
           <NumField id="m55-rev-tax" label="Sales Tax (%)" value={revTax} onChange={setRevTax} />
           <div className="space-y-1">
-            <label htmlFor="m55-rev-period" className="block text-xs font-extrabold uppercase">
+            <label htmlFor="m55-rev-period" className="block text-xs font-semibold">
               Billing Period
             </label>
             <select
@@ -355,7 +353,7 @@ export function M55CalcCommercePanel({
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           <MetricCard
             primary
-            accent="var(--accent-yellow)"
+            accent="var(--accent-primary)"
             label="Net Revenue"
             value={formatMoney(revRes.netRevenue, currencySymbol)}
             sub={`Gross: ${formatMoney(revRes.grossRevenue, currencySymbol)}`}
@@ -393,7 +391,7 @@ export function M55CalcCommercePanel({
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
         <MetricCard
           primary
-          accent="var(--accent-yellow)"
+          accent="var(--accent-primary)"
           label="Return on Investment (ROI)"
           value={`${fmtNum(roiRes.roiPct)}%`}
           sub={`Net Gain: ${formatMoney(roiRes.netProfit, currencySymbol)}`}

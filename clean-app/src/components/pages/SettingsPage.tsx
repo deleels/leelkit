@@ -1,11 +1,10 @@
 import { useEffect, useState } from 'react';
-import { Download, Monitor, Moon, Sun, Trash2 } from 'lucide-react';
-import type { LocaleCode, ThemeMode } from '../../types/tool';
+import { Download, Trash2 } from 'lucide-react';
+import type { LocaleCode } from '../../types/tool';
 import { SUPPORTED_LOCALES, useT } from '../../i18n';
 import {
   clearAllLocalData,
   setSidebarCollapsed,
-  setTheme,
   usePreferences
 } from '../../state/preferences';
 import { cacheAllForOffline, getOfflineStatus } from '../../state/offline';
@@ -18,7 +17,7 @@ export function SettingsPage({
   onChangeLocale
 }: SettingsPageProps) {
   const { t } = useT();
-  const { theme, locale, sidebarCollapsed } = usePreferences();
+  const { locale, sidebarCollapsed } = usePreferences();
   const [cleared, setCleared] = useState(false);
   const [offline, setOffline] = useState<
     | { state: 'unavailable' }
@@ -51,21 +50,15 @@ export function SettingsPage({
     }
   };
 
-  const themes: Array<{ mode: ThemeMode; label: string; icon: typeof Sun }> = [
-    { mode: 'light', label: t('pages.settings.themeLight'), icon: Sun },
-    { mode: 'dark', label: t('pages.settings.themeDark'), icon: Moon },
-    { mode: 'system', label: t('pages.settings.themeSystem'), icon: Monitor }
-  ];
-
   const handleClear = async () => {
     await clearAllLocalData();
     setCleared(true);
   };
 
   return (
-    <div className="px-4 sm:px-8 py-6 sm:py-8 max-w-4xl mx-auto space-y-6">
+    <div className="px-[var(--edge)] py-8 sm:py-12 max-w-4xl space-y-6">
       <header className="space-y-1">
-        <h1 className="text-2xl sm:text-4xl font-black uppercase tracking-tight">
+        <h1 className="text-[clamp(2rem,4.6vw,3.2rem)] font-extrabold tracking-[-0.04em] leading-[1.05]">
           {t('pages.settings.title')}
         </h1>
         <p className="text-sm sm:text-base text-[var(--ink-muted)]">
@@ -73,39 +66,9 @@ export function SettingsPage({
         </p>
       </header>
 
-      {/* Theme */}
-      <section className="p-5 sm:p-6 bg-[var(--surface)] jk-surface space-y-3">
-        <h2 className="text-base font-extrabold uppercase tracking-tight">
-          {t('pages.settings.appearanceTitle')}
-        </h2>
-        <div className="grid grid-cols-3 gap-3 max-w-md">
-          {themes.map(({ mode, label, icon: Icon }) => {
-            const active = theme === mode;
-            return (
-              <button
-                key={mode}
-                type="button"
-                onClick={() => setTheme(mode)}
-                aria-pressed={active}
-                className="flex items-center justify-center gap-2 px-3 py-2.5 text-sm font-extrabold jk-tactile-sm cursor-pointer"
-                style={{
-                  borderRadius: 'var(--radius-sm)',
-                  backgroundColor: active ? 'var(--accent-yellow)' : 'var(--bg-subtle)',
-                  color: active ? '#111111' : 'var(--ink)',
-                  border: active ? '2px solid #111111' : 'var(--border)'
-                }}
-              >
-                <Icon className="w-4 h-4" aria-hidden="true" />
-                <span>{label}</span>
-              </button>
-            );
-          })}
-        </div>
-      </section>
-
       {/* Language */}
-      <section className="p-5 sm:p-6 bg-[var(--surface)] jk-surface space-y-3">
-        <h2 className="text-base font-extrabold uppercase tracking-tight">
+      <section className="p-5 sm:p-7 jk-surface-lg space-y-3">
+        <h2 className="text-lg font-bold tracking-[-0.015em]">
           {t('pages.settings.languageTitle')}
         </h2>
         <p className="text-xs text-[var(--ink-muted)]">{t('pages.settings.languageHint')}</p>
@@ -117,15 +80,15 @@ export function SettingsPage({
         >
           {SUPPORTED_LOCALES.map((loc) => (
             <option key={loc.code} value={loc.code}>
-              {loc.code.toUpperCase()} — {loc.nativeName} ({loc.englishName})
+              {loc.code.toUpperCase()} · {loc.nativeName} ({loc.englishName})
             </option>
           ))}
         </select>
       </section>
 
       {/* Workspace */}
-      <section className="p-5 sm:p-6 bg-[var(--surface)] jk-surface space-y-4">
-        <h2 className="text-base font-extrabold uppercase tracking-tight">
+      <section className="p-5 sm:p-7 jk-surface-lg space-y-4">
+        <h2 className="text-lg font-bold tracking-[-0.015em]">
           {t('pages.settings.workspaceTitle')}
         </h2>
 
@@ -135,15 +98,15 @@ export function SettingsPage({
             type="checkbox"
             checked={sidebarCollapsed}
             onChange={(e) => setSidebarCollapsed(e.target.checked)}
-            className="w-5 h-5 accent-[#111111] cursor-pointer"
+            className="w-5 h-5 accent-[#0d2b3e] cursor-pointer"
           />
         </label>
       </section>
 
       {/* Offline access (web build with an active service worker only) */}
       {offline.state !== 'unavailable' && (
-        <section className="p-5 sm:p-6 bg-[var(--surface)] jk-surface space-y-3">
-          <h2 className="text-base font-extrabold uppercase tracking-tight">
+        <section className="p-5 sm:p-7 jk-surface-lg space-y-3">
+          <h2 className="text-lg font-bold tracking-[-0.015em]">
             {t('pages.settings.offlineTitle')}
           </h2>
           <p className="text-xs text-[var(--ink-muted)]">{t('pages.settings.offlineDesc')}</p>
@@ -152,13 +115,7 @@ export function SettingsPage({
               type="button"
               onClick={() => void handleCacheAll()}
               disabled={offline.state === 'working'}
-              className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-extrabold jk-tactile-sm cursor-pointer disabled:opacity-60 disabled:cursor-wait"
-              style={{
-                backgroundColor: 'var(--accent-mint)',
-                color: '#111111',
-                border: '2px solid #111111',
-                borderRadius: 'var(--radius-sm)'
-              }}
+              className="jk-btn-ink text-sm disabled:opacity-60 disabled:cursor-wait"
             >
               <Download className="w-4 h-4" aria-hidden="true" />
               <span>{t('pages.settings.offlineBtn')}</span>
@@ -176,8 +133,8 @@ export function SettingsPage({
       )}
 
       {/* Data Wipe */}
-      <section className="p-5 sm:p-6 bg-[var(--surface)] jk-surface space-y-3">
-        <h2 className="text-base font-extrabold uppercase tracking-tight">
+      <section className="p-5 sm:p-7 jk-surface-lg space-y-3">
+        <h2 className="text-lg font-bold tracking-[-0.015em]">
           {t('pages.settings.dataTitle')}
         </h2>
         <p className="text-xs text-[var(--ink-muted)]">{t('pages.settings.dataDesc')}</p>
@@ -186,13 +143,7 @@ export function SettingsPage({
           <button
             type="button"
             onClick={handleClear}
-            className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-extrabold jk-tactile-sm cursor-pointer"
-            style={{
-              backgroundColor: 'var(--accent-coral)',
-              color: '#111111',
-              border: '2px solid #111111',
-              borderRadius: 'var(--radius-sm)'
-            }}
+            className="jk-btn-glass text-sm !text-[var(--danger-text)]"
           >
             <Trash2 className="w-4 h-4" aria-hidden="true" />
             <span>{t('pages.settings.clearDataBtn')}</span>

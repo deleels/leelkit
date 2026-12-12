@@ -132,13 +132,13 @@ export function AudioInputPanel({
       }}
       style={
         dragOver
-          ? { backgroundColor: 'var(--accent-yellow)', color: 'var(--ink-on-accent)' }
+          ? { backgroundColor: 'var(--accent-primary)', color: 'var(--ink-on-accent)' }
           : undefined
       }
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="space-y-0.5">
-          <div className="text-xs font-extrabold uppercase tracking-wider text-[var(--ink-muted)]">
+          <div className="text-xs font-semibold text-[var(--ink-muted)]">
             Audio Source (100% Local)
           </div>
           <p className="text-xs text-[var(--ink-muted)] m-0">{helperText}</p>
@@ -166,7 +166,7 @@ export function AudioInputPanel({
           <button
             type="button"
             onClick={() => void state.loadSample()}
-            className="px-3 py-1.5 text-xs font-extrabold bg-[var(--accent-sky)] text-[#111111] jk-tactile-sm cursor-pointer"
+            className="px-3 py-1.5 text-xs font-extrabold bg-white/75 text-[#111111] jk-tactile-sm cursor-pointer"
             style={{ borderRadius: 'var(--radius-sm)' }}
           >
             {sampleLabel}
@@ -190,7 +190,7 @@ export function AudioInputPanel({
 
       {state.error && (
         <div
-          className="p-2.5 text-xs font-bold bg-[var(--accent-coral)] text-[#111111]"
+          className="p-2.5 text-xs font-bold bg-[var(--accent-danger)] text-[#111111]"
           style={{ border: 'var(--border-on-accent)', borderRadius: 'var(--radius-sm)' }}
         >
           {state.error}
@@ -310,7 +310,7 @@ export function AudioOutputPlayer({
   return (
     <div className="jk-surface p-4 space-y-3" data-testid={testId}>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="text-xs font-extrabold uppercase tracking-wider">{title}</div>
+        <div className="text-xs font-semibold">{title}</div>
         <div className="flex flex-wrap items-center gap-2 text-xs font-mono-jk">
           <span className="jk-pill jk-pill-mint">
             {formatDuration(getDurationSec(buffer))} · {buffer.sampleRate} Hz · {buffer.channels.length} ch
@@ -328,7 +328,7 @@ export function AudioOutputPlayer({
         <button
           type="button"
           onClick={() => triggerBlobDownload(wavBlob, filename)}
-          className="px-4 py-2 text-xs font-extrabold bg-[var(--accent-yellow)] text-[#111111] jk-tactile-sm cursor-pointer"
+          className="px-4 py-2 text-xs font-extrabold bg-white/75 text-[#111111] jk-tactile-sm cursor-pointer"
           style={{ borderRadius: 'var(--radius-sm)' }}
         >
           Download WAV ({formatBytes(wavBlob.size)})

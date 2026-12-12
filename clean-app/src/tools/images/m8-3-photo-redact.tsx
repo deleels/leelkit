@@ -217,7 +217,7 @@ export function PhotoEditorTool({
               onPointerDown={onPointerDown}
               onPointerMove={onPointerMove}
               onPointerUp={onPointerUp}
-              className="max-w-full max-h-[540px] object-contain border-2 border-[#111111] bg-white"
+              className="max-w-full max-h-[540px] object-contain border border-[var(--line-strong)] bg-white"
               style={{ cursor: mode === 'brush' ? 'crosshair' : mode === 'text' ? 'text' : 'default' }}
             />
           </div>
@@ -229,9 +229,7 @@ export function PhotoEditorTool({
                   key={tab}
                   type="button"
                   onClick={() => setMode(tab)}
-                  className={`py-1.5 text-xs font-extrabold uppercase cursor-pointer ${
-                    mode === tab ? 'bg-[var(--accent-yellow)] text-[#111111]' : 'bg-[var(--bg-subtle)]'
-                  }`}
+                  className={` py-1.5 text-xs font-semibold cursor-pointer ${ mode === tab ? 'bg-[var(--ink)] text-white' : 'bg-[var(--bg-subtle)]' }`}
                   style={{ border: 'var(--border)', borderRadius: 'var(--radius-sm)' }}
                 >
                   {tab}
@@ -370,7 +368,7 @@ export function PhotoEditorTool({
                 </div>
                 {(['x', 'y', 'w', 'h'] as const).map((field) => (
                   <label key={field} className="block space-y-1">
-                    <span className="font-bold uppercase">
+                    <span className="font-bold">
                       Crop {field}: {Math.round(adj.crop[field] * 100)}%
                     </span>
                     <input

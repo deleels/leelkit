@@ -18,7 +18,7 @@ Apr,51000,30500,20500
 May,61000,34000,27000
 Jun,67500,36000,31500`;
 
-const PALETTE = ['#5b7cfa', '#ff6b5e', '#6ee7b7', '#ffd84d', '#c4b5fd', '#ffa94d', '#7fd8ff', '#ff5c8a'];
+const PALETTE = ['#5b7cfa', '#ff6b5e', '#6ee7b7', '#ffd84d', '#7fe3d4', '#ffa94d', '#7fd8ff', '#ff5c8a'];
 
 export function CsvChartTool({ initialFile, onClearInitialFile }: ToolComponentProps) {
   const { setStatusText } = useToolShell();
@@ -158,7 +158,7 @@ export function CsvChartTool({ initialFile, onClearInitialFile }: ToolComponentP
           <button
             type="button"
             onClick={() => setInput(SAMPLE_CHART_CSV)}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-[var(--accent-lavender)] text-[#111111] jk-tactile-sm cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-white/75 text-[#111111] jk-tactile-sm cursor-pointer"
             style={{ borderRadius: 'var(--radius-sm)' }}
           >
             <Play className="w-3.5 h-3.5" aria-hidden="true" />
@@ -190,9 +190,7 @@ export function CsvChartTool({ initialFile, onClearInitialFile }: ToolComponentP
                 key={kind}
                 type="button"
                 onClick={() => setChartType(kind)}
-                className={`px-2.5 py-1 text-xs font-extrabold uppercase cursor-pointer ${
-                  chartType === kind ? 'bg-[var(--ink)] text-[var(--surface)]' : 'bg-[var(--bg-subtle)]'
-                }`}
+                className={` px-2.5 py-1 text-xs font-semibold cursor-pointer ${ chartType === kind ? 'bg-[var(--ink)] text-[var(--surface)]' : 'bg-[var(--bg-subtle)]' }`}
                 style={{ border: 'var(--border)', borderRadius: 'var(--radius-sm)' }}
               >
                 {kind}
@@ -233,10 +231,8 @@ export function CsvChartTool({ initialFile, onClearInitialFile }: ToolComponentP
                   key={h}
                   type="button"
                   onClick={() => toggleYCol(h)}
-                  className={`px-2 py-0.5 text-[11px] font-mono-jk font-bold cursor-pointer ${
-                    active ? 'bg-[var(--accent-yellow)] text-[#111111]' : 'bg-[var(--bg-subtle)]'
-                  }`}
-                  style={{ border: '1.5px solid var(--ink)', borderRadius: 'var(--radius-sm)' }}
+                  className={`px-2 py-0.5 text-[11px] font-mono-jk font-bold cursor-pointer ${ active ? 'bg-[var(--ink)] text-white' : 'bg-[var(--bg-subtle)]' }`}
+                  style={{ border: '1px solid var(--line-strong)', borderRadius: 'var(--radius-sm)' }}
                 >
                   {h}
                 </button>
@@ -248,7 +244,7 @@ export function CsvChartTool({ initialFile, onClearInitialFile }: ToolComponentP
 
       <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] gap-4">
         <div className="jk-surface flex flex-col overflow-hidden">
-          <div className="px-3 py-2 bg-[var(--bg-subtle)] font-mono-jk text-xs font-extrabold uppercase" style={{ borderBlockEnd: 'var(--border)' }}>
+          <div className="px-3 py-2 bg-[var(--bg-subtle)] text-xs font-semibold" style={{ borderBlockEnd: 'var(--border)' }}>
             <label htmlFor="m61-input">CSV Source</label>
           </div>
           <textarea
@@ -262,13 +258,13 @@ export function CsvChartTool({ initialFile, onClearInitialFile }: ToolComponentP
 
         <div className="jk-surface flex flex-col overflow-hidden">
           <div className="px-3 py-2 bg-[var(--bg-subtle)] flex items-center justify-between gap-2" style={{ borderBlockEnd: 'var(--border)' }}>
-            <span className="font-mono-jk text-xs font-extrabold uppercase">Chart Preview</span>
+            <span className="text-xs font-semibold">Chart Preview</span>
             <div className="flex items-center gap-1.5">
               <button
                 type="button"
                 onClick={exportSvg}
                 disabled={dataset.labels.length === 0}
-                className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold bg-[var(--accent-yellow)] text-[#111111] jk-tactile-sm cursor-pointer disabled:opacity-45"
+                className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold bg-white/75 text-[#111111] jk-tactile-sm cursor-pointer disabled:opacity-45"
                 style={{ borderRadius: 'var(--radius-sm)' }}
               >
                 <Download className="w-3.5 h-3.5" />
@@ -278,7 +274,7 @@ export function CsvChartTool({ initialFile, onClearInitialFile }: ToolComponentP
                 type="button"
                 onClick={exportPng}
                 disabled={dataset.labels.length === 0}
-                className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold bg-[var(--accent-mint)] text-[#111111] jk-tactile-sm cursor-pointer disabled:opacity-45"
+                className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold bg-[var(--ink)] text-white jk-tactile-sm cursor-pointer disabled:opacity-45"
                 style={{ borderRadius: 'var(--radius-sm)' }}
               >
                 <Download className="w-3.5 h-3.5" />

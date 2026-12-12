@@ -1,6 +1,6 @@
 {
   "meta": {
-    "homeTitle": "LeelKit — 100+ Alat Browser Offline Gratis",
+    "homeTitle": "LeelKit, 118 alat browser gratis yang bekerja offline",
     "homeDescription": "Gambar, PDF, data, kode, file, dan LaTeX diproses 100% secara lokal di browser Anda. Tanpa unggahan, tanpa pelacakan."
   },
   "nav": {
@@ -11,18 +11,18 @@
     "favorites": "Favorit",
     "privacy": "Privasi",
     "settings": "Pengaturan",
-    "toolsHeading": "ALAT",
+    "toolsHeading": "Alat",
     "collapseSidebar": "Ciutkan bilah sisi",
     "expandSidebar": "Bentangkan bilah sisi",
-    "allCount": "SEMUA {count} →",
-    "openCategory": "Buka {name} →"
+    "allCount": "Semua {count} alat",
+    "openCategory": "Buka {name}"
   },
   "topBar": {
-    "dashboard": "DASBOR",
+    "dashboard": "Beranda",
     "searchHint": "Cari",
     "openFileHint": "buka file",
     "pasteHint": "tempel",
-    "localPill": "LOKAL",
+    "localPill": "Lokal",
     "toggleTheme": "Ubah tema warna",
     "settingsLabel": "Pengaturan",
     "languageLabel": "Pilih bahasa",
@@ -80,27 +80,34 @@
   },
   "home": {
     "eyebrow": "LeelKit · BERJALAN DI BROWSER ANDA",
-    "headlinePart1": "SEMUA YANG ANDA BUTUHKAN.",
-    "headlinePart2": "LANGSUNG DI",
-    "headlineHighlight": "BROWSER ANDA.",
-    "subcopyPrefix": "Gambar. PDF. Data. Kode. File.",
-    "subcopyBold": "Semua diproses langsung di dalam browser Anda,",
-    "subcopySuffix": "file Anda tidak pernah meninggalkan perangkat ini.",
-    "dropBadge": "LEPAS UNIVERSAL",
-    "dropTitle": "LEPAS FILE APA SAJA",
-    "dropSubtitle": "Kami akan mengenali jenisnya.",
+    "headlinePart1": "Semua alat yang Anda butuhkan,",
+    "headlinePart2": "langsung di",
+    "headlineHighlight": "browser Anda.",
+    "subcopyPrefix": "Gambar, PDF, data, kode dan file.",
+    "subcopyBold": "Browser Anda mengerjakan semuanya,",
+    "subcopySuffix": "jadi file Anda tidak pernah meninggalkan perangkat ini.",
+    "dropBadge": "File apa saja",
+    "dropTitle": "Lepas file",
+    "dropSubtitle": "LeelKit mengenali jenisnya dan membuka alat yang tepat.",
     "chooseFile": "Pilih file",
     "pasteBtn": "Tempel",
-    "nothingLeaves": "TIDAK ADA YANG MENINGGALKAN PERANGKAT INI",
-    "statToolsLabel": "ALAT",
+    "nothingLeaves": "Tidak ada yang meninggalkan perangkat ini",
+    "statToolsLabel": "Alat",
     "statToolsValue": "100+",
-    "statCategoriesLabel": "KATEGORI",
+    "statCategoriesLabel": "Kategori",
     "statCategoriesValue": "12",
-    "statUploadsLabel": "UNGGAHAN",
+    "statUploadsLabel": "Unggahan",
     "statUploadsValue": "0",
-    "categoriesHeading": "Jelajahi 12 Kategori Lokal",
+    "categoriesHeading": "Jelajahi menurut kategori",
     "categoriesSub": "Setiap alat berjalan offline di dalam tab browser Anda.",
-    "popularHeading": "Alat Lokal Unggulan"
+    "popularHeading": "Alat populer",
+    "browseBtn": "Jelajahi alat",
+    "searchBtn": "Cari alat",
+    "flowInput": "File Anda",
+    "flowProcessor": "Perangkat ini",
+    "flowConvert": "Konversi",
+    "flowCompress": "Kompres",
+    "flowRead": "Baca"
   },
   "pages": {
     "category": {
@@ -138,18 +145,18 @@
     },
     "settings": {
       "title": "Pengaturan",
-      "subtitle": "Sesuaikan tema, bahasa, tata letak, dan penyimpanan browser lokal.",
+      "subtitle": "Pilih bahasa dan tata letak, dan kelola penyimpanan browser lokal.",
       "appearanceTitle": "Tampilan",
       "themeLight": "Terang",
       "themeDark": "Gelap",
       "themeSystem": "Sistem",
       "languageTitle": "Bahasa",
       "languageHint": "Antarmuka tersedia dalam bahasa Inggris dan bahasa Indonesia.",
-      "workspaceTitle": "Preferensi Ruang Kerja",
+      "workspaceTitle": "Preferensi ruang kerja",
       "sidebarLabel": "Bilah sisi ringkas yang diciutkan di desktop",
-      "dataTitle": "Data Browser Lokal",
+      "dataTitle": "Data browser lokal",
       "dataDesc": "Menghapus semua kunci localStorage tb_* dan menghapus basis data IndexedDB leelkit-local-db.",
-      "clearDataBtn": "Hapus Semua Data Lokal",
+      "clearDataBtn": "Hapus semua data lokal",
       "clearedNotice": "Semua preferensi lokal, favorit, riwayat terbaru, dan data IndexedDB telah dihapus.",
       "offlineTitle": "Akses offline",
       "offlineDesc": "Aplikasi berjalan offline setelah kunjungan pertama Anda. Alat lain disimpan saat pertama kali dibuka. Unduh semuanya sekarang agar setiap alat bisa dipakai tanpa koneksi.",
@@ -161,12 +168,12 @@
     "notFound": {
       "title": "Halaman tidak ditemukan",
       "desc": "Rute yang diminta tidak terdaftar di ruang kerja ini.",
-      "backHome": "Kembali ke Dasbor",
+      "backHome": "Kembali ke beranda",
       "openSearch": "Cari alat (⌘K)"
     }
   },
   "toolShell": {
-    "relatedBtn": "TERKAIT",
+    "relatedBtn": "Terkait",
     "relatedHeading": "Alat Terkait",
     "aboutHeading": "Tentang",
     "opensLabel": "Membuka",
@@ -189,7 +196,7 @@
       "navHint": "↑↓ navigasi · ↵ buka · Esc tutup"
     },
     "universalFile": {
-      "title": "Perute File Universal",
+      "title": "Buka file",
       "subtitle": "Inspeksi magic-byte berjalan secara lokal. Pilih alat untuk langsung membuka file Anda.",
       "chooseAnother": "Pilih file lain",
       "detectedLabel": "Format terdeteksi",
@@ -202,7 +209,7 @@
     }
   },
   "footer": {
-    "tagline": "100+ Alat Lokal · 100% Offline & Privat"
+    "tagline": "118 alat · berjalan di perangkat Anda"
   },
   "tools": {
     "audio-converter": {

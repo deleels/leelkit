@@ -310,7 +310,7 @@ export function SocialCopyFormatterWorkspace({
             type="button"
             data-testid="m72-copy-output-btn"
             onClick={handleCopy}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-[var(--accent-mint)] text-[#111111] jk-tactile-sm cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-[var(--ink)] text-white jk-tactile-sm cursor-pointer"
             style={{ borderRadius: 'var(--radius-sm)' }}
           >
             {copied ? <Check className="w-3.5 h-3.5" aria-hidden="true" /> : <Copy className="w-3.5 h-3.5" aria-hidden="true" />}
@@ -351,7 +351,7 @@ export function SocialCopyFormatterWorkspace({
             className="px-3 py-2 bg-[var(--bg-subtle)] flex items-center justify-between"
             style={{ borderBlockEnd: 'var(--border)' }}
           >
-            <label htmlFor="m72-copy-input" className="font-mono-jk text-xs font-extrabold uppercase">
+            <label htmlFor="m72-copy-input" className="text-xs font-semibold">
               Input Text
             </label>
             <span className="font-mono-jk text-[11px] text-[var(--ink-muted)]">
@@ -382,7 +382,7 @@ export function SocialCopyFormatterWorkspace({
             className="px-3 py-2 bg-[var(--bg-subtle)] flex items-center justify-between"
             style={{ borderBlockEnd: 'var(--border)' }}
           >
-            <span className="font-mono-jk text-xs font-extrabold uppercase">Formatted Output</span>
+            <span className="text-xs font-semibold">Formatted Output</span>
             <span className="font-mono-jk text-[11px] text-[var(--ink-muted)]">
               {kind === 'hashtag-formatter'
                 ? `${hashtagResult.tags.length} tags`

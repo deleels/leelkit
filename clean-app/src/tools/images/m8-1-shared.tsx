@@ -11,12 +11,12 @@ import {
 } from '../../engines/image-convert';
 
 export const CHECKERBOARD_STYLE: CSSProperties = {
-  backgroundColor: '#f0ece1',
+  backgroundColor: '#f4f9fc',
   backgroundImage:
-    'linear-gradient(45deg, rgba(17,17,17,0.09) 25%, transparent 25%), ' +
-    'linear-gradient(-45deg, rgba(17,17,17,0.09) 25%, transparent 25%), ' +
-    'linear-gradient(45deg, transparent 75%, rgba(17,17,17,0.09) 75%), ' +
-    'linear-gradient(-45deg, transparent 75%, rgba(17,17,17,0.09) 75%)',
+    'linear-gradient(45deg, rgba(13,43,62,0.07) 25%, transparent 25%), ' +
+    'linear-gradient(-45deg, rgba(13,43,62,0.07) 25%, transparent 25%), ' +
+    'linear-gradient(45deg, transparent 75%, rgba(13,43,62,0.07) 75%), ' +
+    'linear-gradient(-45deg, transparent 75%, rgba(13,43,62,0.07) 75%)',
   backgroundSize: '16px 16px',
   backgroundPosition: '0 0, 0 8px, 8px -8px, -8px 0px'
 };
@@ -272,7 +272,7 @@ export function ImageDropBar({
       onDrop={handleDrop}
       data-drag-over={dragOver ? 'true' : 'false'}
       className="p-3.5 jk-surface flex flex-wrap items-center gap-2.5 transition-colors"
-      style={dragOver ? { backgroundColor: 'var(--accent-yellow)', color: '#111111' } : undefined}
+      style={dragOver ? { backgroundColor: 'var(--accent-primary)', color: '#111111' } : undefined}
     >
       <input
         ref={inputRef}
@@ -292,7 +292,7 @@ export function ImageDropBar({
       <button
         type="button"
         onClick={() => inputRef.current?.click()}
-        className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-[var(--accent-mint)] text-[#111111] jk-tactile-sm cursor-pointer"
+        className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-[var(--ink)] text-white jk-tactile-sm cursor-pointer"
         style={{ borderRadius: 'var(--radius-sm)' }}
       >
         <Upload className="w-3.5 h-3.5" aria-hidden="true" />
@@ -302,7 +302,7 @@ export function ImageDropBar({
       <button
         type="button"
         onClick={onLoadSample}
-        className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-[var(--accent-yellow)] text-[#111111] jk-tactile-sm cursor-pointer"
+        className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-white/75 text-[#111111] jk-tactile-sm cursor-pointer"
         style={{ borderRadius: 'var(--radius-sm)' }}
       >
         <Play className="w-3.5 h-3.5" aria-hidden="true" />
@@ -314,7 +314,7 @@ export function ImageDropBar({
       </span>
 
       {fileSummary && (
-        <span className="ms-auto inline-flex items-center gap-2 font-mono-jk text-xs font-bold px-2.5 py-1 bg-[var(--bg-subtle)] rounded border border-[var(--ink)]">
+        <span className="ms-auto inline-flex items-center gap-2 font-mono-jk text-xs font-bold px-2.5 py-1 bg-[var(--bg-subtle)] rounded border border-[var(--line)]">
           <ImageIcon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
           <span className="truncate max-w-[260px]">{fileSummary}</span>
         </span>

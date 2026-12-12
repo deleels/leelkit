@@ -133,7 +133,7 @@ export function CodeToImageWorkspace({
             setCode(CODE_IMAGE_SAMPLE);
             setTitle('tool-result.ts');
           }}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-[var(--accent-lavender)] text-[#111111] jk-tactile-sm cursor-pointer"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-white/75 text-[#111111] jk-tactile-sm cursor-pointer"
           style={{ borderRadius: 'var(--radius-sm)' }}
         >
           <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
@@ -239,7 +239,7 @@ export function CodeToImageWorkspace({
           <button
             type="button"
             onClick={handleDownloadPng}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-[var(--accent-mint)] text-[#111111] jk-tactile-sm cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-[var(--ink)] text-white jk-tactile-sm cursor-pointer"
             style={{ borderRadius: 'var(--radius-sm)' }}
           >
             <Download className="w-3.5 h-3.5" aria-hidden="true" />
@@ -251,7 +251,7 @@ export function CodeToImageWorkspace({
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
         <div className="lg:col-span-5 jk-surface flex flex-col overflow-hidden">
           <div className="px-3 py-2 bg-[var(--bg-subtle)] flex items-center justify-between" style={{ borderBlockEnd: 'var(--border)' }}>
-            <label htmlFor="m45-code-input" className="font-mono-jk text-xs font-extrabold uppercase">Source Code</label>
+            <label htmlFor="m45-code-input" className="text-xs font-semibold">Source Code</label>
             <span className="font-mono-jk text-[11px] text-[var(--ink-muted)]">{code.split(/\r?\n/).length} lines</span>
           </div>
           <textarea
@@ -265,7 +265,7 @@ export function CodeToImageWorkspace({
 
         <div className="lg:col-span-7 jk-surface flex flex-col overflow-hidden">
           <div className="px-3 py-2 bg-[var(--bg-subtle)] flex items-center justify-between" style={{ borderBlockEnd: 'var(--border)' }}>
-            <span className="font-mono-jk text-xs font-extrabold uppercase">Rendered Canvas Preview</span>
+            <span className="text-xs font-semibold">Rendered Canvas Preview</span>
             <span className="font-mono-jk text-[11px] text-[var(--ink-muted)]">
               {dimensions.width} × {dimensions.height} pt (2x export)
             </span>

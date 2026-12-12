@@ -103,7 +103,7 @@ export function PdfRotateTool({
               type="button"
               onClick={() => void applyRotation()}
               disabled={busy}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-extrabold bg-[var(--accent-coral)] text-[#111111] jk-tactile-sm cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-extrabold bg-[var(--accent-danger)] text-[#111111] jk-tactile-sm cursor-pointer"
               style={{ borderRadius: 'var(--radius-sm)' }}
             >
               <Save className="w-3.5 h-3.5" aria-hidden="true" />
@@ -128,7 +128,7 @@ export function PdfRotateTool({
             <button
               type="button"
               onClick={() => rotateAll(90)}
-              className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-extrabold bg-[var(--accent-yellow)] text-[#111111] jk-tactile-sm cursor-pointer"
+              className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-extrabold bg-white/75 text-[#111111] jk-tactile-sm cursor-pointer"
               style={{ borderRadius: 'var(--radius-sm)' }}
             >
               <RotateCw className="w-3.5 h-3.5" aria-hidden="true" />
@@ -274,7 +274,7 @@ export function PdfReorderTool({
               type="button"
               onClick={() => void applyReorder()}
               disabled={busy}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-extrabold bg-[var(--accent-coral)] text-[#111111] jk-tactile-sm cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-extrabold bg-[var(--accent-danger)] text-[#111111] jk-tactile-sm cursor-pointer"
               style={{ borderRadius: 'var(--radius-sm)' }}
             >
               <Save className="w-3.5 h-3.5" aria-hidden="true" />
@@ -290,7 +290,7 @@ export function PdfReorderTool({
             <button
               type="button"
               onClick={() => setOrder((prev) => [...prev].reverse())}
-              className="px-3 py-1.5 text-xs font-extrabold bg-[var(--accent-yellow)] text-[#111111] jk-tactile-sm cursor-pointer"
+              className="px-3 py-1.5 text-xs font-extrabold bg-white/75 text-[#111111] jk-tactile-sm cursor-pointer"
               style={{ borderRadius: 'var(--radius-sm)' }}
             >
               Reverse All
@@ -494,7 +494,7 @@ export function PdfOrganizerTool({
               type="button"
               onClick={() => void saveOrganized()}
               disabled={busy || cards.length === 0}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-extrabold bg-[var(--accent-coral)] text-[#111111] jk-tactile-sm cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-extrabold bg-[var(--accent-danger)] text-[#111111] jk-tactile-sm cursor-pointer"
               style={{ borderRadius: 'var(--radius-sm)' }}
             >
               <Layers className="w-3.5 h-3.5" aria-hidden="true" />
@@ -535,7 +535,7 @@ export function PdfOrganizerTool({
                 />
               ) : (
                 <div
-                  className="aspect-[3/4] w-full bg-white border-2 border-dashed border-[#111111] flex items-center justify-center font-mono-jk text-xs font-bold text-[#4a4740]"
+                  className="aspect-[3/4] w-full bg-white border-2 border-dashed border-[var(--line-strong)] flex items-center justify-center font-mono-jk text-xs font-bold text-[#4a4740]"
                   style={{ borderRadius: 'var(--radius-sm)' }}
                 >
                   BLANK #{pos + 1}
@@ -595,7 +595,7 @@ export function PdfOrganizerTool({
                   aria-label={`Delete card ${pos + 1}`}
                   onClick={() => removeCard(card.uid)}
                   disabled={cards.length <= 1}
-                  className="p-1 bg-[var(--accent-coral)] text-[#111111] jk-tactile-sm cursor-pointer disabled:opacity-40"
+                  className="p-1 bg-[var(--accent-danger)] text-[#111111] jk-tactile-sm cursor-pointer disabled:opacity-40"
                   style={{ borderRadius: 'var(--radius-sm)' }}
                 >
                   <Trash2 className="w-3 h-3" aria-hidden="true" />

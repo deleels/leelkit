@@ -102,7 +102,7 @@ export function PdfViewerTool({
         canvas.style.width = `${Math.floor(viewport.width)}px`;
         canvas.style.height = `${Math.floor(viewport.height)}px`;
         canvas.className =
-          'bg-white border-2 border-[#111111] shadow-[4px_4px_0_#111111] block max-w-full h-auto';
+          'bg-white border border-[var(--line-strong)] [box-shadow:var(--shadow-md)] block max-w-full h-auto';
         canvas.setAttribute('data-testid', `pdf-viewer-page-${pageNum}`);
         wrapper.appendChild(canvas);
         container.appendChild(wrapper);
@@ -164,7 +164,7 @@ export function PdfViewerTool({
       />
 
       {docError && (
-        <div className="p-3 bg-[var(--accent-coral)] text-[#111111] jk-surface text-xs font-bold">
+        <div className="p-3 bg-[var(--accent-danger)] text-[#111111] jk-surface text-xs font-bold">
           {docError}
         </div>
       )}
@@ -199,7 +199,7 @@ export function PdfViewerTool({
                     max={Math.max(1, numPages)}
                     value={currentPage}
                     onChange={(e) => jumpToPage(Number(e.target.value) || 1)}
-                    className="w-12 px-1.5 py-0.5 text-center border border-[#111111] bg-[var(--surface)]"
+                    className="w-12 px-1.5 py-0.5 text-center border border-[var(--line-strong)] bg-[var(--surface)]"
                   />{' '}
                   / {numPages}
                 </span>
@@ -249,7 +249,7 @@ export function PdfViewerTool({
 
           <aside className="p-4 bg-[var(--surface)] jk-surface space-y-4">
             <div className="space-y-2">
-              <label className="font-mono-jk text-xs font-extrabold uppercase flex items-center gap-1.5">
+              <label className="text-xs font-semibold flex items-center gap-1.5">
                 <Search className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>Search Document</span>
               </label>
@@ -288,7 +288,7 @@ export function PdfViewerTool({
               </div>
             ) : (
               <div className="space-y-2">
-                <div className="font-mono-jk text-xs font-extrabold uppercase">
+                <div className="text-xs font-semibold">
                   Extracted Text Summary
                 </div>
                 <div className="space-y-2 max-h-[420px] overflow-auto">
@@ -297,7 +297,7 @@ export function PdfViewerTool({
                       key={p.pageNumber}
                       type="button"
                       onClick={() => jumpToPage(p.pageNumber)}
-                      className="w-full text-start p-2.5 bg-[var(--bg-subtle)] hover:bg-[var(--accent-yellow)] transition-colors cursor-pointer space-y-1"
+                      className="w-full text-start p-2.5 bg-[var(--bg-subtle)] hover:bg-[var(--accent-primary)] transition-colors cursor-pointer space-y-1"
                       style={{ border: 'var(--border)', borderRadius: 'var(--radius-sm)' }}
                     >
                       <div className="flex justify-between font-mono-jk text-[11px] font-bold">
@@ -515,7 +515,7 @@ export function PdfPresentationTool({
             <canvas
               ref={canvasRef}
               data-testid="presentation-canvas"
-              className="max-w-full max-h-[65vh] bg-white border-2 border-[#f4f0e8] shadow-[6px_6px_0_#000000]"
+              className="max-w-full max-h-[65vh] bg-white border-2 border-[#f4f0e8] [box-shadow:var(--shadow-lg)]"
             />
           </div>
         </div>

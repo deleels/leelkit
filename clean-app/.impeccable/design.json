@@ -1,0 +1,301 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-12T07:27:09+00:00",
+  "title": "Design System: LeelKit",
+  "extensions": {
+    "colorMeta": {
+      "ink": {
+        "role": "primary",
+        "displayName": "Ink",
+        "canonical": "#0d2b3e",
+        "tonalRamp": [
+          "#06151f",
+          "#0d2b3e",
+          "#1a4560",
+          "#2c6283",
+          "#4a83a6",
+          "#7aa8c4",
+          "#b3cfe0",
+          "#e6f0f6"
+        ]
+      },
+      "ink-accent": {
+        "role": "primary",
+        "displayName": "Ink Accent",
+        "canonical": "#1f6d8f",
+        "tonalRamp": [
+          "#082230",
+          "#0f3a50",
+          "#175470",
+          "#1f6d8f",
+          "#3f8eb0",
+          "#6fb0cc",
+          "#a9d2e3",
+          "#e2f1f7"
+        ]
+      },
+      "film-cyan": {
+        "role": "secondary",
+        "displayName": "Film Cyan",
+        "canonical": "#9fe6ff",
+        "tonalRamp": [
+          "#0a3a4a",
+          "#125a72",
+          "#1d7c9b",
+          "#3ba3c4",
+          "#6cc8e4",
+          "#9fe6ff",
+          "#c7f1ff",
+          "#effbff"
+        ]
+      },
+      "film-mint": {
+        "role": "secondary",
+        "displayName": "Film Mint",
+        "canonical": "#c8f7dc",
+        "tonalRamp": [
+          "#0c3a20",
+          "#145a33",
+          "#1f7c48",
+          "#37a065",
+          "#6fc896",
+          "#c8f7dc",
+          "#ddfae9",
+          "#f3fdf7"
+        ]
+      },
+      "film-peach": {
+        "role": "secondary",
+        "displayName": "Film Peach",
+        "canonical": "#ffd2b8",
+        "tonalRamp": [
+          "#4a1e08",
+          "#723212",
+          "#9b4a20",
+          "#c46a3c",
+          "#e8956c",
+          "#ffd2b8",
+          "#ffe3d3",
+          "#fff6f0"
+        ]
+      },
+      "film-pink": {
+        "role": "secondary",
+        "displayName": "Film Pink",
+        "canonical": "#ffc2d8",
+        "tonalRamp": [
+          "#4a0c22",
+          "#721836",
+          "#9b284e",
+          "#c4446e",
+          "#e87598",
+          "#ffc2d8",
+          "#ffdbe8",
+          "#fff3f7"
+        ]
+      },
+      "sky-mid": {
+        "role": "neutral",
+        "displayName": "Sky",
+        "canonical": "#bfe1f6",
+        "tonalRamp": [
+          "#0e3248",
+          "#1a4f70",
+          "#2e7199",
+          "#5297c2",
+          "#8ec9ee",
+          "#bfe1f6",
+          "#dcf0fa",
+          "#eef7fc"
+        ]
+      },
+      "meadow-light": {
+        "role": "neutral",
+        "displayName": "Meadow",
+        "canonical": "#dff0cf",
+        "tonalRamp": [
+          "#14300c",
+          "#22501a",
+          "#2f7d34",
+          "#5aa83e",
+          "#8fcf5a",
+          "#bfe4a0",
+          "#dff0cf",
+          "#f4faf2"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "The home headline."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "The tool name at the top of the tool page, and page titles."
+      },
+      "section": {
+        "displayName": "Section",
+        "purpose": "Section headings, in sentence case."
+      },
+      "card-title": {
+        "displayName": "Card title",
+        "purpose": "Tool and category names on cards."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Descriptions and help text."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Sidebar group label and small field labels."
+      },
+      "data": {
+        "displayName": "Data",
+        "purpose": "Code, file sizes, hashes, paths and measurements."
+      }
+    },
+    "shadows": [
+      {
+        "name": "small",
+        "value": "0 1px 2px rgb(30 80 110 / 0.08), 0 4px 12px rgb(30 80 110 / 0.06)",
+        "purpose": "Panels and buttons at rest."
+      },
+      {
+        "name": "medium",
+        "value": "inset 0 1px 0 rgb(255 255 255 / 0.9), 0 10px 28px rgb(30 80 110 / 0.1)",
+        "purpose": "Raised panes."
+      },
+      {
+        "name": "large",
+        "value": "inset 0 1px 0 rgb(255 255 255 / 0.9), 0 18px 40px rgb(30 80 110 / 0.12)",
+        "purpose": "Film panes and dialogs."
+      },
+      {
+        "name": "card-hover",
+        "value": "inset 0 1px 0 rgb(255 255 255 / 0.9), 0 18px 36px rgb(30 80 110 / 0.14)",
+        "purpose": "Linked cards lifted 2px."
+      },
+      {
+        "name": "ink-button",
+        "value": "0 10px 24px rgb(13 43 62 / 0.25)",
+        "purpose": "The ink pill at rest."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out-expo",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Button step and press, card lift, tab underline, sidebar collapse."
+      },
+      {
+        "name": "duration-control",
+        "value": "220ms",
+        "purpose": "Button and card state changes."
+      },
+      {
+        "name": "duration-underline",
+        "value": "320ms",
+        "purpose": "Tab and link underlines drawing in."
+      },
+      {
+        "name": "hero-enter",
+        "value": "1000ms, staggered 110ms",
+        "purpose": "Each hero enters once on load; off under reduced motion."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "popup",
+        "value": "400px"
+      },
+      {
+        "name": "sm",
+        "value": "640px"
+      },
+      {
+        "name": "md",
+        "value": "768px"
+      },
+      {
+        "name": "lg",
+        "value": "1024px"
+      },
+      {
+        "name": "xl",
+        "value": "1280px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Ink Pill Button",
+      "kind": "button",
+      "refersTo": "button-ink",
+      "description": "The one strong action on a screen.",
+      "html": "<button class=\"ds-btn-ink\">Choose file</button>",
+      "css": ".ds-btn-ink { font-family: 'Plus Jakarta Sans Variable', system-ui, sans-serif; font-size: 15px; font-weight: 600; color: #fff; background: #0d2b3e; border: 0; border-radius: 999px; padding: 13px 22px; box-shadow: 0 10px 24px rgb(13 43 62 / 0.25); cursor: pointer; transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 220ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-btn-ink:hover { transform: translateY(-2px); box-shadow: 0 14px 30px rgb(13 43 62 / 0.3); } .ds-btn-ink:active { transform: translateY(1px) scale(0.98); }"
+    },
+    {
+      "name": "Glass Pill Button",
+      "kind": "button",
+      "refersTo": "button-glass",
+      "description": "The secondary action beside the ink pill.",
+      "html": "<button class=\"ds-btn-glass\">Paste</button>",
+      "css": ".ds-btn-glass { font-family: 'Plus Jakarta Sans Variable', system-ui, sans-serif; font-size: 15px; font-weight: 500; color: #0d2b3e; background: rgb(255 255 255 / 0.6); border: 0; border-radius: 999px; padding: 13px 22px; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.9), 0 6px 18px rgb(30 80 110 / 0.1); backdrop-filter: blur(12px); cursor: pointer; transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-btn-glass:hover { transform: translateY(-2px); background: rgb(255 255 255 / 0.78); }"
+    },
+    {
+      "name": "Mode Tabs",
+      "kind": "tabs",
+      "refersTo": "mode-tab",
+      "description": "Underline tabs, one link per mode; the line draws from the left.",
+      "html": "<nav class=\"ds-tabs\"><a class=\"ds-tab\" aria-current=\"page\" href=\"#\">Compress</a><a class=\"ds-tab\" href=\"#\">Resize</a><a class=\"ds-tab\" href=\"#\">Convert</a></nav>",
+      "css": ".ds-tabs { display: flex; gap: 26px; border-bottom: 1px solid rgb(13 43 62 / 0.1); font-family: 'Plus Jakarta Sans Variable', system-ui, sans-serif; } .ds-tab { position: relative; padding: 4px 0 13px; color: #3d5a6c; font-size: 15px; font-weight: 500; text-decoration: none; } .ds-tab::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: #0d2b3e; transform: scaleX(0); transform-origin: left; transition: transform 320ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-tab:hover::after { transform: scaleX(0.35); } .ds-tab[aria-current] { color: #0d2b3e; font-weight: 700; } .ds-tab[aria-current]::after { transform: scaleX(1); }"
+    },
+    {
+      "name": "Film Pane",
+      "kind": "surface",
+      "refersTo": "panel-film",
+      "description": "Large glass pane with the thin-film rim.",
+      "html": "<div class=\"ds-film\">Options</div>",
+      "css": ".ds-film { position: relative; isolation: isolate; font-family: 'Plus Jakarta Sans Variable', system-ui, sans-serif; color: #0d2b3e; padding: 24px; border-radius: 24px; background: linear-gradient(160deg, rgb(255 255 255 / 0.74), rgb(255 255 255 / 0.46)); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.9), 0 18px 40px rgb(30 80 110 / 0.12); backdrop-filter: blur(20px) saturate(1.3); } .ds-film::before { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; padding: 1px; background: conic-gradient(from 200deg, #9fe6ff, #c8f7dc, #fff1b8, #ffd2b8, #ffc2d8, #9fe6ff); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; }"
+    },
+    {
+      "name": "Glass Panel",
+      "kind": "surface",
+      "refersTo": "panel",
+      "description": "The everyday pane.",
+      "html": "<div class=\"ds-panel\">Result</div>",
+      "css": ".ds-panel { font-family: 'Plus Jakarta Sans Variable', system-ui, sans-serif; color: #0d2b3e; padding: 16px; border-radius: 18px; border: 1px solid rgb(255 255 255 / 0.85); background: rgb(255 255 255 / 0.72) linear-gradient(160deg, rgb(255 255 255 / 0.74), rgb(255 255 255 / 0.46)); box-shadow: inset 0 0 0 1px rgb(13 43 62 / 0.1), 0 1px 2px rgb(30 80 110 / 0.08), 0 4px 12px rgb(30 80 110 / 0.06); }"
+    },
+    {
+      "name": "Input",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Text input.",
+      "html": "<input class=\"ds-input\" placeholder=\"Filter tools\">",
+      "css": ".ds-input { font-family: 'Plus Jakarta Sans Variable', system-ui, sans-serif; font-size: 15px; color: #0d2b3e; background: rgb(255 255 255 / 0.78); border: 0; border-radius: 14px; padding: 10px 14px; box-shadow: inset 0 0 0 1px rgb(13 43 62 / 0.2); } .ds-input:focus { outline: none; background: #fff; box-shadow: inset 0 0 0 1.5px #1f6d8f, 0 0 0 4px rgb(159 230 255 / 0.45); }"
+    },
+    {
+      "name": "Sidebar Row",
+      "kind": "navigation",
+      "refersTo": "nav-row-active",
+      "description": "Sidebar row; the current one is white glass.",
+      "html": "<a class=\"ds-nav-row\" aria-current=\"page\">Images</a>",
+      "css": ".ds-nav-row { display: flex; gap: 10px; align-items: center; font-family: 'Plus Jakarta Sans Variable', system-ui, sans-serif; font-size: 14px; color: #0d2b3e; padding: 6px 8px; border-radius: 12px; } .ds-nav-row:hover { background: rgb(255 255 255 / 0.5); } .ds-nav-row[aria-current] { background: rgb(255 255 255 / 0.85); box-shadow: 0 4px 14px rgb(30 80 110 / 0.08); font-weight: 600; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "Glass Garden",
+    "summary": "A pale spring sky over a meadow. Work areas are clear glass panes; large panes carry a thin-film rim. Glass renders on grass carry the pictures. Ink is a deep teal-navy and Plus Jakarta Sans is the only interface face. Light theme only, no violet.",
+    "rules": [
+      "The No Violet Rule: no violet or lavender in the page's own design.",
+      "The Light Fill Rule: every accent fill takes Ink text; white text only on the ink pill.",
+      "The Mono Means Data Rule: monospace for code and measurements only.",
+      "The Sentence Case Rule: headings, buttons and navigation in sentence case, no eyebrows.",
+      "The No Offset Rule: no hard offset shadows.",
+      "The Blur Budget Rule: blur only on shell, film panes, dialogs, glass pills and the drop overlay.",
+      "One ink pill per screen."
+    ]
+  }
+}

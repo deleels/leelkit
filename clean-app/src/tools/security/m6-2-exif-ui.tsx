@@ -61,7 +61,7 @@ export function ExifViewerView({ initialFile, onClearInitialFile }: ToolComponen
       />
 
       <div className="p-3 sm:p-4 jk-surface flex flex-wrap items-center gap-2.5">
-        <ActionBtn onClick={() => fileRef.current?.click()} bg="bg-[var(--accent-yellow)]">
+        <ActionBtn onClick={() => fileRef.current?.click()} bg="bg-[var(--accent-primary)]">
           <FileUp className="w-3.5 h-3.5" aria-hidden="true" />
           <span>Choose Photo / Image</span>
         </ActionBtn>
@@ -89,7 +89,7 @@ export function ExifViewerView({ initialFile, onClearInitialFile }: ToolComponen
             <span className="jk-pill bg-[var(--bg-subtle)]">{formatBytes(result.byteLength)}</span>
             <span className="jk-pill jk-pill-mint">{result.totalTags} tags</span>
             {result.gps && (
-              <span data-testid="exif-gps-badge" className="jk-pill bg-[var(--accent-coral)] text-[#111111]">
+              <span data-testid="exif-gps-badge" className="jk-pill bg-[var(--accent-danger)] text-[#111111]">
                 <MapPin className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>
                   GPS: {result.gps.latitude.toFixed(5)}, {result.gps.longitude.toFixed(5)}
@@ -107,7 +107,7 @@ export function ExifViewerView({ initialFile, onClearInitialFile }: ToolComponen
               {result.sections.map((section) => (
                 <div key={section.name} className="jk-surface overflow-x-auto">
                   <div
-                    className="px-3 py-2 bg-[var(--bg-subtle)] font-mono-jk text-xs font-extrabold uppercase"
+                    className="px-3 py-2 bg-[var(--bg-subtle)] text-xs font-semibold"
                     style={{ borderBlockEnd: 'var(--border)' }}
                   >
                     {section.name} ({section.entries.length})
@@ -185,7 +185,7 @@ export function ExifRemoverView({ initialFile, onClearInitialFile }: ToolCompone
       />
 
       <div className="p-3 sm:p-4 jk-surface flex flex-wrap items-center gap-3">
-        <ActionBtn onClick={() => fileRef.current?.click()} bg="bg-[var(--accent-yellow)]">
+        <ActionBtn onClick={() => fileRef.current?.click()} bg="bg-[var(--accent-primary)]">
           <FileUp className="w-3.5 h-3.5" aria-hidden="true" />
           <span>Choose JPEG or PNG</span>
         </ActionBtn>
@@ -210,7 +210,7 @@ export function ExifRemoverView({ initialFile, onClearInitialFile }: ToolCompone
                 result.format === 'PNG' ? 'image/png' : 'image/jpeg'
               )
             }
-            bg="bg-[var(--accent-mint)]"
+            bg="bg-[var(--accent-success)]"
           >
             <Download className="w-3.5 h-3.5" aria-hidden="true" />
             <span>Download Clean {result.format}</span>

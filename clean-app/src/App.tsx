@@ -277,17 +277,17 @@ export default function App() {
       case 'home':
         return t('topBar.dashboard');
       case 'category':
-        return t(`categories.${route.category}.name`).toUpperCase();
+        return t(`categories.${route.category}.name`);
       case 'recent':
-        return t('nav.recent').toUpperCase();
+        return t('nav.recent');
       case 'favorites':
-        return t('nav.favorites').toUpperCase();
+        return t('nav.favorites');
       case 'privacy':
-        return t('nav.privacy').toUpperCase();
+        return t('nav.privacy');
       case 'settings':
-        return t('nav.settings').toUpperCase();
+        return t('nav.settings');
       case 'tool':
-        return toolMeta(activeTool?.slug ?? route.slug).name.toUpperCase();
+        return toolMeta(activeTool?.slug ?? route.slug).name;
       case 'not-found':
         return '404';
     }
@@ -320,6 +320,7 @@ export default function App() {
             onNavigate={navigate}
             onFilePicked={openFileInRouter}
             onTriggerPaste={() => void triggerClipboardPaste()}
+            onOpenSearch={() => setCommandOpen(true)}
           />
         );
       case 'category':
@@ -428,7 +429,7 @@ export default function App() {
 
       {globalDragOver && (
         <div className="jk-global-drop-overlay">
-          <div className="text-center space-y-2 p-6 bg-white border-2 border-[#111111] rounded-xl shadow-[6px_6px_0_#111111]">
+          <div className="text-center space-y-2 p-6 bg-white border border-[var(--line-strong)] rounded-xl [box-shadow:var(--shadow-lg)]">
             <div className="text-2xl font-black uppercase">{t('home.dropTitle')}</div>
             <div className="text-sm font-bold">{t('home.dropSubtitle')}</div>
           </div>

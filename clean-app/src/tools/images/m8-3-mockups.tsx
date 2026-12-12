@@ -95,13 +95,13 @@ export function MockupStudioTool({
             <canvas
               ref={canvasRef}
               data-testid="mockup-canvas"
-              className="max-w-full max-h-[560px] object-contain border-2 border-[#111111]"
+              className="max-w-full max-h-[560px] object-contain border border-[var(--line-strong)]"
             />
           </div>
 
           <aside className="p-4 bg-[var(--surface)] jk-surface space-y-4 text-xs">
             <div className="space-y-1.5">
-              <div className="font-mono-jk font-bold uppercase">Frame Style</div>
+              <div className="font-bold">Frame Style</div>
               <select
                 aria-label="Frame style"
                 value={opts.kind}
@@ -149,9 +149,7 @@ export function MockupStudioTool({
                         key={t}
                         type="button"
                         onClick={() => setOpts({ ...opts, theme: t })}
-                        className={`px-2.5 py-1 font-bold uppercase cursor-pointer ${
-                          opts.theme === t ? 'bg-[var(--accent-yellow)] text-[#111111]' : 'bg-[var(--bg-subtle)]'
-                        }`}
+                        className={` px-2.5 py-1 font-bold cursor-pointer ${ opts.theme === t ? 'bg-[var(--ink)] text-white' : 'bg-[var(--bg-subtle)]' }`}
                         style={{ border: 'var(--border)', borderRadius: 'var(--radius-sm)' }}
                       >
                         {t}
@@ -163,7 +161,7 @@ export function MockupStudioTool({
             )}
 
             <div className="space-y-1.5">
-              <div className="font-mono-jk font-bold uppercase">Backdrop Presets</div>
+              <div className="font-bold">Backdrop Presets</div>
               <div className="flex flex-wrap gap-1.5">
                 {GRADIENT_PRESETS.map((p) => (
                   <button

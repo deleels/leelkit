@@ -94,7 +94,7 @@ export function ChmodCalculatorView() {
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         {(['owner', 'group', 'other'] as const).map((who) => (
           <div key={who} className="p-4 jk-surface space-y-2.5">
-            <div className="font-extrabold text-sm uppercase">{who === 'other' ? 'Others (Public)' : `${who}`}</div>
+            <div className="font-semibold text-sm">{who === 'other' ? 'Others (Public)' : `${who}`}</div>
             {(['read', 'write', 'execute'] as const).map((bit) => (
               <label key={bit} className="flex items-center justify-between text-xs font-bold cursor-pointer">
                 <span className="capitalize">{bit} ({bit === 'read' ? '4' : bit === 'write' ? '2' : '1'})</span>
@@ -120,7 +120,7 @@ export function ChmodCalculatorView() {
 
       {/* Special bits */}
       <div className="p-3 jk-surface flex flex-wrap items-center gap-4">
-        <span className="text-xs font-extrabold uppercase flex items-center gap-1.5">
+        <span className="text-xs font-semibold flex items-center gap-1.5">
           <Lock className="w-3.5 h-3.5" aria-hidden="true" />
           <span>Special Bits:</span>
         </span>
@@ -139,7 +139,7 @@ export function ChmodCalculatorView() {
                 setQuickInput(chmodHasSpecial(next) ? calc.octal4 : calc.octal3);
               }}
             />
-            <span className="uppercase">{sp}</span>
+            <span className="">{sp}</span>
           </label>
         ))}
       </div>
@@ -152,7 +152,7 @@ export function ChmodCalculatorView() {
         ].map(([label, val]) => (
           <div key={label} className="p-3.5 jk-surface flex items-center justify-between gap-2">
             <div>
-              <div className="text-[11px] font-extrabold uppercase text-[var(--ink-muted)]">{label}</div>
+              <div className="text-xs font-semibold text-[var(--ink-muted)]">{label}</div>
               <div className="font-mono-jk text-sm font-extrabold">{val}</div>
             </div>
             <CopyButton text={val} />
@@ -217,8 +217,8 @@ export function CronHelperView() {
         <ErrorBanner title="Invalid Cron Schedule" message={inspection.error ?? 'Invalid syntax'} />
       ) : (
         <>
-          <div className="p-4 jk-surface bg-[var(--accent-yellow)] text-[#111111] space-y-2" data-testid="cron-description">
-            <div className="text-xs font-extrabold uppercase">Human-Readable Schedule</div>
+          <div className="p-4 jk-surface bg-[var(--accent-primary)] text-[#111111] space-y-2" data-testid="cron-description">
+            <div className="text-xs font-semibold">Human-Readable Schedule</div>
             <div className="text-lg font-extrabold">{inspection.description}</div>
             <div className="grid grid-cols-5 gap-2 pt-1 font-mono-jk text-xs">
               {[
@@ -228,7 +228,7 @@ export function CronHelperView() {
                 ['MONTH', inspection.fields.month],
                 ['DOW', inspection.fields.dayOfWeek]
               ].map(([k, v]) => (
-                <div key={k} className="p-2 bg-[var(--surface)] text-[var(--ink)] text-center" style={{ border: '2px solid #111111', borderRadius: 'var(--radius-sm)' }}>
+                <div key={k} className="p-2 bg-[var(--surface)] text-[var(--ink)] text-center" style={{ border: '1px solid var(--line-strong)', borderRadius: 'var(--radius-sm)' }}>
                   <div className="text-[10px] font-bold text-[var(--ink-muted)]">{k}</div>
                   <div className="font-extrabold">{v}</div>
                 </div>
@@ -237,7 +237,7 @@ export function CronHelperView() {
           </div>
 
           <div className="jk-surface overflow-hidden">
-            <div className="px-3 py-2 bg-[var(--bg-subtle)] font-mono-jk text-xs font-extrabold uppercase flex items-center gap-2" style={{ borderBlockEnd: 'var(--border)' }}>
+            <div className="px-3 py-2 bg-[var(--bg-subtle)] text-xs font-semibold flex items-center gap-2" style={{ borderBlockEnd: 'var(--border)' }}>
               <Calendar className="w-4 h-4" aria-hidden="true" />
               <span>Upcoming {inspection.nextRuns.length} Executions ({utc ? 'UTC' : 'Local Time'})</span>
             </div>
@@ -279,11 +279,11 @@ export function SemverParserView() {
     <div className="max-w-5xl mx-auto space-y-4">
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div className="p-4 jk-surface space-y-2">
-          <label htmlFor="semver-a" className="text-xs font-extrabold uppercase block">Primary Version (A)</label>
+          <label htmlFor="semver-a" className="text-xs font-semibold block">Primary Version (A)</label>
           <input id="semver-a" type="text" value={versionA} onChange={(e) => setVersionA(e.target.value)} className="jk-input font-mono-jk text-sm" />
         </div>
         <div className="p-4 jk-surface space-y-2">
-          <label htmlFor="semver-b" className="text-xs font-extrabold uppercase block">Compare With (B)</label>
+          <label htmlFor="semver-b" className="text-xs font-semibold block">Compare With (B)</label>
           <input id="semver-b" type="text" value={versionB} onChange={(e) => setVersionB(e.target.value)} className="jk-input font-mono-jk text-sm" />
         </div>
       </div>
@@ -305,7 +305,7 @@ export function SemverParserView() {
               ['Build', parsedA.build.length ? parsedA.build.join('.') : '—']
             ].map(([k, v]) => (
               <div key={k} className="p-2.5 bg-[var(--bg-subtle)]" style={{ border: 'var(--border)', borderRadius: 'var(--radius-sm)' }}>
-                <div className="text-[10px] font-bold uppercase text-[var(--ink-muted)]">{k}</div>
+                <div className="text-xs font-bold text-[var(--ink-muted)]">{k}</div>
                 <div className="font-extrabold text-sm break-all">{v}</div>
               </div>
             ))}
@@ -368,7 +368,7 @@ export function SemverCalculatorView() {
           <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2">
             {bumps.items.map((b) => (
               <div key={b.type} className="p-2 bg-[var(--bg-subtle)] space-y-1" style={{ border: 'var(--border)', borderRadius: 'var(--radius-sm)' }}>
-                <div className="text-[10px] font-extrabold uppercase text-[var(--ink-muted)]">{b.type}</div>
+                <div className="text-xs font-semibold text-[var(--ink-muted)]">{b.type}</div>
                 <div className="font-mono-jk text-xs font-extrabold">{b.next}</div>
               </div>
             ))}
@@ -378,13 +378,13 @@ export function SemverCalculatorView() {
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <div className="p-4 jk-surface space-y-3">
-          <label htmlFor="semver-range-input" className="text-xs font-extrabold uppercase block">SemVer Range Expression</label>
+          <label htmlFor="semver-range-input" className="text-xs font-semibold block">SemVer Range Expression</label>
           <input id="semver-range-input" type="text" value={range} onChange={(e) => setRange(e.target.value)} placeholder="^1.2.3 || >=2.0.0 <3.0.0" className="jk-input font-mono-jk text-xs" />
           <label className="inline-flex items-center gap-1.5 text-xs font-bold cursor-pointer">
             <input type="checkbox" checked={includePre} onChange={(e) => setIncludePre(e.target.checked)} />
             <span>Include prerelease tags</span>
           </label>
-          <label htmlFor="semver-list-input" className="text-xs font-extrabold uppercase block pt-1">Candidate Versions (one per line)</label>
+          <label htmlFor="semver-list-input" className="text-xs font-semibold block pt-1">Candidate Versions (one per line)</label>
           <textarea id="semver-list-input" value={versionsText} onChange={(e) => setVersionsText(e.target.value)} rows={7} className="jk-input font-mono-jk text-xs" />
         </div>
 
@@ -398,7 +398,7 @@ export function SemverCalculatorView() {
                 <span className="jk-pill jk-pill-yellow">Min Satisfying: {evalRes.minSatisfying ?? 'None'}</span>
               </div>
               <div className="space-y-1 font-mono-jk text-xs">
-                <div className="font-extrabold uppercase text-[11px] text-[var(--ink-muted)]">Matching ({evalRes.matching.length})</div>
+                <div className="font-semibold text-xs text-[var(--ink-muted)]">Matching ({evalRes.matching.length})</div>
                 {evalRes.matching.map((v) => (
                   <div key={v} className="flex items-center gap-1.5 text-[#047857] dark:text-[#6ee7b7] font-bold">
                     <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
@@ -407,7 +407,7 @@ export function SemverCalculatorView() {
                 ))}
                 {evalRes.nonMatching.length > 0 && (
                   <>
-                    <div className="font-extrabold uppercase text-[11px] text-[var(--ink-muted)] pt-2">Non-Matching ({evalRes.nonMatching.length})</div>
+                    <div className="font-semibold text-xs text-[var(--ink-muted)] pt-2">Non-Matching ({evalRes.nonMatching.length})</div>
                     {evalRes.nonMatching.map((v) => (
                       <div key={v} className="flex items-center gap-1.5 text-[var(--ink-muted)]">
                         <XCircle className="w-3.5 h-3.5" aria-hidden="true" />

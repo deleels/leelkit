@@ -147,23 +147,23 @@ export function BatchM53GrowthPanel({
         <div className="p-4 sm:p-5 jk-surface space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
             <div className="space-y-1.5">
-              <label htmlFor="m53-ci-principal" className="block font-mono-jk text-xs font-extrabold uppercase">Initial Principal ({currencySymbol})</label>
+              <label htmlFor="m53-ci-principal" className="block text-xs font-semibold">Initial Principal ({currencySymbol})</label>
               <input id="m53-ci-principal" type="number" min={0} value={principal} onChange={(e) => setPrincipal(e.target.value)} className="jk-input font-mono-jk font-bold" />
             </div>
             <div className="space-y-1.5">
-              <label htmlFor="m53-ci-contrib" className="block font-mono-jk text-xs font-extrabold uppercase">Monthly Deposit ({currencySymbol})</label>
+              <label htmlFor="m53-ci-contrib" className="block text-xs font-semibold">Monthly Deposit ({currencySymbol})</label>
               <input id="m53-ci-contrib" type="number" min={0} value={monthlyContrib} onChange={(e) => setMonthlyContrib(e.target.value)} className="jk-input font-mono-jk font-bold" />
             </div>
             <div className="space-y-1.5">
-              <label htmlFor="m53-ci-rate" className="block font-mono-jk text-xs font-extrabold uppercase">Annual Rate (%)</label>
+              <label htmlFor="m53-ci-rate" className="block text-xs font-semibold">Annual Rate (%)</label>
               <input id="m53-ci-rate" type="number" min={0} step="0.1" value={rate} onChange={(e) => setRate(e.target.value)} className="jk-input font-mono-jk font-bold" />
             </div>
             <div className="space-y-1.5">
-              <label htmlFor="m53-ci-years" className="block font-mono-jk text-xs font-extrabold uppercase">Years</label>
+              <label htmlFor="m53-ci-years" className="block text-xs font-semibold">Years</label>
               <input id="m53-ci-years" type="number" min={0.1} step="0.5" value={years} onChange={(e) => setYears(e.target.value)} className="jk-input font-mono-jk font-bold" />
             </div>
             <div className="space-y-1.5">
-              <label htmlFor="m53-ci-freq" className="block font-mono-jk text-xs font-extrabold uppercase">Compounding</label>
+              <label htmlFor="m53-ci-freq" className="block text-xs font-semibold">Compounding</label>
               <select id="m53-ci-freq" value={compFreq} onChange={(e) => setCompFreq(e.target.value as CompoundingFrequency)} className="jk-select w-full">
                 <option value="annually">Annually (1x)</option>
                 <option value="semi-annually">Semi-Annually (2x)</option>
@@ -208,19 +208,19 @@ export function BatchM53GrowthPanel({
         <div className="p-4 sm:p-5 jk-surface space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
             <div className="space-y-1.5">
-              <label htmlFor="m53-sip-monthly" className="block font-mono-jk text-xs font-extrabold uppercase">Monthly SIP ({currencySymbol})</label>
+              <label htmlFor="m53-sip-monthly" className="block text-xs font-semibold">Monthly SIP ({currencySymbol})</label>
               <input id="m53-sip-monthly" type="number" min={1} value={sipMonthly} onChange={(e) => setSipMonthly(e.target.value)} className="jk-input font-mono-jk font-bold" />
             </div>
             <div className="space-y-1.5">
-              <label htmlFor="m53-sip-return" className="block font-mono-jk text-xs font-extrabold uppercase">Expected Return (% p.a.)</label>
+              <label htmlFor="m53-sip-return" className="block text-xs font-semibold">Expected Return (% p.a.)</label>
               <input id="m53-sip-return" type="number" min={0} step="0.5" value={sipReturn} onChange={(e) => setSipReturn(e.target.value)} className="jk-input font-mono-jk font-bold" />
             </div>
             <div className="space-y-1.5">
-              <label htmlFor="m53-sip-years" className="block font-mono-jk text-xs font-extrabold uppercase">Duration (Years)</label>
+              <label htmlFor="m53-sip-years" className="block text-xs font-semibold">Duration (Years)</label>
               <input id="m53-sip-years" type="number" min={1} max={60} value={sipYears} onChange={(e) => setSipYears(e.target.value)} className="jk-input font-mono-jk font-bold" />
             </div>
             <div className="space-y-1.5">
-              <label htmlFor="m53-sip-stepup" className="block font-mono-jk text-xs font-extrabold uppercase">Annual Step-Up (%)</label>
+              <label htmlFor="m53-sip-stepup" className="block text-xs font-semibold">Annual Step-Up (%)</label>
               <input id="m53-sip-stepup" type="number" min={0} max={100} value={sipStepUp} onChange={(e) => setSipStepUp(e.target.value)} className="jk-input font-mono-jk font-bold" />
             </div>
           </div>
@@ -257,19 +257,19 @@ export function BatchM53GrowthPanel({
       <div className="p-4 sm:p-5 jk-surface space-y-4">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           <div className="space-y-1.5">
-            <label htmlFor="m53-goal-target" className="block font-mono-jk text-xs font-extrabold uppercase">Savings Goal ({currencySymbol})</label>
+            <label htmlFor="m53-goal-target" className="block text-xs font-semibold">Savings Goal ({currencySymbol})</label>
             <input id="m53-goal-target" type="number" min={1} value={goalTarget} onChange={(e) => setGoalTarget(e.target.value)} className="jk-input font-mono-jk font-bold" />
           </div>
           <div className="space-y-1.5">
-            <label htmlFor="m53-goal-current" className="block font-mono-jk text-xs font-extrabold uppercase">Current Savings ({currencySymbol})</label>
+            <label htmlFor="m53-goal-current" className="block text-xs font-semibold">Current Savings ({currencySymbol})</label>
             <input id="m53-goal-current" type="number" min={0} value={goalCurrent} onChange={(e) => setGoalCurrent(e.target.value)} className="jk-input font-mono-jk font-bold" />
           </div>
           <div className="space-y-1.5">
-            <label htmlFor="m53-goal-apy" className="block font-mono-jk text-xs font-extrabold uppercase">Annual Yield (APY %)</label>
+            <label htmlFor="m53-goal-apy" className="block text-xs font-semibold">Annual Yield (APY %)</label>
             <input id="m53-goal-apy" type="number" min={0} step="0.1" value={goalApy} onChange={(e) => setGoalApy(e.target.value)} className="jk-input font-mono-jk font-bold" />
           </div>
           <div className="space-y-1.5">
-            <label htmlFor="m53-goal-time" className="block font-mono-jk text-xs font-extrabold uppercase">Timeframe</label>
+            <label htmlFor="m53-goal-time" className="block text-xs font-semibold">Timeframe</label>
             <div className="flex gap-2">
               <input id="m53-goal-time" type="number" min={1} value={goalTime} onChange={(e) => setGoalTime(e.target.value)} className="jk-input font-mono-jk font-bold" />
               <select aria-label="Timeframe unit" value={goalUnit} onChange={(e) => setGoalUnit(e.target.value as 'months' | 'years')} className="jk-select">

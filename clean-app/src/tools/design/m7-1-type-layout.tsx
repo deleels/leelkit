@@ -67,7 +67,7 @@ function ClampPanel() {
       <CodeOutputPanel title="Fluid CSS clamp()" code={res.error ? res.error : res.cssProperty} />
 
       <div className="jk-surface p-4">
-        <div className="text-xs font-extrabold uppercase tracking-wider text-[var(--ink-muted)] mb-2">Interpolated Viewport Sizes</div>
+        <div className="text-xs font-semibold text-[var(--ink-muted)] mb-2">Interpolated Viewport Sizes</div>
         <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2 font-mono-jk text-xs">
           {res.samples.map((s) => (
             <div key={s.viewportPx} className="p-2 bg-[var(--bg-subtle)]" style={{ border: 'var(--border)', borderRadius: 'var(--radius-sm)' }}>
@@ -130,7 +130,7 @@ function PxToRemPanel() {
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <div className="jk-surface p-4 space-y-2">
-          <label htmlFor="px-rem-batch" className="block text-xs font-extrabold uppercase tracking-wider text-[var(--ink-muted)]">
+          <label htmlFor="px-rem-batch" className="block text-xs font-semibold text-[var(--ink-muted)]">
             Batch CSS px → rem Converter
           </label>
           <textarea id="px-rem-batch" rows={5} value={cssSnippet} onChange={(e) => setCssSnippet(e.target.value)} className="jk-input font-mono-jk text-xs" />
@@ -171,7 +171,7 @@ function ResponsiveFontPanel() {
       <div className="jk-surface p-4 overflow-x-auto">
         <table className="w-full text-left font-mono-jk text-xs border-collapse">
           <thead>
-            <tr className="border-b-2 border-[var(--ink)]">
+            <tr className="border-b-2 border-[var(--line)]">
               <th className="py-2 pr-3">Level</th>
               <th className="py-2 pr-3">Mobile</th>
               <th className="py-2 pr-3">Tablet</th>
@@ -182,7 +182,7 @@ function ResponsiveFontPanel() {
           <tbody>
             {out.steps.map((s) => (
               <tr key={s.name} className="border-b border-[var(--bg-subtle)]">
-                <td className="py-2 pr-3 font-extrabold uppercase">{s.name}</td>
+                <td className="py-2 pr-3 font-semibold">{s.name}</td>
                 <td className="py-2 pr-3">{s.mobilePx}px</td>
                 <td className="py-2 pr-3">{s.tabletPx}px</td>
                 <td className="py-2 pr-3">{s.desktopPx}px</td>
@@ -275,11 +275,11 @@ function GoldenRatioPanel() {
 
       <div className="jk-surface p-4 space-y-3" data-testid="m71-output">
         <div className="flex h-20 overflow-hidden" style={{ border: 'var(--border)', borderRadius: 'var(--radius-sm)' }}>
-          <div className="bg-[var(--accent-yellow)] text-[#111111] p-3 flex flex-col justify-center font-extrabold" style={{ width: `${res.majorPercent}%`, borderInlineEnd: '2px solid #111111' }}>
+          <div className="bg-[var(--accent-primary)] text-[#111111] p-3 flex flex-col justify-center font-extrabold" style={{ width: `${res.majorPercent}%`, borderInlineEnd: '1px solid var(--line-strong)' }}>
             <span className="text-xs">Major A ({res.majorPercent}%)</span>
             <span className="font-mono-jk text-lg">{res.major}</span>
           </div>
-          <div className="bg-[var(--accent-sky)] text-[#111111] p-3 flex flex-col justify-center font-extrabold" style={{ width: `${res.minorPercent}%` }}>
+          <div className="bg-[var(--accent-info)] text-[#111111] p-3 flex flex-col justify-center font-extrabold" style={{ width: `${res.minorPercent}%` }}>
             <span className="text-xs">Minor B ({res.minorPercent}%)</span>
             <span className="font-mono-jk text-lg">{res.minor}</span>
           </div>
@@ -320,7 +320,7 @@ function GridCalculatorPanel() {
         </div>
         <div className="grid gap-1.5" style={{ gridTemplateColumns: `repeat(${Math.min(24, Math.max(1, columns))}, minmax(0, 1fr))` }}>
           {res.spans.map((s) => (
-            <div key={s.cols} className="h-12 bg-[var(--accent-pink)] text-[#111111] grid place-items-center font-mono-jk text-[10px] font-extrabold" style={{ border: '2px solid #111111', borderRadius: '4px' }}>
+            <div key={s.cols} className="h-12 bg-[var(--accent-pink)] text-[#111111] grid place-items-center font-mono-jk text-[10px] font-extrabold" style={{ border: '1px solid var(--line-strong)', borderRadius: '4px' }}>
               {s.cols}
             </div>
           ))}
@@ -365,7 +365,7 @@ function SpacingCalculatorPanel() {
           <div key={it.token} className="flex items-center gap-3 font-mono-jk text-xs">
             <span className="w-24 font-bold">--space-{it.token}</span>
             <span className="w-28 text-[var(--ink-muted)]">{it.px}px / {it.rem}rem</span>
-            <div className="h-4 bg-[var(--accent-mint)]" style={{ width: `${Math.min(it.px * 2, 320)}px`, border: '1.5px solid #111111' }} />
+            <div className="h-4 bg-[var(--accent-success)]" style={{ width: `${Math.min(it.px * 2, 320)}px`, border: '1px solid var(--line-strong)' }} />
           </div>
         ))}
       </div>

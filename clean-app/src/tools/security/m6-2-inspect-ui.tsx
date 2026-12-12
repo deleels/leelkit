@@ -90,7 +90,7 @@ export function FileHashView({ initialFile, onClearInitialFile }: ToolComponentP
 
       <div className="p-3 sm:p-4 jk-surface space-y-3">
         <div className="flex flex-wrap items-center gap-2.5">
-          <ActionBtn onClick={() => fileRef.current?.click()} bg="bg-[var(--accent-yellow)]">
+          <ActionBtn onClick={() => fileRef.current?.click()} bg="bg-[var(--accent-primary)]">
             <FileUp className="w-3.5 h-3.5" aria-hidden="true" />
             <span>Select Local File</span>
           </ActionBtn>
@@ -126,9 +126,7 @@ export function FileHashView({ initialFile, onClearInitialFile }: ToolComponentP
           {expectedNorm && hashes.length > 0 && (
             <span
               data-testid="file-hash-verify-badge"
-              className={`jk-pill ${
-                matchedAlg ? 'jk-pill-mint' : 'bg-[var(--accent-coral)] text-[#111111]'
-              }`}
+              className={`jk-pill ${ matchedAlg ? 'jk-pill-mint' : 'bg-[var(--accent-danger)] text-[#111111]' }`}
             >
               {matchedAlg ? `Match (${matchedAlg})` : 'No Match'}
             </span>
@@ -200,7 +198,7 @@ export function JwtInspectView() {
   return (
     <div className="max-w-7xl mx-auto space-y-4">
       <div className="p-3 sm:p-4 jk-surface flex flex-wrap items-center gap-2.5">
-        <ActionBtn bg="bg-[var(--accent-lavender)]" onClick={() => setToken(SAMPLE_JWT)}>
+        <ActionBtn bg="bg-[var(--accent-peach)]" onClick={() => setToken(SAMPLE_JWT)}>
           <Play className="w-3.5 h-3.5" aria-hidden="true" />
           <span>Sample JWT</span>
         </ActionBtn>
@@ -248,7 +246,7 @@ export function JwtInspectView() {
               </span>
             )}
             {result.signatureVerified === false && (
-              <span className="jk-pill bg-[var(--accent-coral)] text-[#111111]">
+              <span className="jk-pill bg-[var(--accent-danger)] text-[#111111]">
                 <ShieldX className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>{result.verificationMessage}</span>
               </span>
@@ -256,7 +254,7 @@ export function JwtInspectView() {
           </div>
 
           <div className="jk-surface p-3 space-y-1.5">
-            <div className="font-mono-jk text-xs font-extrabold uppercase">Security Audit</div>
+            <div className="text-xs font-semibold">Security Audit</div>
             {result.findings.map((f, idx) => (
               <div key={idx} className="flex items-center gap-2 font-mono-jk text-xs">
                 {f.level === 'ok' ? (
@@ -272,14 +270,14 @@ export function JwtInspectView() {
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
             <div className="jk-surface overflow-hidden">
               <div className="px-3 py-2 bg-[var(--bg-subtle)] flex items-center justify-between" style={{ borderBlockEnd: 'var(--border)' }}>
-                <span className="font-mono-jk text-xs font-extrabold uppercase">Header</span>
+                <span className="text-xs font-semibold">Header</span>
                 <CopyButton text={result.headerJson} />
               </div>
               <pre className="p-3 font-mono-jk text-xs overflow-auto">{result.headerJson}</pre>
             </div>
             <div className="jk-surface overflow-hidden">
               <div className="px-3 py-2 bg-[var(--bg-subtle)] flex items-center justify-between" style={{ borderBlockEnd: 'var(--border)' }}>
-                <span className="font-mono-jk text-xs font-extrabold uppercase">Payload</span>
+                <span className="text-xs font-semibold">Payload</span>
                 <CopyButton text={result.payloadJson} />
               </div>
               <pre className="p-3 font-mono-jk text-xs overflow-auto">{result.payloadJson}</pre>
@@ -383,7 +381,7 @@ export function TextRedactorView({ initialFile, onClearInitialFile }: ToolCompon
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <div className="jk-surface overflow-hidden">
-          <div className="px-3 py-2 bg-[var(--bg-subtle)] font-mono-jk text-xs font-extrabold uppercase" style={{ borderBlockEnd: 'var(--border)' }}>
+          <div className="px-3 py-2 bg-[var(--bg-subtle)] text-xs font-semibold" style={{ borderBlockEnd: 'var(--border)' }}>
             Raw Input
           </div>
           <textarea
@@ -397,7 +395,7 @@ export function TextRedactorView({ initialFile, onClearInitialFile }: ToolCompon
 
         <div className="jk-surface overflow-hidden">
           <div className="px-3 py-2 bg-[var(--bg-subtle)] flex items-center justify-between gap-2" style={{ borderBlockEnd: 'var(--border)' }}>
-            <span className="font-mono-jk text-xs font-extrabold uppercase">
+            <span className="text-xs font-semibold">
               Redacted Output ({outcome.res?.totalRedactions ?? 0} matches)
             </span>
             <div className="flex items-center gap-1.5">

@@ -468,12 +468,12 @@ export function ColorField(props: {
     <label className="flex items-center justify-between gap-2 text-xs font-bold">
       <span>{props.label}</span>
       <span className="flex items-center gap-2">
-        <span className="font-mono-jk text-[11px] uppercase">{props.value}</span>
+        <span className="text-xs">{props.value}</span>
         <input
           type="color"
           value={normalized}
           onChange={(e) => props.onChange(e.target.value.toUpperCase())}
-          className="w-8 h-7 p-0 border-2 border-[var(--ink)] rounded cursor-pointer bg-transparent"
+          className="w-8 h-7 p-0 border border-[var(--line-strong)] rounded cursor-pointer bg-transparent"
         />
       </span>
     </label>

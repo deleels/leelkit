@@ -30,7 +30,7 @@ export function RegexEscapeView() {
     <div className="max-w-6xl mx-auto space-y-4">
       <div className="p-3 sm:p-4 jk-surface flex flex-wrap items-center gap-3">
         <ActionBtn
-          bg="bg-[var(--accent-yellow)]"
+          bg="bg-[var(--accent-primary)]"
           onClick={() => setMode((m) => (m === 'escape' ? 'unescape' : 'escape'))}
         >
           <ArrowLeftRight className="w-3.5 h-3.5" aria-hidden="true" />
@@ -51,7 +51,7 @@ export function RegexEscapeView() {
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <div className="jk-surface flex flex-col overflow-hidden">
-          <div className="px-3 py-2 bg-[var(--bg-subtle)] font-mono-jk text-xs font-extrabold uppercase" style={{ borderBlockEnd: 'var(--border)' }}>
+          <div className="px-3 py-2 bg-[var(--bg-subtle)] text-xs font-semibold" style={{ borderBlockEnd: 'var(--border)' }}>
             {mode === 'escape' ? 'Literal Text' : 'Escaped Regex'}
           </div>
           <textarea
@@ -64,7 +64,7 @@ export function RegexEscapeView() {
         </div>
         <div className="jk-surface flex flex-col overflow-hidden">
           <div className="px-3 py-2 bg-[var(--bg-subtle)] flex items-center justify-between" style={{ borderBlockEnd: 'var(--border)' }}>
-            <span className="font-mono-jk text-xs font-extrabold uppercase">Output</span>
+            <span className="text-xs font-semibold">Output</span>
             <CopyButton text={output} />
           </div>
           <textarea
@@ -138,14 +138,12 @@ export function RegexLibraryView() {
                 setSelectedId(entry.id);
                 setCustomSample(entry.sample);
               }}
-              className={`w-full text-start p-2.5 cursor-pointer jk-tactile-sm ${
-                entry.id === active.id ? 'bg-[var(--accent-yellow)] text-[#111111]' : 'bg-[var(--surface)]'
-              }`}
+              className={`w-full text-start p-2.5 cursor-pointer jk-tactile-sm ${ entry.id === active.id ? 'bg-[var(--ink)] text-white' : 'bg-[var(--surface)]' }`}
               style={SM_RADIUS}
             >
               <div className="flex items-center justify-between gap-2">
                 <span className="font-extrabold text-xs">{entry.title}</span>
-                <span className="font-mono-jk text-[10px] uppercase opacity-75">{entry.category}</span>
+                <span className="text-xs opacity-75">{entry.category}</span>
               </div>
               <p className="text-[11px] opacity-80 mt-0.5 line-clamp-1">{entry.description}</p>
             </button>
@@ -168,7 +166,7 @@ export function RegexLibraryView() {
           </div>
 
           <div className="space-y-2">
-            <label htmlFor="lib-sample-input" className="text-xs font-extrabold uppercase block">
+            <label htmlFor="lib-sample-input" className="text-xs font-semibold block">
               Live Test Input ({liveTest.matches.length} matches)
             </label>
             <textarea
@@ -181,7 +179,7 @@ export function RegexLibraryView() {
             <div data-testid="regex-library-preview" className="p-3 bg-[var(--bg-subtle)] font-mono-jk text-xs whitespace-pre-wrap break-words" style={{ border: 'var(--border)', borderRadius: 'var(--radius-sm)' }}>
               {liveTest.segments.map((seg, i) =>
                 seg.isMatch ? (
-                  <mark key={i} className="bg-[var(--accent-mint)] text-[#111111] px-0.5 border border-[#111111] font-bold">
+                  <mark key={i} className="bg-[var(--accent-success)] text-[#111111] px-0.5 border border-[var(--line-strong)] font-bold">
                     {seg.text}
                   </mark>
                 ) : (

@@ -103,7 +103,7 @@ test('M8.1 serves all 32 image tool routes HTTP 200 and processes conversions, t
   // 7. Image Compress & Optimizer
   await page.goto('/tools/image-compress/');
   await page.getByRole('button', { name: 'Load Sample Image' }).click();
-  await expect(page.getByTestId('compress-result')).toContainText('AFTER COMPRESSION');
+  await expect(page.getByTestId('compress-result')).toContainText('After compression');
 
   // 8. Geometry tools: image-resize, circle-crop, rounded-corners, image-split
   await page.goto('/tools/image-resize/');

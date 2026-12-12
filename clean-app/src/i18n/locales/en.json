@@ -1,6 +1,6 @@
 {
   "meta": {
-    "homeTitle": "LeelKit — 100+ Free Offline Browser Tools",
+    "homeTitle": "LeelKit, 118 free browser tools that work offline",
     "homeDescription": "Images, PDFs, data, code, files, and LaTeX processed 100% locally in your browser. Zero uploads, zero tracking."
   },
   "nav": {
@@ -11,18 +11,18 @@
     "favorites": "Favorites",
     "privacy": "Privacy",
     "settings": "Settings",
-    "toolsHeading": "TOOLS",
+    "toolsHeading": "Tools",
     "collapseSidebar": "Collapse sidebar",
     "expandSidebar": "Expand sidebar",
-    "allCount": "ALL {count} →",
-    "openCategory": "Open {name} →"
+    "allCount": "All {count} tools",
+    "openCategory": "Open {name}"
   },
   "topBar": {
-    "dashboard": "DASHBOARD",
+    "dashboard": "Home",
     "searchHint": "Search",
     "openFileHint": "open a file",
     "pasteHint": "paste",
-    "localPill": "LOCAL",
+    "localPill": "Local",
     "toggleTheme": "Toggle color theme",
     "settingsLabel": "Settings",
     "languageLabel": "Select language",
@@ -80,27 +80,34 @@
   },
   "home": {
     "eyebrow": "LeelKit · RUNS IN YOUR BROWSER",
-    "headlinePart1": "EVERYTHING YOU NEED.",
-    "headlinePart2": "RIGHT IN YOUR",
-    "headlineHighlight": "BROWSER.",
-    "subcopyPrefix": "Images. PDFs. Data. Code. Files.",
-    "subcopyBold": "All processed directly inside your browser,",
-    "subcopySuffix": "your files never leave this device.",
-    "dropBadge": "UNIVERSAL DROP",
-    "dropTitle": "DROP ANYTHING",
-    "dropSubtitle": "We'll figure out what it is.",
+    "headlinePart1": "Every tool you need,",
+    "headlinePart2": "right in your",
+    "headlineHighlight": "browser.",
+    "subcopyPrefix": "Images, PDFs, data, code and files.",
+    "subcopyBold": "Your browser does all the work,",
+    "subcopySuffix": "so your files never leave this device.",
+    "dropBadge": "Any file",
+    "dropTitle": "Drop a file",
+    "dropSubtitle": "LeelKit reads its type and opens the right tool.",
     "chooseFile": "Choose file",
     "pasteBtn": "Paste",
-    "nothingLeaves": "NOTHING LEAVES THIS DEVICE",
-    "statToolsLabel": "TOOLS",
+    "nothingLeaves": "Nothing leaves this device",
+    "statToolsLabel": "Tools",
     "statToolsValue": "100+",
-    "statCategoriesLabel": "CATEGORIES",
+    "statCategoriesLabel": "Categories",
     "statCategoriesValue": "12",
-    "statUploadsLabel": "UPLOADS",
+    "statUploadsLabel": "Uploads",
     "statUploadsValue": "0",
-    "categoriesHeading": "Browse 12 Local Categories",
+    "categoriesHeading": "Browse by category",
     "categoriesSub": "Every tool runs offline inside your browser tab.",
-    "popularHeading": "Featured Local Tools"
+    "popularHeading": "Popular tools",
+    "browseBtn": "Browse tools",
+    "searchBtn": "Search tools",
+    "flowInput": "Your file",
+    "flowProcessor": "This device",
+    "flowConvert": "Convert",
+    "flowCompress": "Compress",
+    "flowRead": "Read"
   },
   "pages": {
     "category": {
@@ -138,7 +145,7 @@
     },
     "settings": {
       "title": "Settings",
-      "subtitle": "Customize theme, language, layout, and local browser storage.",
+      "subtitle": "Choose your language and layout, and manage local browser storage.",
       "appearanceTitle": "Appearance",
       "themeLight": "Light",
       "themeDark": "Dark",
@@ -147,9 +154,9 @@
       "languageHint": "The interface is available in English and Indonesian.",
       "workspaceTitle": "Workspace Preferences",
       "sidebarLabel": "Compact collapsed sidebar on desktop",
-      "dataTitle": "Local Browser Data",
+      "dataTitle": "Local browser data",
       "dataDesc": "Wipes all tb_* localStorage keys and deletes the leelkit-local-db IndexedDB database.",
-      "clearDataBtn": "Clear All Local Data",
+      "clearDataBtn": "Clear all local data",
       "clearedNotice": "All local preferences, favorites, recents, and IndexedDB data have been cleared.",
       "offlineTitle": "Offline access",
       "offlineDesc": "The app shell works offline after your first visit. Other tools are saved the first time you open them. Download them all now to use every tool without a connection.",
@@ -161,12 +168,12 @@
     "notFound": {
       "title": "Page not found",
       "desc": "The requested route is not registered in this workspace.",
-      "backHome": "Back to Dashboard",
+      "backHome": "Back to home",
       "openSearch": "Search tools (⌘K)"
     }
   },
   "toolShell": {
-    "relatedBtn": "RELATED",
+    "relatedBtn": "Related",
     "relatedHeading": "Related Tools",
     "aboutHeading": "About",
     "opensLabel": "Opens",
@@ -189,7 +196,7 @@
       "navHint": "↑↓ navigate · ↵ open · Esc close"
     },
     "universalFile": {
-      "title": "Universal File Router",
+      "title": "Open a file",
       "subtitle": "Magic-byte inspection runs locally. Choose a tool to open your file immediately.",
       "chooseAnother": "Choose another file",
       "detectedLabel": "Detected format",
@@ -202,7 +209,7 @@
     }
   },
   "footer": {
-    "tagline": "100+ Local Tools · 100% Offline & Private"
+    "tagline": "118 tools · runs on your device"
   },
   "tools": {},
   "toolGroups": {

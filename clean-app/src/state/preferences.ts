@@ -48,10 +48,10 @@ export function getSystemPrefersDark(): boolean {
   return window.matchMedia('(prefers-color-scheme: dark)').matches;
 }
 
-export function resolveTheme(mode: ThemeMode): 'light' | 'dark' {
-  if (mode === 'dark') return 'dark';
-  if (mode === 'light') return 'light';
-  return getSystemPrefersDark() ? 'dark' : 'light';
+// The Glass Garden design has a light theme only. A saved 'dark' or 'system' choice from an
+// earlier version still resolves to light.
+export function resolveTheme(_mode: ThemeMode): 'light' | 'dark' {
+  return 'light';
 }
 
 export function getTheme(): ThemeMode {

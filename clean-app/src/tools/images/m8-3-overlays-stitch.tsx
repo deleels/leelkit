@@ -82,7 +82,7 @@ export function AddCaptionTool({
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-[1fr_300px] gap-4">
           <div className="p-4 bg-[var(--bg-subtle)] jk-surface flex items-center justify-center">
-            <canvas ref={canvasRef} data-testid="caption-canvas" className="max-w-full max-h-[520px] border-2 border-[#111111]" />
+            <canvas ref={canvasRef} data-testid="caption-canvas" className="max-w-full max-h-[520px] border border-[var(--line-strong)]" />
           </div>
           <aside className="p-4 bg-[var(--surface)] jk-surface space-y-3 text-xs">
             <label className="block space-y-1">
@@ -101,9 +101,7 @@ export function AddCaptionTool({
                   key={pos}
                   type="button"
                   onClick={() => setPosition(pos)}
-                  className={`py-1.5 font-bold uppercase cursor-pointer ${
-                    position === pos ? 'bg-[var(--accent-yellow)] text-[#111111]' : 'bg-[var(--bg-subtle)]'
-                  }`}
+                  className={` py-1.5 font-bold cursor-pointer ${ position === pos ? 'bg-[var(--ink)] text-white' : 'bg-[var(--bg-subtle)]' }`}
                   style={{ border: 'var(--border)', borderRadius: 'var(--radius-sm)' }}
                 >
                   {pos}
@@ -184,7 +182,7 @@ export function AddTextToImageTool({
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-[1fr_340px] gap-4">
           <div className="p-4 bg-[var(--bg-subtle)] jk-surface flex items-center justify-center">
-            <canvas ref={canvasRef} data-testid="add-text-canvas" className="max-w-full max-h-[520px] border-2 border-[#111111]" />
+            <canvas ref={canvasRef} data-testid="add-text-canvas" className="max-w-full max-h-[520px] border border-[var(--line-strong)]" />
           </div>
           <aside className="p-4 bg-[var(--surface)] jk-surface space-y-3 text-xs">
             <button
@@ -195,7 +193,7 @@ export function AddTextToImageTool({
                   { id: `t-${Date.now()}`, text: 'New Label', x: 0.5, y: 0.5, size: 32, color: '#ffffff', bgColor: '#111111' }
                 ])
               }
-              className="w-full inline-flex items-center justify-center gap-1.5 py-2 font-extrabold bg-[var(--accent-yellow)] text-[#111111] jk-tactile-sm cursor-pointer"
+              className="w-full inline-flex items-center justify-center gap-1.5 py-2 font-extrabold bg-white/75 text-[#111111] jk-tactile-sm cursor-pointer"
               style={{ borderRadius: 'var(--radius-sm)' }}
             >
               <Plus className="w-4 h-4" aria-hidden="true" /> Add Text Layer
@@ -354,7 +352,7 @@ export function MemeGeneratorTool({
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-[1fr_300px] gap-4">
           <div className="p-4 bg-[var(--bg-subtle)] jk-surface flex items-center justify-center">
-            <canvas ref={canvasRef} data-testid="meme-canvas" className="max-w-full max-h-[520px] border-2 border-[#111111]" />
+            <canvas ref={canvasRef} data-testid="meme-canvas" className="max-w-full max-h-[520px] border border-[var(--line-strong)]" />
           </div>
           <aside className="p-4 bg-[var(--surface)] jk-surface space-y-3 text-xs">
             <label className="block space-y-1">

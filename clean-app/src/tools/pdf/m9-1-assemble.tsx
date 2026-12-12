@@ -166,7 +166,7 @@ export function PdfMergeTool({
           type="button"
           onClick={() => inputRef.current?.click()}
           disabled={busy}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-[var(--accent-mint)] text-[#111111] jk-tactile-sm cursor-pointer"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-[var(--ink)] text-white jk-tactile-sm cursor-pointer"
           style={{ borderRadius: 'var(--radius-sm)' }}
         >
           <FilePlus2 className="w-3.5 h-3.5" aria-hidden="true" />
@@ -177,7 +177,7 @@ export function PdfMergeTool({
           type="button"
           onClick={() => void loadSamplePair()}
           disabled={busy}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-[var(--accent-yellow)] text-[#111111] jk-tactile-sm cursor-pointer"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-white/75 text-[#111111] jk-tactile-sm cursor-pointer"
           style={{ borderRadius: 'var(--radius-sm)' }}
         >
           <Play className="w-3.5 h-3.5" aria-hidden="true" />
@@ -189,7 +189,7 @@ export function PdfMergeTool({
             type="button"
             onClick={() => void runMerge()}
             disabled={busy}
-            className="ms-auto inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-extrabold bg-[var(--accent-coral)] text-[#111111] jk-tactile-sm cursor-pointer"
+            className="ms-auto inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-extrabold bg-[var(--accent-danger)] text-[#111111] jk-tactile-sm cursor-pointer"
             style={{ borderRadius: 'var(--radius-sm)' }}
           >
             <Combine className="w-3.5 h-3.5" aria-hidden="true" />
@@ -199,16 +199,16 @@ export function PdfMergeTool({
       </div>
 
       {error && (
-        <div role="alert" className="p-3 bg-[var(--accent-coral)] text-[#111111] font-mono-jk text-xs font-bold border-2 border-[#111111] rounded">
+        <div role="alert" className="p-3 bg-[var(--accent-danger)] text-[#111111] font-mono-jk text-xs font-bold border border-[var(--line-strong)] rounded">
           {error}
         </div>
       )}
 
       {items.length > 0 ? (
-        <div data-testid="pdf-merge-queue" className="jk-surface divide-y-2 divide-[var(--ink)]">
+        <div data-testid="pdf-merge-queue" className="jk-surface divide-y-2 divide-[var(--line)]">
           {items.map((item, idx) => (
             <div key={item.id} className="p-3 flex flex-wrap items-center gap-3">
-              <span className="jk-pill bg-[var(--accent-yellow)] text-[#111111]">#{idx + 1}</span>
+              <span className="jk-pill bg-[var(--accent-primary)] text-[#111111]">#{idx + 1}</span>
               <div className="min-w-0 flex-1">
                 <div className="text-sm font-extrabold truncate">{item.name}</div>
                 <div className="font-mono-jk text-xs text-[var(--ink-muted)]">
@@ -254,7 +254,7 @@ export function PdfMergeTool({
                   type="button"
                   aria-label={`Remove ${item.name}`}
                   onClick={() => setItems((prev) => prev.filter((it) => it.id !== item.id))}
-                  className="p-1.5 bg-[var(--accent-coral)] text-[#111111] jk-tactile-sm cursor-pointer"
+                  className="p-1.5 bg-[var(--accent-danger)] text-[#111111] jk-tactile-sm cursor-pointer"
                   style={{ borderRadius: 'var(--radius-sm)' }}
                 >
                   <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
@@ -347,9 +347,7 @@ export function PdfSplitTool({
                 key={val}
                 type="button"
                 onClick={() => setMode(val)}
-                className={`px-3 py-1.5 text-xs font-extrabold jk-tactile-sm cursor-pointer ${
-                  mode === val ? 'bg-[var(--accent-yellow)] text-[#111111]' : 'bg-[var(--surface)]'
-                }`}
+                className={`px-3 py-1.5 text-xs font-extrabold jk-tactile-sm cursor-pointer ${ mode === val ? 'bg-[var(--ink)] text-white' : 'bg-[var(--surface)]' }`}
                 style={{ borderRadius: 'var(--radius-sm)' }}
               >
                 {label}
@@ -387,7 +385,7 @@ export function PdfSplitTool({
               type="button"
               onClick={() => void runSplit()}
               disabled={busy}
-              className="ms-auto inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-extrabold bg-[var(--accent-mint)] text-[#111111] jk-tactile-sm cursor-pointer"
+              className="ms-auto inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-extrabold bg-[var(--ink)] text-white jk-tactile-sm cursor-pointer"
               style={{ borderRadius: 'var(--radius-sm)' }}
             >
               <Scissors className="w-3.5 h-3.5" aria-hidden="true" />
@@ -398,13 +396,13 @@ export function PdfSplitTool({
           {outputs.length > 0 && (
             <div data-testid="pdf-split-results" className="space-y-2.5 pt-2" style={{ borderBlockStart: 'var(--border)' }}>
               <div className="flex items-center justify-between">
-                <span className="font-mono-jk text-xs font-extrabold uppercase">
+                <span className="text-xs font-semibold">
                   Generated {outputs.length} PDF files
                 </span>
                 <button
                   type="button"
                   onClick={downloadZip}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-[var(--accent-yellow)] text-[#111111] jk-tactile-sm cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-white/75 text-[#111111] jk-tactile-sm cursor-pointer"
                   style={{ borderRadius: 'var(--radius-sm)' }}
                 >
                   <Archive className="w-3.5 h-3.5" aria-hidden="true" />
@@ -554,7 +552,7 @@ export function PdfInterleaveTool({
           type="button"
           onClick={() => void loadSamples()}
           disabled={busy}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-[var(--accent-yellow)] text-[#111111] jk-tactile-sm cursor-pointer"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-white/75 text-[#111111] jk-tactile-sm cursor-pointer"
           style={{ borderRadius: 'var(--radius-sm)' }}
         >
           <Play className="w-3.5 h-3.5" aria-hidden="true" />
@@ -576,7 +574,7 @@ export function PdfInterleaveTool({
             type="button"
             onClick={() => void runInterleave()}
             disabled={busy}
-            className="ms-auto inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-extrabold bg-[var(--accent-mint)] text-[#111111] jk-tactile-sm cursor-pointer"
+            className="ms-auto inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-extrabold bg-[var(--ink)] text-white jk-tactile-sm cursor-pointer"
             style={{ borderRadius: 'var(--radius-sm)' }}
           >
             <ArrowLeftRight className="w-3.5 h-3.5" aria-hidden="true" />
@@ -586,7 +584,7 @@ export function PdfInterleaveTool({
       </div>
 
       {error && (
-        <div role="alert" className="p-3 bg-[var(--accent-coral)] text-[#111111] font-mono-jk text-xs font-bold border-2 border-[#111111] rounded">
+        <div role="alert" className="p-3 bg-[var(--accent-danger)] text-[#111111] font-mono-jk text-xs font-bold border border-[var(--line-strong)] rounded">
           {error}
         </div>
       )}
@@ -598,7 +596,7 @@ export function PdfInterleaveTool({
         ].map((card) => (
           <div key={card.slot} className="p-4 jk-surface space-y-3">
             <div className="flex items-center justify-between">
-              <span className="font-mono-jk text-xs font-extrabold uppercase">{card.label}</span>
+              <span className="text-xs font-semibold">{card.label}</span>
               <button
                 type="button"
                 onClick={() => card.inputRef.current?.click()}
@@ -609,7 +607,7 @@ export function PdfInterleaveTool({
               </button>
             </div>
             {card.data ? (
-              <div className="p-3 bg-[var(--bg-subtle)] rounded border border-[var(--ink)] font-mono-jk text-xs">
+              <div className="p-3 bg-[var(--bg-subtle)] rounded border border-[var(--line)] font-mono-jk text-xs">
                 <div className="font-bold truncate">{card.data.name}</div>
                 <div className="text-[var(--ink-muted)]">
                   {card.data.pages} pages · {formatPdfBytes(card.data.bytes.byteLength)}

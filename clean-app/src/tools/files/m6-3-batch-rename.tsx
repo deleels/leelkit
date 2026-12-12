@@ -97,7 +97,7 @@ export function BatchRenameTool({ initialFile, onClearInitialFile }: { initialFi
         <button
           type="button"
           onClick={() => fileRef.current?.click()}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-[var(--accent-mint)] text-[#111111] jk-tactile-sm cursor-pointer"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-[var(--ink)] text-white jk-tactile-sm cursor-pointer"
           style={{ borderRadius: 'var(--radius-sm)' }}
         >
           <FileUp className="w-3.5 h-3.5" aria-hidden="true" />
@@ -107,7 +107,7 @@ export function BatchRenameTool({ initialFile, onClearInitialFile }: { initialFi
         <button
           type="button"
           onClick={loadSample}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-[var(--accent-yellow)] text-[#111111] jk-tactile-sm cursor-pointer"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-white/75 text-[#111111] jk-tactile-sm cursor-pointer"
           style={{ borderRadius: 'var(--radius-sm)' }}
         >
           <Play className="w-3.5 h-3.5" aria-hidden="true" />
@@ -129,7 +129,7 @@ export function BatchRenameTool({ initialFile, onClearInitialFile }: { initialFi
           type="button"
           disabled={files.length === 0 || Boolean(preview.regexError)}
           onClick={() => void downloadRenamedZip()}
-          className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-extrabold bg-[var(--accent-mint)] text-[#111111] jk-tactile-sm cursor-pointer ms-auto disabled:opacity-45"
+          className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-extrabold bg-[var(--ink)] text-white jk-tactile-sm cursor-pointer ms-auto disabled:opacity-45"
           style={{ borderRadius: 'var(--radius-sm)' }}
         >
           <Download className="w-3.5 h-3.5" aria-hidden="true" />
@@ -139,7 +139,7 @@ export function BatchRenameTool({ initialFile, onClearInitialFile }: { initialFi
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
         <div className="lg:col-span-5 jk-surface p-4 space-y-3">
-          <h2 className="font-mono-jk text-xs font-extrabold uppercase pb-2" style={{ borderBlockEnd: 'var(--border)' }}>Rename Rules</h2>
+          <h2 className="text-xs font-semibold pb-2" style={{ borderBlockEnd: 'var(--border)' }}>Rename Rules</h2>
 
           <div className="grid grid-cols-2 gap-2">
             <label className="text-xs font-bold space-y-1">
@@ -179,7 +179,7 @@ export function BatchRenameTool({ initialFile, onClearInitialFile }: { initialFi
             </label>
           </div>
 
-          {preview.regexError && <div className="p-2 bg-[var(--accent-coral)] text-[#111111] text-xs font-bold rounded">{preview.regexError}</div>}
+          {preview.regexError && <div className="p-2 bg-[var(--accent-danger)] text-[#111111] text-xs font-bold rounded">{preview.regexError}</div>}
 
           <div className="grid grid-cols-2 gap-2">
             <label className="text-xs font-bold space-y-1">
@@ -256,7 +256,7 @@ export function BatchRenameTool({ initialFile, onClearInitialFile }: { initialFi
         </div>
 
         <div className="lg:col-span-7 jk-surface p-4 space-y-2">
-          <h2 className="font-mono-jk text-xs font-extrabold uppercase pb-2" style={{ borderBlockEnd: 'var(--border)' }}>Live Rename Preview</h2>
+          <h2 className="text-xs font-semibold pb-2" style={{ borderBlockEnd: 'var(--border)' }}>Live Rename Preview</h2>
           {preview.items.length === 0 ? (
             <div className="p-6 text-center text-xs text-[var(--ink-muted)]">Add files or click Load Sample Files to preview new filenames.</div>
           ) : (

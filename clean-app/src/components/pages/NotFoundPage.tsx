@@ -1,5 +1,6 @@
 import { Home, Search } from 'lucide-react';
 import { useT } from '../../i18n';
+import { glassAsset } from '../layout/Icons';
 
 export interface NotFoundPageProps {
   missingPath?: string;
@@ -15,15 +16,16 @@ export function NotFoundPage({
   const { t } = useT();
 
   return (
-    <div className="px-4 sm:px-8 py-12 max-w-2xl mx-auto">
-      <div className="p-6 sm:p-8 bg-[var(--surface)] jk-surface-lg space-y-4">
-        <span className="jk-pill jk-pill-yellow">404</span>
-        <h1 className="text-2xl sm:text-3xl font-black uppercase tracking-tight">
+    <div className="px-[var(--edge)] py-12 sm:py-20 max-w-3xl mx-auto">
+      <div className="p-6 sm:p-10 jk-surface-lg space-y-4">
+        <img src={glassAsset('spheres-bowl.webp')} alt="" aria-hidden="true" className="w-36 h-36 object-contain" />
+        <span className="jk-pill">404</span>
+        <h1 className="text-[clamp(2rem,4.6vw,3.2rem)] font-extrabold tracking-[-0.04em] leading-[1.05]">
           {t('pages.notFound.title')}
         </h1>
         <p className="text-sm text-[var(--ink-muted)]">{t('pages.notFound.desc')}</p>
         {missingPath && (
-          <div className="font-mono-jk text-xs px-3 py-2 bg-[var(--bg-subtle)] rounded border border-[var(--ink)]">
+          <div className="font-mono-jk text-xs px-3 py-2 bg-white/60 rounded-xl shadow-[inset_0_0_0_1px_var(--line)]">
             {missingPath}
           </div>
         )}
@@ -31,8 +33,7 @@ export function NotFoundPage({
           <button
             type="button"
             onClick={() => onNavigate('/')}
-            className="inline-flex items-center gap-2 px-4 py-2 text-sm font-extrabold bg-[var(--accent-yellow)] text-[#111111] jk-tactile-sm cursor-pointer"
-            style={{ border: '2px solid #111111', borderRadius: 'var(--radius-sm)' }}
+            className="jk-btn-ink text-sm"
           >
             <Home className="w-4 h-4" aria-hidden="true" />
             <span>{t('pages.notFound.backHome')}</span>
@@ -40,8 +41,7 @@ export function NotFoundPage({
           <button
             type="button"
             onClick={onOpenSearch}
-            className="inline-flex items-center gap-2 px-4 py-2 text-sm font-extrabold bg-[var(--surface)] jk-tactile-sm cursor-pointer"
-            style={{ borderRadius: 'var(--radius-sm)' }}
+            className="jk-btn-glass text-sm"
           >
             <Search className="w-4 h-4" aria-hidden="true" />
             <span>{t('pages.notFound.openSearch')}</span>

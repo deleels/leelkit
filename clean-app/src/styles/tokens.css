@@ -1,59 +1,98 @@
 @import "tailwindcss";
 
-/* dark: utilities follow the theme chosen in the app, which sets data-theme on <html>. */
-@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+/* The app has a light theme only. The dark: variant matches nothing, so old dark: utilities
+   in tool files stay inert. */
+@custom-variant dark (&:where([data-theme="never"], [data-theme="never"] *));
 
+/*
+  Visual world: Glass Garden. A pale spring sky over a meadow, with work areas as clear glass
+  panes. Large panes carry a thin-film rim, the soft rainbow seen on a soap film. Ink is a
+  deep teal-navy. Plus Jakarta Sans is the only interface face. DESIGN.md records the system.
+  The page's own design uses no violet or lavender.
+
+  Accent fills are light, so ink text sits on every one of them at more than 7:1.
+*/
 :root,
-[data-theme="light"] {
-  color-scheme: light;
-  --bg: #f4f0e8;
-  --bg-subtle: #eae4d7;
-  --surface: #ffffff;
-  --surface-raised: #fffdf8;
-  --ink: #111111;
-  --ink-muted: #4a4740;
-  --ink-on-accent: #111111;
-  /* Red for error and delete text. The coral accent is too light for text on light surfaces. */
-  --danger-text: #b42318;
-  --border-width: 2px;
-  --border: 2px solid var(--ink);
-  --border-on-accent: 2px solid #111111;
-  --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 14px;
-  --shadow-sm: 2px 2px 0 var(--ink);
-  --shadow-md: 4px 4px 0 var(--ink);
-  --shadow-lg: 6px 6px 0 var(--ink);
-
-  --accent-yellow: #ffd84d;
-  --accent-mint: #6ee7b7;
-  --accent-coral: #ff6b5e;
-  --accent-pink: #ff5c8a;
-  --accent-blue: #5b7cfa;
-  --accent-sky: #7fd8ff;
-  --accent-lime: #b8f34a;
-  --accent-lavender: #c4b5fd;
-  --accent-orange: #ffa94d;
-
-  --font-sans: 'Space Grotesk Variable', 'Noto Sans Variable', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  --font-mono: 'JetBrains Mono Variable', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-}
-
+[data-theme="light"],
 [data-theme="dark"] {
-  color-scheme: dark;
-  --bg: #141413;
-  --bg-subtle: #1c1c1a;
-  --surface: #222220;
-  --surface-raised: #2a2a27;
-  --ink: #f4f0e8;
-  --ink-muted: #b5afa2;
-  --ink-on-accent: #111111;
-  --danger-text: #ff8a80;
-  --border: 2px solid #f4f0e8;
-  --border-on-accent: 2px solid #111111;
-  --shadow-sm: 2px 2px 0 #000000;
-  --shadow-md: 4px 4px 0 #000000;
-  --shadow-lg: 6px 6px 0 #000000;
+  color-scheme: light;
+
+  /* Sky and meadow. */
+  --sky-high: #8ec9ee;
+  --sky-mid: #bfe1f6;
+  --sky-haze: #eef7fc;
+  --meadow-haze: #f4faf2;
+  --meadow-light: #dff0cf;
+  --grass: #8fcf5a;
+  --grass-deep: #2f7d34;
+  --daisy: #f6d24a;
+
+  --bg: #eef7fc;
+  --bg-subtle: rgb(255 255 255 / 0.5);
+  --surface: rgb(255 255 255 / 0.72);
+  --surface-raised: rgb(255 255 255 / 0.9);
+  --glass-shell: rgb(255 255 255 / 0.42);
+  --ink: #0d2b3e;
+  --ink-muted: #3d5a6c;
+  --ink-on-sky: #0d2b3e;
+  --ink-on-accent: #0d2b3e;
+  --ink-accent: #1f6d8f;
+  --danger-text: #b42318;
+  --ok-text: #1f5a22;
+
+  --line: rgb(13 43 62 / 0.1);
+  --line-strong: rgb(13 43 62 / 0.2);
+  --highlight-edge: rgb(255 255 255 / 0.85);
+  --border-width: 1px;
+  --border: 1px solid var(--line);
+  --border-on-accent: 1px solid rgb(13 43 62 / 0.14);
+
+  --radius-sm: 12px;
+  --radius-md: 18px;
+  --radius-lg: 24px;
+  --radius-pill: 999px;
+
+  --shadow-sm: 0 1px 2px rgb(30 80 110 / 0.08), 0 4px 12px rgb(30 80 110 / 0.06);
+  --shadow-md: 0 1px 0 rgb(255 255 255 / 0.9) inset, 0 10px 28px rgb(30 80 110 / 0.1);
+  --shadow-lg: 0 1px 0 rgb(255 255 255 / 0.9) inset, 0 18px 40px rgb(30 80 110 / 0.12);
+
+  /* Thin-film rim: the soft rainbow on a soap film, without its violet band. */
+  --film: conic-gradient(from 200deg, #9fe6ff, #c8f7dc, #fff1b8, #ffd2b8, #ffc2d8, #9fe6ff);
+  --glass-fill: linear-gradient(160deg, rgb(255 255 255 / 0.74), rgb(255 255 255 / 0.46));
+  --gloss: linear-gradient(to bottom, rgb(255 255 255 / 0.5), rgb(255 255 255 / 0) 70%);
+  --gloss-soft: linear-gradient(to bottom, rgb(255 255 255 / 0.4), rgb(255 255 255 / 0) 60%);
+
+  /* Accent fills, named by job. Taken from the thin-film colours. */
+  --accent-primary: #a9e4fb;
+  --accent-success: #c8f2c4;
+  --accent-danger: #ffc9c2;
+  --accent-info: #d6f1fd;
+  --accent-peach: #ffd9c2;
+  --accent-orange: #ffd79a;
+  --accent-lime: #def5a8;
+  --accent-pink: #ffcfe0;
+  --accent-blue: #1f6d8f;
+  --accent-star: #f6c431;
+
+  /* One tint per category, matched to its glass icon. */
+  --cat-images: #bfe9ff;
+  --cat-pdf: #ffd0c8;
+  --cat-data: #cdf0bf;
+  --cat-developer: #b9eee4;
+  --cat-text: #ffe3a6;
+  --cat-design: #ffd3e4;
+  --cat-files: #bdf0ea;
+  --cat-utilities: #fff0a8;
+  --cat-media: #c4dcff;
+  --cat-business: #d3f3d0;
+  --cat-security: #c6efff;
+  --cat-social: #ffdcc4;
+
+  --edge: clamp(16px, 4vw, 56px);
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+
+  --font-sans: 'Plus Jakarta Sans Variable', 'Noto Sans Variable', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
 @layer base {
@@ -77,12 +116,14 @@
     background-color: var(--bg);
     color: var(--ink);
     font-family: var(--font-sans);
+    font-variant-numeric: tabular-nums;
     text-align: start;
     overflow-x: hidden;
   }
 
   a {
     color: inherit;
+    text-underline-offset: 0.18em;
   }
 
   button,
@@ -92,262 +133,544 @@
     font-family: inherit;
   }
 
+  ::selection {
+    background-color: var(--accent-primary);
+    color: var(--ink);
+  }
+
+  input,
+  textarea {
+    caret-color: var(--accent-blue);
+  }
+
   :focus-visible {
     outline: 3px solid var(--accent-blue);
     outline-offset: 2px;
   }
 }
 
-.font-mono-jk {
-  font-family: var(--font-mono);
-}
+@layer components {
+  .font-mono-jk {
+    font-family: var(--font-mono);
+  }
 
-.jk-surface {
-  background-color: var(--surface);
-  color: var(--ink);
-  border: var(--border);
-  border-radius: var(--radius-md);
-  box-shadow: var(--shadow-md);
-}
+  /* Uppercase mono was the old label voice. Labels use the interface face; mono stays for
+     code, data and measurements. */
+  .font-mono-jk.uppercase {
+    font-family: var(--font-sans);
+    font-weight: 600;
+    letter-spacing: 0.08em;
+  }
 
-.jk-surface-lg {
-  background-color: var(--surface);
-  color: var(--ink);
-  border: var(--border);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-lg);
-}
+  /* Page ground: sky at the top, meadow haze at the bottom. Fixed behind the app. */
+  .jk-sky {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    pointer-events: none;
+    background:
+      radial-gradient(60% 50% at 85% 0%, rgb(255 255 255 / 0.9), transparent 70%),
+      linear-gradient(to bottom, var(--sky-mid), var(--sky-haze) 58%, var(--meadow-haze) 86%, var(--meadow-light));
+  }
 
-.jk-tactile {
-  border: var(--border);
-  box-shadow: var(--shadow-md);
-  transition: transform 120ms ease, box-shadow 120ms ease, background-color 120ms ease;
-}
+  /* Glass: clear pane with a white rim. */
+  .jk-surface {
+    background-color: var(--surface);
+    background-image: var(--glass-fill);
+    color: var(--ink);
+    border: 1px solid var(--highlight-edge);
+    border-radius: var(--radius-md);
+    box-shadow: inset 0 0 0 1px var(--line), var(--shadow-sm);
+  }
 
-.jk-tactile:hover:not(:disabled) {
-  transform: translate(-1px, -1px);
-  box-shadow: var(--shadow-lg);
-}
+  /* Large glass pane with the thin-film rim. */
+  .jk-surface-lg,
+  .jk-film {
+    position: relative;
+    isolation: isolate;
+    color: var(--ink);
+    border-radius: var(--radius-lg);
+    background-color: rgb(255 255 255 / 0.4);
+    background-image: var(--glass-fill);
+    box-shadow: var(--shadow-lg);
+    -webkit-backdrop-filter: blur(20px) saturate(1.3);
+    backdrop-filter: blur(20px) saturate(1.3);
+  }
 
-.jk-tactile:active:not(:disabled) {
-  transform: translate(2px, 2px);
-  box-shadow: none;
-}
+  .jk-surface-lg::before,
+  .jk-film::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    padding: 1px;
+    background: var(--film);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+  }
 
-.jk-tactile-sm {
-  border: var(--border);
-  box-shadow: var(--shadow-sm);
-  transition: transform 120ms ease, box-shadow 120ms ease, background-color 120ms ease;
-}
+  /* Buttons. Background colour comes from the element. They step up on hover and press on click. */
+  .jk-tactile,
+  .jk-tactile-sm {
+    border: var(--border-on-accent);
+    border-radius: var(--radius-sm);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.7), var(--shadow-sm);
+    transition:
+      transform 220ms var(--ease),
+      box-shadow 220ms var(--ease),
+      background-color 200ms ease,
+      filter 200ms ease;
+  }
 
-.jk-tactile-sm:hover:not(:disabled) {
-  transform: translate(-1px, -1px);
-  box-shadow: var(--shadow-md);
-}
+  .jk-tactile:hover:not(:disabled),
+  .jk-tactile-sm:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.8), 0 10px 22px rgb(30 80 110 / 0.14);
+  }
 
-.jk-tactile-sm:active:not(:disabled) {
-  transform: translate(2px, 2px);
-  box-shadow: none;
-}
+  .jk-tactile:active:not(:disabled),
+  .jk-tactile-sm:active:not(:disabled) {
+    transform: translateY(1px) scale(0.98);
+    box-shadow: inset 0 1px 3px rgb(13 43 62 / 0.12);
+  }
 
-.jk-keycap {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 1.45rem;
-  height: 1.45rem;
-  padding-inline: 0.35rem;
-  font-family: var(--font-mono);
-  font-size: 0.7rem;
-  font-weight: 700;
-  line-height: 1;
-  background-color: var(--surface);
-  color: var(--ink);
-  border: 1.5px solid var(--ink);
-  border-radius: 5px;
-  box-shadow: 1.5px 1.5px 0 var(--ink);
-}
+  .jk-tactile:disabled,
+  .jk-tactile-sm:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+  }
 
-.jk-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  padding-block: 0.28rem;
-  padding-inline: 0.65rem;
-  border: var(--border);
-  border-radius: var(--radius-sm);
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  font-weight: 700;
-  line-height: 1.2;
-}
+  /* The one strong action on a screen: an ink pill. */
+  .jk-btn-ink {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    padding: 0.8rem 1.35rem;
+    border: 0;
+    border-radius: var(--radius-pill);
+    background-color: var(--ink);
+    color: #ffffff;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    box-shadow: 0 10px 24px rgb(13 43 62 / 0.25);
+    cursor: pointer;
+    transition: transform 220ms var(--ease), box-shadow 220ms var(--ease);
+  }
 
-.jk-pill-mint {
-  background-color: var(--accent-mint);
-  color: var(--ink-on-accent);
-  border: var(--border-on-accent);
-}
+  .jk-btn-ink:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 14px 30px rgb(13 43 62 / 0.3);
+  }
 
-.jk-pill-yellow {
-  background-color: var(--accent-yellow);
-  color: var(--ink-on-accent);
-  border: var(--border-on-accent);
-}
+  .jk-btn-ink:active:not(:disabled) {
+    transform: translateY(1px) scale(0.98);
+  }
 
-.jk-dropzone-striped {
-  background-color: var(--accent-yellow);
-  color: var(--ink-on-accent);
-  border: var(--border-on-accent);
-  border-radius: var(--radius-lg);
-  box-shadow: 6px 6px 0 #111111;
-  background-image: repeating-linear-gradient(
-    -45deg,
-    transparent,
-    transparent 14px,
-    rgba(17, 17, 17, 0.055) 14px,
-    rgba(17, 17, 17, 0.055) 28px
-  );
-  transition: transform 140ms ease, box-shadow 140ms ease;
-}
+  .jk-btn-glass {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    padding: 0.8rem 1.35rem;
+    border: 0;
+    border-radius: var(--radius-pill);
+    background-color: rgb(255 255 255 / 0.6);
+    color: var(--ink);
+    font-weight: 500;
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.9), 0 6px 18px rgb(30 80 110 / 0.1);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    cursor: pointer;
+    transition: transform 220ms var(--ease), box-shadow 220ms var(--ease), background-color 200ms ease;
+  }
 
-.jk-dropzone-striped[data-drag-over="true"] {
-  transform: translate(-2px, -2px);
-  box-shadow: 8px 8px 0 #111111;
-}
+  .jk-btn-glass:hover {
+    transform: translateY(-2px);
+    background-color: rgb(255 255 255 / 0.78);
+  }
 
-.jk-browser-highlight {
-  display: inline-block;
-  background-color: var(--accent-yellow);
-  color: var(--ink-on-accent);
-  border: var(--border-on-accent);
-  border-radius: var(--radius-sm);
-  box-shadow: 3px 3px 0 #111111;
-  padding-block: 0.02em;
-  padding-inline: 0.28em;
-  transform: rotate(-1.2deg);
-}
+  .jk-btn-glass:active {
+    transform: translateY(1px) scale(0.98);
+  }
 
-/* Native <dialog> modal styles */
-dialog.jk-dialog {
-  margin: auto;
-  padding: 0;
-  border: var(--border);
-  border-radius: var(--radius-lg);
-  background-color: var(--surface);
-  color: var(--ink);
-  box-shadow: var(--shadow-lg);
-  width: min(92vw, 40rem);
-  max-width: min(92vw, 40rem);
-  max-height: min(86vh, 46rem);
-  overflow: hidden;
-  overscroll-behavior: contain;
-}
+  /* Underline tabs: the line draws in from the left. */
+  .jk-tabs {
+    display: flex;
+    gap: 1.6rem;
+    border-block-end: 1px solid var(--line);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
 
-dialog.jk-dialog::backdrop {
-  background-color: rgba(17, 17, 17, 0.56);
-  backdrop-filter: blur(2px);
-}
+  .jk-tab {
+    position: relative;
+    flex-shrink: 0;
+    padding: 0.25rem 0 0.8rem;
+    background: none;
+    border: 0;
+    color: var(--ink-muted);
+    font-size: 0.95rem;
+    font-weight: 500;
+    white-space: nowrap;
+    cursor: pointer;
+  }
 
-dialog.jk-dialog:not([open]) {
-  display: none;
-}
+  .jk-tab::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    inset-block-end: -1px;
+    height: 2px;
+    border-radius: 2px;
+    background-color: var(--ink);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 320ms var(--ease);
+  }
 
-.jk-app-shell {
-  display: flex;
-  min-height: 100vh;
-  width: 100%;
-  background-color: var(--bg);
-}
+  .jk-tab:hover::after {
+    transform: scaleX(0.35);
+  }
 
-.jk-sidebar {
-  width: 248px;
-  flex-shrink: 0;
-  background-color: var(--bg-subtle);
-  border-inline-end: var(--border);
-  display: flex;
-  flex-direction: column;
-  height: 100vh;
-  position: sticky;
-  inset-block-start: 0;
-  z-index: 20;
-  transition: width 150ms ease;
-}
+  .jk-tab[aria-selected="true"],
+  .jk-tab[aria-current="page"] {
+    color: var(--ink);
+    font-weight: 700;
+  }
 
-.jk-sidebar[data-collapsed="true"] {
-  width: 72px;
-}
+  .jk-tab[aria-selected="true"]::after,
+  .jk-tab[aria-current="page"]::after {
+    transform: scaleX(1);
+  }
 
-.jk-topbar {
-  min-height: 56px;
-  background-color: var(--surface);
-  border-block-end: var(--border);
-  padding-inline: 1rem;
-  padding-block: 0.5rem;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  position: sticky;
-  inset-block-start: 0;
-  z-index: 15;
-}
+  /* Text link with a drawn underline. */
+  .jk-link {
+    color: inherit;
+    text-decoration: none;
+    background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+    padding-block-end: 2px;
+    transition: background-size 320ms var(--ease);
+  }
 
-.jk-main-column {
-  flex: 1 1 auto;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  min-height: 100vh;
-}
+  .jk-link:hover {
+    background-size: 100% 1px;
+  }
 
-.jk-scroll-area {
-  scrollbar-width: thin;
-  scrollbar-color: var(--ink-muted) transparent;
-}
+  /* Linked card: lifts 2px; a picture inside zooms a little within its frame. */
+  .jk-card-link {
+    transition: transform 260ms var(--ease), box-shadow 260ms var(--ease);
+  }
 
-.jk-input {
-  width: 100%;
-  background-color: var(--surface);
-  color: var(--ink);
-  border: var(--border);
-  border-radius: var(--radius-sm);
-  padding-block: 0.55rem;
-  padding-inline: 0.75rem;
-  font-size: 0.925rem;
-}
+  .jk-card-link:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 1px 0 rgb(255 255 255 / 0.9) inset, 0 18px 36px rgb(30 80 110 / 0.14);
+  }
 
-.jk-input::placeholder {
-  color: var(--ink-muted);
-}
+  .jk-card-link .jk-zoom {
+    transition: transform 500ms var(--ease);
+  }
 
-.jk-select {
-  background-color: var(--surface);
-  color: var(--ink);
-  border: var(--border);
-  border-radius: var(--radius-sm);
-  padding-block: 0.4rem;
-  padding-inline: 0.65rem;
-  font-size: 0.85rem;
-  font-weight: 700;
-  cursor: pointer;
-}
+  .jk-card-link:hover .jk-zoom {
+    transform: scale(1.03);
+  }
 
-.jk-global-drop-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 60;
-  background-color: rgba(255, 216, 77, 0.92);
-  color: #111111;
-  border: 6px dashed #111111;
-  margin: 0.75rem;
-  border-radius: var(--radius-lg);
-  display: grid;
-  place-items: center;
-  pointer-events: none;
-}
+  /* Glass icon image for a category. */
+  .jk-glass-icon {
+    display: block;
+    flex-shrink: 0;
+    object-fit: contain;
+    filter: drop-shadow(0 2px 3px rgb(30 80 110 / 0.16));
+  }
 
-@media (max-width: 1023px) {
-  .jk-sidebar {
+  .jk-keycap {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 1.4rem;
+    height: 1.4rem;
+    padding-inline: 0.35rem;
+    font-family: var(--font-sans);
+    font-size: 0.7rem;
+    font-weight: 600;
+    line-height: 1;
+    color: var(--ink-muted);
+    background-color: rgb(13 43 62 / 0.07);
+    border: 0;
+    border-radius: 6px;
+  }
+
+  .jk-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding-block: 0.3rem;
+    padding-inline: 0.75rem;
+    border: 0;
+    border-radius: var(--radius-pill);
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.2;
+    background-color: rgb(255 255 255 / 0.6);
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+
+  .jk-pill-mint {
+    background-color: #e3f6d6;
+    color: var(--ok-text);
+  }
+
+  .jk-pill-yellow {
+    background-color: #fff1c9;
+    color: #6b4a00;
+  }
+
+  /* Drop area: a clear pool with a dashed rim. */
+  .jk-dropzone-striped {
+    position: relative;
+    background-color: rgb(255 255 255 / 0.42);
+    background-image: radial-gradient(90% 70% at 50% 0%, rgb(255 255 255 / 0.8), rgb(255 255 255 / 0) 65%);
+    color: var(--ink);
+    border: 1.5px dashed rgb(31 109 143 / 0.35);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+    transition:
+      transform 220ms var(--ease),
+      box-shadow 220ms var(--ease),
+      border-color 200ms ease,
+      background-color 200ms ease;
+  }
+
+  .jk-dropzone-striped:hover {
+    border-color: rgb(31 109 143 / 0.6);
+    background-color: rgb(255 255 255 / 0.55);
+  }
+
+  .jk-dropzone-striped[data-drag-over="true"] {
+    transform: scale(1.01);
+    border-color: var(--accent-blue);
+    box-shadow: 0 0 0 4px rgb(159 230 255 / 0.55), var(--shadow-md);
+  }
+
+  .jk-browser-highlight {
+    display: inline-block;
+    background-color: var(--accent-primary);
+    color: var(--ink);
+    border-radius: 8px;
+    padding-block: 0.02em;
+    padding-inline: 0.32em;
+  }
+
+  /* Native <dialog> modal styles */
+  dialog.jk-dialog {
+    margin: auto;
+    padding: 0;
+    border: 1px solid var(--highlight-edge);
+    border-radius: var(--radius-lg);
+    background-color: rgb(250 253 255 / 0.96);
+    color: var(--ink);
+    box-shadow: var(--shadow-lg);
+    width: min(92vw, 40rem);
+    max-width: min(92vw, 40rem);
+    max-height: min(86vh, 46rem);
+    overflow: hidden;
+    overscroll-behavior: contain;
+  }
+
+  dialog.jk-dialog::backdrop {
+    background-color: rgb(13 43 62 / 0.22);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+  }
+
+  dialog.jk-dialog:not([open]) {
     display: none;
+  }
+
+  .jk-app-shell {
+    position: relative;
+    display: flex;
+    min-height: 100vh;
+    width: 100%;
+  }
+
+  .jk-app-shell > :not(.jk-sky) {
+    position: relative;
+    z-index: 1;
+  }
+
+  .jk-sidebar {
+    width: 256px;
+    flex-shrink: 0;
+    background-color: var(--glass-shell);
+    border-inline-end: 1px solid var(--highlight-edge);
+    -webkit-backdrop-filter: blur(24px) saturate(1.3);
+    backdrop-filter: blur(24px) saturate(1.3);
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 20;
+    transition: width 220ms var(--ease);
+  }
+
+  .jk-sidebar[data-collapsed="true"] {
+    width: 76px;
+  }
+
+  .jk-topbar {
+    min-height: 60px;
+    background-color: rgb(255 255 255 / 0.35);
+    border-block-end: 1px solid rgb(255 255 255 / 0.7);
+    -webkit-backdrop-filter: blur(20px) saturate(1.3);
+    backdrop-filter: blur(20px) saturate(1.3);
+    padding-inline: var(--edge);
+    padding-block: 0.6rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 15;
+  }
+
+  .jk-main-column {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+  }
+
+  /* Navigation rows: quiet until hovered; the current one is a white glass row. */
+  .jk-nav-row {
+    border: 0;
+    border-radius: var(--radius-sm);
+    color: var(--ink);
+    transition: background-color 200ms ease, box-shadow 200ms ease;
+  }
+
+  .jk-nav-row:hover {
+    background-color: rgb(255 255 255 / 0.5);
+  }
+
+  .jk-nav-row[data-active="true"] {
+    background-color: rgb(255 255 255 / 0.85);
+    box-shadow: 0 4px 14px rgb(30 80 110 / 0.08);
+    font-weight: 600;
+  }
+
+  .jk-scroll-area {
+    scrollbar-width: thin;
+    scrollbar-color: rgb(13 43 62 / 0.2) transparent;
+  }
+
+  .jk-input {
+    width: 100%;
+    background-color: rgb(255 255 255 / 0.78);
+    color: var(--ink);
+    border: 0;
+    border-radius: 14px;
+    box-shadow: inset 0 0 0 1px var(--line-strong);
+    padding-block: 0.65rem;
+    padding-inline: 0.9rem;
+    font-size: 0.95rem;
+    transition: box-shadow 200ms ease, background-color 200ms ease;
+  }
+
+  .jk-input:focus {
+    background-color: #ffffff;
+    box-shadow: inset 0 0 0 1.5px var(--accent-blue), 0 0 0 4px rgb(159 230 255 / 0.45);
+    outline: none;
+  }
+
+  .jk-input::placeholder {
+    color: var(--ink-muted);
+  }
+
+  .jk-select {
+    background-color: rgb(255 255 255 / 0.78);
+    color: var(--ink);
+    border: 0;
+    border-radius: 14px;
+    box-shadow: inset 0 0 0 1px var(--line-strong);
+    padding-block: 0.5rem;
+    padding-inline: 0.8rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+  }
+
+  .jk-global-drop-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    background-color: rgb(238 247 252 / 0.7);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    color: var(--ink);
+    border: 2px dashed rgb(31 109 143 / 0.5);
+    margin: 0.75rem;
+    border-radius: var(--radius-lg);
+    display: grid;
+    place-items: center;
+    pointer-events: none;
+  }
+
+  /* Each hero enters once on load. */
+  [data-enter] {
+    animation: jk-enter 1000ms var(--ease) both;
+  }
+
+  [data-enter="2"] {
+    animation-delay: 110ms;
+  }
+
+  [data-enter="3"] {
+    animation-delay: 220ms;
+  }
+
+  [data-enter="4"] {
+    animation-delay: 330ms;
+  }
+
+  @keyframes jk-enter {
+    from {
+      opacity: 0;
+      transform: translateY(16px);
+      filter: blur(8px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+      filter: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    [data-enter] {
+      animation: none;
+    }
+    .jk-flow-pulses {
+      display: none;
+    }
+  }
+
+  .jk-flow {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  @media (max-width: 1023px) {
+    .jk-sidebar {
+      display: none;
+    }
   }
 }

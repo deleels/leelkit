@@ -372,7 +372,7 @@ export async function renderPdfBytesToContainer(
       canvas.height = Math.floor(viewport.height * dpr);
       canvas.style.width = `${Math.floor(viewport.width)}px`;
       canvas.style.height = `${Math.floor(viewport.height)}px`;
-      canvas.className = 'mx-auto bg-white border-2 border-[#111111] shadow-[4px_4px_0_#111111] block';
+      canvas.className = 'mx-auto bg-white border border-[var(--line-strong)] [box-shadow:var(--shadow-md)] block';
       canvas.setAttribute('data-testid', `latex-pdf-page-${pageNum}`);
       const ctx = canvas.getContext('2d');
       if (ctx) {

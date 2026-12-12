@@ -64,7 +64,7 @@ export function RandomBase64View() {
           <input type="checkbox" checked={noPadding} onChange={(e) => setNoPadding(e.target.checked)} />
           <span>Strip Padding (=)</span>
         </label>
-        <ActionBtn onClick={() => setNonce((n) => n + 1)} bg="bg-[var(--accent-yellow)]">
+        <ActionBtn onClick={() => setNonce((n) => n + 1)} bg="bg-[var(--accent-primary)]">
           <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
           <span>Regenerate</span>
         </ActionBtn>
@@ -139,7 +139,7 @@ export function RandomHexView() {
           <input type="checkbox" checked={prefix0x} onChange={(e) => setPrefix0x(e.target.checked)} disabled={delimiter !== 'none'} />
           <span>0x Prefix</span>
         </label>
-        <ActionBtn onClick={() => setNonce((n) => n + 1)} bg="bg-[var(--accent-yellow)]">
+        <ActionBtn onClick={() => setNonce((n) => n + 1)} bg="bg-[var(--accent-primary)]">
           <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
           <span>Regenerate</span>
         </ActionBtn>
@@ -216,7 +216,7 @@ export function RandomStringView() {
               <option value="custom">custom</option>
             </select>
           </label>
-          <ActionBtn onClick={() => setNonce((n) => n + 1)} bg="bg-[var(--accent-yellow)]">
+          <ActionBtn onClick={() => setNonce((n) => n + 1)} bg="bg-[var(--accent-primary)]">
             <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
             <span>Regenerate</span>
           </ActionBtn>
@@ -329,7 +329,7 @@ export function SecretGeneratorView() {
           </label>
         )}
 
-        <ActionBtn onClick={regenerate} bg="bg-[var(--accent-mint)]">
+        <ActionBtn onClick={regenerate} bg="bg-[var(--accent-success)]">
           <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
           <span>Regenerate</span>
         </ActionBtn>

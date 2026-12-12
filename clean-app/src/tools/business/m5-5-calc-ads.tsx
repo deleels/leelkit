@@ -176,7 +176,7 @@ export function M55CalcAdsPanel({
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           <MetricCard
             primary
-            accent="var(--accent-yellow)"
+            accent="var(--accent-primary)"
             label="Conversion Rate"
             value={`${fmtNum(cvRes.ratePct)}%`}
             sub={`1 conversion per ${fmtNum(cvRes.visitorsPerConversion, 1)} visitors`}
@@ -215,7 +215,7 @@ export function M55CalcAdsPanel({
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           <MetricCard
             primary
-            accent="var(--accent-yellow)"
+            accent="var(--accent-primary)"
             label="Cost Per Click (CPC)"
             value={formatMoney(cpcRes.cpc, currencySymbol)}
             sub={`${fmtNum(cpcRes.clicksPer100, 1)} clicks per ${currencySymbol}100`}
@@ -254,9 +254,7 @@ export function M55CalcAdsPanel({
                 key={tab.id}
                 type="button"
                 onClick={() => setCpmSolve(tab.id)}
-                className={`px-3 py-1.5 text-xs font-extrabold jk-tactile-sm cursor-pointer ${
-                  cpmSolve === tab.id ? 'bg-[var(--ink)] text-[var(--surface)]' : 'bg-[var(--bg-subtle)] text-[var(--ink)]'
-                }`}
+                className={`px-3 py-1.5 text-xs font-extrabold jk-tactile-sm cursor-pointer ${ cpmSolve === tab.id ? 'bg-[var(--ink)] text-[var(--surface)]' : 'bg-[var(--bg-subtle)] text-[var(--ink)]' }`}
                 style={{ borderRadius: 'var(--radius-sm)' }}
               >
                 {tab.label}
@@ -278,7 +276,7 @@ export function M55CalcAdsPanel({
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           <MetricCard
             primary
-            accent="var(--accent-yellow)"
+            accent="var(--accent-primary)"
             label={cpmSolve === 'cpm' ? 'Calculated CPM' : cpmSolve === 'cost' ? 'Total Ad Spend' : 'Estimated Impressions'}
             value={
               cpmSolve === 'cpm'
@@ -321,7 +319,7 @@ export function M55CalcAdsPanel({
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           <MetricCard
             primary
-            accent="var(--accent-yellow)"
+            accent="var(--accent-primary)"
             label="Click-Through Rate (CTR)"
             value={`${fmtNum(ctrRes.ctrPct)}%`}
             sub={`${fmtInt(ctrClicks)} clicks / ${fmtInt(ctrImp)} views`}
@@ -358,7 +356,7 @@ export function M55CalcAdsPanel({
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
         <MetricCard
           primary
-          accent="var(--accent-yellow)"
+          accent="var(--accent-primary)"
           label="Return on Ad Spend (ROAS)"
           value={`${fmtNum(roasRes.roasRatio)}x`}
           sub={`${fmtNum(roasRes.roasPct)}% · ACoS ${fmtNum(roasRes.acosPct)}%`}

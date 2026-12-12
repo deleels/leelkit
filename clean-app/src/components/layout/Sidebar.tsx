@@ -46,7 +46,7 @@ export function Sidebar({
     onCloseDrawer?.();
   };
 
-  const renderCategoryRow = (catId: CategoryId, accent: string) => {
+  const renderCategoryRow = (catId: CategoryId) => {
     const tools = getToolsByCategory(catId);
     const isCurrentCategory =
       (route.kind === 'category' && route.category === catId) || expandedCat === catId;
@@ -66,32 +66,17 @@ export function Sidebar({
           }}
           aria-expanded={isExpanded}
           title={collapsed ? t(`categories.${catId}.name`) : undefined}
-          className="w-full flex items-center justify-between gap-2 px-2.5 py-1.5 text-sm font-semibold transition-colors cursor-pointer"
-          style={{
-            borderRadius: 'var(--radius-sm)',
-            backgroundColor: isCurrentCategory ? accent : 'transparent',
-            color: isCurrentCategory ? '#111111' : 'var(--ink)',
-            border: isCurrentCategory ? '2px solid #111111' : '2px solid transparent'
-          }}
+          data-active={isCurrentCategory ? 'true' : 'false'}
+          className="jk-nav-row w-full flex items-center justify-between gap-2 px-2 py-1.5 text-sm font-medium cursor-pointer"
         >
           <span className="flex items-center gap-2.5 min-w-0">
-            <span
-              className="w-6 h-6 shrink-0 inline-flex items-center justify-center"
-              style={{
-                backgroundColor: accent,
-                color: '#111111',
-                border: '1.5px solid #111111',
-                borderRadius: '5px'
-              }}
-            >
-              <CategoryIcon category={catId} className="w-3.5 h-3.5" />
-            </span>
+            <CategoryIcon category={catId} className="w-7 h-7" />
             {!collapsed && (
               <span className="truncate">{t(`categories.${catId}.name`)}</span>
             )}
           </span>
           {!collapsed && (
-            <span className="flex items-center gap-1.5 shrink-0 font-mono-jk text-xs opacity-80">
+            <span className="flex items-center gap-1.5 shrink-0 text-xs text-[var(--ink-muted)]">
               <span>{tools.length}</span>
               {isExpanded ? (
                 <ChevronDown className="w-3.5 h-3.5" aria-hidden="true" />
@@ -105,7 +90,7 @@ export function Sidebar({
         {isExpanded && (
           <div
             className="ms-4 ps-3 py-1 space-y-1"
-            style={{ borderInlineStart: '2px solid var(--ink)' }}
+            style={{ borderInlineStart: '1px solid var(--line-strong)' }}
           >
             {featuredSlice.map((tool) => {
               const activeTool = route.kind === 'tool' && route.slug === tool.slug;
@@ -116,9 +101,9 @@ export function Sidebar({
                   onMouseEnter={() => prefetchTool(tool.slug)}
                   onFocus={() => prefetchTool(tool.slug)}
                   onClick={() => navigateAndClose(`/tools/${tool.slug}/`)}
-                  className="block w-full text-start text-xs py-1 px-2 rounded cursor-pointer truncate hover:underline"
+                  className="block w-full text-start text-xs py-1 px-2 rounded-lg cursor-pointer truncate jk-link"
                   style={{
-                    fontWeight: activeTool ? 800 : 500,
+                    fontWeight: activeTool ? 700 : 500,
                     backgroundColor: activeTool ? 'var(--surface)' : 'transparent'
                   }}
                 >
@@ -129,7 +114,7 @@ export function Sidebar({
             <button
               type="button"
               onClick={() => navigateAndClose(`/${catId}/`)}
-              className="block w-full text-start font-mono-jk text-[11px] font-bold py-1 px-2 cursor-pointer hover:underline"
+              className="block w-full text-start text-xs font-semibold text-[var(--accent-blue)] py-1 px-2 cursor-pointer"
             >
               {tools.length > 0
                 ? t('nav.allCount', { count: tools.length })
@@ -144,15 +129,10 @@ export function Sidebar({
   const firstSix = CATEGORY_METAS.slice(0, 6);
   const remainingSix = CATEGORY_METAS.slice(6);
 
-  const primaryBtnStyle = (active: boolean) => ({
-    borderRadius: 'var(--radius-sm)',
-    backgroundColor: active ? 'var(--ink)' : 'transparent',
-    color: active ? 'var(--bg)' : 'var(--ink)'
-  });
 
   return (
     <aside
-      className={compactDrawer ? 'flex flex-col h-full bg-[var(--bg-subtle)]' : 'jk-sidebar'}
+      className={compactDrawer ? 'flex flex-col h-full bg-[var(--sky-haze)]' : 'jk-sidebar'}
       data-collapsed={collapsed ? 'true' : 'false'}
       aria-label="Primary navigation"
     >
@@ -167,19 +147,14 @@ export function Sidebar({
           className="flex items-center gap-2.5 min-w-0 cursor-pointer text-start"
         >
           <img
-            src={resolveAssetUrl('icon.svg')}
-            alt="LeelKit"
-            width={28}
-            height={28}
-            className="w-7 h-7 shrink-0"
-            style={{
-              backgroundColor: 'var(--accent-yellow)',
-              border: '2px solid #111111',
-              borderRadius: '6px'
-            }}
+            src={resolveAssetUrl('assets/glass/icons/app-192.png')}
+            alt=""
+            width={36}
+            height={36}
+            className="jk-glass-icon w-9 h-9"
           />
           {!collapsed && (
-            <span className="font-extrabold tracking-tight text-sm uppercase truncate">
+            <span className="text-xl font-extrabold tracking-[-0.02em] leading-none truncate">
               {t('nav.brand')}
             </span>
           )}
@@ -211,8 +186,7 @@ export function Sidebar({
             onCloseDrawer?.();
           }}
           aria-label={t('nav.searchPlaceholder')}
-          className="w-full flex items-center justify-between gap-2 px-2.5 py-2 text-xs font-semibold bg-[var(--surface)] text-[var(--ink)] jk-tactile-sm cursor-pointer"
-          style={{ borderRadius: 'var(--radius-sm)' }}
+          className="w-full flex items-center justify-between gap-2 px-3.5 py-2.5 text-sm text-[var(--ink-muted)] rounded-full bg-white/65 shadow-[inset_0_0_0_1px_var(--line)] hover:bg-white/85 transition-colors cursor-pointer"
         >
           <span className="flex items-center gap-2 min-w-0">
             <Search className="w-4 h-4 shrink-0" aria-hidden="true" />
@@ -233,8 +207,8 @@ export function Sidebar({
           <button
             type="button"
             onClick={() => navigateAndClose('/')}
-            className="w-full flex items-center gap-2.5 px-2.5 py-2 text-sm font-bold cursor-pointer"
-            style={primaryBtnStyle(route.kind === 'home')}
+            className="jk-nav-row w-full flex items-center gap-2.5 px-2.5 py-2 text-sm font-medium cursor-pointer"
+            data-active={String(route.kind === 'home')}
             title={collapsed ? t('nav.home') : undefined}
           >
             <Home className="w-4 h-4 shrink-0" aria-hidden="true" />
@@ -243,8 +217,8 @@ export function Sidebar({
           <button
             type="button"
             onClick={() => navigateAndClose('/recent/')}
-            className="w-full flex items-center gap-2.5 px-2.5 py-2 text-sm font-bold cursor-pointer"
-            style={primaryBtnStyle(route.kind === 'recent')}
+            className="jk-nav-row w-full flex items-center gap-2.5 px-2.5 py-2 text-sm font-medium cursor-pointer"
+            data-active={String(route.kind === 'recent')}
             title={collapsed ? t('nav.recent') : undefined}
           >
             <Clock className="w-4 h-4 shrink-0" aria-hidden="true" />
@@ -253,8 +227,8 @@ export function Sidebar({
           <button
             type="button"
             onClick={() => navigateAndClose('/favorites/')}
-            className="w-full flex items-center gap-2.5 px-2.5 py-2 text-sm font-bold cursor-pointer"
-            style={primaryBtnStyle(route.kind === 'favorites')}
+            className="jk-nav-row w-full flex items-center gap-2.5 px-2.5 py-2 text-sm font-medium cursor-pointer"
+            data-active={String(route.kind === 'favorites')}
             title={collapsed ? t('nav.favorites') : undefined}
           >
             <Star className="w-4 h-4 shrink-0" aria-hidden="true" />
@@ -264,27 +238,27 @@ export function Sidebar({
 
         <div className="pt-1 space-y-1">
           {!collapsed && (
-            <div className="px-2.5 pb-1 font-mono-jk text-[10px] font-bold tracking-wider uppercase text-[var(--ink-muted)]">
+            <div className="px-2.5 pt-2 pb-1 text-xs font-semibold text-[var(--ink-muted)]">
               {t('nav.toolsHeading')}
             </div>
           )}
-          {firstSix.map((meta) => renderCategoryRow(meta.id, meta.accentVar))}
+          {firstSix.map((meta) => renderCategoryRow(meta.id))}
 
-          {remainingSix.map((meta) => renderCategoryRow(meta.id, meta.accentVar))}
+          {remainingSix.map((meta) => renderCategoryRow(meta.id))}
         </div>
       </nav>
 
       {/* Sticky Footer */}
       <div
-        className="p-2.5 space-y-1 shrink-0 bg-[var(--bg-subtle)]"
+        className="p-2.5 space-y-1 shrink-0"
         style={{ borderBlockStart: 'var(--border)' }}
       >
 
         <button
           type="button"
           onClick={() => navigateAndClose('/privacy/')}
-          className="w-full flex items-center gap-2.5 px-2.5 py-1.5 text-xs font-bold cursor-pointer"
-          style={primaryBtnStyle(route.kind === 'privacy')}
+          className="jk-nav-row w-full flex items-center gap-2.5 px-2.5 py-1.5 text-xs font-medium cursor-pointer"
+          data-active={String(route.kind === 'privacy')}
           title={collapsed ? t('nav.privacy') : undefined}
         >
           <ShieldCheck className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
@@ -294,8 +268,8 @@ export function Sidebar({
         <button
           type="button"
           onClick={() => navigateAndClose('/settings/')}
-          className="w-full flex items-center gap-2.5 px-2.5 py-1.5 text-xs font-bold cursor-pointer"
-          style={primaryBtnStyle(route.kind === 'settings')}
+          className="jk-nav-row w-full flex items-center gap-2.5 px-2.5 py-1.5 text-xs font-medium cursor-pointer"
+          data-active={String(route.kind === 'settings')}
           title={collapsed ? t('nav.settings') : undefined}
         >
           <Settings className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />

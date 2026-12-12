@@ -34,7 +34,7 @@ interface Props {
 
 const RADIUS_SM = { borderRadius: 'var(--radius-sm)' } as const;
 
-function ActionBtn({ onClick, disabled, tone = 'var(--accent-sky)', children }: { onClick: () => void; disabled?: boolean; tone?: string; children: ReactNode }) {
+function ActionBtn({ onClick, disabled, tone = 'var(--accent-info)', children }: { onClick: () => void; disabled?: boolean; tone?: string; children: ReactNode }) {
   return (
     <button type="button" disabled={disabled} onClick={onClick} className="px-4 py-2 text-xs font-extrabold text-[#111111] jk-tactile-sm cursor-pointer disabled:opacity-50" style={{ ...RADIUS_SM, backgroundColor: tone }}>
       {children}
@@ -128,18 +128,18 @@ export function AudioConverterTool({ initialFile, onClearInitialFile }: Props) {
             </label>
             <ActionBtn disabled={busy} onClick={() => void handleConvert()}>{busy ? 'Converting...' : 'Convert Audio'}</ActionBtn>
           </div>
-          {note && <div className="p-2.5 text-xs font-bold bg-[var(--accent-yellow)] text-[#111111]" style={{ border: 'var(--border-on-accent)', ...RADIUS_SM }}>{note}</div>}
+          {note && <div className="p-2.5 text-xs font-bold bg-[var(--accent-primary)] text-[#111111]" style={{ border: 'var(--border-on-accent)', ...RADIUS_SM }}>{note}</div>}
         </div>
       )}
       {webmResult && (
         <div className="jk-surface p-4 space-y-3" data-testid="webm-output-result">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-extrabold uppercase tracking-wider">WebM/Opus Output</span>
+            <span className="text-xs font-semibold">WebM/Opus Output</span>
             <span className="jk-pill jk-pill-mint">{webmResult.mimeType}</span>
           </div>
           <div className="flex flex-wrap items-center gap-3">
             <audio controls src={webmResult.url} className="flex-1 min-w-[220px]" />
-            <ActionBtn tone="var(--accent-yellow)" onClick={() => triggerBlobDownload(webmResult.blob, 'converted-audio.webm')}>
+            <ActionBtn tone="var(--accent-primary)" onClick={() => triggerBlobDownload(webmResult.blob, 'converted-audio.webm')}>
               Download WebM ({formatBytes(webmResult.blob.size)})
             </ActionBtn>
           </div>
@@ -189,14 +189,14 @@ export function AudioInspectorTool({ initialFile, onClearInitialFile }: Props) {
               ['Bitrate / Depth', info.bitrateKbps ? `${info.bitrateKbps} kbps` : info.bitDepth ? `${info.bitDepth}-bit` : '—']
             ].map(([label, val]) => (
               <div key={label} className="p-2.5 bg-[var(--bg-subtle)]" style={{ border: 'var(--border)', ...RADIUS_SM }}>
-                <div className="text-[10px] font-bold uppercase text-[var(--ink-muted)]">{label}</div>
+                <div className="text-xs font-bold text-[var(--ink-muted)]">{label}</div>
                 <div className="font-extrabold mt-0.5">{val}</div>
               </div>
             ))}
           </div>
           {info.details.length > 0 && (
             <div className="text-xs font-mono-jk space-y-1 p-3 bg-[var(--bg-subtle)]" style={{ border: 'var(--border)', ...RADIUS_SM }}>
-              <div className="font-extrabold uppercase text-[10px] text-[var(--ink-muted)]">Container Details</div>
+              <div className="font-semibold text-xs text-[var(--ink-muted)]">Container Details</div>
               {info.details.map((d) => <div key={d}>• {d}</div>)}
             </div>
           )}
@@ -223,7 +223,7 @@ export function AudioPitchTool({ initialFile, onClearInitialFile }: Props) {
             </div>
             <div className="flex flex-wrap gap-1.5">
               {[-12, -5, -2, 2, 5, 12].map((p) => (
-                <button key={p} type="button" onClick={() => setSemitones(p)} className={`px-2 py-1 text-xs font-mono-jk font-bold jk-tactile-sm cursor-pointer ${semitones === p ? 'bg-[var(--accent-yellow)] text-[#111111]' : 'bg-[var(--bg-subtle)]'}`} style={RADIUS_SM}>
+                <button key={p} type="button" onClick={() => setSemitones(p)} className={`px-2 py-1 text-xs font-mono-jk font-bold jk-tactile-sm cursor-pointer ${semitones === p ? 'bg-[var(--ink)] text-white' : 'bg-[var(--bg-subtle)]'}`} style={RADIUS_SM}>
                   {p > 0 ? `+${p}` : p}
                 </button>
               ))}
@@ -256,7 +256,7 @@ export function AudioSpeedTool({ initialFile, onClearInitialFile }: Props) {
             </div>
             <div className="flex flex-wrap gap-1.5">
               {[0.5, 0.75, 1.25, 1.5, 2.0].map((r) => (
-                <button key={r} type="button" onClick={() => setSpeed(r)} className={`px-2 py-1 text-xs font-mono-jk font-bold jk-tactile-sm cursor-pointer ${speed === r ? 'bg-[var(--accent-yellow)] text-[#111111]' : 'bg-[var(--bg-subtle)]'}`} style={RADIUS_SM}>
+                <button key={r} type="button" onClick={() => setSpeed(r)} className={`px-2 py-1 text-xs font-mono-jk font-bold jk-tactile-sm cursor-pointer ${speed === r ? 'bg-[var(--ink)] text-white' : 'bg-[var(--bg-subtle)]'}`} style={RADIUS_SM}>
                   {r}×
                 </button>
               ))}
@@ -358,7 +358,7 @@ export function AudioSpectrogramTool({ initialFile, onClearInitialFile }: Props)
           <canvas ref={canvasRef} width={760} height={280} className="w-full block" style={{ border: 'var(--border)', ...RADIUS_SM }} />
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono-jk">
             <span>0 – {Math.round(spec.sampleRate / 2).toLocaleString()} Hz · {spec.frames} FFT frames · {spec.freqStepHz.toFixed(1)} Hz/bin</span>
-            <ActionBtn tone="var(--accent-yellow)" onClick={() => downloadCanvasPng(canvasRef.current, 'spectrogram.png')}>Download Spectrogram PNG</ActionBtn>
+            <ActionBtn tone="var(--accent-primary)" onClick={() => downloadCanvasPng(canvasRef.current, 'spectrogram.png')}>Download Spectrogram PNG</ActionBtn>
           </div>
         </div>
       )}
@@ -429,7 +429,7 @@ export function AudioWaveformTool({ initialFile, onClearInitialFile }: Props) {
           </div>
           <canvas ref={canvasRef} width={960} height={240} className="w-full block" style={{ border: 'var(--border)', ...RADIUS_SM }} />
           <div className="flex justify-end">
-            <ActionBtn tone="var(--accent-yellow)" onClick={() => downloadCanvasPng(canvasRef.current, 'waveform.png')}>Download Waveform PNG</ActionBtn>
+            <ActionBtn tone="var(--accent-primary)" onClick={() => downloadCanvasPng(canvasRef.current, 'waveform.png')}>Download Waveform PNG</ActionBtn>
           </div>
         </div>
       )}
@@ -571,19 +571,19 @@ export function VoiceRecorderTool({ initialFile, onClearInitialFile }: Props) {
       <div className="jk-surface p-4 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <div className="text-xs font-extrabold uppercase tracking-wider text-[var(--ink-muted)]">Local Microphone Studio</div>
+            <div className="text-xs font-semibold text-[var(--ink-muted)]">Local Microphone Studio</div>
             <div className="text-lg font-mono-jk font-extrabold mt-0.5">
               {recording ? `● REC ${elapsedSec.toFixed(1)}s` : recordedBuffer ? `Captured ${formatDuration(getDurationSec(recordedBuffer))}` : 'Ready to Record'}
             </div>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            {!recording ? <ActionBtn tone="var(--accent-coral)" onClick={() => void startRecording()}>Start Recording</ActionBtn> : <ActionBtn tone="var(--accent-yellow)" onClick={stopRecording}>Stop Recording</ActionBtn>}
+            {!recording ? <ActionBtn tone="var(--accent-danger)" onClick={() => void startRecording()}>Start Recording</ActionBtn> : <ActionBtn tone="var(--accent-primary)" onClick={stopRecording}>Stop Recording</ActionBtn>}
             <ActionBtn disabled={recording} onClick={() => void loadSample()}>Load Sample Recording</ActionBtn>
             {recordedBuffer && <ActionBtn tone="var(--surface)" onClick={() => triggerBlobDownload(audioBufferToWavBlob(recordedBuffer, 16), 'voice-recording.wav')}>Quick Export WAV</ActionBtn>}
           </div>
         </div>
         <canvas ref={canvasRef} width={720} height={76} className="w-full block" style={{ border: 'var(--border)', ...RADIUS_SM, height: '76px' }} />
-        {error && <div className="p-2.5 text-xs font-bold bg-[var(--accent-coral)] text-[#111111]" style={{ border: 'var(--border-on-accent)', ...RADIUS_SM }}>{error}</div>}
+        {error && <div className="p-2.5 text-xs font-bold bg-[var(--accent-danger)] text-[#111111]" style={{ border: 'var(--border-on-accent)', ...RADIUS_SM }}>{error}</div>}
         {metrics && <div className="text-xs font-mono-jk text-[var(--ink-muted)]">Peak {metrics.peakDb.toFixed(1)} dBFS · RMS {metrics.rmsDb.toFixed(1)} dBFS · {metrics.sampleRate} Hz</div>}
       </div>
       <AudioOutputPlayer buffer={recordedBuffer} filename="voice-recording.wav" title="Recorded Audio" />

@@ -90,7 +90,7 @@ export function AudioTrimmerTool({ initialFile, onClearInitialFile }: Props) {
           <button
             type="button"
             onClick={handleTrim}
-            className="px-4 py-2 text-xs font-extrabold bg-[var(--accent-sky)] text-[#111111] jk-tactile-sm cursor-pointer"
+            className="px-4 py-2 text-xs font-extrabold bg-white/75 text-[#111111] jk-tactile-sm cursor-pointer"
             style={{ borderRadius: 'var(--radius-sm)' }}
           >
             Trim Audio
@@ -177,7 +177,7 @@ export function AudioJoinerTool({ initialFile, onClearInitialFile }: Props) {
       <div className="jk-surface p-4 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <div className="text-xs font-extrabold uppercase tracking-wider text-[var(--ink-muted)]">
+            <div className="text-xs font-semibold text-[var(--ink-muted)]">
               Audio Tracks Queue
             </div>
             <p className="text-xs text-[var(--ink-muted)] m-0">
@@ -207,7 +207,7 @@ export function AudioJoinerTool({ initialFile, onClearInitialFile }: Props) {
             <button
               type="button"
               onClick={() => void loadSamplePair()}
-              className="px-3 py-1.5 text-xs font-extrabold bg-[var(--accent-sky)] text-[#111111] jk-tactile-sm cursor-pointer"
+              className="px-3 py-1.5 text-xs font-extrabold bg-white/75 text-[#111111] jk-tactile-sm cursor-pointer"
               style={{ borderRadius: 'var(--radius-sm)' }}
             >
               Load Sample Audio
@@ -216,7 +216,7 @@ export function AudioJoinerTool({ initialFile, onClearInitialFile }: Props) {
         </div>
 
         {error && (
-          <div className="p-2 text-xs font-bold bg-[var(--accent-coral)] text-[#111111]">{error}</div>
+          <div className="p-2 text-xs font-bold bg-[var(--accent-danger)] text-[#111111]">{error}</div>
         )}
 
         {tracks.length > 0 && (
@@ -250,7 +250,7 @@ export function AudioJoinerTool({ initialFile, onClearInitialFile }: Props) {
                   <button
                     type="button"
                     onClick={() => setTracks((prev) => prev.filter((item) => item.id !== t.id))}
-                    className="px-2 py-1 bg-[var(--accent-coral)] text-[#111111] jk-tactile-sm cursor-pointer"
+                    className="px-2 py-1 bg-[var(--accent-danger)] text-[#111111] jk-tactile-sm cursor-pointer"
                   >
                     Remove
                   </button>
@@ -277,7 +277,7 @@ export function AudioJoinerTool({ initialFile, onClearInitialFile }: Props) {
             <button
               type="button"
               onClick={handleJoin}
-              className="px-4 py-2 text-xs font-extrabold bg-[var(--accent-sky)] text-[#111111] jk-tactile-sm cursor-pointer"
+              className="px-4 py-2 text-xs font-extrabold bg-white/75 text-[#111111] jk-tactile-sm cursor-pointer"
               style={{ borderRadius: 'var(--radius-sm)' }}
             >
               Join Tracks ({tracks.length})
@@ -346,7 +346,7 @@ export function AudioFadeTool({ initialFile, onClearInitialFile }: Props) {
           <button
             type="button"
             onClick={() => loader.buffer && setOutput(applyFade(loader.buffer, fadeInSec, fadeOutSec, curve))}
-            className="px-4 py-2 text-xs font-extrabold bg-[var(--accent-sky)] text-[#111111] jk-tactile-sm cursor-pointer"
+            className="px-4 py-2 text-xs font-extrabold bg-white/75 text-[#111111] jk-tactile-sm cursor-pointer"
             style={{ borderRadius: 'var(--radius-sm)' }}
           >
             Apply Fade
@@ -416,7 +416,7 @@ export function AudioVolumeTool({ initialFile, onClearInitialFile }: Props) {
                 loader.buffer &&
                 setOutput(applyGainAndLimiter(loader.buffer, gainDb, ceilingDb, enableLimiter))
               }
-              className="px-4 py-2 text-xs font-extrabold bg-[var(--accent-sky)] text-[#111111] jk-tactile-sm cursor-pointer"
+              className="px-4 py-2 text-xs font-extrabold bg-white/75 text-[#111111] jk-tactile-sm cursor-pointer"
               style={{ borderRadius: 'var(--radius-sm)' }}
             >
               Apply Volume

@@ -1061,8 +1061,8 @@ export function buildCounterReport(
       previewList: [],
       previewPrefix: '',
       cards: [
-        { label: 'Characters (Graphemes)', value: c.total, accent: 'var(--accent-yellow)' },
-        { label: 'Without Whitespace', value: c.withoutSpaces, accent: 'var(--accent-mint)' },
+        { label: 'Characters (Graphemes)', value: c.total, accent: 'var(--accent-primary)' },
+        { label: 'Without Whitespace', value: c.withoutSpaces, accent: 'var(--accent-success)' },
         { label: 'UTF-8 Bytes', value: c.bytes },
         { label: 'UTF-16 Units', value: c.utf16Length },
         { label: 'Letters', value: c.letters },
@@ -1084,8 +1084,8 @@ export function buildCounterReport(
       previewList: [],
       previewPrefix: '',
       cards: [
-        { label: 'Total Words', value: w.total, accent: 'var(--accent-yellow)' },
-        { label: 'Unique Words', value: w.unique, accent: 'var(--accent-mint)' },
+        { label: 'Total Words', value: w.total, accent: 'var(--accent-primary)' },
+        { label: 'Unique Words', value: w.unique, accent: 'var(--accent-success)' },
         { label: 'Characters', value: c.total, sub: `${c.withoutSpaces} no spaces` },
         { label: 'Avg Word Length', value: w.avgLength, sub: 'graphemes/word' },
         { label: 'Longest Word', value: w.longestWord || '—', sub: `${w.longestLength} chars` },
@@ -1102,8 +1102,8 @@ export function buildCounterReport(
       previewList: extractSentences(text).slice(0, 50),
       previewPrefix: '#',
       cards: [
-        { label: 'Sentences', value: s.total, accent: 'var(--accent-yellow)' },
-        { label: 'Avg Words / Sentence', value: s.avgWords, accent: 'var(--accent-mint)' },
+        { label: 'Sentences', value: s.total, accent: 'var(--accent-primary)' },
+        { label: 'Avg Words / Sentence', value: s.avgWords, accent: 'var(--accent-success)' },
         { label: 'Avg Chars / Sentence', value: s.avgChars },
         { label: 'Min / Max Words', value: `${s.shortestWords} / ${s.longestWords}` }
       ],
@@ -1119,8 +1119,8 @@ export function buildCounterReport(
       previewList: splitParagraphs(text, single).slice(0, 40),
       previewPrefix: '¶',
       cards: [
-        { label: 'Paragraphs', value: p.total, accent: 'var(--accent-yellow)' },
-        { label: 'Avg Words / Para', value: p.avgWords, accent: 'var(--accent-mint)' },
+        { label: 'Paragraphs', value: p.total, accent: 'var(--accent-primary)' },
+        { label: 'Avg Words / Para', value: p.avgWords, accent: 'var(--accent-success)' },
         { label: 'Avg Sentences / Para', value: p.avgSentences },
         { label: 'Longest Para (Words)', value: p.longestParagraphWords }
       ],
@@ -1136,8 +1136,8 @@ export function buildCounterReport(
       previewList: [],
       previewPrefix: '',
       cards: [
-        { label: 'Total Lines', value: l.total, accent: 'var(--accent-yellow)' },
-        { label: 'Non-Empty Lines', value: l.nonEmpty, accent: 'var(--accent-mint)' },
+        { label: 'Total Lines', value: l.total, accent: 'var(--accent-primary)' },
+        { label: 'Non-Empty Lines', value: l.nonEmpty, accent: 'var(--accent-success)' },
         { label: 'Empty Lines', value: l.empty, sub: `${l.whitespaceOnly} whitespace-only` },
         { label: 'Max Line Length', value: l.maxLength, sub: `avg ${l.avgLength}` },
         { label: 'Line Endings', value: l.lineEnding },

@@ -90,7 +90,7 @@ export default function SpreadsheetToPdfTool({ initialFile, onClearInitialFile }
             <option value="portrait">Portrait</option><option value="landscape">Landscape</option>
           </select>
         </label>
-        <button className="jk-tactile-sm rounded bg-[var(--accent-yellow)] px-4 py-2 font-bold text-black disabled:opacity-50" type="button"
+        <button className="jk-tactile-sm rounded bg-white/75 px-4 py-2 font-bold text-black disabled:opacity-50" type="button"
           disabled={busy || !selected.length} onClick={() => void convert()}>
           {busy ? 'Working…' : 'Download PDF'}
         </button>

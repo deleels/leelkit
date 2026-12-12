@@ -52,7 +52,7 @@ function ActionButton({ onClick, disabled, children, accent }: {
       type="button"
       onClick={onClick}
       disabled={disabled}
-      className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold uppercase jk-tactile-sm cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
+      className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold jk-tactile-sm cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
       style={{ borderRadius: 'var(--radius-sm)', backgroundColor: accent ?? 'var(--surface)', color: accent ? '#111111' : 'var(--ink)' }}
     >
       {children}
@@ -69,7 +69,7 @@ function StatsGrid({ cards, cols = 2 }: { cards: CounterCardSpec[]; cols?: 2 | 3
           className="p-3 bg-[var(--surface)]"
           style={{ border: 'var(--border)', borderRadius: 'var(--radius-sm)', boxShadow: 'var(--shadow-sm)', backgroundColor: c.accent }}
         >
-          <div className={`font-mono-jk text-[11px] font-bold uppercase tracking-wide ${c.accent ? 'text-[#111111]/80' : 'text-[var(--ink-muted)]'}`}>
+          <div className={` text-xs font-bold ${c.accent ? 'text-[#111111]/80' : 'text-[var(--ink-muted)]'}`}>
             {c.label}
           </div>
           <div className={`text-xl sm:text-2xl font-black tabular-nums mt-0.5 ${c.accent ? 'text-[#111111]' : ''}`}>{c.value}</div>
@@ -91,7 +91,7 @@ function FrequencyTable({ rows, labelTitle, extraTitle, emptyMsg }: {
   emptyMsg: string;
 }) {
   return (
-    <div className="max-h-56 overflow-y-auto jk-scroll-area border border-[var(--ink)] rounded">
+    <div className="max-h-56 overflow-y-auto jk-scroll-area border border-[var(--line)] rounded">
       {rows.length === 0 ? (
         <p className="p-4 text-xs text-[var(--ink-muted)] font-mono-jk">{emptyMsg}</p>
       ) : (
@@ -105,7 +105,7 @@ function FrequencyTable({ rows, labelTitle, extraTitle, emptyMsg }: {
           </thead>
           <tbody>
             {rows.map((r) => (
-              <tr key={r.label} className="border-t border-[var(--ink)]/20">
+              <tr key={r.label} className="border-t border-[var(--line)]/20">
                 <td className="p-2 font-bold">{r.label}</td>
                 <td className="p-2 text-end">{r.count}</td>
                 <td className="p-2 text-end">{r.right}</td>
@@ -153,11 +153,11 @@ function NumberInput({ label, value, min, max, onChange, width = 'w-14' }: {
 function tokenBadgeClass(token: WhitespaceToken): string {
   switch (token.kind) {
     case 'space': return 'text-[var(--accent-blue)] font-bold';
-    case 'tab': return 'bg-[var(--accent-yellow)] text-[#111111] px-0.5 rounded-[3px] font-bold';
+    case 'tab': return 'bg-[var(--accent-primary)] text-[#111111] px-0.5 rounded-[3px] font-bold';
     case 'lf':
     case 'crlf':
     case 'cr': return 'text-[var(--danger-text)] font-bold';
-    case 'nbsp': return 'bg-[var(--accent-lavender)] text-[#111111] px-0.5 rounded-[3px] font-bold';
+    case 'nbsp': return 'bg-[var(--accent-peach)] text-[#111111] px-0.5 rounded-[3px] font-bold';
     case 'zw': return 'bg-[var(--accent-pink)] text-[#111111] px-0.5 rounded-[3px] font-bold';
     default: return '';
   }
@@ -260,7 +260,7 @@ export default function TextAnalyzeToolsUi({ tool, initialFile, onClearInitialFi
 
       <div className="p-3 sm:p-4 jk-surface flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-2">
-          <ActionButton accent="var(--accent-yellow)" onClick={() => setText(M32_SAMPLE_TEXTS[slug] ?? M32_SAMPLE_TEXTS['word-counter'])}>
+          <ActionButton accent="var(--accent-primary)" onClick={() => setText(M32_SAMPLE_TEXTS[slug] ?? M32_SAMPLE_TEXTS['word-counter'])}>
             <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
             <span>Sample</span>
           </ActionButton>
@@ -282,7 +282,7 @@ export default function TextAnalyzeToolsUi({ tool, initialFile, onClearInitialFi
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
         <div className="lg:col-span-6 jk-surface p-3 sm:p-4 space-y-2">
           <div className="flex items-center justify-between">
-            <label htmlFor={`${uid}-source`} className="font-mono-jk text-xs font-extrabold uppercase tracking-wider">Source Text</label>
+            <label htmlFor={`${uid}-source`} className="text-xs font-semibold">Source Text</label>
             <span className="font-mono-jk text-[11px] text-[var(--ink-muted)]">{charStats.bytes} bytes</span>
           </div>
           <textarea
@@ -306,7 +306,7 @@ export default function TextAnalyzeToolsUi({ tool, initialFile, onClearInitialFi
               {counterReport.previewList.length > 0 && (
                 <div className="max-h-48 overflow-y-auto jk-scroll-area space-y-1.5 pe-1">
                   {counterReport.previewList.map((item, idx) => (
-                    <div key={`${idx}-${item.slice(0, 12)}`} className="p-2 text-xs bg-[var(--bg-subtle)] rounded border border-[var(--ink)]">
+                    <div key={`${idx}-${item.slice(0, 12)}`} className="p-2 text-xs bg-[var(--bg-subtle)] rounded border border-[var(--line)]">
                       <span className="font-mono-jk font-bold me-2">{counterReport.previewPrefix}{idx + 1}</span>
                       <span className="line-clamp-2">{item}</span>
                     </div>
@@ -330,13 +330,13 @@ export default function TextAnalyzeToolsUi({ tool, initialFile, onClearInitialFi
             <div className="jk-surface p-4 space-y-4">
               <StatsGrid
                 cards={[
-                  { label: 'Reading Time', value: readingStats.readingFormatted, sub: `${readingStats.readingWpm} WPM`, accent: 'var(--accent-yellow)' },
-                  { label: 'Speaking Time', value: readingStats.speakingFormatted, sub: `${readingStats.speakingWpm} WPM`, accent: 'var(--accent-mint)' },
+                  { label: 'Reading Time', value: readingStats.readingFormatted, sub: `${readingStats.readingWpm} WPM`, accent: 'var(--accent-primary)' },
+                  { label: 'Speaking Time', value: readingStats.speakingFormatted, sub: `${readingStats.speakingWpm} WPM`, accent: 'var(--accent-success)' },
                   { label: 'Words', value: readingStats.words },
                   { label: 'Characters', value: readingStats.characters }
                 ]}
               />
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3 bg-[var(--bg-subtle)] rounded border border-[var(--ink)]">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3 bg-[var(--bg-subtle)] rounded border border-[var(--line)]">
                 <label className="text-xs font-bold space-y-1 block">
                   <span>Reading Speed: {readingWpm} WPM</span>
                   <input type="range" min={80} max={450} step={10} value={readingWpm} onChange={(e) => setReadingWpm(Number(e.target.value))} className="w-full" />
@@ -348,7 +348,7 @@ export default function TextAnalyzeToolsUi({ tool, initialFile, onClearInitialFi
               </div>
               <div className="grid grid-cols-3 gap-2 font-mono-jk text-xs">
                 {readingStats.presets.reading.map((p) => (
-                  <div key={p.label} className="p-2 bg-[var(--surface)] border border-[var(--ink)] rounded">
+                  <div key={p.label} className="p-2 bg-[var(--surface)] border border-[var(--line)] rounded">
                     <div className="text-[10px] text-[var(--ink-muted)] font-bold">{p.label} ({p.wpm} WPM)</div>
                     <div className="font-extrabold">{p.formatted}</div>
                   </div>
@@ -362,8 +362,8 @@ export default function TextAnalyzeToolsUi({ tool, initialFile, onClearInitialFi
               <StatsGrid
                 cols={3}
                 cards={[
-                  { label: 'Words', value: fullAnalysis.words.total, accent: 'var(--accent-yellow)' },
-                  { label: 'Characters', value: fullAnalysis.chars.total, accent: 'var(--accent-mint)' },
+                  { label: 'Words', value: fullAnalysis.words.total, accent: 'var(--accent-primary)' },
+                  { label: 'Characters', value: fullAnalysis.chars.total, accent: 'var(--accent-success)' },
                   { label: 'Sentences', value: fullAnalysis.sentences.total },
                   { label: 'Paragraphs', value: fullAnalysis.paragraphs.total },
                   { label: 'Lexical Diversity', value: `${fullAnalysis.lexicalDiversity}%` },
@@ -371,7 +371,7 @@ export default function TextAnalyzeToolsUi({ tool, initialFile, onClearInitialFi
                 ]}
               />
               <div className="flex items-center justify-between">
-                <h3 className="font-mono-jk text-xs font-extrabold uppercase">Top Word Frequencies</h3>
+                <h3 className="text-xs font-semibold">Top Word Frequencies</h3>
                 <ActionButton onClick={() => downloadTextFile('word-frequencies.csv', formatFrequencyAsCsv(fullAnalysis.topWords, 'word'), 'text/csv')} disabled={fullAnalysis.topWords.length === 0}>
                   <Download className="w-3.5 h-3.5" />
                   <span>CSV</span>
@@ -392,8 +392,8 @@ export default function TextAnalyzeToolsUi({ tool, initialFile, onClearInitialFi
               <StatsGrid
                 cols={3}
                 cards={[
-                  { label: 'Duplicate Words', value: dupResult.duplicateTypes, accent: 'var(--accent-yellow)' },
-                  { label: 'Occurrences', value: dupResult.duplicateOccurrences, accent: 'var(--accent-mint)' },
+                  { label: 'Duplicate Words', value: dupResult.duplicateTypes, accent: 'var(--accent-primary)' },
+                  { label: 'Occurrences', value: dupResult.duplicateOccurrences, accent: 'var(--accent-success)' },
                   { label: 'Total Words', value: dupResult.totalWords }
                 ]}
               />
@@ -422,8 +422,8 @@ export default function TextAnalyzeToolsUi({ tool, initialFile, onClearInitialFi
               </div>
               <StatsGrid
                 cards={[
-                  { label: 'Repeated Phrases', value: phraseResult.repeatedCount, accent: 'var(--accent-yellow)' },
-                  { label: 'Candidate N-Grams', value: phraseResult.totalCandidates, accent: 'var(--accent-mint)' }
+                  { label: 'Repeated Phrases', value: phraseResult.repeatedCount, accent: 'var(--accent-primary)' },
+                  { label: 'Candidate N-Grams', value: phraseResult.totalCandidates, accent: 'var(--accent-success)' }
                 ]}
               />
               <div className="flex flex-wrap gap-2">
@@ -461,7 +461,7 @@ export default function TextAnalyzeToolsUi({ tool, initialFile, onClearInitialFi
                 <span className="jk-pill">Zero-Width: {wsResult.stats.zeroWidth}</span>
                 <span className="jk-pill">Trailing WS Lines: {wsResult.stats.trailingWhitespaceLines}</span>
               </div>
-              <pre data-testid="whitespace-overlay" className="p-3 bg-[var(--bg-subtle)] border border-[var(--ink)] rounded font-mono-jk text-sm whitespace-pre-wrap break-all min-h-[160px] max-h-72 overflow-y-auto jk-scroll-area">
+              <pre data-testid="whitespace-overlay" className="p-3 bg-[var(--bg-subtle)] border border-[var(--line)] rounded font-mono-jk text-sm whitespace-pre-wrap break-all min-h-[160px] max-h-72 overflow-y-auto jk-scroll-area">
                 {wsResult.tokens.length === 0 ? (
                   <span className="text-[var(--ink-muted)]">Invisible glyphs will appear here...</span>
                 ) : (
@@ -507,8 +507,8 @@ export default function TextAnalyzeToolsUi({ tool, initialFile, onClearInitialFi
 
               <StatsGrid
                 cards={[
-                  { label: 'Extracted Items', value: extractResult.items.length, accent: 'var(--accent-yellow)' },
-                  { label: 'Total Matches', value: extractResult.totalFound, sub: `${extractResult.uniqueCount} unique`, accent: 'var(--accent-mint)' }
+                  { label: 'Extracted Items', value: extractResult.items.length, accent: 'var(--accent-primary)' },
+                  { label: 'Total Matches', value: extractResult.totalFound, sub: `${extractResult.uniqueCount} unique`, accent: 'var(--accent-success)' }
                 ]}
               />
 
@@ -536,7 +536,7 @@ export default function TextAnalyzeToolsUi({ tool, initialFile, onClearInitialFi
                 </ActionButton>
               </div>
 
-              <div className="max-h-60 overflow-y-auto jk-scroll-area border border-[var(--ink)] rounded divide-y divide-[var(--ink)]/20">
+              <div className="max-h-60 overflow-y-auto jk-scroll-area border border-[var(--line)] rounded divide-y divide-[var(--line)]/20">
                 {extractResult.items.length === 0 ? (
                   <p className="p-4 text-xs text-[var(--ink-muted)] font-mono-jk">No matching items found in the input text.</p>
                 ) : (

@@ -2,6 +2,7 @@ import { useState, type ReactNode } from 'react';
 import type { LocaleCode, ParsedRoute } from '../../types/tool';
 import { Footer } from './Footer';
 import { MobileNav } from './MobileNav';
+import { SkyBackdrop } from './SkyBackdrop';
 import { Sidebar } from './Sidebar';
 import { TopBar } from './TopBar';
 
@@ -36,6 +37,7 @@ export function AppLayout({
 
   return (
     <div className="jk-app-shell">
+      <SkyBackdrop />
       <Sidebar
         route={route}
         onNavigate={onNavigate}

@@ -98,9 +98,10 @@ describe('M2.1 Preferences, Favorites & Recents State', () => {
   });
 
   it('persists theme, locale and sidebar collapse', async () => {
+    // The saved choice persists, but the app renders light only.
     setTheme('dark');
     expect(getTheme()).toBe('dark');
-    expect(document.documentElement.dataset.theme).toBe('dark');
+    expect(document.documentElement.dataset.theme).toBe('light');
 
     setSavedLocale('id');
     expect(getSavedLocale()).toBe('id');

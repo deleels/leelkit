@@ -65,10 +65,10 @@ export function CommandPaletteDialog({
     });
 
     const staticPages: PaletteItem[] = [
-      { id: 'page:home', kind: 'page', title: t('nav.home'), subtitle: '/', path: '/', accent: 'var(--accent-yellow)' },
-      { id: 'page:recent', kind: 'page', title: t('nav.recent'), subtitle: '/recent/', path: '/recent/', accent: 'var(--accent-mint)' },
-      { id: 'page:favorites', kind: 'page', title: t('nav.favorites'), subtitle: '/favorites/', path: '/favorites/', accent: 'var(--accent-yellow)' },
-      { id: 'page:privacy', kind: 'page', title: t('nav.privacy'), subtitle: '/privacy/', path: '/privacy/', accent: 'var(--accent-mint)' },
+      { id: 'page:home', kind: 'page', title: t('nav.home'), subtitle: '/', path: '/', accent: 'var(--accent-primary)' },
+      { id: 'page:recent', kind: 'page', title: t('nav.recent'), subtitle: '/recent/', path: '/recent/', accent: 'var(--accent-success)' },
+      { id: 'page:favorites', kind: 'page', title: t('nav.favorites'), subtitle: '/favorites/', path: '/favorites/', accent: 'var(--accent-primary)' },
+      { id: 'page:privacy', kind: 'page', title: t('nav.privacy'), subtitle: '/privacy/', path: '/privacy/', accent: 'var(--accent-success)' },
       { id: 'page:settings', kind: 'page', title: t('nav.settings'), subtitle: '/settings/', path: '/settings/', accent: 'var(--accent-orange)' },
       ...CATEGORY_METAS.map((cat) => ({
         id: `cat:${cat.id}`,
@@ -178,9 +178,9 @@ export function CommandPaletteDialog({
                   className="w-full flex items-center justify-between gap-3 px-3 py-2.5 text-start cursor-pointer transition-colors"
                   style={{
                     borderRadius: 'var(--radius-sm)',
-                    backgroundColor: selected ? 'var(--accent-yellow)' : 'transparent',
+                    backgroundColor: selected ? 'var(--accent-primary)' : 'transparent',
                     color: selected ? '#111111' : 'var(--ink)',
-                    border: selected ? '2px solid #111111' : '2px solid transparent'
+                    border: selected ? '1px solid var(--line-strong)' : '2px solid transparent'
                   }}
                 >
                   <div className="flex items-center gap-2.5 min-w-0">
@@ -189,7 +189,7 @@ export function CommandPaletteDialog({
                       style={{
                         backgroundColor: item.accent,
                         color: '#111111',
-                        border: '1.5px solid #111111',
+                        border: '1px solid var(--line-strong)',
                         borderRadius: '5px'
                       }}
                     >

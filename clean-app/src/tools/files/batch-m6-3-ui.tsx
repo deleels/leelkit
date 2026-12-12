@@ -23,9 +23,7 @@ function ZipToolkitView({ initialFile, onClearInitialFile }: { initialFile?: Fil
         <button
           type="button"
           onClick={() => setTab('edit')}
-          className={`px-3 py-1.5 text-xs font-extrabold jk-tactile-sm cursor-pointer ${
-            tab === 'edit' ? 'bg-[var(--accent-yellow)] text-[#111111]' : 'bg-[var(--surface)]'
-          }`}
+          className={`px-3 py-1.5 text-xs font-extrabold jk-tactile-sm cursor-pointer ${ tab === 'edit' ? 'bg-[var(--ink)] text-white' : 'bg-[var(--surface)]' }`}
           style={{ borderRadius: 'var(--radius-sm)' }}
         >
           Create / Repackage ZIP
@@ -33,9 +31,7 @@ function ZipToolkitView({ initialFile, onClearInitialFile }: { initialFile?: Fil
         <button
           type="button"
           onClick={() => setTab('browse')}
-          className={`px-3 py-1.5 text-xs font-extrabold jk-tactile-sm cursor-pointer ${
-            tab === 'browse' ? 'bg-[var(--accent-yellow)] text-[#111111]' : 'bg-[var(--surface)]'
-          }`}
+          className={`px-3 py-1.5 text-xs font-extrabold jk-tactile-sm cursor-pointer ${ tab === 'browse' ? 'bg-[var(--ink)] text-white' : 'bg-[var(--surface)]' }`}
           style={{ borderRadius: 'var(--radius-sm)' }}
         >
           Browse / Extract Entries

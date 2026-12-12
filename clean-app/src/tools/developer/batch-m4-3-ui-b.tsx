@@ -34,7 +34,7 @@ export function UrlParserTool() {
     <div className="max-w-6xl mx-auto space-y-4">
       <div className="p-4 jk-surface flex flex-wrap items-end gap-3">
         <div className="flex-1 min-w-[260px]">
-          <label htmlFor="url-parser-input" className="block font-mono-jk text-xs font-extrabold uppercase mb-1">URL to Parse</label>
+          <label htmlFor="url-parser-input" className="block text-xs font-semibold mb-1">URL to Parse</label>
           <input id="url-parser-input" type="text" value={raw} onChange={(e) => setRaw(e.target.value)} className="jk-input font-mono-jk text-xs" />
         </div>
         <CopyDownloadBar text={outcome.data ? JSON.stringify(outcome.data, null, 2) : ''} filename="parsed-url.json" mime="application/json" />
@@ -54,18 +54,18 @@ export function UrlParserTool() {
             <MetricCard label="TLD" value={outcome.data.tld} />
           </div>
           <div className="space-y-2">
-            <h2 className="font-mono-jk text-xs font-extrabold uppercase">Path Segments ({outcome.data.segments.length})</h2>
+            <h2 className="text-xs font-semibold">Path Segments ({outcome.data.segments.length})</h2>
             <div className="flex flex-wrap gap-1.5">
               {outcome.data.segments.length === 0 ? <span className="text-xs text-[var(--ink-muted)] font-mono-jk">/ (root)</span> : outcome.data.segments.map((seg, i) => <span key={i} className="jk-pill bg-[var(--bg-subtle)]">[{i}] {seg}</span>)}
             </div>
           </div>
           <div className="space-y-2">
-            <h2 className="font-mono-jk text-xs font-extrabold uppercase">Query Parameters ({outcome.data.queryParams.length})</h2>
+            <h2 className="text-xs font-semibold">Query Parameters ({outcome.data.queryParams.length})</h2>
             {outcome.data.queryParams.length === 0 ? <p className="text-xs text-[var(--ink-muted)] font-mono-jk">No query parameters.</p> : (
               <table className="w-full text-xs font-mono-jk border-collapse">
-                <thead><tr className="bg-[var(--bg-subtle)]"><th className="p-2 border border-[var(--ink)] text-start">Key</th><th className="p-2 border border-[var(--ink)] text-start">Value</th></tr></thead>
+                <thead><tr className="bg-[var(--bg-subtle)]"><th className="p-2 border border-[var(--line)] text-start">Key</th><th className="p-2 border border-[var(--line)] text-start">Value</th></tr></thead>
                 <tbody>
-                  {outcome.data.queryParams.map((p, idx) => <tr key={idx}><td className="p-2 border border-[var(--ink)] font-bold">{p.key}</td><td className="p-2 border border-[var(--ink)] break-all">{p.value}</td></tr>)}
+                  {outcome.data.queryParams.map((p, idx) => <tr key={idx}><td className="p-2 border border-[var(--line)] font-bold">{p.key}</td><td className="p-2 border border-[var(--line)] break-all">{p.value}</td></tr>)}
                 </tbody>
               </table>
             )}
@@ -113,13 +113,13 @@ export function UrlOrUtmCleanerTool({ mode, initialText }: { mode: 'all-tracking
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <div className="jk-surface overflow-hidden">
-          <div className="px-3 py-2 bg-[var(--bg-subtle)] font-mono-jk text-xs font-extrabold uppercase" style={{ borderBlockEnd: 'var(--border)' }}>
+          <div className="px-3 py-2 bg-[var(--bg-subtle)] text-xs font-semibold" style={{ borderBlockEnd: 'var(--border)' }}>
             <label htmlFor="url-cleaner-input">Dirty URLs (one per line)</label>
           </div>
           <textarea id="url-cleaner-input" value={input} onChange={(e) => setInput(e.target.value)} rows={10} className="w-full p-3 font-mono-jk text-xs bg-[var(--surface)] focus:outline-none" />
         </div>
         <div className="jk-surface overflow-hidden" data-testid="m43-output">
-          <div className="px-3 py-2 bg-[var(--bg-subtle)] font-mono-jk text-xs font-extrabold uppercase" style={{ borderBlockEnd: 'var(--border)' }}>Cleaned URLs ({totalRemoved} stripped)</div>
+          <div className="px-3 py-2 bg-[var(--bg-subtle)] text-xs font-semibold" style={{ borderBlockEnd: 'var(--border)' }}>Cleaned URLs ({totalRemoved} stripped)</div>
           <div className="p-3 space-y-2.5 max-h-[360px] overflow-auto">
             {results.map((item, i) => (
               <div key={i} className="p-2.5 bg-[var(--bg-subtle)] space-y-1" style={{ border: 'var(--border)', borderRadius: 'var(--radius-sm)' }}>
@@ -171,7 +171,7 @@ export function UtmBuilderTool() {
     <div className="max-w-5xl mx-auto space-y-4">
       <div className="p-4 jk-surface space-y-3">
         <div>
-          <label htmlFor="utm-base-url" className="block font-mono-jk text-xs font-extrabold uppercase mb-1">Destination URL</label>
+          <label htmlFor="utm-base-url" className="block text-xs font-semibold mb-1">Destination URL</label>
           <input id="utm-base-url" type="text" value={baseUrl} onChange={(e) => setBaseUrl(e.target.value)} className="jk-input font-mono-jk text-xs" />
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
@@ -194,7 +194,7 @@ export function UtmBuilderTool() {
       {outcome.error && <ErrorCard message={outcome.error} />}
       {outcome.data && (
         <div className="p-4 jk-surface space-y-2" data-testid="m43-output">
-          <div className="font-mono-jk text-xs font-extrabold uppercase">Generated Campaign URL</div>
+          <div className="text-xs font-semibold">Generated Campaign URL</div>
           <pre className="p-3 bg-[var(--bg-subtle)] font-mono-jk text-xs break-all whitespace-pre-wrap" style={{ border: 'var(--border)', borderRadius: 'var(--radius-sm)' }}>{outcome.data.url}</pre>
           {outcome.data.warnings.map((w, idx) => <div key={idx} className="text-xs font-bold text-[var(--ink-muted)]">Note: {w}</div>)}
         </div>
@@ -222,7 +222,7 @@ export function QueryStringParserTool({ initialText }: { initialText?: string })
     <div className="max-w-6xl mx-auto space-y-4">
       <div className="p-4 jk-surface flex flex-wrap items-end gap-3">
         <div className="flex-1 min-w-[260px]">
-          <label htmlFor="qs-parser-input" className="block font-mono-jk text-xs font-extrabold uppercase mb-1">URL or Raw Query String</label>
+          <label htmlFor="qs-parser-input" className="block text-xs font-semibold mb-1">URL or Raw Query String</label>
           <input id="qs-parser-input" type="text" value={input} onChange={(e) => setInput(e.target.value)} className="jk-input font-mono-jk text-xs" />
         </div>
         <CopyDownloadBar text={jsonOut} filename="query-params.json" mime="application/json" />
@@ -230,16 +230,16 @@ export function QueryStringParserTool({ initialText }: { initialText?: string })
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4" data-testid="m43-output">
         <div className="p-4 jk-surface space-y-2">
-          <h2 className="font-mono-jk text-xs font-extrabold uppercase">Decoded Pairs ({parsed.entries.length})</h2>
+          <h2 className="text-xs font-semibold">Decoded Pairs ({parsed.entries.length})</h2>
           <table className="w-full text-xs font-mono-jk border-collapse">
-            <thead><tr className="bg-[var(--bg-subtle)]"><th className="p-2 border border-[var(--ink)] text-start">Key</th><th className="p-2 border border-[var(--ink)] text-start">Value</th></tr></thead>
+            <thead><tr className="bg-[var(--bg-subtle)]"><th className="p-2 border border-[var(--line)] text-start">Key</th><th className="p-2 border border-[var(--line)] text-start">Value</th></tr></thead>
             <tbody>
-              {parsed.entries.map((entry, idx) => <tr key={idx}><td className="p-2 border border-[var(--ink)] font-bold">{entry.key}</td><td className="p-2 border border-[var(--ink)] break-all">{entry.value}</td></tr>)}
+              {parsed.entries.map((entry, idx) => <tr key={idx}><td className="p-2 border border-[var(--line)] font-bold">{entry.key}</td><td className="p-2 border border-[var(--line)] break-all">{entry.value}</td></tr>)}
             </tbody>
           </table>
         </div>
         <div className="p-4 jk-surface space-y-2">
-          <h2 className="font-mono-jk text-xs font-extrabold uppercase">Nested JSON Object</h2>
+          <h2 className="text-xs font-semibold">Nested JSON Object</h2>
           <pre className="p-3 bg-[var(--bg-subtle)] font-mono-jk text-xs overflow-auto max-h-[360px]" style={{ border: 'var(--border)', borderRadius: 'var(--radius-sm)' }}>{jsonOut}</pre>
         </div>
       </div>
@@ -269,13 +269,13 @@ export function QueryStringBuilderTool() {
     <div className="max-w-5xl mx-auto space-y-4">
       <div className="p-4 jk-surface space-y-3">
         <div>
-          <label htmlFor="qs-builder-base" className="block font-mono-jk text-xs font-extrabold uppercase mb-1">Base URL (Optional)</label>
+          <label htmlFor="qs-builder-base" className="block text-xs font-semibold mb-1">Base URL (Optional)</label>
           <input id="qs-builder-base" type="text" value={baseUrl} onChange={(e) => setBaseUrl(e.target.value)} className="jk-input font-mono-jk text-xs" />
         </div>
         <div className="space-y-2">
           <div className="flex items-center justify-between">
-            <span className="font-mono-jk text-xs font-extrabold uppercase">Parameters</span>
-            <button type="button" onClick={() => setRows((p) => [...p, { key: '', value: '' }])} className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold bg-[var(--accent-lavender)] text-[#111111] jk-tactile-sm cursor-pointer" style={{ borderRadius: 'var(--radius-sm)' }}>
+            <span className="text-xs font-semibold">Parameters</span>
+            <button type="button" onClick={() => setRows((p) => [...p, { key: '', value: '' }])} className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold bg-white/75 text-[#111111] jk-tactile-sm cursor-pointer" style={{ borderRadius: 'var(--radius-sm)' }}>
               <Plus className="w-3.5 h-3.5" aria-hidden="true" /> Add Param
             </button>
           </div>
@@ -298,7 +298,7 @@ export function QueryStringBuilderTool() {
       </div>
 
       <div className="p-4 jk-surface" data-testid="m43-output">
-        <div className="font-mono-jk text-xs font-extrabold uppercase mb-1.5">Built Query String / URL</div>
+        <div className="text-xs font-semibold mb-1.5">Built Query String / URL</div>
         <pre className="p-3 bg-[var(--bg-subtle)] font-mono-jk text-xs break-all whitespace-pre-wrap" style={{ border: 'var(--border)', borderRadius: 'var(--radius-sm)' }}>{built || '(empty)'}</pre>
       </div>
     </div>
@@ -326,7 +326,7 @@ export function GitHubUrlParserTool() {
       <div className="p-4 jk-surface space-y-3">
         <div className="flex flex-wrap items-end gap-3">
           <div className="flex-1 min-w-[260px]">
-            <label htmlFor="gh-url-input" className="block font-mono-jk text-xs font-extrabold uppercase mb-1">GitHub URL (Web, Raw, Gist, or SSH)</label>
+            <label htmlFor="gh-url-input" className="block text-xs font-semibold mb-1">GitHub URL (Web, Raw, Gist, or SSH)</label>
             <input id="gh-url-input" type="text" value={input} onChange={(e) => setInput(e.target.value)} className="jk-input font-mono-jk text-xs" />
           </div>
           <CopyDownloadBar text={outcome.data ? JSON.stringify(outcome.data, null, 2) : ''} filename="github-url.json" mime="application/json" />
@@ -380,7 +380,7 @@ export function HttpStatusReferenceTool() {
         </div>
         <div className="flex flex-wrap gap-1">
           {['all', '1xx', '2xx', '3xx', '4xx', '5xx'].map((c) => (
-            <button key={c} type="button" onClick={() => setCat(c)} className={`px-2.5 py-1.5 text-xs font-mono-jk font-extrabold uppercase jk-tactile-sm cursor-pointer ${cat === c ? 'bg-[var(--ink)] text-[var(--surface)]' : 'bg-[var(--surface)]'}`} style={{ borderRadius: 'var(--radius-sm)' }}>{c}</button>
+            <button key={c} type="button" onClick={() => setCat(c)} className={` px-2.5 py-1.5 text-xs font-semibold jk-tactile-sm cursor-pointer ${cat === c ? 'bg-[var(--ink)] text-[var(--surface)]' : 'bg-[var(--surface)]'}`} style={{ borderRadius: 'var(--radius-sm)' }}>{c}</button>
           ))}
         </div>
         <CopyDownloadBar text={csvExport} filename="http-status-codes.csv" mime="text/csv" />
@@ -390,14 +390,14 @@ export function HttpStatusReferenceTool() {
         {items.map((item) => (
           <div key={item.code} className="p-3.5 jk-surface space-y-1.5">
             <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2"><span className="jk-pill bg-[var(--accent-yellow)] text-[#111111]">{item.code}</span><span className="font-extrabold text-sm">{item.phrase}</span></div>
+              <div className="flex items-center gap-2"><span className="jk-pill bg-[var(--accent-primary)] text-[#111111]">{item.code}</span><span className="font-extrabold text-sm">{item.phrase}</span></div>
               <span className="font-mono-jk text-[11px] text-[var(--ink-muted)]">{item.spec}</span>
             </div>
             <p className="text-xs text-[var(--ink-muted)] leading-relaxed">{item.summary}</p>
             <div className="flex flex-wrap gap-1.5 pt-1 font-mono-jk text-[10px] font-bold">
               <span className="px-1.5 py-0.5 bg-[var(--bg-subtle)] rounded">{item.categoryName}</span>
-              {item.cacheable && <span className="px-1.5 py-0.5 bg-[var(--accent-mint)] text-[#111111] rounded">Cacheable</span>}
-              {item.retryable && <span className="px-1.5 py-0.5 bg-[var(--accent-sky)] text-[#111111] rounded">Retryable</span>}
+              {item.cacheable && <span className="px-1.5 py-0.5 bg-[var(--accent-success)] text-[#111111] rounded">Cacheable</span>}
+              {item.retryable && <span className="px-1.5 py-0.5 bg-[var(--accent-info)] text-[#111111] rounded">Retryable</span>}
             </div>
           </div>
         ))}
@@ -439,7 +439,7 @@ export function HttpHeadersReferenceTool() {
             <div className="flex items-center gap-2 flex-wrap">
               <span className="font-mono-jk text-sm font-extrabold">{h.name}</span>
               <span className="jk-pill bg-[var(--bg-subtle)] text-[10px]">{h.direction}</span>
-              <span className="jk-pill bg-[var(--accent-lavender)] text-[#111111] text-[10px]">{h.category}</span>
+              <span className="jk-pill bg-[var(--accent-peach)] text-[#111111] text-[10px]">{h.category}</span>
             </div>
             <p className="text-xs text-[var(--ink-muted)]">{h.description}</p>
             <code className="block p-2 bg-[var(--bg-subtle)] font-mono-jk text-xs break-all" style={{ borderRadius: 'var(--radius-sm)' }}>{h.example}</code>
@@ -479,21 +479,21 @@ export function MimeLookupTool() {
         <table className="w-full text-xs font-mono-jk border-collapse">
           <thead>
             <tr className="bg-[var(--bg-subtle)]">
-              <th className="p-2 border border-[var(--ink)] text-start">MIME Type</th>
-              <th className="p-2 border border-[var(--ink)] text-start">Extensions</th>
-              <th className="p-2 border border-[var(--ink)] text-start">Category</th>
-              <th className="p-2 border border-[var(--ink)] text-start">Flags</th>
-              <th className="p-2 border border-[var(--ink)] text-start">Description</th>
+              <th className="p-2 border border-[var(--line)] text-start">MIME Type</th>
+              <th className="p-2 border border-[var(--line)] text-start">Extensions</th>
+              <th className="p-2 border border-[var(--line)] text-start">Category</th>
+              <th className="p-2 border border-[var(--line)] text-start">Flags</th>
+              <th className="p-2 border border-[var(--line)] text-start">Description</th>
             </tr>
           </thead>
           <tbody>
             {items.map((m) => (
               <tr key={m.mime} className="hover:bg-[var(--bg-subtle)]/50">
-                <td className="p-2 border border-[var(--ink)] font-bold">{m.mime}</td>
-                <td className="p-2 border border-[var(--ink)]">{m.extensions.join(', ') || '—'}</td>
-                <td className="p-2 border border-[var(--ink)]">{m.category}</td>
-                <td className="p-2 border border-[var(--ink)]">{m.isText ? 'Text' : 'Binary'} · {m.compressible ? 'Gzip/Br' : 'Pre-compressed'}</td>
-                <td className="p-2 border border-[var(--ink)] font-sans">{m.description}</td>
+                <td className="p-2 border border-[var(--line)] font-bold">{m.mime}</td>
+                <td className="p-2 border border-[var(--line)]">{m.extensions.join(', ') || '—'}</td>
+                <td className="p-2 border border-[var(--line)]">{m.category}</td>
+                <td className="p-2 border border-[var(--line)]">{m.isText ? 'Text' : 'Binary'} · {m.compressible ? 'Gzip/Br' : 'Pre-compressed'}</td>
+                <td className="p-2 border border-[var(--line)] font-sans">{m.description}</td>
               </tr>
             ))}
           </tbody>

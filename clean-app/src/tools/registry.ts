@@ -11,18 +11,18 @@ import { getModeMeta, getToolMeta } from '../i18n';
 import { TOOL_GROUPS, groupSlugOf } from './groups';
 
 export const CATEGORY_METAS: readonly CategoryMeta[] = [
-  { id: 'images', accent: '#5b7cfa', accentVar: 'var(--accent-blue)', order: 1 },
-  { id: 'pdf', accent: '#ff6b5e', accentVar: 'var(--accent-coral)', order: 2 },
-  { id: 'data', accent: '#b8f34a', accentVar: 'var(--accent-lime)', order: 3 },
-  { id: 'developer', accent: '#c4b5fd', accentVar: 'var(--accent-lavender)', order: 4 },
-  { id: 'text', accent: '#ffd84d', accentVar: 'var(--accent-yellow)', order: 5 },
-  { id: 'design', accent: '#ff5c8a', accentVar: 'var(--accent-pink)', order: 6 },
-  { id: 'files', accent: '#6ee7b7', accentVar: 'var(--accent-mint)', order: 7 },
-  { id: 'utilities', accent: '#ffa94d', accentVar: 'var(--accent-orange)', order: 8 },
-  { id: 'media', accent: '#7fd8ff', accentVar: 'var(--accent-sky)', order: 9 },
-  { id: 'business', accent: '#ffd84d', accentVar: 'var(--accent-yellow)', order: 10 },
-  { id: 'security', accent: '#6ee7b7', accentVar: 'var(--accent-mint)', order: 11 },
-  { id: 'social', accent: '#7fd8ff', accentVar: 'var(--accent-sky)', order: 12 }
+  { id: 'images', accent: '#8fd3ff', accentVar: 'var(--cat-images)', order: 1 },
+  { id: 'pdf', accent: '#ffa3a3', accentVar: 'var(--cat-pdf)', order: 2 },
+  { id: 'data', accent: '#9be47a', accentVar: 'var(--cat-data)', order: 3 },
+  { id: 'developer', accent: '#cbbdff', accentVar: 'var(--cat-developer)', order: 4 },
+  { id: 'text', accent: '#ffc36e', accentVar: 'var(--cat-text)', order: 5 },
+  { id: 'design', accent: '#ffb3d6', accentVar: 'var(--cat-design)', order: 6 },
+  { id: 'files', accent: '#7fe3d4', accentVar: 'var(--cat-files)', order: 7 },
+  { id: 'utilities', accent: '#ffe27a', accentVar: 'var(--cat-utilities)', order: 8 },
+  { id: 'media', accent: '#a9b9ff', accentVar: 'var(--cat-media)', order: 9 },
+  { id: 'business', accent: '#b8edb1', accentVar: 'var(--cat-business)', order: 10 },
+  { id: 'security', accent: '#9fe0ff', accentVar: 'var(--cat-security)', order: 11 },
+  { id: 'social', accent: '#ffcba4', accentVar: 'var(--cat-social)', order: 12 }
 ] as const;
 
 const CATEGORY_MAP = new Map<CategoryId, CategoryMeta>(

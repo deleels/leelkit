@@ -84,7 +84,7 @@ export function SocialCharacterCounterWorkspace({
             className="px-3 py-2 bg-[var(--bg-subtle)] flex items-center justify-between"
             style={{ borderBlockEnd: 'var(--border)' }}
           >
-            <label htmlFor="m72-counter-input" className="font-mono-jk text-xs font-extrabold uppercase">
+            <label htmlFor="m72-counter-input" className="text-xs font-semibold">
               Social Post Draft
             </label>
             <span className="font-mono-jk text-[11px] text-[var(--ink-muted)]">
@@ -103,10 +103,10 @@ export function SocialCharacterCounterWorkspace({
         <div className="lg:col-span-6 grid grid-cols-1 sm:grid-cols-2 gap-3" data-testid="m72-platform-limits">
           {analysis.platforms.map((p) => {
             const barColor = p.overLimit
-              ? 'var(--accent-coral)'
+              ? 'var(--accent-danger)'
               : p.percent >= 85
-                ? 'var(--accent-yellow)'
-                : 'var(--accent-mint)';
+                ? 'var(--accent-primary)'
+                : 'var(--accent-success)';
             return (
               <div key={p.id} data-platform-id={p.id} className="jk-surface p-3 space-y-2">
                 <div className="flex items-start justify-between gap-2">
@@ -115,16 +115,12 @@ export function SocialCharacterCounterWorkspace({
                     <div className="text-[11px] text-[var(--ink-muted)]">{p.surface}</div>
                   </div>
                   <span
-                    className={`font-mono-jk text-[11px] font-extrabold px-2 py-0.5 rounded border border-[#111111] ${
-                      p.overLimit
-                        ? 'bg-[var(--accent-coral)] text-[#111111]'
-                        : 'bg-[var(--bg-subtle)]'
-                    }`}
+                    className={`font-mono-jk text-[11px] font-extrabold px-2 py-0.5 rounded border border-[var(--line-strong)] ${ p.overLimit ? 'bg-[var(--accent-danger)] text-[#111111]' : 'bg-[var(--bg-subtle)]' }`}
                   >
                     {p.overLimit ? `Over by ${Math.abs(p.remaining)}` : `${p.remaining} left`}
                   </span>
                 </div>
-                <div className="h-2.5 w-full bg-[var(--bg-subtle)] rounded border border-[var(--ink)] overflow-hidden">
+                <div className="h-2.5 w-full bg-[var(--bg-subtle)] rounded border border-[var(--line)] overflow-hidden">
                   <div
                     className="h-full transition-all duration-150"
                     style={{ width: `${p.percent}%`, backgroundColor: barColor }}
@@ -267,7 +263,7 @@ export function ThreadSplitterWorkspace({
                 }
               });
             }}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-[var(--accent-mint)] text-[#111111] jk-tactile-sm cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-[var(--ink)] text-white jk-tactile-sm cursor-pointer"
             style={{ borderRadius: 'var(--radius-sm)' }}
           >
             {copiedAll ? <Check className="w-3.5 h-3.5" aria-hidden="true" /> : <Copy className="w-3.5 h-3.5" aria-hidden="true" />}
@@ -282,7 +278,7 @@ export function ThreadSplitterWorkspace({
             className="px-3 py-2 bg-[var(--bg-subtle)] flex items-center justify-between"
             style={{ borderBlockEnd: 'var(--border)' }}
           >
-            <label htmlFor="m72-thread-input" className="font-mono-jk text-xs font-extrabold uppercase">
+            <label htmlFor="m72-thread-input" className="text-xs font-semibold">
               Long-Form Draft
             </label>
             <span className="font-mono-jk text-[11px] text-[var(--ink-muted)]">
