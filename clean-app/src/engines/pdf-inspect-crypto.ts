@@ -23,7 +23,11 @@ import {
 import * as pdfjsLib from 'pdfjs-dist';
 import type { PDFDocumentProxy, PDFPageProxy } from 'pdfjs-dist';
 import { resolveAssetUrl } from '../utils/assets';
-import { compressPdfImages, pruneUnneededObjects, type ImageRecompressor, type PageJpegRenderer, type SkipReason } from './pdf-compress';
+import { runCompression } from './pdf-compress/client';
+import type { CleanupOptions } from './pdf-compress/cleanup';
+import { LEVEL_SETTINGS, type CompressLevel } from './pdf-compress/levels';
+import type { EngineStage } from './pdf-compress/engine';
+import type { PageRenderer, SkipReason } from './pdf-compress/images';
 
 interface PromiseWithResolversPolyfill<T> {
   promise: Promise<T>;
@@ -597,7 +601,7 @@ export interface CompressPdfResult {
 }
 
 /** Renders each page with pdf.js at 1 px per point and encodes it as JPEG. */
-const pdfJsPageJpegRenderer: PageJpegRenderer = async (pdfBytes, quality) => {
+const pdfJsPageJpegRenderer: PageRenderer = async (pdfBytes, quality) => {
   if (typeof document === 'undefined') throw new Error('Rendering requires a browser DOM context.');
   const pdfDoc = await openPdfJsDocument(pdfBytes);
   const out: Array<Uint8Array | null> = [];
@@ -630,10 +634,12 @@ const pdfJsPageJpegRenderer: PageJpegRenderer = async (pdfBytes, quality) => {
 };
 
 export const COMPRESS_PRESET_DEFAULTS: Record<Exclude<CompressPreset, 'lossless'>, { dpi: number; jpegQuality: number }> = {
-  ebook: { dpi: 150, jpegQuality: 0.72 },
-  screen: { dpi: 96, jpegQuality: 0.55 },
+  ebook: { dpi: LEVEL_SETTINGS.recommended.dpi, jpegQuality: LEVEL_SETTINGS.recommended.quality / 100 },
+  screen: { dpi: LEVEL_SETTINGS.strong.dpi, jpegQuality: LEVEL_SETTINGS.strong.quality / 100 },
   flatten: { dpi: 110, jpegQuality: 0.6 }
 };
+
+const PRESET_LEVEL: Record<Exclude<CompressPreset, 'flatten'>, CompressLevel> = { lossless: 'lossless', ebook: 'recommended', screen: 'strong' };
 
 function finishCompression(
   originalBytes: Uint8Array,
@@ -662,9 +668,11 @@ function finishCompression(
 
 /**
  * Presets:
- * - lossless: removes unused objects, metadata and thumbnails, deflates raw streams.
- * - ebook / screen: also downsamples and re-encodes embedded images. Text stays text.
+ * - lossless: exact. Subsets fonts, recodes 1-bit images as JBIG2 or CCITT, optimizes content
+ *   streams and PNG-style images, merges duplicates and writes compact object streams.
+ * - ebook (Recommended) / screen (Strong): also downsamples and re-encodes photos. Text stays text.
  * - flatten: renders every page to a JPEG. Smallest for scanned files, but text is no longer selectable.
+ * The engine runs in a Web Worker in the browser.
  */
 export async function compressPdf(
   pdfBytes: Uint8Array,
@@ -672,40 +680,41 @@ export async function compressPdf(
   options: {
     dpi?: number;
     jpegQuality?: number;
-    pruneMetadata?: boolean;
+    grayscale?: boolean;
+    cleanup?: CleanupOptions;
     rasterizer?: PageRasterizer;
-    recompressor?: ImageRecompressor;
-    pageRenderer?: PageJpegRenderer;
-    onProgress?: (done: number, total: number) => void;
+    pageRenderer?: PageRenderer;
+    onProgress?: (done: number, total: number, stage?: EngineStage) => void;
   } = {}
 ): Promise<CompressPdfResult> {
-  if (preset === 'lossless') {
-    const doc = await PDFDocument.load(pdfBytes, { ignoreEncryption: true, updateMetadata: false });
-    if (!doc.isEncrypted) pruneUnneededObjects(doc, options.pruneMetadata !== false);
-    const bytes = await doc.save({ useObjectStreams: true, addDefaultPage: false });
-    return finishCompression(pdfBytes, bytes, doc.getPageCount(), preset);
+  if (preset !== 'flatten') {
+    const level = PRESET_LEVEL[preset];
+    const res = await runCompression(
+      pdfBytes,
+      {
+        level,
+        dpi: level === 'lossless' ? undefined : options.dpi,
+        quality: level === 'lossless' || options.jpegQuality === undefined ? undefined : Math.round(options.jpegQuality * 100),
+        grayscale: options.grayscale,
+        cleanup: options.cleanup
+      },
+      {
+        pageRenderer: options.pageRenderer ?? pdfJsPageJpegRenderer,
+        onProgress: (stage, done, total) => options.onProgress?.(done, total, stage)
+      }
+    );
+    const img = res.images;
+    return finishCompression(pdfBytes, res.bytes, res.pageCount, preset, img ? {
+      imagesFound: img.imagesFound,
+      imagesRecompressed: img.imagesRecompressed,
+      imagesAtTarget: img.imagesAtTarget,
+      skipped: img.skipped
+    } : {});
   }
 
   const defaults = COMPRESS_PRESET_DEFAULTS[preset];
   const targetDpi = options.dpi ?? defaults.dpi;
   const quality = options.jpegQuality ?? defaults.jpegQuality;
-
-  if (preset === 'ebook' || preset === 'screen') {
-    const stats = await compressPdfImages(pdfBytes, {
-      dpi: targetDpi,
-      jpegQuality: quality,
-      pruneMetadata: options.pruneMetadata,
-      recompressor: options.recompressor,
-      pageRenderer: options.pageRenderer ?? pdfJsPageJpegRenderer,
-      onProgress: options.onProgress
-    });
-    return finishCompression(pdfBytes, stats.bytes, stats.pageCount, preset, {
-      imagesFound: stats.imagesFound,
-      imagesRecompressed: stats.imagesRecompressed,
-      imagesAtTarget: stats.imagesAtTarget,
-      skipped: stats.skipped
-    });
-  }
 
   const scale = targetDpi / 72;
   const pdfDoc = await openPdfJsDocument(pdfBytes);

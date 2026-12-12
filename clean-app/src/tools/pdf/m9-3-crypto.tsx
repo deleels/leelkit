@@ -359,11 +359,23 @@ export function PdfChangePasswordTool({ initialFile, onClearInitialFile }: PdfTo
 }
 
 const COMPRESS_PRESETS: ReadonlyArray<readonly [CompressPreset, string, string]> = [
-  ['ebook', 'Recommended', 'Shrinks images to 150 DPI. Text stays sharp and selectable.'],
-  ['screen', 'Strong', 'Shrinks images to 96 DPI with stronger JPEG compression. Best for sharing on screen.'],
-  ['lossless', 'Lossless', 'Keeps every image as is. Removes unused objects, metadata and thumbnails.'],
+  ['ebook', 'Recommended', 'Re-encodes photos with mozjpeg and recodes black-and-white scans as JBIG2. Subsets fonts. Text stays sharp and selectable.'],
+  ['screen', 'Strong', 'Like Recommended, with lower image resolution and stronger JPEG compression. Best for sharing on screen.'],
+  ['lossless', 'Lossless', 'Every page looks exactly the same. Subsets fonts, recodes scans and PNG-style images without loss, and rewrites the file compactly.'],
   ['flatten', 'Flatten pages', 'Turns each page into one image. Smallest for scans, but text is no longer selectable.']
 ];
+
+const STAGE_LABELS: Record<string, string> = {
+  reading: 'Reading the PDF...',
+  fonts: 'Subsetting fonts...',
+  content: 'Optimizing page content...',
+  writing: 'Writing the compressed file...'
+};
+
+function progressLabel(stage: string | undefined, unit: string, done: number, total: number): string {
+  if (stage && STAGE_LABELS[stage]) return STAGE_LABELS[stage];
+  return `Compressing ${unit} ${done} of ${total}...`;
+}
 
 export function PdfCompressTool({ initialFile, onClearInitialFile }: PdfToolProps) {
   const { setStatusText } = useToolShell();
@@ -372,7 +384,7 @@ export function PdfCompressTool({ initialFile, onClearInitialFile }: PdfToolProp
   const [preset, setPreset] = useState<CompressPreset>('ebook');
   const [dpi, setDpi] = useState(COMPRESS_PRESET_DEFAULTS.ebook.dpi);
   const [quality, setQuality] = useState(COMPRESS_PRESET_DEFAULTS.ebook.jpegQuality);
-  const [pruneMetadata, setPruneMetadata] = useState(true);
+  const [pruneMetadata, setPruneMetadata] = useState(false);
   const [progress, setProgress] = useState('');
   const [result, setResult] = useState<CompressPdfResult | null>(null);
 
@@ -422,12 +434,11 @@ export function PdfCompressTool({ initialFile, onClearInitialFile }: PdfToolProp
             ))}
           </div>
           {presetHint && <p className="text-xs text-[var(--ink-muted)]">{presetHint}</p>}
-          {preset === 'lossless' ? (
-            <label className="inline-flex items-center gap-2 text-xs font-bold cursor-pointer">
-              <input type="checkbox" checked={pruneMetadata} onChange={(e) => setPruneMetadata(e.target.checked)} className="w-4 h-4 accent-[#111111]" />
-              <span>Prune XMP /Metadata stream for extra savings</span>
-            </label>
-          ) : (
+          <label className="inline-flex items-center gap-2 text-xs font-bold cursor-pointer">
+            <input type="checkbox" checked={pruneMetadata} onChange={(e) => setPruneMetadata(e.target.checked)} className="w-4 h-4 accent-[#111111]" />
+            <span>Remove XMP metadata</span>
+          </label>
+          {preset === 'lossless' ? null : (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <label className="space-y-1 text-xs font-bold">
                 <div className="flex justify-between font-mono-jk"><span>Target DPI</span><span>{dpi} DPI</span></div>
@@ -451,8 +462,8 @@ export function PdfCompressTool({ initialFile, onClearInitialFile }: PdfToolProp
                 () => compressPdf(pdf.bytes!, preset, {
                   dpi,
                   jpegQuality: quality,
-                  pruneMetadata,
-                  onProgress: (done, total) => setProgress(`Compressing ${unit} ${done} of ${total}...`)
+                  cleanup: { metadata: pruneMetadata },
+                  onProgress: (done, total, stage) => setProgress(progressLabel(stage, unit, done, total))
                 }),
                 (res) => { setResult(res); setProgress(''); setStatusText(summary(res)); },
                 'Compression failed.'

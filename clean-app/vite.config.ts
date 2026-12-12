@@ -97,6 +97,9 @@ export default defineConfig({
   define: {
     __BUILD_TARGET__: JSON.stringify(buildTarget)
   },
+  worker: {
+    format: 'es'
+  },
   build: {
     outDir: buildTarget === 'ext' ? 'dist-ext' : 'dist-web',
     emptyOutDir: false,

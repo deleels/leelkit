@@ -4,7 +4,11 @@ import {
   PDFDocument, PDFName, PDFNumber, PDFRawStream, StandardFonts,
   concatTransformationMatrix, drawObject, popGraphicsState, pushGraphicsState
 } from 'pdf-lib';
-import { downscaleGray, undoPngPredictor, type ImageRecompressor } from '../../src/engines/pdf-compress';
+import { downscale } from '../../src/engines/pdf-compress/images';
+import { undoPngPredictor } from '../../src/engines/pdf-compress/predictor';
+import { installNodeCodecs } from '../../scripts/bench/node-codecs';
+
+installNodeCodecs();
 import TOOLS from '../../src/tools/pdf/batch-m9-3';
 import m93Locale from '../../src/i18n/tools/m9_3.json';
 import {
@@ -141,7 +145,7 @@ describe('pdf-inspect-crypto engine', () => {
   it('compresses PDFs in lossless and rasterized preset modes', async () => {
     const sample = await createSamplePdf('report');
 
-    const lossless = await compressPdf(sample, 'lossless', { pruneMetadata: true });
+    const lossless = await compressPdf(sample, 'lossless', { cleanup: { metadata: true } });
     expect(lossless.mode).toBe('lossless');
     expect(lossless.pageCount).toBe(2);
     expect(lossless.compressedBytes).toBeGreaterThan(0);
@@ -163,8 +167,16 @@ describe('pdf-inspect-crypto engine', () => {
     const w = 1200;
     const h = 1200;
     const pixels = new Uint8Array(w * h * 3);
+    // A smooth photo-like gradient with xorshift noise, which Flate cannot shrink much.
     let seed = 7;
-    for (let i = 0; i < pixels.length; i++) { seed = (seed * 1103515245 + 12345) >>> 0; pixels[i] = seed >>> 24; }
+    for (let y = 0, i = 0; y < h; y++) {
+      for (let x = 0; x < w; x++) {
+        for (let c = 0; c < 3; c++, i++) {
+          seed ^= seed << 13; seed ^= seed >>> 17; seed ^= seed << 5; seed >>>= 0;
+          pixels[i] = Math.min(255, ((x + y * (c + 1)) >> 3) % 200 + (seed & 31));
+        }
+      }
+    }
     const imgRef = doc.context.register(doc.context.flateStream(pixels, {
       Type: 'XObject', Subtype: 'Image', Width: w, Height: h, ColorSpace: 'DeviceRGB', BitsPerComponent: 8
     }));
@@ -181,37 +193,27 @@ describe('pdf-inspect-crypto engine', () => {
     );
     const sample = await doc.save();
 
-    const calls: Array<{ kind: string; maxW: number; quality: number }> = [];
-    const fakeRecompressor: ImageRecompressor = async (source, maxW, maxH, quality) => {
-      calls.push({ kind: source.kind, maxW, quality });
-      if (source.kind === 'rgba') expect(source.data.length).toBe(w * h * 4);
-      const width = Math.min(source.width, maxW);
-      const height = Math.min(source.height, maxH);
-      return { bytes: new Uint8Array([0xff, 0xd8, 0xff, 0xd9, 1, 2, 3]), width, height };
-    };
-
-    const res = await compressPdf(sample, 'screen', { recompressor: fakeRecompressor });
+    const res = await compressPdf(sample, 'screen');
     expect(res.mode).toBe('screen');
     expect(res.imagesFound).toBe(1);
     expect(res.imagesRecompressed).toBe(1);
     expect(res.keptOriginal).toBe(false);
     expect(res.savingsPct).toBeGreaterThan(90);
-    // Drawn 300 pt wide at 96 DPI caps the image at 400 px.
-    expect(calls[0]).toEqual({ kind: 'rgba', maxW: 400, quality: 0.55 });
 
     const out = await PDFDocument.load(res.bytes);
     const replaced = out.context.lookup(imgRef);
     expect(replaced).toBeInstanceOf(PDFRawStream);
     const dict = (replaced as PDFRawStream).dict;
     expect(dict.get(PDFName.of('Filter'))).toBe(PDFName.of('DCTDecode'));
-    expect((dict.get(PDFName.of('Width')) as PDFNumber).asNumber()).toBe(400);
+    // Drawn 300 pt wide at 100 DPI caps the image near 417 px.
+    expect(Math.abs((dict.get(PDFName.of('Width')) as PDFNumber).asNumber() - 417)).toBeLessThanOrEqual(1);
     const text = (await extractPdfPagesText(res.bytes))[0].text;
     expect(text).toContain('Selectable text survives');
   });
 
   it('area-averages grayscale soft masks', () => {
     const src = new Uint8Array([0, 255, 100, 100, 255, 0, 100, 100]); // 4x2
-    expect(Array.from(downscaleGray(src, 4, 2, 2, 1))).toEqual([128, 100]);
+    expect(Array.from(downscale({ data: src, width: 4, height: 2, channels: 1 }, 2, 1).data)).toEqual([128, 100]);
   });
 
   it('sends spot-colour images to the page renderer and reports skipped images', async () => {
@@ -243,7 +245,6 @@ describe('pdf-inspect-crypto engine', () => {
 
     const rendered: Array<{ w: number; h: number }> = [];
     const res = await compressPdf(sample, 'ebook', {
-      recompressor: async () => { throw new Error('fast path must not see spot colours'); },
       pageRenderer: async (bytes) => {
         const tmp = await PDFDocument.load(bytes);
         return tmp.getPages().map((p) => {
