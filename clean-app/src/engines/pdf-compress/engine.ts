@@ -1,6 +1,6 @@
 import { PDFDocument } from 'pdf-lib';
 import { recompressBilevel } from './bilevel';
-import { deflate9, getCodecs } from './codecs';
+import { deflate9 } from './codecs';
 import { optimizeContentStreams } from './content-pass';
 import { applyCleanup, type CleanupOptions } from './cleanup';
 import { subsetFonts } from './fonts';
@@ -42,13 +42,8 @@ export interface EngineResult {
   fontsSubset: number;
 }
 
-export interface StructureOptions {
-  zopfliLimit: number;
-  zopfliIterations: number;
-}
-
 /** Fonts, content streams, dedupe, recompression and the compact writer. */
-export async function finishDocument(doc: PDFDocument, options: StructureOptions, onProgress?: EngineOptions['onProgress']): Promise<{ bytes: Uint8Array; fontsSubset: number }> {
+export async function finishDocument(doc: PDFDocument, onProgress?: EngineOptions['onProgress']): Promise<{ bytes: Uint8Array; fontsSubset: number }> {
   dedupeObjects(doc);
   onProgress?.('fonts', 0, 1);
   const fonts = await subsetFonts(doc);
@@ -57,16 +52,10 @@ export async function finishDocument(doc: PDFDocument, options: StructureOptions
   dedupeObjects(doc);
   removeUnreachable(doc);
   onProgress?.('writing', 0, 1);
-  const codecs = options.zopfliLimit > 0 ? await getCodecs() : null;
-  const strong = codecs ? (d: Uint8Array) => codecs.zopfli(d, options.zopfliIterations) : undefined;
-  await recompressStreams(doc, { deflate: deflate9, strongDeflate: strong, strongLimit: options.zopfliLimit });
-  const objectDeflate = async (d: Uint8Array) => {
-    const a = deflate9(d);
-    if (!strong || d.length > options.zopfliLimit) return a;
-    const b = await strong(d);
-    return b.length < a.length ? b : a;
-  };
-  return { bytes: await writePdf(doc, { deflate: objectDeflate }), fontsSubset: fonts.fontsSubset };
+  // Deflate level 9 only. Zopfli was about 5% smaller on text streams, but @gfx/zopfli
+  // never finishes in a browser worker and takes about 3 s per MB where it does run.
+  await recompressStreams(doc, { deflate: deflate9, onProgress: (done, total) => onProgress?.('writing', done, total) });
+  return { bytes: await writePdf(doc, { deflate: deflate9 }), fontsSubset: fonts.fontsSubset };
 }
 
 export async function loadForCompression(pdfBytes: Uint8Array): Promise<PDFDocument> {
@@ -98,6 +87,6 @@ export async function compressDocument(pdfBytes: Uint8Array, options: EngineOpti
     pageRenderer: options.pageRenderer,
     onProgress: (d, t) => options.onProgress?.('images', d, t)
   });
-  const { bytes, fontsSubset } = await finishDocument(doc, { zopfliLimit: level.zopfliLimit, zopfliIterations: level.zopfliIterations }, options.onProgress);
+  const { bytes, fontsSubset } = await finishDocument(doc, options.onProgress);
   return { bytes, pageCount: doc.getPageCount(), images, bilevelImages: bilevel.images, fontsSubset };
 }

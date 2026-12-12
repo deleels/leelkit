@@ -373,6 +373,7 @@ const STAGE_LABELS: Record<string, string> = {
 };
 
 function progressLabel(stage: string | undefined, unit: string, done: number, total: number): string {
+  if (stage === 'writing' && total > 1) return `Writing the compressed file, stream ${done} of ${total}...`;
   if (stage && STAGE_LABELS[stage]) return STAGE_LABELS[stage];
   return `Compressing ${unit} ${done} of ${total}...`;
 }
