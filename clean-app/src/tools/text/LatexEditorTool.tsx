@@ -362,7 +362,7 @@ export default function LatexEditorTool({ initialFile, onClearInitialFile }: Too
 
   return (
     <div className="space-y-3">
-      <input ref={importInputRef} type="file" multiple accept=".tex,.bib,.sty,.cls,.txt,.zip" className="sr-only" onChange={(e) => { void handleImportFiles(e.target.files); e.target.value = ''; }} />
+      <input ref={importInputRef} type="file" multiple aria-label="Import LaTeX files" accept=".tex,.bib,.sty,.cls,.txt,.zip" className="sr-only" onChange={(e) => { void handleImportFiles(e.target.files); e.target.value = ''; }} />
 
       {!noticeDismissed && (
         <div role="status" className="flex items-center justify-between gap-3 px-4 py-2.5 bg-[var(--accent-yellow)] text-[#111111] jk-tactile-sm rounded-lg">
@@ -451,7 +451,7 @@ export default function LatexEditorTool({ initialFile, onClearInitialFile }: Too
                         updateActiveProject((p) => { const next = { ...p.files }; delete next[fname]; return { ...p, files: next }; });
                         if (activeFile === fname) setActiveFile(project.mainFile);
                       }}
-                      className="p-1 text-[var(--ink-muted)] hover:text-[var(--accent-coral)] cursor-pointer"
+                      className="p-1 text-[var(--ink-muted)] hover:text-[var(--danger-text)] cursor-pointer"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>
@@ -629,7 +629,7 @@ export default function LatexEditorTool({ initialFile, onClearInitialFile }: Too
 
           <div className="px-3 py-1.5 flex items-center justify-between gap-2 bg-[var(--surface)] font-mono-jk text-xs border-t-2 border-[var(--ink)]">
             <span className="inline-flex items-center gap-1.5 font-bold">
-              {errorCount > 0 && <AlertTriangle className="w-3.5 h-3.5 text-[var(--accent-coral)]" />}
+              {errorCount > 0 && <AlertTriangle className="w-3.5 h-3.5 text-[var(--danger-text)]" />}
               <span>{errorCount} errors · {warningCount} warnings{pageCount > 0 ? ` · ${pageCount} ${pageCount === 1 ? 'page' : 'pages'}` : ''}</span>
             </span>
             <span className="inline-flex items-center gap-1.5">
@@ -676,7 +676,7 @@ export default function LatexEditorTool({ initialFile, onClearInitialFile }: Too
                 <div className="flex items-center gap-1.5 shrink-0">
                   <button type="button" onClick={() => { setActiveProjectId(p.id); setActiveFile(p.mainFile); setPdfBytes(null); try { localStorage.setItem(ACTIVE_PROJECT_KEY, p.id); } catch { /* ignore */ } setProjectsModalOpen(false); }} className="px-2.5 py-1 text-xs font-extrabold bg-[var(--accent-yellow)] text-[#111111] jk-tactile-sm cursor-pointer">Open</button>
                   {projects.length > 1 && (
-                    <button type="button" aria-label={`Delete project ${p.name}`} onClick={() => { void idbDeleteLatexProject(p.id); const rem = projects.filter((x) => x.id !== p.id); setProjects(rem); if (activeProjectId === p.id && rem[0]) { setActiveProjectId(rem[0].id); setActiveFile(rem[0].mainFile); } }} className="p-1.5 text-[var(--accent-coral)] cursor-pointer">
+                    <button type="button" aria-label={`Delete project ${p.name}`} onClick={() => { void idbDeleteLatexProject(p.id); const rem = projects.filter((x) => x.id !== p.id); setProjects(rem); if (activeProjectId === p.id && rem[0]) { setActiveProjectId(rem[0].id); setActiveFile(rem[0].mainFile); } }} className="p-1.5 text-[var(--danger-text)] cursor-pointer">
                       <Trash2 className="w-4 h-4" />
                     </button>
                   )}

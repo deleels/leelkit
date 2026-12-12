@@ -118,7 +118,7 @@ function ColorToolsPanel() {
               ))}
             </div>
           ) : (
-            <p className="text-xs text-[var(--accent-coral)] font-bold">Unrecognized color syntax.</p>
+            <p className="text-xs text-[var(--danger-text)] font-bold">Unrecognized color syntax.</p>
           )}
         </div>
       </div>

@@ -436,7 +436,7 @@ export function JsonSpecializedTools({ tool, initialFile, onClearInitialFile }: 
             <div data-testid="m61-output" className="flex-1 min-h-[300px] max-h-[480px] overflow-auto p-3 font-mono-jk text-xs leading-6 bg-[var(--surface)]">
               {tool.slug === 'json-to-csv' ? (
                 csvResult?.error ? (
-                  <div className="text-[var(--accent-coral)] font-bold">{csvResult.error}</div>
+                  <div className="text-[var(--danger-text)] font-bold">{csvResult.error}</div>
                 ) : (
                   <pre className="whitespace-pre">{csvResult?.output || 'CSV output appears here automatically...'}</pre>
                 )
@@ -496,7 +496,7 @@ export function JsonSpecializedTools({ tool, initialFile, onClearInitialFile }: 
           </div>
           <div data-testid="m61-output" className="p-3 max-h-[380px] overflow-auto font-mono-jk text-xs">
             {!diffResult.valid ? (
-              <div className="text-[var(--accent-coral)] font-bold">{diffResult.error}</div>
+              <div className="text-[var(--danger-text)] font-bold">{diffResult.error}</div>
             ) : diffResult.identical ? (
               <div className="p-3 bg-[var(--accent-mint)]/35 border border-[var(--ink)] rounded font-bold">Documents are structurally identical.</div>
             ) : diffView === 'structural' ? (

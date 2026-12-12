@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* dark: utilities follow the theme chosen in the app, which sets data-theme on <html>. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
 :root,
 [data-theme="light"] {
   color-scheme: light;
@@ -10,6 +13,8 @@
   --ink: #111111;
   --ink-muted: #4a4740;
   --ink-on-accent: #111111;
+  /* Red for error and delete text. The coral accent is too light for text on light surfaces. */
+  --danger-text: #b42318;
   --border-width: 2px;
   --border: 2px solid var(--ink);
   --border-on-accent: 2px solid #111111;
@@ -43,6 +48,7 @@
   --ink: #f4f0e8;
   --ink-muted: #b5afa2;
   --ink-on-accent: #111111;
+  --danger-text: #ff8a80;
   --border: 2px solid #f4f0e8;
   --border-on-accent: 2px solid #111111;
   --shadow-sm: 2px 2px 0 #000000;

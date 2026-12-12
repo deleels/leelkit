@@ -135,7 +135,7 @@ function FontInspectorPanel({
 
       {report && (
         <div className="space-y-4" data-testid="m71-output">
-          {report.error && <div className="jk-surface p-3 text-xs font-bold text-[var(--accent-coral)]">{report.error}</div>}
+          {report.error && <div className="jk-surface p-3 text-xs font-bold text-[var(--danger-text)]">{report.error}</div>}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 font-mono-jk text-xs">
             {[
               ['Format', `${report.container} (${report.sfntVersionHex})`],

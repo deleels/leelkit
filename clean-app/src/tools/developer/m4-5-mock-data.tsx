@@ -368,6 +368,8 @@ export function MockDataWorkspace({ toolId }: { toolId: MockDataSlug }) {
           {viewMode === 'raw' ? (
             <pre
               data-testid="m45-mock-output"
+              tabIndex={0}
+              aria-label="Generated data"
               className="p-3 m-0 flex-1 min-h-[380px] max-h-[500px] overflow-auto font-mono-jk text-xs leading-5 bg-[var(--surface)] whitespace-pre-wrap break-all"
             >
               {outputText}

@@ -297,7 +297,7 @@ export function PdfRedactTool({
           {/* Right Inspector & Controls */}
           <aside className="p-4 bg-[var(--surface)] jk-surface space-y-4">
             <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider">
-              <ShieldAlert className="w-4 h-4 text-[var(--accent-coral)]" />
+              <ShieldAlert className="w-4 h-4 text-[var(--danger-text)]" />
               <span>True Bitmap Redaction</span>
             </div>
             <p className="text-xs text-[var(--ink-muted)] leading-relaxed">
@@ -443,7 +443,7 @@ export function PdfRedactTool({
                         type="button"
                         aria-label={`Remove redaction ${i + 1}`}
                         onClick={() => setRects((prev) => prev.filter((item) => item.id !== r.id))}
-                        className="p-0.5 hover:text-[var(--accent-coral)] cursor-pointer"
+                        className="p-0.5 hover:text-[var(--danger-text)] cursor-pointer"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>

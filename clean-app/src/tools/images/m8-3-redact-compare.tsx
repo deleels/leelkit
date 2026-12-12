@@ -203,7 +203,7 @@ export function ImageRedactTool({
                   <button
                     type="button"
                     onClick={() => setBoxes([])}
-                    className="text-xs font-bold text-[var(--accent-coral)] cursor-pointer"
+                    className="text-xs font-bold text-[var(--danger-text)] cursor-pointer"
                   >
                     Clear All
                   </button>

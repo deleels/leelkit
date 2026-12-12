@@ -117,7 +117,7 @@ export function ToneGeneratorTool() {
             <input type="range" min={0.05} max={1} step={0.05} value={amplitude} onChange={(e) => setAmplitude(Number(e.target.value))} className="w-full mt-2" />
           </Field>
         </div>
-        <input type="range" min={20} max={2000} step={1} value={Math.min(2000, freq)} onChange={(e) => setFreq(Number(e.target.value))} className="w-full" />
+        <input type="range" aria-label="Frequency in hertz" min={20} max={2000} step={1} value={Math.min(2000, freq)} onChange={(e) => setFreq(Number(e.target.value))} className="w-full" />
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap gap-1.5">
             {[['C4 261.6', 261.63], ['A4 440', 440], ['C5 523.3', 523.25], ['1 kHz', 1000]].map(([label, hz]) => (
@@ -470,7 +470,7 @@ export function MetronomeTool() {
             </ActionBtn>
           </div>
         </div>
-        <input type="range" min={30} max={240} step={1} value={bpm} onChange={(e) => setBpm(Number(e.target.value))} className="w-full" />
+        <input type="range" aria-label="Tempo in beats per minute" min={30} max={240} step={1} value={bpm} onChange={(e) => setBpm(Number(e.target.value))} className="w-full" />
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 items-end">
           <Field label="Beats per Bar">
             <select value={beatsPerBar} onChange={(e) => setBeatsPerBar(Number(e.target.value))} className="jk-select w-full">
