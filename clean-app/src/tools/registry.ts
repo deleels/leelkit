@@ -230,22 +230,43 @@ export interface ToolSearchHit {
   mode: string;
 }
 
-function scoreDefinition(def: ToolDefinition, name: string, q: string, extQuery: string): number {
-  const nameLower = name.toLowerCase();
+// Words that carry no meaning in a search such as "pdf to word" or "pdf ke word".
+const SEARCH_STOPWORDS = new Set(['to', 'and', 'the', 'a', 'of', 'for', 'ke', 'dan', 'untuk', 'dari']);
+
+function scoreDefinition(def: ToolDefinition, names: string[], q: string, extQuery: string): number {
+  const namesLower = names.map((n) => n.toLowerCase());
   const slugLower = def.slug.toLowerCase();
   const keywordsLower = def.keywords.map((k) => k.toLowerCase());
   const extsLower = (def.accepts?.extensions ?? []).map((e) => e.replace(/^\./, '').toLowerCase());
 
   let score = 0;
-  if (slugLower === q || nameLower === q) score += 100;
-  else if (slugLower.startsWith(q) || nameLower.startsWith(q)) score += 60;
-  else if (nameLower.includes(q) || slugLower.includes(q)) score += 35;
+  if (slugLower === q || namesLower.includes(q)) score += 100;
+  else if (slugLower.startsWith(q) || namesLower.some((n) => n.startsWith(q))) score += 60;
+  else if (slugLower.includes(q) || namesLower.some((n) => n.includes(q))) score += 35;
 
   if (def.category.includes(q)) score += 20;
   if (keywordsLower.some((k) => k === q)) score += 45;
   else if (keywordsLower.some((k) => k.includes(q))) score += 20;
 
   if (extsLower.some((e) => e === extQuery || e.includes(extQuery))) score += 50;
+
+  // A query of several words, such as "compress pdf" or "gabung pdf", matches when every word
+  // appears in a name, the slug, a keyword, the category or a file type, in any order.
+  const words = q.split(/\s+/).filter((w) => w && !SEARCH_STOPWORDS.has(w));
+  if (words.length > 1) {
+    const splitWords = (f: string) => f.split(/[\s-]+/);
+    const nameFields = [...namesLower, slugLower.replace(/-/g, ' ')];
+    const otherFields = [...keywordsLower, def.category];
+    let wordScore = 0;
+    for (const word of words) {
+      if (nameFields.some((f) => splitWords(f).includes(word))) wordScore += 15;
+      else if (nameFields.some((f) => f.includes(word))) wordScore += 10;
+      else if (otherFields.some((f) => splitWords(f).includes(word))) wordScore += 8;
+      else if (otherFields.some((f) => f.includes(word)) || extsLower.includes(word)) wordScore += 4;
+      else return score;
+    }
+    score += wordScore;
+  }
   return score;
 }
 
@@ -264,13 +285,14 @@ export function searchToolHits(query: string, limit = 40): ToolSearchHit[] {
   const scored: Array<ToolSearchHit & { score: number }> = [];
 
   for (const tool of all) {
-    let best = scoreDefinition(tool, getToolMeta(tool.slug).name, q, extQuery);
+    const toolNames = [getToolMeta(tool.slug).name, getToolMeta(tool.slug, 'en').name];
+    let best = scoreDefinition(tool, toolNames, q, extQuery);
     let bestMode = tool.slug;
     for (const modeSlug of tool.modes ?? []) {
       if (modeSlug === tool.slug) continue;
       const def = modeMap.get(modeSlug);
       if (!def) continue;
-      const score = scoreDefinition(def, getModeMeta(modeSlug).name, q, extQuery);
+      const score = scoreDefinition(def, [getModeMeta(modeSlug).name, getModeMeta(modeSlug, 'en').name], q, extQuery);
       if (score > best) {
         best = score;
         bestMode = modeSlug;
