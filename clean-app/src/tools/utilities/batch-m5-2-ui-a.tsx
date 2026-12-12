@@ -219,7 +219,7 @@ export default function BatchM52UiA({ tool, initialFile, onClearInitialFile }: T
             {sciState?.error && <M52ErrorBox message={sciState.error} />}
             {isPro && (
               <div className="grid grid-cols-4 sm:grid-cols-6 gap-1.5">
-                {keypadProExtra.map((k) => <button key={k} type="button" onClick={() => appendToken(k)} className="py-1.5 px-2 text-xs font-mono-jk font-bold bg-[var(--accent-lavender)] text-[#111111] jk-tactile-sm cursor-pointer" style={{ borderRadius: 'var(--radius-sm)' }}>{k}</button>)}
+                {keypadProExtra.map((k) => <button key={k} type="button" onClick={() => appendToken(k)} className="py-1.5 px-2 text-xs font-mono-jk font-bold bg-[var(--accent-peach)] text-[#111111] jk-tactile-sm cursor-pointer" style={{ borderRadius: 'var(--radius-sm)' }}>{k}</button>)}
               </div>
             )}
             <div className="grid grid-cols-5 gap-2">

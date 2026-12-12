@@ -2,7 +2,7 @@ import { ArrowRight, Star, Trash2 } from 'lucide-react';
 import { useT } from '../../i18n';
 import { clearFavorites, toggleFavorite, useFavorites } from '../../state/favorites-recents';
 import { getCategoryMeta, getToolBySlug, prefetchTool } from '../../tools/registry';
-import { CategoryIcon } from '../layout/Icons';
+import { CategoryIcon, glassAsset } from '../layout/Icons';
 
 export interface FavoritesPageProps {
   onNavigate: (canonicalPath: string) => void;
@@ -13,10 +13,10 @@ export function FavoritesPage({ onNavigate }: FavoritesPageProps) {
   const favorites = useFavorites();
 
   return (
-    <div className="px-4 sm:px-8 py-6 sm:py-8 max-w-5xl mx-auto space-y-6">
+    <div className="px-[var(--edge)] py-8 sm:py-12 space-y-7">
       <header className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-black uppercase tracking-tight">
+          <h1 className="text-[clamp(2rem,4.6vw,3.2rem)] font-extrabold tracking-[-0.04em] leading-[1.05]">
             {t('pages.favorites.title')}
           </h1>
           <p className="text-sm text-[var(--ink-muted)] mt-1">{t('pages.favorites.subtitle')}</p>
@@ -26,8 +26,7 @@ export function FavoritesPage({ onNavigate }: FavoritesPageProps) {
           <button
             type="button"
             onClick={() => clearFavorites()}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-extrabold bg-[var(--surface)] jk-tactile-sm cursor-pointer"
-            style={{ borderRadius: 'var(--radius-sm)' }}
+            className="jk-btn-glass text-sm"
           >
             <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
             <span>{t('pages.favorites.clearBtn')}</span>
@@ -36,9 +35,9 @@ export function FavoritesPage({ onNavigate }: FavoritesPageProps) {
       </header>
 
       {favorites.length === 0 ? (
-        <div className="p-8 text-center jk-surface space-y-2">
-          <Star className="w-8 h-8 mx-auto text-[var(--ink-muted)]" aria-hidden="true" />
-          <h2 className="text-base font-extrabold">{t('pages.favorites.emptyTitle')}</h2>
+        <div className="p-8 sm:p-12 text-center jk-surface-lg space-y-3">
+          <img src={glassAsset('daisy-sphere.webp')} alt="" aria-hidden="true" className="w-28 h-28 mx-auto object-contain" />
+          <h2 className="text-lg font-bold">{t('pages.favorites.emptyTitle')}</h2>
           <p className="text-sm text-[var(--ink-muted)]">{t('pages.favorites.emptyDesc')}</p>
         </div>
       ) : (
@@ -50,28 +49,17 @@ export function FavoritesPage({ onNavigate }: FavoritesPageProps) {
             return (
               <div
                 key={slug}
-                className="p-4 bg-[var(--surface)] jk-tactile flex flex-col justify-between gap-3"
-                style={{ borderRadius: 'var(--radius-md)' }}
+                className="p-4 sm:p-5 jk-surface jk-card-link flex flex-col justify-between gap-3"
               >
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex items-center gap-2 min-w-0">
-                    <span
-                      className="w-7 h-7 shrink-0 inline-flex items-center justify-center"
-                      style={{
-                        backgroundColor: cat.accentVar,
-                        color: '#111111',
-                        border: '1px solid var(--line-strong)',
-                        borderRadius: '5px'
-                      }}
-                    >
-                      <CategoryIcon category={cat.id} className="w-3.5 h-3.5" />
-                    </span>
+                    <CategoryIcon category={cat.id} className="w-9 h-9" />
                     <button
                       type="button"
                       onMouseEnter={() => prefetchTool(slug)}
                       onFocus={() => prefetchTool(slug)}
                       onClick={() => onNavigate(`/tools/${slug}/`)}
-                      className="font-extrabold text-sm text-start truncate hover:underline cursor-pointer"
+                      className="font-semibold text-[0.95rem] text-start truncate cursor-pointer"
                     >
                       {meta.name}
                     </button>
@@ -83,7 +71,7 @@ export function FavoritesPage({ onNavigate }: FavoritesPageProps) {
                     aria-label={t('toolShell.favoriteRemove')}
                     className="p-1 shrink-0 cursor-pointer"
                   >
-                    <Star className="w-4 h-4" fill="var(--accent-primary)" aria-hidden="true" />
+                    <Star className="w-4 h-4" fill="var(--accent-star)" stroke="#9a6b00" aria-hidden="true" />
                   </button>
                 </div>
 
@@ -92,7 +80,7 @@ export function FavoritesPage({ onNavigate }: FavoritesPageProps) {
                   onMouseEnter={() => prefetchTool(slug)}
                   onFocus={() => prefetchTool(slug)}
                   onClick={() => onNavigate(`/tools/${slug}/`)}
-                  className="inline-flex items-center gap-1 text-xs font-extrabold hover:underline cursor-pointer self-end"
+                  className="inline-flex items-center gap-1 text-sm font-medium text-[var(--ink-accent)] cursor-pointer self-end"
                 >
                   <span>Open</span>
                   <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />

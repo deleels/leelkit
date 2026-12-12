@@ -1,112 +1,146 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-12T05:33:18+00:00",
+  "generatedAt": "2026-12-12T07:27:09+00:00",
   "title": "Design System: LeelKit",
   "extensions": {
     "colorMeta": {
-      "aqua-gel": {
+      "ink": {
         "role": "primary",
-        "displayName": "Aqua Gel",
-        "canonical": "#7fd0ff",
+        "displayName": "Ink",
+        "canonical": "#0d2b3e",
         "tonalRamp": [
-          "#05263f",
-          "#0a4268",
-          "#105f94",
-          "#1a7fc2",
-          "#3fa3e6",
-          "#7fd0ff",
-          "#b3e3ff",
-          "#e6f6ff"
+          "#06151f",
+          "#0d2b3e",
+          "#1a4560",
+          "#2c6283",
+          "#4a83a6",
+          "#7aa8c4",
+          "#b3cfe0",
+          "#e6f0f6"
         ]
       },
-      "leaf-gel": {
+      "ink-accent": {
+        "role": "primary",
+        "displayName": "Ink Accent",
+        "canonical": "#1f6d8f",
+        "tonalRamp": [
+          "#082230",
+          "#0f3a50",
+          "#175470",
+          "#1f6d8f",
+          "#3f8eb0",
+          "#6fb0cc",
+          "#a9d2e3",
+          "#e2f1f7"
+        ]
+      },
+      "film-cyan": {
         "role": "secondary",
-        "displayName": "Leaf Gel",
-        "canonical": "#9be47a",
+        "displayName": "Film Cyan",
+        "canonical": "#9fe6ff",
         "tonalRamp": [
-          "#11300a",
-          "#1f5212",
-          "#2f7520",
-          "#46992f",
-          "#6fc152",
-          "#9be47a",
-          "#c4f0ae",
-          "#ecfbe4"
+          "#0a3a4a",
+          "#125a72",
+          "#1d7c9b",
+          "#3ba3c4",
+          "#6cc8e4",
+          "#9fe6ff",
+          "#c7f1ff",
+          "#effbff"
         ]
       },
-      "coral-gel": {
+      "film-mint": {
         "role": "secondary",
-        "displayName": "Coral Gel",
-        "canonical": "#ffa3a3",
+        "displayName": "Film Mint",
+        "canonical": "#c8f7dc",
         "tonalRamp": [
-          "#3d0b0b",
-          "#661616",
-          "#922626",
-          "#bd3c3c",
-          "#e86a6a",
-          "#ffa3a3",
-          "#ffcaca",
-          "#fff0f0"
+          "#0c3a20",
+          "#145a33",
+          "#1f7c48",
+          "#37a065",
+          "#6fc896",
+          "#c8f7dc",
+          "#ddfae9",
+          "#f3fdf7"
         ]
       },
-      "sky-top": {
+      "film-peach": {
+        "role": "secondary",
+        "displayName": "Film Peach",
+        "canonical": "#ffd2b8",
+        "tonalRamp": [
+          "#4a1e08",
+          "#723212",
+          "#9b4a20",
+          "#c46a3c",
+          "#e8956c",
+          "#ffd2b8",
+          "#ffe3d3",
+          "#fff6f0"
+        ]
+      },
+      "film-pink": {
+        "role": "secondary",
+        "displayName": "Film Pink",
+        "canonical": "#ffc2d8",
+        "tonalRamp": [
+          "#4a0c22",
+          "#721836",
+          "#9b284e",
+          "#c4446e",
+          "#e87598",
+          "#ffc2d8",
+          "#ffdbe8",
+          "#fff3f7"
+        ]
+      },
+      "sky-mid": {
         "role": "neutral",
         "displayName": "Sky",
-        "canonical": "#0b6fd8",
+        "canonical": "#bfe1f6",
         "tonalRamp": [
-          "#021a35",
-          "#04305f",
-          "#074a8e",
-          "#0b6fd8",
-          "#2f8ff0",
-          "#4fb0f5",
-          "#9fd6fb",
-          "#c9ecff"
+          "#0e3248",
+          "#1a4f70",
+          "#2e7199",
+          "#5297c2",
+          "#8ec9ee",
+          "#bfe1f6",
+          "#dcf0fa",
+          "#eef7fc"
         ]
       },
-      "ocean-ink": {
-        "role": "neutral",
-        "displayName": "Ocean Ink",
-        "canonical": "#0b2545",
-        "tonalRamp": [
-          "#0b2545",
-          "#1c3a5e",
-          "#2c4d72",
-          "#3a5675",
-          "#5c7a99",
-          "#8aa4bf",
-          "#bccde0",
-          "#e7eef6"
-        ]
-      },
-      "meadow-near": {
+      "meadow-light": {
         "role": "neutral",
         "displayName": "Meadow",
-        "canonical": "#3c9f32",
+        "canonical": "#dff0cf",
         "tonalRamp": [
-          "#0e2c0b",
-          "#174a12",
-          "#22691b",
-          "#3c9f32",
-          "#5fbf45",
-          "#8fd95a",
-          "#bfeca0",
-          "#ecfae0"
+          "#14300c",
+          "#22501a",
+          "#2f7d34",
+          "#5aa83e",
+          "#8fcf5a",
+          "#bfe4a0",
+          "#dff0cf",
+          "#f4faf2"
         ]
       }
     },
     "typographyMeta": {
-      "wordmark": {
-        "displayName": "Wordmark",
-        "purpose": "The LeelKit name in the sidebar, in gel text."
+      "display": {
+        "displayName": "Display",
+        "purpose": "The home headline."
       },
       "title": {
         "displayName": "Title",
-        "purpose": "The tool name in the top bar."
+        "purpose": "The tool name at the top of the tool page, and page titles."
       },
       "section": {
         "displayName": "Section",
-        "purpose": "About and Related tools headings."
+        "purpose": "Section headings, in sentence case."
+      },
+      "card-title": {
+        "displayName": "Card title",
+        "purpose": "Tool and category names on cards."
       },
       "body": {
         "displayName": "Body",
@@ -114,7 +148,7 @@
       },
       "label": {
         "displayName": "Label",
-        "purpose": "Field and group labels."
+        "purpose": "Sidebar group label and small field labels."
       },
       "data": {
         "displayName": "Data",
@@ -124,43 +158,57 @@
     "shadows": [
       {
         "name": "small",
-        "value": "0 1px 2px rgb(8 60 130 / 0.14), 0 2px 6px rgb(8 60 130 / 0.1)",
-        "purpose": "Gel buttons at rest, selects, nav rows."
+        "value": "0 1px 2px rgb(30 80 110 / 0.08), 0 4px 12px rgb(30 80 110 / 0.06)",
+        "purpose": "Panels and buttons at rest."
       },
       {
         "name": "medium",
-        "value": "0 4px 14px rgb(8 60 130 / 0.16), 0 1px 3px rgb(8 60 130 / 0.12)",
-        "purpose": "Glass panels and hovered buttons."
+        "value": "inset 0 1px 0 rgb(255 255 255 / 0.9), 0 10px 28px rgb(30 80 110 / 0.1)",
+        "purpose": "Raised panes."
       },
       {
         "name": "large",
-        "value": "0 14px 36px rgb(8 60 130 / 0.22), 0 2px 6px rgb(8 60 130 / 0.12)",
-        "purpose": "Dialogs and large glass panels."
+        "value": "inset 0 1px 0 rgb(255 255 255 / 0.9), 0 18px 40px rgb(30 80 110 / 0.12)",
+        "purpose": "Film panes and dialogs."
       },
       {
-        "name": "pressed",
-        "value": "inset 0 2px 4px rgb(0 40 100 / 0.22)",
-        "purpose": "Pressed gel controls."
+        "name": "card-hover",
+        "value": "inset 0 1px 0 rgb(255 255 255 / 0.9), 0 18px 36px rgb(30 80 110 / 0.14)",
+        "purpose": "Linked cards lifted 2px."
+      },
+      {
+        "name": "ink-button",
+        "value": "0 10px 24px rgb(13 43 62 / 0.25)",
+        "purpose": "The ink pill at rest."
       }
     ],
     "motion": [
       {
         "name": "ease-out-expo",
         "value": "cubic-bezier(0.16, 1, 0.3, 1)",
-        "purpose": "Button lift and press, drop-area response, sidebar collapse."
+        "purpose": "Button step and press, card lift, tab underline, sidebar collapse."
       },
       {
         "name": "duration-control",
-        "value": "160ms",
-        "purpose": "Control state changes."
+        "value": "220ms",
+        "purpose": "Button and card state changes."
       },
       {
-        "name": "bubble-rise",
-        "value": "26s to 54s linear, infinite",
-        "purpose": "Soap bubbles drifting up the sky; still under reduced motion."
+        "name": "duration-underline",
+        "value": "320ms",
+        "purpose": "Tab and link underlines drawing in."
+      },
+      {
+        "name": "hero-enter",
+        "value": "1000ms, staggered 110ms",
+        "purpose": "Each hero enters once on load; off under reduced motion."
       }
     ],
     "breakpoints": [
+      {
+        "name": "popup",
+        "value": "400px"
+      },
       {
         "name": "sm",
         "value": "640px"
@@ -174,139 +222,80 @@
         "value": "1024px"
       },
       {
-        "name": "popup",
-        "value": "400px"
+        "name": "xl",
+        "value": "1280px"
       }
     ]
   },
   "components": [
     {
-      "name": "Primary Gel Button",
+      "name": "Ink Pill Button",
       "kind": "button",
-      "refersTo": "button-primary",
-      "description": "Main action in a tool.",
-      "html": "<button class=\"ds-btn-primary\">Convert</button>",
-      "css": ".ds-btn-primary { font-family: 'Nunito Variable', system-ui, sans-serif; font-size: 14px; font-weight: 800; color: #0b2545; background-color: #7fd0ff; background-image: linear-gradient(to bottom, rgb(255 255 255 / 0.72) 0%, rgb(255 255 255 / 0.28) 49%, rgb(255 255 255 / 0) 50%, rgb(255 255 255 / 0.16) 100%); border: 1px solid rgb(10 70 140 / 0.38); border-radius: 10px; padding: 8px 16px; box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.85), inset 0 -1px 2px rgb(0 40 100 / 0.14), 0 1px 2px rgb(8 60 130 / 0.14), 0 2px 6px rgb(8 60 130 / 0.1); cursor: pointer; transition: transform 160ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 160ms cubic-bezier(0.16, 1, 0.3, 1), filter 160ms ease; } .ds-btn-primary:hover { transform: translateY(-1px); filter: brightness(1.04) saturate(1.08); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.9), 0 4px 14px rgb(8 60 130 / 0.16); } .ds-btn-primary:active { transform: translateY(1px); box-shadow: inset 0 2px 4px rgb(0 40 100 / 0.22); } .ds-btn-primary:focus-visible { outline: 3px solid #1673d9; outline-offset: 2px; }"
+      "refersTo": "button-ink",
+      "description": "The one strong action on a screen.",
+      "html": "<button class=\"ds-btn-ink\">Choose file</button>",
+      "css": ".ds-btn-ink { font-family: 'Plus Jakarta Sans Variable', system-ui, sans-serif; font-size: 15px; font-weight: 600; color: #fff; background: #0d2b3e; border: 0; border-radius: 999px; padding: 13px 22px; box-shadow: 0 10px 24px rgb(13 43 62 / 0.25); cursor: pointer; transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 220ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-btn-ink:hover { transform: translateY(-2px); box-shadow: 0 14px 30px rgb(13 43 62 / 0.3); } .ds-btn-ink:active { transform: translateY(1px) scale(0.98); }"
     },
     {
-      "name": "Success Gel Button",
-      "kind": "button",
-      "refersTo": "button-success",
-      "description": "Choose a file or confirm.",
-      "html": "<button class=\"ds-btn-success\">Choose image</button>",
-      "css": ".ds-btn-success { font-family: 'Nunito Variable', system-ui, sans-serif; font-size: 14px; font-weight: 800; color: #0b2545; background-color: #9be47a; background-image: linear-gradient(to bottom, rgb(255 255 255 / 0.72) 0%, rgb(255 255 255 / 0.28) 49%, rgb(255 255 255 / 0) 50%, rgb(255 255 255 / 0.16) 100%); border: 1px solid rgb(10 70 140 / 0.38); border-radius: 10px; padding: 8px 16px; box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.85), inset 0 -1px 2px rgb(0 40 100 / 0.14), 0 1px 2px rgb(8 60 130 / 0.14), 0 2px 6px rgb(8 60 130 / 0.1); cursor: pointer; transition: transform 160ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 160ms cubic-bezier(0.16, 1, 0.3, 1), filter 160ms ease; } .ds-btn-success:hover { transform: translateY(-1px); filter: brightness(1.04) saturate(1.08); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.9), 0 4px 14px rgb(8 60 130 / 0.16); } .ds-btn-success:active { transform: translateY(1px); box-shadow: inset 0 2px 4px rgb(0 40 100 / 0.22); } .ds-btn-success:focus-visible { outline: 3px solid #1673d9; outline-offset: 2px; }"
-    },
-    {
-      "name": "Danger Gel Button",
-      "kind": "button",
-      "refersTo": "button-danger",
-      "description": "Destructive actions.",
-      "html": "<button class=\"ds-btn-danger\">Clear all</button>",
-      "css": ".ds-btn-danger { font-family: 'Nunito Variable', system-ui, sans-serif; font-size: 14px; font-weight: 800; color: #0b2545; background-color: #ffa3a3; background-image: linear-gradient(to bottom, rgb(255 255 255 / 0.72) 0%, rgb(255 255 255 / 0.28) 49%, rgb(255 255 255 / 0) 50%, rgb(255 255 255 / 0.16) 100%); border: 1px solid rgb(10 70 140 / 0.38); border-radius: 10px; padding: 8px 16px; box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.85), inset 0 -1px 2px rgb(0 40 100 / 0.14), 0 1px 2px rgb(8 60 130 / 0.14), 0 2px 6px rgb(8 60 130 / 0.1); cursor: pointer; transition: transform 160ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 160ms cubic-bezier(0.16, 1, 0.3, 1), filter 160ms ease; } .ds-btn-danger:hover { transform: translateY(-1px); filter: brightness(1.04) saturate(1.08); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.9), 0 4px 14px rgb(8 60 130 / 0.16); } .ds-btn-danger:active { transform: translateY(1px); box-shadow: inset 0 2px 4px rgb(0 40 100 / 0.22); } .ds-btn-danger:focus-visible { outline: 3px solid #1673d9; outline-offset: 2px; }"
-    },
-    {
-      "name": "Glass Button",
+      "name": "Glass Pill Button",
       "kind": "button",
       "refersTo": "button-glass",
-      "description": "Neutral secondary action.",
-      "html": "<button class=\"ds-btn-glass\">Load sample</button>",
-      "css": ".ds-btn-glass { font-family: 'Nunito Variable', system-ui, sans-serif; font-size: 14px; font-weight: 800; color: #0b2545; background-color: rgb(255 255 255 / 0.95); background-image: linear-gradient(to bottom, rgb(255 255 255 / 0.72) 0%, rgb(255 255 255 / 0.28) 49%, rgb(255 255 255 / 0) 50%, rgb(255 255 255 / 0.16) 100%); border: 1px solid rgb(10 70 140 / 0.38); border-radius: 10px; padding: 8px 16px; box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.85), inset 0 -1px 2px rgb(0 40 100 / 0.14), 0 1px 2px rgb(8 60 130 / 0.14), 0 2px 6px rgb(8 60 130 / 0.1); cursor: pointer; transition: transform 160ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 160ms cubic-bezier(0.16, 1, 0.3, 1), filter 160ms ease; } .ds-btn-glass:hover { transform: translateY(-1px); filter: brightness(1.04) saturate(1.08); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.9), 0 4px 14px rgb(8 60 130 / 0.16); } .ds-btn-glass:active { transform: translateY(1px); box-shadow: inset 0 2px 4px rgb(0 40 100 / 0.22); } .ds-btn-glass:focus-visible { outline: 3px solid #1673d9; outline-offset: 2px; }"
+      "description": "The secondary action beside the ink pill.",
+      "html": "<button class=\"ds-btn-glass\">Paste</button>",
+      "css": ".ds-btn-glass { font-family: 'Plus Jakarta Sans Variable', system-ui, sans-serif; font-size: 15px; font-weight: 500; color: #0d2b3e; background: rgb(255 255 255 / 0.6); border: 0; border-radius: 999px; padding: 13px 22px; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.9), 0 6px 18px rgb(30 80 110 / 0.1); backdrop-filter: blur(12px); cursor: pointer; transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-btn-glass:hover { transform: translateY(-2px); background: rgb(255 255 255 / 0.78); }"
     },
     {
       "name": "Mode Tabs",
-      "kind": "nav",
+      "kind": "tabs",
       "refersTo": "mode-tab",
-      "description": "One pill per mode; the active one is aqua gel.",
-      "html": "<nav class=\"ds-tabs\"><a class=\"ds-tab\" href=\"#\">Image Format Converter</a><a class=\"ds-tab ds-tab-active\" href=\"#\" aria-current=\"page\">PNG to JPG Converter</a><a class=\"ds-tab\" href=\"#\">JPG to PNG Converter</a></nav>",
-      "css": ".ds-tabs { display: flex; gap: 8px; flex-wrap: wrap; font-family: 'Nunito Variable', system-ui, sans-serif; } .ds-tab { display: inline-block; padding: 6px 14px; border-radius: 999px; font-size: 14px; font-weight: 700; color: #0b2545; text-decoration: none; background-color: rgb(255 255 255 / 0.95); background-image: linear-gradient(to bottom, rgb(255 255 255 / 0.72) 0%, rgb(255 255 255 / 0.28) 49%, rgb(255 255 255 / 0) 50%, rgb(255 255 255 / 0.16) 100%); border: 1px solid rgb(10 70 140 / 0.38); box-shadow: 0 1px 2px rgb(8 60 130 / 0.14), 0 2px 6px rgb(8 60 130 / 0.1); } .ds-tab:hover { transform: translateY(-1px); } .ds-tab:focus-visible { outline: 3px solid #1673d9; outline-offset: 2px; } .ds-tab-active { background-color: #7fd0ff; font-weight: 800; }"
+      "description": "Underline tabs, one link per mode; the line draws from the left.",
+      "html": "<nav class=\"ds-tabs\"><a class=\"ds-tab\" aria-current=\"page\" href=\"#\">Compress</a><a class=\"ds-tab\" href=\"#\">Resize</a><a class=\"ds-tab\" href=\"#\">Convert</a></nav>",
+      "css": ".ds-tabs { display: flex; gap: 26px; border-bottom: 1px solid rgb(13 43 62 / 0.1); font-family: 'Plus Jakarta Sans Variable', system-ui, sans-serif; } .ds-tab { position: relative; padding: 4px 0 13px; color: #3d5a6c; font-size: 15px; font-weight: 500; text-decoration: none; } .ds-tab::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: #0d2b3e; transform: scaleX(0); transform-origin: left; transition: transform 320ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-tab:hover::after { transform: scaleX(0.35); } .ds-tab[aria-current] { color: #0d2b3e; font-weight: 700; } .ds-tab[aria-current]::after { transform: scaleX(1); }"
+    },
+    {
+      "name": "Film Pane",
+      "kind": "surface",
+      "refersTo": "panel-film",
+      "description": "Large glass pane with the thin-film rim.",
+      "html": "<div class=\"ds-film\">Options</div>",
+      "css": ".ds-film { position: relative; isolation: isolate; font-family: 'Plus Jakarta Sans Variable', system-ui, sans-serif; color: #0d2b3e; padding: 24px; border-radius: 24px; background: linear-gradient(160deg, rgb(255 255 255 / 0.74), rgb(255 255 255 / 0.46)); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.9), 0 18px 40px rgb(30 80 110 / 0.12); backdrop-filter: blur(20px) saturate(1.3); } .ds-film::before { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; padding: 1px; background: conic-gradient(from 200deg, #9fe6ff, #c8f7dc, #fff1b8, #ffd2b8, #ffc2d8, #9fe6ff); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; }"
     },
     {
       "name": "Glass Panel",
-      "kind": "card",
+      "kind": "surface",
       "refersTo": "panel",
-      "description": "Container for a tool's work areas.",
-      "html": "<section class=\"ds-panel\"><h3 class=\"ds-panel-title\">Original</h3><p class=\"ds-panel-body\">Choose an image or click Load sample image.</p></section>",
-      "css": ".ds-panel { font-family: 'Nunito Variable', system-ui, sans-serif; color: #0b2545; padding: 16px; border-radius: 16px; background-color: rgb(255 255 255 / 0.84); background-image: linear-gradient(to bottom, rgb(255 255 255 / 0.55), rgb(255 255 255 / 0) 60%); background-size: 100% 120px; background-repeat: no-repeat; border: 1px solid rgb(255 255 255 / 0.9); box-shadow: inset 0 0 0 1px rgb(28 98 170 / 0.24), 0 4px 14px rgb(8 60 130 / 0.16), 0 1px 3px rgb(8 60 130 / 0.12); } .ds-panel-title { margin: 0 0 6px; font-size: 12px; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; } .ds-panel-body { margin: 0; font-size: 14px; color: #3a5675; }"
+      "description": "The everyday pane.",
+      "html": "<div class=\"ds-panel\">Result</div>",
+      "css": ".ds-panel { font-family: 'Plus Jakarta Sans Variable', system-ui, sans-serif; color: #0d2b3e; padding: 16px; border-radius: 18px; border: 1px solid rgb(255 255 255 / 0.85); background: rgb(255 255 255 / 0.72) linear-gradient(160deg, rgb(255 255 255 / 0.74), rgb(255 255 255 / 0.46)); box-shadow: inset 0 0 0 1px rgb(13 43 62 / 0.1), 0 1px 2px rgb(30 80 110 / 0.08), 0 4px 12px rgb(30 80 110 / 0.06); }"
     },
     {
-      "name": "Text Input",
+      "name": "Input",
       "kind": "input",
       "refersTo": "input",
-      "description": "Single-line field inside a tool.",
-      "html": "<input class=\"ds-input\" placeholder=\"Filter tools in PDF\" />",
-      "css": ".ds-input { font-family: 'Nunito Variable', system-ui, sans-serif; width: 100%; font-size: 15px; color: #0b2545; background-color: rgb(255 255 255 / 0.95); border: 1px solid rgb(20 82 150 / 0.42); border-radius: 10px; padding: 9px 12px; box-shadow: inset 0 1px 3px rgb(8 60 130 / 0.12); } .ds-input::placeholder { color: #3a5675; } .ds-input:focus { outline: none; border-color: #1673d9; box-shadow: inset 0 1px 3px rgb(8 60 130 / 0.12), 0 0 0 3px rgb(127 208 255 / 0.5); }"
+      "description": "Text input.",
+      "html": "<input class=\"ds-input\" placeholder=\"Filter tools\">",
+      "css": ".ds-input { font-family: 'Plus Jakarta Sans Variable', system-ui, sans-serif; font-size: 15px; color: #0d2b3e; background: rgb(255 255 255 / 0.78); border: 0; border-radius: 14px; padding: 10px 14px; box-shadow: inset 0 0 0 1px rgb(13 43 62 / 0.2); } .ds-input:focus { outline: none; background: #fff; box-shadow: inset 0 0 0 1.5px #1f6d8f, 0 0 0 4px rgb(159 230 255 / 0.45); }"
     },
     {
-      "name": "Category Gel Bubble",
-      "kind": "custom",
+      "name": "Sidebar Row",
+      "kind": "navigation",
       "refersTo": "nav-row-active",
-      "description": "Round gel icon in a category's color.",
-      "html": "<span class=\"ds-bubble\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z\"/><path d=\"M14 2v4a2 2 0 0 0 2 2h4\"/></svg></span>",
-      "css": ".ds-bubble { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 999px; color: #0b2545; background-color: #ffa3a3; background-image: radial-gradient(circle at 50% 0%, rgb(255 255 255 / 0.85) 0 30%, rgb(255 255 255 / 0) 55%), radial-gradient(circle at 50% 120%, rgb(255 255 255 / 0.45), rgb(255 255 255 / 0) 55%); border: 1px solid rgb(10 70 140 / 0.3); box-shadow: inset 0 -2px 4px rgb(0 40 100 / 0.18), 0 1px 3px rgb(8 60 130 / 0.2); }"
+      "description": "Sidebar row; the current one is white glass.",
+      "html": "<a class=\"ds-nav-row\" aria-current=\"page\">Images</a>",
+      "css": ".ds-nav-row { display: flex; gap: 10px; align-items: center; font-family: 'Plus Jakarta Sans Variable', system-ui, sans-serif; font-size: 14px; color: #0d2b3e; padding: 6px 8px; border-radius: 12px; } .ds-nav-row:hover { background: rgb(255 255 255 / 0.5); } .ds-nav-row[aria-current] { background: rgb(255 255 255 / 0.85); box-shadow: 0 4px 14px rgb(30 80 110 / 0.08); font-weight: 600; }"
     }
   ],
   "narrative": {
-    "northStar": "Neo Frutiger Aero",
-    "overview": "LeelKit sits under a clear Y2K sky. A deep aqua sky fades to pale blue over a green meadow, with soft clouds tinted blush and lilac. Every work area is a pane of frosted glass floating over that sky, and every control is a pill of glossy gel. The look borrows the glossy, rounded, optimistic interfaces of the mid-2000s and the bubble-and-glass posters of the Neo Frutiger Aero revival. The main reference is a poster with water-balloon lettering, soap bubbles and a meadow under a bright sky.\n\nThe tool page is a working screen first. Navigation, tabs, inputs and buttons stay standard web controls, and the world reaches them only through palette, type, gloss and the drifting bubbles. People open LeelKit to finish one document task. The sky has to make that task pleasant, never slower.\n\nThe overhaul replaced a neo-brutalist look: black 2px borders, hard offset shadows, flat bright fills and uppercase monospace labels. None of that returns. The system also refuses a grey SaaS dashboard, an ad-heavy converter site and a dense developer-tool look.",
-    "keyCharacteristics": [
-      "A fixed sky backdrop with a drawn meadow and drifting soap bubbles behind the whole app.",
-      "Frosted glass panes with a white highlight edge, a soft top gloss and a blue-tinted drop shadow.",
-      "Gel controls in light colors, with a hard gloss line at half height.",
-      "Nunito, a rounded sans, in deep ocean navy.",
-      "A night theme in deep ocean blue with dark glass."
-    ],
+    "northStar": "Glass Garden",
+    "summary": "A pale spring sky over a meadow. Work areas are clear glass panes; large panes carry a thin-film rim. Glass renders on grass carry the pictures. Ink is a deep teal-navy and Plus Jakarta Sans is the only interface face. Light theme only, no violet.",
     "rules": [
-      {
-        "name": "The Light Gel Rule",
-        "body": "Every gel fill is light enough for Ocean Ink or #111111 text at more than 7:1. Never put white text on a gel.",
-        "section": "colors"
-      },
-      {
-        "name": "The Glass Text Rule",
-        "body": "Harbor Muted is for text inside glass. Text that sits straight on the sky uses `--ink-on-sky` (Ocean Ink in light, #cfe4f5 at night).",
-        "section": "colors"
-      },
-      {
-        "name": "The Category Bubble Rule",
-        "body": "A category color appears only in that category's icon bubble, never as a panel fill.",
-        "section": "colors"
-      },
-      {
-        "name": "The Mono Means Data Rule",
-        "body": "Monospace is for code, data and measurements. Labels, headings and navigation use Nunito.",
-        "section": "typography"
-      },
-      {
-        "name": "The Gel Text Rule",
-        "body": "Gradient gel lettering is for the LeelKit wordmark only. Headings and labels use solid Ocean Ink.",
-        "section": "typography"
-      },
-      {
-        "name": "The No Offset Rule",
-        "body": "Hard offset shadows (`4px 4px 0`) belong to the old look and are never used.",
-        "section": "elevation"
-      },
-      {
-        "name": "The Blur Budget Rule",
-        "body": "Backdrop blur is on the sidebar, top bar, dialogs, large panels and the drop overlay only. Ordinary panels use a translucent fill without blur, because hundreds of them can be on screen.",
-        "section": "elevation"
-      }
-    ],
-    "dos": [
-      "**Do** put work areas on glass (`.jk-surface`) and actions on gel (`.jk-tactile-sm` with a `--accent-*` background).",
-      "**Do** use Ocean Ink (#0b2545) or #111111 for text on every gel.",
-      "**Do** use the `--cat-*` color only in that category's icon bubble.",
-      "**Do** keep controls standard: buttons, tabs, selects and inputs that look and behave like web controls.",
-      "**Do** check every screen at 400px wide for the extension popup.",
-      "**Do** hold the bubbles still under reduced motion."
-    ],
-    "donts": [
-      "**Don't** use black 2px borders, hard offset shadows or flat bright fills from the old look.",
-      "**Don't** use white text on a gel.",
-      "**Don't** set labels or headings in uppercase monospace.",
-      "**Don't** add backdrop blur to ordinary panels.",
-      "**Don't** use gradient text anywhere except the wordmark.",
-      "**Don't** add eyebrow labels above headings."
+      "The No Violet Rule: no violet or lavender in the page's own design.",
+      "The Light Fill Rule: every accent fill takes Ink text; white text only on the ink pill.",
+      "The Mono Means Data Rule: monospace for code and measurements only.",
+      "The Sentence Case Rule: headings, buttons and navigation in sentence case, no eyebrows.",
+      "The No Offset Rule: no hard offset shadows.",
+      "The Blur Budget Rule: blur only on shell, film panes, dialogs, glass pills and the drop overlay.",
+      "One ink pill per screen."
     ]
   }
 }

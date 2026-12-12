@@ -275,7 +275,7 @@ export function QueryStringBuilderTool() {
         <div className="space-y-2">
           <div className="flex items-center justify-between">
             <span className="font-mono-jk text-xs font-extrabold uppercase">Parameters</span>
-            <button type="button" onClick={() => setRows((p) => [...p, { key: '', value: '' }])} className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold bg-[var(--accent-lavender)] text-[#111111] jk-tactile-sm cursor-pointer" style={{ borderRadius: 'var(--radius-sm)' }}>
+            <button type="button" onClick={() => setRows((p) => [...p, { key: '', value: '' }])} className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold bg-[var(--accent-peach)] text-[#111111] jk-tactile-sm cursor-pointer" style={{ borderRadius: 'var(--radius-sm)' }}>
               <Plus className="w-3.5 h-3.5" aria-hidden="true" /> Add Param
             </button>
           </div>
@@ -439,7 +439,7 @@ export function HttpHeadersReferenceTool() {
             <div className="flex items-center gap-2 flex-wrap">
               <span className="font-mono-jk text-sm font-extrabold">{h.name}</span>
               <span className="jk-pill bg-[var(--bg-subtle)] text-[10px]">{h.direction}</span>
-              <span className="jk-pill bg-[var(--accent-lavender)] text-[#111111] text-[10px]">{h.category}</span>
+              <span className="jk-pill bg-[var(--accent-peach)] text-[#111111] text-[10px]">{h.category}</span>
             </div>
             <p className="text-xs text-[var(--ink-muted)]">{h.description}</p>
             <code className="block p-2 bg-[var(--bg-subtle)] font-mono-jk text-xs break-all" style={{ borderRadius: 'var(--radius-sm)' }}>{h.example}</code>

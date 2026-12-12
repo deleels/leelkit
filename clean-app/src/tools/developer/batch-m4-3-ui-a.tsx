@@ -400,7 +400,7 @@ export function CurlConverterTool({ initialText }: { initialText?: string }) {
     <div className="max-w-7xl mx-auto space-y-4">
       <div className="p-3 jk-surface flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <button type="button" onClick={() => setCurlInput(SAMPLE_CURL)} className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-[var(--accent-lavender)] text-[#111111] jk-tactile-sm cursor-pointer" style={{ borderRadius: 'var(--radius-sm)' }}>
+          <button type="button" onClick={() => setCurlInput(SAMPLE_CURL)} className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-[var(--accent-peach)] text-[#111111] jk-tactile-sm cursor-pointer" style={{ borderRadius: 'var(--radius-sm)' }}>
             <Play className="w-3.5 h-3.5" aria-hidden="true" /><span>Load Sample</span>
           </button>
           <button type="button" onClick={() => setCurlInput('')} className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold bg-[var(--surface)] jk-tactile-sm cursor-pointer" style={{ borderRadius: 'var(--radius-sm)' }}>

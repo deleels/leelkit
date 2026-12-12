@@ -46,7 +46,7 @@ export function Sidebar({
     onCloseDrawer?.();
   };
 
-  const renderCategoryRow = (catId: CategoryId, accent: string) => {
+  const renderCategoryRow = (catId: CategoryId) => {
     const tools = getToolsByCategory(catId);
     const isCurrentCategory =
       (route.kind === 'category' && route.category === catId) || expandedCat === catId;
@@ -67,15 +67,10 @@ export function Sidebar({
           aria-expanded={isExpanded}
           title={collapsed ? t(`categories.${catId}.name`) : undefined}
           data-active={isCurrentCategory ? 'true' : 'false'}
-          className="jk-nav-row w-full flex items-center justify-between gap-2 px-2 py-1.5 text-sm font-semibold cursor-pointer"
+          className="jk-nav-row w-full flex items-center justify-between gap-2 px-2 py-1.5 text-sm font-medium cursor-pointer"
         >
           <span className="flex items-center gap-2.5 min-w-0">
-            <span
-              className="jk-gel-bubble w-7 h-7"
-              style={{ '--gel': accent } as React.CSSProperties}
-            >
-              <CategoryIcon category={catId} className="w-3.5 h-3.5" />
-            </span>
+            <CategoryIcon category={catId} className="w-7 h-7" />
             {!collapsed && (
               <span className="truncate">{t(`categories.${catId}.name`)}</span>
             )}
@@ -106,9 +101,9 @@ export function Sidebar({
                   onMouseEnter={() => prefetchTool(tool.slug)}
                   onFocus={() => prefetchTool(tool.slug)}
                   onClick={() => navigateAndClose(`/tools/${tool.slug}/`)}
-                  className="block w-full text-start text-xs py-1 px-2 rounded cursor-pointer truncate hover:underline"
+                  className="block w-full text-start text-xs py-1 px-2 rounded-lg cursor-pointer truncate jk-link"
                   style={{
-                    fontWeight: activeTool ? 800 : 500,
+                    fontWeight: activeTool ? 700 : 500,
                     backgroundColor: activeTool ? 'var(--surface)' : 'transparent'
                   }}
                 >
@@ -119,7 +114,7 @@ export function Sidebar({
             <button
               type="button"
               onClick={() => navigateAndClose(`/${catId}/`)}
-              className="block w-full text-start text-xs font-bold text-[var(--accent-blue)] py-1 px-2 cursor-pointer hover:underline"
+              className="block w-full text-start text-xs font-semibold text-[var(--accent-blue)] py-1 px-2 cursor-pointer"
             >
               {tools.length > 0
                 ? t('nav.allCount', { count: tools.length })
@@ -137,7 +132,7 @@ export function Sidebar({
 
   return (
     <aside
-      className={compactDrawer ? 'flex flex-col h-full bg-[var(--bg-subtle)]' : 'jk-sidebar'}
+      className={compactDrawer ? 'flex flex-col h-full bg-[var(--sky-haze)]' : 'jk-sidebar'}
       data-collapsed={collapsed ? 'true' : 'false'}
       aria-label="Primary navigation"
     >
@@ -151,17 +146,15 @@ export function Sidebar({
           onClick={() => navigateAndClose('/')}
           className="flex items-center gap-2.5 min-w-0 cursor-pointer text-start"
         >
-          <span className="jk-gel-bubble w-9 h-9 p-1.5">
-            <img
-              src={resolveAssetUrl('icon.svg')}
-              alt="LeelKit"
-              width={24}
-              height={24}
-              className="w-6 h-6"
-            />
-          </span>
+          <img
+            src={resolveAssetUrl('assets/glass/icons/app-192.png')}
+            alt=""
+            width={36}
+            height={36}
+            className="jk-glass-icon w-9 h-9"
+          />
           {!collapsed && (
-            <span className="jk-gel-text text-2xl leading-none truncate">
+            <span className="text-xl font-extrabold tracking-[-0.02em] leading-none truncate">
               {t('nav.brand')}
             </span>
           )}
@@ -193,8 +186,7 @@ export function Sidebar({
             onCloseDrawer?.();
           }}
           aria-label={t('nav.searchPlaceholder')}
-          className="w-full flex items-center justify-between gap-2 px-3 py-2 text-xs font-semibold bg-[var(--surface-raised)] text-[var(--ink)] jk-tactile-sm cursor-pointer"
-          style={{ borderRadius: 'var(--radius-pill)' }}
+          className="w-full flex items-center justify-between gap-2 px-3.5 py-2.5 text-sm text-[var(--ink-muted)] rounded-full bg-white/65 shadow-[inset_0_0_0_1px_var(--line)] hover:bg-white/85 transition-colors cursor-pointer"
         >
           <span className="flex items-center gap-2 min-w-0">
             <Search className="w-4 h-4 shrink-0" aria-hidden="true" />
@@ -215,7 +207,7 @@ export function Sidebar({
           <button
             type="button"
             onClick={() => navigateAndClose('/')}
-            className="jk-nav-row w-full flex items-center gap-2.5 px-2.5 py-2 text-sm font-bold cursor-pointer"
+            className="jk-nav-row w-full flex items-center gap-2.5 px-2.5 py-2 text-sm font-medium cursor-pointer"
             data-active={String(route.kind === 'home')}
             title={collapsed ? t('nav.home') : undefined}
           >
@@ -225,7 +217,7 @@ export function Sidebar({
           <button
             type="button"
             onClick={() => navigateAndClose('/recent/')}
-            className="jk-nav-row w-full flex items-center gap-2.5 px-2.5 py-2 text-sm font-bold cursor-pointer"
+            className="jk-nav-row w-full flex items-center gap-2.5 px-2.5 py-2 text-sm font-medium cursor-pointer"
             data-active={String(route.kind === 'recent')}
             title={collapsed ? t('nav.recent') : undefined}
           >
@@ -235,7 +227,7 @@ export function Sidebar({
           <button
             type="button"
             onClick={() => navigateAndClose('/favorites/')}
-            className="jk-nav-row w-full flex items-center gap-2.5 px-2.5 py-2 text-sm font-bold cursor-pointer"
+            className="jk-nav-row w-full flex items-center gap-2.5 px-2.5 py-2 text-sm font-medium cursor-pointer"
             data-active={String(route.kind === 'favorites')}
             title={collapsed ? t('nav.favorites') : undefined}
           >
@@ -246,13 +238,13 @@ export function Sidebar({
 
         <div className="pt-1 space-y-1">
           {!collapsed && (
-            <div className="px-2.5 pb-1 text-xs font-extrabold text-[var(--ink-muted)]">
+            <div className="px-2.5 pt-2 pb-1 text-xs font-semibold tracking-[0.08em] uppercase text-[var(--ink-muted)]">
               {t('nav.toolsHeading')}
             </div>
           )}
-          {firstSix.map((meta) => renderCategoryRow(meta.id, meta.accentVar))}
+          {firstSix.map((meta) => renderCategoryRow(meta.id))}
 
-          {remainingSix.map((meta) => renderCategoryRow(meta.id, meta.accentVar))}
+          {remainingSix.map((meta) => renderCategoryRow(meta.id))}
         </div>
       </nav>
 
@@ -265,7 +257,7 @@ export function Sidebar({
         <button
           type="button"
           onClick={() => navigateAndClose('/privacy/')}
-          className="jk-nav-row w-full flex items-center gap-2.5 px-2.5 py-1.5 text-xs font-bold cursor-pointer"
+          className="jk-nav-row w-full flex items-center gap-2.5 px-2.5 py-1.5 text-xs font-medium cursor-pointer"
           data-active={String(route.kind === 'privacy')}
           title={collapsed ? t('nav.privacy') : undefined}
         >
@@ -276,7 +268,7 @@ export function Sidebar({
         <button
           type="button"
           onClick={() => navigateAndClose('/settings/')}
-          className="jk-nav-row w-full flex items-center gap-2.5 px-2.5 py-1.5 text-xs font-bold cursor-pointer"
+          className="jk-nav-row w-full flex items-center gap-2.5 px-2.5 py-1.5 text-xs font-medium cursor-pointer"
           data-active={String(route.kind === 'settings')}
           title={collapsed ? t('nav.settings') : undefined}
         >

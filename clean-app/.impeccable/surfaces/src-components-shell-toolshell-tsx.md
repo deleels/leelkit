@@ -16,14 +16,14 @@ Constraints: works at Chrome extension popup width (about 400px); English and In
 
 ## Direction contract
 
-THESIS: The tool page is a clear Y2K sky. Every work area is a pane of glossy water-glass floating over sky and meadow. It refuses the grey SaaS panel, the ad-site converter and the old neo-brutalist ink boxes.
+THESIS: The tool page is a Glass Garden. Work areas are clear glass panes resting on a pale spring sky that fades to meadow haze. It refuses the grey SaaS panel, the ad-site converter, the old neo-brutalist ink boxes and the rejected Aero gel pass.
 
-OWN-WORLD: Fixed sky ground from deep aqua at the top to pale sky, a drawn meadow hill at the bottom, and white clouds tinted pink and lavender. Panels are frosted white glass with a white highlight edge, a top gloss and a soft blue drop shadow. Controls are pill-shaped gel buttons in light aqua, leaf green, citrus orange, coral pink and lavender, each with a white gloss on the top half. Type is Nunito, a rounded humanist sans, in deep-ocean navy. Night theme: deep ocean blue with dark glass.
+OWN-WORLD: Fixed ground gradient from pale sky (#bfe1f6) to meadow haze (#dff0cf). Panels are clear white glass with a white rim; large panes carry a 1px thin-film rim (cyan, mint, butter, peach, pink, no violet). Ink is #0d2b3e. One ink pill per screen; glass pills beside it. Plus Jakarta Sans only. Full-colour glass icons for categories and crystal sculptures on category cards. Light theme only.
 
-STORY: The visitor opens a tool from the home page, sees the mode tabs and the drop area at once, drops a file, sets options and downloads. The status bar says in plain words that the file stayed on the device.
+STORY: The visitor opens a tool from the home page, reads its name and one line, picks a mode from the underline tabs, drops a file, sets options and downloads. The film status pill says the file stayed on the device.
 
-FIRST VIEWPORT: Frosted glass sidebar (248px) on the left with the gel LeelKit wordmark, search, Home, Recent, Favorites and twelve categories with gel icon bubbles. Frosted glass top bar with the category bubble, tool name, favorite, language and theme. Main area: gel pill mode tabs (active tab is aqua gel), then the tool's own glass panels with the aqua gel primary action. At 400px the sidebar folds into the menu button, tabs scroll sideways and panels stack.
+FIRST VIEWPORT: Glass sidebar (256px) with the glass app icon, LeelKit in Plus Jakarta Sans 800, a pill search, Home, Recent, Favorites and twelve categories with glass icons. Glass top bar with the category icon and name, the tool name, favourite, Related, language, Local and settings. Main area: the tool name at title size with one line under it, underline mode tabs, then the tool's own glass panes. At 400px the sidebar folds into the menu button, tabs scroll sideways, panes stack and a floating film bottom bar appears.
 
-FORM: seed: none (pinned) "Neo Frutiger Aero. Core Elements: Aqua blues, semi-transparent bubbles, gloss overlays, friendly icons, rounded UI." "i like all of the But I really like the leftmost of the image" "it doesnt have to be the lefmost, its just have the most weight". Signature move: glossy water-balloon gel on the wordmark and category icons, with soap bubbles drifting slowly up the sky behind the panels; reduced motion holds them still.
+FORM: seed: none (pinned) "how about more like second or the third image. the font too" "No combo, just use plus jakarta sans" plus the user's glass renders and icons. Signature move: the thin-film rim on large glass panes, and the underline tab that draws in from the left.
 
 FINISH: "unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance"

@@ -19,7 +19,6 @@ import { useT } from '../../i18n';
 import { recordRecentTool, toggleFavorite, useFavorites } from '../../state/favorites-recents';
 import {
   fileMatchesTool,
-  getCategoryMeta,
   getModeDefinition,
   getRelatedTools,
   loadToolComponent,
@@ -67,13 +66,12 @@ class ToolErrorBoundary extends Component<
     if (this.state.error) {
       return (
         <div className="p-6 jk-surface space-y-2">
-          <h2 className="text-base font-extrabold">Local execution error</h2>
+          <h2 className="text-base font-bold">Local execution error</h2>
           <p className="text-sm text-[var(--ink-muted)]">{this.state.error.message}</p>
           <button
             type="button"
             onClick={() => this.setState({ error: null })}
-            className="px-3 py-1.5 text-xs font-bold bg-[var(--accent-primary)] text-[#111111] jk-tactile-sm cursor-pointer"
-            style={{ borderRadius: 'var(--radius-sm)' }}
+            className="jk-btn-ink !py-2 !px-4 text-sm"
           >
             Reset workspace
           </button>
@@ -93,29 +91,20 @@ export function ToolTopBarHeader({ tool, onNavigate }: ToolHeaderBarProps) {
   const { t, toolMeta } = useT();
   const favorites = useFavorites();
   const starred = favorites.includes(tool.slug);
-  const catMeta = getCategoryMeta(tool.category);
   const meta = toolMeta(tool.slug);
 
   return (
-    <div className="flex items-center gap-2.5 min-w-0">
+    <div className="flex items-center gap-2 min-w-0">
       <button
         type="button"
         onClick={() => onNavigate(`/${tool.category}/`)}
-        title={t(`categories.${tool.category}.name`)}
-        className="jk-gel-bubble w-9 h-9 cursor-pointer"
-        style={{ '--gel': catMeta.accentVar } as React.CSSProperties}
+        className="flex items-center gap-2 min-w-0 text-sm text-[var(--ink-muted)] cursor-pointer"
       >
-        <CategoryIcon category={tool.category} className="w-4 h-4" />
+        <CategoryIcon category={tool.category} className="w-7 h-7" />
+        <span className="jk-link truncate">{t(`categories.${tool.category}.name`)}</span>
       </button>
-
-      <div className="min-w-0">
-        <div className="text-xs font-bold text-[var(--ink-muted)] leading-none">
-          {t(`categories.${tool.category}.name`)}
-        </div>
-        <h1 className="text-base sm:text-lg font-black tracking-tight leading-tight max-sm:line-clamp-2 sm:truncate">
-          {meta.name}
-        </h1>
-      </div>
+      <span className="text-sm text-[var(--ink-muted)] max-sm:hidden" aria-hidden="true">/</span>
+      <span className="text-sm font-semibold truncate max-sm:hidden">{meta.name}</span>
 
       <button
         type="button"
@@ -123,12 +112,12 @@ export function ToolTopBarHeader({ tool, onNavigate }: ToolHeaderBarProps) {
         aria-label={starred ? t('toolShell.favoriteRemove') : t('toolShell.favoriteAdd')}
         aria-pressed={starred}
         title={starred ? t('toolShell.favoriteRemove') : t('toolShell.favoriteAdd')}
-        className="p-1.5 rounded hover:bg-[var(--bg-subtle)] cursor-pointer shrink-0"
+        className="p-2 rounded-full hover:bg-white/60 transition-colors cursor-pointer shrink-0"
       >
         <Star
           className="w-4 h-4"
           fill={starred ? 'var(--accent-star)' : 'none'}
-          stroke={starred ? '#b07800' : 'currentColor'}
+          stroke={starred ? '#9a6b00' : 'currentColor'}
           aria-hidden="true"
         />
       </button>
@@ -138,7 +127,7 @@ export function ToolTopBarHeader({ tool, onNavigate }: ToolHeaderBarProps) {
         onClick={() => {
           document.getElementById('related-tools')?.scrollIntoView({ behavior: 'smooth' });
         }}
-        className="hidden sm:inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold hover:bg-[var(--bg-subtle)] rounded-full cursor-pointer shrink-0"
+        className="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium hover:bg-white/60 transition-colors rounded-full cursor-pointer shrink-0"
       >
         <GitFork className="w-3.5 h-3.5" aria-hidden="true" />
         <span>{t('toolShell.relatedBtn')}</span>
@@ -201,12 +190,8 @@ function ToolModeTabs({ tool, activeMode, onNavigate }: ToolModeTabsProps) {
   };
 
   return (
-    <nav aria-label={toolMeta(tool.slug).name} className="mb-3 sm:mb-4">
-      <ul
-        ref={listRef}
-        onKeyDown={onKeyDown}
-        className="relative flex gap-2 overflow-x-auto p-1 -m-1 max-sm:[scrollbar-width:none] sm:flex-wrap sm:overflow-visible"
-      >
+    <nav aria-label={toolMeta(tool.slug).name} className="mb-5 sm:mb-6">
+      <ul ref={listRef} onKeyDown={onKeyDown} className="jk-tabs relative sm:flex-wrap sm:gap-y-1">
         {modes.map((slug) => {
           const active = slug === activeMode;
           return (
@@ -221,12 +206,7 @@ function ToolModeTabs({ tool, activeMode, onNavigate }: ToolModeTabsProps) {
                   event.preventDefault();
                   if (!active) onNavigate(`/tools/${slug}/`);
                 }}
-                className={`jk-tactile-sm inline-block whitespace-nowrap px-3.5 py-1.5 text-sm font-bold cursor-pointer ${
-                  active
-                    ? 'bg-[var(--accent-primary)] text-[#0b2545] font-extrabold'
-                    : 'bg-[var(--surface-raised)] text-[var(--ink)]'
-                }`}
-                style={{ borderRadius: 'var(--radius-pill)' }}
+                className="jk-tab inline-block"
               >
                 {modeMeta(slug).name}
               </a>
@@ -364,25 +344,36 @@ export function ToolShell({
 
   return (
     <ToolShellContext.Provider value={contextValue}>
-      <div className="flex flex-col min-h-[calc(100vh-56px)]">
+      <div className="flex flex-col min-h-[calc(100vh-60px)]">
         {/* Interactive Workspace */}
         <section
           aria-label={meta.name}
-          className="flex-1 p-3 sm:p-5"
+          className="flex-1 px-[var(--edge)] pt-6 sm:pt-9 pb-5"
           onChangeCapture={rememberInputFile}
           onDropCapture={rememberDroppedFile}
         >
+          <header className="mb-5 sm:mb-7 max-w-3xl">
+            <h1
+              data-enter
+              className="text-[clamp(1.85rem,4.4vw,3.5rem)] font-extrabold leading-[1.02] tracking-[-0.035em] text-balance"
+            >
+              {meta.name}
+            </h1>
+            <p data-enter="2" className="mt-3 text-[0.95rem] sm:text-base leading-relaxed text-[var(--ink-muted)] max-w-xl">
+              {modeTool.slug !== tool.slug ? modeMeta(modeTool.slug).shortDesc : meta.shortDesc}
+            </p>
+          </header>
           <ToolModeTabs tool={tool} activeMode={modeSlug} onNavigate={onNavigate} />
           <ToolErrorBoundary slug={modeTool.slug}>
             {loadError ? (
               <div className="p-6 jk-surface space-y-2">
-                <h2 className="text-base font-extrabold">{t('toolShell.toolUnavailableTitle')}</h2>
+                <h2 className="text-base font-bold">{t('toolShell.toolUnavailableTitle')}</h2>
                 <p className="text-sm text-[var(--ink-muted)]">{loadError}</p>
               </div>
             ) : ToolComponent ? (
               <Suspense
                 fallback={
-                  <div className="p-8 jk-surface font-mono-jk text-xs">
+                  <div className="p-8 jk-surface text-sm text-[var(--ink-muted)]">
                     {t('toolShell.loadingTool')}
                   </div>
                 }
@@ -395,7 +386,7 @@ export function ToolShell({
                 />
               </Suspense>
             ) : (
-              <div className="p-8 jk-surface font-mono-jk text-xs">
+              <div className="p-8 jk-surface text-sm text-[var(--ink-muted)]">
                 {t('toolShell.loadingTool')}
               </div>
             )}
@@ -404,37 +395,36 @@ export function ToolShell({
 
         {/* Bottom Status Bar */}
         <div
-          className="mx-3 sm:mx-5 px-4 py-2 jk-surface text-xs flex flex-wrap items-center justify-between gap-2"
-          style={{ borderRadius: 'var(--radius-pill)' }}
+          className="mx-[var(--edge)] px-5 py-3 jk-film !rounded-full text-[0.8rem] flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-[var(--ink-muted)]"
         >
-          <span className="flex items-center gap-2 font-semibold">
+          <span className="flex items-center gap-2 font-semibold text-[var(--ok-text)]">
             <span
-              className="w-2.5 h-2.5 rounded-full bg-[#2fae4a] shadow-[0_0_0_3px_rgb(155_228_122_/_0.45)] inline-block"
+              className="w-2 h-2 rounded-full bg-[#2f9e44] shadow-[0_0_0_3px_rgb(200_242_196_/_0.9)] inline-block"
               aria-hidden="true"
             />
             <span>{statusText || t('toolShell.statusReady')}</span>
           </span>
-          <span className="text-[var(--ink-muted)]">{t('toolShell.statusFooter')}</span>
+          <span>{t('toolShell.statusFooter')}</span>
         </div>
 
         {/* About this tool: its modes and the files it opens, then related tools */}
-        <div className="px-4 sm:px-6 py-8 max-w-6xl w-full mx-auto space-y-8">
+        <div className="px-[var(--edge)] py-10 sm:py-14 w-full space-y-10">
           <section
             aria-labelledby="about-tool-heading"
-            className="p-5 sm:p-6 bg-[var(--surface)] jk-surface space-y-4"
+            className="p-5 sm:p-8 jk-surface-lg space-y-4"
           >
-            <h2 id="about-tool-heading" className="text-xl font-black tracking-tight">
+            <h2 id="about-tool-heading" className="text-2xl font-extrabold tracking-[-0.025em]">
               {t('toolShell.aboutHeading')} · {meta.name}
             </h2>
             <p className="text-sm text-[var(--ink-muted)]">{meta.shortDesc}</p>
             {acceptedTypes.length > 0 && (
               <p className="text-xs">
-                <span className="font-extrabold">{t('toolShell.opensLabel')}:</span> {acceptedTypes.join(', ')}
+                <span className="font-semibold">{t('toolShell.opensLabel')}:</span> {acceptedTypes.join(', ')}
               </p>
             )}
             {(tool.modes?.length ?? 0) > 1 && (
               <>
-                <h3 className="text-sm font-extrabold">{t('toolShell.modesHeading', { count: tool.modes!.length })}</h3>
+                <h3 className="pt-2 text-sm font-semibold">{t('toolShell.modesHeading', { count: tool.modes!.length })}</h3>
                 <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
                   {tool.modes!.map((slug) => {
                     const active = slug === modeSlug;
@@ -450,11 +440,10 @@ export function ToolShell({
                             if (!active) onNavigate(`/tools/${slug}/`);
                             window.scrollTo({ top: 0, behavior: 'smooth' });
                           }}
-                          className={`jk-tactile-sm block h-full p-3 ${active ? 'bg-[var(--accent-primary)] text-[#0b2545]' : 'bg-[var(--surface-raised)]'}`}
-                          style={{ borderRadius: 'var(--radius-md)' }}
+                          className={`jk-card-link block h-full p-4 rounded-[var(--radius-md)] shadow-[inset_0_0_0_1px_var(--line)] ${active ? 'bg-white' : 'bg-white/45'}`}
                         >
-                          <span className="block text-sm font-extrabold">{modeMeta(slug).name}</span>
-                          <span className={`block text-xs leading-relaxed ${active ? '' : 'text-[var(--ink-muted)]'}`}>{modeMeta(slug).shortDesc}</span>
+                          <span className="block text-sm font-semibold">{modeMeta(slug).name}</span>
+                          <span className="mt-1 block text-xs leading-relaxed text-[var(--ink-muted)]">{modeMeta(slug).shortDesc}</span>
                         </a>
                       </li>
                     );
@@ -466,12 +455,11 @@ export function ToolShell({
 
           {related.length > 0 && (
             <section id="related-tools" aria-labelledby="related-tools-heading" className="space-y-4">
-              <h2 id="related-tools-heading" className="text-xl font-black tracking-tight">
+              <h2 id="related-tools-heading" className="text-2xl font-extrabold tracking-[-0.025em]">
                 {t('toolShell.relatedHeading')}
               </h2>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                 {related.map((rel) => {
-                  const relCat = getCategoryMeta(rel.category);
                   const relMeta = toolMeta(rel.slug);
                   return (
                     <button
@@ -480,17 +468,11 @@ export function ToolShell({
                       onMouseEnter={() => prefetchTool(rel.slug)}
                       onFocus={() => prefetchTool(rel.slug)}
                       onClick={() => onNavigate(`/tools/${rel.slug}/`)}
-                      className="p-4 text-start bg-[var(--surface-raised)] jk-tactile cursor-pointer space-y-1.5"
-                      style={{ borderRadius: 'var(--radius-md)' }}
+                      className="jk-surface jk-card-link p-4 sm:p-5 text-start cursor-pointer space-y-2"
                     >
-                      <div className="flex items-center gap-2">
-                        <span
-                          className="jk-gel-bubble w-7 h-7"
-                          style={{ '--gel': relCat.accentVar } as React.CSSProperties}
-                        >
-                          <CategoryIcon category={rel.category} className="w-3.5 h-3.5" />
-                        </span>
-                        <span className="font-extrabold text-sm truncate">{relMeta.name}</span>
+                      <div className="flex items-center gap-3">
+                        <CategoryIcon category={rel.category} className="w-9 h-9" />
+                        <span className="font-semibold text-[0.95rem] truncate">{relMeta.name}</span>
                       </div>
                       <p className="text-xs text-[var(--ink-muted)] line-clamp-2">
                         {relMeta.shortDesc}

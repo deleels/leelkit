@@ -99,7 +99,7 @@ export function RegexTesterView({ initialFile, onClearInitialFile }: ToolCompone
       <div className="p-3 sm:p-4 jk-surface space-y-3">
         <div className="flex flex-wrap items-center gap-2">
           <ActionBtn
-            bg="bg-[var(--accent-lavender)]"
+            bg="bg-[var(--accent-peach)]"
             onClick={() => {
               setPattern('(?<user>[a-z0-9._-]+)@(?<domain>[a-z0-9.-]+\\.[a-z]{2,})');
               setFlags('gi');
@@ -302,7 +302,7 @@ export function RegexMatchExtractorView({ initialFile, onClearInitialFile }: Too
       <div className="p-3 sm:p-4 jk-surface space-y-3">
         <div className="flex flex-wrap items-center gap-3">
           <ActionBtn
-            bg="bg-[var(--accent-lavender)]"
+            bg="bg-[var(--accent-peach)]"
             onClick={() => {
               setPattern('v?(\\d+\\.\\d+\\.\\d+)');
               setGroupIndex(1);

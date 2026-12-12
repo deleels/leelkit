@@ -141,7 +141,7 @@ function AsciiTableView() {
                       type="button"
                       onClick={() => void copyValue(copyTarget, rowKey)}
                       title="Copy symbol"
-                      className="px-2 py-0.5 font-mono-jk font-extrabold bg-[var(--accent-lavender)] text-[#111111] cursor-pointer"
+                      className="px-2 py-0.5 font-mono-jk font-extrabold bg-[var(--accent-peach)] text-[#111111] cursor-pointer"
                       style={{ border: '1px solid var(--line-strong)', borderRadius: '4px' }}
                     >
                       {copiedKey === rowKey ? 'Copied' : row.symbol}

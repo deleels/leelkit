@@ -117,7 +117,7 @@ export function MockDataWorkspace({ toolId }: { toolId: MockDataSlug }) {
               key={preset.id}
               type="button"
               onClick={() => setFields(preset.fields.map((f) => ({ ...f })))}
-              className="px-2.5 py-1 text-xs font-bold bg-[var(--accent-lavender)] text-[#111111] jk-tactile-sm cursor-pointer"
+              className="px-2.5 py-1 text-xs font-bold bg-[var(--accent-peach)] text-[#111111] jk-tactile-sm cursor-pointer"
               style={{ borderRadius: 'var(--radius-sm)' }}
             >
               {preset.label}

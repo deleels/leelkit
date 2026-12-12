@@ -1,8 +1,7 @@
 import type { ReactNode } from 'react';
-import { Globe, Menu, Moon, Settings, Sun } from 'lucide-react';
+import { Globe, Menu, Settings } from 'lucide-react';
 import type { LocaleCode, ParsedRoute } from '../../types/tool';
 import { SUPPORTED_LOCALES, useT } from '../../i18n';
-import { toggleLightDarkTheme, usePreferences } from '../../state/preferences';
 
 export interface TopBarProps {
   route: ParsedRoute;
@@ -30,7 +29,6 @@ export function TopBar({
   onOpenMobileMenu
 }: TopBarProps) {
   const { t, locale } = useT();
-  const { resolvedTheme } = usePreferences();
   const isToolRoute = route.kind === 'tool' && Boolean(toolHeaderSlot);
 
   return (
@@ -40,8 +38,7 @@ export function TopBar({
           type="button"
           onClick={onOpenMobileMenu}
           aria-label={t('topBar.openMenu')}
-          className="lg:hidden p-1.5 jk-tactile-sm bg-[var(--surface)] cursor-pointer shrink-0"
-          style={{ borderRadius: 'var(--radius-sm)' }}
+          className="lg:hidden p-2 rounded-full bg-white/60 hover:bg-white/85 transition-colors cursor-pointer shrink-0"
         >
           <Menu className="w-4 h-4" aria-hidden="true" />
         </button>
@@ -50,14 +47,14 @@ export function TopBar({
           <div className="min-w-0 flex-1">{toolHeaderSlot}</div>
         ) : (
           <div className="flex items-center gap-3 min-w-0 flex-wrap">
-            <span className="font-mono-jk text-xs font-extrabold tracking-wider uppercase">
+            <span className="text-sm font-semibold">
               {viewLabel}
             </span>
             <span
-              className="hidden sm:inline-block h-4 w-[2px] bg-[var(--ink-muted)] opacity-35"
+              className="hidden xl:inline-block h-4 w-px bg-[var(--line-strong)]"
               aria-hidden="true"
             />
-            <div className="hidden md:flex items-center gap-3 text-xs font-medium text-[var(--ink-muted)]">
+            <div className="hidden xl:flex items-center gap-3 text-xs font-medium text-[var(--ink-muted)]">
               <button
                 type="button"
                 onClick={onOpenCommandPalette}
@@ -93,14 +90,14 @@ export function TopBar({
       <div className="flex items-center gap-2 shrink-0">
         {toolActionsSlot}
 
-        <label className="hidden sm:inline-flex items-center gap-1.5 bg-[var(--surface)] px-2 py-1 jk-tactile-sm cursor-pointer" style={{ borderRadius: 'var(--radius-sm)' }}>
+        <label className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/60 shadow-[inset_0_0_0_1px_var(--line)] cursor-pointer">
           <Globe className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
           <span className="sr-only">{t('topBar.languageLabel')}</span>
           <select
             aria-label={t('topBar.languageLabel')}
             value={locale}
             onChange={(e) => onChangeLocale(e.target.value as LocaleCode)}
-            className="bg-transparent text-xs font-bold focus:outline-none cursor-pointer"
+            className="bg-transparent text-xs font-medium focus:outline-none cursor-pointer"
           >
             {SUPPORTED_LOCALES.map((loc) => (
               <option key={loc.code} value={loc.code}>
@@ -110,9 +107,9 @@ export function TopBar({
           </select>
         </label>
 
-        <span className="jk-pill jk-pill-mint max-sm:hidden" title="100% local execution">
+        <span className="jk-pill jk-pill-mint max-md:hidden" title="100% local execution">
           <span
-            className="w-2 h-2 rounded-full bg-[#1f8a3a] inline-block"
+            className="w-2 h-2 rounded-full bg-[#2f9e44] inline-block"
             aria-hidden="true"
           />
           <span>{t('topBar.localPill')}</span>
@@ -120,27 +117,10 @@ export function TopBar({
 
         <button
           type="button"
-          onClick={() => toggleLightDarkTheme()}
-          aria-label={t('topBar.toggleTheme')}
-          title={t('topBar.toggleTheme')}
-          data-testid="theme-toggle"
-          className="p-1.5 bg-[var(--surface)] jk-tactile-sm cursor-pointer"
-          style={{ borderRadius: 'var(--radius-sm)' }}
-        >
-          {resolvedTheme === 'dark' ? (
-            <Sun className="w-4 h-4" aria-hidden="true" />
-          ) : (
-            <Moon className="w-4 h-4" aria-hidden="true" />
-          )}
-        </button>
-
-        <button
-          type="button"
           onClick={() => onNavigate('/settings/')}
           aria-label={t('topBar.settingsLabel')}
           title={t('topBar.settingsLabel')}
-          className="p-1.5 bg-[var(--surface)] jk-tactile-sm cursor-pointer"
-          style={{ borderRadius: 'var(--radius-sm)' }}
+          className="p-2 rounded-full bg-white/60 hover:bg-white/85 transition-colors cursor-pointer"
         >
           <Settings className="w-4 h-4" aria-hidden="true" />
         </button>

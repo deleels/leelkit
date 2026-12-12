@@ -79,9 +79,8 @@ test('M2.1 verifies all 17 non-tool routes, Cmd+K search, theme persistence, RTL
 
   await page.goto('/');
 
-  // 6. Verify dark mode & RTL locale persistence + Favorites persistence + Clear All Local Data + offline reload
-  await page.getByTestId('theme-toggle').click();
-  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  // 6. Verify the light theme, locale persistence, Favorites persistence and offline reload
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
 
   await page.evaluate(() => {
     localStorage.setItem('tb_favorites', JSON.stringify(['json-formatter']));
@@ -96,7 +95,7 @@ test('M2.1 verifies all 17 non-tool routes, Cmd+K search, theme persistence, RTL
   );
   expect(overflow).toBe(false);
 
-  // Switch back to English (the label is now in Indonesian) and verify SW offline reload retains dark theme & favorites
+  // Switch back to English (the label is now in Indonesian) and verify SW offline reload keeps the theme and favorites
   await page.getByLabel('Pilih bahasa').selectOption('en');
   await page.evaluate(async () => {
     if ('serviceWorker' in navigator) {
@@ -107,7 +106,7 @@ test('M2.1 verifies all 17 non-tool routes, Cmd+K search, theme persistence, RTL
   await context.setOffline(true);
   const offlineRes = await page.reload();
   expect(offlineRes?.status()).toBe(200);
-  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
   const persistedFavs = await page.evaluate(() => localStorage.getItem('tb_favorites'));
   expect(persistedFavs).toBe('["json-formatter"]');
 

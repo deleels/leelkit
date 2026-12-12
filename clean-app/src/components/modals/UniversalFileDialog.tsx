@@ -107,7 +107,7 @@ export function UniversalFileDialog({
           <div className="flex items-center gap-2.5 min-w-0">
             <Sparkles className="w-5 h-5 shrink-0" aria-hidden="true" />
             <div className="min-w-0">
-              <h2 className="text-base font-extrabold uppercase tracking-tight truncate">
+              <h2 className="text-base font-bold tracking-[-0.01em] truncate">
                 {t('dialogs.universalFile.title')}
               </h2>
               <p className="text-xs font-medium opacity-85 truncate">
@@ -193,7 +193,7 @@ export function UniversalFileDialog({
               </div>
 
               <div className="space-y-2">
-                <div className="font-mono-jk text-xs font-bold uppercase text-[var(--ink-muted)]">
+                <div className="text-xs font-semibold text-[var(--ink-muted)]">
                   {t('dialogs.universalFile.suggestedTools')}
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">

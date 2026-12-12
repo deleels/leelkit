@@ -13,7 +13,7 @@ import {
 import { M55_CURRENCIES, NumField, type M55ResultMeta } from './m5-5-shared';
 import { M55A4Preview } from './m5-5-doc-preview';
 
-const ACCENT_SWATCHES = ['#ffd84d', '#6ee7b7', '#7fd8ff', '#b8f34a', '#c4b5fd', '#ffa94d', '#ff6b5e'] as const;
+const ACCENT_SWATCHES = ['#ffd84d', '#6ee7b7', '#7fd8ff', '#b8f34a', '#7fe3d4', '#ffa94d', '#ff6b5e'] as const;
 
 const INVOICE_CURRENCIES = typeof Intl.supportedValuesOf === 'function'
   ? Intl.supportedValuesOf('currency')

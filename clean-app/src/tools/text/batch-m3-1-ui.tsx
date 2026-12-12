@@ -540,7 +540,7 @@ export function BatchM31Tool({ tool, initialFile, onClearInitialFile }: ToolComp
           className="p-4 jk-surface space-y-3"
         >
           <div className="flex items-center justify-between">
-            <h2 className="text-sm font-extrabold uppercase tracking-tight">
+            <h2 className="text-sm font-bold tracking-[-0.01em]">
               {slug === 'fancy-text-generator'
                 ? `All ${galleryItems.length} Unicode Styles`
                 : `All ${galleryItems.length} Case Formats`}

@@ -17,7 +17,7 @@ import {
 
 const TOKEN_CLASSES: Record<HighlightTokenType, string> = {
   plain: 'text-[var(--ink)]',
-  keyword: 'text-[#6d28d9] dark:text-[#c4b5fd] font-bold',
+  keyword: 'text-[#a3195b] font-bold',
   string: 'text-[#047857] dark:text-[#6ee7b7]',
   number: 'text-[#b45309] dark:text-[#ffd84d]',
   key: 'text-[#1d4ed8] dark:text-[#7fd8ff] font-semibold',
@@ -195,7 +195,7 @@ export default function BatchM42Ui({ tool, initialFile, onClearInitialFile }: To
         <button
           type="button"
           onClick={handleLoadSample}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-[var(--accent-lavender)] text-[#111111] jk-tactile-sm cursor-pointer"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-[var(--accent-peach)] text-[#111111] jk-tactile-sm cursor-pointer"
           style={{ borderRadius: 'var(--radius-sm)' }}
         >
           <Play className="w-3.5 h-3.5" aria-hidden="true" />

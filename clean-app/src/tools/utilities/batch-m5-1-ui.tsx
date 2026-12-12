@@ -398,7 +398,7 @@ export default function BatchM51Ui({ tool, initialFile, onClearInitialFile }: To
                     role="tab"
                     aria-selected={active}
                     onClick={() => handleSelectFamily(famId)}
-                    className={`px-3 py-1.5 text-xs font-extrabold uppercase tracking-tight jk-tactile-sm cursor-pointer ${
+                    className={`px-3 py-1.5 text-xs font-bold tracking-[-0.01em] jk-tactile-sm cursor-pointer ${
                       active
                         ? 'bg-[var(--ink)] text-[var(--surface)]'
                         : 'bg-[var(--surface)] text-[var(--ink)]'

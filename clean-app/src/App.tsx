@@ -277,17 +277,17 @@ export default function App() {
       case 'home':
         return t('topBar.dashboard');
       case 'category':
-        return t(`categories.${route.category}.name`).toUpperCase();
+        return t(`categories.${route.category}.name`);
       case 'recent':
-        return t('nav.recent').toUpperCase();
+        return t('nav.recent');
       case 'favorites':
-        return t('nav.favorites').toUpperCase();
+        return t('nav.favorites');
       case 'privacy':
-        return t('nav.privacy').toUpperCase();
+        return t('nav.privacy');
       case 'settings':
-        return t('nav.settings').toUpperCase();
+        return t('nav.settings');
       case 'tool':
-        return toolMeta(activeTool?.slug ?? route.slug).name.toUpperCase();
+        return toolMeta(activeTool?.slug ?? route.slug).name;
       case 'not-found':
         return '404';
     }
@@ -320,6 +320,7 @@ export default function App() {
             onNavigate={navigate}
             onFilePicked={openFileInRouter}
             onTriggerPaste={() => void triggerClipboardPaste()}
+            onOpenSearch={() => setCommandOpen(true)}
           />
         );
       case 'category':

@@ -200,7 +200,7 @@ export function JwtInspectView() {
   return (
     <div className="max-w-7xl mx-auto space-y-4">
       <div className="p-3 sm:p-4 jk-surface flex flex-wrap items-center gap-2.5">
-        <ActionBtn bg="bg-[var(--accent-lavender)]" onClick={() => setToken(SAMPLE_JWT)}>
+        <ActionBtn bg="bg-[var(--accent-peach)]" onClick={() => setToken(SAMPLE_JWT)}>
           <Play className="w-3.5 h-3.5" aria-hidden="true" />
           <span>Sample JWT</span>
         </ActionBtn>

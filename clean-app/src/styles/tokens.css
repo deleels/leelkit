@@ -1,137 +1,98 @@
 @import "tailwindcss";
 
-/* dark: utilities follow the theme chosen in the app, which sets data-theme on <html>. */
-@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+/* The app has a light theme only. The dark: variant matches nothing, so old dark: utilities
+   in tool files stay inert. */
+@custom-variant dark (&:where([data-theme="never"], [data-theme="never"] *));
 
 /*
-  Visual world: Neo Frutiger Aero. A clear sky over a green meadow, with the work areas as
-  panes of frosted glass and the controls as glossy gel. DESIGN.md records the system.
+  Visual world: Glass Garden. A pale spring sky over a meadow, with work areas as clear glass
+  panes. Large panes carry a thin-film rim, the soft rainbow seen on a soap film. Ink is a
+  deep teal-navy. Plus Jakarta Sans is the only interface face. DESIGN.md records the system.
+  The page's own design uses no violet or lavender.
 
-  Gel accents are light fills, so dark text (#111111 or --ink-on-accent) sits on every one
-  of them at more than 7:1.
+  Accent fills are light, so ink text sits on every one of them at more than 7:1.
 */
 :root,
-[data-theme="light"] {
+[data-theme="light"],
+[data-theme="dark"] {
   color-scheme: light;
 
-  /* Sky and meadow, painted by .jk-sky behind the app. */
-  --sky-top: #0b6fd8;
-  --sky-mid: #4fb0f5;
-  --sky-low: #c9ecff;
-  --meadow-far: #8fd95a;
-  --meadow-near: #3c9f32;
-  --cloud: #ffffff;
-  --cloud-blush: #ffd6ea;
-  --cloud-lilac: #e2dcff;
+  /* Sky and meadow. */
+  --sky-high: #8ec9ee;
+  --sky-mid: #bfe1f6;
+  --sky-haze: #eef7fc;
+  --meadow-haze: #f4faf2;
+  --meadow-light: #dff0cf;
+  --grass: #8fcf5a;
+  --grass-deep: #2f7d34;
+  --daisy: #f6d24a;
 
-  --bg: #cdeaff;
-  --bg-subtle: rgb(226 243 255 / 0.82);
-  --surface: rgb(255 255 255 / 0.84);
-  --surface-raised: rgb(255 255 255 / 0.95);
-  --glass-shell: rgb(255 255 255 / 0.62);
-  --ink: #0b2545;
-  --ink-muted: #3a5675;
-  /* Secondary text set directly on the sky, outside any glass pane. */
-  --ink-on-sky: #0b2545;
-  --ink-on-accent: #0b2545;
+  --bg: #eef7fc;
+  --bg-subtle: rgb(255 255 255 / 0.5);
+  --surface: rgb(255 255 255 / 0.72);
+  --surface-raised: rgb(255 255 255 / 0.9);
+  --glass-shell: rgb(255 255 255 / 0.42);
+  --ink: #0d2b3e;
+  --ink-muted: #3d5a6c;
+  --ink-on-sky: #0d2b3e;
+  --ink-on-accent: #0d2b3e;
+  --ink-accent: #1f6d8f;
   --danger-text: #b42318;
+  --ok-text: #1f5a22;
 
-  --line: rgb(28 98 170 / 0.24);
-  --line-strong: rgb(20 82 150 / 0.42);
-  --highlight-edge: rgb(255 255 255 / 0.9);
+  --line: rgb(13 43 62 / 0.1);
+  --line-strong: rgb(13 43 62 / 0.2);
+  --highlight-edge: rgb(255 255 255 / 0.85);
   --border-width: 1px;
   --border: 1px solid var(--line);
-  --border-on-accent: 1px solid rgb(10 70 140 / 0.38);
+  --border-on-accent: 1px solid rgb(13 43 62 / 0.14);
 
-  --radius-sm: 10px;
-  --radius-md: 16px;
-  --radius-lg: 22px;
+  --radius-sm: 12px;
+  --radius-md: 18px;
+  --radius-lg: 24px;
   --radius-pill: 999px;
 
-  --shadow-sm: 0 1px 2px rgb(8 60 130 / 0.14), 0 2px 6px rgb(8 60 130 / 0.1);
-  --shadow-md: 0 4px 14px rgb(8 60 130 / 0.16), 0 1px 3px rgb(8 60 130 / 0.12);
-  --shadow-lg: 0 14px 36px rgb(8 60 130 / 0.22), 0 2px 6px rgb(8 60 130 / 0.12);
+  --shadow-sm: 0 1px 2px rgb(30 80 110 / 0.08), 0 4px 12px rgb(30 80 110 / 0.06);
+  --shadow-md: 0 1px 0 rgb(255 255 255 / 0.9) inset, 0 10px 28px rgb(30 80 110 / 0.1);
+  --shadow-lg: 0 1px 0 rgb(255 255 255 / 0.9) inset, 0 18px 40px rgb(30 80 110 / 0.12);
 
-  /* Gloss painted over gel and glass. The hard step at 50% is the Aero gel line. */
-  --gloss: linear-gradient(
-    to bottom,
-    rgb(255 255 255 / 0.72) 0%,
-    rgb(255 255 255 / 0.28) 49%,
-    rgb(255 255 255 / 0) 50%,
-    rgb(255 255 255 / 0.16) 100%
-  );
-  --gloss-soft: linear-gradient(to bottom, rgb(255 255 255 / 0.55), rgb(255 255 255 / 0) 60%);
+  /* Thin-film rim: the soft rainbow on a soap film, without its violet band. */
+  --film: conic-gradient(from 200deg, #9fe6ff, #c8f7dc, #fff1b8, #ffd2b8, #ffc2d8, #9fe6ff);
+  --glass-fill: linear-gradient(160deg, rgb(255 255 255 / 0.74), rgb(255 255 255 / 0.46));
+  --gloss: linear-gradient(to bottom, rgb(255 255 255 / 0.5), rgb(255 255 255 / 0) 70%);
+  --gloss-soft: linear-gradient(to bottom, rgb(255 255 255 / 0.4), rgb(255 255 255 / 0) 60%);
 
-  /* Gel accents, named by job. */
-  --accent-primary: #7fd0ff;
-  --accent-success: #9be47a;
-  --accent-danger: #ffa3a3;
-  --accent-info: #c2eaff;
-  --accent-lavender: #d3c7ff;
-  --accent-orange: #ffc36e;
-  --accent-lime: #d4f27e;
-  --accent-pink: #ffbcdc;
-  --accent-blue: #1673d9;
-  --accent-star: #ffc531;
+  /* Accent fills, named by job. Taken from the thin-film colours. */
+  --accent-primary: #a9e4fb;
+  --accent-success: #c8f2c4;
+  --accent-danger: #ffc9c2;
+  --accent-info: #d6f1fd;
+  --accent-peach: #ffd9c2;
+  --accent-orange: #ffd79a;
+  --accent-lime: #def5a8;
+  --accent-pink: #ffcfe0;
+  --accent-blue: #1f6d8f;
+  --accent-star: #f6c431;
 
-  /* One gel per category, used for the icon bubbles. */
-  --cat-images: #8fd3ff;
-  --cat-pdf: #ffa3a3;
-  --cat-data: #9be47a;
-  --cat-developer: #cbbdff;
-  --cat-text: #ffc36e;
-  --cat-design: #ffb3d6;
-  --cat-files: #7fe3d4;
-  --cat-utilities: #ffe27a;
-  --cat-media: #a9b9ff;
-  --cat-business: #b8edb1;
-  --cat-security: #9fe0ff;
-  --cat-social: #ffcba4;
+  /* One tint per category, matched to its glass icon. */
+  --cat-images: #bfe9ff;
+  --cat-pdf: #ffd0c8;
+  --cat-data: #cdf0bf;
+  --cat-developer: #b9eee4;
+  --cat-text: #ffe3a6;
+  --cat-design: #ffd3e4;
+  --cat-files: #bdf0ea;
+  --cat-utilities: #fff0a8;
+  --cat-media: #c4dcff;
+  --cat-business: #d3f3d0;
+  --cat-security: #c6efff;
+  --cat-social: #ffdcc4;
 
-  --font-sans: 'Nunito Variable', 'Noto Sans Variable', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --edge: clamp(16px, 4vw, 56px);
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+
+  --font-sans: 'Plus Jakarta Sans Variable', 'Noto Sans Variable', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --font-mono: 'JetBrains Mono Variable', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-}
-
-[data-theme="dark"] {
-  color-scheme: dark;
-
-  --sky-top: #03152b;
-  --sky-mid: #0a3563;
-  --sky-low: #0f5a80;
-  --meadow-far: #1c6b3c;
-  --meadow-near: #0e4426;
-  --cloud: #7fa6c9;
-  --cloud-blush: #7a5a8a;
-  --cloud-lilac: #5a5f9a;
-
-  --bg: #061f3b;
-  --bg-subtle: rgb(22 54 92 / 0.78);
-  --surface: rgb(10 32 60 / 0.84);
-  --surface-raised: rgb(18 46 82 / 0.94);
-  --glass-shell: rgb(8 28 54 / 0.66);
-  --ink: #eaf6ff;
-  --ink-muted: #a9c6e0;
-  --ink-on-sky: #cfe4f5;
-  --danger-text: #ff9a90;
-
-  --line: rgb(150 210 255 / 0.22);
-  --line-strong: rgb(150 210 255 / 0.4);
-  --highlight-edge: rgb(190 230 255 / 0.28);
-  --border: 1px solid var(--line);
-
-  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.35), 0 2px 6px rgb(0 0 0 / 0.25);
-  --shadow-md: 0 4px 14px rgb(0 0 0 / 0.4), 0 1px 3px rgb(0 0 0 / 0.3);
-  --shadow-lg: 0 14px 36px rgb(0 0 0 / 0.5), 0 2px 6px rgb(0 0 0 / 0.3);
-
-  --gloss: linear-gradient(
-    to bottom,
-    rgb(255 255 255 / 0.4) 0%,
-    rgb(255 255 255 / 0.12) 49%,
-    rgb(255 255 255 / 0) 50%,
-    rgb(255 255 255 / 0.06) 100%
-  );
-  --gloss-soft: linear-gradient(to bottom, rgb(255 255 255 / 0.12), rgb(255 255 255 / 0) 60%);
-  --accent-blue: #6cb8ff;
 }
 
 @layer base {
@@ -174,7 +135,7 @@
 
   ::selection {
     background-color: var(--accent-primary);
-    color: #0b2545;
+    color: var(--ink);
   }
 
   input,
@@ -193,15 +154,15 @@
     font-family: var(--font-mono);
   }
 
-  /* Uppercase mono was the old label voice. Labels now use the interface face; mono stays
-     for code, data and measurements. */
+  /* Uppercase mono was the old label voice. Labels use the interface face; mono stays for
+     code, data and measurements. */
   .font-mono-jk.uppercase {
     font-family: var(--font-sans);
-    font-weight: 800;
-    letter-spacing: 0.04em;
+    font-weight: 600;
+    letter-spacing: 0.08em;
   }
 
-  /* Sky backdrop: fixed behind everything, drawn by SkyBackdrop. */
+  /* Page ground: sky at the top, meadow haze at the bottom. Fixed behind the app. */
   .jk-sky {
     position: fixed;
     inset: 0;
@@ -209,270 +170,297 @@
     overflow: hidden;
     pointer-events: none;
     background:
-      radial-gradient(120% 70% at 78% 8%, rgb(255 255 255 / 0.35), transparent 60%),
-      linear-gradient(to bottom, var(--sky-top) 0%, var(--sky-mid) 42%, var(--sky-low) 78%);
+      radial-gradient(60% 50% at 85% 0%, rgb(255 255 255 / 0.9), transparent 70%),
+      linear-gradient(to bottom, var(--sky-mid), var(--sky-haze) 58%, var(--meadow-haze) 86%, var(--meadow-light));
   }
 
-  .jk-sky-cloud {
-    position: absolute;
-    border-radius: 50%;
-    filter: blur(28px);
-    opacity: 0.75;
-  }
-
-  .jk-sky-hill {
-    position: absolute;
-    inset-inline: 0;
-    inset-block-end: 0;
-    width: 100%;
-    height: 26vh;
-    min-height: 140px;
-  }
-
-  .jk-bubble {
-    position: absolute;
-    inset-block-end: -80px;
-    border-radius: 50%;
-    background:
-      radial-gradient(circle at 32% 28%, rgb(255 255 255 / 1) 0 8%, rgb(255 255 255 / 0) 20%),
-      radial-gradient(circle at 68% 76%, rgb(255 220 240 / 0.55) 0 6%, rgb(255 220 240 / 0) 16%),
-      radial-gradient(circle at 50% 50%, rgb(255 255 255 / 0.06) 50%, rgb(170 225 255 / 0.4) 70%, rgb(255 255 255 / 0.9) 100%);
-    border: 1px solid rgb(255 255 255 / 0.85);
-    box-shadow:
-      inset -5px -8px 14px rgb(40 140 230 / 0.28),
-      inset 4px 4px 10px rgb(255 255 255 / 0.5),
-      0 4px 12px rgb(8 60 130 / 0.12);
-    animation: jk-bubble-rise var(--rise, 38s) linear infinite;
-    animation-delay: var(--delay, 0s);
-    opacity: 0.95;
-  }
-
-  @keyframes jk-bubble-rise {
-    0% {
-      transform: translate3d(0, 0, 0);
-    }
-    50% {
-      transform: translate3d(var(--sway, 24px), -60vh, 0);
-    }
-    100% {
-      transform: translate3d(0, -125vh, 0);
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .jk-bubble {
-      animation: none;
-      inset-block-end: auto;
-      inset-block-start: var(--rest, 40%);
-    }
-  }
-
-  /* Gel: a glossy water-balloon fill for the wordmark and icon bubbles. */
-  .jk-gel-text {
-    font-weight: 900;
-    letter-spacing: -0.01em;
-    color: #1a7de0;
-    background-image: linear-gradient(
-      to bottom,
-      #6cc4ff 0%,
-      #2b8ff0 46%,
-      #0d5fc4 54%,
-      #0a4fa8 78%,
-      #2f8ee8 100%
-    );
-    -webkit-background-clip: text;
-    background-clip: text;
-    -webkit-text-fill-color: transparent;
-    filter: drop-shadow(0 1px 0 rgb(255 255 255 / 0.9)) drop-shadow(0 1px 1px rgb(0 50 120 / 0.45));
-  }
-
-  .jk-gel-bubble {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-    border-radius: var(--radius-pill);
-    color: #0b2545;
-    background-color: var(--gel, var(--accent-primary));
-    background-image:
-      radial-gradient(circle at 50% 0%, rgb(255 255 255 / 0.85) 0 30%, rgb(255 255 255 / 0) 55%),
-      radial-gradient(circle at 50% 120%, rgb(255 255 255 / 0.45), rgb(255 255 255 / 0) 55%);
-    border: 1px solid rgb(10 70 140 / 0.3);
-    box-shadow:
-      inset 0 -2px 4px rgb(0 40 100 / 0.18),
-      0 1px 3px rgb(8 60 130 / 0.2);
-  }
-
-  /* Glass panes. */
+  /* Glass: clear pane with a white rim. */
   .jk-surface {
     background-color: var(--surface);
+    background-image: var(--glass-fill);
     color: var(--ink);
     border: 1px solid var(--highlight-edge);
     border-radius: var(--radius-md);
-    background-image: var(--gloss-soft);
-    background-size: 100% 120px;
-    background-repeat: no-repeat;
-    box-shadow:
-      inset 0 0 0 1px var(--line),
-      var(--shadow-md);
+    box-shadow: inset 0 0 0 1px var(--line), var(--shadow-sm);
   }
 
-  .jk-surface-lg {
-    background-color: var(--surface);
+  /* Large glass pane with the thin-film rim. */
+  .jk-surface-lg,
+  .jk-film {
+    position: relative;
+    isolation: isolate;
     color: var(--ink);
-    border: 1px solid var(--highlight-edge);
     border-radius: var(--radius-lg);
-    background-image: var(--gloss-soft);
-    background-size: 100% 160px;
-    background-repeat: no-repeat;
-    box-shadow:
-      inset 0 0 0 1px var(--line),
-      var(--shadow-lg);
-    -webkit-backdrop-filter: blur(18px) saturate(1.4);
-    backdrop-filter: blur(18px) saturate(1.4);
+    background-color: rgb(255 255 255 / 0.4);
+    background-image: var(--glass-fill);
+    box-shadow: var(--shadow-lg);
+    -webkit-backdrop-filter: blur(20px) saturate(1.3);
+    backdrop-filter: blur(20px) saturate(1.3);
   }
 
-  /* Gel controls. Background colour comes from the element; the gloss sits on top. */
+  .jk-surface-lg::before,
+  .jk-film::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    padding: 1px;
+    background: var(--film);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+  }
+
+  /* Buttons. Background colour comes from the element. They step up on hover and press on click. */
   .jk-tactile,
   .jk-tactile-sm {
     border: var(--border-on-accent);
     border-radius: var(--radius-sm);
-    background-image: var(--gloss);
-    box-shadow:
-      inset 0 1px 0 rgb(255 255 255 / 0.85),
-      inset 0 -1px 2px rgb(0 40 100 / 0.14),
-      var(--shadow-sm);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.7), var(--shadow-sm);
     transition:
-      transform 160ms cubic-bezier(0.16, 1, 0.3, 1),
-      box-shadow 160ms cubic-bezier(0.16, 1, 0.3, 1),
-      filter 160ms ease,
-      background-color 160ms ease;
-  }
-
-  .jk-tactile {
-    box-shadow:
-      inset 0 1px 0 rgb(255 255 255 / 0.85),
-      inset 0 -1px 2px rgb(0 40 100 / 0.14),
-      var(--shadow-md);
+      transform 220ms var(--ease),
+      box-shadow 220ms var(--ease),
+      background-color 200ms ease,
+      filter 200ms ease;
   }
 
   .jk-tactile:hover:not(:disabled),
   .jk-tactile-sm:hover:not(:disabled) {
-    transform: translateY(-1px);
-    filter: brightness(1.04) saturate(1.08);
-    box-shadow:
-      inset 0 1px 0 rgb(255 255 255 / 0.9),
-      inset 0 -1px 2px rgb(0 40 100 / 0.14),
-      var(--shadow-md);
+    transform: translateY(-2px);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.8), 0 10px 22px rgb(30 80 110 / 0.14);
   }
 
   .jk-tactile:active:not(:disabled),
   .jk-tactile-sm:active:not(:disabled) {
-    transform: translateY(1px);
-    filter: brightness(0.97);
-    box-shadow:
-      inset 0 2px 4px rgb(0 40 100 / 0.22),
-      0 0 0 transparent;
+    transform: translateY(1px) scale(0.98);
+    box-shadow: inset 0 1px 3px rgb(13 43 62 / 0.12);
   }
 
   .jk-tactile:disabled,
   .jk-tactile-sm:disabled {
     cursor: not-allowed;
-    filter: saturate(0.4);
+    opacity: 0.55;
   }
 
-  [data-theme="dark"] .jk-tactile,
-  [data-theme="dark"] .jk-tactile-sm {
-    border-color: rgb(150 210 255 / 0.35);
+  /* The one strong action on a screen: an ink pill. */
+  .jk-btn-ink {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    padding: 0.8rem 1.35rem;
+    border: 0;
+    border-radius: var(--radius-pill);
+    background-color: var(--ink);
+    color: #ffffff;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    box-shadow: 0 10px 24px rgb(13 43 62 / 0.25);
+    cursor: pointer;
+    transition: transform 220ms var(--ease), box-shadow 220ms var(--ease);
+  }
+
+  .jk-btn-ink:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 14px 30px rgb(13 43 62 / 0.3);
+  }
+
+  .jk-btn-ink:active:not(:disabled) {
+    transform: translateY(1px) scale(0.98);
+  }
+
+  .jk-btn-glass {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    padding: 0.8rem 1.35rem;
+    border: 0;
+    border-radius: var(--radius-pill);
+    background-color: rgb(255 255 255 / 0.6);
+    color: var(--ink);
+    font-weight: 500;
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.9), 0 6px 18px rgb(30 80 110 / 0.1);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    cursor: pointer;
+    transition: transform 220ms var(--ease), box-shadow 220ms var(--ease), background-color 200ms ease;
+  }
+
+  .jk-btn-glass:hover {
+    transform: translateY(-2px);
+    background-color: rgb(255 255 255 / 0.78);
+  }
+
+  .jk-btn-glass:active {
+    transform: translateY(1px) scale(0.98);
+  }
+
+  /* Underline tabs: the line draws in from the left. */
+  .jk-tabs {
+    display: flex;
+    gap: 1.6rem;
+    border-block-end: 1px solid var(--line);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .jk-tab {
+    position: relative;
+    flex-shrink: 0;
+    padding: 0.25rem 0 0.8rem;
+    background: none;
+    border: 0;
+    color: var(--ink-muted);
+    font-size: 0.95rem;
+    font-weight: 500;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  .jk-tab::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    inset-block-end: -1px;
+    height: 2px;
+    border-radius: 2px;
+    background-color: var(--ink);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 320ms var(--ease);
+  }
+
+  .jk-tab:hover::after {
+    transform: scaleX(0.35);
+  }
+
+  .jk-tab[aria-selected="true"],
+  .jk-tab[aria-current="page"] {
+    color: var(--ink);
+    font-weight: 700;
+  }
+
+  .jk-tab[aria-selected="true"]::after,
+  .jk-tab[aria-current="page"]::after {
+    transform: scaleX(1);
+  }
+
+  /* Text link with a drawn underline. */
+  .jk-link {
+    color: inherit;
+    text-decoration: none;
+    background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+    padding-block-end: 2px;
+    transition: background-size 320ms var(--ease);
+  }
+
+  .jk-link:hover {
+    background-size: 100% 1px;
+  }
+
+  /* Linked card: lifts 2px; a picture inside zooms a little within its frame. */
+  .jk-card-link {
+    transition: transform 260ms var(--ease), box-shadow 260ms var(--ease);
+  }
+
+  .jk-card-link:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 1px 0 rgb(255 255 255 / 0.9) inset, 0 18px 36px rgb(30 80 110 / 0.14);
+  }
+
+  .jk-card-link .jk-zoom {
+    transition: transform 500ms var(--ease);
+  }
+
+  .jk-card-link:hover .jk-zoom {
+    transform: scale(1.03);
+  }
+
+  /* Glass icon image for a category. */
+  .jk-glass-icon {
+    display: block;
+    flex-shrink: 0;
+    object-fit: contain;
+    filter: drop-shadow(0 2px 3px rgb(30 80 110 / 0.16));
   }
 
   .jk-keycap {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-width: 1.45rem;
-    height: 1.45rem;
+    min-width: 1.4rem;
+    height: 1.4rem;
     padding-inline: 0.35rem;
-    font-family: var(--font-mono);
+    font-family: var(--font-sans);
     font-size: 0.7rem;
-    font-weight: 700;
+    font-weight: 600;
     line-height: 1;
-    color: var(--ink);
-    background-color: var(--surface-raised);
-    background-image: var(--gloss);
-    border: 1px solid var(--line-strong);
+    color: var(--ink-muted);
+    background-color: rgb(13 43 62 / 0.07);
+    border: 0;
     border-radius: 6px;
-    box-shadow: 0 1px 0 var(--line-strong);
   }
 
   .jk-pill {
     display: inline-flex;
     align-items: center;
     gap: 0.4rem;
-    padding-block: 0.28rem;
-    padding-inline: 0.7rem;
-    border: var(--border);
+    padding-block: 0.3rem;
+    padding-inline: 0.75rem;
+    border: 0;
     border-radius: var(--radius-pill);
     font-size: 0.75rem;
-    font-weight: 800;
+    font-weight: 600;
     line-height: 1.2;
-    background-image: var(--gloss);
+    background-color: rgb(255 255 255 / 0.6);
+    box-shadow: inset 0 0 0 1px var(--line);
   }
 
   .jk-pill-mint {
-    background-color: var(--accent-success);
-    color: #0b2545;
-    border: var(--border-on-accent);
+    background-color: #e3f6d6;
+    color: var(--ok-text);
   }
 
   .jk-pill-yellow {
-    background-color: var(--accent-orange);
-    color: #0b2545;
-    border: var(--border-on-accent);
+    background-color: #fff1c9;
+    color: #6b4a00;
   }
 
-  /* Drop area: a pool of clear water with a dashed rim. */
+  /* Drop area: a clear pool with a dashed rim. */
   .jk-dropzone-striped {
-    background-color: rgb(210 238 255 / 0.7);
-    background-image:
-      radial-gradient(120% 90% at 50% 0%, rgb(255 255 255 / 0.85), rgb(255 255 255 / 0) 60%),
-      radial-gradient(80% 60% at 50% 110%, rgb(127 208 255 / 0.45), rgb(127 208 255 / 0) 70%);
-    color: #0b2545;
-    border: 2px dashed rgb(22 115 217 / 0.55);
+    position: relative;
+    background-color: rgb(255 255 255 / 0.42);
+    background-image: radial-gradient(90% 70% at 50% 0%, rgb(255 255 255 / 0.8), rgb(255 255 255 / 0) 65%);
+    color: var(--ink);
+    border: 1.5px dashed rgb(31 109 143 / 0.35);
     border-radius: var(--radius-lg);
-    box-shadow:
-      inset 0 2px 10px rgb(255 255 255 / 0.8),
-      inset 0 -6px 18px rgb(22 115 217 / 0.12),
-      var(--shadow-sm);
+    box-shadow: var(--shadow-sm);
     transition:
-      transform 200ms cubic-bezier(0.16, 1, 0.3, 1),
-      box-shadow 200ms cubic-bezier(0.16, 1, 0.3, 1),
-      border-color 200ms ease;
+      transform 220ms var(--ease),
+      box-shadow 220ms var(--ease),
+      border-color 200ms ease,
+      background-color 200ms ease;
   }
 
-  [data-theme="dark"] .jk-dropzone-striped {
-    background-color: rgb(14 60 104 / 0.7);
-    color: var(--ink);
-    border-color: rgb(127 208 255 / 0.55);
+  .jk-dropzone-striped:hover {
+    border-color: rgb(31 109 143 / 0.6);
+    background-color: rgb(255 255 255 / 0.55);
   }
 
   .jk-dropzone-striped[data-drag-over="true"] {
     transform: scale(1.01);
     border-color: var(--accent-blue);
-    box-shadow:
-      inset 0 2px 10px rgb(255 255 255 / 0.9),
-      0 0 0 4px rgb(127 208 255 / 0.45),
-      var(--shadow-md);
+    box-shadow: 0 0 0 4px rgb(159 230 255 / 0.55), var(--shadow-md);
   }
 
   .jk-browser-highlight {
     display: inline-block;
     background-color: var(--accent-primary);
-    background-image: var(--gloss);
-    color: #0b2545;
-    border: var(--border-on-accent);
-    border-radius: var(--radius-sm);
-    box-shadow: var(--shadow-sm);
+    color: var(--ink);
+    border-radius: 8px;
     padding-block: 0.02em;
     padding-inline: 0.32em;
   }
@@ -483,14 +471,9 @@
     padding: 0;
     border: 1px solid var(--highlight-edge);
     border-radius: var(--radius-lg);
-    background-color: var(--surface-raised);
-    background-image: var(--gloss-soft);
-    background-size: 100% 160px;
-    background-repeat: no-repeat;
+    background-color: rgb(250 253 255 / 0.96);
     color: var(--ink);
-    box-shadow:
-      inset 0 0 0 1px var(--line),
-      var(--shadow-lg);
+    box-shadow: var(--shadow-lg);
     width: min(92vw, 40rem);
     max-width: min(92vw, 40rem);
     max-height: min(86vh, 46rem);
@@ -499,8 +482,9 @@
   }
 
   dialog.jk-dialog::backdrop {
-    background-color: rgb(4 40 90 / 0.35);
-    backdrop-filter: blur(6px);
+    background-color: rgb(13 43 62 / 0.22);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
   }
 
   dialog.jk-dialog:not([open]) {
@@ -520,39 +504,33 @@
   }
 
   .jk-sidebar {
-    width: 248px;
+    width: 256px;
     flex-shrink: 0;
     background-color: var(--glass-shell);
-    background-image: var(--gloss-soft);
-    background-size: 100% 200px;
-    background-repeat: no-repeat;
     border-inline-end: 1px solid var(--highlight-edge);
-    box-shadow: 1px 0 0 var(--line), 4px 0 24px rgb(8 60 130 / 0.12);
-    -webkit-backdrop-filter: blur(22px) saturate(1.5);
-    backdrop-filter: blur(22px) saturate(1.5);
+    -webkit-backdrop-filter: blur(24px) saturate(1.3);
+    backdrop-filter: blur(24px) saturate(1.3);
     display: flex;
     flex-direction: column;
     height: 100vh;
     position: sticky;
     inset-block-start: 0;
     z-index: 20;
-    transition: width 200ms cubic-bezier(0.16, 1, 0.3, 1);
+    transition: width 220ms var(--ease);
   }
 
   .jk-sidebar[data-collapsed="true"] {
-    width: 72px;
+    width: 76px;
   }
 
   .jk-topbar {
-    min-height: 56px;
-    background-color: var(--glass-shell);
-    background-image: var(--gloss-soft);
-    border-block-end: 1px solid var(--highlight-edge);
-    box-shadow: 0 1px 0 var(--line), 0 4px 18px rgb(8 60 130 / 0.1);
-    -webkit-backdrop-filter: blur(22px) saturate(1.5);
-    backdrop-filter: blur(22px) saturate(1.5);
-    padding-inline: 1rem;
-    padding-block: 0.5rem;
+    min-height: 60px;
+    background-color: rgb(255 255 255 / 0.35);
+    border-block-end: 1px solid rgb(255 255 255 / 0.7);
+    -webkit-backdrop-filter: blur(20px) saturate(1.3);
+    backdrop-filter: blur(20px) saturate(1.3);
+    padding-inline: var(--edge);
+    padding-block: 0.6rem;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -570,51 +548,45 @@
     min-height: 100vh;
   }
 
-  /* Navigation rows: glass when active, quiet otherwise. */
+  /* Navigation rows: quiet until hovered; the current one is a white glass row. */
   .jk-nav-row {
-    border: 1px solid transparent;
+    border: 0;
     border-radius: var(--radius-sm);
     color: var(--ink);
-    transition: background-color 160ms ease, border-color 160ms ease;
+    transition: background-color 200ms ease, box-shadow 200ms ease;
   }
 
   .jk-nav-row:hover {
-    background-color: rgb(255 255 255 / 0.45);
-  }
-
-  [data-theme="dark"] .jk-nav-row:hover {
-    background-color: rgb(120 190 255 / 0.12);
+    background-color: rgb(255 255 255 / 0.5);
   }
 
   .jk-nav-row[data-active="true"] {
-    background-color: var(--surface-raised);
-    background-image: var(--gloss-soft);
-    border-color: var(--highlight-edge);
-    box-shadow: inset 0 0 0 1px var(--line), var(--shadow-sm);
-    font-weight: 800;
+    background-color: rgb(255 255 255 / 0.85);
+    box-shadow: 0 4px 14px rgb(30 80 110 / 0.08);
+    font-weight: 600;
   }
 
   .jk-scroll-area {
     scrollbar-width: thin;
-    scrollbar-color: rgb(22 115 217 / 0.4) transparent;
+    scrollbar-color: rgb(13 43 62 / 0.2) transparent;
   }
 
   .jk-input {
     width: 100%;
-    background-color: var(--surface-raised);
+    background-color: rgb(255 255 255 / 0.78);
     color: var(--ink);
-    border: 1px solid var(--line-strong);
-    border-radius: var(--radius-sm);
-    box-shadow: inset 0 1px 3px rgb(8 60 130 / 0.12);
-    padding-block: 0.55rem;
-    padding-inline: 0.75rem;
-    font-size: 0.925rem;
-    transition: border-color 160ms ease, box-shadow 160ms ease;
+    border: 0;
+    border-radius: 14px;
+    box-shadow: inset 0 0 0 1px var(--line-strong);
+    padding-block: 0.65rem;
+    padding-inline: 0.9rem;
+    font-size: 0.95rem;
+    transition: box-shadow 200ms ease, background-color 200ms ease;
   }
 
   .jk-input:focus {
-    border-color: var(--accent-blue);
-    box-shadow: inset 0 1px 3px rgb(8 60 130 / 0.12), 0 0 0 3px rgb(127 208 255 / 0.5);
+    background-color: #ffffff;
+    box-shadow: inset 0 0 0 1.5px var(--accent-blue), 0 0 0 4px rgb(159 230 255 / 0.45);
     outline: none;
   }
 
@@ -623,16 +595,15 @@
   }
 
   .jk-select {
-    background-color: var(--surface-raised);
-    background-image: var(--gloss);
+    background-color: rgb(255 255 255 / 0.78);
     color: var(--ink);
-    border: 1px solid var(--line-strong);
-    border-radius: var(--radius-sm);
-    box-shadow: var(--shadow-sm);
-    padding-block: 0.4rem;
-    padding-inline: 0.65rem;
-    font-size: 0.85rem;
-    font-weight: 700;
+    border: 0;
+    border-radius: 14px;
+    box-shadow: inset 0 0 0 1px var(--line-strong);
+    padding-block: 0.5rem;
+    padding-inline: 0.8rem;
+    font-size: 0.875rem;
+    font-weight: 500;
     cursor: pointer;
   }
 
@@ -640,17 +611,52 @@
     position: fixed;
     inset: 0;
     z-index: 60;
-    background-color: rgb(127 208 255 / 0.55);
-    background-image: radial-gradient(80% 60% at 50% 30%, rgb(255 255 255 / 0.7), rgb(255 255 255 / 0) 70%);
-    -webkit-backdrop-filter: blur(10px);
-    backdrop-filter: blur(10px);
-    color: #0b2545;
-    border: 3px dashed rgb(22 115 217 / 0.7);
+    background-color: rgb(238 247 252 / 0.7);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    color: var(--ink);
+    border: 2px dashed rgb(31 109 143 / 0.5);
     margin: 0.75rem;
     border-radius: var(--radius-lg);
     display: grid;
     place-items: center;
     pointer-events: none;
+  }
+
+  /* Each hero enters once on load. */
+  [data-enter] {
+    animation: jk-enter 1000ms var(--ease) both;
+  }
+
+  [data-enter="2"] {
+    animation-delay: 110ms;
+  }
+
+  [data-enter="3"] {
+    animation-delay: 220ms;
+  }
+
+  [data-enter="4"] {
+    animation-delay: 330ms;
+  }
+
+  @keyframes jk-enter {
+    from {
+      opacity: 0;
+      transform: translateY(16px);
+      filter: blur(8px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+      filter: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    [data-enter] {
+      animation: none;
+    }
   }
 
   @media (max-width: 1023px) {

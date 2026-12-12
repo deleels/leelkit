@@ -18,7 +18,7 @@ Apr,51000,30500,20500
 May,61000,34000,27000
 Jun,67500,36000,31500`;
 
-const PALETTE = ['#5b7cfa', '#ff6b5e', '#6ee7b7', '#ffd84d', '#c4b5fd', '#ffa94d', '#7fd8ff', '#ff5c8a'];
+const PALETTE = ['#5b7cfa', '#ff6b5e', '#6ee7b7', '#ffd84d', '#7fe3d4', '#ffa94d', '#7fd8ff', '#ff5c8a'];
 
 export function CsvChartTool({ initialFile, onClearInitialFile }: ToolComponentProps) {
   const { setStatusText } = useToolShell();
@@ -158,7 +158,7 @@ export function CsvChartTool({ initialFile, onClearInitialFile }: ToolComponentP
           <button
             type="button"
             onClick={() => setInput(SAMPLE_CHART_CSV)}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-[var(--accent-lavender)] text-[#111111] jk-tactile-sm cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-[var(--accent-peach)] text-[#111111] jk-tactile-sm cursor-pointer"
             style={{ borderRadius: 'var(--radius-sm)' }}
           >
             <Play className="w-3.5 h-3.5" aria-hidden="true" />

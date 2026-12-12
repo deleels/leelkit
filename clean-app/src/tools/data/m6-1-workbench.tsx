@@ -305,7 +305,7 @@ export function WorkbenchM61({ tool, initialFile, onClearInitialFile }: ToolComp
                 <FileUp className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>Open</span>
               </button>
-              <button type="button" onClick={() => setInput(isCsvStudio ? SAMPLE_CSV : SAMPLE_JSON)} className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold bg-[var(--accent-lavender)] text-[#111111] jk-tactile-sm cursor-pointer" style={{ borderRadius: 'var(--radius-sm)' }}>
+              <button type="button" onClick={() => setInput(isCsvStudio ? SAMPLE_CSV : SAMPLE_JSON)} className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold bg-[var(--accent-peach)] text-[#111111] jk-tactile-sm cursor-pointer" style={{ borderRadius: 'var(--radius-sm)' }}>
                 <Play className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>Sample</span>
               </button>

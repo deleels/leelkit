@@ -1,74 +1,83 @@
 ---
 name: LeelKit
-description: Private browser tools for files, set in a Neo Frutiger Aero sky.
+description: Private browser tools for files, set in a Glass Garden of clear glass on a spring meadow.
 colors:
-  sky-top: "#0b6fd8"
-  sky-mid: "#4fb0f5"
-  sky-low: "#c9ecff"
-  meadow-far: "#8fd95a"
-  meadow-near: "#3c9f32"
-  cloud-blush: "#ffd6ea"
-  cloud-lilac: "#e2dcff"
-  ocean-ink: "#0b2545"
-  harbor-muted: "#3a5675"
-  glass: "rgb(255 255 255 / 0.84)"
-  glass-raised: "rgb(255 255 255 / 0.95)"
-  glass-well: "rgb(226 243 255 / 0.82)"
-  glass-shell: "rgb(255 255 255 / 0.62)"
-  line: "rgb(28 98 170 / 0.24)"
-  line-strong: "rgb(20 82 150 / 0.42)"
-  aqua-gel: "#7fd0ff"
-  leaf-gel: "#9be47a"
-  coral-gel: "#ffa3a3"
-  mist-gel: "#c2eaff"
-  lavender-gel: "#d3c7ff"
-  citrus-gel: "#ffc36e"
-  lime-gel: "#d4f27e"
-  blossom-gel: "#ffbcdc"
-  focus-blue: "#1673d9"
-  star-gold: "#ffc531"
+  sky-high: "#8ec9ee"
+  sky-mid: "#bfe1f6"
+  sky-haze: "#eef7fc"
+  meadow-haze: "#f4faf2"
+  meadow-light: "#dff0cf"
+  grass: "#8fcf5a"
+  grass-deep: "#2f7d34"
+  daisy: "#f6d24a"
+  ink: "#0d2b3e"
+  ink-muted: "#3d5a6c"
+  ink-accent: "#1f6d8f"
+  ok-text: "#1f5a22"
   danger-text: "#b42318"
-  night-sky-top: "#03152b"
-  night-ink: "#eaf6ff"
+  glass: "rgb(255 255 255 / 0.72)"
+  glass-raised: "rgb(255 255 255 / 0.9)"
+  glass-shell: "rgb(255 255 255 / 0.42)"
+  line: "rgb(13 43 62 / 0.1)"
+  line-strong: "rgb(13 43 62 / 0.2)"
+  film-cyan: "#9fe6ff"
+  film-mint: "#c8f7dc"
+  film-butter: "#fff1b8"
+  film-peach: "#ffd2b8"
+  film-pink: "#ffc2d8"
+  accent-primary: "#a9e4fb"
+  accent-success: "#c8f2c4"
+  accent-danger: "#ffc9c2"
+  accent-info: "#d6f1fd"
+  accent-peach: "#ffd9c2"
+  accent-orange: "#ffd79a"
+  accent-lime: "#def5a8"
+  accent-pink: "#ffcfe0"
+  star-gold: "#f6c431"
 typography:
-  wordmark:
-    fontFamily: "Nunito Variable, Noto Sans Variable, system-ui, sans-serif"
-    fontSize: "1.5rem"
-    fontWeight: 900
-    lineHeight: 1
-    letterSpacing: "-0.01em"
-  title:
-    fontFamily: "Nunito Variable, Noto Sans Variable, system-ui, sans-serif"
-    fontSize: "1.125rem"
-    fontWeight: 900
-    lineHeight: 1.25
-    letterSpacing: "-0.025em"
-  section:
-    fontFamily: "Nunito Variable, Noto Sans Variable, system-ui, sans-serif"
-    fontSize: "1.25rem"
-    fontWeight: 900
-    lineHeight: 1.4
-    letterSpacing: "-0.025em"
-  body:
-    fontFamily: "Nunito Variable, Noto Sans Variable, system-ui, sans-serif"
-    fontSize: "0.875rem"
-    fontWeight: 500
-    lineHeight: 1.5
-  label:
-    fontFamily: "Nunito Variable, Noto Sans Variable, system-ui, sans-serif"
-    fontSize: "0.75rem"
+  display:
+    fontFamily: "Plus Jakarta Sans Variable, Noto Sans Variable, system-ui, sans-serif"
+    fontSize: "clamp(2.4rem, 6.4vw, 5.6rem)"
     fontWeight: 800
+    lineHeight: 0.98
+    letterSpacing: "-0.035em"
+  title:
+    fontFamily: "Plus Jakarta Sans Variable, Noto Sans Variable, system-ui, sans-serif"
+    fontSize: "clamp(1.85rem, 4.4vw, 3.5rem)"
+    fontWeight: 800
+    lineHeight: 1.02
+    letterSpacing: "-0.035em"
+  section:
+    fontFamily: "Plus Jakarta Sans Variable, Noto Sans Variable, system-ui, sans-serif"
+    fontSize: "clamp(1.6rem, 3vw, 2.3rem)"
+    fontWeight: 800
+    lineHeight: 1.15
+    letterSpacing: "-0.035em"
+  card-title:
+    fontFamily: "Plus Jakarta Sans Variable, Noto Sans Variable, system-ui, sans-serif"
+    fontSize: "1rem"
+    fontWeight: 600
+    lineHeight: 1.35
+  body:
+    fontFamily: "Plus Jakarta Sans Variable, Noto Sans Variable, system-ui, sans-serif"
+    fontSize: "0.875rem"
+    fontWeight: 400
+    lineHeight: 1.6
+  label:
+    fontFamily: "Plus Jakarta Sans Variable, Noto Sans Variable, system-ui, sans-serif"
+    fontSize: "0.75rem"
+    fontWeight: 600
     lineHeight: 1.2
-    letterSpacing: "0.04em"
+    letterSpacing: "0.08em"
   data:
     fontFamily: "JetBrains Mono Variable, ui-monospace, monospace"
     fontSize: "0.75rem"
     fontWeight: 500
     lineHeight: 1.5
 rounded:
-  sm: "10px"
-  md: "16px"
-  lg: "22px"
+  sm: "12px"
+  md: "18px"
+  lg: "24px"
   pill: "999px"
 spacing:
   xs: "4px"
@@ -76,50 +85,46 @@ spacing:
   md: "12px"
   lg: "20px"
   xl: "32px"
+  edge: "clamp(16px, 4vw, 56px)"
 components:
-  button-primary:
-    backgroundColor: "{colors.aqua-gel}"
-    textColor: "{colors.ocean-ink}"
-    rounded: "{rounded.sm}"
-    padding: "8px 16px"
-  button-success:
-    backgroundColor: "{colors.leaf-gel}"
-    textColor: "{colors.ocean-ink}"
-    rounded: "{rounded.sm}"
-    padding: "8px 16px"
-  button-danger:
-    backgroundColor: "{colors.coral-gel}"
-    textColor: "{colors.ocean-ink}"
-    rounded: "{rounded.sm}"
-    padding: "8px 16px"
+  button-ink:
+    backgroundColor: "{colors.ink}"
+    textColor: "#ffffff"
+    rounded: "{rounded.pill}"
+    padding: "13px 22px"
   button-glass:
-    backgroundColor: "{colors.glass-raised}"
-    textColor: "{colors.ocean-ink}"
+    backgroundColor: "rgb(255 255 255 / 0.6)"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.pill}"
+    padding: "13px 22px"
+  button-tool:
+    backgroundColor: "{colors.accent-primary}"
+    textColor: "{colors.ink}"
     rounded: "{rounded.sm}"
     padding: "8px 16px"
   mode-tab:
-    backgroundColor: "{colors.glass-raised}"
-    textColor: "{colors.ocean-ink}"
-    rounded: "{rounded.pill}"
-    padding: "6px 14px"
-  mode-tab-active:
-    backgroundColor: "{colors.aqua-gel}"
-    textColor: "{colors.ocean-ink}"
-    rounded: "{rounded.pill}"
-    padding: "6px 14px"
+    backgroundColor: "transparent"
+    textColor: "{colors.ink-muted}"
+    rounded: "0"
+    padding: "4px 0 13px"
   panel:
     backgroundColor: "{colors.glass}"
-    textColor: "{colors.ocean-ink}"
+    textColor: "{colors.ink}"
     rounded: "{rounded.md}"
     padding: "16px"
+  panel-film:
+    backgroundColor: "rgb(255 255 255 / 0.4)"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.lg}"
+    padding: "24px"
   input:
-    backgroundColor: "{colors.glass-raised}"
-    textColor: "{colors.ocean-ink}"
-    rounded: "{rounded.sm}"
-    padding: "9px 12px"
+    backgroundColor: "rgb(255 255 255 / 0.78)"
+    textColor: "{colors.ink}"
+    rounded: "14px"
+    padding: "10px 14px"
   nav-row-active:
-    backgroundColor: "{colors.glass-raised}"
-    textColor: "{colors.ocean-ink}"
+    backgroundColor: "rgb(255 255 255 / 0.85)"
+    textColor: "{colors.ink}"
     rounded: "{rounded.sm}"
     padding: "6px 8px"
 ---
@@ -128,150 +133,149 @@ components:
 
 ## Overview
 
-**Creative North Star: "Neo Frutiger Aero"**
+**Creative North Star: "Glass Garden"**
 
-LeelKit sits under a clear Y2K sky. A deep aqua sky fades to pale blue over a green meadow, with soft clouds tinted blush and lilac. Every work area is a pane of frosted glass floating over that sky, and every control is a pill of glossy gel. The look borrows the glossy, rounded, optimistic interfaces of the mid-2000s and the bubble-and-glass posters of the Neo Frutiger Aero revival. The main reference is a poster with water-balloon lettering, soap bubbles and a meadow under a bright sky.
+LeelKit is a pale spring sky over a meadow. Work areas are clear glass panes. Large panes carry a thin-film rim, the soft rainbow a soap film shows at its edge. Photographs and renders of clear glass objects resting on grass carry the pictures: spheres, droplets, and one crystal sculpture per category. Ink is a deep teal-navy, and the only interface face is Plus Jakarta Sans.
 
-The tool page is a working screen first. Navigation, tabs, inputs and buttons stay standard web controls, and the world reaches them only through palette, type, gloss and the drifting bubbles. People open LeelKit to finish one document task. The sky has to make that task pleasant, never slower.
+The tool page is a working screen first. Tabs, inputs and buttons stay standard web controls. The world reaches them through palette, type, the glass panes and the film rim.
 
-The overhaul replaced a neo-brutalist look: black 2px borders, hard offset shadows, flat bright fills and uppercase monospace labels. None of that returns. The system also refuses a grey SaaS dashboard, an ad-heavy converter site and a dense developer-tool look.
+The overhaul replaced a neo-brutalist look (black 2px borders, hard offset shadows, uppercase monospace labels) and then a rejected Neo Frutiger Aero pass (saturated sky, glossy gel buttons, drifting bubbles). Neither returns. The system also refuses a grey SaaS dashboard, an ad-heavy converter site and a dense developer-tool look.
 
 **Key Characteristics:**
-- A fixed sky backdrop with a drawn meadow and drifting soap bubbles behind the whole app.
-- Frosted glass panes with a white highlight edge, a soft top gloss and a blue-tinted drop shadow.
-- Gel controls in light colors, with a hard gloss line at half height.
-- Nunito, a rounded sans, in deep ocean navy.
-- A night theme in deep ocean blue with dark glass.
+- A fixed ground gradient: pale sky at the top, meadow haze at the bottom.
+- Clear glass panes with a white rim; large panes add the thin-film rim.
+- One ink pill for the main action on a screen; glass pills beside it.
+- Underline mode tabs whose line draws in from the left.
+- Full-colour glass icons for categories and the app, and clear crystal sculptures on category cards and headers.
+- Light theme only.
 
 ## Colors
 
-A sky palette: saturated aqua and meadow green as the ground, white glass for work areas, and light gel colors that carry jobs.
-
 ### Primary
-- **Aqua Gel** (#7fd0ff): the primary action, the active mode tab, the active mode card and text selection.
-- **Focus Blue** (#1673d9): focus rings, input focus borders, the caret and text links such as "All 16".
+- **Ink** (#0d2b3e): all primary text, the ink pill button, the active tab underline and the focus ring's base.
+- **Ink Accent** (#1f6d8f): the coloured word in the home headline, text links and focus rings.
 
-### Secondary
-- **Leaf Gel** (#9be47a): success and local-processing states, the "Local" pill and the ready dot glow.
-- **Coral Gel** (#ffa3a3): error banners and destructive actions.
-- **Mist, Lavender, Citrus, Lime and Blossom Gels** (#c2eaff, #d3c7ff, #ffc36e, #d4f27e, #ffbcdc): secondary actions inside tools.
-- **Category gels**: one light gel per category, used only for that category's icon bubble (Images #8fd3ff, PDF #ffa3a3, Data #9be47a, Developer #cbbdff, Text #ffc36e, Design #ffb3d6, Files #7fe3d4, Utilities #ffe27a, Media #a9b9ff, Business #b8edb1, Security #9fe0ff, Social #ffcba4).
-- **Star Gold** (#ffc531): a favorited tool's star.
+### Thin film
+- **Film** (#9fe6ff, #c8f7dc, #fff1b8, #ffd2b8, #ffc2d8): a conic gradient on the 1px rim of large panes, the status bar and the phone bottom bar. It drops the violet band a real soap film has.
+
+### Accent fills
+- **Primary, Success, Danger, Info, Peach, Orange, Lime, Pink** (#a9e4fb, #c8f2c4, #ffc9c2, #d6f1fd, #ffd9c2, #ffd79a, #def5a8, #ffcfe0): buttons and chips inside tools. All are light enough for Ink text at more than 7:1.
+- **Category tints** (`--cat-*`): one light tint per category, matched to its glass icon. Used only as the soft glow behind that category's crystal.
+- **Star Gold** (#f6c431, stroke #9a6b00): a favourited tool's star.
 
 ### Neutral
-- **Sky** (#0b6fd8 to #4fb0f5 to #c9ecff): the backdrop gradient, top to bottom.
-- **Meadow** (#8fd95a to #3c9f32): the drawn hill at the bottom of the viewport.
-- **Ocean Ink** (#0b2545): all primary text, and the text on every gel.
-- **Harbor Muted** (#3a5675): secondary text inside glass panes.
-- **Glass** (white at 84%), **Glass Raised** (white at 95%), **Glass Well** (pale aqua at 82%), **Glass Shell** (white at 62%, with blur): panels, inputs and raised controls, inner wells, and the sidebar and top bar.
-- **Line** (blue at 24%) and **Line Strong** (blue at 42%): borders and dividers.
+- **Sky** (#bfe1f6 to #eef7fc) and **Meadow haze** (#f4faf2 to #dff0cf): the ground gradient.
+- **Ink Muted** (#3d5a6c): secondary text.
+- **Glass** (white at 72% over a white diagonal fill), **Glass Raised** (white at 90%), **Glass Shell** (white at 42% with blur): panels, raised controls, the sidebar and top bar.
+- **Line** (ink at 10%) and **Line Strong** (ink at 20%).
 
 ### Named Rules
-**The Light Gel Rule.** Every gel fill is light enough for Ocean Ink or #111111 text at more than 7:1. Never put white text on a gel.
+**The No Violet Rule.** The page's own design uses no violet or lavender: no accent, ground, gradient, effect or tint. Colour presets that users pick for their own output (gradients, chart palettes, document accents) are content and keep their options.
 
-**The Glass Text Rule.** Harbor Muted is for text inside glass. Text that sits straight on the sky uses `--ink-on-sky` (Ocean Ink in light, #cfe4f5 at night).
-
-**The Category Bubble Rule.** A category color appears only in that category's icon bubble, never as a panel fill.
+**The Light Fill Rule.** Every accent fill takes Ink text. White text sits only on the ink pill.
 
 ## Typography
 
-**Interface font:** Nunito Variable, falling back to Noto Sans Variable and the system sans. Its rounded terminals carry the friendly Frutiger-era tone and cover English and Indonesian.
+**Interface font:** Plus Jakarta Sans Variable (200 to 800), falling back to Noto Sans Variable and the system sans. It covers English and Indonesian.
 **Data font:** JetBrains Mono Variable, for code, file sizes, hashes, paths and measurements only.
+**Tool font:** Space Grotesk Variable stays loaded because the image and social tools offer it as a choice for user output. The interface never uses it.
 
 ### Hierarchy
-- **Wordmark** (900, 1.5rem, line-height 1): the LeelKit name in the sidebar, in gel text.
-- **Title** (900, 1.125rem, tracking -0.025em): the tool name in the top bar. It wraps to two lines below 640px instead of truncating.
-- **Section** (900, 1.25rem): "About" and "Related tools" headings, in sentence case.
-- **Body** (500, 0.875rem, line-height 1.5): descriptions and help text.
-- **Label** (800, 0.75rem, tracking 0.04em): field and group labels. An element that still carries `font-mono-jk uppercase` renders in this style.
+- **Display** (800, clamp 2.4rem to 5.6rem, tracking -0.035em): the home headline.
+- **Title** (800, clamp 1.85rem to 3.5rem): the tool name at the top of the tool page, and page titles.
+- **Section** (800, clamp 1.6rem to 2.3rem): home and tool-page section headings, in sentence case.
+- **Card title** (600, 1rem): tool and category names on cards.
+- **Body** (400, 0.875rem to 1rem, line-height 1.6): descriptions and help text.
+- **Label** (600, 0.75rem, tracking 0.08em, uppercase allowed): sidebar group label and small field labels. An element that still carries `font-mono-jk uppercase` renders in the sans.
 - **Data** (JetBrains Mono, 0.75rem): code and measured values.
 
 ### Named Rules
-**The Mono Means Data Rule.** Monospace is for code, data and measurements. Labels, headings and navigation use Nunito.
+**The Mono Means Data Rule.** Monospace is for code, data and measurements. Labels, headings and navigation use Plus Jakarta Sans.
 
-**The Gel Text Rule.** Gradient gel lettering is for the LeelKit wordmark only. Headings and labels use solid Ocean Ink.
+**The Sentence Case Rule.** Headings, buttons and navigation are in sentence case. No eyebrow labels above headings.
 
 ## Layout
 
-- The app shell is a 248px glass sidebar (72px collapsed) and a main column with a 56px sticky glass top bar.
-- Below 1024px the sidebar hides, a menu button opens it as a drawer, and a bottom navigation bar appears.
-- The tool workspace pads 12px on phones and 20px from 640px up. Mode tabs wrap from 640px up and scroll sideways in one row below it, centered on the active tab.
-- The status bar is a pill-shaped glass strip under the workspace, inset to the same 12px and 20px margins.
-- About and Related sections sit in a column up to 72rem wide, with 32px between sections.
+- The app shell is a 256px glass sidebar (76px collapsed) and a main column with a 60px sticky glass top bar.
+- Every page uses the same horizontal edge, `--edge` (clamp 16px to 56px), on both sides. Content edges match left and right.
+- Below 1024px the sidebar hides, a menu button opens it as a drawer, and a floating glass bottom bar appears.
+- The home hero fills the first screen (100svh minus the top bar). Sections below it are one screen tall or less at 1440x900.
+- Tool page: title and description, underline mode tabs (wrap from 640px, scroll sideways below it), the tool's panes, the film status pill, then About and Related.
 - The layout must work at Chrome extension popup width, about 400px.
 
 ## Elevation & Depth
 
-The app is layered: sky, then glass, then gel. Shadows are soft and blue-tinted, always with an offset and blur. Glass panes add an inset 1px line plus a white highlight edge.
+Ground, then glass. Shadows are soft and tinted toward the sky (rgb 30 80 110), with a white inset line on top.
 
-**Shadow Vocabulary:**
-- **Small** (`0 1px 2px rgb(8 60 130 / 0.14), 0 2px 6px rgb(8 60 130 / 0.1)`): gel buttons at rest, selects and nav rows.
-- **Medium** (`0 4px 14px rgb(8 60 130 / 0.16), 0 1px 3px rgb(8 60 130 / 0.12)`): glass panels and hovered buttons.
-- **Large** (`0 14px 36px rgb(8 60 130 / 0.22), 0 2px 6px rgb(8 60 130 / 0.12)`): dialogs and large glass panels.
-- **Pressed**: the outer shadow drops and an inset shadow (`inset 0 2px 4px rgb(0 40 100 / 0.22)`) replaces it.
+- **Small** (`0 1px 2px rgb(30 80 110 / 0.08), 0 4px 12px rgb(30 80 110 / 0.06)`): panels, buttons at rest.
+- **Medium** (`inset 0 1px 0 white 90%, 0 10px 28px rgb(30 80 110 / 0.1)`): raised panes.
+- **Large** (`inset 0 1px 0 white 90%, 0 18px 40px rgb(30 80 110 / 0.12)`): film panes and dialogs.
+- **Card hover** (`0 18px 36px rgb(30 80 110 / 0.14)`): linked cards lifted 2px.
 
 ### Named Rules
-**The No Offset Rule.** Hard offset shadows (`4px 4px 0`) belong to the old look and are never used.
+**The No Offset Rule.** Hard offset shadows belong to the old look and are never used.
 
-**The Blur Budget Rule.** Backdrop blur is on the sidebar, top bar, dialogs, large panels and the drop overlay only. Ordinary panels use a translucent fill without blur, because hundreds of them can be on screen.
+**The Blur Budget Rule.** Backdrop blur is on the sidebar, top bar, film panes, dialogs, glass pills and the drop overlay only. Ordinary panels use a translucent fill without blur, because hundreds can be on screen.
 
 ## Shapes
 
-- Rounded throughout: 10px for buttons, inputs and nav rows; 16px for panels and mode cards; 22px for dialogs, large panels and drop areas; full pill for mode tabs, the search field, the status bar, chips and icon bubbles.
-- Borders are 1px. Glass uses a white highlight edge plus an inset Line; gels use a 1px blue border at 38%.
-- Drop areas use a 2px dashed Focus Blue rim at 55%.
+- 12px for tool buttons and nav rows; 14px for inputs and selects; 18px for panels; 24px for film panes, dialogs, the drop area and photo frames; full pill for the ink and glass buttons, chips, the search field, the status bar and the bottom bar.
+- Glass uses a white rim plus an inset Line. Film panes swap the rim for the 1px conic film.
+- The drop area uses a 1.5px dashed rim in Ink Accent at 35%, 60% on hover.
 
 ## Components
 
-### Gel buttons
-Glossy pills of light color that lift on hover.
-- **Shape:** 10px radius, 1px blue border, a gloss gradient with a hard step at 50%.
-- **Colors:** Aqua for primary, Leaf for confirm and choose-file, Coral for destructive, Glass Raised for neutral.
-- **States:** hover lifts 1px and brightens 4%; active presses 1px down with an inset shadow; disabled desaturates and shows a not-allowed cursor; focus shows a 3px Focus Blue ring.
+### Buttons
+- **Ink pill** (`.jk-btn-ink`): the one strong action on a screen. Ink fill, white text, 600 weight.
+- **Glass pill** (`.jk-btn-glass`): the secondary action beside it. White at 60% with a white inset rim and blur.
+- **Tool buttons** (`.jk-tactile-sm` with an `--accent-*` fill): actions inside tools.
+- **States:** hover steps up 2px; press moves 1px down and scales to 98%; disabled drops to 55% opacity; focus shows a 3px Ink Accent ring.
 
 ### Mode tabs
-- Pill gel tabs, one per mode, each a link with its own URL.
-- The active tab is Aqua Gel with extra-bold text; the others are Glass Raised.
+- Underline tabs (`.jk-tabs`, `.jk-tab`), one link per mode with its own URL.
+- The underline draws from the left: 35% on hover, full width on the current mode, which also turns Ink and bold.
 
-### Glass panels
-- White glass at 84% with a white highlight edge, an inset Line, a soft top gloss and the Medium shadow. Radius 16px.
+### Glass panes
+- `.jk-surface`: the everyday pane. Glass fill, white rim, inset Line, Small shadow, 18px.
+- `.jk-surface-lg` and `.jk-film`: the large pane with the thin-film rim, blur and the Large shadow, 24px.
 
 ### Inputs and selects
-- **Inputs:** Glass Raised, a 1px Line Strong border, an inset shadow and a 10px radius. On focus the border turns Focus Blue with a 3px aqua glow.
-- **Selects:** the same shape, with the gloss and the Small shadow.
+- White at 78%, an inset Line Strong ring, 14px. On focus the fill turns white with a 1.5px Ink Accent ring and a 4px cyan glow.
 
 ### Navigation
-- **Sidebar rows:** quiet by default and lightly tinted on hover. The active row becomes a raised glass pill with the Small shadow and extra-bold text.
-- **Category rows:** lead with a 28px gel icon bubble in the category's color.
-- **Top bar:** the tool's category bubble (36px), the tool name, a favorite star in Star Gold, then language, the Local pill (hidden below 640px), theme and settings.
+- **Sidebar rows:** quiet by default, white at 50% on hover. The current row is white at 85% with a soft shadow and 600 weight.
+- **Category rows:** lead with the category's 28px glass icon.
+- **Top bar:** on tool pages, the category's glass icon and name (a link) then the tool name, the favourite star and Related; then language, the Local pill (hidden below 768px) and settings.
 
-### Drop area
-- A pool of clear water: a pale aqua fill, a white highlight at the top, a blue glow at the bottom and a dashed Focus Blue rim.
-- On drag-over it scales to 101% and gains a 4px aqua halo.
+### Cards
+- `.jk-card-link`: lifts 2px on hover with a deeper shadow. A `.jk-zoom` picture inside scales to 1.03 within its frame.
+- **Category cards (home):** name, tool count, description, and the category's crystal sculpture in the bottom right over a soft glow in the category tint.
 
-### Signature: sky backdrop and bubbles
-- `SkyBackdrop` draws the sky gradient, three blurred clouds (white, blush, lilac), a two-layer SVG meadow with a white sheen, and seven soap bubbles.
-- The bubbles rise for 26 to 54 seconds each, swaying sideways. With reduced motion they stay still at fixed heights.
-- The backdrop is `aria-hidden` and takes no pointer events.
+### Imagery
+- Assets live in `public/assets/glass/`. All are WebP or PNG, resized from the user's renders.
+- **Glass icons** (`icons/`): one full-colour icon per category plus the app icon. `CategoryIcon` renders them.
+- **Crystal sculptures** (`crystal/`): one per category for home cards and category headers. `CategoryCrystal` renders them. The swatch fan's two lilac panes were recoloured to pink.
+- **Photographs**: the home hero uses glass spheres on a meadow (`hero-spheres`), and phones get a meadow without the rainbow (`meadow-tall`, cropped below the arc). The drop section pairs with an overhead view of glass objects on grass.
+- **Objects**: a daisy bubble in the drop area and the favourites empty state, a droplet for the recent empty state, spheres and a bowl on the 404 page.
+- No caption or description sits under any image.
 
-### Signature: gel icon bubbles and wordmark
-- Icons sit in round gel bubbles with a white highlight at the top and an inner shadow at the bottom.
-- The LeelKit wordmark is gel text: a blue gradient with a dark band below the midline and a white edge highlight.
+### Motion
+- Each hero enters once on load (`data-enter`, 1s, staggered 110ms): blur 8px and 16px rise to rest.
+- Hover: cards lift 2px, card pictures zoom to 1.03, buttons step, tab and link underlines draw.
+- Reduced motion turns off the entrance animation.
 
 ## Do's and Don'ts
 
 ### Do:
-- **Do** put work areas on glass (`.jk-surface`) and actions on gel (`.jk-tactile-sm` with a `--accent-*` background).
-- **Do** use Ocean Ink (#0b2545) or #111111 for text on every gel.
-- **Do** use the `--cat-*` color only in that category's icon bubble.
-- **Do** keep controls standard: buttons, tabs, selects and inputs that look and behave like web controls.
+- **Do** use one ink pill per screen for the main action.
+- **Do** put large containers on `.jk-surface-lg` so they carry the film rim.
+- **Do** use real glass assets for icons and pictures, never a drawn stand-in.
+- **Do** keep the same `--edge` on both sides of every page.
 - **Do** check every screen at 400px wide for the extension popup.
-- **Do** hold the bubbles still under reduced motion.
 
 ### Don't:
-- **Don't** use black 2px borders, hard offset shadows or flat bright fills from the old look.
-- **Don't** use white text on a gel.
-- **Don't** set labels or headings in uppercase monospace.
-- **Don't** add backdrop blur to ordinary panels.
-- **Don't** use gradient text anywhere except the wordmark.
-- **Don't** add eyebrow labels above headings.
+- **Don't** use violet or lavender in the page's own design.
+- **Don't** use black 2px borders, hard offset shadows, gloss gel or uppercase monospace labels.
+- **Don't** fade in cards or sections on scroll, use parallax on text, or add carousels or timed tabs.
+- **Don't** put captions under images.
+- **Don't** add a dark theme; the design is light only.

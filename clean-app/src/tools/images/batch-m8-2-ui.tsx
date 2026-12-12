@@ -371,7 +371,7 @@ export default function BatchM82Ui({
                 <ImagePlus className="w-6 h-6" />
               </div>
               <div className="space-y-1">
-                <h2 className="text-lg font-extrabold uppercase tracking-tight">
+                <h2 className="text-lg font-bold tracking-[-0.01em]">
                   Drop an image here
                 </h2>
                 <p className="text-xs font-semibold">
