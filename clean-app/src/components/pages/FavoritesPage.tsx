@@ -60,7 +60,7 @@ export function FavoritesPage({ onNavigate }: FavoritesPageProps) {
                       style={{
                         backgroundColor: cat.accentVar,
                         color: '#111111',
-                        border: '1.5px solid #111111',
+                        border: '1px solid var(--line-strong)',
                         borderRadius: '5px'
                       }}
                     >
@@ -83,7 +83,7 @@ export function FavoritesPage({ onNavigate }: FavoritesPageProps) {
                     aria-label={t('toolShell.favoriteRemove')}
                     className="p-1 shrink-0 cursor-pointer"
                   >
-                    <Star className="w-4 h-4" fill="var(--accent-yellow)" aria-hidden="true" />
+                    <Star className="w-4 h-4" fill="var(--accent-primary)" aria-hidden="true" />
                   </button>
                 </div>
 

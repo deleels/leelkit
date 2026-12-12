@@ -100,7 +100,7 @@ function AsciiTableView() {
               type="button"
               onClick={() => setCategory(cat)}
               className={`px-2.5 py-1 text-xs font-bold font-mono-jk cursor-pointer jk-tactile-sm ${
-                category === cat ? 'bg-[var(--accent-yellow)] text-[#111111]' : 'bg-[var(--surface)]'
+                category === cat ? 'bg-[var(--accent-primary)] text-[#111111]' : 'bg-[var(--surface)]'
               }`}
               style={SM_RADIUS}
             >
@@ -109,7 +109,7 @@ function AsciiTableView() {
           ))}
           <ActionBtn
             onClick={() => downloadTextFile('ascii-table.json', JSON.stringify(filtered, null, 2), 'application/json')}
-            bg="bg-[var(--accent-mint)]"
+            bg="bg-[var(--accent-success)]"
           >
             <Download className="w-3.5 h-3.5" aria-hidden="true" />
             <span>JSON</span>
@@ -142,7 +142,7 @@ function AsciiTableView() {
                       onClick={() => void copyValue(copyTarget, rowKey)}
                       title="Copy symbol"
                       className="px-2 py-0.5 font-mono-jk font-extrabold bg-[var(--accent-lavender)] text-[#111111] cursor-pointer"
-                      style={{ border: '1.5px solid #111111', borderRadius: '4px' }}
+                      style={{ border: '1px solid var(--line-strong)', borderRadius: '4px' }}
                     >
                       {copiedKey === rowKey ? 'Copied' : row.symbol}
                     </button>
@@ -402,8 +402,8 @@ function ConverterWorkspace({ slug, initialFile, onClearInitialFile }: { slug: s
                   className={`px-3 py-1.5 text-xs font-extrabold cursor-pointer ${
                     direction === dir
                       ? dir === 'encode'
-                        ? 'bg-[var(--accent-yellow)] text-[#111111]'
-                        : 'bg-[var(--accent-mint)] text-[#111111]'
+                        ? 'bg-[var(--accent-primary)] text-[#111111]'
+                        : 'bg-[var(--accent-success)] text-[#111111]'
                       : 'bg-[var(--surface)]'
                   }`}
                   style={{
@@ -494,7 +494,7 @@ function ConverterWorkspace({ slug, initialFile, onClearInitialFile }: { slug: s
           )}
           {slug === 'morse-code' && (
             <div className="inline-flex items-center gap-2">
-              <ActionBtn onClick={handleToggleMorseAudio} disabled={!(direction === 'encode' ? output : input).trim()} bg="bg-[var(--accent-sky)]">
+              <ActionBtn onClick={handleToggleMorseAudio} disabled={!(direction === 'encode' ? output : input).trim()} bg="bg-[var(--accent-info)]">
                 {isPlayingMorse ? <Square className="w-3.5 h-3.5" aria-hidden="true" /> : <Play className="w-3.5 h-3.5" aria-hidden="true" />}
                 <span>{isPlayingMorse ? 'Stop' : 'Play Audio'}</span>
               </ActionBtn>
@@ -552,18 +552,18 @@ function ConverterWorkspace({ slug, initialFile, onClearInitialFile }: { slug: s
           <div className="flex items-center justify-between gap-2">
             <label htmlFor="m41-output" className="font-mono-jk text-xs font-extrabold uppercase">Output</label>
             <div className="flex items-center gap-1.5">
-              <ActionBtn onClick={() => void handleCopy()} disabled={!output} bg="bg-[var(--accent-yellow)]">
+              <ActionBtn onClick={() => void handleCopy()} disabled={!output} bg="bg-[var(--accent-primary)]">
                 {copied ? <Check className="w-3.5 h-3.5" aria-hidden="true" /> : <Copy className="w-3.5 h-3.5" aria-hidden="true" />}
                 <span>{copied ? 'Copied' : 'Copy'}</span>
               </ActionBtn>
-              <ActionBtn onClick={() => downloadTextFile(`${slug}-output.txt`, output)} disabled={!output} bg="bg-[var(--accent-mint)]">
+              <ActionBtn onClick={() => downloadTextFile(`${slug}-output.txt`, output)} disabled={!output} bg="bg-[var(--accent-success)]">
                 <Download className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>Download</span>
               </ActionBtn>
             </div>
           </div>
           {error ? (
-            <div role="alert" className="p-3 bg-[var(--accent-coral)] text-[#111111] font-mono-jk text-xs font-bold" style={{ border: '2px solid #111111', ...SM_RADIUS }}>
+            <div role="alert" className="p-3 bg-[var(--accent-danger)] text-[#111111] font-mono-jk text-xs font-bold" style={{ border: '1px solid var(--line-strong)', ...SM_RADIUS }}>
               {error}
             </div>
           ) : null}

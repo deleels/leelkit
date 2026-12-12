@@ -290,7 +290,7 @@ export function WorkbenchM61({ tool, initialFile, onClearInitialFile }: ToolComp
                     className={`px-2.5 py-1 text-xs font-extrabold uppercase cursor-pointer transition-colors ${
                       active
                         ? 'bg-[var(--ink)] text-[var(--surface)]'
-                        : 'bg-[var(--surface)] text-[var(--ink)] hover:bg-[var(--accent-yellow)] hover:text-[#111111]'
+                        : 'bg-[var(--surface)] text-[var(--ink)] hover:bg-[var(--accent-primary)] hover:text-[#111111]'
                     }`}
                     style={{ border: 'var(--border)', borderRadius: 'var(--radius-sm)' }}
                   >
@@ -322,7 +322,7 @@ export function WorkbenchM61({ tool, initialFile, onClearInitialFile }: ToolComp
                 {!isCsvStudio && (
                   <div className="px-3 py-1.5 bg-[var(--bg-subtle)]/60 flex items-center justify-between gap-2 text-[11px] font-mono-jk" style={{ borderBlockEnd: '1px solid var(--bg-subtle)' }}>
                     <span>{jsonCheck?.valid ? 'Syntax valid' : jsonCheck?.error ? `Error L${jsonCheck.error.line}:${jsonCheck.error.column} — ${jsonCheck.error.message}` : ''}</span>
-                    <button type="button" onClick={() => setRawHighlight((v) => !v)} className="px-2 py-0.5 font-bold bg-[var(--surface)] border border-[var(--ink)] rounded cursor-pointer">
+                    <button type="button" onClick={() => setRawHighlight((v) => !v)} className="px-2 py-0.5 font-bold bg-[var(--surface)] border border-[var(--line)] rounded cursor-pointer">
                       {rawHighlight ? 'Edit Text' : 'Syntax View'}
                     </button>
                   </div>
@@ -371,7 +371,7 @@ export function WorkbenchM61({ tool, initialFile, onClearInitialFile }: ToolComp
                     <JsonTreeView data={jsonCheck.value} searchQuery={treeSearch} />
                   </div>
                 ) : (
-                  <div className="p-4 m-4 bg-[var(--accent-coral)] text-[#111111] jk-surface text-xs font-bold">
+                  <div className="p-4 m-4 bg-[var(--accent-danger)] text-[#111111] jk-surface text-xs font-bold">
                     Fix JSON syntax error to inspect tree: {jsonCheck?.error?.message}
                   </div>
                 )}
@@ -388,15 +388,15 @@ export function WorkbenchM61({ tool, initialFile, onClearInitialFile }: ToolComp
                     <table className="w-full border-collapse font-mono-jk text-xs">
                       <thead>
                         <tr className="bg-[var(--bg-subtle)]">
-                          <th className="p-2 text-start border border-[var(--ink)] text-[var(--ink-muted)] w-10">#</th>
-                          {headers.map((h, i) => (<th key={i} className="p-2 text-start border border-[var(--ink)] font-extrabold whitespace-nowrap">{h}</th>))}
+                          <th className="p-2 text-start border border-[var(--line)] text-[var(--ink-muted)] w-10">#</th>
+                          {headers.map((h, i) => (<th key={i} className="p-2 text-start border border-[var(--line)] font-extrabold whitespace-nowrap">{h}</th>))}
                         </tr>
                       </thead>
                       <tbody>
                         {rows.slice(0, 250).map((row, rIdx) => (
                           <tr key={rIdx} className="hover:bg-[var(--bg-subtle)]/50">
-                            <td className="p-2 border border-[var(--ink)]/30 text-[var(--ink-muted)]">{rIdx + 1}</td>
-                            {headers.map((_, cIdx) => (<td key={cIdx} className="p-2 border border-[var(--ink)]/30 whitespace-nowrap max-w-[280px] truncate">{row[cIdx] ?? ''}</td>))}
+                            <td className="p-2 border border-[var(--line)]/30 text-[var(--ink-muted)]">{rIdx + 1}</td>
+                            {headers.map((_, cIdx) => (<td key={cIdx} className="p-2 border border-[var(--line)]/30 whitespace-nowrap max-w-[280px] truncate">{row[cIdx] ?? ''}</td>))}
                           </tr>
                         ))}
                       </tbody>
@@ -441,21 +441,21 @@ export function WorkbenchM61({ tool, initialFile, onClearInitialFile }: ToolComp
                 <table className="w-full border-collapse font-mono-jk text-xs">
                   <thead>
                     <tr className="bg-[var(--bg-subtle)]">
-                      <th className="p-2 text-start border border-[var(--ink)]">Column</th>
-                      <th className="p-2 text-start border border-[var(--ink)]">Type</th>
-                      <th className="p-2 text-end border border-[var(--ink)]">Non-Null</th>
-                      <th className="p-2 text-end border border-[var(--ink)]">Unique</th>
-                      <th className="p-2 text-start border border-[var(--ink)]">Range / Mean</th>
+                      <th className="p-2 text-start border border-[var(--line)]">Column</th>
+                      <th className="p-2 text-start border border-[var(--line)]">Type</th>
+                      <th className="p-2 text-end border border-[var(--line)]">Non-Null</th>
+                      <th className="p-2 text-end border border-[var(--line)]">Unique</th>
+                      <th className="p-2 text-start border border-[var(--line)]">Range / Mean</th>
                     </tr>
                   </thead>
                   <tbody>
                     {csvProfile.columns.map((col) => (
                       <tr key={col.index}>
-                        <td className="p-2 border border-[var(--ink)]/30 font-bold">{col.name}</td>
-                        <td className="p-2 border border-[var(--ink)]/30"><span className="px-1.5 py-0.5 bg-[var(--accent-sky)] text-[#111111] font-bold rounded">{col.inferredType}</span></td>
-                        <td className="p-2 border border-[var(--ink)]/30 text-end">{col.nonNullCount} ({(100 - col.nullPct).toFixed(0)}%)</td>
-                        <td className="p-2 border border-[var(--ink)]/30 text-end">{col.uniqueCount}</td>
-                        <td className="p-2 border border-[var(--ink)]/30">
+                        <td className="p-2 border border-[var(--line)]/30 font-bold">{col.name}</td>
+                        <td className="p-2 border border-[var(--line)]/30"><span className="px-1.5 py-0.5 bg-[var(--accent-info)] text-[#111111] font-bold rounded">{col.inferredType}</span></td>
+                        <td className="p-2 border border-[var(--line)]/30 text-end">{col.nonNullCount} ({(100 - col.nullPct).toFixed(0)}%)</td>
+                        <td className="p-2 border border-[var(--line)]/30 text-end">{col.uniqueCount}</td>
+                        <td className="p-2 border border-[var(--line)]/30">
                           {col.numericMean !== undefined ? `${col.numericMin} .. ${col.numericMax} (μ=${col.numericMean.toFixed(2)})` : `len ${col.minLength}..${col.maxLength}`}
                         </td>
                       </tr>

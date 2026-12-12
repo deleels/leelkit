@@ -343,7 +343,7 @@ export default function BatchM51Ui({ tool, initialFile, onClearInitialFile }: To
           type="button"
           onClick={() => void copyText(copyPayload, 'header')}
           disabled={!copyPayload}
-          className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold bg-[var(--accent-yellow)] text-[#111111] jk-tactile-sm cursor-pointer disabled:opacity-45"
+          className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold bg-[var(--accent-primary)] text-[#111111] jk-tactile-sm cursor-pointer disabled:opacity-45"
           style={{ borderRadius: 'var(--radius-sm)' }}
         >
           {copiedKey === 'header' ? <Check className="w-3.5 h-3.5" aria-hidden="true" /> : <Copy className="w-3.5 h-3.5" aria-hidden="true" />}
@@ -353,7 +353,7 @@ export default function BatchM51Ui({ tool, initialFile, onClearInitialFile }: To
           type="button"
           onClick={handleExport}
           disabled={!exportText}
-          className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold bg-[var(--accent-mint)] text-[#111111] jk-tactile-sm cursor-pointer disabled:opacity-45"
+          className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold bg-[var(--accent-success)] text-[#111111] jk-tactile-sm cursor-pointer disabled:opacity-45"
           style={{ borderRadius: 'var(--radius-sm)' }}
         >
           <Download className="w-3.5 h-3.5" aria-hidden="true" />
@@ -518,7 +518,7 @@ export default function BatchM51Ui({ tool, initialFile, onClearInitialFile }: To
                   onClick={swapUnits}
                   aria-label="Swap units"
                   title="Swap units"
-                  className="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 bg-[var(--accent-yellow)] text-[#111111] font-extrabold text-xs jk-tactile-sm cursor-pointer"
+                  className="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 bg-[var(--accent-primary)] text-[#111111] font-extrabold text-xs jk-tactile-sm cursor-pointer"
                   style={{ borderRadius: 'var(--radius-sm)' }}
                 >
                   <ArrowLeftRight className="w-4 h-4" aria-hidden="true" />
@@ -560,14 +560,14 @@ export default function BatchM51Ui({ tool, initialFile, onClearInitialFile }: To
             </div>
 
             {unitState?.error && (
-              <div role="alert" className="p-3 bg-[var(--accent-coral)] text-[#111111] jk-surface flex items-center gap-2 text-xs font-bold">
+              <div role="alert" className="p-3 bg-[var(--accent-danger)] text-[#111111] jk-surface flex items-center gap-2 text-xs font-bold">
                 <AlertTriangle className="w-4 h-4 shrink-0" aria-hidden="true" />
                 <span>{unitState.error}</span>
               </div>
             )}
 
             {unitState?.belowAbsZero && (
-              <div role="status" className="p-3 bg-[var(--accent-yellow)] text-[#111111] jk-surface flex items-center gap-2 text-xs font-bold">
+              <div role="status" className="p-3 bg-[var(--accent-primary)] text-[#111111] jk-surface flex items-center gap-2 text-xs font-bold">
                 <AlertTriangle className="w-4 h-4 shrink-0" aria-hidden="true" />
                 <span>Note: Value is below physical absolute zero (−273.15 °C / 0 K). Mathematical conversion shown.</span>
               </div>
@@ -582,7 +582,7 @@ export default function BatchM51Ui({ tool, initialFile, onClearInitialFile }: To
                   <button
                     type="button"
                     onClick={() => void copyText(copyPayload, 'inline')}
-                    className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold bg-[var(--accent-yellow)] text-[#111111] jk-tactile-sm cursor-pointer"
+                    className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold bg-[var(--accent-primary)] text-[#111111] jk-tactile-sm cursor-pointer"
                     style={{ borderRadius: 'var(--radius-sm)' }}
                   >
                     {copiedKey === 'inline' ? <Check className="w-3.5 h-3.5" aria-hidden="true" /> : <Copy className="w-3.5 h-3.5" aria-hidden="true" />}
@@ -591,7 +591,7 @@ export default function BatchM51Ui({ tool, initialFile, onClearInitialFile }: To
                   <button
                     type="button"
                     onClick={handleExport}
-                    className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold bg-[var(--accent-mint)] text-[#111111] jk-tactile-sm cursor-pointer"
+                    className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold bg-[var(--accent-success)] text-[#111111] jk-tactile-sm cursor-pointer"
                     style={{ borderRadius: 'var(--radius-sm)' }}
                   >
                     <Download className="w-3.5 h-3.5" aria-hidden="true" />
@@ -618,9 +618,9 @@ export default function BatchM51Ui({ tool, initialFile, onClearInitialFile }: To
                       key={row.unit.id}
                       className={`p-3 jk-surface flex items-center justify-between gap-2 ${
                         isTarget
-                          ? 'bg-[var(--accent-yellow)] text-[#111111]'
+                          ? 'bg-[var(--accent-primary)] text-[#111111]'
                           : isSource
-                            ? 'bg-[var(--accent-mint)] text-[#111111]'
+                            ? 'bg-[var(--accent-success)] text-[#111111]'
                             : ''
                       }`}
                     >
@@ -633,7 +633,7 @@ export default function BatchM51Ui({ tool, initialFile, onClearInitialFile }: To
                         <div className="flex items-center gap-1.5">
                           <span className="font-extrabold text-sm">{row.unit.label}</span>
                           {row.unit.standard && (
-                            <span className="font-mono-jk text-[10px] font-extrabold uppercase px-1.5 py-0.5 bg-[var(--surface)] text-[var(--ink)] border border-[var(--ink)] rounded">
+                            <span className="font-mono-jk text-[10px] font-extrabold uppercase px-1.5 py-0.5 bg-[var(--surface)] text-[var(--ink)] border border-[var(--line)] rounded">
                               {row.unit.standard}
                             </span>
                           )}
@@ -730,8 +730,8 @@ export default function BatchM51Ui({ tool, initialFile, onClearInitialFile }: To
                         key={qb.base}
                         type="button"
                         onClick={() => setFromBase(qb.base)}
-                        className={`px-1.5 py-0.5 text-[10px] font-mono-jk font-extrabold border border-[var(--ink)] rounded cursor-pointer ${
-                          fromBase === qb.base ? 'bg-[var(--accent-yellow)] text-[#111111]' : 'bg-[var(--bg-subtle)]'
+                        className={`px-1.5 py-0.5 text-[10px] font-mono-jk font-extrabold border border-[var(--line)] rounded cursor-pointer ${
+                          fromBase === qb.base ? 'bg-[var(--accent-primary)] text-[#111111]' : 'bg-[var(--bg-subtle)]'
                         }`}
                       >
                         {qb.label}
@@ -772,7 +772,7 @@ export default function BatchM51Ui({ tool, initialFile, onClearInitialFile }: To
                   onClick={swapBases}
                   aria-label="Swap bases"
                   title="Swap bases"
-                  className="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 bg-[var(--accent-yellow)] text-[#111111] font-extrabold text-xs jk-tactile-sm cursor-pointer"
+                  className="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 bg-[var(--accent-primary)] text-[#111111] font-extrabold text-xs jk-tactile-sm cursor-pointer"
                   style={{ borderRadius: 'var(--radius-sm)' }}
                 >
                   <ArrowLeftRight className="w-4 h-4" aria-hidden="true" />
@@ -791,8 +791,8 @@ export default function BatchM51Ui({ tool, initialFile, onClearInitialFile }: To
                         key={qb.base}
                         type="button"
                         onClick={() => setToBase(qb.base)}
-                        className={`px-1.5 py-0.5 text-[10px] font-mono-jk font-extrabold border border-[var(--ink)] rounded cursor-pointer ${
-                          toBase === qb.base ? 'bg-[var(--accent-mint)] text-[#111111]' : 'bg-[var(--bg-subtle)]'
+                        className={`px-1.5 py-0.5 text-[10px] font-mono-jk font-extrabold border border-[var(--line)] rounded cursor-pointer ${
+                          toBase === qb.base ? 'bg-[var(--accent-success)] text-[#111111]' : 'bg-[var(--bg-subtle)]'
                         }`}
                       >
                         {qb.label}
@@ -827,7 +827,7 @@ export default function BatchM51Ui({ tool, initialFile, onClearInitialFile }: To
             </div>
 
             {baseState?.error && (
-              <div role="alert" className="p-3 bg-[var(--accent-coral)] text-[#111111] jk-surface flex items-center gap-2 text-xs font-bold">
+              <div role="alert" className="p-3 bg-[var(--accent-danger)] text-[#111111] jk-surface flex items-center gap-2 text-xs font-bold">
                 <AlertTriangle className="w-4 h-4 shrink-0" aria-hidden="true" />
                 <span>{baseState.error}</span>
               </div>
@@ -847,7 +847,7 @@ export default function BatchM51Ui({ tool, initialFile, onClearInitialFile }: To
                   <button
                     type="button"
                     onClick={() => void copyText(baseState.result?.targetValue ?? '', 'inline')}
-                    className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold bg-[var(--accent-yellow)] text-[#111111] jk-tactile-sm cursor-pointer"
+                    className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold bg-[var(--accent-primary)] text-[#111111] jk-tactile-sm cursor-pointer"
                     style={{ borderRadius: 'var(--radius-sm)' }}
                   >
                     {copiedKey === 'inline' ? <Check className="w-3.5 h-3.5" aria-hidden="true" /> : <Copy className="w-3.5 h-3.5" aria-hidden="true" />}
@@ -856,7 +856,7 @@ export default function BatchM51Ui({ tool, initialFile, onClearInitialFile }: To
                   <button
                     type="button"
                     onClick={handleExport}
-                    className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold bg-[var(--accent-mint)] text-[#111111] jk-tactile-sm cursor-pointer"
+                    className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold bg-[var(--accent-success)] text-[#111111] jk-tactile-sm cursor-pointer"
                     style={{ borderRadius: 'var(--radius-sm)' }}
                   >
                     <Download className="w-3.5 h-3.5" aria-hidden="true" />
@@ -964,7 +964,7 @@ export default function BatchM51Ui({ tool, initialFile, onClearInitialFile }: To
                   onClick={swapDimensions}
                   aria-label="Swap dimensions"
                   title="Swap width and height"
-                  className="inline-flex items-center justify-center px-3 py-2.5 bg-[var(--accent-yellow)] text-[#111111] font-extrabold text-xs jk-tactile-sm cursor-pointer"
+                  className="inline-flex items-center justify-center px-3 py-2.5 bg-[var(--accent-primary)] text-[#111111] font-extrabold text-xs jk-tactile-sm cursor-pointer"
                   style={{ borderRadius: 'var(--radius-sm)' }}
                 >
                   <ArrowLeftRight className="w-4 h-4" aria-hidden="true" />
@@ -1021,7 +1021,7 @@ export default function BatchM51Ui({ tool, initialFile, onClearInitialFile }: To
             </div>
 
             {(dpiState?.error || resState?.error) && (
-              <div role="alert" className="p-3 bg-[var(--accent-coral)] text-[#111111] jk-surface flex items-center gap-2 text-xs font-bold">
+              <div role="alert" className="p-3 bg-[var(--accent-danger)] text-[#111111] jk-surface flex items-center gap-2 text-xs font-bold">
                 <AlertTriangle className="w-4 h-4 shrink-0" aria-hidden="true" />
                 <span>{dpiState?.error ?? resState?.error}</span>
               </div>
@@ -1031,7 +1031,7 @@ export default function BatchM51Ui({ tool, initialFile, onClearInitialFile }: To
           {spec.mode === 'dpi' && dpiState?.metrics && (
             <>
               <div data-testid="m51-primary-output" className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-                <div className="p-4 jk-surface bg-[var(--accent-yellow)] text-[#111111]">
+                <div className="p-4 jk-surface bg-[var(--accent-primary)] text-[#111111]">
                   <div className="font-mono-jk text-[11px] font-extrabold uppercase">Pixel Density</div>
                   <div className="text-2xl font-extrabold font-mono-jk mt-1">
                     {formatPrecisionNumber(dpiState.metrics.ppi, 2)} PPI
@@ -1058,7 +1058,7 @@ export default function BatchM51Ui({ tool, initialFile, onClearInitialFile }: To
                     Diag: {formatPrecisionNumber(dpiState.metrics.diagonalPx, 1)} px
                   </div>
                 </div>
-                <div className="p-4 jk-surface bg-[var(--accent-mint)] text-[#111111]">
+                <div className="p-4 jk-surface bg-[var(--accent-success)] text-[#111111]">
                   <div className="font-mono-jk text-[11px] font-extrabold uppercase">Physical Size</div>
                   <div className="text-lg font-extrabold font-mono-jk mt-1">
                     {formatPrecisionNumber(dpiState.metrics.physicalWidthIn, 2)} × {formatPrecisionNumber(dpiState.metrics.physicalHeightIn, 2)} in
@@ -1078,7 +1078,7 @@ export default function BatchM51Ui({ tool, initialFile, onClearInitialFile }: To
                   <button
                     type="button"
                     onClick={handleExport}
-                    className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold bg-[var(--accent-mint)] text-[#111111] jk-tactile-sm cursor-pointer"
+                    className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold bg-[var(--accent-success)] text-[#111111] jk-tactile-sm cursor-pointer"
                     style={{ borderRadius: 'var(--radius-sm)' }}
                   >
                     <Download className="w-3.5 h-3.5" aria-hidden="true" />
@@ -1112,7 +1112,7 @@ export default function BatchM51Ui({ tool, initialFile, onClearInitialFile }: To
           {spec.mode === 'resolution' && resState?.metrics && (
             <>
               <div data-testid="m51-primary-output" className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-                <div className="p-4 jk-surface bg-[var(--accent-yellow)] text-[#111111]">
+                <div className="p-4 jk-surface bg-[var(--accent-primary)] text-[#111111]">
                   <div className="font-mono-jk text-[11px] font-extrabold uppercase">Megapixels</div>
                   <div className="text-2xl font-extrabold font-mono-jk mt-1">
                     {formatPrecisionNumber(resState.metrics.megapixels, 2)} MP
@@ -1139,7 +1139,7 @@ export default function BatchM51Ui({ tool, initialFile, onClearInitialFile }: To
                     {resState.metrics.tierLabel}
                   </div>
                 </div>
-                <div className="p-4 jk-surface bg-[var(--accent-mint)] text-[#111111]">
+                <div className="p-4 jk-surface bg-[var(--accent-success)] text-[#111111]">
                   <div className="font-mono-jk text-[11px] font-extrabold uppercase">
                     Print @ {resState.metrics.targetDpi} DPI
                   </div>

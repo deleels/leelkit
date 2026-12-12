@@ -136,7 +136,7 @@ export function M55DocStudio({
             data-testid="m55-download-pdf"
             disabled={generating}
             onClick={() => void handleDownloadPdf()}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-extrabold uppercase bg-[var(--accent-yellow)] text-[#111111] jk-tactile-sm cursor-pointer disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-extrabold uppercase bg-[var(--accent-primary)] text-[#111111] jk-tactile-sm cursor-pointer disabled:opacity-50"
             style={{ borderRadius: 'var(--radius-sm)' }}
           >
             <Download className="w-4 h-4" aria-hidden="true" />
@@ -146,7 +146,7 @@ export function M55DocStudio({
             type="button"
             data-testid="m55-print-doc"
             onClick={() => window.print()}
-            className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-extrabold uppercase bg-[var(--accent-sky)] text-[#111111] jk-tactile-sm cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-extrabold uppercase bg-[var(--accent-info)] text-[#111111] jk-tactile-sm cursor-pointer"
             style={{ borderRadius: 'var(--radius-sm)' }}
           >
             <Printer className="w-4 h-4" aria-hidden="true" />
@@ -171,7 +171,7 @@ export function M55DocStudio({
                 type="button"
                 aria-label={`Accent ${hex}`}
                 onClick={() => setDoc((prev) => ({ ...prev, accentHex: hex }))}
-                className="w-5 h-5 border-2 border-[#111111] cursor-pointer"
+                className="w-5 h-5 border border-[var(--line-strong)] cursor-pointer"
                 style={{
                   backgroundColor: hex,
                   borderRadius: '4px',
@@ -366,7 +366,7 @@ export function M55DocStudio({
                 type="button"
                 data-testid="m55-add-item"
                 onClick={addItem}
-                className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-extrabold bg-[var(--accent-mint)] text-[#111111] jk-tactile-sm cursor-pointer"
+                className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-extrabold bg-[var(--accent-success)] text-[#111111] jk-tactile-sm cursor-pointer"
                 style={{ borderRadius: 'var(--radius-sm)' }}
               >
                 <Plus className="w-3.5 h-3.5" aria-hidden="true" />
@@ -390,7 +390,7 @@ export function M55DocStudio({
                       onClick={() => removeItem(item.id)}
                       disabled={doc.items.length <= 1}
                       aria-label={`Remove item ${idx + 1}`}
-                      className="p-1 text-xs font-bold hover:bg-[var(--accent-coral)] hover:text-[#111111] rounded cursor-pointer disabled:opacity-35"
+                      className="p-1 text-xs font-bold hover:bg-[var(--accent-danger)] hover:text-[#111111] rounded cursor-pointer disabled:opacity-35"
                     >
                       <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                     </button>

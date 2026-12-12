@@ -16,7 +16,7 @@ import { AudioOutputPlayer } from './m10-1-shared';
 
 const RADIUS_SM = { borderRadius: 'var(--radius-sm)' } as const;
 
-function ActionBtn({ onClick, tone = 'var(--accent-sky)', children }: { onClick: () => void; tone?: string; children: ReactNode }) {
+function ActionBtn({ onClick, tone = 'var(--accent-info)', children }: { onClick: () => void; tone?: string; children: ReactNode }) {
   return (
     <button type="button" onClick={onClick} className="px-4 py-2 text-xs font-extrabold text-[#111111] jk-tactile-sm cursor-pointer" style={{ ...RADIUS_SM, backgroundColor: tone }}>
       {children}
@@ -127,7 +127,7 @@ export function ToneGeneratorTool() {
             ))}
           </div>
           <div className="flex flex-wrap gap-2">
-            <ActionBtn tone={playing ? 'var(--accent-coral)' : 'var(--accent-mint)'} onClick={toggleLive}>{playing ? 'Stop Live Tone' : 'Play Live Tone'}</ActionBtn>
+            <ActionBtn tone={playing ? 'var(--accent-danger)' : 'var(--accent-success)'} onClick={toggleLive}>{playing ? 'Stop Live Tone' : 'Play Live Tone'}</ActionBtn>
             <ActionBtn onClick={() => setOutput(generateTone({ waveform, frequencyHz: freq, durationSec: duration, amplitude }))}>Render WAV</ActionBtn>
           </div>
         </div>
@@ -211,7 +211,7 @@ export function BinauralBeatsTool() {
             <span className="jk-pill bg-[var(--bg-subtle)]">Right Ear: {(carrierHz + beatHz / 2).toFixed(1)} Hz</span>
           </div>
           <div className="flex flex-wrap gap-2">
-            <ActionBtn tone={playing ? 'var(--accent-coral)' : 'var(--accent-mint)'} onClick={toggleLive}>{playing ? 'Stop Live Stereo' : 'Play Live Stereo'}</ActionBtn>
+            <ActionBtn tone={playing ? 'var(--accent-danger)' : 'var(--accent-success)'} onClick={toggleLive}>{playing ? 'Stop Live Stereo' : 'Play Live Stereo'}</ActionBtn>
             <ActionBtn onClick={() => setOutput(generateBinauralBeats({ carrierHz, beatHz, durationSec, amplitude }))}>Render Binaural WAV</ActionBtn>
           </div>
         </div>
@@ -251,7 +251,7 @@ export function DtmfGeneratorTool() {
           {KEYPAD_KEYS.map((key) => {
             const pair = DTMF_FREQUENCIES[key];
             return (
-              <button key={key} type="button" onClick={() => triggerKey(key)} className="py-2.5 px-2 bg-[var(--bg-subtle)] hover:bg-[var(--accent-yellow)] hover:text-[#111111] jk-tactile-sm cursor-pointer text-center" style={RADIUS_SM}>
+              <button key={key} type="button" onClick={() => triggerKey(key)} className="py-2.5 px-2 bg-[var(--bg-subtle)] hover:bg-[var(--accent-primary)] hover:text-[#111111] jk-tactile-sm cursor-pointer text-center" style={RADIUS_SM}>
                 <div className="text-base font-extrabold font-mono-jk">{key}</div>
                 <div className="text-[10px] font-mono-jk text-[var(--ink-muted)]">{pair[0]}+{pair[1]}</div>
               </button>
@@ -270,7 +270,7 @@ export function DtmfGeneratorTool() {
           </div>
           <div className="flex flex-wrap gap-2">
             <button type="button" onClick={() => setSequence('')} className="px-3 py-2 text-xs font-bold bg-[var(--bg-subtle)] jk-tactile-sm cursor-pointer" style={RADIUS_SM}>Clear</button>
-            <ActionBtn tone="var(--accent-mint)" onClick={() => { const buf = renderSequence(); stopPlayRef.current?.(); stopPlayRef.current = playBufferOnce(buf); }}>Play &amp; Render WAV</ActionBtn>
+            <ActionBtn tone="var(--accent-success)" onClick={() => { const buf = renderSequence(); stopPlayRef.current?.(); stopPlayRef.current = playBufferOnce(buf); }}>Play &amp; Render WAV</ActionBtn>
             <ActionBtn onClick={() => void renderSequence()}>Render WAV</ActionBtn>
           </div>
         </div>
@@ -313,7 +313,7 @@ export function FrequencySweepTool() {
           <Field label={`Gain: ${Math.round(amplitude * 100)}%`}><input type="range" min={0.05} max={1} step={0.05} value={amplitude} onChange={(e) => setAmplitude(Number(e.target.value))} className="w-full mt-2" /></Field>
         </div>
         <div className="flex flex-wrap justify-end gap-2">
-          <ActionBtn tone="var(--accent-mint)" onClick={() => { const buf = renderSweep(); stopPlayRef.current?.(); stopPlayRef.current = playBufferOnce(buf); }}>Play Live Sweep</ActionBtn>
+          <ActionBtn tone="var(--accent-success)" onClick={() => { const buf = renderSweep(); stopPlayRef.current?.(); stopPlayRef.current = playBufferOnce(buf); }}>Play Live Sweep</ActionBtn>
           <ActionBtn onClick={() => void renderSweep()}>Render Sweep WAV</ActionBtn>
         </div>
       </div>
@@ -370,7 +370,7 @@ export function NoiseGeneratorTool() {
           <Field label={`Level: ${Math.round(amplitude * 100)}%`}><input type="range" min={0.05} max={1} step={0.05} value={amplitude} onChange={(e) => setAmplitude(Number(e.target.value))} className="w-full mt-2" /></Field>
         </div>
         <div className="flex flex-wrap justify-end gap-2">
-          <ActionBtn tone={playing ? 'var(--accent-coral)' : 'var(--accent-mint)'} onClick={toggleLive}>{playing ? 'Stop Live Noise' : 'Play Live Loop'}</ActionBtn>
+          <ActionBtn tone={playing ? 'var(--accent-danger)' : 'var(--accent-success)'} onClick={toggleLive}>{playing ? 'Stop Live Noise' : 'Play Live Loop'}</ActionBtn>
           <ActionBtn onClick={() => setOutput(generateNoise({ color, durationSec, amplitude }))}>Render Noise WAV</ActionBtn>
         </div>
       </div>
@@ -459,13 +459,13 @@ export function MetronomeTool() {
             <span className="text-3xl font-extrabold font-mono-jk">{bpm} BPM</span>
             <div className="flex items-center gap-2" data-testid="metronome-beats">
               {Array.from({ length: beatsPerBar }, (_, idx) => (
-                <span key={idx} className="w-5 h-5 inline-block" style={{ border: 'var(--border)', borderRadius: '999px', backgroundColor: activeBeat === idx ? (idx === 0 ? 'var(--accent-coral)' : 'var(--accent-yellow)') : 'var(--bg-subtle)' }} />
+                <span key={idx} className="w-5 h-5 inline-block" style={{ border: 'var(--border)', borderRadius: '999px', backgroundColor: activeBeat === idx ? (idx === 0 ? 'var(--accent-danger)' : 'var(--accent-primary)') : 'var(--bg-subtle)' }} />
               ))}
             </div>
           </div>
           <div className="flex flex-wrap gap-2">
             <button type="button" onClick={handleTap} className="px-3 py-2 text-xs font-extrabold bg-[var(--bg-subtle)] jk-tactile-sm cursor-pointer" style={RADIUS_SM}>Tap Tempo</button>
-            <ActionBtn tone={running ? 'var(--accent-coral)' : 'var(--accent-mint)'} onClick={() => { if (running) stopMetronome(); else { beatRef.current = 0; setRunning(true); } }}>
+            <ActionBtn tone={running ? 'var(--accent-danger)' : 'var(--accent-success)'} onClick={() => { if (running) stopMetronome(); else { beatRef.current = 0; setRunning(true); } }}>
               {running ? 'Stop' : 'Start Metronome'}
             </ActionBtn>
           </div>

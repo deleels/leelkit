@@ -200,7 +200,7 @@ export function BatchM31Tool({ tool, initialFile, onClearInitialFile }: ToolComp
             setInput(getDefaultSample(slug));
             setLoadedFileName(null);
           }}
-          className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold bg-[var(--accent-yellow)] text-[#111111] jk-tactile-sm rounded-[var(--radius-sm)] cursor-pointer"
+          className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold bg-[var(--accent-primary)] text-[#111111] jk-tactile-sm rounded-[var(--radius-sm)] cursor-pointer"
         >
           <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
           <span className="hidden sm:inline">Sample</span>
@@ -213,12 +213,12 @@ export function BatchM31Tool({ tool, initialFile, onClearInitialFile }: ToolComp
   const pillCls = (active: boolean) =>
     `px-2.5 py-1 text-xs font-bold cursor-pointer jk-tactile-sm rounded-[var(--radius-sm)] ${
       active
-        ? 'bg-[var(--accent-yellow)] text-[#111111]'
+        ? 'bg-[var(--accent-primary)] text-[#111111]'
         : 'bg-[var(--surface)] text-[var(--ink)]'
     }`;
 
   const renderToggle = (label: string, checked: boolean, onChange: (v: boolean) => void) => (
-    <label className="inline-flex items-center gap-2 px-2.5 py-1 text-xs font-bold bg-[var(--bg-subtle)] rounded cursor-pointer border border-[var(--ink)]">
+    <label className="inline-flex items-center gap-2 px-2.5 py-1 text-xs font-bold bg-[var(--bg-subtle)] rounded cursor-pointer border border-[var(--line)]">
       <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} />
       <span>{label}</span>
     </label>
@@ -247,7 +247,7 @@ export function BatchM31Tool({ tool, initialFile, onClearInitialFile }: ToolComp
       disabled={!text}
       className={`inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold jk-tactile-sm rounded-[var(--radius-sm)] cursor-pointer disabled:opacity-50 shrink-0 ${
         accent
-          ? 'bg-[var(--accent-yellow)] text-[#111111]'
+          ? 'bg-[var(--accent-primary)] text-[#111111]'
           : 'bg-[var(--surface)] text-[var(--ink)]'
       }`}
     >
@@ -334,7 +334,7 @@ export function BatchM31Tool({ tool, initialFile, onClearInitialFile }: ToolComp
                     slugMaxLength: Math.max(0, Number(e.target.value) || 0)
                   }))
                 }
-                className="w-16 px-2 py-0.5 text-xs font-mono-jk bg-[var(--surface)] text-[var(--ink)] border-2 border-[var(--ink)] rounded"
+                className="w-16 px-2 py-0.5 text-xs font-mono-jk bg-[var(--surface)] text-[var(--ink)] border border-[var(--line-strong)] rounded"
               />
             </label>
           </>
@@ -511,7 +511,7 @@ export function BatchM31Tool({ tool, initialFile, onClearInitialFile }: ToolComp
                 type="button"
                 onClick={downloadOutput}
                 disabled={!output}
-                className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold bg-[var(--accent-mint)] text-[#111111] jk-tactile-sm rounded-[var(--radius-sm)] cursor-pointer disabled:opacity-50"
+                className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold bg-[var(--accent-success)] text-[#111111] jk-tactile-sm rounded-[var(--radius-sm)] cursor-pointer disabled:opacity-50"
               >
                 <Download className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>.txt</span>

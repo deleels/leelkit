@@ -176,7 +176,7 @@ export function ImagesToPdfTool({
           type="button"
           onClick={() => inputRef.current?.click()}
           disabled={busy}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-[var(--accent-mint)] text-[#111111] jk-tactile-sm cursor-pointer"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-[var(--accent-success)] text-[#111111] jk-tactile-sm cursor-pointer"
           style={{ borderRadius: 'var(--radius-sm)' }}
         >
           <FilePlus2 className="w-3.5 h-3.5" aria-hidden="true" />
@@ -187,7 +187,7 @@ export function ImagesToPdfTool({
           type="button"
           onClick={() => void loadSampleImages()}
           disabled={busy}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-[var(--accent-yellow)] text-[#111111] jk-tactile-sm cursor-pointer"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-[var(--accent-primary)] text-[#111111] jk-tactile-sm cursor-pointer"
           style={{ borderRadius: 'var(--radius-sm)' }}
         >
           <Play className="w-3.5 h-3.5" aria-hidden="true" />
@@ -199,7 +199,7 @@ export function ImagesToPdfTool({
             type="button"
             onClick={() => void buildPdf(items, opts)}
             disabled={busy}
-            className="ms-auto inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-extrabold bg-[var(--accent-coral)] text-[#111111] jk-tactile-sm cursor-pointer"
+            className="ms-auto inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-extrabold bg-[var(--accent-danger)] text-[#111111] jk-tactile-sm cursor-pointer"
             style={{ borderRadius: 'var(--radius-sm)' }}
           >
             <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
@@ -268,8 +268,8 @@ export function ImagesToPdfTool({
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
             {items.map((it, idx) => (
-              <div key={it.id} className="p-2.5 bg-[var(--bg-subtle)] border-2 border-[#111111] rounded flex items-center gap-2.5">
-                <img src={it.previewUrl} alt={it.name} className="w-12 h-12 object-cover border border-[#111111] bg-white shrink-0" />
+              <div key={it.id} className="p-2.5 bg-[var(--bg-subtle)] border border-[var(--line-strong)] rounded flex items-center gap-2.5">
+                <img src={it.previewUrl} alt={it.name} className="w-12 h-12 object-cover border border-[var(--line-strong)] bg-white shrink-0" />
                 <div className="min-w-0 flex-1">
                   <div className="text-xs font-bold truncate">{it.name}</div>
                   <div className="font-mono-jk text-[11px] text-[var(--ink-muted)]">
@@ -282,7 +282,7 @@ export function ImagesToPdfTool({
                     aria-label={`Move ${it.name} up`}
                     onClick={() => moveItem(idx, -1)}
                     disabled={idx === 0}
-                    className="p-1 bg-white border border-[#111111] rounded disabled:opacity-40 cursor-pointer"
+                    className="p-1 bg-white border border-[var(--line-strong)] rounded disabled:opacity-40 cursor-pointer"
                   >
                     <ArrowUp className="w-3 h-3" />
                   </button>
@@ -291,7 +291,7 @@ export function ImagesToPdfTool({
                     aria-label={`Move ${it.name} down`}
                     onClick={() => moveItem(idx, 1)}
                     disabled={idx === items.length - 1}
-                    className="p-1 bg-white border border-[#111111] rounded disabled:opacity-40 cursor-pointer"
+                    className="p-1 bg-white border border-[var(--line-strong)] rounded disabled:opacity-40 cursor-pointer"
                   >
                     <ArrowDown className="w-3 h-3" />
                   </button>
@@ -299,7 +299,7 @@ export function ImagesToPdfTool({
                     type="button"
                     aria-label={`Remove ${it.name}`}
                     onClick={() => removeItem(idx)}
-                    className="p-1 bg-[var(--accent-coral)] border border-[#111111] rounded cursor-pointer"
+                    className="p-1 bg-[var(--accent-danger)] border border-[var(--line-strong)] rounded cursor-pointer"
                   >
                     <Trash2 className="w-3 h-3" />
                   </button>
@@ -450,7 +450,7 @@ export function MarkupTextToPdfTool({
         <button
           type="button"
           onClick={() => inputRef.current?.click()}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-[var(--accent-mint)] text-[#111111] jk-tactile-sm cursor-pointer"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-[var(--accent-success)] text-[#111111] jk-tactile-sm cursor-pointer"
           style={{ borderRadius: 'var(--radius-sm)' }}
         >
           <FileUp className="w-3.5 h-3.5" aria-hidden="true" />
@@ -460,7 +460,7 @@ export function MarkupTextToPdfTool({
         <button
           type="button"
           onClick={handleLoadSample}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-[var(--accent-yellow)] text-[#111111] jk-tactile-sm cursor-pointer"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-[var(--accent-primary)] text-[#111111] jk-tactile-sm cursor-pointer"
           style={{ borderRadius: 'var(--radius-sm)' }}
         >
           <Play className="w-3.5 h-3.5" aria-hidden="true" />
@@ -485,7 +485,7 @@ export function MarkupTextToPdfTool({
           type="button"
           onClick={() => void convertNow(sourceText, fileName, opts)}
           disabled={busy}
-          className="ms-auto inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-extrabold bg-[var(--accent-coral)] text-[#111111] jk-tactile-sm cursor-pointer disabled:opacity-60"
+          className="ms-auto inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-extrabold bg-[var(--accent-danger)] text-[#111111] jk-tactile-sm cursor-pointer disabled:opacity-60"
           style={{ borderRadius: 'var(--radius-sm)' }}
         >
           <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
@@ -529,7 +529,7 @@ export function MarkupTextToPdfTool({
           />
         </label>
 
-        <label className="inline-flex items-center gap-2 px-3 py-2 text-xs font-bold bg-[var(--bg-subtle)] border-2 border-[#111111] rounded cursor-pointer">
+        <label className="inline-flex items-center gap-2 px-3 py-2 text-xs font-bold bg-[var(--bg-subtle)] border border-[var(--line-strong)] rounded cursor-pointer">
           <input
             type="checkbox"
             checked={opts.showPageNumbers !== false}
@@ -559,7 +559,7 @@ export function MarkupTextToPdfTool({
             <div className="font-mono-jk text-xs font-bold uppercase">Sanitized HTML Preview</div>
             <div
               data-testid="markup-html-preview"
-              className="p-4 bg-white text-[#111111] border-2 border-[#111111] rounded max-h-[320px] overflow-auto text-sm space-y-2"
+              className="p-4 bg-white text-[#111111] border border-[var(--line-strong)] rounded max-h-[320px] overflow-auto text-sm space-y-2"
               dangerouslySetInnerHTML={{ __html: renderedHtml }}
             />
           </div>

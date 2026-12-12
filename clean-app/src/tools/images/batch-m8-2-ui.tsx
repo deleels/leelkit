@@ -264,7 +264,7 @@ export default function BatchM82Ui({
           <button
             type="button"
             onClick={() => fileInputRef.current?.click()}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-[var(--accent-yellow)] text-[#111111] jk-tactile-sm cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-[var(--accent-primary)] text-[#111111] jk-tactile-sm cursor-pointer"
             style={{ borderRadius: 'var(--radius-sm)' }}
           >
             <Upload className="w-3.5 h-3.5" />
@@ -331,7 +331,7 @@ export default function BatchM82Ui({
               data-testid="download-btn"
               disabled={busy}
               onClick={() => void handleDownload()}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-[var(--accent-mint)] text-[#111111] jk-tactile-sm cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-[var(--accent-success)] text-[#111111] jk-tactile-sm cursor-pointer"
               style={{ borderRadius: 'var(--radius-sm)' }}
             >
               <Download className="w-3.5 h-3.5" />
@@ -342,7 +342,7 @@ export default function BatchM82Ui({
       </div>
 
       {errorMsg && (
-        <div className="p-3 bg-[var(--accent-coral)] text-[#111111] font-bold text-xs jk-surface">
+        <div className="p-3 bg-[var(--accent-danger)] text-[#111111] font-bold text-xs jk-surface">
           {errorMsg}
         </div>
       )}
@@ -367,7 +367,7 @@ export default function BatchM82Ui({
               data-drag-over={dragOver}
               className="jk-dropzone-striped p-10 text-center space-y-4"
             >
-              <div className="w-12 h-12 mx-auto bg-[var(--surface)] border-2 border-[#111111] rounded-md flex items-center justify-center shadow-sm">
+              <div className="w-12 h-12 mx-auto bg-[var(--surface)] border border-[var(--line-strong)] rounded-md flex items-center justify-center shadow-sm">
                 <ImagePlus className="w-6 h-6" />
               </div>
               <div className="space-y-1">
@@ -382,14 +382,14 @@ export default function BatchM82Ui({
                 <button
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
-                  className="px-4 py-2 text-xs font-extrabold bg-[#111111] text-white border-2 border-[#111111] rounded cursor-pointer"
+                  className="px-4 py-2 text-xs font-extrabold bg-[var(--accent-primary)] text-[#111111] border border-[var(--line-strong)] rounded cursor-pointer"
                 >
                   Choose Image
                 </button>
                 <button
                   type="button"
                   onClick={loadSample}
-                  className="px-4 py-2 text-xs font-extrabold bg-white text-[#111111] border-2 border-[#111111] rounded cursor-pointer"
+                  className="px-4 py-2 text-xs font-extrabold bg-white text-[#111111] border border-[var(--line-strong)] rounded cursor-pointer"
                 >
                   Load Sample Image
                 </button>
@@ -409,7 +409,7 @@ export default function BatchM82Ui({
                         type="button"
                         onClick={() => setViewMode(m)}
                         className={`px-2.5 py-1 text-[11px] font-bold uppercase jk-tactile-sm cursor-pointer ${
-                          viewMode === m ? 'bg-[var(--accent-yellow)] text-[#111111]' : 'bg-[var(--surface)]'
+                          viewMode === m ? 'bg-[var(--accent-primary)] text-[#111111]' : 'bg-[var(--surface)]'
                         }`}
                         style={{ borderRadius: 'var(--radius-sm)' }}
                       >
@@ -436,7 +436,7 @@ export default function BatchM82Ui({
               )}
 
               <div
-                className="relative overflow-hidden border-2 border-[var(--ink)] rounded-md flex items-center justify-center min-h-[260px] p-2"
+                className="relative overflow-hidden border border-[var(--line-strong)] rounded-md flex items-center justify-center min-h-[260px] p-2"
                 style={checkerboardBg}
               >
                 <canvas
@@ -458,7 +458,7 @@ export default function BatchM82Ui({
 
         {/* Parameters / Output Inspector Column */}
         <div className="lg:col-span-4 p-4 jk-surface space-y-4">
-          <div className="font-mono-jk text-xs font-extrabold uppercase tracking-wider pb-2 border-b-2 border-[var(--ink)]">
+          <div className="font-mono-jk text-xs font-extrabold uppercase tracking-wider pb-2 border-b-2 border-[var(--line)]">
             {paletteMode ? 'Color Extraction' : 'Parameters'}
           </div>
           {EXTRACT_PANEL_IDS.has(toolId) ? (

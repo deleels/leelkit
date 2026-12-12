@@ -90,9 +90,9 @@ export function SettingsPage({
                 className="flex items-center justify-center gap-2 px-3 py-2.5 text-sm font-extrabold jk-tactile-sm cursor-pointer"
                 style={{
                   borderRadius: 'var(--radius-sm)',
-                  backgroundColor: active ? 'var(--accent-yellow)' : 'var(--bg-subtle)',
+                  backgroundColor: active ? 'var(--accent-primary)' : 'var(--bg-subtle)',
                   color: active ? '#111111' : 'var(--ink)',
-                  border: active ? '2px solid #111111' : 'var(--border)'
+                  border: active ? '1px solid var(--line-strong)' : 'var(--border)'
                 }}
               >
                 <Icon className="w-4 h-4" aria-hidden="true" />
@@ -154,9 +154,9 @@ export function SettingsPage({
               disabled={offline.state === 'working'}
               className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-extrabold jk-tactile-sm cursor-pointer disabled:opacity-60 disabled:cursor-wait"
               style={{
-                backgroundColor: 'var(--accent-mint)',
+                backgroundColor: 'var(--accent-success)',
                 color: '#111111',
-                border: '2px solid #111111',
+                border: '1px solid var(--line-strong)',
                 borderRadius: 'var(--radius-sm)'
               }}
             >
@@ -188,9 +188,9 @@ export function SettingsPage({
             onClick={handleClear}
             className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-extrabold jk-tactile-sm cursor-pointer"
             style={{
-              backgroundColor: 'var(--accent-coral)',
+              backgroundColor: 'var(--accent-danger)',
               color: '#111111',
-              border: '2px solid #111111',
+              border: '1px solid var(--line-strong)',
               borderRadius: 'var(--radius-sm)'
             }}
           >

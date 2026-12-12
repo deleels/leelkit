@@ -473,7 +473,7 @@ export function ColorField(props: {
           type="color"
           value={normalized}
           onChange={(e) => props.onChange(e.target.value.toUpperCase())}
-          className="w-8 h-7 p-0 border-2 border-[var(--ink)] rounded cursor-pointer bg-transparent"
+          className="w-8 h-7 p-0 border border-[var(--line-strong)] rounded cursor-pointer bg-transparent"
         />
       </span>
     </label>

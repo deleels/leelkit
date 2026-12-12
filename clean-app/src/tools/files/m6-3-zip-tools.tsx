@@ -85,7 +85,7 @@ function ZipTreeBranch({
               type="button"
               onClick={() => node.entry && onSelect(node.entry)}
               className={`w-full flex items-center gap-1.5 py-1 px-2 text-start text-xs font-mono-jk rounded cursor-pointer ${
-                active ? 'bg-[var(--accent-yellow)] text-[#111111] font-extrabold' : 'hover:bg-[var(--bg-subtle)]'
+                active ? 'bg-[var(--accent-primary)] text-[#111111] font-extrabold' : 'hover:bg-[var(--bg-subtle)]'
               }`}
               style={{ paddingInlineStart: `${depth * 14 + 22}px` }}
             >
@@ -138,7 +138,7 @@ function EntryPreviewPane({ entry }: { entry: ZipEntryInfo | null }) {
         <button
           type="button"
           onClick={() => downloadUint8(entry.data, entry.name, entry.previewMime || 'application/octet-stream')}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-[var(--accent-mint)] text-[#111111] jk-tactile-sm cursor-pointer"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-[var(--accent-success)] text-[#111111] jk-tactile-sm cursor-pointer"
           style={{ borderRadius: 'var(--radius-sm)' }}
         >
           <Download className="w-3.5 h-3.5" aria-hidden="true" />
@@ -236,7 +236,7 @@ export function ZipBrowserTool({ initialFile, onClearInitialFile }: { initialFil
         <button
           type="button"
           onClick={() => fileRef.current?.click()}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-[var(--accent-mint)] text-[#111111] jk-tactile-sm cursor-pointer"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-[var(--accent-success)] text-[#111111] jk-tactile-sm cursor-pointer"
           style={{ borderRadius: 'var(--radius-sm)' }}
         >
           <FileUp className="w-3.5 h-3.5" aria-hidden="true" />
@@ -246,7 +246,7 @@ export function ZipBrowserTool({ initialFile, onClearInitialFile }: { initialFil
         <button
           type="button"
           onClick={() => loadZipBytes(buildSampleZipBytes(), 'sample-archive.zip')}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-[var(--accent-yellow)] text-[#111111] jk-tactile-sm cursor-pointer"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-[var(--accent-primary)] text-[#111111] jk-tactile-sm cursor-pointer"
           style={{ borderRadius: 'var(--radius-sm)' }}
         >
           <Play className="w-3.5 h-3.5" aria-hidden="true" />
@@ -262,7 +262,7 @@ export function ZipBrowserTool({ initialFile, onClearInitialFile }: { initialFil
         )}
       </div>
 
-      {error && <div className="p-3 jk-surface bg-[var(--accent-coral)] text-[#111111] text-xs font-bold">{error}</div>}
+      {error && <div className="p-3 jk-surface bg-[var(--accent-danger)] text-[#111111] text-xs font-bold">{error}</div>}
 
       {parsed ? (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
@@ -287,7 +287,7 @@ export function ZipBrowserTool({ initialFile, onClearInitialFile }: { initialFil
                         type="button"
                         onClick={() => setSelected(entry)}
                         className={`w-full flex items-center justify-between gap-2 px-2 py-1 text-xs font-mono-jk rounded cursor-pointer ${
-                          selected?.path === entry.path ? 'bg-[var(--accent-yellow)] text-[#111111] font-bold' : 'hover:bg-[var(--bg-subtle)]'
+                          selected?.path === entry.path ? 'bg-[var(--accent-primary)] text-[#111111] font-bold' : 'hover:bg-[var(--bg-subtle)]'
                         }`}
                       >
                         <span className="truncate">{entry.path}</span>

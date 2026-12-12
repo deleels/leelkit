@@ -130,7 +130,7 @@ function PdfPageSubsetTool({ mode, ...props }: ToolProps & { mode: 'delete' | 'e
               status: (m) => isDelete ? `Deleted ${selected.length} page(s)` : `Extracted ${m.pageCount} page(s)`
             }), 'Page operation failed.')}
             className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-extrabold text-[#111111] jk-tactile-sm cursor-pointer disabled:opacity-50 ${
-              isDelete ? 'bg-[var(--accent-coral)]' : 'bg-[var(--accent-mint)]'
+              isDelete ? 'bg-[var(--accent-danger)]' : 'bg-[var(--accent-success)]'
             }`}
             style={btnStyle}
           >
@@ -163,7 +163,7 @@ function PdfPageSubsetTool({ mode, ...props }: ToolProps & { mode: 'delete' | 'e
             <button type="button" onClick={() => syncSelection([])} className="px-2.5 py-1 text-xs font-bold bg-[var(--bg-subtle)] jk-tactile-sm cursor-pointer" style={btnStyle}>
               Clear
             </button>
-            <span className="jk-pill bg-[var(--accent-yellow)] text-[#111111]">
+            <span className="jk-pill bg-[var(--accent-primary)] text-[#111111]">
               Output: {outCount} {outCount === 1 ? 'page' : 'pages'}
             </span>
           </div>
@@ -177,7 +177,7 @@ function PdfPageSubsetTool({ mode, ...props }: ToolProps & { mode: 'delete' | 'e
                   aria-pressed={isPicked}
                   onClick={() => syncSelection(isPicked ? selected.filter((i) => i !== p.index) : [...selected, p.index])}
                   className={`p-2.5 text-start space-y-2 cursor-pointer ${
-                    isPicked ? (isDelete ? 'bg-[var(--accent-coral)]/25' : 'bg-[var(--accent-mint)]/35') : 'bg-[var(--bg-subtle)]'
+                    isPicked ? (isDelete ? 'bg-[var(--accent-danger)]/25' : 'bg-[var(--accent-success)]/35') : 'bg-[var(--bg-subtle)]'
                   }`}
                   style={cardStyle}
                 >
@@ -226,7 +226,7 @@ export function PdfExtractOddEvenTool(props: ToolProps) {
               summary: (m) => `Extracted ${mode} pages (${m.pageCount} total)`,
               status: (m) => `Extracted ${m.pageCount} ${mode} page(s)`
             }), 'Odd/even extraction failed.')}
-            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-extrabold bg-[var(--accent-mint)] text-[#111111] jk-tactile-sm cursor-pointer disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-extrabold bg-[var(--accent-success)] text-[#111111] jk-tactile-sm cursor-pointer disabled:opacity-50"
             style={btnStyle}
           >
             <ListFilter className="w-3.5 h-3.5" aria-hidden="true" />
@@ -244,7 +244,7 @@ export function PdfExtractOddEvenTool(props: ToolProps) {
                 type="button"
                 onClick={() => { setMode(val); state.setOutput(null); }}
                 className={`px-3 py-1.5 text-xs font-extrabold uppercase jk-tactile-sm cursor-pointer ${
-                  mode === val ? 'bg-[var(--accent-yellow)] text-[#111111]' : 'bg-[var(--surface)]'
+                  mode === val ? 'bg-[var(--accent-primary)] text-[#111111]' : 'bg-[var(--surface)]'
                 }`}
                 style={btnStyle}
               >
@@ -257,7 +257,7 @@ export function PdfExtractOddEvenTool(props: ToolProps) {
             {session.meta.pages.map((p) => {
               const matched = mode === 'odd' ? p.pageNumber % 2 === 1 : p.pageNumber % 2 === 0;
               return (
-                <div key={p.pageNumber} className={`p-2 space-y-1.5 ${matched ? 'bg-[var(--accent-mint)]/30' : 'bg-[var(--bg-subtle)] opacity-45'}`} style={cardStyle}>
+                <div key={p.pageNumber} className={`p-2 space-y-1.5 ${matched ? 'bg-[var(--accent-success)]/30' : 'bg-[var(--bg-subtle)] opacity-45'}`} style={cardStyle}>
                   <PdfPageThumbPreview thumb={session.thumbnails[p.index]} pageNumber={p.pageNumber} badge={matched ? mode.toUpperCase() : undefined} />
                   <div className="font-mono-jk text-xs font-bold text-center">Page {p.pageNumber}</div>
                 </div>
@@ -289,7 +289,7 @@ export function PdfReverseTool(props: ToolProps) {
               summary: (m) => `Reversed ${m.pageCount} pages (${m.pageCount} → 1)`,
               status: (m) => `Reversed ${m.pageCount} pages`
             }), 'Failed to reverse pages.')}
-            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-extrabold bg-[var(--accent-coral)] text-[#111111] jk-tactile-sm cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-extrabold bg-[var(--accent-danger)] text-[#111111] jk-tactile-sm cursor-pointer"
             style={btnStyle}
           >
             <ArrowUpDown className="w-3.5 h-3.5" aria-hidden="true" />
@@ -302,7 +302,7 @@ export function PdfReverseTool(props: ToolProps) {
         <div className="p-4 jk-surface space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="font-mono-jk text-xs font-extrabold uppercase">Reversed Output Preview</span>
-            <span className="jk-pill bg-[var(--accent-yellow)] text-[#111111]">
+            <span className="jk-pill bg-[var(--accent-primary)] text-[#111111]">
               New Order: {reversedPages.map((p) => p.pageNumber).join(' → ')}
             </span>
           </div>
@@ -347,7 +347,7 @@ export function PdfDuplicateTool(props: ToolProps) {
               summary: () => mode === 'repeat-doc' ? `Repeated document ${repeatCount}x` : 'Custom per-page copy counts',
               status: (m) => `Generated duplicated PDF (${m.pageCount} pages)`
             }), 'Duplication failed.')}
-            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-extrabold bg-[var(--accent-mint)] text-[#111111] jk-tactile-sm cursor-pointer disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-extrabold bg-[var(--accent-success)] text-[#111111] jk-tactile-sm cursor-pointer disabled:opacity-50"
             style={btnStyle}
           >
             <Copy className="w-3.5 h-3.5" aria-hidden="true" />
@@ -365,7 +365,7 @@ export function PdfDuplicateTool(props: ToolProps) {
                 type="button"
                 onClick={() => { setMode(val); state.setOutput(null); }}
                 className={`px-3 py-1.5 text-xs font-extrabold jk-tactile-sm cursor-pointer ${
-                  mode === val ? 'bg-[var(--accent-yellow)] text-[#111111]' : 'bg-[var(--surface)]'
+                  mode === val ? 'bg-[var(--accent-primary)] text-[#111111]' : 'bg-[var(--surface)]'
                 }`}
                 style={btnStyle}
               >
@@ -466,7 +466,7 @@ export function PdfDeleteBlankTool(props: ToolProps) {
               summary: () => `Removed ${deleteIndices.length} blank page(s)`,
               status: (m) => `Removed ${deleteIndices.length} blank page(s) (${m.pageCount} left)`
             }), 'Failed to remove blank pages.')}
-            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-extrabold bg-[var(--accent-coral)] text-[#111111] jk-tactile-sm cursor-pointer disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-extrabold bg-[var(--accent-danger)] text-[#111111] jk-tactile-sm cursor-pointer disabled:opacity-50"
             style={btnStyle}
           >
             <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
@@ -490,7 +490,7 @@ export function PdfDeleteBlankTool(props: ToolProps) {
               type="button"
               disabled={analyzing}
               onClick={() => void runDetection(session.bytes, varianceThreshold, nonWhiteThreshold)}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-[var(--accent-yellow)] text-[#111111] jk-tactile-sm cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-[var(--accent-primary)] text-[#111111] jk-tactile-sm cursor-pointer"
               style={btnStyle}
             >
               <FileSearch className="w-3.5 h-3.5" aria-hidden="true" />
@@ -509,7 +509,7 @@ export function PdfDeleteBlankTool(props: ToolProps) {
                     setDeleteIndices((prev) => prev.includes(p.index) ? prev.filter((i) => i !== p.index) : [...prev, p.index]);
                     state.setOutput(null);
                   }}
-                  className={`p-2.5 text-start space-y-2 cursor-pointer ${marked ? 'bg-[var(--accent-coral)]/25' : 'bg-[var(--bg-subtle)]'}`}
+                  className={`p-2.5 text-start space-y-2 cursor-pointer ${marked ? 'bg-[var(--accent-danger)]/25' : 'bg-[var(--bg-subtle)]'}`}
                   style={cardStyle}
                 >
                   <PdfPageThumbPreview thumb={session.thumbnails[p.index]} pageNumber={p.pageNumber} badge={marked ? 'BLANK' : 'KEEP'} />

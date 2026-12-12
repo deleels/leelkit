@@ -121,7 +121,7 @@ export function M54TimezonesUi({
                 onClick={() =>
                   setTimeRows((prev) => [...prev, { id: Date.now() + prev.length, op: 'add', value: '00:30:00' }])
                 }
-                className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold bg-[var(--accent-mint)] text-[#111111] jk-tactile-sm cursor-pointer"
+                className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold bg-[var(--accent-success)] text-[#111111] jk-tactile-sm cursor-pointer"
                 style={{ borderRadius: 'var(--radius-sm)' }}
               >
                 <Plus className="w-3.5 h-3.5" aria-hidden="true" />
@@ -172,7 +172,7 @@ export function M54TimezonesUi({
             </div>
           </div>
 
-          <div data-testid="m54-primary-output" className="p-5 jk-surface bg-[var(--accent-yellow)] text-[#111111]">
+          <div data-testid="m54-primary-output" className="p-5 jk-surface bg-[var(--accent-primary)] text-[#111111]">
             <div className="font-mono-jk text-xs font-extrabold uppercase">Total Time</div>
             <div className="text-3xl font-extrabold font-mono-jk mt-1">
               {timeCalcState?.res ? timeCalcState.res.formattedHms : '—'}
@@ -217,7 +217,7 @@ export function M54TimezonesUi({
             </div>
           </div>
 
-          <div data-testid="m54-primary-output" className="p-5 jk-surface bg-[var(--accent-yellow)] text-[#111111]">
+          <div data-testid="m54-primary-output" className="p-5 jk-surface bg-[var(--accent-primary)] text-[#111111]">
             <div className="font-mono-jk text-xs font-extrabold uppercase">Elapsed Duration</div>
             <div className="text-2xl sm:text-3xl font-extrabold font-mono-jk mt-1">
               {durState?.res
@@ -284,7 +284,7 @@ export function M54TimezonesUi({
                   setToTz(fromTz);
                 }}
                 aria-label="Swap time zones"
-                className="px-3 py-2.5 bg-[var(--accent-yellow)] text-[#111111] jk-tactile-sm cursor-pointer inline-flex items-center justify-center"
+                className="px-3 py-2.5 bg-[var(--accent-primary)] text-[#111111] jk-tactile-sm cursor-pointer inline-flex items-center justify-center"
                 style={{ borderRadius: 'var(--radius-sm)' }}
               >
                 <ArrowLeftRight className="w-4 h-4" aria-hidden="true" />
@@ -310,7 +310,7 @@ export function M54TimezonesUi({
             </div>
           </div>
 
-          <div data-testid="m54-primary-output" className="p-5 jk-surface bg-[var(--accent-yellow)] text-[#111111]">
+          <div data-testid="m54-primary-output" className="p-5 jk-surface bg-[var(--accent-primary)] text-[#111111]">
             <div className="font-mono-jk text-xs font-extrabold uppercase">Converted Time ({toTz})</div>
             <div className="text-xl sm:text-2xl font-extrabold font-mono-jk mt-1">
               {tzState?.res ? tzState.res.toFormatted : '—'}
@@ -358,7 +358,7 @@ export function M54TimezonesUi({
                 onClick={() =>
                   setWorldZones((prev) => (prev.includes(addZoneChoice) ? prev : [...prev, addZoneChoice]))
                 }
-                className="inline-flex items-center gap-1 px-3 py-2 text-xs font-bold bg-[var(--accent-mint)] text-[#111111] jk-tactile-sm cursor-pointer"
+                className="inline-flex items-center gap-1 px-3 py-2 text-xs font-bold bg-[var(--accent-success)] text-[#111111] jk-tactile-sm cursor-pointer"
                 style={{ borderRadius: 'var(--radius-sm)' }}
               >
                 <Plus className="w-3.5 h-3.5" aria-hidden="true" />
@@ -381,7 +381,7 @@ export function M54TimezonesUi({
                 <div className="flex items-center justify-between gap-2">
                   <span className="font-extrabold text-base truncate">{entry.city}</span>
                   <div className="flex items-center gap-1.5">
-                    <span className="font-mono-jk text-[10px] font-bold px-1.5 py-0.5 bg-[var(--bg-subtle)] border border-[var(--ink)] rounded">
+                    <span className="font-mono-jk text-[10px] font-bold px-1.5 py-0.5 bg-[var(--bg-subtle)] border border-[var(--line)] rounded">
                       {entry.offsetLabel}
                     </span>
                     {worldZones.length > 1 && (
@@ -410,7 +410,7 @@ export function M54TimezonesUi({
       )}
 
       {activeError && (
-        <div role="alert" className="p-3 bg-[var(--accent-coral)] text-[#111111] jk-surface flex items-center gap-2 text-xs font-bold">
+        <div role="alert" className="p-3 bg-[var(--accent-danger)] text-[#111111] jk-surface flex items-center gap-2 text-xs font-bold">
           <AlertTriangle className="w-4 h-4 shrink-0" aria-hidden="true" />
           <span>{activeError}</span>
         </div>

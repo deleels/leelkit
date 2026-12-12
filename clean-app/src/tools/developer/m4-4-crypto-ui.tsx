@@ -311,7 +311,7 @@ export function JwtDecoderView() {
               </span>
             )}
             {decoded.signatureVerified === false && (
-              <span data-testid="jwt-sig-status" className="jk-pill bg-[var(--accent-coral)] text-[#111111]">
+              <span data-testid="jwt-sig-status" className="jk-pill bg-[var(--accent-danger)] text-[#111111]">
                 <ShieldX className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>{decoded.verificationMessage}</span>
               </span>

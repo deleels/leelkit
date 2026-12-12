@@ -95,7 +95,7 @@ export function MockupStudioTool({
             <canvas
               ref={canvasRef}
               data-testid="mockup-canvas"
-              className="max-w-full max-h-[560px] object-contain border-2 border-[#111111]"
+              className="max-w-full max-h-[560px] object-contain border border-[var(--line-strong)]"
             />
           </div>
 
@@ -150,7 +150,7 @@ export function MockupStudioTool({
                         type="button"
                         onClick={() => setOpts({ ...opts, theme: t })}
                         className={`px-2.5 py-1 font-bold uppercase cursor-pointer ${
-                          opts.theme === t ? 'bg-[var(--accent-yellow)] text-[#111111]' : 'bg-[var(--bg-subtle)]'
+                          opts.theme === t ? 'bg-[var(--accent-primary)] text-[#111111]' : 'bg-[var(--bg-subtle)]'
                         }`}
                         style={{ border: 'var(--border)', borderRadius: 'var(--radius-sm)' }}
                       >

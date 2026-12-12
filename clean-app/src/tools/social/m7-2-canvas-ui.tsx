@@ -242,7 +242,7 @@ export function SocialCanvasWorkspace({
           </label>
         )}
 
-        <div className="inline-flex items-center gap-1.5 text-xs font-bold font-mono-jk px-2.5 py-1 bg-[var(--bg-subtle)] rounded border border-[var(--ink)]">
+        <div className="inline-flex items-center gap-1.5 text-xs font-bold font-mono-jk px-2.5 py-1 bg-[var(--bg-subtle)] rounded border border-[var(--line)]">
           <span>{width}×{height}px</span>
           <span className="text-[var(--ink-muted)]">({activePreset.aspectLabel})</span>
         </div>
@@ -250,7 +250,7 @@ export function SocialCanvasWorkspace({
         <button
           type="button"
           onClick={() => fileInputRef.current?.click()}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-[var(--accent-sky)] text-[#111111] jk-tactile-sm cursor-pointer"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-[var(--accent-info)] text-[#111111] jk-tactile-sm cursor-pointer"
           style={{ borderRadius: 'var(--radius-sm)' }}
         >
           <ImagePlus className="w-3.5 h-3.5" aria-hidden="true" />
@@ -275,7 +275,7 @@ export function SocialCanvasWorkspace({
           onClick={() => setShowSafeZones((v) => !v)}
           aria-pressed={showSafeZones}
           className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold jk-tactile-sm cursor-pointer ${
-            showSafeZones ? 'bg-[var(--accent-yellow)] text-[#111111]' : 'bg-[var(--surface)]'
+            showSafeZones ? 'bg-[var(--accent-primary)] text-[#111111]' : 'bg-[var(--surface)]'
           }`}
           style={{ borderRadius: 'var(--radius-sm)' }}
         >
@@ -307,7 +307,7 @@ export function SocialCanvasWorkspace({
               data-testid={`m72-export-${fmt}`}
               onClick={() => void handleDownload(fmt)}
               className={`inline-flex items-center gap-1 px-3 py-1.5 text-xs font-extrabold jk-tactile-sm cursor-pointer ${
-                fmt === 'png' ? 'bg-[var(--accent-mint)] text-[#111111]' : 'bg-[var(--surface)]'
+                fmt === 'png' ? 'bg-[var(--accent-success)] text-[#111111]' : 'bg-[var(--surface)]'
               }`}
               style={{ borderRadius: 'var(--radius-sm)' }}
             >
@@ -319,7 +319,7 @@ export function SocialCanvasWorkspace({
       </div>
 
       {imageError && (
-        <div className="p-3 bg-[var(--accent-coral)] text-[#111111] text-xs font-bold jk-surface">
+        <div className="p-3 bg-[var(--accent-danger)] text-[#111111] text-xs font-bold jk-surface">
           {imageError}
         </div>
       )}
@@ -402,7 +402,7 @@ export function SocialCanvasWorkspace({
               <canvas
                 ref={canvasRef}
                 data-testid="m72-social-canvas"
-                className="max-w-full max-h-[520px] w-auto h-auto block border-2 border-[#111111]"
+                className="max-w-full max-h-[520px] w-auto h-auto block border border-[var(--line-strong)]"
               />
             </div>
 
@@ -435,7 +435,7 @@ export function SocialCanvasWorkspace({
                       }
                     });
                   }}
-                  className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-extrabold bg-[var(--accent-yellow)] text-[#111111] jk-tactile-sm cursor-pointer"
+                  className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-extrabold bg-[var(--accent-primary)] text-[#111111] jk-tactile-sm cursor-pointer"
                   style={{ borderRadius: 'var(--radius-sm)' }}
                 >
                   {copiedOg ? <Check className="w-3.5 h-3.5" aria-hidden="true" /> : <Copy className="w-3.5 h-3.5" aria-hidden="true" />}
@@ -482,7 +482,7 @@ export function SocialCanvasWorkspace({
               </div>
               <pre
                 data-testid="m72-og-meta-code"
-                className="p-3 bg-[var(--bg-subtle)] font-mono-jk text-[11px] overflow-x-auto rounded border border-[var(--ink)] select-all"
+                className="p-3 bg-[var(--bg-subtle)] font-mono-jk text-[11px] overflow-x-auto rounded border border-[var(--line)] select-all"
               >
                 {ogSnippet}
               </pre>

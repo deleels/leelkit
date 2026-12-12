@@ -181,7 +181,7 @@ export function M54DatesUi({
                       type="button"
                       onClick={() => setAddOp(op)}
                       className={`flex-1 py-2 text-xs font-extrabold uppercase jk-tactile-sm cursor-pointer ${
-                        addOp === op ? 'bg-[var(--accent-yellow)] text-[#111111]' : 'bg-[var(--surface)]'
+                        addOp === op ? 'bg-[var(--accent-primary)] text-[#111111]' : 'bg-[var(--surface)]'
                       }`}
                       style={{ borderRadius: 'var(--radius-sm)' }}
                     >
@@ -216,7 +216,7 @@ export function M54DatesUi({
             </div>
           </div>
 
-          <div data-testid="m54-primary-output" className="p-5 jk-surface bg-[var(--accent-yellow)] text-[#111111]">
+          <div data-testid="m54-primary-output" className="p-5 jk-surface bg-[var(--accent-primary)] text-[#111111]">
             <div className="font-mono-jk text-xs font-extrabold uppercase">Resulting Date</div>
             <div className="text-2xl sm:text-3xl font-extrabold font-mono-jk mt-1">
               {dateAddState?.res ? `${dateAddState.res.resultDate} · ${dateAddState.res.weekday}` : '—'}
@@ -261,7 +261,7 @@ export function M54DatesUi({
             </div>
           </div>
 
-          <div data-testid="m54-primary-output" className="p-5 jk-surface bg-[var(--accent-yellow)] text-[#111111]">
+          <div data-testid="m54-primary-output" className="p-5 jk-surface bg-[var(--accent-primary)] text-[#111111]">
             <div className="font-mono-jk text-xs font-extrabold uppercase">Exact Chronological Age</div>
             <div className="text-2xl sm:text-3xl font-extrabold font-mono-jk mt-1">
               {ageState?.res
@@ -318,7 +318,7 @@ export function M54DatesUi({
             </div>
 
             {mode === 'working-days' && (
-              <div className="space-y-3 pt-2 border-t border-[var(--ink)]">
+              <div className="space-y-3 pt-2 border-t border-[var(--line)]">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
                     <span className="block font-mono-jk text-xs font-extrabold uppercase mb-1.5">
@@ -370,7 +370,7 @@ export function M54DatesUi({
             )}
           </div>
 
-          <div data-testid="m54-primary-output" className="p-5 jk-surface bg-[var(--accent-yellow)] text-[#111111]">
+          <div data-testid="m54-primary-output" className="p-5 jk-surface bg-[var(--accent-primary)] text-[#111111]">
             {mode === 'date-diff' && (
               <>
                 <div className="font-mono-jk text-xs font-extrabold uppercase">Calendar Span</div>
@@ -442,7 +442,7 @@ export function M54DatesUi({
             <button
               type="button"
               onClick={() => setStartDate(new Date().toISOString().slice(0, 10))}
-              className="inline-flex items-center gap-1.5 px-3 py-2.5 text-xs font-bold bg-[var(--accent-mint)] text-[#111111] jk-tactile-sm cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-2.5 text-xs font-bold bg-[var(--accent-success)] text-[#111111] jk-tactile-sm cursor-pointer"
               style={{ borderRadius: 'var(--radius-sm)' }}
             >
               <Calendar className="w-3.5 h-3.5" aria-hidden="true" />
@@ -450,7 +450,7 @@ export function M54DatesUi({
             </button>
           </div>
 
-          <div data-testid="m54-primary-output" className="p-5 jk-surface bg-[var(--accent-yellow)] text-[#111111]">
+          <div data-testid="m54-primary-output" className="p-5 jk-surface bg-[var(--accent-primary)] text-[#111111]">
             <div className="font-mono-jk text-xs font-extrabold uppercase">ISO-8601 Week Number</div>
             <div className="text-2xl sm:text-3xl font-extrabold font-mono-jk mt-1">
               {weekState?.res
@@ -477,7 +477,7 @@ export function M54DatesUi({
       )}
 
       {activeError && (
-        <div role="alert" className="p-3 bg-[var(--accent-coral)] text-[#111111] jk-surface flex items-center gap-2 text-xs font-bold">
+        <div role="alert" className="p-3 bg-[var(--accent-danger)] text-[#111111] jk-surface flex items-center gap-2 text-xs font-bold">
           <AlertTriangle className="w-4 h-4 shrink-0" aria-hidden="true" />
           <span>{activeError}</span>
         </div>

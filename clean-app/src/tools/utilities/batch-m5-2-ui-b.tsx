@@ -182,8 +182,8 @@ export default function BatchM52UiB({ tool, initialFile, onClearInitialFile }: T
           {avgState?.data && (
             <div data-testid="m52-primary-output" className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
               {[
-                { label: 'Arithmetic Mean', val: formatCleanNumber(avgState.data.mean, 6), accent: 'bg-[var(--accent-yellow)] text-[#111111]' },
-                { label: 'Median', val: formatCleanNumber(avgState.data.median, 6), accent: 'bg-[var(--accent-mint)] text-[#111111]' },
+                { label: 'Arithmetic Mean', val: formatCleanNumber(avgState.data.mean, 6), accent: 'bg-[var(--accent-primary)] text-[#111111]' },
+                { label: 'Median', val: formatCleanNumber(avgState.data.median, 6), accent: 'bg-[var(--accent-success)] text-[#111111]' },
                 { label: 'Mode(s)', val: avgState.data.modes.length ? avgState.data.modes.map((m) => formatCleanNumber(m, 6)).join(', ') : 'None', accent: '' },
                 { label: `Sum (n=${avgState.data.count})`, val: formatCleanNumber(avgState.data.sum, 6), accent: '' },
                 { label: 'Min / Max', val: `${formatCleanNumber(avgState.data.min, 4)} / ${formatCleanNumber(avgState.data.max, 4)}`, accent: '' },
@@ -215,13 +215,13 @@ export default function BatchM52UiB({ tool, initialFile, onClearInitialFile }: T
               </div>
             ))}
           </div>
-          <button type="button" onClick={() => { setRows((p) => [...p, { id: nextRowId, label: `Item ${nextRowId}`, value: '80', weight: '10' }]); setNextRowId((n) => n + 1); }} className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-[var(--accent-yellow)] text-[#111111] jk-tactile-sm cursor-pointer" style={{ borderRadius: 'var(--radius-sm)' }}><Plus className="w-4 h-4" aria-hidden="true" />Add Row</button>
+          <button type="button" onClick={() => { setRows((p) => [...p, { id: nextRowId, label: `Item ${nextRowId}`, value: '80', weight: '10' }]); setNextRowId((n) => n + 1); }} className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-[var(--accent-primary)] text-[#111111] jk-tactile-sm cursor-pointer" style={{ borderRadius: 'var(--radius-sm)' }}><Plus className="w-4 h-4" aria-hidden="true" />Add Row</button>
           {weightedState?.error && <M52ErrorBox message={weightedState.error} />}
           {weightedState?.data && (
             <div data-testid="m52-primary-output" className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <div className="p-4 jk-surface bg-[var(--accent-yellow)] text-[#111111]"><div className="font-mono-jk text-[11px] font-extrabold uppercase">Weighted Mean</div><div className="text-2xl font-extrabold font-mono-jk mt-1">{formatCleanNumber(weightedState.data.weightedMean, 6)}</div></div>
+              <div className="p-4 jk-surface bg-[var(--accent-primary)] text-[#111111]"><div className="font-mono-jk text-[11px] font-extrabold uppercase">Weighted Mean</div><div className="text-2xl font-extrabold font-mono-jk mt-1">{formatCleanNumber(weightedState.data.weightedMean, 6)}</div></div>
               <div className="p-4 jk-surface"><div className="font-mono-jk text-[11px] font-extrabold uppercase text-[var(--ink-muted)]">Unweighted Mean</div><div className="text-xl font-extrabold font-mono-jk mt-1">{formatCleanNumber(weightedState.data.unweightedMean, 6)}</div></div>
-              <div className="p-4 jk-surface bg-[var(--accent-mint)] text-[#111111]"><div className="font-mono-jk text-[11px] font-extrabold uppercase">Total Weight</div><div className="text-xl font-extrabold font-mono-jk mt-1">{formatCleanNumber(weightedState.data.totalWeight, 6)}</div></div>
+              <div className="p-4 jk-surface bg-[var(--accent-success)] text-[#111111]"><div className="font-mono-jk text-[11px] font-extrabold uppercase">Total Weight</div><div className="text-xl font-extrabold font-mono-jk mt-1">{formatCleanNumber(weightedState.data.totalWeight, 6)}</div></div>
             </div>
           )}
         </div>
@@ -237,7 +237,7 @@ export default function BatchM52UiB({ tool, initialFile, onClearInitialFile }: T
           {expState?.data && (
             <>
               <div data-testid="m52-primary-output" className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <div className="p-4 jk-surface bg-[var(--accent-yellow)] text-[#111111]"><div className="font-mono-jk text-[11px] font-extrabold uppercase">{expBase}^{expPower}</div><div className="text-2xl font-extrabold font-mono-jk mt-1 break-all">{expState.data.formatted}</div></div>
+                <div className="p-4 jk-surface bg-[var(--accent-primary)] text-[#111111]"><div className="font-mono-jk text-[11px] font-extrabold uppercase">{expBase}^{expPower}</div><div className="text-2xl font-extrabold font-mono-jk mt-1 break-all">{expState.data.formatted}</div></div>
                 <div className="p-4 jk-surface"><div className="font-mono-jk text-[11px] font-extrabold uppercase text-[var(--ink-muted)]">Scientific Notation</div><div className="text-lg font-extrabold font-mono-jk mt-1">{expState.data.scientific}</div></div>
                 <div className="p-4 jk-surface"><div className="font-mono-jk text-[11px] font-extrabold uppercase text-[var(--ink-muted)]">Reciprocal (x^−n)</div><div className="text-lg font-extrabold font-mono-jk mt-1">{expState.data.reciprocal !== null ? formatCleanNumber(expState.data.reciprocal, 8) : 'Undefined'}</div></div>
               </div>
@@ -260,8 +260,8 @@ export default function BatchM52UiB({ tool, initialFile, onClearInitialFile }: T
           {factState?.data && (
             <div data-testid="m52-primary-output" className="space-y-3">
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <div className="p-3 jk-surface bg-[var(--accent-yellow)] text-[#111111]"><div className="font-mono-jk text-[10px] font-extrabold uppercase">Scientific Approximation</div><div className="font-mono-jk text-base font-extrabold mt-1">{factState.data.scientific}</div></div>
-                <div className="p-3 jk-surface bg-[var(--accent-mint)] text-[#111111]"><div className="font-mono-jk text-[10px] font-extrabold uppercase">Exact Digits</div><div className="font-mono-jk text-base font-extrabold mt-1">{factState.data.digitCount.toLocaleString()} digits</div></div>
+                <div className="p-3 jk-surface bg-[var(--accent-primary)] text-[#111111]"><div className="font-mono-jk text-[10px] font-extrabold uppercase">Scientific Approximation</div><div className="font-mono-jk text-base font-extrabold mt-1">{factState.data.scientific}</div></div>
+                <div className="p-3 jk-surface bg-[var(--accent-success)] text-[#111111]"><div className="font-mono-jk text-[10px] font-extrabold uppercase">Exact Digits</div><div className="font-mono-jk text-base font-extrabold mt-1">{factState.data.digitCount.toLocaleString()} digits</div></div>
                 <div className="p-3 jk-surface"><div className="font-mono-jk text-[10px] font-extrabold uppercase text-[var(--ink-muted)]">Trailing Zeros</div><div className="font-mono-jk text-base font-extrabold mt-1">{factState.data.trailingZeros}</div></div>
               </div>
               <div className="p-4 jk-surface bg-[var(--bg-subtle)]">
@@ -278,7 +278,7 @@ export default function BatchM52UiB({ tool, initialFile, onClearInitialFile }: T
           <div className="grid grid-cols-1 md:grid-cols-[1fr_auto_1fr] gap-3 items-end">
             <label className="space-y-1 block"><span className="font-mono-jk text-xs font-extrabold uppercase">Fraction 1 (a/b or w a/b)</span><input id="m52-frac-left" type="text" value={fracLeft} onChange={(e) => setFracLeft(e.target.value)} className="jk-input font-mono-jk font-bold" /></label>
             <div className="flex gap-1.5 justify-center">
-              {(['+', '-', '*', '/'] as const).map((op) => <button key={op} type="button" onClick={() => setFracOp(op)} className={`w-10 h-10 font-mono-jk text-base font-extrabold jk-tactile-sm cursor-pointer ${fracOp === op ? 'bg-[var(--accent-yellow)] text-[#111111]' : 'bg-[var(--surface)]'}`} style={{ borderRadius: 'var(--radius-sm)' }}>{op}</button>)}
+              {(['+', '-', '*', '/'] as const).map((op) => <button key={op} type="button" onClick={() => setFracOp(op)} className={`w-10 h-10 font-mono-jk text-base font-extrabold jk-tactile-sm cursor-pointer ${fracOp === op ? 'bg-[var(--accent-primary)] text-[#111111]' : 'bg-[var(--surface)]'}`} style={{ borderRadius: 'var(--radius-sm)' }}>{op}</button>)}
             </div>
             <label className="space-y-1 block"><span className="font-mono-jk text-xs font-extrabold uppercase">Fraction 2 (a/b or w a/b)</span><input id="m52-frac-right" type="text" value={fracRight} onChange={(e) => setFracRight(e.target.value)} className="jk-input font-mono-jk font-bold" /></label>
           </div>
@@ -286,8 +286,8 @@ export default function BatchM52UiB({ tool, initialFile, onClearInitialFile }: T
           {fracState?.data && (
             <div data-testid="m52-primary-output" className="space-y-3">
               <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-                <div className="p-4 jk-surface bg-[var(--accent-yellow)] text-[#111111]"><div className="font-mono-jk text-[11px] font-extrabold uppercase">Reduced Fraction</div><div className="text-2xl font-extrabold font-mono-jk mt-1">{fracState.data.improper}</div></div>
-                <div className="p-4 jk-surface bg-[var(--accent-mint)] text-[#111111]"><div className="font-mono-jk text-[11px] font-extrabold uppercase">Mixed Number</div><div className="text-2xl font-extrabold font-mono-jk mt-1">{fracState.data.mixed}</div></div>
+                <div className="p-4 jk-surface bg-[var(--accent-primary)] text-[#111111]"><div className="font-mono-jk text-[11px] font-extrabold uppercase">Reduced Fraction</div><div className="text-2xl font-extrabold font-mono-jk mt-1">{fracState.data.improper}</div></div>
+                <div className="p-4 jk-surface bg-[var(--accent-success)] text-[#111111]"><div className="font-mono-jk text-[11px] font-extrabold uppercase">Mixed Number</div><div className="text-2xl font-extrabold font-mono-jk mt-1">{fracState.data.mixed}</div></div>
                 <div className="p-4 jk-surface"><div className="font-mono-jk text-[11px] font-extrabold uppercase text-[var(--ink-muted)]">Decimal</div><div className="text-xl font-extrabold font-mono-jk mt-1">{fracState.data.decimal}</div></div>
                 <div className="p-4 jk-surface"><div className="font-mono-jk text-[11px] font-extrabold uppercase text-[var(--ink-muted)]">Percentage</div><div className="text-xl font-extrabold font-mono-jk mt-1">{fracState.data.percent}</div></div>
               </div>
@@ -304,8 +304,8 @@ export default function BatchM52UiB({ tool, initialFile, onClearInitialFile }: T
           {gcdState?.data && (
             <div data-testid="m52-primary-output" className="space-y-3">
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <div className="p-4 jk-surface bg-[var(--accent-yellow)] text-[#111111]"><div className="font-mono-jk text-[11px] font-extrabold uppercase">GCD</div><div className="text-2xl font-extrabold font-mono-jk mt-1 break-all">{gcdState.data.gcd.toString()}</div></div>
-                <div className="p-4 jk-surface bg-[var(--accent-mint)] text-[#111111]"><div className="font-mono-jk text-[11px] font-extrabold uppercase">LCM</div><div className="text-2xl font-extrabold font-mono-jk mt-1 break-all">{gcdState.data.lcm.toString()}</div></div>
+                <div className="p-4 jk-surface bg-[var(--accent-primary)] text-[#111111]"><div className="font-mono-jk text-[11px] font-extrabold uppercase">GCD</div><div className="text-2xl font-extrabold font-mono-jk mt-1 break-all">{gcdState.data.gcd.toString()}</div></div>
+                <div className="p-4 jk-surface bg-[var(--accent-success)] text-[#111111]"><div className="font-mono-jk text-[11px] font-extrabold uppercase">LCM</div><div className="text-2xl font-extrabold font-mono-jk mt-1 break-all">{gcdState.data.lcm.toString()}</div></div>
                 <div className="p-4 jk-surface"><div className="font-mono-jk text-[11px] font-extrabold uppercase text-[var(--ink-muted)]">Coprime?</div><div className="text-xl font-extrabold font-mono-jk mt-1">{gcdState.data.areCoprime ? 'Yes (GCD = 1)' : 'No'}</div></div>
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -329,10 +329,10 @@ export default function BatchM52UiB({ tool, initialFile, onClearInitialFile }: T
           {logState?.error && <M52ErrorBox message={logState.error} />}
           {logState?.data && (
             <div data-testid="m52-primary-output" className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-              <div className="p-4 jk-surface bg-[var(--accent-yellow)] text-[#111111]"><div className="font-mono-jk text-[11px] font-extrabold uppercase">log_b(x)</div><div className="text-2xl font-extrabold font-mono-jk mt-1">{formatCleanNumber(logState.data.result, 8)}</div></div>
+              <div className="p-4 jk-surface bg-[var(--accent-primary)] text-[#111111]"><div className="font-mono-jk text-[11px] font-extrabold uppercase">log_b(x)</div><div className="text-2xl font-extrabold font-mono-jk mt-1">{formatCleanNumber(logState.data.result, 8)}</div></div>
               <div className="p-4 jk-surface"><div className="font-mono-jk text-[11px] font-extrabold uppercase text-[var(--ink-muted)]">Natural Log ln(x)</div><div className="text-xl font-extrabold font-mono-jk mt-1">{formatCleanNumber(logState.data.lnValue, 8)}</div></div>
               <div className="p-4 jk-surface"><div className="font-mono-jk text-[11px] font-extrabold uppercase text-[var(--ink-muted)]">Common log10(x)</div><div className="text-xl font-extrabold font-mono-jk mt-1">{formatCleanNumber(logState.data.log10Value, 8)}</div></div>
-              <div className="p-4 jk-surface bg-[var(--accent-mint)] text-[#111111]"><div className="font-mono-jk text-[11px] font-extrabold uppercase">Binary log2(x)</div><div className="text-xl font-extrabold font-mono-jk mt-1">{formatCleanNumber(logState.data.log2Value, 8)}</div></div>
+              <div className="p-4 jk-surface bg-[var(--accent-success)] text-[#111111]"><div className="font-mono-jk text-[11px] font-extrabold uppercase">Binary log2(x)</div><div className="text-xl font-extrabold font-mono-jk mt-1">{formatCleanNumber(logState.data.log2Value, 8)}</div></div>
             </div>
           )}
         </div>
@@ -347,10 +347,10 @@ export default function BatchM52UiB({ tool, initialFile, onClearInitialFile }: T
           {modState?.error && <M52ErrorBox message={modState.error} />}
           {modState?.data && (
             <div data-testid="m52-primary-output" className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-              <div className="p-4 jk-surface bg-[var(--accent-yellow)] text-[#111111]"><div className="font-mono-jk text-[11px] font-extrabold uppercase">Euclidean Mod (&gt;= 0)</div><div className="text-2xl font-extrabold font-mono-jk mt-1 break-all">{modState.data.euclideanMod}</div></div>
+              <div className="p-4 jk-surface bg-[var(--accent-primary)] text-[#111111]"><div className="font-mono-jk text-[11px] font-extrabold uppercase">Euclidean Mod (&gt;= 0)</div><div className="text-2xl font-extrabold font-mono-jk mt-1 break-all">{modState.data.euclideanMod}</div></div>
               <div className="p-4 jk-surface"><div className="font-mono-jk text-[11px] font-extrabold uppercase text-[var(--ink-muted)]">Truncated Remainder</div><div className="text-xl font-extrabold font-mono-jk mt-1 break-all">{modState.data.remainderTrunc}</div></div>
               <div className="p-4 jk-surface"><div className="font-mono-jk text-[11px] font-extrabold uppercase text-[var(--ink-muted)]">Quotient (Trunc / Floor)</div><div className="text-lg font-extrabold font-mono-jk mt-1">{modState.data.quotientTrunc} / {modState.data.quotientFloor}</div></div>
-              <div className="p-4 jk-surface bg-[var(--accent-mint)] text-[#111111]"><div className="font-mono-jk text-[11px] font-extrabold uppercase">Modular Inverse a⁻¹</div><div className="text-xl font-extrabold font-mono-jk mt-1">{modState.data.modularInverse ?? 'None (not coprime)'}</div></div>
+              <div className="p-4 jk-surface bg-[var(--accent-success)] text-[#111111]"><div className="font-mono-jk text-[11px] font-extrabold uppercase">Modular Inverse a⁻¹</div><div className="text-xl font-extrabold font-mono-jk mt-1">{modState.data.modularInverse ?? 'None (not coprime)'}</div></div>
             </div>
           )}
         </div>
@@ -367,7 +367,7 @@ export default function BatchM52UiB({ tool, initialFile, onClearInitialFile }: T
           {primeState?.data && (
             <div data-testid="m52-primary-output" className="space-y-3">
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-                <div className={`p-4 jk-surface ${primeState.data.isPrime ? 'bg-[var(--accent-mint)] text-[#111111]' : 'bg-[var(--accent-yellow)] text-[#111111]'}`}><div className="font-mono-jk text-[11px] font-extrabold uppercase">Status</div><div className="text-2xl font-extrabold font-mono-jk mt-1">{primeState.data.classification}</div></div>
+                <div className={`p-4 jk-surface ${primeState.data.isPrime ? 'bg-[var(--accent-success)] text-[#111111]' : 'bg-[var(--accent-primary)] text-[#111111]'}`}><div className="font-mono-jk text-[11px] font-extrabold uppercase">Status</div><div className="text-2xl font-extrabold font-mono-jk mt-1">{primeState.data.classification}</div></div>
                 <div className="p-4 jk-surface sm:col-span-2"><div className="font-mono-jk text-[11px] font-extrabold uppercase text-[var(--ink-muted)]">Prime Factorization</div><div className="text-lg font-extrabold font-mono-jk mt-1 break-all">{primeState.data.factorizationText}</div></div>
                 <div className="p-4 jk-surface"><div className="font-mono-jk text-[11px] font-extrabold uppercase text-[var(--ink-muted)]">Neighbor Primes</div><div className="font-mono-jk text-xs font-extrabold mt-1">Prev: {primeState.data.previousPrime ?? '—'}<br />Next: {primeState.data.nextPrime}</div></div>
               </div>
@@ -390,8 +390,8 @@ export default function BatchM52UiB({ tool, initialFile, onClearInitialFile }: T
           {quadState?.error && <M52ErrorBox message={quadState.error} />}
           {quadState?.data && (
             <div data-testid="m52-primary-output" className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-              <div className="p-4 jk-surface bg-[var(--accent-yellow)] text-[#111111]"><div className="font-mono-jk text-[11px] font-extrabold uppercase">Root x₁</div><div className="text-xl font-extrabold font-mono-jk mt-1">{quadState.data.root1Text}</div></div>
-              <div className="p-4 jk-surface bg-[var(--accent-mint)] text-[#111111]"><div className="font-mono-jk text-[11px] font-extrabold uppercase">Root x₂</div><div className="text-xl font-extrabold font-mono-jk mt-1">{quadState.data.root2Text}</div></div>
+              <div className="p-4 jk-surface bg-[var(--accent-primary)] text-[#111111]"><div className="font-mono-jk text-[11px] font-extrabold uppercase">Root x₁</div><div className="text-xl font-extrabold font-mono-jk mt-1">{quadState.data.root1Text}</div></div>
+              <div className="p-4 jk-surface bg-[var(--accent-success)] text-[#111111]"><div className="font-mono-jk text-[11px] font-extrabold uppercase">Root x₂</div><div className="text-xl font-extrabold font-mono-jk mt-1">{quadState.data.root2Text}</div></div>
               <div className="p-4 jk-surface"><div className="font-mono-jk text-[11px] font-extrabold uppercase text-[var(--ink-muted)]">Discriminant Δ</div><div className="text-xl font-extrabold font-mono-jk mt-1">{formatCleanNumber(quadState.data.discriminant, 6)}</div><div className="font-mono-jk text-[11px] text-[var(--ink-muted)]">{quadState.data.nature}</div></div>
               <div className="p-4 jk-surface"><div className="font-mono-jk text-[11px] font-extrabold uppercase text-[var(--ink-muted)]">Vertex & y-Int</div><div className="font-mono-jk text-xs font-extrabold mt-1">{quadState.data.vertex ? `(${formatCleanNumber(quadState.data.vertex.x, 4)}, ${formatCleanNumber(quadState.data.vertex.y, 4)})` : 'Linear'}<br />y(0) = {formatCleanNumber(quadState.data.yIntercept, 4)}</div></div>
             </div>
@@ -406,8 +406,8 @@ export default function BatchM52UiB({ tool, initialFile, onClearInitialFile }: T
           {wordsState?.error && <M52ErrorBox message={wordsState.error} />}
           {wordsState?.data && (
             <div data-testid="m52-primary-output" className="grid grid-cols-1 md:grid-cols-2 gap-3">
-              <div className="p-4 jk-surface bg-[var(--accent-yellow)] text-[#111111]"><div className="font-mono-jk text-[11px] font-extrabold uppercase">English Cardinal</div><div className="text-lg font-extrabold mt-1">{wordsState.data.cardinal}</div></div>
-              <div className="p-4 jk-surface bg-[var(--accent-mint)] text-[#111111]"><div className="font-mono-jk text-[11px] font-extrabold uppercase">English Ordinal</div><div className="text-lg font-extrabold mt-1">{wordsState.data.ordinal ?? 'Ordinals apply to non-negative integers'}</div></div>
+              <div className="p-4 jk-surface bg-[var(--accent-primary)] text-[#111111]"><div className="font-mono-jk text-[11px] font-extrabold uppercase">English Cardinal</div><div className="text-lg font-extrabold mt-1">{wordsState.data.cardinal}</div></div>
+              <div className="p-4 jk-surface bg-[var(--accent-success)] text-[#111111]"><div className="font-mono-jk text-[11px] font-extrabold uppercase">English Ordinal</div><div className="text-lg font-extrabold mt-1">{wordsState.data.ordinal ?? 'Ordinals apply to non-negative integers'}</div></div>
               <div className="p-4 jk-surface md:col-span-2"><div className="font-mono-jk text-[11px] font-extrabold uppercase text-[var(--ink-muted)]">Title Case</div><div className="text-base font-bold mt-1">{wordsState.data.titleCase}</div></div>
             </div>
           )}
@@ -418,7 +418,7 @@ export default function BatchM52UiB({ tool, initialFile, onClearInitialFile }: T
         <div className="p-4 sm:p-5 jk-surface space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <button type="button" onClick={() => { setRomanMode((m) => (m === 'toRoman' ? 'toArabic' : 'toRoman')); if (romanState?.data) setRomanInput(romanMode === 'toRoman' ? romanState.data.romanAscii : String(romanState.data.arabic)); }} className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-[var(--accent-yellow)] text-[#111111] jk-tactile-sm cursor-pointer" style={{ borderRadius: 'var(--radius-sm)' }}><ArrowLeftRight className="w-3.5 h-3.5" aria-hidden="true" /><span>{romanMode === 'toRoman' ? 'Arabic → Roman' : 'Roman → Arabic'}</span></button>
+              <button type="button" onClick={() => { setRomanMode((m) => (m === 'toRoman' ? 'toArabic' : 'toRoman')); if (romanState?.data) setRomanInput(romanMode === 'toRoman' ? romanState.data.romanAscii : String(romanState.data.arabic)); }} className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-[var(--accent-primary)] text-[#111111] jk-tactile-sm cursor-pointer" style={{ borderRadius: 'var(--radius-sm)' }}><ArrowLeftRight className="w-3.5 h-3.5" aria-hidden="true" /><span>{romanMode === 'toRoman' ? 'Arabic → Roman' : 'Roman → Arabic'}</span></button>
               {romanMode === 'toArabic' && <label className="inline-flex items-center gap-1.5 text-xs font-bold cursor-pointer"><input type="checkbox" checked={romanStrict} onChange={(e) => setRomanStrict(e.target.checked)} /><span>Strict canonical</span></label>}
             </div>
             <div className="flex flex-wrap gap-1.5">{(romanMode === 'toRoman' ? ['42', '1994', '2026', '3999', '15000'] : ['XLII', 'MCMXCIV', 'MMXXVI', 'MMMCMXCIX', '(XV)']).map((p) => <button key={p} type="button" onClick={() => setRomanInput(p)} className="px-2.5 py-1 text-xs font-mono-jk font-bold bg-[var(--bg-subtle)] jk-tactile-sm cursor-pointer" style={{ borderRadius: 'var(--radius-sm)' }}>{p}</button>)}</div>
@@ -428,8 +428,8 @@ export default function BatchM52UiB({ tool, initialFile, onClearInitialFile }: T
           {romanState?.data && (
             <div data-testid="m52-primary-output" className="space-y-3">
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <div className="p-4 jk-surface bg-[var(--accent-yellow)] text-[#111111]"><div className="font-mono-jk text-[11px] font-extrabold uppercase">{romanMode === 'toRoman' ? 'Roman Numeral' : 'Arabic Value'}</div><div className="text-2xl font-extrabold font-mono-jk mt-1">{romanMode === 'toRoman' ? romanState.data.roman : romanState.data.arabic.toLocaleString()}</div></div>
-                <div className="p-4 jk-surface bg-[var(--accent-mint)] text-[#111111]"><div className="font-mono-jk text-[11px] font-extrabold uppercase">ASCII / Canonical</div><div className="text-xl font-extrabold font-mono-jk mt-1">{romanState.data.romanAscii}</div></div>
+                <div className="p-4 jk-surface bg-[var(--accent-primary)] text-[#111111]"><div className="font-mono-jk text-[11px] font-extrabold uppercase">{romanMode === 'toRoman' ? 'Roman Numeral' : 'Arabic Value'}</div><div className="text-2xl font-extrabold font-mono-jk mt-1">{romanMode === 'toRoman' ? romanState.data.roman : romanState.data.arabic.toLocaleString()}</div></div>
+                <div className="p-4 jk-surface bg-[var(--accent-success)] text-[#111111]"><div className="font-mono-jk text-[11px] font-extrabold uppercase">ASCII / Canonical</div><div className="text-xl font-extrabold font-mono-jk mt-1">{romanState.data.romanAscii}</div></div>
                 <div className="p-4 jk-surface"><div className="font-mono-jk text-[11px] font-extrabold uppercase text-[var(--ink-muted)]">Notation Tier</div><div className="text-base font-extrabold font-mono-jk mt-1">{romanState.data.extendedUsed ? 'Extended (≥ 4,000)' : 'Standard (1–3,999)'}</div></div>
               </div>
               <div className="flex flex-wrap gap-2">{romanState.data.breakdown.map((b, i) => <span key={`${b.symbol}-${i}`} className="jk-pill bg-[var(--bg-subtle)]">{b.symbol} = {b.value.toLocaleString()}</span>)}</div>

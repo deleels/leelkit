@@ -98,7 +98,7 @@ export function CopyButton({
       type="button"
       onClick={() => void handleCopy()}
       disabled={!text}
-      className={`inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold bg-[var(--accent-yellow)] text-[#111111] jk-tactile-sm cursor-pointer disabled:opacity-45 ${className}`}
+      className={`inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold bg-[var(--accent-primary)] text-[#111111] jk-tactile-sm cursor-pointer disabled:opacity-45 ${className}`}
       style={SM_RADIUS}
     >
       {copied ? (
@@ -127,7 +127,7 @@ export function DownloadTextBtn({
       type="button"
       onClick={() => content && downloadTextFile(filename, content, mime)}
       disabled={!content}
-      className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold bg-[var(--accent-mint)] text-[#111111] jk-tactile-sm cursor-pointer disabled:opacity-45"
+      className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold bg-[var(--accent-success)] text-[#111111] jk-tactile-sm cursor-pointer disabled:opacity-45"
       style={SM_RADIUS}
     >
       <Download className="w-3.5 h-3.5" aria-hidden="true" />
@@ -166,7 +166,7 @@ export function ErrorBanner({ title = 'Error', message }: { title?: string; mess
   return (
     <div
       role="alert"
-      className="p-3.5 bg-[var(--accent-coral)] text-[#111111] jk-surface flex items-start gap-2.5"
+      className="p-3.5 bg-[var(--accent-danger)] text-[#111111] jk-surface flex items-start gap-2.5"
     >
       <AlertTriangle className="w-5 h-5 shrink-0 mt-0.5" aria-hidden="true" />
       <div className="space-y-0.5 min-w-0">
@@ -180,7 +180,7 @@ export function ErrorBanner({ title = 'Error', message }: { title?: string; mess
 export function NoticeBanner({
   title = 'Notice',
   message,
-  bg = 'bg-[var(--accent-yellow)]'
+  bg = 'bg-[var(--accent-primary)]'
 }: {
   title?: string;
   message: string;
@@ -241,12 +241,12 @@ export function PasswordInput({
 export function EntropyMeter({ report }: { report: EntropyReport }) {
   const badgeColor =
     report.strength === 'Maximum' || report.strength === 'Very Strong'
-      ? 'bg-[var(--accent-mint)]'
+      ? 'bg-[var(--accent-success)]'
       : report.strength === 'Strong'
-        ? 'bg-[var(--accent-yellow)]'
+        ? 'bg-[var(--accent-primary)]'
         : report.strength === 'Fair'
           ? 'bg-[var(--accent-orange)]'
-          : 'bg-[var(--accent-coral)]';
+          : 'bg-[var(--accent-danger)]';
 
   return (
     <div

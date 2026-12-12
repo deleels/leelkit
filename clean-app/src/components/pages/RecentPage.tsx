@@ -63,7 +63,7 @@ export function RecentPage({ onNavigate }: RecentPageProps) {
                     style={{
                       backgroundColor: cat.accentVar,
                       color: '#111111',
-                      border: '1.5px solid #111111',
+                      border: '1px solid var(--line-strong)',
                       borderRadius: '5px'
                     }}
                   >

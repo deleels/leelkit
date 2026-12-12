@@ -255,7 +255,7 @@ export function PlaygroundWorkspace({
         <button
           type="button"
           onClick={handleManualRun}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-[var(--accent-mint)] text-[#111111] jk-tactile-sm cursor-pointer"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-[var(--accent-success)] text-[#111111] jk-tactile-sm cursor-pointer"
           style={{ borderRadius: 'var(--radius-sm)' }}
         >
           <Play className="w-3.5 h-3.5" aria-hidden="true" />
@@ -301,7 +301,7 @@ export function PlaygroundWorkspace({
           <button
             type="button"
             onClick={handleDownload}
-            className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold bg-[var(--accent-yellow)] text-[#111111] jk-tactile-sm cursor-pointer"
+            className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold bg-[var(--accent-primary)] text-[#111111] jk-tactile-sm cursor-pointer"
             style={{ borderRadius: 'var(--radius-sm)' }}
           >
             <Download className="w-3.5 h-3.5" aria-hidden="true" />
@@ -327,7 +327,7 @@ export function PlaygroundWorkspace({
                       ? 'bg-[var(--ink)] text-[var(--surface)]'
                       : 'bg-[var(--surface)] text-[var(--ink)]'
                   }`}
-                  style={{ border: '1.5px solid var(--ink)', borderRadius: 'var(--radius-sm)' }}
+                  style={{ border: '1px solid var(--line-strong)', borderRadius: 'var(--radius-sm)' }}
                 >
                   {tab.label}
                 </button>
@@ -402,10 +402,10 @@ export function PlaygroundWorkspace({
                       key={entry.id}
                       className={`px-2 py-1.5 rounded border ${
                         entry.level === 'error'
-                          ? 'bg-[var(--accent-coral)]/20 border-[var(--accent-coral)]'
+                          ? 'bg-[var(--accent-danger)]/20 border-[var(--accent-danger)]'
                           : entry.level === 'warn'
-                            ? 'bg-[var(--accent-yellow)]/25 border-[var(--accent-yellow)]'
-                            : 'bg-[var(--bg-subtle)] border-[var(--ink)]/20'
+                            ? 'bg-[var(--accent-primary)]/25 border-[var(--accent-primary)]'
+                            : 'bg-[var(--bg-subtle)] border-[var(--line)]/20'
                       }`}
                     >
                       <span className="font-extrabold uppercase me-2 text-[10px]">[{entry.level}]</span>
@@ -413,7 +413,7 @@ export function PlaygroundWorkspace({
                     </div>
                   ))}
                   {returnVal !== null && (
-                    <div className="px-2 py-1.5 rounded border border-[var(--ink)] bg-[var(--accent-mint)]/30">
+                    <div className="px-2 py-1.5 rounded border border-[var(--line)] bg-[var(--accent-success)]/30">
                       <span className="font-extrabold uppercase me-2 text-[10px]">[return]</span>
                       <span className="whitespace-pre-wrap break-words">{returnVal}</span>
                     </div>

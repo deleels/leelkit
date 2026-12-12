@@ -217,7 +217,7 @@ export function PhotoEditorTool({
               onPointerDown={onPointerDown}
               onPointerMove={onPointerMove}
               onPointerUp={onPointerUp}
-              className="max-w-full max-h-[540px] object-contain border-2 border-[#111111] bg-white"
+              className="max-w-full max-h-[540px] object-contain border border-[var(--line-strong)] bg-white"
               style={{ cursor: mode === 'brush' ? 'crosshair' : mode === 'text' ? 'text' : 'default' }}
             />
           </div>
@@ -230,7 +230,7 @@ export function PhotoEditorTool({
                   type="button"
                   onClick={() => setMode(tab)}
                   className={`py-1.5 text-xs font-extrabold uppercase cursor-pointer ${
-                    mode === tab ? 'bg-[var(--accent-yellow)] text-[#111111]' : 'bg-[var(--bg-subtle)]'
+                    mode === tab ? 'bg-[var(--accent-primary)] text-[#111111]' : 'bg-[var(--bg-subtle)]'
                   }`}
                   style={{ border: 'var(--border)', borderRadius: 'var(--radius-sm)' }}
                 >

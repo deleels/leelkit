@@ -121,7 +121,7 @@ export function IconPackGeneratorTool({
             type="button"
             disabled={!imgState.img || busy}
             onClick={handleDownloadZip}
-            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-extrabold bg-[var(--accent-mint)] text-[#111111] jk-tactile-sm cursor-pointer disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-extrabold bg-[var(--accent-success)] text-[#111111] jk-tactile-sm cursor-pointer disabled:opacity-50"
             style={{ borderRadius: 'var(--radius-sm)' }}
           >
             <Package className="w-4 h-4" aria-hidden="true" />
@@ -151,7 +151,7 @@ export function IconPackGeneratorTool({
                       width: Math.min(96, Math.max(20, sz)),
                       height: Math.min(96, Math.max(20, sz)),
                       borderRadius: `${radiusPct}%`,
-                      border: '2px solid #111111',
+                      border: '1px solid var(--line-strong)',
                       objectFit: 'cover'
                     }}
                   />
@@ -174,7 +174,7 @@ export function IconPackGeneratorTool({
               </div>
               <pre
                 data-testid="favicon-html-snippet"
-                className="p-3 bg-[var(--bg-subtle)] font-mono-jk text-xs overflow-x-auto border-2 border-[#111111]"
+                className="p-3 bg-[var(--bg-subtle)] font-mono-jk text-xs overflow-x-auto border border-[var(--line-strong)]"
               >
                 {htmlTags}
               </pre>
@@ -273,7 +273,7 @@ export function TextFaviconTool() {
       <div className="p-6 bg-[var(--surface)] jk-surface flex flex-col items-center justify-center gap-5">
         <div
           data-testid="text-favicon-preview"
-          className="w-44 h-44 flex items-center justify-center p-2 bg-[var(--bg-subtle)] border-2 border-[#111111]"
+          className="w-44 h-44 flex items-center justify-center p-2 bg-[var(--bg-subtle)] border border-[var(--line-strong)]"
         >
           <img
             src={`data:image/svg+xml;charset=utf-8,${encodeURIComponent(svgString)}`}
@@ -285,7 +285,7 @@ export function TextFaviconTool() {
           <button
             type="button"
             onClick={() => downloadTextFile(svgString, 'favicon.svg', 'image/svg+xml')}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-[var(--accent-yellow)] text-[#111111] jk-tactile-sm cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-[var(--accent-primary)] text-[#111111] jk-tactile-sm cursor-pointer"
             style={{ borderRadius: 'var(--radius-sm)' }}
           >
             <Download className="w-3.5 h-3.5" aria-hidden="true" /> Download SVG
@@ -293,7 +293,7 @@ export function TextFaviconTool() {
           <button
             type="button"
             onClick={() => void exportPng(512)}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-[var(--accent-sky)] text-[#111111] jk-tactile-sm cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-[var(--accent-info)] text-[#111111] jk-tactile-sm cursor-pointer"
             style={{ borderRadius: 'var(--radius-sm)' }}
           >
             <Download className="w-3.5 h-3.5" aria-hidden="true" /> Download PNG (512px)
@@ -301,7 +301,7 @@ export function TextFaviconTool() {
           <button
             type="button"
             onClick={() => void exportIco()}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-[var(--accent-mint)] text-[#111111] jk-tactile-sm cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-[var(--accent-success)] text-[#111111] jk-tactile-sm cursor-pointer"
             style={{ borderRadius: 'var(--radius-sm)' }}
           >
             <Download className="w-3.5 h-3.5" aria-hidden="true" /> Download ICO
@@ -328,7 +328,7 @@ export function TextFaviconTool() {
               type="button"
               onClick={() => setOpts({ ...opts, shape })}
               className={`py-1.5 font-bold uppercase cursor-pointer ${
-                opts.shape === shape ? 'bg-[var(--accent-yellow)] text-[#111111]' : 'bg-[var(--bg-subtle)]'
+                opts.shape === shape ? 'bg-[var(--accent-primary)] text-[#111111]' : 'bg-[var(--bg-subtle)]'
               }`}
               style={{ border: 'var(--border)', borderRadius: 'var(--radius-sm)' }}
             >

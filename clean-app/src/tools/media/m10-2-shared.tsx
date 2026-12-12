@@ -213,7 +213,7 @@ export function MediaDropBar({
       data-drag-over={dragOver ? 'true' : 'false'}
       className="p-3 sm:p-4 jk-surface flex flex-wrap items-center gap-2.5"
       style={{
-        backgroundColor: dragOver ? 'var(--accent-sky)' : 'var(--surface)'
+        backgroundColor: dragOver ? 'var(--accent-info)' : 'var(--surface)'
       }}
     >
       <input
@@ -233,7 +233,7 @@ export function MediaDropBar({
         type="button"
         disabled={busy}
         onClick={() => inputRef.current?.click()}
-        className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-extrabold bg-[var(--accent-yellow)] text-[#111111] jk-tactile-sm cursor-pointer disabled:opacity-50"
+        className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-extrabold bg-[var(--accent-primary)] text-[#111111] jk-tactile-sm cursor-pointer disabled:opacity-50"
         style={{ borderRadius: 'var(--radius-sm)' }}
       >
         <Upload className="w-3.5 h-3.5" aria-hidden="true" />
@@ -244,7 +244,7 @@ export function MediaDropBar({
         type="button"
         disabled={busy}
         onClick={onLoadSample}
-        className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-extrabold bg-[var(--accent-sky)] text-[#111111] jk-tactile-sm cursor-pointer disabled:opacity-50"
+        className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-extrabold bg-[var(--accent-info)] text-[#111111] jk-tactile-sm cursor-pointer disabled:opacity-50"
         style={{ borderRadius: 'var(--radius-sm)' }}
       >
         <Play className="w-3.5 h-3.5" aria-hidden="true" />
@@ -265,7 +265,7 @@ export function MediaDropBar({
       )}
 
       {fileSummary && (
-        <span className="font-mono-jk text-xs font-bold px-2.5 py-1 bg-[var(--bg-subtle)] rounded border border-[var(--ink)]">
+        <span className="font-mono-jk text-xs font-bold px-2.5 py-1 bg-[var(--bg-subtle)] rounded border border-[var(--line)]">
           {fileSummary}
         </span>
       )}

@@ -148,7 +148,7 @@ export function SvgSuite({
           <button
             type="button"
             onClick={() => fileRef.current?.click()}
-            className="px-3 py-1.5 text-xs font-extrabold bg-[var(--accent-yellow)] text-[#111111] jk-tactile-sm cursor-pointer"
+            className="px-3 py-1.5 text-xs font-extrabold bg-[var(--accent-primary)] text-[#111111] jk-tactile-sm cursor-pointer"
             style={{ borderRadius: 'var(--radius-sm)' }}
           >
             Open SVG File
@@ -219,7 +219,7 @@ export function SvgSuite({
       </div>
 
       {inspection.securityWarnings.length > 0 && (
-        <div className="jk-surface p-3 bg-[var(--accent-yellow)] text-[#111111] text-xs font-bold">
+        <div className="jk-surface p-3 bg-[var(--accent-primary)] text-[#111111] text-xs font-bold">
           Security notice: {inspection.securityWarnings.join(' ')}
         </div>
       )}
@@ -249,7 +249,7 @@ export function SvgSuite({
               <span className="font-bold text-[var(--ink-muted)]">Palette:</span>
               {inspection.colors.map((c) => (
                 <span key={c} className="inline-flex items-center gap-1.5 px-2 py-0.5 bg-[var(--bg-subtle)]" style={{ border: 'var(--border)', borderRadius: '4px' }}>
-                  <span className="w-3 h-3 inline-block border border-[#111111]" style={{ backgroundColor: c }} />
+                  <span className="w-3 h-3 inline-block border border-[var(--line-strong)]" style={{ backgroundColor: c }} />
                   {c}
                 </span>
               ))}
@@ -296,7 +296,7 @@ export function SvgSuite({
             {!transparentBg && <ColorPickerField label="PNG Background" value={pngBgHex} onChange={setPngBgHex} />}
           </div>
           <div className="flex flex-wrap items-center gap-3">
-            <ActionButton label={`Rasterize & Download PNG (${Math.round(dims.width * pngScale)}×${Math.round(dims.height * pngScale)})`} accent="var(--accent-mint)" onClick={() => void handleExportPng()} />
+            <ActionButton label={`Rasterize & Download PNG (${Math.round(dims.width * pngScale)}×${Math.round(dims.height * pngScale)})`} accent="var(--accent-success)" onClick={() => void handleExportPng()} />
             {pngStatus && <span className="font-mono-jk text-xs font-bold" data-testid="svg-png-status">{pngStatus}</span>}
           </div>
         </div>
@@ -317,7 +317,7 @@ export function SvgSuite({
                   onClick={() => setStudioTab(id as typeof studioTab)}
                   className="px-3 py-1 text-xs font-extrabold jk-tactile-sm cursor-pointer"
                   style={{
-                    backgroundColor: studioTab === id ? 'var(--accent-yellow)' : 'var(--surface)',
+                    backgroundColor: studioTab === id ? 'var(--accent-primary)' : 'var(--surface)',
                     color: studioTab === id ? '#111111' : 'var(--ink)',
                     borderRadius: 'var(--radius-sm)'
                   }}

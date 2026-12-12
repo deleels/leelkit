@@ -135,7 +135,7 @@ export function PdfUploadBar({
         <button
           type="button"
           onClick={() => inputRef.current?.click()}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-[var(--accent-yellow)] text-[#111111] jk-tactile-sm cursor-pointer"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-[var(--accent-primary)] text-[#111111] jk-tactile-sm cursor-pointer"
           style={{ borderRadius: 'var(--radius-sm)' }}
         >
           <FileUp className="w-4 h-4" aria-hidden="true" />
@@ -156,7 +156,7 @@ export function PdfUploadBar({
           <button
             type="button"
             onClick={onLoadSampleEncrypted}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold bg-[var(--accent-coral)] text-[#111111] jk-tactile-sm cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold bg-[var(--accent-danger)] text-[#111111] jk-tactile-sm cursor-pointer"
             style={{ borderRadius: 'var(--radius-sm)' }}
           >
             <Lock className="w-3.5 h-3.5" aria-hidden="true" />
@@ -178,7 +178,7 @@ export function PdfUploadBar({
             type="button"
             disabled={!hasPdf}
             onClick={onDownload}
-            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-extrabold bg-[var(--accent-mint)] text-[#111111] jk-tactile-sm cursor-pointer disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-extrabold bg-[var(--accent-success)] text-[#111111] jk-tactile-sm cursor-pointer disabled:opacity-50"
             style={{ borderRadius: 'var(--radius-sm)' }}
           >
             <Download className="w-4 h-4" aria-hidden="true" />
@@ -240,7 +240,7 @@ export function EmptyPdfDropPrompt({
         <button
           type="button"
           onClick={() => inputRef.current?.click()}
-          className="px-4 py-2 text-xs font-extrabold bg-[var(--accent-yellow)] text-[#111111] jk-tactile-sm cursor-pointer"
+          className="px-4 py-2 text-xs font-extrabold bg-[var(--accent-primary)] text-[#111111] jk-tactile-sm cursor-pointer"
           style={{ borderRadius: 'var(--radius-sm)' }}
         >
           Choose PDF File
@@ -257,7 +257,7 @@ export function EmptyPdfDropPrompt({
           <button
             type="button"
             onClick={onLoadSampleEncrypted}
-            className="px-4 py-2 text-xs font-bold bg-[var(--accent-coral)] text-[#111111] jk-tactile-sm cursor-pointer"
+            className="px-4 py-2 text-xs font-bold bg-[var(--accent-danger)] text-[#111111] jk-tactile-sm cursor-pointer"
             style={{ borderRadius: 'var(--radius-sm)' }}
           >
             {encryptedSampleLabel}

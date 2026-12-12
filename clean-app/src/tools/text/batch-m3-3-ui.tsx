@@ -42,11 +42,11 @@ function ActionBar({ onCopy, copied, onDownload, onSample, onClear, onUpload }: 
       {onSample && <button type="button" onClick={onSample} className="px-2.5 py-1 text-xs font-bold bg-[var(--surface)] jk-tactile-sm cursor-pointer rounded">Sample</button>}
       {onClear && <button type="button" onClick={onClear} className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold bg-[var(--surface)] jk-tactile-sm cursor-pointer rounded"><Trash2 className="w-3.5 h-3.5" /> Clear</button>}
       {onCopy && (
-        <button type="button" onClick={onCopy} className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-extrabold bg-[var(--accent-yellow)] text-[#111111] jk-tactile-sm cursor-pointer rounded">
+        <button type="button" onClick={onCopy} className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-extrabold bg-[var(--accent-primary)] text-[#111111] jk-tactile-sm cursor-pointer rounded">
           {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}<span>{copied ? 'Copied' : 'Copy'}</span>
         </button>
       )}
-      {onDownload && <button type="button" onClick={onDownload} className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-extrabold bg-[var(--accent-mint)] text-[#111111] jk-tactile-sm cursor-pointer rounded"><Download className="w-3.5 h-3.5" /> Download</button>}
+      {onDownload && <button type="button" onClick={onDownload} className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-extrabold bg-[var(--accent-success)] text-[#111111] jk-tactile-sm cursor-pointer rounded"><Download className="w-3.5 h-3.5" /> Download</button>}
     </div>
   );
 }
@@ -114,13 +114,13 @@ function DiffTool({ slug, initialFile, onClearInitialFile }: { slug: string; ini
             <option value="chars">Char Diff</option>
           </select>
           {isMd && (
-            <div className="inline-flex border-2 border-[var(--ink)] rounded overflow-hidden">
+            <div className="inline-flex border border-[var(--line-strong)] rounded overflow-hidden">
               <button type="button" onClick={() => setView('diff')} className={`px-2.5 py-1 text-xs font-extrabold cursor-pointer ${view === 'diff' ? 'bg-[var(--ink)] text-[var(--surface)]' : ''}`}>Source Diff</button>
               <button type="button" onClick={() => setView('preview')} className={`px-2.5 py-1 text-xs font-extrabold cursor-pointer ${view === 'preview' ? 'bg-[var(--ink)] text-[var(--surface)]' : ''}`}>Rendered HTML</button>
             </div>
           )}
           <span className="jk-pill jk-pill-mint">+{diffRes.addedCount}</span>
-          <span className="jk-pill bg-[var(--accent-coral)] text-[#111111]">-{diffRes.removedCount}</span>
+          <span className="jk-pill bg-[var(--accent-danger)] text-[#111111]">-{diffRes.removedCount}</span>
         </div>
         <ActionBar copied={copied} onCopy={() => void copy(diffRes.patch)} onDownload={() => downloadTextOrBytes('changes.patch', diffRes.patch)} onClear={() => { setBefore(''); setAfter(''); }} />
       </div>
@@ -226,7 +226,7 @@ function MarkdownSuiteTool({ slug, initialFile, onClearInitialFile }: { slug: st
           {slug === 'markdown-editor' && (
             <div className="flex flex-wrap gap-1">
               {[{ l: 'H2', v: '\n## Heading\n' }, { l: 'Bold', v: '**bold**' }, { l: 'Link', v: '[label](https://example.com)' }, { l: 'Math', v: '$x^2$' }].map((b) => (
-                <button key={b.l} type="button" onClick={() => setInput((s) => `${s}${b.v}`)} className="px-2 py-0.5 font-mono-jk text-xs font-bold bg-[var(--bg-subtle)] border border-[var(--ink)] rounded cursor-pointer">{b.l}</button>
+                <button key={b.l} type="button" onClick={() => setInput((s) => `${s}${b.v}`)} className="px-2 py-0.5 font-mono-jk text-xs font-bold bg-[var(--bg-subtle)] border border-[var(--line)] rounded cursor-pointer">{b.l}</button>
               ))}
             </div>
           )}
@@ -278,18 +278,18 @@ function MarkdownSuiteTool({ slug, initialFile, onClearInitialFile }: { slug: st
               : slug === 'markdown-link-extractor' ? `Extracted Links (${filteredLinks.length})` : 'Output'}
           </div>
           {slug === 'markdown-editor' || slug === 'markdown-preview' ? (
-            <div data-testid="markdown-preview-pane" className="p-3 bg-[var(--surface-raised)] border border-[var(--ink)] rounded text-sm space-y-2 leading-relaxed" dangerouslySetInnerHTML={{ __html: sanitizedHtml }} />
+            <div data-testid="markdown-preview-pane" className="p-3 bg-[var(--surface-raised)] border border-[var(--line)] rounded text-sm space-y-2 leading-relaxed" dangerouslySetInnerHTML={{ __html: sanitizedHtml }} />
           ) : slug === 'markdown-link-extractor' ? (
             <div className="overflow-auto">
               <table className="w-full text-xs font-mono-jk border-collapse">
                 <thead>
-                  <tr className="border-b-2 border-[var(--ink)] text-start">
+                  <tr className="border-b-2 border-[var(--line)] text-start">
                     <th className="py-1 px-2 text-start">Type</th><th className="py-1 px-2 text-start">Text</th><th className="py-1 px-2 text-start">URL</th><th className="py-1 px-2 text-start">Line</th>
                   </tr>
                 </thead>
                 <tbody>
                   {filteredLinks.map((l, idx) => (
-                    <tr key={`${l.line}-${idx}`} className="border-b border-[var(--ink)]/20">
+                    <tr key={`${l.line}-${idx}`} className="border-b border-[var(--line)]/20">
                       <td className="py-1 px-2 uppercase font-bold">{l.type}</td>
                       <td className="py-1 px-2">{l.text}</td>
                       <td className="py-1 px-2 break-all">{l.url}</td>
@@ -440,7 +440,7 @@ function LineOpsTool({ slug, initialFile, onClearInitialFile }: { slug: string; 
         <ActionBar copied={copied} onCopy={() => void copy(computed.output)} onDownload={() => downloadTextOrBytes(`${slug}.txt`, computed.output)} onSample={() => setInput(M33_TOOL_SAMPLES[slug] ?? '')} onClear={() => setInput('')} onUpload={(f) => void f.text().then(setInput)} />
       </div>
 
-      {computed.error && <div role="alert" className="p-2.5 bg-[var(--accent-coral)] text-[#111111] border-2 border-[#111111] rounded text-xs font-extrabold">{computed.error}</div>}
+      {computed.error && <div role="alert" className="p-2.5 bg-[var(--accent-danger)] text-[#111111] border border-[var(--line-strong)] rounded text-xs font-extrabold">{computed.error}</div>}
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
         <div className="jk-surface p-3 space-y-1.5">

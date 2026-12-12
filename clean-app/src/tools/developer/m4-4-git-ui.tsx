@@ -56,7 +56,7 @@ export function ConventionalCommitView() {
         <button
           type="button"
           onClick={() => setMode('build')}
-          className={`px-3 py-1.5 text-xs font-extrabold jk-tactile-sm cursor-pointer ${mode === 'build' ? 'bg-[var(--accent-yellow)] text-[#111111]' : 'bg-[var(--surface)]'}`}
+          className={`px-3 py-1.5 text-xs font-extrabold jk-tactile-sm cursor-pointer ${mode === 'build' ? 'bg-[var(--accent-primary)] text-[#111111]' : 'bg-[var(--surface)]'}`}
           style={SM_RADIUS}
         >
           Commit Builder
@@ -64,7 +64,7 @@ export function ConventionalCommitView() {
         <button
           type="button"
           onClick={() => setMode('parse')}
-          className={`px-3 py-1.5 text-xs font-extrabold jk-tactile-sm cursor-pointer ${mode === 'parse' ? 'bg-[var(--accent-yellow)] text-[#111111]' : 'bg-[var(--surface)]'}`}
+          className={`px-3 py-1.5 text-xs font-extrabold jk-tactile-sm cursor-pointer ${mode === 'parse' ? 'bg-[var(--accent-primary)] text-[#111111]' : 'bg-[var(--surface)]'}`}
           style={SM_RADIUS}
         >
           Validate / Parse Existing
@@ -153,7 +153,7 @@ export function ConventionalCommitView() {
           </div>
           <div className="p-4 jk-surface space-y-2.5" data-testid="commit-parse-output">
             <div className="flex items-center gap-2">
-              <span className={`jk-pill ${parsed.valid ? 'jk-pill-mint' : 'bg-[var(--accent-coral)] text-[#111111]'}`}>
+              <span className={`jk-pill ${parsed.valid ? 'jk-pill-mint' : 'bg-[var(--accent-danger)] text-[#111111]'}`}>
                 {parsed.valid ? 'Valid Conventional Commit' : 'Invalid Format'}
               </span>
               <span className="jk-pill jk-pill-yellow">Bump: {parsed.semverBump}</span>
@@ -337,7 +337,7 @@ export function GitCommandsView() {
                   <span className="font-extrabold text-sm">{entry.title}</span>
                   <div className="flex items-center gap-1">
                     {entry.caution && (
-                      <span className="jk-pill bg-[var(--accent-coral)] text-[#111111] py-0.5 text-[10px]">
+                      <span className="jk-pill bg-[var(--accent-danger)] text-[#111111] py-0.5 text-[10px]">
                         <AlertTriangle className="w-3 h-3" aria-hidden="true" />
                         <span>Caution</span>
                       </span>
@@ -388,7 +388,7 @@ export function GitignoreGeneratorView() {
                 aria-pressed={active}
                 onClick={() => toggle(tpl.id)}
                 className={`px-2.5 py-1.5 text-xs font-bold jk-tactile-sm cursor-pointer ${
-                  active ? 'bg-[var(--accent-mint)] text-[#111111]' : 'bg-[var(--surface)]'
+                  active ? 'bg-[var(--accent-success)] text-[#111111]' : 'bg-[var(--surface)]'
                 }`}
                 style={SM_RADIUS}
               >
@@ -484,7 +484,7 @@ export function DiffCheckerView({ initialFile, onClearInitialFile }: ToolCompone
         </label>
         <div className="ms-auto flex items-center gap-2">
           <span className="jk-pill jk-pill-mint">+{diff.stats.added}</span>
-          <span className="jk-pill bg-[var(--accent-coral)] text-[#111111]">-{diff.stats.removed}</span>
+          <span className="jk-pill bg-[var(--accent-danger)] text-[#111111]">-{diff.stats.removed}</span>
           <CopyButton text={diff.unifiedPatch} label="Copy Patch" />
           <DownloadButton filename="changes.patch" content={diff.unifiedPatch} />
         </div>
@@ -520,9 +520,9 @@ export function DiffCheckerView({ initialFile, onClearInitialFile }: ToolCompone
                 key={i}
                 className={
                   part.added
-                    ? 'bg-[var(--accent-mint)] text-[#111111] font-bold'
+                    ? 'bg-[var(--accent-success)] text-[#111111] font-bold'
                     : part.removed
-                      ? 'bg-[var(--accent-coral)] text-[#111111] line-through'
+                      ? 'bg-[var(--accent-danger)] text-[#111111] line-through'
                       : ''
                 }
               >
@@ -537,11 +537,11 @@ export function DiffCheckerView({ initialFile, onClearInitialFile }: ToolCompone
                 {diff.sideBySide.map((row, idx) => (
                   <tr key={idx} style={{ borderBlockStart: '1px solid var(--bg-subtle)' }}>
                     <td className="w-10 px-2 py-1 text-end text-[var(--ink-muted)] select-none">{row.leftLine ?? ''}</td>
-                    <td className={`w-1/2 px-2 py-1 whitespace-pre-wrap break-all ${row.kind === 'removed' || row.kind === 'modified' ? 'bg-[var(--accent-coral)]/35' : ''}`}>
+                    <td className={`w-1/2 px-2 py-1 whitespace-pre-wrap break-all ${row.kind === 'removed' || row.kind === 'modified' ? 'bg-[var(--accent-danger)]/35' : ''}`}>
                       {row.leftText}
                     </td>
                     <td className="w-10 px-2 py-1 text-end text-[var(--ink-muted)] select-none">{row.rightLine ?? ''}</td>
-                    <td className={`w-1/2 px-2 py-1 whitespace-pre-wrap break-all ${row.kind === 'added' || row.kind === 'modified' ? 'bg-[var(--accent-mint)]/35' : ''}`}>
+                    <td className={`w-1/2 px-2 py-1 whitespace-pre-wrap break-all ${row.kind === 'added' || row.kind === 'modified' ? 'bg-[var(--accent-success)]/35' : ''}`}>
                       {row.rightText}
                     </td>
                   </tr>

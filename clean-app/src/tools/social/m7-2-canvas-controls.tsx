@@ -279,7 +279,7 @@ export function SocialCanvasControls(props: SocialCanvasControlsProps) {
               aria-label="Background color A"
               value={colorA}
               onChange={(e) => onColorAChange(e.target.value)}
-              className="w-full h-8 cursor-pointer border border-[var(--ink)] rounded"
+              className="w-full h-8 cursor-pointer border border-[var(--line)] rounded"
             />
           </label>
           <label className="block space-y-1">
@@ -289,7 +289,7 @@ export function SocialCanvasControls(props: SocialCanvasControlsProps) {
               aria-label="Background color B"
               value={colorB}
               onChange={(e) => onColorBChange(e.target.value)}
-              className="w-full h-8 cursor-pointer border border-[var(--ink)] rounded"
+              className="w-full h-8 cursor-pointer border border-[var(--line)] rounded"
             />
           </label>
           <label className="block space-y-1">
@@ -299,7 +299,7 @@ export function SocialCanvasControls(props: SocialCanvasControlsProps) {
               aria-label="Text color"
               value={textColor}
               onChange={(e) => onTextColorChange(e.target.value)}
-              className="w-full h-8 cursor-pointer border border-[var(--ink)] rounded"
+              className="w-full h-8 cursor-pointer border border-[var(--line)] rounded"
             />
           </label>
         </div>
@@ -391,7 +391,7 @@ export function SocialCanvasControls(props: SocialCanvasControlsProps) {
                   aria-label="Avatar ring color"
                   value={ringColor}
                   onChange={(e) => onRingColorChange(e.target.value)}
-                  className="w-full h-8 cursor-pointer border border-[var(--ink)] rounded"
+                  className="w-full h-8 cursor-pointer border border-[var(--line)] rounded"
                 />
               </label>
             </div>

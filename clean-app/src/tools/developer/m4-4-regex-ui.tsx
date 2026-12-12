@@ -33,7 +33,7 @@ function FlagToggleBar({ flags, onChange }: { flags: string; onChange: (next: st
             onClick={() => toggle(opt.flag)}
             aria-pressed={active}
             className={`px-2 py-1 text-xs font-mono-jk font-bold jk-tactile-sm cursor-pointer ${
-              active ? 'bg-[var(--accent-yellow)] text-[#111111]' : 'bg-[var(--surface)]'
+              active ? 'bg-[var(--accent-primary)] text-[#111111]' : 'bg-[var(--surface)]'
             }`}
             style={SM_RADIUS}
           >
@@ -217,7 +217,7 @@ export function RegexTesterView({ initialFile, onClearInitialFile }: ToolCompone
                 seg.isMatch ? (
                   <mark
                     key={i}
-                    className="bg-[var(--accent-yellow)] text-[#111111] px-0.5 rounded-sm border border-[#111111] font-bold"
+                    className="bg-[var(--accent-primary)] text-[#111111] px-0.5 rounded-sm border border-[var(--line-strong)] font-bold"
                   >
                     {seg.text}
                   </mark>

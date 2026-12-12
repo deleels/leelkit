@@ -116,7 +116,7 @@ export function PasswordGeneratorView() {
               className="jk-input py-1 px-2 text-xs w-20 font-mono-jk"
             />
           </label>
-          <ActionBtn onClick={() => setNonce((n) => n + 1)} bg="bg-[var(--accent-yellow)]">
+          <ActionBtn onClick={() => setNonce((n) => n + 1)} bg="bg-[var(--accent-primary)]">
             <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
             <span>Regenerate</span>
           </ActionBtn>
@@ -240,7 +240,7 @@ export function PassphraseGeneratorView() {
           />
           <span>Add Number</span>
         </label>
-        <ActionBtn onClick={() => setNonce((n) => n + 1)} bg="bg-[var(--accent-yellow)]">
+        <ActionBtn onClick={() => setNonce((n) => n + 1)} bg="bg-[var(--accent-primary)]">
           <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
           <span>Regenerate</span>
         </ActionBtn>
@@ -309,7 +309,7 @@ export function PinGeneratorView() {
           />
           <span>Avoid Sequences (1234)</span>
         </label>
-        <ActionBtn onClick={() => setNonce((n) => n + 1)} bg="bg-[var(--accent-yellow)]">
+        <ActionBtn onClick={() => setNonce((n) => n + 1)} bg="bg-[var(--accent-primary)]">
           <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
           <span>Regenerate</span>
         </ActionBtn>

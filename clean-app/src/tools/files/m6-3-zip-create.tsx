@@ -168,7 +168,7 @@ export function ZipCreateTool({
         <button
           type="button"
           onClick={() => filesRef.current?.click()}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-[var(--accent-mint)] text-[#111111] jk-tactile-sm cursor-pointer"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-[var(--accent-success)] text-[#111111] jk-tactile-sm cursor-pointer"
           style={{ borderRadius: 'var(--radius-sm)' }}
         >
           <FileUp className="w-3.5 h-3.5" aria-hidden="true" />
@@ -179,7 +179,7 @@ export function ZipCreateTool({
           <button
             type="button"
             onClick={() => existingZipRef.current?.click()}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold bg-[var(--accent-sky)] text-[#111111] jk-tactile-sm cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold bg-[var(--accent-info)] text-[#111111] jk-tactile-sm cursor-pointer"
             style={{ borderRadius: 'var(--radius-sm)' }}
           >
             <Archive className="w-3.5 h-3.5" aria-hidden="true" />
@@ -197,7 +197,7 @@ export function ZipCreateTool({
                 .map((e) => ({ id: `${e.path}-${Math.random().toString(36).slice(2, 8)}`, path: e.path, data: e.data }))
             );
           }}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-[var(--accent-yellow)] text-[#111111] jk-tactile-sm cursor-pointer"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-[var(--accent-primary)] text-[#111111] jk-tactile-sm cursor-pointer"
           style={{ borderRadius: 'var(--radius-sm)' }}
         >
           <Play className="w-3.5 h-3.5" aria-hidden="true" />
@@ -231,7 +231,7 @@ export function ZipCreateTool({
           type="button"
           onClick={handleBuildZip}
           disabled={items.length === 0}
-          className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-extrabold bg-[var(--accent-mint)] text-[#111111] jk-tactile-sm cursor-pointer ms-auto disabled:opacity-45"
+          className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-extrabold bg-[var(--accent-success)] text-[#111111] jk-tactile-sm cursor-pointer ms-auto disabled:opacity-45"
           style={{ borderRadius: 'var(--radius-sm)' }}
         >
           <Download className="w-3.5 h-3.5" aria-hidden="true" />
@@ -239,9 +239,9 @@ export function ZipCreateTool({
         </button>
       </div>
 
-      {error && <div className="p-3 jk-surface bg-[var(--accent-coral)] text-[#111111] text-xs font-bold">{error}</div>}
+      {error && <div className="p-3 jk-surface bg-[var(--accent-danger)] text-[#111111] text-xs font-bold">{error}</div>}
       {lastBuiltSize !== null && (
-        <div role="status" className="p-3 jk-surface bg-[var(--accent-mint)] text-[#111111] text-xs font-extrabold">
+        <div role="status" className="p-3 jk-surface bg-[var(--accent-success)] text-[#111111] text-xs font-extrabold">
           Archive generated: {formatBytes(lastBuiltSize)} (from {formatBytes(totalRawBytes)} raw).
         </div>
       )}
@@ -268,7 +268,7 @@ export function ZipCreateTool({
           <button
             type="button"
             onClick={handleAddTextEntry}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold bg-[var(--accent-yellow)] text-[#111111] jk-tactile-sm cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold bg-[var(--accent-primary)] text-[#111111] jk-tactile-sm cursor-pointer"
             style={{ borderRadius: 'var(--radius-sm)' }}
           >
             <FilePlus2 className="w-3.5 h-3.5" aria-hidden="true" />
@@ -313,7 +313,7 @@ export function ZipCreateTool({
                     type="button"
                     aria-label={`Remove ${item.path}`}
                     onClick={() => setItems((prev) => prev.filter((x) => x.id !== item.id))}
-                    className="p-1.5 bg-[var(--accent-coral)] text-[#111111] jk-tactile-sm cursor-pointer"
+                    className="p-1.5 bg-[var(--accent-danger)] text-[#111111] jk-tactile-sm cursor-pointer"
                     style={{ borderRadius: 'var(--radius-sm)' }}
                   >
                     <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />

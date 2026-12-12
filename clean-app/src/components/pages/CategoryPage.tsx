@@ -39,16 +39,16 @@ export function CategoryPage({ category, onNavigate }: CategoryPageProps) {
         style={{
           backgroundColor: catMeta.accentVar,
           color: '#111111',
-          border: '2px solid #111111'
+          border: '1px solid var(--line-strong)'
         }}
       >
         <div className="flex items-start gap-3.5">
           <span
             className="w-12 h-12 shrink-0 inline-flex items-center justify-center bg-white"
             style={{
-              border: '2px solid #111111',
+              border: '1px solid var(--line-strong)',
               borderRadius: 'var(--radius-sm)',
-              boxShadow: '2px 2px 0 #111111'
+              boxShadow: 'var(--shadow-sm)'
             }}
           >
             <CategoryIcon category={category} className="w-6 h-6" />
@@ -64,7 +64,7 @@ export function CategoryPage({ category, onNavigate }: CategoryPageProps) {
         </div>
         <span
           className="font-mono-jk text-xs font-extrabold px-3 py-1.5 bg-white text-[#111111] self-start sm:self-center shrink-0"
-          style={{ border: '2px solid #111111', borderRadius: 'var(--radius-sm)' }}
+          style={{ border: '1px solid var(--line-strong)', borderRadius: 'var(--radius-sm)' }}
         >
           {t('pages.category.toolsCount', { count: allInCategory.length })}
         </span>
@@ -129,7 +129,7 @@ export function CategoryPage({ category, onNavigate }: CategoryPageProps) {
                     >
                       <Star
                         className="w-4 h-4"
-                        fill={starred ? 'var(--accent-yellow)' : 'none'}
+                        fill={starred ? 'var(--accent-primary)' : 'none'}
                         aria-hidden="true"
                       />
                     </button>

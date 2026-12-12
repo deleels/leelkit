@@ -218,7 +218,7 @@ export function BatchM53EverydayPanel({
 
         {res && (
           <div data-testid="m53-primary-output" className="space-y-3">
-            <div className="p-5 jk-surface bg-[var(--accent-yellow)] text-[#111111] space-y-2">
+            <div className="p-5 jk-surface bg-[var(--accent-primary)] text-[#111111] space-y-2">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="font-mono-jk text-xs font-extrabold uppercase">
                   {res.currency.code} · {res.currency.grouping === 'indian' ? 'Indian Lakh/Crore System' : 'International System'}
@@ -297,7 +297,7 @@ export function BatchM53EverydayPanel({
                   type="button"
                   onClick={() => setVatMode(m.id)}
                   className={`px-3 py-1.5 text-xs font-extrabold uppercase jk-tactile-sm cursor-pointer ${
-                    vatMode === m.id ? 'bg-[var(--accent-yellow)] text-[#111111]' : 'bg-[var(--surface)] text-[var(--ink)]'
+                    vatMode === m.id ? 'bg-[var(--accent-primary)] text-[#111111]' : 'bg-[var(--surface)] text-[var(--ink)]'
                   }`}
                   style={{ borderRadius: 'var(--radius-sm)' }}
                 >
@@ -358,7 +358,7 @@ export function BatchM53EverydayPanel({
               type="button"
               onClick={() => setTipPct(String(p))}
               className={`px-2.5 py-1 text-xs font-mono-jk font-bold jk-tactile-sm cursor-pointer ${
-                Number(tipPct) === p ? 'bg-[var(--accent-yellow)] text-[#111111]' : 'bg-[var(--bg-subtle)]'
+                Number(tipPct) === p ? 'bg-[var(--accent-primary)] text-[#111111]' : 'bg-[var(--bg-subtle)]'
               }`}
               style={{ borderRadius: 'var(--radius-sm)' }}
             >

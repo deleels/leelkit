@@ -63,9 +63,9 @@ export function UrlParserTool() {
             <h2 className="font-mono-jk text-xs font-extrabold uppercase">Query Parameters ({outcome.data.queryParams.length})</h2>
             {outcome.data.queryParams.length === 0 ? <p className="text-xs text-[var(--ink-muted)] font-mono-jk">No query parameters.</p> : (
               <table className="w-full text-xs font-mono-jk border-collapse">
-                <thead><tr className="bg-[var(--bg-subtle)]"><th className="p-2 border border-[var(--ink)] text-start">Key</th><th className="p-2 border border-[var(--ink)] text-start">Value</th></tr></thead>
+                <thead><tr className="bg-[var(--bg-subtle)]"><th className="p-2 border border-[var(--line)] text-start">Key</th><th className="p-2 border border-[var(--line)] text-start">Value</th></tr></thead>
                 <tbody>
-                  {outcome.data.queryParams.map((p, idx) => <tr key={idx}><td className="p-2 border border-[var(--ink)] font-bold">{p.key}</td><td className="p-2 border border-[var(--ink)] break-all">{p.value}</td></tr>)}
+                  {outcome.data.queryParams.map((p, idx) => <tr key={idx}><td className="p-2 border border-[var(--line)] font-bold">{p.key}</td><td className="p-2 border border-[var(--line)] break-all">{p.value}</td></tr>)}
                 </tbody>
               </table>
             )}
@@ -232,9 +232,9 @@ export function QueryStringParserTool({ initialText }: { initialText?: string })
         <div className="p-4 jk-surface space-y-2">
           <h2 className="font-mono-jk text-xs font-extrabold uppercase">Decoded Pairs ({parsed.entries.length})</h2>
           <table className="w-full text-xs font-mono-jk border-collapse">
-            <thead><tr className="bg-[var(--bg-subtle)]"><th className="p-2 border border-[var(--ink)] text-start">Key</th><th className="p-2 border border-[var(--ink)] text-start">Value</th></tr></thead>
+            <thead><tr className="bg-[var(--bg-subtle)]"><th className="p-2 border border-[var(--line)] text-start">Key</th><th className="p-2 border border-[var(--line)] text-start">Value</th></tr></thead>
             <tbody>
-              {parsed.entries.map((entry, idx) => <tr key={idx}><td className="p-2 border border-[var(--ink)] font-bold">{entry.key}</td><td className="p-2 border border-[var(--ink)] break-all">{entry.value}</td></tr>)}
+              {parsed.entries.map((entry, idx) => <tr key={idx}><td className="p-2 border border-[var(--line)] font-bold">{entry.key}</td><td className="p-2 border border-[var(--line)] break-all">{entry.value}</td></tr>)}
             </tbody>
           </table>
         </div>
@@ -390,14 +390,14 @@ export function HttpStatusReferenceTool() {
         {items.map((item) => (
           <div key={item.code} className="p-3.5 jk-surface space-y-1.5">
             <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2"><span className="jk-pill bg-[var(--accent-yellow)] text-[#111111]">{item.code}</span><span className="font-extrabold text-sm">{item.phrase}</span></div>
+              <div className="flex items-center gap-2"><span className="jk-pill bg-[var(--accent-primary)] text-[#111111]">{item.code}</span><span className="font-extrabold text-sm">{item.phrase}</span></div>
               <span className="font-mono-jk text-[11px] text-[var(--ink-muted)]">{item.spec}</span>
             </div>
             <p className="text-xs text-[var(--ink-muted)] leading-relaxed">{item.summary}</p>
             <div className="flex flex-wrap gap-1.5 pt-1 font-mono-jk text-[10px] font-bold">
               <span className="px-1.5 py-0.5 bg-[var(--bg-subtle)] rounded">{item.categoryName}</span>
-              {item.cacheable && <span className="px-1.5 py-0.5 bg-[var(--accent-mint)] text-[#111111] rounded">Cacheable</span>}
-              {item.retryable && <span className="px-1.5 py-0.5 bg-[var(--accent-sky)] text-[#111111] rounded">Retryable</span>}
+              {item.cacheable && <span className="px-1.5 py-0.5 bg-[var(--accent-success)] text-[#111111] rounded">Cacheable</span>}
+              {item.retryable && <span className="px-1.5 py-0.5 bg-[var(--accent-info)] text-[#111111] rounded">Retryable</span>}
             </div>
           </div>
         ))}
@@ -479,21 +479,21 @@ export function MimeLookupTool() {
         <table className="w-full text-xs font-mono-jk border-collapse">
           <thead>
             <tr className="bg-[var(--bg-subtle)]">
-              <th className="p-2 border border-[var(--ink)] text-start">MIME Type</th>
-              <th className="p-2 border border-[var(--ink)] text-start">Extensions</th>
-              <th className="p-2 border border-[var(--ink)] text-start">Category</th>
-              <th className="p-2 border border-[var(--ink)] text-start">Flags</th>
-              <th className="p-2 border border-[var(--ink)] text-start">Description</th>
+              <th className="p-2 border border-[var(--line)] text-start">MIME Type</th>
+              <th className="p-2 border border-[var(--line)] text-start">Extensions</th>
+              <th className="p-2 border border-[var(--line)] text-start">Category</th>
+              <th className="p-2 border border-[var(--line)] text-start">Flags</th>
+              <th className="p-2 border border-[var(--line)] text-start">Description</th>
             </tr>
           </thead>
           <tbody>
             {items.map((m) => (
               <tr key={m.mime} className="hover:bg-[var(--bg-subtle)]/50">
-                <td className="p-2 border border-[var(--ink)] font-bold">{m.mime}</td>
-                <td className="p-2 border border-[var(--ink)]">{m.extensions.join(', ') || '—'}</td>
-                <td className="p-2 border border-[var(--ink)]">{m.category}</td>
-                <td className="p-2 border border-[var(--ink)]">{m.isText ? 'Text' : 'Binary'} · {m.compressible ? 'Gzip/Br' : 'Pre-compressed'}</td>
-                <td className="p-2 border border-[var(--ink)] font-sans">{m.description}</td>
+                <td className="p-2 border border-[var(--line)] font-bold">{m.mime}</td>
+                <td className="p-2 border border-[var(--line)]">{m.extensions.join(', ') || '—'}</td>
+                <td className="p-2 border border-[var(--line)]">{m.category}</td>
+                <td className="p-2 border border-[var(--line)]">{m.isText ? 'Text' : 'Binary'} · {m.compressible ? 'Gzip/Br' : 'Pre-compressed'}</td>
+                <td className="p-2 border border-[var(--line)] font-sans">{m.description}</td>
               </tr>
             ))}
           </tbody>

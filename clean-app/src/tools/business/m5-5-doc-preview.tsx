@@ -30,16 +30,16 @@ export function M55A4Preview({ doc }: { doc: BusinessDocumentData }) {
       <div
         id="m55-print-sheet"
         data-testid="m55-a4-preview"
-        className="bg-white text-[#111111] border-2 border-[#111111] p-5 sm:p-7 space-y-5"
+        className="bg-white text-[#111111] border border-[var(--line-strong)] p-5 sm:p-7 space-y-5"
         style={{
-          boxShadow: '6px 6px 0 #111111',
+          boxShadow: 'var(--shadow-lg)',
           borderRadius: '4px',
           minHeight: '640px'
         }}
       >
         {/* Neo-brutalist A4 Banner */}
         <div
-          className="p-4 border-2 border-[#111111] flex flex-wrap items-start justify-between gap-3"
+          className="p-4 border border-[var(--line-strong)] flex flex-wrap items-start justify-between gap-3"
           style={{ backgroundColor: doc.accentHex || tpl.accentHex }}
         >
           <div>
@@ -59,7 +59,7 @@ export function M55A4Preview({ doc }: { doc: BusinessDocumentData }) {
         </div>
 
         {/* Metadata Strip */}
-        <div className="grid grid-cols-3 border-2 border-[#111111] bg-[#f6f3ec] divide-x-2 divide-[#111111] text-xs">
+        <div className="grid grid-cols-3 border border-[var(--line-strong)] bg-[#f6f3ec] divide-x-2 divide-[#111111] text-xs">
           <div className="p-2.5">
             <div className="font-mono-jk text-[10px] font-bold uppercase text-[#4a4740]">{tpl.issueLabel}</div>
             <div className="font-extrabold mt-0.5">{doc.issueDate || '—'}</div>
@@ -78,13 +78,13 @@ export function M55A4Preview({ doc }: { doc: BusinessDocumentData }) {
 
         {/* Parties */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-          <div className="p-3 border-2 border-[#111111] space-y-1">
+          <div className="p-3 border border-[var(--line-strong)] space-y-1">
             <div className="font-mono-jk text-[10px] font-extrabold uppercase text-[#4a4740]">{tpl.fromLabel}</div>
             <div className="font-extrabold text-sm">{doc.fromName || '—'}</div>
             <div className="whitespace-pre-line text-[#333333] leading-snug">{doc.fromAddress}</div>
             {doc.fromEmail && <div className="font-mono-jk text-[11px] text-[#4a4740]">{doc.fromEmail}</div>}
           </div>
-          <div className="p-3 border-2 border-[#111111] space-y-1">
+          <div className="p-3 border border-[var(--line-strong)] space-y-1">
             <div className="font-mono-jk text-[10px] font-extrabold uppercase text-[#4a4740]">{tpl.toLabel}</div>
             <div className="font-extrabold text-sm">{doc.toName || '—'}</div>
             <div className="whitespace-pre-line text-[#333333] leading-snug">{doc.toAddress}</div>
@@ -93,7 +93,7 @@ export function M55A4Preview({ doc }: { doc: BusinessDocumentData }) {
         </div>
 
         {/* Line Items Table */}
-        <div className="border-2 border-[#111111] overflow-x-auto">
+        <div className="border border-[var(--line-strong)] overflow-x-auto">
           <table className="w-full text-start border-collapse text-xs">
             <thead>
               <tr className="bg-[#111111] text-white font-mono-jk text-[10px] uppercase">
@@ -133,11 +133,11 @@ export function M55A4Preview({ doc }: { doc: BusinessDocumentData }) {
 
         {/* Notes + Totals */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 items-start">
-          <div className="p-3 border-2 border-[#111111] bg-[#f6f3ec] text-xs space-y-1">
+          <div className="p-3 border border-[var(--line-strong)] bg-[#f6f3ec] text-xs space-y-1">
             <div className="font-mono-jk text-[10px] font-extrabold uppercase text-[#4a4740]">Notes & Terms</div>
             <p className="text-[#222222] whitespace-pre-line leading-relaxed">{doc.notes || '—'}</p>
           </div>
-          <div className="border-2 border-[#111111] text-xs divide-y divide-[#d4cfc3]" data-testid="m55-primary-output">
+          <div className="border border-[var(--line-strong)] text-xs divide-y divide-[#d4cfc3]" data-testid="m55-primary-output">
             {isPacking ? (
               <>
                 <div className="px-3 py-2 flex justify-between font-mono-jk">
@@ -153,7 +153,7 @@ export function M55A4Preview({ doc }: { doc: BusinessDocumentData }) {
                   <span className="font-bold">{doc.shippingAmount || 1}</span>
                 </div>
                 <div
-                  className="px-3 py-2.5 flex justify-between font-mono-jk font-extrabold text-sm border-t-2 border-[#111111]"
+                  className="px-3 py-2.5 flex justify-between font-mono-jk font-extrabold text-sm border-t-2 border-[var(--line-strong)]"
                   style={{ backgroundColor: doc.accentHex || tpl.accentHex }}
                 >
                   <span>Total Weight</span>
@@ -181,7 +181,7 @@ export function M55A4Preview({ doc }: { doc: BusinessDocumentData }) {
                   <span className="font-bold">{formatMoney(totals.shippingAmount, doc.currency)}</span>
                 </div>
                 <div
-                  className="px-3 py-2.5 flex justify-between font-mono-jk font-extrabold text-sm border-t-2 border-[#111111]"
+                  className="px-3 py-2.5 flex justify-between font-mono-jk font-extrabold text-sm border-t-2 border-[var(--line-strong)]"
                   style={{ backgroundColor: doc.accentHex || tpl.accentHex }}
                 >
                   <span>{tpl.totalLabel}</span>

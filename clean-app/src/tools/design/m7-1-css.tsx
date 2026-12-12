@@ -96,7 +96,7 @@ function BorderRadiusPanel() {
             data-testid="border-radius-preview"
             className="w-48 h-48 grid place-items-center font-extrabold text-sm text-[#111111]"
             style={{
-              background: 'linear-gradient(135deg, var(--accent-yellow), var(--accent-pink))',
+              background: 'linear-gradient(135deg, var(--accent-primary), var(--accent-pink))',
               border: '3px solid #111111',
               borderRadius: result.value
             }}
@@ -143,7 +143,7 @@ function BoxShadowPanel() {
                   { x: 0, y: 8, blur: 16, spread: 0, color: '#111111', opacity: 0.15, inset: false }
                 ])
               }
-              className="px-3 py-1.5 text-xs font-extrabold bg-[var(--accent-mint)] text-[#111111] jk-tactile-sm cursor-pointer"
+              className="px-3 py-1.5 text-xs font-extrabold bg-[var(--accent-success)] text-[#111111] jk-tactile-sm cursor-pointer"
               style={{ borderRadius: 'var(--radius-sm)' }}
             >
               + Add Layer
@@ -541,7 +541,7 @@ function BlobGeneratorPanel() {
             <button
               type="button"
               onClick={() => setSeed((s) => s + 17)}
-              className="px-3 py-1.5 text-xs font-extrabold bg-[var(--accent-yellow)] text-[#111111] jk-tactile-sm cursor-pointer"
+              className="px-3 py-1.5 text-xs font-extrabold bg-[var(--accent-primary)] text-[#111111] jk-tactile-sm cursor-pointer"
               style={{ borderRadius: 'var(--radius-sm)' }}
             >
               Randomize Shape
@@ -560,7 +560,7 @@ function BlobGeneratorPanel() {
         extraActions={
           <>
             <ActionButton label="Download SVG" onClick={() => downloadTextFile(`blob-${seed}.svg`, safeSvg, 'image/svg+xml')} />
-            <ActionButton label="Export PNG" accent="var(--accent-mint)" onClick={() => void handlePng()} />
+            <ActionButton label="Export PNG" accent="var(--accent-success)" onClick={() => void handlePng()} />
           </>
         }
       />

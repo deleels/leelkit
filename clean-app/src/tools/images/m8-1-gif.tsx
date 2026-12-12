@@ -138,7 +138,7 @@ export function GifMakerTool({
           type="button"
           disabled={items.length === 0 || busy}
           onClick={() => void buildGif()}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-[var(--accent-sky)] text-[#111111] jk-tactile-sm cursor-pointer disabled:opacity-45"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-[var(--accent-info)] text-[#111111] jk-tactile-sm cursor-pointer disabled:opacity-45"
           style={{ borderRadius: 'var(--radius-sm)' }}
         >
           <Film className="w-3.5 h-3.5" aria-hidden="true" />
@@ -149,7 +149,7 @@ export function GifMakerTool({
           <button
             type="button"
             onClick={() => triggerDownloadBytes(gifResult.bytes, 'animated.gif', 'image/gif')}
-            className="ms-auto inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-extrabold bg-[var(--accent-mint)] text-[#111111] jk-tactile-sm cursor-pointer"
+            className="ms-auto inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-extrabold bg-[var(--accent-success)] text-[#111111] jk-tactile-sm cursor-pointer"
             style={{ borderRadius: 'var(--radius-sm)' }}
           >
             <Download className="w-3.5 h-3.5" aria-hidden="true" />
@@ -159,7 +159,7 @@ export function GifMakerTool({
       </div>
 
       {error && (
-        <div className="p-3 bg-[var(--accent-coral)] text-[#111111] font-bold text-xs rounded border-2 border-[#111111]">
+        <div className="p-3 bg-[var(--accent-danger)] text-[#111111] font-bold text-xs rounded border border-[var(--line-strong)]">
           {error}
         </div>
       )}
@@ -174,8 +174,8 @@ export function GifMakerTool({
           ) : (
             <div className="space-y-2 max-h-72 overflow-y-auto jk-scroll-area">
               {items.map((item, idx) => (
-                <div key={item.id} className="flex items-center gap-2 p-2 bg-[var(--bg-subtle)] rounded border border-[var(--ink)]">
-                  <img src={item.previewUrl} alt={item.file.name} className="w-12 h-10 object-contain rounded border border-[var(--ink)] bg-white" />
+                <div key={item.id} className="flex items-center gap-2 p-2 bg-[var(--bg-subtle)] rounded border border-[var(--line)]">
+                  <img src={item.previewUrl} alt={item.file.name} className="w-12 h-10 object-contain rounded border border-[var(--line)] bg-white" />
                   <div className="min-w-0 flex-1 font-mono-jk text-xs">
                     <div className="font-bold truncate">#{idx + 1} · {item.file.name}</div>
                     <div className="text-[11px] text-[var(--ink-muted)]">{item.width}×{item.height}</div>
@@ -197,7 +197,7 @@ export function GifMakerTool({
 
         <div className="jk-surface p-4 space-y-2">
           <div className="font-mono-jk text-xs font-bold uppercase">Animated GIF Preview</div>
-          <div className="min-h-[240px] flex items-center justify-center rounded border-2 border-[var(--ink)] p-2" style={CHECKERBOARD_STYLE}>
+          <div className="min-h-[240px] flex items-center justify-center rounded border border-[var(--line-strong)] p-2" style={CHECKERBOARD_STYLE}>
             {gifResult ? (
               <img src={gifResult.previewUrl} alt="Animated GIF preview" className="max-h-64 max-w-full object-contain" />
             ) : (
@@ -305,7 +305,7 @@ export function GifToPngTool({
                 'application/zip'
               )
             }
-            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-extrabold bg-[var(--accent-mint)] text-[#111111] jk-tactile-sm cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-extrabold bg-[var(--accent-success)] text-[#111111] jk-tactile-sm cursor-pointer"
             style={{ borderRadius: 'var(--radius-sm)' }}
           >
             <Download className="w-3.5 h-3.5" aria-hidden="true" />
@@ -315,7 +315,7 @@ export function GifToPngTool({
       )}
 
       {(error || extractErr) && (
-        <div className="p-3 bg-[var(--accent-coral)] text-[#111111] font-bold text-xs rounded border-2 border-[#111111]">
+        <div className="p-3 bg-[var(--accent-danger)] text-[#111111] font-bold text-xs rounded border border-[var(--line-strong)]">
           {error || extractErr}
         </div>
       )}
@@ -324,8 +324,8 @@ export function GifToPngTool({
         {frames.length > 0 ? (
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
             {frames.map((f) => (
-              <div key={f.index} className="p-2.5 bg-[var(--bg-subtle)] rounded border border-[var(--ink)] space-y-2">
-                <div className="h-28 flex items-center justify-center rounded border border-[var(--ink)] p-1" style={CHECKERBOARD_STYLE}>
+              <div key={f.index} className="p-2.5 bg-[var(--bg-subtle)] rounded border border-[var(--line)] space-y-2">
+                <div className="h-28 flex items-center justify-center rounded border border-[var(--line)] p-1" style={CHECKERBOARD_STYLE}>
                   <img src={f.previewUrl} alt={`Frame ${f.index + 1}`} className="max-h-24 max-w-full object-contain" />
                 </div>
                 <div className="flex items-center justify-between font-mono-jk text-[11px]">

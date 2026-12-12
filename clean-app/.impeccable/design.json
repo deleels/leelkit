@@ -1,0 +1,312 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-12T05:33:18+00:00",
+  "title": "Design System: LeelKit",
+  "extensions": {
+    "colorMeta": {
+      "aqua-gel": {
+        "role": "primary",
+        "displayName": "Aqua Gel",
+        "canonical": "#7fd0ff",
+        "tonalRamp": [
+          "#05263f",
+          "#0a4268",
+          "#105f94",
+          "#1a7fc2",
+          "#3fa3e6",
+          "#7fd0ff",
+          "#b3e3ff",
+          "#e6f6ff"
+        ]
+      },
+      "leaf-gel": {
+        "role": "secondary",
+        "displayName": "Leaf Gel",
+        "canonical": "#9be47a",
+        "tonalRamp": [
+          "#11300a",
+          "#1f5212",
+          "#2f7520",
+          "#46992f",
+          "#6fc152",
+          "#9be47a",
+          "#c4f0ae",
+          "#ecfbe4"
+        ]
+      },
+      "coral-gel": {
+        "role": "secondary",
+        "displayName": "Coral Gel",
+        "canonical": "#ffa3a3",
+        "tonalRamp": [
+          "#3d0b0b",
+          "#661616",
+          "#922626",
+          "#bd3c3c",
+          "#e86a6a",
+          "#ffa3a3",
+          "#ffcaca",
+          "#fff0f0"
+        ]
+      },
+      "sky-top": {
+        "role": "neutral",
+        "displayName": "Sky",
+        "canonical": "#0b6fd8",
+        "tonalRamp": [
+          "#021a35",
+          "#04305f",
+          "#074a8e",
+          "#0b6fd8",
+          "#2f8ff0",
+          "#4fb0f5",
+          "#9fd6fb",
+          "#c9ecff"
+        ]
+      },
+      "ocean-ink": {
+        "role": "neutral",
+        "displayName": "Ocean Ink",
+        "canonical": "#0b2545",
+        "tonalRamp": [
+          "#0b2545",
+          "#1c3a5e",
+          "#2c4d72",
+          "#3a5675",
+          "#5c7a99",
+          "#8aa4bf",
+          "#bccde0",
+          "#e7eef6"
+        ]
+      },
+      "meadow-near": {
+        "role": "neutral",
+        "displayName": "Meadow",
+        "canonical": "#3c9f32",
+        "tonalRamp": [
+          "#0e2c0b",
+          "#174a12",
+          "#22691b",
+          "#3c9f32",
+          "#5fbf45",
+          "#8fd95a",
+          "#bfeca0",
+          "#ecfae0"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "wordmark": {
+        "displayName": "Wordmark",
+        "purpose": "The LeelKit name in the sidebar, in gel text."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "The tool name in the top bar."
+      },
+      "section": {
+        "displayName": "Section",
+        "purpose": "About and Related tools headings."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Descriptions and help text."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Field and group labels."
+      },
+      "data": {
+        "displayName": "Data",
+        "purpose": "Code, file sizes, hashes, paths and measurements."
+      }
+    },
+    "shadows": [
+      {
+        "name": "small",
+        "value": "0 1px 2px rgb(8 60 130 / 0.14), 0 2px 6px rgb(8 60 130 / 0.1)",
+        "purpose": "Gel buttons at rest, selects, nav rows."
+      },
+      {
+        "name": "medium",
+        "value": "0 4px 14px rgb(8 60 130 / 0.16), 0 1px 3px rgb(8 60 130 / 0.12)",
+        "purpose": "Glass panels and hovered buttons."
+      },
+      {
+        "name": "large",
+        "value": "0 14px 36px rgb(8 60 130 / 0.22), 0 2px 6px rgb(8 60 130 / 0.12)",
+        "purpose": "Dialogs and large glass panels."
+      },
+      {
+        "name": "pressed",
+        "value": "inset 0 2px 4px rgb(0 40 100 / 0.22)",
+        "purpose": "Pressed gel controls."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out-expo",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Button lift and press, drop-area response, sidebar collapse."
+      },
+      {
+        "name": "duration-control",
+        "value": "160ms",
+        "purpose": "Control state changes."
+      },
+      {
+        "name": "bubble-rise",
+        "value": "26s to 54s linear, infinite",
+        "purpose": "Soap bubbles drifting up the sky; still under reduced motion."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "sm",
+        "value": "640px"
+      },
+      {
+        "name": "md",
+        "value": "768px"
+      },
+      {
+        "name": "lg",
+        "value": "1024px"
+      },
+      {
+        "name": "popup",
+        "value": "400px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Gel Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Main action in a tool.",
+      "html": "<button class=\"ds-btn-primary\">Convert</button>",
+      "css": ".ds-btn-primary { font-family: 'Nunito Variable', system-ui, sans-serif; font-size: 14px; font-weight: 800; color: #0b2545; background-color: #7fd0ff; background-image: linear-gradient(to bottom, rgb(255 255 255 / 0.72) 0%, rgb(255 255 255 / 0.28) 49%, rgb(255 255 255 / 0) 50%, rgb(255 255 255 / 0.16) 100%); border: 1px solid rgb(10 70 140 / 0.38); border-radius: 10px; padding: 8px 16px; box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.85), inset 0 -1px 2px rgb(0 40 100 / 0.14), 0 1px 2px rgb(8 60 130 / 0.14), 0 2px 6px rgb(8 60 130 / 0.1); cursor: pointer; transition: transform 160ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 160ms cubic-bezier(0.16, 1, 0.3, 1), filter 160ms ease; } .ds-btn-primary:hover { transform: translateY(-1px); filter: brightness(1.04) saturate(1.08); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.9), 0 4px 14px rgb(8 60 130 / 0.16); } .ds-btn-primary:active { transform: translateY(1px); box-shadow: inset 0 2px 4px rgb(0 40 100 / 0.22); } .ds-btn-primary:focus-visible { outline: 3px solid #1673d9; outline-offset: 2px; }"
+    },
+    {
+      "name": "Success Gel Button",
+      "kind": "button",
+      "refersTo": "button-success",
+      "description": "Choose a file or confirm.",
+      "html": "<button class=\"ds-btn-success\">Choose image</button>",
+      "css": ".ds-btn-success { font-family: 'Nunito Variable', system-ui, sans-serif; font-size: 14px; font-weight: 800; color: #0b2545; background-color: #9be47a; background-image: linear-gradient(to bottom, rgb(255 255 255 / 0.72) 0%, rgb(255 255 255 / 0.28) 49%, rgb(255 255 255 / 0) 50%, rgb(255 255 255 / 0.16) 100%); border: 1px solid rgb(10 70 140 / 0.38); border-radius: 10px; padding: 8px 16px; box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.85), inset 0 -1px 2px rgb(0 40 100 / 0.14), 0 1px 2px rgb(8 60 130 / 0.14), 0 2px 6px rgb(8 60 130 / 0.1); cursor: pointer; transition: transform 160ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 160ms cubic-bezier(0.16, 1, 0.3, 1), filter 160ms ease; } .ds-btn-success:hover { transform: translateY(-1px); filter: brightness(1.04) saturate(1.08); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.9), 0 4px 14px rgb(8 60 130 / 0.16); } .ds-btn-success:active { transform: translateY(1px); box-shadow: inset 0 2px 4px rgb(0 40 100 / 0.22); } .ds-btn-success:focus-visible { outline: 3px solid #1673d9; outline-offset: 2px; }"
+    },
+    {
+      "name": "Danger Gel Button",
+      "kind": "button",
+      "refersTo": "button-danger",
+      "description": "Destructive actions.",
+      "html": "<button class=\"ds-btn-danger\">Clear all</button>",
+      "css": ".ds-btn-danger { font-family: 'Nunito Variable', system-ui, sans-serif; font-size: 14px; font-weight: 800; color: #0b2545; background-color: #ffa3a3; background-image: linear-gradient(to bottom, rgb(255 255 255 / 0.72) 0%, rgb(255 255 255 / 0.28) 49%, rgb(255 255 255 / 0) 50%, rgb(255 255 255 / 0.16) 100%); border: 1px solid rgb(10 70 140 / 0.38); border-radius: 10px; padding: 8px 16px; box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.85), inset 0 -1px 2px rgb(0 40 100 / 0.14), 0 1px 2px rgb(8 60 130 / 0.14), 0 2px 6px rgb(8 60 130 / 0.1); cursor: pointer; transition: transform 160ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 160ms cubic-bezier(0.16, 1, 0.3, 1), filter 160ms ease; } .ds-btn-danger:hover { transform: translateY(-1px); filter: brightness(1.04) saturate(1.08); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.9), 0 4px 14px rgb(8 60 130 / 0.16); } .ds-btn-danger:active { transform: translateY(1px); box-shadow: inset 0 2px 4px rgb(0 40 100 / 0.22); } .ds-btn-danger:focus-visible { outline: 3px solid #1673d9; outline-offset: 2px; }"
+    },
+    {
+      "name": "Glass Button",
+      "kind": "button",
+      "refersTo": "button-glass",
+      "description": "Neutral secondary action.",
+      "html": "<button class=\"ds-btn-glass\">Load sample</button>",
+      "css": ".ds-btn-glass { font-family: 'Nunito Variable', system-ui, sans-serif; font-size: 14px; font-weight: 800; color: #0b2545; background-color: rgb(255 255 255 / 0.95); background-image: linear-gradient(to bottom, rgb(255 255 255 / 0.72) 0%, rgb(255 255 255 / 0.28) 49%, rgb(255 255 255 / 0) 50%, rgb(255 255 255 / 0.16) 100%); border: 1px solid rgb(10 70 140 / 0.38); border-radius: 10px; padding: 8px 16px; box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.85), inset 0 -1px 2px rgb(0 40 100 / 0.14), 0 1px 2px rgb(8 60 130 / 0.14), 0 2px 6px rgb(8 60 130 / 0.1); cursor: pointer; transition: transform 160ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 160ms cubic-bezier(0.16, 1, 0.3, 1), filter 160ms ease; } .ds-btn-glass:hover { transform: translateY(-1px); filter: brightness(1.04) saturate(1.08); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.9), 0 4px 14px rgb(8 60 130 / 0.16); } .ds-btn-glass:active { transform: translateY(1px); box-shadow: inset 0 2px 4px rgb(0 40 100 / 0.22); } .ds-btn-glass:focus-visible { outline: 3px solid #1673d9; outline-offset: 2px; }"
+    },
+    {
+      "name": "Mode Tabs",
+      "kind": "nav",
+      "refersTo": "mode-tab",
+      "description": "One pill per mode; the active one is aqua gel.",
+      "html": "<nav class=\"ds-tabs\"><a class=\"ds-tab\" href=\"#\">Image Format Converter</a><a class=\"ds-tab ds-tab-active\" href=\"#\" aria-current=\"page\">PNG to JPG Converter</a><a class=\"ds-tab\" href=\"#\">JPG to PNG Converter</a></nav>",
+      "css": ".ds-tabs { display: flex; gap: 8px; flex-wrap: wrap; font-family: 'Nunito Variable', system-ui, sans-serif; } .ds-tab { display: inline-block; padding: 6px 14px; border-radius: 999px; font-size: 14px; font-weight: 700; color: #0b2545; text-decoration: none; background-color: rgb(255 255 255 / 0.95); background-image: linear-gradient(to bottom, rgb(255 255 255 / 0.72) 0%, rgb(255 255 255 / 0.28) 49%, rgb(255 255 255 / 0) 50%, rgb(255 255 255 / 0.16) 100%); border: 1px solid rgb(10 70 140 / 0.38); box-shadow: 0 1px 2px rgb(8 60 130 / 0.14), 0 2px 6px rgb(8 60 130 / 0.1); } .ds-tab:hover { transform: translateY(-1px); } .ds-tab:focus-visible { outline: 3px solid #1673d9; outline-offset: 2px; } .ds-tab-active { background-color: #7fd0ff; font-weight: 800; }"
+    },
+    {
+      "name": "Glass Panel",
+      "kind": "card",
+      "refersTo": "panel",
+      "description": "Container for a tool's work areas.",
+      "html": "<section class=\"ds-panel\"><h3 class=\"ds-panel-title\">Original</h3><p class=\"ds-panel-body\">Choose an image or click Load sample image.</p></section>",
+      "css": ".ds-panel { font-family: 'Nunito Variable', system-ui, sans-serif; color: #0b2545; padding: 16px; border-radius: 16px; background-color: rgb(255 255 255 / 0.84); background-image: linear-gradient(to bottom, rgb(255 255 255 / 0.55), rgb(255 255 255 / 0) 60%); background-size: 100% 120px; background-repeat: no-repeat; border: 1px solid rgb(255 255 255 / 0.9); box-shadow: inset 0 0 0 1px rgb(28 98 170 / 0.24), 0 4px 14px rgb(8 60 130 / 0.16), 0 1px 3px rgb(8 60 130 / 0.12); } .ds-panel-title { margin: 0 0 6px; font-size: 12px; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; } .ds-panel-body { margin: 0; font-size: 14px; color: #3a5675; }"
+    },
+    {
+      "name": "Text Input",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Single-line field inside a tool.",
+      "html": "<input class=\"ds-input\" placeholder=\"Filter tools in PDF\" />",
+      "css": ".ds-input { font-family: 'Nunito Variable', system-ui, sans-serif; width: 100%; font-size: 15px; color: #0b2545; background-color: rgb(255 255 255 / 0.95); border: 1px solid rgb(20 82 150 / 0.42); border-radius: 10px; padding: 9px 12px; box-shadow: inset 0 1px 3px rgb(8 60 130 / 0.12); } .ds-input::placeholder { color: #3a5675; } .ds-input:focus { outline: none; border-color: #1673d9; box-shadow: inset 0 1px 3px rgb(8 60 130 / 0.12), 0 0 0 3px rgb(127 208 255 / 0.5); }"
+    },
+    {
+      "name": "Category Gel Bubble",
+      "kind": "custom",
+      "refersTo": "nav-row-active",
+      "description": "Round gel icon in a category's color.",
+      "html": "<span class=\"ds-bubble\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z\"/><path d=\"M14 2v4a2 2 0 0 0 2 2h4\"/></svg></span>",
+      "css": ".ds-bubble { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 999px; color: #0b2545; background-color: #ffa3a3; background-image: radial-gradient(circle at 50% 0%, rgb(255 255 255 / 0.85) 0 30%, rgb(255 255 255 / 0) 55%), radial-gradient(circle at 50% 120%, rgb(255 255 255 / 0.45), rgb(255 255 255 / 0) 55%); border: 1px solid rgb(10 70 140 / 0.3); box-shadow: inset 0 -2px 4px rgb(0 40 100 / 0.18), 0 1px 3px rgb(8 60 130 / 0.2); }"
+    }
+  ],
+  "narrative": {
+    "northStar": "Neo Frutiger Aero",
+    "overview": "LeelKit sits under a clear Y2K sky. A deep aqua sky fades to pale blue over a green meadow, with soft clouds tinted blush and lilac. Every work area is a pane of frosted glass floating over that sky, and every control is a pill of glossy gel. The look borrows the glossy, rounded, optimistic interfaces of the mid-2000s and the bubble-and-glass posters of the Neo Frutiger Aero revival. The main reference is a poster with water-balloon lettering, soap bubbles and a meadow under a bright sky.\n\nThe tool page is a working screen first. Navigation, tabs, inputs and buttons stay standard web controls, and the world reaches them only through palette, type, gloss and the drifting bubbles. People open LeelKit to finish one document task. The sky has to make that task pleasant, never slower.\n\nThe overhaul replaced a neo-brutalist look: black 2px borders, hard offset shadows, flat bright fills and uppercase monospace labels. None of that returns. The system also refuses a grey SaaS dashboard, an ad-heavy converter site and a dense developer-tool look.",
+    "keyCharacteristics": [
+      "A fixed sky backdrop with a drawn meadow and drifting soap bubbles behind the whole app.",
+      "Frosted glass panes with a white highlight edge, a soft top gloss and a blue-tinted drop shadow.",
+      "Gel controls in light colors, with a hard gloss line at half height.",
+      "Nunito, a rounded sans, in deep ocean navy.",
+      "A night theme in deep ocean blue with dark glass."
+    ],
+    "rules": [
+      {
+        "name": "The Light Gel Rule",
+        "body": "Every gel fill is light enough for Ocean Ink or #111111 text at more than 7:1. Never put white text on a gel.",
+        "section": "colors"
+      },
+      {
+        "name": "The Glass Text Rule",
+        "body": "Harbor Muted is for text inside glass. Text that sits straight on the sky uses `--ink-on-sky` (Ocean Ink in light, #cfe4f5 at night).",
+        "section": "colors"
+      },
+      {
+        "name": "The Category Bubble Rule",
+        "body": "A category color appears only in that category's icon bubble, never as a panel fill.",
+        "section": "colors"
+      },
+      {
+        "name": "The Mono Means Data Rule",
+        "body": "Monospace is for code, data and measurements. Labels, headings and navigation use Nunito.",
+        "section": "typography"
+      },
+      {
+        "name": "The Gel Text Rule",
+        "body": "Gradient gel lettering is for the LeelKit wordmark only. Headings and labels use solid Ocean Ink.",
+        "section": "typography"
+      },
+      {
+        "name": "The No Offset Rule",
+        "body": "Hard offset shadows (`4px 4px 0`) belong to the old look and are never used.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Blur Budget Rule",
+        "body": "Backdrop blur is on the sidebar, top bar, dialogs, large panels and the drop overlay only. Ordinary panels use a translucent fill without blur, because hundreds of them can be on screen.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** put work areas on glass (`.jk-surface`) and actions on gel (`.jk-tactile-sm` with a `--accent-*` background).",
+      "**Do** use Ocean Ink (#0b2545) or #111111 for text on every gel.",
+      "**Do** use the `--cat-*` color only in that category's icon bubble.",
+      "**Do** keep controls standard: buttons, tabs, selects and inputs that look and behave like web controls.",
+      "**Do** check every screen at 400px wide for the extension popup.",
+      "**Do** hold the bubbles still under reduced motion."
+    ],
+    "donts": [
+      "**Don't** use black 2px borders, hard offset shadows or flat bright fills from the old look.",
+      "**Don't** use white text on a gel.",
+      "**Don't** set labels or headings in uppercase monospace.",
+      "**Don't** add backdrop blur to ordinary panels.",
+      "**Don't** use gradient text anywhere except the wordmark.",
+      "**Don't** add eyebrow labels above headings."
+    ]
+  }
+}

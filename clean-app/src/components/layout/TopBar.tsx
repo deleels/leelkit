@@ -100,7 +100,7 @@ export function TopBar({
             aria-label={t('topBar.languageLabel')}
             value={locale}
             onChange={(e) => onChangeLocale(e.target.value as LocaleCode)}
-            className="bg-transparent font-mono-jk text-xs font-bold uppercase focus:outline-none cursor-pointer"
+            className="bg-transparent text-xs font-bold focus:outline-none cursor-pointer"
           >
             {SUPPORTED_LOCALES.map((loc) => (
               <option key={loc.code} value={loc.code}>
@@ -110,9 +110,9 @@ export function TopBar({
           </select>
         </label>
 
-        <span className="jk-pill jk-pill-mint" title="100% local execution">
+        <span className="jk-pill jk-pill-mint max-sm:hidden" title="100% local execution">
           <span
-            className="w-2 h-2 rounded-full bg-[#111111] inline-block"
+            className="w-2 h-2 rounded-full bg-[#1f8a3a] inline-block"
             aria-hidden="true"
           />
           <span>{t('topBar.localPill')}</span>

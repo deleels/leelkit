@@ -23,7 +23,7 @@ export function NotFoundPage({
         </h1>
         <p className="text-sm text-[var(--ink-muted)]">{t('pages.notFound.desc')}</p>
         {missingPath && (
-          <div className="font-mono-jk text-xs px-3 py-2 bg-[var(--bg-subtle)] rounded border border-[var(--ink)]">
+          <div className="font-mono-jk text-xs px-3 py-2 bg-[var(--bg-subtle)] rounded border border-[var(--line)]">
             {missingPath}
           </div>
         )}
@@ -31,8 +31,8 @@ export function NotFoundPage({
           <button
             type="button"
             onClick={() => onNavigate('/')}
-            className="inline-flex items-center gap-2 px-4 py-2 text-sm font-extrabold bg-[var(--accent-yellow)] text-[#111111] jk-tactile-sm cursor-pointer"
-            style={{ border: '2px solid #111111', borderRadius: 'var(--radius-sm)' }}
+            className="inline-flex items-center gap-2 px-4 py-2 text-sm font-extrabold bg-[var(--accent-primary)] text-[#111111] jk-tactile-sm cursor-pointer"
+            style={{ border: '1px solid var(--line-strong)', borderRadius: 'var(--radius-sm)' }}
           >
             <Home className="w-4 h-4" aria-hidden="true" />
             <span>{t('pages.notFound.backHome')}</span>

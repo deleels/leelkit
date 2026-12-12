@@ -121,7 +121,7 @@ export function DocxToPdfTool({
           type="button"
           onClick={() => inputRef.current?.click()}
           disabled={busy}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-[var(--accent-mint)] text-[#111111] jk-tactile-sm cursor-pointer"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-[var(--accent-success)] text-[#111111] jk-tactile-sm cursor-pointer"
           style={{ borderRadius: 'var(--radius-sm)' }}
         >
           <FileUp className="w-3.5 h-3.5" aria-hidden="true" />
@@ -132,7 +132,7 @@ export function DocxToPdfTool({
           type="button"
           onClick={loadSample}
           disabled={busy}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-[var(--accent-yellow)] text-[#111111] jk-tactile-sm cursor-pointer"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-[var(--accent-primary)] text-[#111111] jk-tactile-sm cursor-pointer"
           style={{ borderRadius: 'var(--radius-sm)' }}
         >
           <Play className="w-3.5 h-3.5" aria-hidden="true" />
@@ -152,7 +152,7 @@ export function DocxToPdfTool({
                   setCopiedHtml(true);
                   setTimeout(() => setCopiedHtml(false), 1800);
                 }}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-[var(--accent-sky)] text-[#111111] jk-tactile-sm cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-[var(--accent-info)] text-[#111111] jk-tactile-sm cursor-pointer"
                 style={{ borderRadius: 'var(--radius-sm)' }}
               >
                 {copiedHtml ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
@@ -163,7 +163,7 @@ export function DocxToPdfTool({
               type="button"
               onClick={() => void runDocx(docxBytes, fileName, opts)}
               disabled={busy}
-              className="ms-auto inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-extrabold bg-[var(--accent-coral)] text-[#111111] jk-tactile-sm cursor-pointer"
+              className="ms-auto inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-extrabold bg-[var(--accent-danger)] text-[#111111] jk-tactile-sm cursor-pointer"
               style={{ borderRadius: 'var(--radius-sm)' }}
             >
               <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
@@ -208,7 +208,7 @@ export function DocxToPdfTool({
             </label>
 
             {warnings.length > 0 && (
-              <span className="jk-pill bg-[var(--accent-yellow)] text-[#111111]">
+              <span className="jk-pill bg-[var(--accent-primary)] text-[#111111]">
                 {warnings.length} Mammoth warning(s)
               </span>
             )}
@@ -219,7 +219,7 @@ export function DocxToPdfTool({
               <div className="font-mono-jk text-xs font-bold uppercase">Extracted Document Structure</div>
               <div
                 data-testid="docx-html-preview"
-                className="p-4 bg-white text-[#111111] border-2 border-[#111111] rounded text-sm space-y-2 max-h-60 overflow-auto"
+                className="p-4 bg-white text-[#111111] border border-[var(--line-strong)] rounded text-sm space-y-2 max-h-60 overflow-auto"
                 dangerouslySetInnerHTML={{ __html: htmlPreview }}
               />
             </div>
@@ -327,7 +327,7 @@ export function PptxToPdfTool({
           type="button"
           onClick={() => inputRef.current?.click()}
           disabled={busy}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-[var(--accent-mint)] text-[#111111] jk-tactile-sm cursor-pointer"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-[var(--accent-success)] text-[#111111] jk-tactile-sm cursor-pointer"
           style={{ borderRadius: 'var(--radius-sm)' }}
         >
           <FileUp className="w-3.5 h-3.5" aria-hidden="true" />
@@ -338,7 +338,7 @@ export function PptxToPdfTool({
           type="button"
           onClick={loadSample}
           disabled={busy}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-[var(--accent-yellow)] text-[#111111] jk-tactile-sm cursor-pointer"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-[var(--accent-primary)] text-[#111111] jk-tactile-sm cursor-pointer"
           style={{ borderRadius: 'var(--radius-sm)' }}
         >
           <Play className="w-3.5 h-3.5" aria-hidden="true" />
@@ -354,7 +354,7 @@ export function PptxToPdfTool({
               type="button"
               onClick={() => void runPptx(pptxBytes, fileName, slideTheme, accentHex, includeNotes)}
               disabled={busy}
-              className="ms-auto inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-extrabold bg-[var(--accent-coral)] text-[#111111] jk-tactile-sm cursor-pointer"
+              className="ms-auto inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-extrabold bg-[var(--accent-danger)] text-[#111111] jk-tactile-sm cursor-pointer"
               style={{ borderRadius: 'var(--radius-sm)' }}
             >
               <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
@@ -394,14 +394,14 @@ export function PptxToPdfTool({
                     type="button"
                     aria-label={`Select accent ${hex}`}
                     onClick={() => setAccentHex(hex)}
-                    className={`w-7 h-7 border-2 border-[#111111] rounded cursor-pointer ${accentHex === hex ? 'ring-2 ring-[#5b7cfa]' : ''}`}
+                    className={`w-7 h-7 border border-[var(--line-strong)] rounded cursor-pointer ${accentHex === hex ? 'ring-2 ring-[#5b7cfa]' : ''}`}
                     style={{ backgroundColor: hex }}
                   />
                 ))}
               </div>
             </div>
 
-            <label className="inline-flex items-center gap-2 px-3 py-2 text-xs font-bold bg-[var(--bg-subtle)] border-2 border-[#111111] rounded cursor-pointer">
+            <label className="inline-flex items-center gap-2 px-3 py-2 text-xs font-bold bg-[var(--bg-subtle)] border border-[var(--line-strong)] rounded cursor-pointer">
               <input type="checkbox" checked={includeNotes} onChange={(e) => setIncludeNotes(e.target.checked)} />
               <span>Include Speaker Notes</span>
             </label>

@@ -79,7 +79,7 @@ function PresetPreviewThumb({
   return (
     <canvas
       ref={ref}
-      className="max-w-full max-h-36 w-auto h-auto mx-auto block border border-[var(--ink)]"
+      className="max-w-full max-h-36 w-auto h-auto mx-auto block border border-[var(--line)]"
     />
   );
 }
@@ -242,7 +242,7 @@ export function SocialImageResizerWorkspace({
         <button
           type="button"
           onClick={() => fileInputRef.current?.click()}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-[var(--accent-sky)] text-[#111111] jk-tactile-sm cursor-pointer"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-[var(--accent-info)] text-[#111111] jk-tactile-sm cursor-pointer"
           style={{ borderRadius: 'var(--radius-sm)' }}
         >
           <ImagePlus className="w-3.5 h-3.5" aria-hidden="true" />
@@ -283,7 +283,7 @@ export function SocialImageResizerWorkspace({
               aria-label="Contain backdrop color"
               value={bgColor}
               onChange={(e) => setBgColor(e.target.value)}
-              className="w-8 h-7 border border-[var(--ink)] rounded cursor-pointer"
+              className="w-8 h-7 border border-[var(--line)] rounded cursor-pointer"
             />
           </label>
         )}
@@ -341,7 +341,7 @@ export function SocialImageResizerWorkspace({
             data-testid="m72-resizer-zip-btn"
             disabled={activePresets.length === 0 || isExportingZip}
             onClick={() => void handleDownloadZip()}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-[var(--accent-mint)] text-[#111111] jk-tactile-sm cursor-pointer disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-[var(--accent-success)] text-[#111111] jk-tactile-sm cursor-pointer disabled:opacity-50"
             style={{ borderRadius: 'var(--radius-sm)' }}
           >
             <Archive className="w-3.5 h-3.5" aria-hidden="true" />
@@ -353,7 +353,7 @@ export function SocialImageResizerWorkspace({
       </div>
 
       {errorMsg && (
-        <div className="p-3 bg-[var(--accent-coral)] text-[#111111] text-xs font-bold jk-surface">
+        <div className="p-3 bg-[var(--accent-danger)] text-[#111111] text-xs font-bold jk-surface">
           {errorMsg}
         </div>
       )}
@@ -365,8 +365,8 @@ export function SocialImageResizerWorkspace({
           return (
             <label
               key={preset.id}
-              className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-bold cursor-pointer border border-[var(--ink)] rounded ${
-                checked ? 'bg-[var(--accent-yellow)] text-[#111111]' : 'bg-[var(--bg-subtle)]'
+              className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-bold cursor-pointer border border-[var(--line)] rounded ${
+                checked ? 'bg-[var(--accent-primary)] text-[#111111]' : 'bg-[var(--bg-subtle)]'
               }`}
             >
               <input

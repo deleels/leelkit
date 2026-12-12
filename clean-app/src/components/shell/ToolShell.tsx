@@ -72,7 +72,7 @@ class ToolErrorBoundary extends Component<
           <button
             type="button"
             onClick={() => this.setState({ error: null })}
-            className="px-3 py-1.5 text-xs font-bold bg-[var(--accent-yellow)] text-[#111111] jk-tactile-sm cursor-pointer"
+            className="px-3 py-1.5 text-xs font-bold bg-[var(--accent-primary)] text-[#111111] jk-tactile-sm cursor-pointer"
             style={{ borderRadius: 'var(--radius-sm)' }}
           >
             Reset workspace
@@ -102,22 +102,17 @@ export function ToolTopBarHeader({ tool, onNavigate }: ToolHeaderBarProps) {
         type="button"
         onClick={() => onNavigate(`/${tool.category}/`)}
         title={t(`categories.${tool.category}.name`)}
-        className="w-8 h-8 shrink-0 inline-flex items-center justify-center cursor-pointer"
-        style={{
-          backgroundColor: catMeta.accentVar,
-          color: '#111111',
-          border: '2px solid #111111',
-          borderRadius: 'var(--radius-sm)'
-        }}
+        className="jk-gel-bubble w-9 h-9 cursor-pointer"
+        style={{ '--gel': catMeta.accentVar } as React.CSSProperties}
       >
         <CategoryIcon category={tool.category} className="w-4 h-4" />
       </button>
 
       <div className="min-w-0">
-        <div className="font-mono-jk text-[10px] font-bold uppercase tracking-wider text-[var(--ink-muted)] leading-none">
+        <div className="text-xs font-bold text-[var(--ink-muted)] leading-none">
           {t(`categories.${tool.category}.name`)}
         </div>
-        <h1 className="text-sm sm:text-base font-extrabold uppercase tracking-tight truncate leading-tight">
+        <h1 className="text-base sm:text-lg font-black tracking-tight leading-tight max-sm:line-clamp-2 sm:truncate">
           {meta.name}
         </h1>
       </div>
@@ -132,7 +127,8 @@ export function ToolTopBarHeader({ tool, onNavigate }: ToolHeaderBarProps) {
       >
         <Star
           className="w-4 h-4"
-          fill={starred ? 'var(--accent-yellow)' : 'none'}
+          fill={starred ? 'var(--accent-star)' : 'none'}
+          stroke={starred ? '#b07800' : 'currentColor'}
           aria-hidden="true"
         />
       </button>
@@ -142,7 +138,7 @@ export function ToolTopBarHeader({ tool, onNavigate }: ToolHeaderBarProps) {
         onClick={() => {
           document.getElementById('related-tools')?.scrollIntoView({ behavior: 'smooth' });
         }}
-        className="hidden sm:inline-flex items-center gap-1 px-2 py-1 font-mono-jk text-[11px] font-bold uppercase hover:bg-[var(--bg-subtle)] rounded cursor-pointer shrink-0"
+        className="hidden sm:inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold hover:bg-[var(--bg-subtle)] rounded-full cursor-pointer shrink-0"
       >
         <GitFork className="w-3.5 h-3.5" aria-hidden="true" />
         <span>{t('toolShell.relatedBtn')}</span>
@@ -209,7 +205,7 @@ function ToolModeTabs({ tool, activeMode, onNavigate }: ToolModeTabsProps) {
       <ul
         ref={listRef}
         onKeyDown={onKeyDown}
-        className="relative flex gap-1.5 overflow-x-auto pb-1 -mb-1 max-sm:[scrollbar-width:none] sm:flex-wrap sm:overflow-visible"
+        className="relative flex gap-2 overflow-x-auto p-1 -m-1 max-sm:[scrollbar-width:none] sm:flex-wrap sm:overflow-visible"
       >
         {modes.map((slug) => {
           const active = slug === activeMode;
@@ -225,12 +221,12 @@ function ToolModeTabs({ tool, activeMode, onNavigate }: ToolModeTabsProps) {
                   event.preventDefault();
                   if (!active) onNavigate(`/tools/${slug}/`);
                 }}
-                className={`inline-block whitespace-nowrap px-2.5 py-1 text-xs font-bold cursor-pointer ${
+                className={`jk-tactile-sm inline-block whitespace-nowrap px-3.5 py-1.5 text-sm font-bold cursor-pointer ${
                   active
-                    ? 'bg-[var(--accent-yellow)] text-[#111111]'
-                    : 'bg-[var(--surface)] hover:bg-[var(--bg-subtle)]'
+                    ? 'bg-[var(--accent-primary)] text-[#0b2545] font-extrabold'
+                    : 'bg-[var(--surface-raised)] text-[var(--ink)]'
                 }`}
-                style={{ border: 'var(--border)', borderRadius: 'var(--radius-sm)' }}
+                style={{ borderRadius: 'var(--radius-pill)' }}
               >
                 {modeMeta(slug).name}
               </a>
@@ -408,12 +404,12 @@ export function ToolShell({
 
         {/* Bottom Status Bar */}
         <div
-          className="px-4 py-2 bg-[var(--surface)] font-mono-jk text-xs flex flex-wrap items-center justify-between gap-2"
-          style={{ borderBlockStart: 'var(--border)', borderBlockEnd: 'var(--border)' }}
+          className="mx-3 sm:mx-5 px-4 py-2 jk-surface text-xs flex flex-wrap items-center justify-between gap-2"
+          style={{ borderRadius: 'var(--radius-pill)' }}
         >
           <span className="flex items-center gap-2 font-semibold">
             <span
-              className="w-2 h-2 rounded-full bg-[var(--accent-mint)] border border-[#111111] inline-block"
+              className="w-2.5 h-2.5 rounded-full bg-[#2fae4a] shadow-[0_0_0_3px_rgb(155_228_122_/_0.45)] inline-block"
               aria-hidden="true"
             />
             <span>{statusText || t('toolShell.statusReady')}</span>
@@ -427,12 +423,12 @@ export function ToolShell({
             aria-labelledby="about-tool-heading"
             className="p-5 sm:p-6 bg-[var(--surface)] jk-surface space-y-4"
           >
-            <h2 id="about-tool-heading" className="text-lg font-extrabold uppercase tracking-tight">
+            <h2 id="about-tool-heading" className="text-xl font-black tracking-tight">
               {t('toolShell.aboutHeading')} · {meta.name}
             </h2>
             <p className="text-sm text-[var(--ink-muted)]">{meta.shortDesc}</p>
             {acceptedTypes.length > 0 && (
-              <p className="text-xs font-mono-jk">
+              <p className="text-xs">
                 <span className="font-extrabold">{t('toolShell.opensLabel')}:</span> {acceptedTypes.join(', ')}
               </p>
             )}
@@ -454,8 +450,8 @@ export function ToolShell({
                             if (!active) onNavigate(`/tools/${slug}/`);
                             window.scrollTo({ top: 0, behavior: 'smooth' });
                           }}
-                          className={`block h-full p-3 ${active ? 'bg-[var(--accent-yellow)] text-[#111111]' : 'bg-[var(--bg-subtle)] hover:bg-[var(--surface)]'}`}
-                          style={{ border: 'var(--border)', borderRadius: 'var(--radius-sm)' }}
+                          className={`jk-tactile-sm block h-full p-3 ${active ? 'bg-[var(--accent-primary)] text-[#0b2545]' : 'bg-[var(--surface-raised)]'}`}
+                          style={{ borderRadius: 'var(--radius-md)' }}
                         >
                           <span className="block text-sm font-extrabold">{modeMeta(slug).name}</span>
                           <span className={`block text-xs leading-relaxed ${active ? '' : 'text-[var(--ink-muted)]'}`}>{modeMeta(slug).shortDesc}</span>
@@ -470,7 +466,7 @@ export function ToolShell({
 
           {related.length > 0 && (
             <section id="related-tools" aria-labelledby="related-tools-heading" className="space-y-4">
-              <h2 id="related-tools-heading" className="text-lg font-extrabold uppercase tracking-tight">
+              <h2 id="related-tools-heading" className="text-xl font-black tracking-tight">
                 {t('toolShell.relatedHeading')}
               </h2>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
@@ -484,18 +480,13 @@ export function ToolShell({
                       onMouseEnter={() => prefetchTool(rel.slug)}
                       onFocus={() => prefetchTool(rel.slug)}
                       onClick={() => onNavigate(`/tools/${rel.slug}/`)}
-                      className="p-4 text-start bg-[var(--surface)] jk-tactile cursor-pointer space-y-1.5"
+                      className="p-4 text-start bg-[var(--surface-raised)] jk-tactile cursor-pointer space-y-1.5"
                       style={{ borderRadius: 'var(--radius-md)' }}
                     >
                       <div className="flex items-center gap-2">
                         <span
-                          className="w-6 h-6 shrink-0 inline-flex items-center justify-center"
-                          style={{
-                            backgroundColor: relCat.accentVar,
-                            color: '#111111',
-                            border: '1.5px solid #111111',
-                            borderRadius: '5px'
-                          }}
+                          className="jk-gel-bubble w-7 h-7"
+                          style={{ '--gel': relCat.accentVar } as React.CSSProperties}
                         >
                           <CategoryIcon category={rel.category} className="w-3.5 h-3.5" />
                         </span>

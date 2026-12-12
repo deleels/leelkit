@@ -137,7 +137,7 @@ export function ScenarioTable({
             type="button"
             data-testid="m55-export-csv"
             onClick={onExportCsv}
-            className="px-2.5 py-1 text-xs font-bold bg-[var(--accent-mint)] text-[#111111] jk-tactile-sm cursor-pointer"
+            className="px-2.5 py-1 text-xs font-bold bg-[var(--accent-success)] text-[#111111] jk-tactile-sm cursor-pointer"
             style={{ borderRadius: 'var(--radius-sm)' }}
           >
             Export CSV

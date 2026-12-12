@@ -164,7 +164,7 @@ export function HexViewerTool({ initialFile, onClearInitialFile }: { initialFile
         <button
           type="button"
           onClick={() => fileRef.current?.click()}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-[var(--accent-mint)] text-[#111111] jk-tactile-sm cursor-pointer"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-[var(--accent-success)] text-[#111111] jk-tactile-sm cursor-pointer"
           style={{ borderRadius: 'var(--radius-sm)' }}
         >
           <FileUp className="w-3.5 h-3.5" aria-hidden="true" />
@@ -178,7 +178,7 @@ export function HexViewerTool({ initialFile, onClearInitialFile }: { initialFile
             setOffset(0);
             setSelectedLocalIdx(16);
           }}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-[var(--accent-yellow)] text-[#111111] jk-tactile-sm cursor-pointer"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-[var(--accent-primary)] text-[#111111] jk-tactile-sm cursor-pointer"
           style={{ borderRadius: 'var(--radius-sm)' }}
         >
           <Play className="w-3.5 h-3.5" aria-hidden="true" />
@@ -269,7 +269,7 @@ export function HexViewerTool({ initialFile, onClearInitialFile }: { initialFile
           type="button"
           onClick={() => void handleSearch()}
           disabled={!file || !searchQuery.trim()}
-          className="px-3 py-1 text-xs font-bold bg-[var(--accent-sky)] text-[#111111] jk-tactile-sm cursor-pointer disabled:opacity-45"
+          className="px-3 py-1 text-xs font-bold bg-[var(--accent-info)] text-[#111111] jk-tactile-sm cursor-pointer disabled:opacity-45"
           style={{ borderRadius: 'var(--radius-sm)' }}
         >
           Find Next
@@ -308,7 +308,7 @@ export function HexViewerTool({ initialFile, onClearInitialFile }: { initialFile
                           type="button"
                           onClick={() => setSelectedLocalIdx(localIdx)}
                           className={`px-1 rounded cursor-pointer ${
-                            isSel ? 'bg-[var(--accent-yellow)] text-[#111111] font-extrabold' : 'hover:bg-[var(--bg-subtle)]'
+                            isSel ? 'bg-[var(--accent-primary)] text-[#111111] font-extrabold' : 'hover:bg-[var(--bg-subtle)]'
                           } ${i === 7 ? 'me-1.5' : ''}`}
                         >
                           {hex}
@@ -328,18 +328,18 @@ export function HexViewerTool({ initialFile, onClearInitialFile }: { initialFile
         <div className="lg:col-span-4 jk-surface p-4 space-y-3 h-fit">
           <div className="flex items-center justify-between gap-2 pb-2" style={{ borderBlockEnd: 'var(--border)' }}>
             <h2 className="font-mono-jk text-xs font-extrabold uppercase">Byte & Endian Inspector</h2>
-            <div className="inline-flex rounded overflow-hidden border border-[var(--ink)]">
+            <div className="inline-flex rounded overflow-hidden border border-[var(--line)]">
               <button
                 type="button"
                 onClick={() => setLittleEndian(true)}
-                className={`px-2 py-0.5 text-[11px] font-bold cursor-pointer ${littleEndian ? 'bg-[var(--accent-yellow)] text-[#111111]' : 'bg-[var(--surface)]'}`}
+                className={`px-2 py-0.5 text-[11px] font-bold cursor-pointer ${littleEndian ? 'bg-[var(--accent-primary)] text-[#111111]' : 'bg-[var(--surface)]'}`}
               >
                 LE
               </button>
               <button
                 type="button"
                 onClick={() => setLittleEndian(false)}
-                className={`px-2 py-0.5 text-[11px] font-bold cursor-pointer ${!littleEndian ? 'bg-[var(--accent-yellow)] text-[#111111]' : 'bg-[var(--surface)]'}`}
+                className={`px-2 py-0.5 text-[11px] font-bold cursor-pointer ${!littleEndian ? 'bg-[var(--accent-primary)] text-[#111111]' : 'bg-[var(--surface)]'}`}
               >
                 BE
               </button>
@@ -408,7 +408,7 @@ export function FileTypeDetectorTool({ initialFile, onClearInitialFile }: { init
         <button
           type="button"
           onClick={() => fileRef.current?.click()}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-[var(--accent-mint)] text-[#111111] jk-tactile-sm cursor-pointer"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-[var(--accent-success)] text-[#111111] jk-tactile-sm cursor-pointer"
           style={{ borderRadius: 'var(--radius-sm)' }}
         >
           <FileUp className="w-3.5 h-3.5" aria-hidden="true" />
@@ -431,7 +431,7 @@ export function FileTypeDetectorTool({ initialFile, onClearInitialFile }: { init
       {detection && file ? (
         <div data-testid="magic-result" className="space-y-4">
           {detection.extensionMismatch && (
-            <div role="status" className="p-3 jk-surface bg-[var(--accent-coral)] text-[#111111] flex items-center gap-2 text-xs font-extrabold">
+            <div role="status" className="p-3 jk-surface bg-[var(--accent-danger)] text-[#111111] flex items-center gap-2 text-xs font-extrabold">
               <AlertTriangle className="w-4 h-4 shrink-0" aria-hidden="true" />
               <span>
                 Extension mismatch: file is named .{detection.declaredExtension} but header magic bytes match {detection.formatName} (.{detection.extension}).

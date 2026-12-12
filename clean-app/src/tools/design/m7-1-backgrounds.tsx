@@ -86,7 +86,7 @@ function GradientPanel() {
             <button
               type="button"
               onClick={() => setStops((p) => [...p, { id: String(Date.now()), color: '#6ee7b7', position: 75 }])}
-              className="px-2.5 py-1 text-xs font-extrabold bg-[var(--accent-mint)] text-[#111111] jk-tactile-sm cursor-pointer"
+              className="px-2.5 py-1 text-xs font-extrabold bg-[var(--accent-success)] text-[#111111] jk-tactile-sm cursor-pointer"
               style={{ borderRadius: 'var(--radius-sm)' }}
             >
               + Add Stop
@@ -116,7 +116,7 @@ function GradientPanel() {
       <CodeOutputPanel
         title="Gradient CSS"
         code={out.css}
-        extraActions={<ActionButton label="Export PNG" accent="var(--accent-mint)" onClick={handlePng} />}
+        extraActions={<ActionButton label="Export PNG" accent="var(--accent-success)" onClick={handlePng} />}
       />
     </div>
   );
@@ -178,7 +178,7 @@ function MeshGradientPanel() {
         extraActions={
           <>
             <ActionButton label="Download SVG" onClick={() => downloadTextFile('mesh-gradient.svg', sanitizeSvg(out.svg), 'image/svg+xml')} />
-            <ActionButton label="Export PNG" accent="var(--accent-mint)" onClick={() => void handlePng()} />
+            <ActionButton label="Export PNG" accent="var(--accent-success)" onClick={() => void handlePng()} />
           </>
         }
       />
@@ -307,7 +307,7 @@ function SvgPatternPanel() {
         extraActions={
           <>
             <ActionButton label="Download SVG" onClick={() => downloadTextFile(`pattern-${kind}.svg`, sanitizeSvg(out.svg), 'image/svg+xml')} />
-            <ActionButton label="Export PNG" accent="var(--accent-mint)" onClick={() => void handlePng()} />
+            <ActionButton label="Export PNG" accent="var(--accent-success)" onClick={() => void handlePng()} />
           </>
         }
       />
@@ -399,10 +399,10 @@ function NoiseTexturePanel() {
               <input type="checkbox" checked={monochrome} onChange={(e) => setMonochrome(e.target.checked)} />
               Monochrome
             </label>
-            <button type="button" onClick={() => setSeed((s) => s + 31)} className="px-3 py-1 text-xs font-extrabold bg-[var(--accent-yellow)] text-[#111111] jk-tactile-sm cursor-pointer" style={{ borderRadius: 'var(--radius-sm)' }}>
+            <button type="button" onClick={() => setSeed((s) => s + 31)} className="px-3 py-1 text-xs font-extrabold bg-[var(--accent-primary)] text-[#111111] jk-tactile-sm cursor-pointer" style={{ borderRadius: 'var(--radius-sm)' }}>
               New Seed
             </button>
-            <ActionButton label="Download PNG" accent="var(--accent-mint)" onClick={handlePng} />
+            <ActionButton label="Download PNG" accent="var(--accent-success)" onClick={handlePng} />
           </div>
         </div>
 

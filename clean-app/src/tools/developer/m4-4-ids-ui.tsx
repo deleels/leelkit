@@ -42,7 +42,7 @@ export function UuidGeneratorView() {
   return (
     <div className="max-w-6xl mx-auto space-y-4">
       <div className="p-3 sm:p-4 jk-surface flex flex-wrap items-center gap-3">
-        <ActionBtn bg="bg-[var(--accent-yellow)]" onClick={() => setNonce((n) => n + 1)}>
+        <ActionBtn bg="bg-[var(--accent-primary)]" onClick={() => setNonce((n) => n + 1)}>
           <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
           <span>Regenerate</span>
         </ActionBtn>
@@ -123,7 +123,7 @@ export function UuidGeneratorView() {
               <span className="jk-pill jk-pill-mint">Version: {inspected.version}</span>
               <span className="jk-pill jk-pill-yellow">Variant: {inspected.variant}</span>
               {inspected.timestampIso && (
-                <span className="jk-pill bg-[var(--accent-sky)] text-[#111111]">v7 Time: {inspected.timestampIso}</span>
+                <span className="jk-pill bg-[var(--accent-info)] text-[#111111]">v7 Time: {inspected.timestampIso}</span>
               )}
             </div>
           ) : (
@@ -170,7 +170,7 @@ export function NanoidGeneratorView() {
     <div className="max-w-6xl mx-auto space-y-4">
       <div className="p-3 sm:p-4 jk-surface space-y-3">
         <div className="flex flex-wrap items-center gap-3">
-          <ActionBtn bg="bg-[var(--accent-yellow)]" onClick={() => setNonce((n) => n + 1)}>
+          <ActionBtn bg="bg-[var(--accent-primary)]" onClick={() => setNonce((n) => n + 1)}>
             <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
             <span>Regenerate</span>
           </ActionBtn>
@@ -278,7 +278,7 @@ export function TimestampConverterView() {
     <div className="max-w-6xl mx-auto space-y-4">
       <div className="p-3 sm:p-4 jk-surface space-y-3">
         <div className="flex flex-wrap items-center gap-2.5">
-          <ActionBtn bg="bg-[var(--accent-yellow)]" onClick={() => { setInput(String(Math.floor(Date.now() / 1000))); setDeltaSec(0); }}>
+          <ActionBtn bg="bg-[var(--accent-primary)]" onClick={() => { setInput(String(Math.floor(Date.now() / 1000))); setDeltaSec(0); }}>
             <Clock className="w-3.5 h-3.5" aria-hidden="true" />
             <span>Now (Epoch)</span>
           </ActionBtn>

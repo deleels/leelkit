@@ -32,7 +32,7 @@ export function HomePage({
           <div className="flex flex-wrap items-center gap-2.5">
             <span className="inline-flex items-center gap-2 font-mono-jk text-xs font-bold tracking-wider uppercase">
               <span
-                className="w-2.5 h-2.5 rounded-full bg-[var(--accent-mint)] border border-[#111111] inline-block"
+                className="w-2.5 h-2.5 rounded-full bg-[var(--accent-success)] border border-[var(--line-strong)] inline-block"
                 aria-hidden="true"
               />
               <span>{t('home.eyebrow')}</span>
@@ -49,7 +49,7 @@ export function HomePage({
           </h1>
 
           {/* Subcopy */}
-          <p className="text-base sm:text-lg leading-relaxed max-w-xl text-[var(--ink-muted)]">
+          <p className="text-base sm:text-lg leading-relaxed max-w-xl text-[var(--ink-on-sky)]">
             {t('home.subcopyPrefix')}{' '}
             <strong className="text-[var(--ink)] font-bold">{t('home.subcopyBold')}</strong>{' '}
             {t('home.subcopySuffix')}
@@ -87,9 +87,9 @@ export function HomePage({
               <div
                 className="w-14 h-14 bg-white text-[#111111] flex items-center justify-center"
                 style={{
-                  border: '2px solid #111111',
+                  border: '1px solid var(--line-strong)',
                   borderRadius: 'var(--radius-md)',
-                  boxShadow: '3px 3px 0 #111111',
+                  boxShadow: 'var(--shadow-sm)',
                   transform: 'rotate(-3deg)'
                 }}
               >
@@ -99,7 +99,7 @@ export function HomePage({
               <span
                 className="px-2.5 py-1 bg-white text-[#111111] font-mono-jk text-[11px] font-extrabold uppercase tracking-wider"
                 style={{
-                  border: '2px solid #111111',
+                  border: '1px solid var(--line-strong)',
                   borderRadius: 'var(--radius-sm)'
                 }}
               >
@@ -119,9 +119,9 @@ export function HomePage({
                 <button
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
-                  className="px-4 py-2 text-sm font-extrabold bg-[#111111] text-white jk-tactile-sm cursor-pointer"
+                  className="px-4 py-2 text-sm font-extrabold bg-[var(--accent-primary)] text-[#111111] jk-tactile-sm cursor-pointer"
                   style={{
-                    border: '2px solid #111111',
+                    border: '1px solid var(--line-strong)',
                     borderRadius: 'var(--radius-sm)'
                   }}
                 >
@@ -133,7 +133,7 @@ export function HomePage({
                   onClick={onTriggerPaste}
                   className="inline-flex items-center gap-1.5 px-3.5 py-2 text-sm font-extrabold bg-white text-[#111111] jk-tactile-sm cursor-pointer"
                   style={{
-                    border: '2px solid #111111',
+                    border: '1px solid var(--line-strong)',
                     borderRadius: 'var(--radius-sm)'
                   }}
                 >
@@ -146,7 +146,7 @@ export function HomePage({
 
               <span className="inline-flex items-center gap-1.5 font-mono-jk text-[11px] font-extrabold tracking-wider uppercase">
                 <span
-                  className="w-2 h-2 rounded-full bg-[var(--accent-mint)] border border-[#111111] inline-block"
+                  className="w-2 h-2 rounded-full bg-[var(--accent-success)] border border-[var(--line-strong)] inline-block"
                   aria-hidden="true"
                 />
                 <span>{t('home.nothingLeaves')}</span>
@@ -160,7 +160,7 @@ export function HomePage({
             style={{ borderBlockStart: 'var(--border)' }}
           >
             <div className="pe-4">
-              <div className="font-mono-jk text-[11px] font-bold uppercase text-[var(--ink-muted)]">
+              <div className="font-mono-jk text-[11px] font-bold uppercase text-[var(--ink-on-sky)]">
                 {t('home.statToolsLabel')}
               </div>
               <div className="text-2xl sm:text-3xl font-black tracking-tight">
@@ -171,7 +171,7 @@ export function HomePage({
               className="px-4"
               style={{ borderInlineStart: 'var(--border)' }}
             >
-              <div className="font-mono-jk text-[11px] font-bold uppercase text-[var(--ink-muted)]">
+              <div className="font-mono-jk text-[11px] font-bold uppercase text-[var(--ink-on-sky)]">
                 {t('home.statCategoriesLabel')}
               </div>
               <div className="text-2xl sm:text-3xl font-black tracking-tight">
@@ -182,7 +182,7 @@ export function HomePage({
               className="ps-4"
               style={{ borderInlineStart: 'var(--border)' }}
             >
-              <div className="font-mono-jk text-[11px] font-bold uppercase text-[var(--ink-muted)]">
+              <div className="font-mono-jk text-[11px] font-bold uppercase text-[var(--ink-on-sky)]">
                 {t('home.statUploadsLabel')}
               </div>
               <div className="text-2xl sm:text-3xl font-black tracking-tight">
@@ -217,7 +217,7 @@ export function HomePage({
                         style={{
                           backgroundColor: cat.accentVar,
                           color: '#111111',
-                          border: '1.5px solid #111111',
+                          border: '1px solid var(--line-strong)',
                           borderRadius: '6px'
                         }}
                       >
@@ -231,7 +231,7 @@ export function HomePage({
                       >
                         <Star
                           className="w-4 h-4"
-                          fill={starred ? 'var(--accent-yellow)' : 'none'}
+                          fill={starred ? 'var(--accent-primary)' : 'none'}
                           aria-hidden="true"
                         />
                       </button>
@@ -262,7 +262,7 @@ export function HomePage({
           <h2 id="categories-overview-heading" className="text-xl font-black uppercase tracking-tight">
             {t('home.categoriesHeading')}
           </h2>
-          <p className="text-sm text-[var(--ink-muted)]">{t('home.categoriesSub')}</p>
+          <p className="text-sm text-[var(--ink-on-sky)]">{t('home.categoriesSub')}</p>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -283,7 +283,7 @@ export function HomePage({
                       style={{
                         backgroundColor: cat.accentVar,
                         color: '#111111',
-                        border: '2px solid #111111',
+                        border: '1px solid var(--line-strong)',
                         borderRadius: 'var(--radius-sm)'
                       }}
                     >
@@ -293,7 +293,7 @@ export function HomePage({
                       {t(`categories.${cat.id}.name`)}
                     </h3>
                   </div>
-                  <span className="font-mono-jk text-xs font-bold px-2 py-0.5 bg-[var(--bg-subtle)] rounded border border-[var(--ink)]">
+                  <span className="font-mono-jk text-xs font-bold px-2 py-0.5 bg-[var(--bg-subtle)] rounded border border-[var(--line)]">
                     {count}
                   </span>
                 </div>

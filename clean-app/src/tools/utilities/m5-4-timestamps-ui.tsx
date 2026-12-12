@@ -114,7 +114,7 @@ export function M54TimestampsUi({
             <button
               type="button"
               onClick={() => setIsoInput(new Date().toISOString())}
-              className="px-3 py-2.5 text-xs font-bold bg-[var(--accent-mint)] text-[#111111] jk-tactile-sm cursor-pointer"
+              className="px-3 py-2.5 text-xs font-bold bg-[var(--accent-success)] text-[#111111] jk-tactile-sm cursor-pointer"
               style={{ borderRadius: 'var(--radius-sm)' }}
             >
               Use Now (UTC)
@@ -188,7 +188,7 @@ export function M54TimestampsUi({
             <button
               type="button"
               onClick={() => setUnixInput(String(Math.floor(Date.now() / 1000)))}
-              className="px-3 py-2.5 text-xs font-bold bg-[var(--accent-mint)] text-[#111111] jk-tactile-sm cursor-pointer"
+              className="px-3 py-2.5 text-xs font-bold bg-[var(--accent-success)] text-[#111111] jk-tactile-sm cursor-pointer"
               style={{ borderRadius: 'var(--radius-sm)' }}
             >
               Current Epoch
@@ -272,7 +272,7 @@ export function M54TimestampsUi({
             </div>
           </div>
 
-          <div data-testid="m54-primary-output" className="p-5 jk-surface bg-[var(--accent-yellow)] text-[#111111]">
+          <div data-testid="m54-primary-output" className="p-5 jk-surface bg-[var(--accent-primary)] text-[#111111]">
             <div className="font-mono-jk text-xs font-extrabold uppercase">Relative Phrase</div>
             <div className="text-2xl sm:text-3xl font-extrabold font-mono-jk mt-1">
               {relState?.res ? relState.res.primary : '—'}
@@ -298,7 +298,7 @@ export function M54TimestampsUi({
       )}
 
       {activeError && (
-        <div role="alert" className="p-3 bg-[var(--accent-coral)] text-[#111111] jk-surface flex items-center gap-2 text-xs font-bold">
+        <div role="alert" className="p-3 bg-[var(--accent-danger)] text-[#111111] jk-surface flex items-center gap-2 text-xs font-bold">
           <AlertTriangle className="w-4 h-4 shrink-0" aria-hidden="true" />
           <span>{activeError}</span>
         </div>

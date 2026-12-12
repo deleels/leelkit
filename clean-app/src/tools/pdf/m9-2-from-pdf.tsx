@@ -189,7 +189,7 @@ export function PdfRenderImagesTool({
                 <button
                   type="button"
                   onClick={() => downloadPdfBytes(pages[0].fileName, pages[0].bytes, pages[0].mime)}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-[var(--accent-sky)] text-[#111111] jk-tactile-sm cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-[var(--accent-info)] text-[#111111] jk-tactile-sm cursor-pointer"
                   style={{ borderRadius: 'var(--radius-sm)' }}
                 >
                   <Download className="w-3.5 h-3.5" aria-hidden="true" />
@@ -199,7 +199,7 @@ export function PdfRenderImagesTool({
               <button
                 type="button"
                 onClick={handleDownloadZip}
-                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-extrabold bg-[var(--accent-coral)] text-[#111111] jk-tactile-sm cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-extrabold bg-[var(--accent-danger)] text-[#111111] jk-tactile-sm cursor-pointer"
                 style={{ borderRadius: 'var(--radius-sm)' }}
               >
                 <Archive className="w-3.5 h-3.5" aria-hidden="true" />
@@ -290,7 +290,7 @@ export function PdfRenderImagesTool({
             </label>
 
             {(mode === 'screenshot' || mode === 'images') && (
-              <label className="inline-flex items-center gap-2 px-3 py-2 text-xs font-bold bg-[var(--bg-subtle)] border-2 border-[#111111] rounded cursor-pointer">
+              <label className="inline-flex items-center gap-2 px-3 py-2 text-xs font-bold bg-[var(--bg-subtle)] border border-[var(--line-strong)] rounded cursor-pointer">
                 <input type="checkbox" checked={borderFrame} onChange={(e) => setBorderFrame(e.target.checked)} />
                 <span>Framed Snapshot</span>
               </label>
@@ -300,7 +300,7 @@ export function PdfRenderImagesTool({
               type="button"
               onClick={() => void handleRerender()}
               disabled={source.loading}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-extrabold bg-[var(--accent-yellow)] text-[#111111] jk-tactile-sm cursor-pointer disabled:opacity-60"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-extrabold bg-[var(--accent-primary)] text-[#111111] jk-tactile-sm cursor-pointer disabled:opacity-60"
               style={{ borderRadius: 'var(--radius-sm)' }}
             >
               {mode === 'screenshot' ? <Camera className="w-3.5 h-3.5" /> : <RefreshCw className="w-3.5 h-3.5" />}
@@ -324,14 +324,14 @@ export function PdfRenderImagesTool({
                       {p.width}×{p.height} · {formatFileBytes(p.bytes.byteLength)}
                     </span>
                   </div>
-                  <div className="bg-[var(--bg-subtle)] border-2 border-[#111111] rounded p-2 flex items-center justify-center min-h-[200px]">
+                  <div className="bg-[var(--bg-subtle)] border border-[var(--line-strong)] rounded p-2 flex items-center justify-center min-h-[200px]">
                     <img src={p.previewUrl} alt={`Rendered page ${p.pageNumber}`} className="max-h-64 w-auto object-contain" />
                   </div>
                   <div className="flex items-center gap-2 mt-auto pt-1">
                     <button
                       type="button"
                       onClick={() => downloadPdfBytes(p.fileName, p.bytes, p.mime)}
-                      className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-[var(--accent-mint)] text-[#111111] jk-tactile-sm cursor-pointer"
+                      className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-[var(--accent-success)] text-[#111111] jk-tactile-sm cursor-pointer"
                       style={{ borderRadius: 'var(--radius-sm)' }}
                     >
                       <Download className="w-3.5 h-3.5" />
@@ -431,7 +431,7 @@ export function PdfExtractImagesTool({
                 const zipBytes = createZipFromEntries(images.map((img) => ({ name: img.fileName, bytes: img.bytes })));
                 downloadPdfBytes(deriveOutputName(source.doc!.fileName, 'extracted-images', 'zip'), zipBytes, 'application/zip');
               }}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-extrabold bg-[var(--accent-coral)] text-[#111111] jk-tactile-sm cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-extrabold bg-[var(--accent-danger)] text-[#111111] jk-tactile-sm cursor-pointer"
               style={{ borderRadius: 'var(--radius-sm)' }}
             >
               <Archive className="w-3.5 h-3.5" />
@@ -463,7 +463,7 @@ export function PdfExtractImagesTool({
               />
             </label>
 
-            <label className="inline-flex items-center gap-2 px-3 py-2 text-xs font-bold bg-[var(--bg-subtle)] border-2 border-[#111111] rounded cursor-pointer">
+            <label className="inline-flex items-center gap-2 px-3 py-2 text-xs font-bold bg-[var(--bg-subtle)] border border-[var(--line-strong)] rounded cursor-pointer">
               <input type="checkbox" checked={fallbackToSnapshot} onChange={(e) => setFallbackToSnapshot(e.target.checked)} />
               <span>Fallback to page snapshot if no embedded raster</span>
             </label>
@@ -472,7 +472,7 @@ export function PdfExtractImagesTool({
               type="button"
               onClick={() => void handleRerun()}
               disabled={source.loading}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-extrabold bg-[var(--accent-yellow)] text-[#111111] jk-tactile-sm cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-extrabold bg-[var(--accent-primary)] text-[#111111] jk-tactile-sm cursor-pointer"
               style={{ borderRadius: 'var(--radius-sm)' }}
             >
               <ImageIcon className="w-3.5 h-3.5" />
@@ -497,11 +497,11 @@ export function PdfExtractImagesTool({
                 <div key={img.id} className="p-3 jk-surface space-y-2.5 flex flex-col">
                   <div className="flex items-center justify-between gap-2 font-mono-jk text-xs">
                     <span className="font-extrabold">Page {img.pageNumber}</span>
-                    <span className="jk-pill bg-[var(--accent-yellow)] text-[#111111] py-0.5 px-1.5 text-[10px]">
+                    <span className="jk-pill bg-[var(--accent-primary)] text-[#111111] py-0.5 px-1.5 text-[10px]">
                       {img.source}
                     </span>
                   </div>
-                  <div className="bg-[var(--bg-subtle)] border-2 border-[#111111] rounded p-2 flex items-center justify-center min-h-[160px]">
+                  <div className="bg-[var(--bg-subtle)] border border-[var(--line-strong)] rounded p-2 flex items-center justify-center min-h-[160px]">
                     <img src={img.previewUrl} alt={img.fileName} className="max-h-52 w-auto object-contain" />
                   </div>
                   <div className="font-mono-jk text-[11px] text-[var(--ink-muted)]">
@@ -510,7 +510,7 @@ export function PdfExtractImagesTool({
                   <button
                     type="button"
                     onClick={() => downloadPdfBytes(img.fileName, img.bytes, 'image/png')}
-                    className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-[var(--accent-mint)] text-[#111111] jk-tactile-sm cursor-pointer mt-auto"
+                    className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-[var(--accent-success)] text-[#111111] jk-tactile-sm cursor-pointer mt-auto"
                     style={{ borderRadius: 'var(--radius-sm)' }}
                   >
                     <Download className="w-3.5 h-3.5" />

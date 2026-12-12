@@ -239,7 +239,7 @@ export function BatchM53BillsPanel({
               type="button"
               onClick={addOption}
               disabled={unitOptions.length >= 6}
-              className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold bg-[var(--accent-yellow)] text-[#111111] jk-tactile-sm cursor-pointer disabled:opacity-40"
+              className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold bg-[var(--accent-primary)] text-[#111111] jk-tactile-sm cursor-pointer disabled:opacity-40"
               style={{ borderRadius: 'var(--radius-sm)' }}
             >
               <Plus className="w-3.5 h-3.5" aria-hidden="true" />
@@ -279,11 +279,11 @@ export function BatchM53BillsPanel({
         {res && (
           <div data-testid="m53-primary-output" className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
             {res.options.map((opt) => (
-              <div key={opt.id} className={`p-4 jk-surface space-y-1 ${opt.isBest ? 'bg-[var(--accent-mint)] text-[#111111]' : ''}`}>
+              <div key={opt.id} className={`p-4 jk-surface space-y-1 ${opt.isBest ? 'bg-[var(--accent-success)] text-[#111111]' : ''}`}>
                 <div className="flex items-center justify-between gap-2">
                   <span className="font-extrabold text-sm truncate">{opt.name}</span>
                   {opt.isBest && (
-                    <span className="font-mono-jk text-[10px] font-extrabold uppercase px-2 py-0.5 bg-[var(--accent-yellow)] text-[#111111] border border-[#111111] rounded">
+                    <span className="font-mono-jk text-[10px] font-extrabold uppercase px-2 py-0.5 bg-[var(--accent-primary)] text-[#111111] border border-[var(--line-strong)] rounded">
                       Best Value
                     </span>
                   )}

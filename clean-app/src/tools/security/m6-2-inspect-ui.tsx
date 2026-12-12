@@ -90,7 +90,7 @@ export function FileHashView({ initialFile, onClearInitialFile }: ToolComponentP
 
       <div className="p-3 sm:p-4 jk-surface space-y-3">
         <div className="flex flex-wrap items-center gap-2.5">
-          <ActionBtn onClick={() => fileRef.current?.click()} bg="bg-[var(--accent-yellow)]">
+          <ActionBtn onClick={() => fileRef.current?.click()} bg="bg-[var(--accent-primary)]">
             <FileUp className="w-3.5 h-3.5" aria-hidden="true" />
             <span>Select Local File</span>
           </ActionBtn>
@@ -127,7 +127,7 @@ export function FileHashView({ initialFile, onClearInitialFile }: ToolComponentP
             <span
               data-testid="file-hash-verify-badge"
               className={`jk-pill ${
-                matchedAlg ? 'jk-pill-mint' : 'bg-[var(--accent-coral)] text-[#111111]'
+                matchedAlg ? 'jk-pill-mint' : 'bg-[var(--accent-danger)] text-[#111111]'
               }`}
             >
               {matchedAlg ? `Match (${matchedAlg})` : 'No Match'}
@@ -248,7 +248,7 @@ export function JwtInspectView() {
               </span>
             )}
             {result.signatureVerified === false && (
-              <span className="jk-pill bg-[var(--accent-coral)] text-[#111111]">
+              <span className="jk-pill bg-[var(--accent-danger)] text-[#111111]">
                 <ShieldX className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>{result.verificationMessage}</span>
               </span>

@@ -229,7 +229,7 @@ export function M54QrUi({
         <div className="p-4 sm:p-5 jk-surface flex flex-wrap items-center gap-3">
           <label
             htmlFor="m54-qr-upload"
-            className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-bold bg-[var(--accent-yellow)] text-[#111111] jk-tactile-sm cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-bold bg-[var(--accent-primary)] text-[#111111] jk-tactile-sm cursor-pointer"
             style={{ borderRadius: 'var(--radius-sm)' }}
           >
             <Upload className="w-4 h-4" aria-hidden="true" />
@@ -249,7 +249,7 @@ export function M54QrUi({
           <button
             type="button"
             onClick={() => (cameraActive ? stopCamera() : void startCamera())}
-            className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-bold bg-[var(--accent-sky)] text-[#111111] jk-tactile-sm cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-bold bg-[var(--accent-info)] text-[#111111] jk-tactile-sm cursor-pointer"
             style={{ borderRadius: 'var(--radius-sm)' }}
           >
             {cameraActive ? <CameraOff className="w-4 h-4" /> : <Camera className="w-4 h-4" />}
@@ -263,7 +263,7 @@ export function M54QrUi({
           </div>
         )}
 
-        <div data-testid="m54-primary-output" className="p-5 jk-surface bg-[var(--accent-yellow)] text-[#111111]">
+        <div data-testid="m54-primary-output" className="p-5 jk-surface bg-[var(--accent-primary)] text-[#111111]">
           <div className="font-mono-jk text-xs font-extrabold uppercase">Decoded QR Payload</div>
           <div className="font-mono-jk text-base font-extrabold break-all mt-1">
             {scanResult || 'No QR code scanned yet — upload a PNG/JPG/SVG QR image or start your camera.'}
@@ -272,7 +272,7 @@ export function M54QrUi({
         </div>
 
         {scanError && (
-          <div role="alert" className="p-3 bg-[var(--accent-coral)] text-[#111111] jk-surface flex items-center gap-2 text-xs font-bold">
+          <div role="alert" className="p-3 bg-[var(--accent-danger)] text-[#111111] jk-surface flex items-center gap-2 text-xs font-bold">
             <AlertTriangle className="w-4 h-4 shrink-0" />
             <span>{scanError}</span>
           </div>
@@ -376,7 +376,7 @@ export function M54QrUi({
           </div>
         )}
 
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2 border-t border-[var(--ink)]">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2 border-t border-[var(--line)]">
           <div className="space-y-1">
             <label htmlFor="m54-qr-ecc" className="block font-mono-jk text-[10px] font-bold uppercase">
               Error Correction
@@ -416,7 +416,7 @@ export function M54QrUi({
               type="color"
               value={qrDark}
               onChange={(e) => setQrDark(e.target.value)}
-              className="w-full h-9 border-2 border-[var(--ink)] rounded cursor-pointer"
+              className="w-full h-9 border border-[var(--line-strong)] rounded cursor-pointer"
             />
           </div>
           <div className="space-y-1">
@@ -428,7 +428,7 @@ export function M54QrUi({
               type="color"
               value={qrLight}
               onChange={(e) => setQrLight(e.target.value)}
-              className="w-full h-9 border-2 border-[var(--ink)] rounded cursor-pointer"
+              className="w-full h-9 border border-[var(--line-strong)] rounded cursor-pointer"
             />
           </div>
         </div>
@@ -440,7 +440,7 @@ export function M54QrUi({
             <img
               src={qrOutput.pngDataUrl}
               alt="Generated QR Code"
-              className="w-56 h-56 border-2 border-[var(--ink)] bg-white p-2"
+              className="w-56 h-56 border border-[var(--line-strong)] bg-white p-2"
             />
             <div className="flex flex-wrap gap-2">
               <button
@@ -452,7 +452,7 @@ export function M54QrUi({
                     mime: 'image/svg+xml;charset=utf-8'
                   })
                 }
-                className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-bold bg-[var(--accent-yellow)] text-[#111111] jk-tactile-sm cursor-pointer"
+                className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-bold bg-[var(--accent-primary)] text-[#111111] jk-tactile-sm cursor-pointer"
                 style={{ borderRadius: 'var(--radius-sm)' }}
               >
                 <Download className="w-3.5 h-3.5" aria-hidden="true" />
@@ -468,7 +468,7 @@ export function M54QrUi({
                     isDataUrl: true
                   })
                 }
-                className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-bold bg-[var(--accent-mint)] text-[#111111] jk-tactile-sm cursor-pointer"
+                className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-bold bg-[var(--accent-success)] text-[#111111] jk-tactile-sm cursor-pointer"
                 style={{ borderRadius: 'var(--radius-sm)' }}
               >
                 <Download className="w-3.5 h-3.5" aria-hidden="true" />

@@ -62,7 +62,7 @@ export function NormalizeAudioTool({ initialFile, onClearInitialFile }: Props) {
             <button
               type="button"
               onClick={() => loader.buffer && setResult(normalizeAudio(loader.buffer, mode, targetDb))}
-              className="px-4 py-2 text-xs font-extrabold bg-[var(--accent-sky)] text-[#111111] jk-tactile-sm cursor-pointer"
+              className="px-4 py-2 text-xs font-extrabold bg-[var(--accent-info)] text-[#111111] jk-tactile-sm cursor-pointer"
               style={{ borderRadius: 'var(--radius-sm)' }}
             >
               Normalize Audio
@@ -150,7 +150,7 @@ export function RemoveSilenceTool({ initialFile, onClearInitialFile }: Props) {
                 loader.buffer &&
                 setResult(removeSilence(loader.buffer, thresholdDb, minSilenceSec, paddingSec))
               }
-              className="px-4 py-2 text-xs font-extrabold bg-[var(--accent-sky)] text-[#111111] jk-tactile-sm cursor-pointer"
+              className="px-4 py-2 text-xs font-extrabold bg-[var(--accent-info)] text-[#111111] jk-tactile-sm cursor-pointer"
               style={{ borderRadius: 'var(--radius-sm)' }}
             >
               Remove Silence
@@ -190,7 +190,7 @@ export function ReverseAudioTool({ initialFile, onClearInitialFile }: Props) {
           <button
             type="button"
             onClick={() => loader.buffer && setOutput(reverseAudio(loader.buffer))}
-            className="px-4 py-2 text-xs font-extrabold bg-[var(--accent-sky)] text-[#111111] jk-tactile-sm cursor-pointer"
+            className="px-4 py-2 text-xs font-extrabold bg-[var(--accent-info)] text-[#111111] jk-tactile-sm cursor-pointer"
             style={{ borderRadius: 'var(--radius-sm)' }}
           >
             Reverse Audio
@@ -231,7 +231,7 @@ export function StereoToMonoTool({ initialFile, onClearInitialFile }: Props) {
           <button
             type="button"
             onClick={() => loader.buffer && setOutput(stereoToMono(loader.buffer, mode))}
-            className="px-4 py-2 text-xs font-extrabold bg-[var(--accent-sky)] text-[#111111] jk-tactile-sm cursor-pointer"
+            className="px-4 py-2 text-xs font-extrabold bg-[var(--accent-info)] text-[#111111] jk-tactile-sm cursor-pointer"
             style={{ borderRadius: 'var(--radius-sm)' }}
           >
             Convert to Mono

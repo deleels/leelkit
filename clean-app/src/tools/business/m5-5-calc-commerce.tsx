@@ -188,7 +188,7 @@ export function M55CalcCommercePanel({
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           <MetricCard
             primary
-            accent="var(--accent-yellow)"
+            accent="var(--accent-primary)"
             label="Break-Even Point"
             value={beRes.viable ? `${beRes.breakEvenUnits.toLocaleString()} units` : 'Not Viable'}
             sub={beRes.viable ? `Revenue: ${formatMoney(beRes.breakEvenRevenue, currencySymbol)}` : 'Price must exceed variable cost'}
@@ -238,7 +238,7 @@ export function M55CalcCommercePanel({
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           <MetricCard
             primary
-            accent="var(--accent-yellow)"
+            accent="var(--accent-primary)"
             label="Gross Margin"
             value={`${fmtNum(pmRes.grossMarginPct)}%`}
             sub={`Gross Profit: ${formatMoney(pmRes.grossProfit, currencySymbol)}`}
@@ -302,7 +302,7 @@ export function M55CalcCommercePanel({
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           <MetricCard
             primary
-            accent="var(--accent-yellow)"
+            accent="var(--accent-primary)"
             label={mkMode === 'by-markup' ? 'Selling Price' : 'Markup Percentage'}
             value={mkMode === 'by-markup' ? formatMoney(mkRes.sellingPrice, currencySymbol) : `${fmtNum(mkRes.markupPct)}%`}
             sub={`Profit: ${formatMoney(mkRes.profit, currencySymbol)}`}
@@ -355,7 +355,7 @@ export function M55CalcCommercePanel({
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           <MetricCard
             primary
-            accent="var(--accent-yellow)"
+            accent="var(--accent-primary)"
             label="Net Revenue"
             value={formatMoney(revRes.netRevenue, currencySymbol)}
             sub={`Gross: ${formatMoney(revRes.grossRevenue, currencySymbol)}`}
@@ -393,7 +393,7 @@ export function M55CalcCommercePanel({
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
         <MetricCard
           primary
-          accent="var(--accent-yellow)"
+          accent="var(--accent-primary)"
           label="Return on Investment (ROI)"
           value={`${fmtNum(roiRes.roiPct)}%`}
           sub={`Net Gain: ${formatMoney(roiRes.netProfit, currencySymbol)}`}

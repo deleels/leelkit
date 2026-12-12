@@ -400,7 +400,7 @@ export function ImageGeometryTool({
               onClick={() => setFlipH((v) => !v)}
               aria-pressed={flipH}
               className={`inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold jk-tactile-sm cursor-pointer ${
-                flipH ? 'bg-[var(--accent-yellow)] text-[#111111]' : 'bg-[var(--surface)]'
+                flipH ? 'bg-[var(--accent-primary)] text-[#111111]' : 'bg-[var(--surface)]'
               }`}
               style={{ borderRadius: 'var(--radius-sm)' }}
             >
@@ -412,7 +412,7 @@ export function ImageGeometryTool({
               onClick={() => setFlipV((v) => !v)}
               aria-pressed={flipV}
               className={`inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold jk-tactile-sm cursor-pointer ${
-                flipV ? 'bg-[var(--accent-yellow)] text-[#111111]' : 'bg-[var(--surface)]'
+                flipV ? 'bg-[var(--accent-primary)] text-[#111111]' : 'bg-[var(--surface)]'
               }`}
               style={{ borderRadius: 'var(--radius-sm)' }}
             >
@@ -452,7 +452,7 @@ export function ImageGeometryTool({
                 aria-label="Corner background color"
                 value={bgColor}
                 onChange={(e) => setBgColor(e.target.value)}
-                className="w-8 h-7 border border-[var(--ink)] rounded cursor-pointer"
+                className="w-8 h-7 border border-[var(--line)] rounded cursor-pointer"
               />
             )}
           </>
@@ -482,7 +482,7 @@ export function ImageGeometryTool({
                 rendered.mime
               )
             }
-            className="ms-auto inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-extrabold bg-[var(--accent-mint)] text-[#111111] jk-tactile-sm cursor-pointer"
+            className="ms-auto inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-extrabold bg-[var(--accent-success)] text-[#111111] jk-tactile-sm cursor-pointer"
             style={{ borderRadius: 'var(--radius-sm)' }}
           >
             <Download className="w-3.5 h-3.5" aria-hidden="true" />
@@ -492,7 +492,7 @@ export function ImageGeometryTool({
       </div>
 
       {error && (
-        <div className="p-3 bg-[var(--accent-coral)] text-[#111111] font-bold text-xs rounded border-2 border-[#111111]">
+        <div className="p-3 bg-[var(--accent-danger)] text-[#111111] font-bold text-xs rounded border border-[var(--line-strong)]">
           {error}
         </div>
       )}
@@ -507,7 +507,7 @@ export function ImageGeometryTool({
           </span>
         </div>
         <div
-          className="min-h-[280px] flex items-center justify-center rounded border-2 border-[var(--ink)] p-3 overflow-hidden"
+          className="min-h-[280px] flex items-center justify-center rounded border border-[var(--line-strong)] p-3 overflow-hidden"
           style={CHECKERBOARD_STYLE}
         >
           {rendered ? (

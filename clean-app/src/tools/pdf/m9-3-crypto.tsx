@@ -29,7 +29,7 @@ const PERM_LABELS: Array<{ key: keyof PdfPermissionsOptions; label: string }> = 
   { key: 'allowAssembly', label: 'Page Assembly' }
 ];
 
-const BTN_PRIMARY = 'inline-flex items-center gap-1.5 px-4 py-2 text-xs font-extrabold bg-[var(--accent-yellow)] text-[#111111] jk-tactile-sm cursor-pointer disabled:opacity-50';
+const BTN_PRIMARY = 'inline-flex items-center gap-1.5 px-4 py-2 text-xs font-extrabold bg-[var(--accent-primary)] text-[#111111] jk-tactile-sm cursor-pointer disabled:opacity-50';
 const SM = { borderRadius: 'var(--radius-sm)' } as const;
 const deriveName = (fileName: string, suffix: string) => `${(fileName || 'document.pdf').replace(/\.pdf$/i, '')}-${suffix}.pdf`;
 
@@ -154,7 +154,7 @@ function CryptoShell({
         onDownload={onDownload}
         downloadLabel={downloadLabel}
       />
-      {pdf.error && <div className="p-3 bg-[var(--accent-coral)] text-[#111111] jk-surface text-xs font-bold">{pdf.error}</div>}
+      {pdf.error && <div className="p-3 bg-[var(--accent-danger)] text-[#111111] jk-surface text-xs font-bold">{pdf.error}</div>}
       {!activeBytes ? (
         <EmptyPdfDropPrompt
           onPickFile={pdf.loadFromFile}
@@ -202,7 +202,7 @@ export function PdfProtectTool({ initialFile, onClearInitialFile }: PdfToolProps
           <MetricRow
             cols="grid-cols-2 sm:grid-cols-4"
             items={[
-              { label: 'Status', value: 'Encrypted (RC4-128)', accent: 'var(--accent-mint)' },
+              { label: 'Status', value: 'Encrypted (RC4-128)', accent: 'var(--accent-success)' },
               { label: 'Original Size', value: formatBytes(pdf.sizeBytes) },
               { label: 'Protected Size', value: formatBytes(outBytes.byteLength) },
               { label: 'Permissions', value: `${PERM_LABELS.filter((p) => perms[p.key]).length} / 8 Allowed` }
@@ -256,7 +256,7 @@ export function PdfRestrictTool({ initialFile, onClearInitialFile }: PdfToolProp
         </div>
         {outBytes && (
           <MetricRow items={[
-            { label: 'Open Access', value: 'No Open Password', accent: 'var(--accent-mint)' },
+            { label: 'Open Access', value: 'No Open Password', accent: 'var(--accent-success)' },
             { label: 'Allowed Actions', value: `${allowedList.length} / 8` },
             { label: 'Output Size', value: formatBytes(outBytes.byteLength) }
           ]} />
@@ -303,7 +303,7 @@ export function PdfUnlockTool({ initialFile, onClearInitialFile }: PdfToolProps)
         </div>
         {result && (
           <MetricRow items={[
-            { label: 'Encryption State', value: result.wasEncrypted ? 'Decrypted & Unlocked' : 'Already Unencrypted', accent: 'var(--accent-mint)' },
+            { label: 'Encryption State', value: result.wasEncrypted ? 'Decrypted & Unlocked' : 'Already Unencrypted', accent: 'var(--accent-success)' },
             { label: 'Pages', value: String(result.pageCount) },
             { label: 'Unlocked Size', value: formatBytes(result.bytes.byteLength) }
           ]} />
@@ -348,7 +348,7 @@ export function PdfChangePasswordTool({ initialFile, onClearInitialFile }: PdfTo
         </div>
         {result && (
           <MetricRow items={[
-            { label: 'Status', value: 'Password Updated', accent: 'var(--accent-mint)' },
+            { label: 'Status', value: 'Password Updated', accent: 'var(--accent-success)' },
             { label: 'Pages', value: String(result.pageCount) },
             { label: 'Output Size', value: formatBytes(result.bytes.byteLength) }
           ]} />
@@ -416,7 +416,7 @@ export function PdfCompressTool({ initialFile, onClearInitialFile }: PdfToolProp
         <div className="p-4 bg-[var(--surface)] jk-surface space-y-4">
           <div className="flex flex-wrap gap-2">
             {COMPRESS_PRESETS.map(([id, label]) => (
-              <button key={id} type="button" onClick={() => selectPreset(id)} aria-pressed={preset === id} className={`px-3 py-1.5 text-xs font-extrabold jk-tactile-sm cursor-pointer ${preset === id ? 'bg-[var(--accent-yellow)] text-[#111111]' : 'bg-[var(--bg-subtle)]'}`} style={SM}>
+              <button key={id} type="button" onClick={() => selectPreset(id)} aria-pressed={preset === id} className={`px-3 py-1.5 text-xs font-extrabold jk-tactile-sm cursor-pointer ${preset === id ? 'bg-[var(--accent-primary)] text-[#111111]' : 'bg-[var(--bg-subtle)]'}`} style={SM}>
                 {label}
               </button>
             ))}
@@ -468,7 +468,7 @@ export function PdfCompressTool({ initialFile, onClearInitialFile }: PdfToolProp
               items={[
                 { label: 'Original', value: formatBytes(result.originalBytes) },
                 { label: 'Compressed', value: formatBytes(result.compressedBytes) },
-                { label: 'Size Delta', value: `${result.savingsPct > 0 ? '-' : ''}${Math.abs(result.savingsPct)}%`, accent: result.savingsPct > 0 ? 'var(--accent-mint)' : 'var(--accent-sky)' },
+                { label: 'Size Delta', value: `${result.savingsPct > 0 ? '-' : ''}${Math.abs(result.savingsPct)}%`, accent: result.savingsPct > 0 ? 'var(--accent-success)' : 'var(--accent-info)' },
                 { label: result.imagesFound !== undefined ? 'Images Shrunk' : 'Pages', value: result.imagesFound !== undefined ? `${result.imagesRecompressed} / ${result.imagesFound}` : String(result.pageCount) }
               ]}
             />
@@ -592,7 +592,7 @@ export function PdfAttachmentsTool({ initialFile, onClearInitialFile }: PdfToolP
                     <div className="font-mono-jk text-[11px] text-[var(--ink-muted)]">{item.mimeType} · {formatBytes(item.sizeBytes)}{item.description ? ` · ${item.description}` : ''}</div>
                   </div>
                 </div>
-                <button type="button" onClick={() => downloadBytes(item.bytes, item.name, item.mimeType)} className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-[var(--accent-mint)] text-[#111111] jk-tactile-sm cursor-pointer" style={SM}>
+                <button type="button" onClick={() => downloadBytes(item.bytes, item.name, item.mimeType)} className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-[var(--accent-success)] text-[#111111] jk-tactile-sm cursor-pointer" style={SM}>
                   <Download className="w-3.5 h-3.5" /><span>Extract</span>
                 </button>
               </div>

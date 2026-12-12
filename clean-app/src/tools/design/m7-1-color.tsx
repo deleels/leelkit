@@ -183,7 +183,7 @@ function ContrastCheckerPanel() {
               <button
                 type="button"
                 onClick={() => setFg(report.suggestedFgHex!)}
-                className="px-3 py-1.5 text-xs font-extrabold bg-[var(--accent-mint)] text-[#111111] jk-tactile-sm cursor-pointer"
+                className="px-3 py-1.5 text-xs font-extrabold bg-[var(--accent-success)] text-[#111111] jk-tactile-sm cursor-pointer"
                 style={{ borderRadius: 'var(--radius-sm)' }}
               >
                 Auto-Fix Text ({report.suggestedFgHex})
@@ -193,7 +193,7 @@ function ContrastCheckerPanel() {
               <button
                 type="button"
                 onClick={() => setBg(report.suggestedBgHex!)}
-                className="px-3 py-1.5 text-xs font-extrabold bg-[var(--accent-sky)] text-[#111111] jk-tactile-sm cursor-pointer"
+                className="px-3 py-1.5 text-xs font-extrabold bg-[var(--accent-info)] text-[#111111] jk-tactile-sm cursor-pointer"
                 style={{ borderRadius: 'var(--radius-sm)' }}
               >
                 Auto-Fix Background ({report.suggestedBgHex})
@@ -211,7 +211,7 @@ function ContrastCheckerPanel() {
             <span
               className="jk-pill"
               style={{
-                backgroundColor: report.aaNormal ? 'var(--accent-mint)' : report.aaLarge ? 'var(--accent-yellow)' : 'var(--accent-coral)',
+                backgroundColor: report.aaNormal ? 'var(--accent-success)' : report.aaLarge ? 'var(--accent-primary)' : 'var(--accent-danger)',
                 color: '#111111'
               }}
             >

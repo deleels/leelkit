@@ -269,7 +269,7 @@ export function BatchM53RatesPanel({
                 type="button"
                 onClick={() => setInfDir(opt.id)}
                 className={`px-3 py-1.5 text-xs font-extrabold uppercase jk-tactile-sm cursor-pointer ${
-                  infDir === opt.id ? 'bg-[var(--accent-yellow)] text-[#111111]' : 'bg-[var(--surface)] text-[var(--ink)]'
+                  infDir === opt.id ? 'bg-[var(--accent-primary)] text-[#111111]' : 'bg-[var(--surface)] text-[var(--ink)]'
                 }`}
                 style={{ borderRadius: 'var(--radius-sm)' }}
               >
@@ -329,7 +329,7 @@ export function BatchM53RatesPanel({
               type="button"
               onClick={() => setR72SolveFor(opt.id)}
               className={`px-3 py-1.5 text-xs font-extrabold uppercase jk-tactile-sm cursor-pointer ${
-                r72SolveFor === opt.id ? 'bg-[var(--accent-yellow)] text-[#111111]' : 'bg-[var(--surface)] text-[var(--ink)]'
+                r72SolveFor === opt.id ? 'bg-[var(--accent-primary)] text-[#111111]' : 'bg-[var(--surface)] text-[var(--ink)]'
               }`}
               style={{ borderRadius: 'var(--radius-sm)' }}
             >

@@ -23,7 +23,7 @@ export function ErrorAlert({ message }: ErrorAlertProps) {
   return (
     <div
       role="alert"
-      className="p-3 bg-[var(--accent-coral)] text-[#111111] jk-surface flex items-center gap-2 text-xs font-bold"
+      className="p-3 bg-[var(--accent-danger)] text-[#111111] jk-surface flex items-center gap-2 text-xs font-bold"
     >
       <AlertTriangle className="w-4 h-4 shrink-0" aria-hidden="true" />
       <span>{message}</span>
@@ -41,11 +41,11 @@ export interface StatCardProps {
 export function StatCard({ label, value, sublabel, accent = 'none' }: StatCardProps) {
   const accentClass =
     accent === 'yellow'
-      ? 'bg-[var(--accent-yellow)] text-[#111111]'
+      ? 'bg-[var(--accent-primary)] text-[#111111]'
       : accent === 'mint'
-        ? 'bg-[var(--accent-mint)] text-[#111111]'
+        ? 'bg-[var(--accent-success)] text-[#111111]'
         : accent === 'sky'
-          ? 'bg-[var(--accent-sky)] text-[#111111]'
+          ? 'bg-[var(--accent-info)] text-[#111111]'
           : accent === 'orange'
             ? 'bg-[var(--accent-orange)] text-[#111111]'
             : '';
@@ -150,7 +150,7 @@ export function ScheduleTableCard({
                 }}
                 className={`px-2.5 py-1 text-[11px] font-mono-jk font-extrabold uppercase jk-tactile-sm cursor-pointer ${
                   granularity === 'yearly'
-                    ? 'bg-[var(--accent-yellow)] text-[#111111]'
+                    ? 'bg-[var(--accent-primary)] text-[#111111]'
                     : 'bg-[var(--surface)] text-[var(--ink)]'
                 }`}
                 style={{ borderRadius: 'var(--radius-sm)' }}
@@ -165,7 +165,7 @@ export function ScheduleTableCard({
                 }}
                 className={`px-2.5 py-1 text-[11px] font-mono-jk font-extrabold uppercase jk-tactile-sm cursor-pointer ${
                   granularity === 'monthly'
-                    ? 'bg-[var(--accent-yellow)] text-[#111111]'
+                    ? 'bg-[var(--accent-primary)] text-[#111111]'
                     : 'bg-[var(--surface)] text-[var(--ink)]'
                 }`}
                 style={{ borderRadius: 'var(--radius-sm)' }}
@@ -189,7 +189,7 @@ export function ScheduleTableCard({
             type="button"
             onClick={handleDownloadCsv}
             data-testid="m53-export-csv"
-            className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold bg-[var(--accent-mint)] text-[#111111] jk-tactile-sm cursor-pointer"
+            className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold bg-[var(--accent-success)] text-[#111111] jk-tactile-sm cursor-pointer"
             style={{ borderRadius: 'var(--radius-sm)' }}
           >
             <Download className="w-3.5 h-3.5" aria-hidden="true" />

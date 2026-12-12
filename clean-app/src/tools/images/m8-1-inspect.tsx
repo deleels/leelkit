@@ -147,7 +147,7 @@ export function ImageViewerTool({
       </div>
 
       {error && (
-        <div className="p-3 bg-[var(--accent-coral)] text-[#111111] font-bold text-xs rounded border-2 border-[#111111]">
+        <div className="p-3 bg-[var(--accent-danger)] text-[#111111] font-bold text-xs rounded border border-[var(--line-strong)]">
           {error}
         </div>
       )}
@@ -245,7 +245,7 @@ export function ImageDimensionsTool({
       />
 
       {error && (
-        <div className="p-3 bg-[var(--accent-coral)] text-[#111111] font-bold text-xs rounded border-2 border-[#111111]">
+        <div className="p-3 bg-[var(--accent-danger)] text-[#111111] font-bold text-xs rounded border border-[var(--line-strong)]">
           {error}
         </div>
       )}
@@ -254,13 +254,13 @@ export function ImageDimensionsTool({
         <div data-testid="dimensions-report" className="grid grid-cols-1 lg:grid-cols-3 gap-4">
           <div className="jk-surface p-4 flex flex-col gap-3">
             <div className="font-mono-jk text-xs font-bold uppercase">Preview</div>
-            <div className="flex-1 min-h-[200px] flex items-center justify-center rounded border-2 border-[var(--ink)] p-2" style={CHECKERBOARD_STYLE}>
+            <div className="flex-1 min-h-[200px] flex items-center justify-center rounded border border-[var(--line-strong)] p-2" style={CHECKERBOARD_STYLE}>
               <img src={image.previewUrl} alt={info.filename} className="max-h-56 max-w-full object-contain" />
             </div>
             <button
               type="button"
               onClick={() => void copyJson()}
-              className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-[var(--accent-yellow)] text-[#111111] jk-tactile-sm cursor-pointer"
+              className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-[var(--accent-primary)] text-[#111111] jk-tactile-sm cursor-pointer"
               style={{ borderRadius: 'var(--radius-sm)' }}
             >
               {copied ? <Check className="w-3.5 h-3.5" aria-hidden="true" /> : <Copy className="w-3.5 h-3.5" aria-hidden="true" />}
@@ -280,7 +280,7 @@ export function ImageDimensionsTool({
               { label: 'Frames', value: String(info.frameCount) },
               { label: 'Parser Notes', value: info.notes }
             ].map((card) => (
-              <div key={card.label} className="p-3 bg-[var(--bg-subtle)] rounded border border-[var(--ink)] space-y-1">
+              <div key={card.label} className="p-3 bg-[var(--bg-subtle)] rounded border border-[var(--line)] space-y-1">
                 <div className="font-mono-jk text-[10px] font-bold uppercase text-[var(--ink-muted)]">
                   {card.label}
                 </div>
@@ -405,7 +405,7 @@ export function ImageSplitTool({
                 'application/zip'
               )
             }
-            className="ms-auto inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-extrabold bg-[var(--accent-mint)] text-[#111111] jk-tactile-sm cursor-pointer"
+            className="ms-auto inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-extrabold bg-[var(--accent-success)] text-[#111111] jk-tactile-sm cursor-pointer"
             style={{ borderRadius: 'var(--radius-sm)' }}
           >
             <Download className="w-3.5 h-3.5" aria-hidden="true" />
@@ -415,7 +415,7 @@ export function ImageSplitTool({
       </div>
 
       {error && (
-        <div className="p-3 bg-[var(--accent-coral)] text-[#111111] font-bold text-xs rounded border-2 border-[#111111]">
+        <div className="p-3 bg-[var(--accent-danger)] text-[#111111] font-bold text-xs rounded border border-[var(--line-strong)]">
           {error}
         </div>
       )}
@@ -429,9 +429,9 @@ export function ImageSplitTool({
             {tiles.map((t) => (
               <div
                 key={t.filename}
-                className="p-2.5 bg-[var(--bg-subtle)] rounded border border-[var(--ink)] space-y-2"
+                className="p-2.5 bg-[var(--bg-subtle)] rounded border border-[var(--line)] space-y-2"
               >
-                <div className="h-28 flex items-center justify-center rounded border border-[var(--ink)] p-1" style={CHECKERBOARD_STYLE}>
+                <div className="h-28 flex items-center justify-center rounded border border-[var(--line)] p-1" style={CHECKERBOARD_STYLE}>
                   <img src={t.previewUrl} alt={t.filename} className="max-h-24 max-w-full object-contain" />
                 </div>
                 <div className="flex items-center justify-between gap-2 font-mono-jk text-[11px]">

@@ -166,7 +166,7 @@ export function ImageConvertTool({
               aria-label="Background fill color"
               value={bgColor}
               onChange={(e) => setBgColor(e.target.value)}
-              className="w-8 h-7 border border-[var(--ink)] rounded cursor-pointer"
+              className="w-8 h-7 border border-[var(--line)] rounded cursor-pointer"
             />
           </label>
         )}
@@ -175,7 +175,7 @@ export function ImageConvertTool({
           type="button"
           disabled={!image || busy || loading}
           onClick={() => void runConvert()}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-[var(--accent-sky)] text-[#111111] jk-tactile-sm cursor-pointer disabled:opacity-45"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-[var(--accent-info)] text-[#111111] jk-tactile-sm cursor-pointer disabled:opacity-45"
           style={{ borderRadius: 'var(--radius-sm)' }}
         >
           <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
@@ -186,7 +186,7 @@ export function ImageConvertTool({
           <button
             type="button"
             onClick={() => triggerDownloadBytes(result.bytes, result.filename, result.mime)}
-            className="ms-auto inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-extrabold bg-[var(--accent-mint)] text-[#111111] jk-tactile-sm cursor-pointer"
+            className="ms-auto inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-extrabold bg-[var(--accent-success)] text-[#111111] jk-tactile-sm cursor-pointer"
             style={{ borderRadius: 'var(--radius-sm)' }}
           >
             <Download className="w-3.5 h-3.5" aria-hidden="true" />
@@ -196,7 +196,7 @@ export function ImageConvertTool({
       </div>
 
       {error && (
-        <div className="p-3 bg-[var(--accent-coral)] text-[#111111] font-bold text-xs rounded border-2 border-[#111111]">
+        <div className="p-3 bg-[var(--accent-danger)] text-[#111111] font-bold text-xs rounded border border-[var(--line-strong)]">
           {error}
         </div>
       )}
@@ -208,7 +208,7 @@ export function ImageConvertTool({
             <span>{image ? `${image.header.format} · ${formatBytes(image.bytes.length)}` : 'Waiting for image'}</span>
           </div>
           <div
-            className="min-h-[220px] flex items-center justify-center rounded border-2 border-[var(--ink)] overflow-hidden p-2"
+            className="min-h-[220px] flex items-center justify-center rounded border border-[var(--line-strong)] overflow-hidden p-2"
             style={CHECKERBOARD_STYLE}
           >
             {image ? (
@@ -235,7 +235,7 @@ export function ImageConvertTool({
             </span>
           </div>
           <div
-            className="min-h-[220px] flex items-center justify-center rounded border-2 border-[var(--ink)] overflow-hidden p-2"
+            className="min-h-[220px] flex items-center justify-center rounded border border-[var(--line-strong)] overflow-hidden p-2"
             style={CHECKERBOARD_STYLE}
           >
             {result ? (
@@ -300,7 +300,7 @@ export function ImageToBase64Tool({
       />
 
       {error && (
-        <div className="p-3 bg-[var(--accent-coral)] text-[#111111] font-bold text-xs rounded border-2 border-[#111111]">
+        <div className="p-3 bg-[var(--accent-danger)] text-[#111111] font-bold text-xs rounded border border-[var(--line-strong)]">
           {error}
         </div>
       )}
@@ -310,7 +310,7 @@ export function ImageToBase64Tool({
           <div className="jk-surface p-4 space-y-3">
             <div className="font-mono-jk text-xs font-bold uppercase">Preview &amp; Stats</div>
             <div
-              className="h-44 flex items-center justify-center rounded border-2 border-[var(--ink)] p-2"
+              className="h-44 flex items-center justify-center rounded border border-[var(--line-strong)] p-2"
               style={CHECKERBOARD_STYLE}
             >
               <img src={outputs.dataUrl} alt={image.file.name} className="max-h-36 max-w-full object-contain" />
@@ -337,7 +337,7 @@ export function ImageToBase64Tool({
                   <button
                     type="button"
                     onClick={() => void copyValue(item.key, item.value)}
-                    className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold bg-[var(--accent-yellow)] text-[#111111] jk-tactile-sm cursor-pointer"
+                    className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold bg-[var(--accent-primary)] text-[#111111] jk-tactile-sm cursor-pointer"
                     style={{ borderRadius: 'var(--radius-sm)' }}
                   >
                     {copiedKey === item.key ? (
@@ -437,7 +437,7 @@ export function ImageToIcoTool({
         {ICO_DEFAULT_SIZES.map((sz) => (
           <label
             key={sz}
-            className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-bold bg-[var(--bg-subtle)] rounded border border-[var(--ink)] cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-bold bg-[var(--bg-subtle)] rounded border border-[var(--line)] cursor-pointer"
           >
             <input
               type="checkbox"
@@ -458,7 +458,7 @@ export function ImageToIcoTool({
                 'image/x-icon'
               )
             }
-            className="ms-auto inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-extrabold bg-[var(--accent-mint)] text-[#111111] jk-tactile-sm cursor-pointer"
+            className="ms-auto inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-extrabold bg-[var(--accent-success)] text-[#111111] jk-tactile-sm cursor-pointer"
             style={{ borderRadius: 'var(--radius-sm)' }}
           >
             <Download className="w-3.5 h-3.5" aria-hidden="true" />
@@ -468,7 +468,7 @@ export function ImageToIcoTool({
       </div>
 
       {error && (
-        <div className="p-3 bg-[var(--accent-coral)] text-[#111111] font-bold text-xs rounded border-2 border-[#111111]">
+        <div className="p-3 bg-[var(--accent-danger)] text-[#111111] font-bold text-xs rounded border border-[var(--line-strong)]">
           {error}
         </div>
       )}
@@ -479,10 +479,10 @@ export function ImageToIcoTool({
             {icoResult.previews.map((p) => (
               <div
                 key={p.size}
-                className="p-3 bg-[var(--bg-subtle)] rounded border-2 border-[var(--ink)] flex flex-col items-center gap-2"
+                className="p-3 bg-[var(--bg-subtle)] rounded border border-[var(--line-strong)] flex flex-col items-center gap-2"
               >
                 <div
-                  className="w-24 h-24 flex items-center justify-center rounded border border-[var(--ink)]"
+                  className="w-24 h-24 flex items-center justify-center rounded border border-[var(--line)]"
                   style={CHECKERBOARD_STYLE}
                 >
                   <img

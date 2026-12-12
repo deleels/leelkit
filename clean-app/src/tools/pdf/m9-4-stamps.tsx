@@ -51,8 +51,8 @@ function PositionGrid({ value, onChange }: { value: StampPosition; onChange: (po
             type="button"
             aria-pressed={value === p.id}
             onClick={() => onChange(p.id)}
-            className={`py-1.5 text-[11px] font-bold border-2 border-[var(--ink)] rounded cursor-pointer ${
-              value === p.id ? 'bg-[var(--accent-yellow)] text-[#111111]' : 'bg-[var(--bg-subtle)]'
+            className={`py-1.5 text-[11px] font-bold border border-[var(--line-strong)] rounded cursor-pointer ${
+              value === p.id ? 'bg-[var(--accent-primary)] text-[#111111]' : 'bg-[var(--bg-subtle)]'
             }`}
           >
             {p.label}
@@ -274,7 +274,7 @@ export function PdfStampTool({ variant, initialFile, onClearInitialFile }: Stamp
       />
 
       {pdf.error && (
-        <div className="p-3 bg-[var(--accent-coral)] text-[#111111] jk-surface text-xs font-bold">{pdf.error}</div>
+        <div className="p-3 bg-[var(--accent-danger)] text-[#111111] jk-surface text-xs font-bold">{pdf.error}</div>
       )}
 
       {!pdf.bytes ? (
@@ -287,7 +287,7 @@ export function PdfStampTool({ variant, initialFile, onClearInitialFile }: Stamp
               <span className="jk-pill bg-[var(--bg-subtle)]">{previewBusy ? 'Rendering…' : 'Synced to PDF bytes'}</span>
             </div>
             <div className="p-4 bg-[var(--bg-subtle)] jk-surface overflow-auto flex justify-center">
-              <div data-testid="pdf-stamp-stage" className="relative inline-block border-2 border-[#111111] shadow-[4px_4px_0_#111111]">
+              <div data-testid="pdf-stamp-stage" className="relative inline-block border border-[var(--line-strong)] [box-shadow:var(--shadow-md)]">
                 <PdfPageCanvas pdfBytes={previewBytes ?? pdf.bytes} pageNumber={pdf.pageIndex + 1} scale={1.15} testId="pdf-stamp-canvas" />
               </div>
             </div>
@@ -306,7 +306,7 @@ export function PdfStampTool({ variant, initialFile, onClearInitialFile }: Stamp
                   <input id="wm-text" type="text" value={wmText} onChange={(e) => setWmText(e.target.value)} placeholder="CONFIDENTIAL" className="jk-input text-xs py-1.5" />
                   <div className="flex flex-wrap gap-1 mt-1.5">
                     {['CONFIDENTIAL', 'DRAFT', 'DO NOT COPY', 'SAMPLE'].map((preset) => (
-                      <button key={preset} type="button" onClick={() => setWmText(preset)} className="px-2 py-0.5 text-[10px] font-bold bg-[var(--bg-subtle)] border border-[var(--ink)] rounded cursor-pointer">
+                      <button key={preset} type="button" onClick={() => setWmText(preset)} className="px-2 py-0.5 text-[10px] font-bold bg-[var(--bg-subtle)] border border-[var(--line)] rounded cursor-pointer">
                         {preset}
                       </button>
                     ))}
@@ -321,7 +321,7 @@ export function PdfStampTool({ variant, initialFile, onClearInitialFile }: Stamp
                         type="button"
                         aria-pressed={wmLayout === mode}
                         onClick={() => { setWmLayout(mode); setWmAngle(mode === 'diagonal' ? 45 : mode === 'tiled' ? 35 : 0); }}
-                        className={`py-1.5 text-xs font-bold capitalize border-2 border-[var(--ink)] rounded cursor-pointer ${wmLayout === mode ? 'bg-[var(--accent-yellow)] text-[#111111]' : 'bg-[var(--bg-subtle)]'}`}
+                        className={`py-1.5 text-xs font-bold capitalize border border-[var(--line-strong)] rounded cursor-pointer ${wmLayout === mode ? 'bg-[var(--accent-primary)] text-[#111111]' : 'bg-[var(--bg-subtle)]'}`}
                       >
                         {mode}
                       </button>
@@ -384,7 +384,7 @@ export function PdfStampTool({ variant, initialFile, onClearInitialFile }: Stamp
 
             {variant === 'header-footer' && (
               <div className="space-y-2.5">
-                <div className="text-[11px] font-mono-jk px-2 py-1 bg-[var(--bg-subtle)] border border-[var(--ink)] rounded">
+                <div className="text-[11px] font-mono-jk px-2 py-1 bg-[var(--bg-subtle)] border border-[var(--line)] rounded">
                   Tokens: {'{page}'} {'{total}'} {'{date}'} {'{title}'}
                 </div>
                 {(['header', 'footer'] as const).map((band) => (
@@ -446,7 +446,7 @@ export function PdfStampTool({ variant, initialFile, onClearInitialFile }: Stamp
                     <input id="bates-start" type="number" min={0} value={batesStart} onChange={(e) => setBatesStart(Math.max(0, Number(e.target.value) || 0))} className="jk-input text-xs py-1" />
                   </div>
                 </div>
-                <div data-testid="bates-preview" className="p-2 bg-[var(--bg-subtle)] border-2 border-[var(--ink)] rounded font-mono-jk text-xs">
+                <div data-testid="bates-preview" className="p-2 bg-[var(--bg-subtle)] border border-[var(--line-strong)] rounded font-mono-jk text-xs">
                   Sequence: <strong>{batesRange.first}</strong> → <strong>{batesRange.last}</strong> ({batesRange.count} pages)
                 </div>
                 <PositionGrid value={position} onChange={setPosition} />
@@ -482,7 +482,7 @@ export function PdfStampTool({ variant, initialFile, onClearInitialFile }: Stamp
                   <label htmlFor="date-prefix" className="block text-[11px] font-bold mb-1">Prefix Label</label>
                   <input id="date-prefix" value={datePrefix} onChange={(e) => setDatePrefix(e.target.value)} placeholder="Signed: " className="jk-input text-xs py-1" />
                 </div>
-                <div data-testid="date-preview" className="p-2 bg-[var(--bg-subtle)] border-2 border-[var(--ink)] rounded font-mono-jk text-xs">
+                <div data-testid="date-preview" className="p-2 bg-[var(--bg-subtle)] border border-[var(--line-strong)] rounded font-mono-jk text-xs">
                   Stamp: <strong>{dateStampPreview || '—'}</strong>
                 </div>
                 <PositionGrid value={position} onChange={setPosition} />
@@ -493,14 +493,14 @@ export function PdfStampTool({ variant, initialFile, onClearInitialFile }: Stamp
               </div>
             )}
 
-            <div className="grid grid-cols-2 gap-2 pt-2 border-t border-[var(--ink)]/20">
+            <div className="grid grid-cols-2 gap-2 pt-2 border-t border-[var(--line)]/20">
               <div>
                 <label htmlFor="stamp-size" className="block text-[11px] font-bold mb-1">Font Size ({fontSize}pt)</label>
                 <input id="stamp-size" type="number" min={variant === 'watermark' ? 10 : 7} max={variant === 'watermark' ? 140 : 36} value={fontSize} onChange={(e) => setFontSize(Number(e.target.value) || meta.defaultSize)} className="jk-input text-xs py-1" />
               </div>
               <div>
                 <label htmlFor="stamp-color" className="block text-[11px] font-bold mb-1">Color</label>
-                <input id="stamp-color" type="color" value={color} onChange={(e) => setColor(e.target.value)} className="w-full h-8 border-2 border-[var(--ink)] rounded cursor-pointer bg-transparent" />
+                <input id="stamp-color" type="color" value={color} onChange={(e) => setColor(e.target.value)} className="w-full h-8 border border-[var(--line-strong)] rounded cursor-pointer bg-transparent" />
               </div>
             </div>
 
@@ -535,14 +535,14 @@ export function PdfStampTool({ variant, initialFile, onClearInitialFile }: Stamp
               type="button"
               disabled={busy}
               onClick={() => void handleDownload()}
-              className="w-full py-2.5 text-xs font-extrabold bg-[var(--accent-mint)] text-[#111111] jk-tactile-sm cursor-pointer disabled:opacity-50"
+              className="w-full py-2.5 text-xs font-extrabold bg-[var(--accent-success)] text-[#111111] jk-tactile-sm cursor-pointer disabled:opacity-50"
               style={{ borderRadius: 'var(--radius-sm)' }}
             >
               {busy ? 'Applying Stamp…' : 'Download PDF'}
             </button>
 
             {exportMsg && (
-              <div data-testid="pdf-stamp-status" className="p-2.5 bg-[var(--accent-yellow)] text-[#111111] border-2 border-[#111111] rounded text-xs font-bold">
+              <div data-testid="pdf-stamp-status" className="p-2.5 bg-[var(--accent-primary)] text-[#111111] border border-[var(--line-strong)] rounded text-xs font-bold">
                 {exportMsg}
               </div>
             )}

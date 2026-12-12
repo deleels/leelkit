@@ -265,7 +265,7 @@ export function KeyPairGeneratorView() {
         <ActionBtn
           onClick={() => void handleGenerate()}
           disabled={busy}
-          bg="bg-[var(--accent-mint)]"
+          bg="bg-[var(--accent-success)]"
         >
           <KeyRound className="w-3.5 h-3.5" aria-hidden="true" />
           <span>{busy ? 'Generating…' : 'Generate Key Pair'}</span>
@@ -345,7 +345,7 @@ export function RsaKeyGeneratorView() {
         <ActionBtn
           onClick={() => void handleGenerate()}
           disabled={busy}
-          bg="bg-[var(--accent-mint)]"
+          bg="bg-[var(--accent-success)]"
         >
           <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
           <span>{busy ? 'Generating…' : 'Generate RSA Keys'}</span>
@@ -416,7 +416,7 @@ export function SshKeyGeneratorView() {
         <ActionBtn
           onClick={() => void handleGenerate()}
           disabled={busy}
-          bg="bg-[var(--accent-mint)]"
+          bg="bg-[var(--accent-success)]"
         >
           <KeyRound className="w-3.5 h-3.5" aria-hidden="true" />
           <span>{busy ? 'Generating…' : 'Generate SSH Key'}</span>

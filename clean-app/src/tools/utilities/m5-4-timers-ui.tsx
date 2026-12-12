@@ -329,7 +329,7 @@ export function M54TimersUi({
           <div
             data-testid="m54-primary-output"
             className={`p-6 jk-surface text-center ${
-              timerFinished ? 'bg-[var(--accent-coral)] text-[#111111]' : 'bg-[var(--accent-yellow)] text-[#111111]'
+              timerFinished ? 'bg-[var(--accent-danger)] text-[#111111]' : 'bg-[var(--accent-primary)] text-[#111111]'
             }`}
           >
             <div className="font-mono-jk text-5xl sm:text-6xl font-extrabold tracking-tight">
@@ -348,7 +348,7 @@ export function M54TimersUi({
                 setTimerFinished(false);
                 setTimerRunning((r) => !r);
               }}
-              className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-extrabold bg-[var(--accent-mint)] text-[#111111] jk-tactile-sm cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-extrabold bg-[var(--accent-success)] text-[#111111] jk-tactile-sm cursor-pointer"
               style={{ borderRadius: 'var(--radius-sm)' }}
             >
               {timerRunning ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
@@ -388,7 +388,7 @@ export function M54TimersUi({
             <button
               type="button"
               onClick={() => setCountdownRunning((r) => !r)}
-              className="inline-flex items-center gap-1.5 px-4 py-2.5 text-xs font-extrabold bg-[var(--accent-mint)] text-[#111111] jk-tactile-sm cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-4 py-2.5 text-xs font-extrabold bg-[var(--accent-success)] text-[#111111] jk-tactile-sm cursor-pointer"
               style={{ borderRadius: 'var(--radius-sm)' }}
             >
               {countdownRunning ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
@@ -403,7 +403,7 @@ export function M54TimersUi({
               { label: 'Minutes', value: countdownBreakdown.minutes },
               { label: 'Seconds', value: countdownBreakdown.seconds }
             ].map((b) => (
-              <div key={b.label} className="p-4 jk-surface bg-[var(--accent-yellow)] text-[#111111] text-center">
+              <div key={b.label} className="p-4 jk-surface bg-[var(--accent-primary)] text-[#111111] text-center">
                 <div className="font-mono-jk text-3xl sm:text-4xl font-extrabold">
                   {String(b.value).padStart(2, '0')}
                 </div>
@@ -416,7 +416,7 @@ export function M54TimersUi({
 
       {mode === 'stopwatch' && (
         <div className="p-5 jk-surface space-y-4">
-          <div data-testid="m54-primary-output" className="p-6 jk-surface bg-[var(--accent-yellow)] text-[#111111] text-center">
+          <div data-testid="m54-primary-output" className="p-6 jk-surface bg-[var(--accent-primary)] text-[#111111] text-center">
             <div className="font-mono-jk text-5xl sm:text-6xl font-extrabold tracking-tight">
               {formatStopwatchMs(swElapsedMs)}
             </div>
@@ -426,7 +426,7 @@ export function M54TimersUi({
             <button
               type="button"
               onClick={toggleStopwatch}
-              className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-extrabold bg-[var(--accent-mint)] text-[#111111] jk-tactile-sm cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-extrabold bg-[var(--accent-success)] text-[#111111] jk-tactile-sm cursor-pointer"
               style={{ borderRadius: 'var(--radius-sm)' }}
             >
               {swRunning ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
@@ -436,7 +436,7 @@ export function M54TimersUi({
               type="button"
               onClick={recordLap}
               disabled={swElapsedMs === 0 && !swRunning}
-              className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-extrabold bg-[var(--accent-sky)] text-[#111111] jk-tactile-sm cursor-pointer disabled:opacity-45"
+              className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-extrabold bg-[var(--accent-info)] text-[#111111] jk-tactile-sm cursor-pointer disabled:opacity-45"
               style={{ borderRadius: 'var(--radius-sm)' }}
             >
               <Flag className="w-4 h-4" />
@@ -458,7 +458,7 @@ export function M54TimersUi({
               <h2 className="font-mono-jk text-xs font-extrabold uppercase text-[var(--ink-muted)]">
                 Laps ({swLaps.length})
               </h2>
-              <div className="divide-y divide-[var(--ink)] jk-surface overflow-hidden">
+              <div className="divide-y divide-[var(--line)] jk-surface overflow-hidden">
                 {swLaps.map((lap) => (
                   <div key={lap.index} className="px-4 py-2 flex items-center justify-between font-mono-jk text-xs font-bold">
                     <span>Lap #{lap.index}</span>
@@ -525,7 +525,7 @@ export function M54TimersUi({
             ))}
           </div>
 
-          <div data-testid="m54-primary-output" className="p-6 jk-surface bg-[var(--accent-yellow)] text-[#111111] text-center">
+          <div data-testid="m54-primary-output" className="p-6 jk-surface bg-[var(--accent-primary)] text-[#111111] text-center">
             <div className="font-mono-jk text-xs font-extrabold uppercase">
               {pomoPhase.replace('-', ' ')} · Completed Cycles: {pomoCompletedCycles}
             </div>
@@ -538,7 +538,7 @@ export function M54TimersUi({
             <button
               type="button"
               onClick={() => setPomoRunning((r) => !r)}
-              className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-extrabold bg-[var(--accent-mint)] text-[#111111] jk-tactile-sm cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-extrabold bg-[var(--accent-success)] text-[#111111] jk-tactile-sm cursor-pointer"
               style={{ borderRadius: 'var(--radius-sm)' }}
             >
               {pomoRunning ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}

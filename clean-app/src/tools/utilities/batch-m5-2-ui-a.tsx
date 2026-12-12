@@ -189,7 +189,7 @@ export default function BatchM52UiA({ tool, initialFile, onClearInitialFile }: T
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-1.5" role="group" aria-label="Angle unit">
                 {(['DEG', 'RAD'] as const).map((m) => (
-                  <button key={m} type="button" onClick={() => setAngleMode(m)} className={`px-2.5 py-1 text-xs font-mono-jk font-extrabold jk-tactile-sm cursor-pointer ${angleMode === m ? 'bg-[var(--accent-yellow)] text-[#111111]' : 'bg-[var(--surface)]'}`} style={{ borderRadius: 'var(--radius-sm)' }}>{m}</button>
+                  <button key={m} type="button" onClick={() => setAngleMode(m)} className={`px-2.5 py-1 text-xs font-mono-jk font-extrabold jk-tactile-sm cursor-pointer ${angleMode === m ? 'bg-[var(--accent-primary)] text-[#111111]' : 'bg-[var(--surface)]'}`} style={{ borderRadius: 'var(--radius-sm)' }}>{m}</button>
                 ))}
                 <span className="jk-pill bg-[var(--bg-subtle)] ms-1">M = {formatCleanNumber(memory, 6)}</span>
                 <span className="jk-pill bg-[var(--bg-subtle)]">Ans = {formatCleanNumber(ans, 6)}</span>
@@ -197,8 +197,8 @@ export default function BatchM52UiA({ tool, initialFile, onClearInitialFile }: T
               <div className="flex flex-wrap items-center gap-1">
                 <button type="button" onClick={() => setMemory(0)} className="px-2 py-1 text-xs font-mono-jk font-bold bg-[var(--bg-subtle)] jk-tactile-sm cursor-pointer" style={{ borderRadius: 'var(--radius-sm)' }}>MC</button>
                 <button type="button" onClick={() => appendToken(formatCleanNumber(memory, 10))} className="px-2 py-1 text-xs font-mono-jk font-bold bg-[var(--bg-subtle)] jk-tactile-sm cursor-pointer" style={{ borderRadius: 'var(--radius-sm)' }}>MR</button>
-                <button type="button" onClick={() => { if (sciState?.data) setMemory((m) => m + sciState.data!.value); }} className="px-2 py-1 text-xs font-mono-jk font-bold bg-[var(--accent-mint)] text-[#111111] jk-tactile-sm cursor-pointer" style={{ borderRadius: 'var(--radius-sm)' }}>M+</button>
-                <button type="button" onClick={() => { if (sciState?.data) setMemory((m) => m - sciState.data!.value); }} className="px-2 py-1 text-xs font-mono-jk font-bold bg-[var(--accent-coral)] text-[#111111] jk-tactile-sm cursor-pointer" style={{ borderRadius: 'var(--radius-sm)' }}>M-</button>
+                <button type="button" onClick={() => { if (sciState?.data) setMemory((m) => m + sciState.data!.value); }} className="px-2 py-1 text-xs font-mono-jk font-bold bg-[var(--accent-success)] text-[#111111] jk-tactile-sm cursor-pointer" style={{ borderRadius: 'var(--radius-sm)' }}>M+</button>
+                <button type="button" onClick={() => { if (sciState?.data) setMemory((m) => m - sciState.data!.value); }} className="px-2 py-1 text-xs font-mono-jk font-bold bg-[var(--accent-danger)] text-[#111111] jk-tactile-sm cursor-pointer" style={{ borderRadius: 'var(--radius-sm)' }}>M-</button>
               </div>
             </div>
             <div className="space-y-2">
@@ -209,12 +209,12 @@ export default function BatchM52UiA({ tool, initialFile, onClearInitialFile }: T
                 <button type="button" onClick={() => setExpr('')} aria-label="Clear expression" className="px-3 font-mono-jk text-xs font-extrabold bg-[var(--surface)] jk-tactile-sm cursor-pointer" style={{ borderRadius: 'var(--radius-sm)' }}>CE</button>
               </div>
             </div>
-            <div data-testid="m52-primary-output" className="p-4 jk-surface bg-[var(--accent-yellow)] text-[#111111] flex flex-wrap items-center justify-between gap-2">
+            <div data-testid="m52-primary-output" className="p-4 jk-surface bg-[var(--accent-primary)] text-[#111111] flex flex-wrap items-center justify-between gap-2">
               <div>
                 <div className="font-mono-jk text-[11px] font-extrabold uppercase">Result ({angleMode})</div>
                 <div className="font-mono-jk text-2xl sm:text-3xl font-extrabold break-all">{sciState?.data ? sciState.data.formatted : '—'}</div>
               </div>
-              {sciState?.data && <span className="font-mono-jk text-xs font-bold bg-[var(--surface)] text-[var(--ink)] px-2 py-1 border-2 border-[#111111] rounded">Sci: {sciState.data.scientific}</span>}
+              {sciState?.data && <span className="font-mono-jk text-xs font-bold bg-[var(--surface)] text-[var(--ink)] px-2 py-1 border border-[var(--line-strong)] rounded">Sci: {sciState.data.scientific}</span>}
             </div>
             {sciState?.error && <M52ErrorBox message={sciState.error} />}
             {isPro && (
@@ -226,7 +226,7 @@ export default function BatchM52UiA({ tool, initialFile, onClearInitialFile }: T
               {keypadBasic.flat().map((keyLabel) => {
                 const isEq = keyLabel === '=';
                 return (
-                  <button key={keyLabel} type="button" onClick={() => (isEq ? commitSciEval() : appendToken(keyLabel))} className={`py-2.5 px-2 text-sm font-mono-jk font-extrabold jk-tactile-sm cursor-pointer ${isEq ? 'bg-[var(--accent-mint)] text-[#111111]' : /^\d|\.$/.test(keyLabel) ? 'bg-[var(--surface)]' : 'bg-[var(--bg-subtle)]'}`} style={{ borderRadius: 'var(--radius-sm)' }}>{keyLabel}</button>
+                  <button key={keyLabel} type="button" onClick={() => (isEq ? commitSciEval() : appendToken(keyLabel))} className={`py-2.5 px-2 text-sm font-mono-jk font-extrabold jk-tactile-sm cursor-pointer ${isEq ? 'bg-[var(--accent-success)] text-[#111111]' : /^\d|\.$/.test(keyLabel) ? 'bg-[var(--surface)]' : 'bg-[var(--bg-subtle)]'}`} style={{ borderRadius: 'var(--radius-sm)' }}>{keyLabel}</button>
                 );
               })}
             </div>
@@ -264,7 +264,7 @@ export default function BatchM52UiA({ tool, initialFile, onClearInitialFile }: T
             </div>
             {slug === 'calorie-calculator' && (
               <div className="inline-flex gap-1.5" role="group" aria-label="Sex">
-                {(['male', 'female'] as const).map((s) => <button key={s} type="button" onClick={() => setSex(s)} className={`px-3 py-1 text-xs font-extrabold uppercase jk-tactile-sm cursor-pointer ${sex === s ? 'bg-[var(--accent-yellow)] text-[#111111]' : 'bg-[var(--surface)]'}`} style={{ borderRadius: 'var(--radius-sm)' }}>{s}</button>)}
+                {(['male', 'female'] as const).map((s) => <button key={s} type="button" onClick={() => setSex(s)} className={`px-3 py-1 text-xs font-extrabold uppercase jk-tactile-sm cursor-pointer ${sex === s ? 'bg-[var(--accent-primary)] text-[#111111]' : 'bg-[var(--surface)]'}`} style={{ borderRadius: 'var(--radius-sm)' }}>{s}</button>)}
               </div>
             )}
           </div>
@@ -289,16 +289,16 @@ export default function BatchM52UiA({ tool, initialFile, onClearInitialFile }: T
           {calState?.error && <M52ErrorBox message={calState.error} />}
           {bmiState?.data && (
             <div data-testid="m52-primary-output" className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-              <div className="p-4 jk-surface bg-[var(--accent-yellow)] text-[#111111]"><div className="font-mono-jk text-[11px] font-extrabold uppercase">Body Mass Index</div><div className="text-3xl font-extrabold font-mono-jk mt-1">{formatCleanNumber(bmiState.data.bmi, 1)}</div><div className="font-mono-jk text-xs font-bold mt-1">{bmiState.data.category}</div></div>
-              <div className="p-4 jk-surface bg-[var(--accent-mint)] text-[#111111]"><div className="font-mono-jk text-[11px] font-extrabold uppercase">Healthy Weight Range</div><div className="text-lg font-extrabold font-mono-jk mt-1">{formatCleanNumber(bmiState.data.healthyMinKg, 1)}–{formatCleanNumber(bmiState.data.healthyMaxKg, 1)} kg</div><div className="font-mono-jk text-xs mt-1">{formatCleanNumber(bmiState.data.healthyMinLb, 1)}–{formatCleanNumber(bmiState.data.healthyMaxLb, 1)} lb</div></div>
+              <div className="p-4 jk-surface bg-[var(--accent-primary)] text-[#111111]"><div className="font-mono-jk text-[11px] font-extrabold uppercase">Body Mass Index</div><div className="text-3xl font-extrabold font-mono-jk mt-1">{formatCleanNumber(bmiState.data.bmi, 1)}</div><div className="font-mono-jk text-xs font-bold mt-1">{bmiState.data.category}</div></div>
+              <div className="p-4 jk-surface bg-[var(--accent-success)] text-[#111111]"><div className="font-mono-jk text-[11px] font-extrabold uppercase">Healthy Weight Range</div><div className="text-lg font-extrabold font-mono-jk mt-1">{formatCleanNumber(bmiState.data.healthyMinKg, 1)}–{formatCleanNumber(bmiState.data.healthyMaxKg, 1)} kg</div><div className="font-mono-jk text-xs mt-1">{formatCleanNumber(bmiState.data.healthyMinLb, 1)}–{formatCleanNumber(bmiState.data.healthyMaxLb, 1)} lb</div></div>
               <div className="p-4 jk-surface"><div className="font-mono-jk text-[11px] font-extrabold uppercase text-[var(--ink-muted)]">BMI Prime</div><div className="text-2xl font-extrabold font-mono-jk mt-1">{formatCleanNumber(bmiState.data.bmiPrime, 2)}</div><div className="font-mono-jk text-xs text-[var(--ink-muted)] mt-1">Ratio to 25.0 upper normal</div></div>
               <div className="p-4 jk-surface"><div className="font-mono-jk text-[11px] font-extrabold uppercase text-[var(--ink-muted)]">Ponderal Index</div><div className="text-2xl font-extrabold font-mono-jk mt-1">{formatCleanNumber(bmiState.data.ponderalIndex, 2)}</div><div className="font-mono-jk text-xs text-[var(--ink-muted)] mt-1">kg / m³</div></div>
             </div>
           )}
           {calState?.data && (
             <div data-testid="m52-primary-output" className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-              <div className="p-4 jk-surface bg-[var(--accent-yellow)] text-[#111111]"><div className="font-mono-jk text-[11px] font-extrabold uppercase">Maintenance (TDEE)</div><div className="text-2xl font-extrabold font-mono-jk mt-1">{Math.round(calState.data.tdee)} kcal/day</div><div className="font-mono-jk text-xs mt-1">BMR: {Math.round(calState.data.bmr)} kcal</div></div>
-              <div className="p-4 jk-surface bg-[var(--accent-mint)] text-[#111111]"><div className="font-mono-jk text-[11px] font-extrabold uppercase">Fat Loss Targets</div><div className="font-mono-jk text-sm font-extrabold mt-1">Mild (−0.25kg/wk): {Math.round(calState.data.mildLoss)}</div><div className="font-mono-jk text-sm font-extrabold">Standard (−0.5kg/wk): {Math.round(calState.data.standardLoss)}</div></div>
+              <div className="p-4 jk-surface bg-[var(--accent-primary)] text-[#111111]"><div className="font-mono-jk text-[11px] font-extrabold uppercase">Maintenance (TDEE)</div><div className="text-2xl font-extrabold font-mono-jk mt-1">{Math.round(calState.data.tdee)} kcal/day</div><div className="font-mono-jk text-xs mt-1">BMR: {Math.round(calState.data.bmr)} kcal</div></div>
+              <div className="p-4 jk-surface bg-[var(--accent-success)] text-[#111111]"><div className="font-mono-jk text-[11px] font-extrabold uppercase">Fat Loss Targets</div><div className="font-mono-jk text-sm font-extrabold mt-1">Mild (−0.25kg/wk): {Math.round(calState.data.mildLoss)}</div><div className="font-mono-jk text-sm font-extrabold">Standard (−0.5kg/wk): {Math.round(calState.data.standardLoss)}</div></div>
               <div className="p-4 jk-surface"><div className="font-mono-jk text-[11px] font-extrabold uppercase text-[var(--ink-muted)]">Weight Gain Targets</div><div className="font-mono-jk text-sm font-extrabold mt-1">Mild (+0.25kg/wk): {Math.round(calState.data.mildGain)}</div><div className="font-mono-jk text-sm font-extrabold">Lean (+0.5kg/wk): {Math.round(calState.data.standardGain)}</div></div>
               <div className="p-4 jk-surface"><div className="font-mono-jk text-[11px] font-extrabold uppercase text-[var(--ink-muted)]">Balanced Macros (30/40/30)</div><div className="font-mono-jk text-xs font-bold mt-1 space-y-0.5"><div>Protein: {calState.data.macrosBalanced.proteinG}g</div><div>Carbs: {calState.data.macrosBalanced.carbsG}g</div><div>Fat: {calState.data.macrosBalanced.fatG}g</div></div></div>
             </div>
@@ -344,8 +344,8 @@ export default function BatchM52UiA({ tool, initialFile, onClearInitialFile }: T
           {paceState?.data && (
             <>
               <div data-testid="m52-primary-output" className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-                <div className="p-4 jk-surface bg-[var(--accent-yellow)] text-[#111111]"><div className="font-mono-jk text-[11px] font-extrabold uppercase">Pace / km</div><div className="text-2xl font-extrabold font-mono-jk mt-1">{formatDurationSeconds(paceState.data.paceSecPerKm)}</div></div>
-                <div className="p-4 jk-surface bg-[var(--accent-mint)] text-[#111111]"><div className="font-mono-jk text-[11px] font-extrabold uppercase">Pace / mile</div><div className="text-2xl font-extrabold font-mono-jk mt-1">{formatDurationSeconds(paceState.data.paceSecPerMile)}</div></div>
+                <div className="p-4 jk-surface bg-[var(--accent-primary)] text-[#111111]"><div className="font-mono-jk text-[11px] font-extrabold uppercase">Pace / km</div><div className="text-2xl font-extrabold font-mono-jk mt-1">{formatDurationSeconds(paceState.data.paceSecPerKm)}</div></div>
+                <div className="p-4 jk-surface bg-[var(--accent-success)] text-[#111111]"><div className="font-mono-jk text-[11px] font-extrabold uppercase">Pace / mile</div><div className="text-2xl font-extrabold font-mono-jk mt-1">{formatDurationSeconds(paceState.data.paceSecPerMile)}</div></div>
                 <div className="p-4 jk-surface"><div className="font-mono-jk text-[11px] font-extrabold uppercase text-[var(--ink-muted)]">Speed</div><div className="text-xl font-extrabold font-mono-jk mt-1">{formatCleanNumber(paceState.data.speedKph, 2)} km/h</div><div className="font-mono-jk text-xs text-[var(--ink-muted)]">{formatCleanNumber(paceState.data.speedMph, 2)} mph</div></div>
                 <div className="p-4 jk-surface"><div className="font-mono-jk text-[11px] font-extrabold uppercase text-[var(--ink-muted)]">Finish Time</div><div className="text-xl font-extrabold font-mono-jk mt-1">{formatDurationSeconds(paceState.data.totalSeconds)}</div><div className="font-mono-jk text-xs text-[var(--ink-muted)]">{formatCleanNumber(paceState.data.distanceKm, 2)} km</div></div>
               </div>
@@ -372,7 +372,7 @@ export default function BatchM52UiA({ tool, initialFile, onClearInitialFile }: T
           {slug === 'proportion-calculator' && (
             <div className="flex flex-wrap items-center gap-1.5">
               <span className="font-mono-jk text-xs font-extrabold uppercase me-1">Solve for:</span>
-              {(['A', 'B', 'C', 'D'] as const).map((t) => <button key={t} type="button" onClick={() => setPropTarget(t)} className={`px-3 py-1 text-xs font-mono-jk font-extrabold jk-tactile-sm cursor-pointer ${propTarget === t ? 'bg-[var(--accent-yellow)] text-[#111111]' : 'bg-[var(--surface)]'}`} style={{ borderRadius: 'var(--radius-sm)' }}>{t}</button>)}
+              {(['A', 'B', 'C', 'D'] as const).map((t) => <button key={t} type="button" onClick={() => setPropTarget(t)} className={`px-3 py-1 text-xs font-mono-jk font-extrabold jk-tactile-sm cursor-pointer ${propTarget === t ? 'bg-[var(--accent-primary)] text-[#111111]' : 'bg-[var(--surface)]'}`} style={{ borderRadius: 'var(--radius-sm)' }}>{t}</button>)}
             </div>
           )}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
@@ -395,14 +395,14 @@ export default function BatchM52UiA({ tool, initialFile, onClearInitialFile }: T
           {(pctState?.error || pctChangeState?.error || aspectState?.error || ratioState?.error || propState?.error) && <M52ErrorBox message={(pctState?.error || pctChangeState?.error || aspectState?.error || ratioState?.error || propState?.error)!} />}
           {pctState?.data && (
             <div data-testid="m52-primary-output" className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <div className="p-4 jk-surface bg-[var(--accent-yellow)] text-[#111111]"><div className="font-mono-jk text-[11px] font-extrabold uppercase">Result</div><div className="text-2xl font-extrabold font-mono-jk mt-1">{formatCleanNumber(pctState.data.primaryValue, 6)}{pctMode === 'whatPercent' ? '%' : ''}</div><div className="font-mono-jk text-xs mt-1">{pctState.data.summary}</div></div>
+              <div className="p-4 jk-surface bg-[var(--accent-primary)] text-[#111111]"><div className="font-mono-jk text-[11px] font-extrabold uppercase">Result</div><div className="text-2xl font-extrabold font-mono-jk mt-1">{formatCleanNumber(pctState.data.primaryValue, 6)}{pctMode === 'whatPercent' ? '%' : ''}</div><div className="font-mono-jk text-xs mt-1">{pctState.data.summary}</div></div>
               <div className="p-4 jk-surface"><div className="font-mono-jk text-[11px] font-extrabold uppercase text-[var(--ink-muted)]">Added (+%)</div><div className="text-xl font-extrabold font-mono-jk mt-1">{formatCleanNumber(pctState.data.addedValue, 6)}</div></div>
               <div className="p-4 jk-surface"><div className="font-mono-jk text-[11px] font-extrabold uppercase text-[var(--ink-muted)]">Subtracted (−%)</div><div className="text-xl font-extrabold font-mono-jk mt-1">{formatCleanNumber(pctState.data.subtractedValue, 6)}</div></div>
             </div>
           )}
           {pctChangeState?.data && (
             <div data-testid="m52-primary-output" className="grid grid-cols-1 sm:grid-cols-4 gap-3">
-              <div className="p-4 jk-surface bg-[var(--accent-yellow)] text-[#111111]"><div className="font-mono-jk text-[11px] font-extrabold uppercase">Percentage Change</div><div className="text-2xl font-extrabold font-mono-jk mt-1">{pctChangeState.data.percentChange > 0 ? '+' : ''}{formatCleanNumber(pctChangeState.data.percentChange, 4)}%</div><div className="font-mono-jk text-xs mt-1 capitalize">{pctChangeState.data.direction}</div></div>
+              <div className="p-4 jk-surface bg-[var(--accent-primary)] text-[#111111]"><div className="font-mono-jk text-[11px] font-extrabold uppercase">Percentage Change</div><div className="text-2xl font-extrabold font-mono-jk mt-1">{pctChangeState.data.percentChange > 0 ? '+' : ''}{formatCleanNumber(pctChangeState.data.percentChange, 4)}%</div><div className="font-mono-jk text-xs mt-1 capitalize">{pctChangeState.data.direction}</div></div>
               <div className="p-4 jk-surface"><div className="font-mono-jk text-[11px] font-extrabold uppercase text-[var(--ink-muted)]">Absolute Delta</div><div className="text-xl font-extrabold font-mono-jk mt-1">{formatCleanNumber(pctChangeState.data.absoluteChange, 6)}</div></div>
               <div className="p-4 jk-surface"><div className="font-mono-jk text-[11px] font-extrabold uppercase text-[var(--ink-muted)]">Multiplier</div><div className="text-xl font-extrabold font-mono-jk mt-1">{formatCleanNumber(pctChangeState.data.multiplier, 6)}×</div></div>
               <div className="p-4 jk-surface"><div className="font-mono-jk text-[11px] font-extrabold uppercase text-[var(--ink-muted)]">Symmetric Diff</div><div className="text-xl font-extrabold font-mono-jk mt-1">{formatCleanNumber(pctChangeState.data.symmetricDifference, 4)}%</div></div>
@@ -410,23 +410,23 @@ export default function BatchM52UiA({ tool, initialFile, onClearInitialFile }: T
           )}
           {aspectState?.data && (
             <div data-testid="m52-primary-output" className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-              <div className="p-4 jk-surface bg-[var(--accent-yellow)] text-[#111111]"><div className="font-mono-jk text-[11px] font-extrabold uppercase">Simplified Ratio</div><div className="text-2xl font-extrabold font-mono-jk mt-1">{aspectState.data.simplified}</div><div className="font-mono-jk text-xs mt-1">{aspectState.data.commonMatch}</div></div>
+              <div className="p-4 jk-surface bg-[var(--accent-primary)] text-[#111111]"><div className="font-mono-jk text-[11px] font-extrabold uppercase">Simplified Ratio</div><div className="text-2xl font-extrabold font-mono-jk mt-1">{aspectState.data.simplified}</div><div className="font-mono-jk text-xs mt-1">{aspectState.data.commonMatch}</div></div>
               <div className="p-4 jk-surface"><div className="font-mono-jk text-[11px] font-extrabold uppercase text-[var(--ink-muted)]">Decimal & Orientation</div><div className="text-xl font-extrabold font-mono-jk mt-1">{formatCleanNumber(aspectState.data.decimalRatio, 4)}:1</div><div className="font-mono-jk text-xs text-[var(--ink-muted)]">{aspectState.data.orientation}</div></div>
-              <div className="p-4 jk-surface bg-[var(--accent-mint)] text-[#111111] sm:col-span-2"><div className="font-mono-jk text-[11px] font-extrabold uppercase">Locked Scaled Size</div><div className="text-xl font-extrabold font-mono-jk mt-1">{aspectState.data.scaledWidth && aspectState.data.scaledHeight ? `${formatCleanNumber(aspectState.data.scaledWidth, 2)} × ${formatCleanNumber(aspectState.data.scaledHeight, 2)}` : 'Enter target width or height'}</div></div>
+              <div className="p-4 jk-surface bg-[var(--accent-success)] text-[#111111] sm:col-span-2"><div className="font-mono-jk text-[11px] font-extrabold uppercase">Locked Scaled Size</div><div className="text-xl font-extrabold font-mono-jk mt-1">{aspectState.data.scaledWidth && aspectState.data.scaledHeight ? `${formatCleanNumber(aspectState.data.scaledWidth, 2)} × ${formatCleanNumber(aspectState.data.scaledHeight, 2)}` : 'Enter target width or height'}</div></div>
             </div>
           )}
           {ratioState?.data && (
             <div data-testid="m52-primary-output" className="space-y-3">
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <div className="p-4 jk-surface bg-[var(--accent-yellow)] text-[#111111]"><div className="font-mono-jk text-[11px] font-extrabold uppercase">Simplified Ratio</div><div className="text-2xl font-extrabold font-mono-jk mt-1">{ratioState.data.simplifiedLabel}</div><div className="font-mono-jk text-xs mt-1">A/B = {formatCleanNumber(ratioState.data.decimalValue, 6)}</div></div>
+                <div className="p-4 jk-surface bg-[var(--accent-primary)] text-[#111111]"><div className="font-mono-jk text-[11px] font-extrabold uppercase">Simplified Ratio</div><div className="text-2xl font-extrabold font-mono-jk mt-1">{ratioState.data.simplifiedLabel}</div><div className="font-mono-jk text-xs mt-1">A/B = {formatCleanNumber(ratioState.data.decimalValue, 6)}</div></div>
                 <div className="p-4 jk-surface"><div className="font-mono-jk text-[11px] font-extrabold uppercase text-[var(--ink-muted)]">Share Percentages</div><div className="font-mono-jk text-sm font-extrabold mt-1">A: {formatCleanNumber(ratioState.data.percentA, 2)}% · B: {formatCleanNumber(ratioState.data.percentB, 2)}%</div></div>
-                <div className="p-4 jk-surface bg-[var(--accent-mint)] text-[#111111]"><div className="font-mono-jk text-[11px] font-extrabold uppercase">Proportional Split</div><div className="font-mono-jk text-sm font-extrabold mt-1">{ratioState.data.shareA !== null ? `A = ${formatCleanNumber(ratioState.data.shareA, 4)} · B = ${formatCleanNumber(ratioState.data.shareB!, 4)}` : 'Enter total above'}</div></div>
+                <div className="p-4 jk-surface bg-[var(--accent-success)] text-[#111111]"><div className="font-mono-jk text-[11px] font-extrabold uppercase">Proportional Split</div><div className="font-mono-jk text-sm font-extrabold mt-1">{ratioState.data.shareA !== null ? `A = ${formatCleanNumber(ratioState.data.shareA, 4)} · B = ${formatCleanNumber(ratioState.data.shareB!, 4)}` : 'Enter total above'}</div></div>
               </div>
               <div className="flex flex-wrap gap-2">{ratioState.data.equivalents.map((eq) => <span key={eq.factor} className="jk-pill bg-[var(--bg-subtle)]">×{eq.factor}: {eq.a} : {eq.b}</span>)}</div>
             </div>
           )}
           {propState?.data && (
-            <div data-testid="m52-primary-output" className="p-4 jk-surface bg-[var(--accent-yellow)] text-[#111111] space-y-1">
+            <div data-testid="m52-primary-output" className="p-4 jk-surface bg-[var(--accent-primary)] text-[#111111] space-y-1">
               <div className="font-mono-jk text-xs font-extrabold uppercase">Solved {propState.data.target} ({formatCleanNumber(propState.data.a, 4)} / {formatCleanNumber(propState.data.b, 4)} = {formatCleanNumber(propState.data.c, 4)} / {formatCleanNumber(propState.data.d, 4)})</div>
               <div className="text-3xl font-extrabold font-mono-jk">{propState.data.target} = {formatCleanNumber(propState.data.solvedValue, 8)}</div>
               <div className="font-mono-jk text-xs font-bold">{propState.data.steps}</div>

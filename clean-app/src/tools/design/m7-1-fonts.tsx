@@ -37,7 +37,7 @@ function FontPairingPanel() {
               onClick={() => setMood(m)}
               className="px-3 py-1 text-xs font-extrabold uppercase jk-tactile-sm cursor-pointer"
               style={{
-                backgroundColor: mood === m ? 'var(--accent-yellow)' : 'var(--surface)',
+                backgroundColor: mood === m ? 'var(--accent-primary)' : 'var(--surface)',
                 color: mood === m ? '#111111' : 'var(--ink)',
                 borderRadius: 'var(--radius-sm)'
               }}
@@ -118,7 +118,7 @@ function FontInspectorPanel({
         <button
           type="button"
           onClick={() => fileRef.current?.click()}
-          className="px-3 py-1.5 text-xs font-extrabold bg-[var(--accent-yellow)] text-[#111111] jk-tactile-sm cursor-pointer"
+          className="px-3 py-1.5 text-xs font-extrabold bg-[var(--accent-primary)] text-[#111111] jk-tactile-sm cursor-pointer"
           style={{ borderRadius: 'var(--radius-sm)' }}
         >
           Open Font (.ttf / .otf / .woff)
@@ -126,7 +126,7 @@ function FontInspectorPanel({
         <button
           type="button"
           onClick={() => inspectBytes(createSampleSfntFont(), 'leelkit-specimen.ttf')}
-          className="px-3 py-1.5 text-xs font-extrabold bg-[var(--accent-mint)] text-[#111111] jk-tactile-sm cursor-pointer"
+          className="px-3 py-1.5 text-xs font-extrabold bg-[var(--accent-success)] text-[#111111] jk-tactile-sm cursor-pointer"
           style={{ borderRadius: 'var(--radius-sm)' }}
         >
           Load Sample Font
@@ -169,7 +169,7 @@ function FontInspectorPanel({
               <div className="text-xs font-extrabold uppercase tracking-wider text-[var(--ink-muted)] mb-2">Table Directory</div>
               <table className="w-full text-left font-mono-jk text-xs">
                 <thead>
-                  <tr className="border-b-2 border-[var(--ink)]">
+                  <tr className="border-b-2 border-[var(--line)]">
                     <th className="py-1.5 pr-3">Tag</th>
                     <th className="py-1.5 pr-3">Offset</th>
                     <th className="py-1.5 pr-3">Length</th>

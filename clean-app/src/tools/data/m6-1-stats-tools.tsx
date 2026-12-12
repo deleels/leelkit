@@ -211,7 +211,7 @@ export function StatsDataTools({ tool, initialFile, onClearInitialFile }: ToolCo
               type="button"
               onClick={() => void handleCopy()}
               disabled={!reportJson}
-              className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold bg-[var(--accent-yellow)] text-[#111111] jk-tactile-sm cursor-pointer disabled:opacity-45"
+              className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold bg-[var(--accent-primary)] text-[#111111] jk-tactile-sm cursor-pointer disabled:opacity-45"
               style={{ borderRadius: 'var(--radius-sm)' }}
             >
               {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
@@ -221,7 +221,7 @@ export function StatsDataTools({ tool, initialFile, onClearInitialFile }: ToolCo
               type="button"
               onClick={handleDownload}
               disabled={!reportJson}
-              className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold bg-[var(--accent-mint)] text-[#111111] jk-tactile-sm cursor-pointer disabled:opacity-45"
+              className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold bg-[var(--accent-success)] text-[#111111] jk-tactile-sm cursor-pointer disabled:opacity-45"
               style={{ borderRadius: 'var(--radius-sm)' }}
             >
               <Download className="w-3.5 h-3.5" />
@@ -278,7 +278,7 @@ export function StatsDataTools({ tool, initialFile, onClearInitialFile }: ToolCo
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
                 <div className="jk-surface p-4 space-y-2">
                   <h3 className="text-xs font-extrabold uppercase font-mono-jk">Distribution Histogram</h3>
-                  <svg viewBox="0 0 460 200" className="w-full h-auto bg-[#ffffff] border-2 border-[#111111] rounded" role="img" aria-label="Histogram">
+                  <svg viewBox="0 0 460 200" className="w-full h-auto bg-[#ffffff] border border-[var(--line-strong)] rounded" role="img" aria-label="Histogram">
                     {stats.histogram.map((bin, i) => {
                       const barW = 410 / stats.histogram.length;
                       const h = (bin.count / maxBinCount) * 140;
@@ -298,12 +298,12 @@ export function StatsDataTools({ tool, initialFile, onClearInitialFile }: ToolCo
                 <div className="jk-surface p-4 space-y-2 font-mono-jk text-xs">
                   <h3 className="font-extrabold uppercase">Quartiles, Fences &amp; Outliers</h3>
                   <div className="grid grid-cols-2 gap-2">
-                    <div className="p-2 bg-[var(--bg-subtle)] border border-[var(--ink)] rounded">Min / Max: <strong>{fmtNum(stats.min)} .. {fmtNum(stats.max)}</strong></div>
-                    <div className="p-2 bg-[var(--bg-subtle)] border border-[var(--ink)] rounded">Geometric Mean: <strong>{fmtNum(stats.geometricMean)}</strong></div>
-                    <div className="p-2 bg-[var(--bg-subtle)] border border-[var(--ink)] rounded">Lower Fence: <strong>{fmtNum(stats.lowerFence)}</strong></div>
-                    <div className="p-2 bg-[var(--bg-subtle)] border border-[var(--ink)] rounded">Upper Fence: <strong>{fmtNum(stats.upperFence)}</strong></div>
+                    <div className="p-2 bg-[var(--bg-subtle)] border border-[var(--line)] rounded">Min / Max: <strong>{fmtNum(stats.min)} .. {fmtNum(stats.max)}</strong></div>
+                    <div className="p-2 bg-[var(--bg-subtle)] border border-[var(--line)] rounded">Geometric Mean: <strong>{fmtNum(stats.geometricMean)}</strong></div>
+                    <div className="p-2 bg-[var(--bg-subtle)] border border-[var(--line)] rounded">Lower Fence: <strong>{fmtNum(stats.lowerFence)}</strong></div>
+                    <div className="p-2 bg-[var(--bg-subtle)] border border-[var(--line)] rounded">Upper Fence: <strong>{fmtNum(stats.upperFence)}</strong></div>
                   </div>
-                  <div className="p-2.5 bg-[var(--accent-yellow)]/45 text-[var(--ink)] dark:bg-[var(--accent-yellow)] dark:text-[#111111] border border-[var(--ink)] rounded">
+                  <div className="p-2.5 bg-[var(--accent-primary)]/45 text-[var(--ink)] dark:bg-[var(--accent-primary)] dark:text-[#111111] border border-[var(--line)] rounded">
                     <strong>Tukey Outliers (1.5×IQR):</strong>{' '}
                     {stats.outliers.length > 0 ? stats.outliers.join(', ') : 'None detected'}
                   </div>
@@ -347,21 +347,21 @@ export function StatsDataTools({ tool, initialFile, onClearInitialFile }: ToolCo
                 <table className="w-full border-collapse font-mono-jk text-xs">
                   <thead>
                     <tr className="bg-[var(--bg-subtle)]">
-                      <th className="p-2 text-start border border-[var(--ink)]">#</th>
-                      <th className="p-2 text-end border border-[var(--ink)]">Value (x)</th>
-                      <th className="p-2 text-end border border-[var(--ink)]">Deviation (x - μ)</th>
-                      <th className="p-2 text-end border border-[var(--ink)]">Squared (x - μ)²</th>
-                      <th className="p-2 text-end border border-[var(--ink)]">Z-Score</th>
+                      <th className="p-2 text-start border border-[var(--line)]">#</th>
+                      <th className="p-2 text-end border border-[var(--line)]">Value (x)</th>
+                      <th className="p-2 text-end border border-[var(--line)]">Deviation (x - μ)</th>
+                      <th className="p-2 text-end border border-[var(--line)]">Squared (x - μ)²</th>
+                      <th className="p-2 text-end border border-[var(--line)]">Z-Score</th>
                     </tr>
                   </thead>
                   <tbody>
                     {stdDetails.rows.map((r) => (
                       <tr key={r.index}>
-                        <td className="p-2 border border-[var(--ink)]/30">{r.index}</td>
-                        <td className="p-2 border border-[var(--ink)]/30 text-end font-bold">{r.value}</td>
-                        <td className="p-2 border border-[var(--ink)]/30 text-end">{fmtNum(r.deviation)}</td>
-                        <td className="p-2 border border-[var(--ink)]/30 text-end">{fmtNum(r.squaredDeviation)}</td>
-                        <td className="p-2 border border-[var(--ink)]/30 text-end">{fmtNum(r.zScore)}</td>
+                        <td className="p-2 border border-[var(--line)]/30">{r.index}</td>
+                        <td className="p-2 border border-[var(--line)]/30 text-end font-bold">{r.value}</td>
+                        <td className="p-2 border border-[var(--line)]/30 text-end">{fmtNum(r.deviation)}</td>
+                        <td className="p-2 border border-[var(--line)]/30 text-end">{fmtNum(r.squaredDeviation)}</td>
+                        <td className="p-2 border border-[var(--line)]/30 text-end">{fmtNum(r.zScore)}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -410,15 +410,15 @@ export function StatsDataTools({ tool, initialFile, onClearInitialFile }: ToolCo
                 </div>
 
                 <div className="grid grid-cols-2 gap-3 font-mono-jk">
-                  <div className="p-3 bg-[var(--accent-lime)] text-[#111111] border-2 border-[#111111] rounded">
+                  <div className="p-3 bg-[var(--accent-lime)] text-[#111111] border border-[var(--line-strong)] rounded">
                     <div className="text-[10px] font-bold uppercase">P{targetPercentile} Value</div>
                     <div className="text-2xl font-extrabold">{fmtNum(customPercentileVal)}</div>
                   </div>
-                  <div className="p-3 bg-[var(--bg-subtle)] border-2 border-[var(--ink)] rounded">
+                  <div className="p-3 bg-[var(--bg-subtle)] border border-[var(--line-strong)] rounded">
                     <div className="text-[10px] font-bold uppercase text-[var(--ink-muted)]">IQR (Q3 - Q1)</div>
                     <div className="text-xl font-extrabold">{fmtNum(stats.iqr)}</div>
                   </div>
-                  <div className="col-span-2 p-3 bg-[var(--surface)] border-2 border-[var(--ink)] rounded flex items-center justify-between gap-2">
+                  <div className="col-span-2 p-3 bg-[var(--surface)] border border-[var(--line-strong)] rounded flex items-center justify-between gap-2">
                     <label className="text-xs font-bold flex items-center gap-2">
                       <span>Rank of value:</span>
                       <input type="number" value={lookupValue} onChange={(e) => setLookupValue(e.target.value)} className="jk-input py-1 px-2 text-xs w-24" />
@@ -434,7 +434,7 @@ export function StatsDataTools({ tool, initialFile, onClearInitialFile }: ToolCo
                 <h3 className="text-xs font-extrabold uppercase font-mono-jk mb-2">Percentile Reference Table</h3>
                 <div className="grid grid-cols-3 sm:grid-cols-5 lg:grid-cols-9 gap-2 font-mono-jk text-xs">
                   {[1, 5, 10, 25, 50, 75, 90, 95, 99].map((p) => (
-                    <div key={p} className="p-2 bg-[var(--bg-subtle)] border border-[var(--ink)] rounded text-center">
+                    <div key={p} className="p-2 bg-[var(--bg-subtle)] border border-[var(--line)] rounded text-center">
                       <div className="text-[10px] text-[var(--ink-muted)] font-bold">P{p}</div>
                       <div className="font-extrabold">{fmtNum(stats.percentiles[p])}</div>
                     </div>

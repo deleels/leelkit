@@ -75,27 +75,27 @@ export function WorkbenchInspector(props: WorkbenchInspectorProps) {
         </h2>
         {isCsvStudio && csvProfile && csvCheck && csvParsed ? (
           <div className="grid grid-cols-2 gap-2 font-mono-jk text-xs">
-            <div className="p-2 bg-[var(--bg-subtle)] rounded border border-[var(--ink)]">
+            <div className="p-2 bg-[var(--bg-subtle)] rounded border border-[var(--line)]">
               <div className="text-[10px] text-[var(--ink-muted)]">STATUS</div>
               <div className="font-extrabold">{csvCheck.valid ? 'VALID CSV' : `${csvCheck.errors.length} ERR`}</div>
             </div>
-            <div className="p-2 bg-[var(--bg-subtle)] rounded border border-[var(--ink)]">
+            <div className="p-2 bg-[var(--bg-subtle)] rounded border border-[var(--line)]">
               <div className="text-[10px] text-[var(--ink-muted)]">SIZE</div>
               <div className="font-extrabold">{formatByteSize(csvProfile.byteSize)}</div>
             </div>
-            <div className="p-2 bg-[var(--bg-subtle)] rounded border border-[var(--ink)]">
+            <div className="p-2 bg-[var(--bg-subtle)] rounded border border-[var(--line)]">
               <div className="text-[10px] text-[var(--ink-muted)]">ROWS</div>
               <div className="font-extrabold">{csvProfile.rowCount}</div>
             </div>
-            <div className="p-2 bg-[var(--bg-subtle)] rounded border border-[var(--ink)]">
+            <div className="p-2 bg-[var(--bg-subtle)] rounded border border-[var(--line)]">
               <div className="text-[10px] text-[var(--ink-muted)]">COLUMNS</div>
               <div className="font-extrabold">{csvProfile.colCount}</div>
             </div>
-            <div className="p-2 bg-[var(--bg-subtle)] rounded border border-[var(--ink)]">
+            <div className="p-2 bg-[var(--bg-subtle)] rounded border border-[var(--line)]">
               <div className="text-[10px] text-[var(--ink-muted)]">NULLS</div>
               <div className="font-extrabold">{csvProfile.nullCells}</div>
             </div>
-            <div className="p-2 bg-[var(--bg-subtle)] rounded border border-[var(--ink)]">
+            <div className="p-2 bg-[var(--bg-subtle)] rounded border border-[var(--line)]">
               <div className="text-[10px] text-[var(--ink-muted)]">DELIMITER</div>
               <div className="font-extrabold truncate">{encodeDelimiterLabel(csvParsed.delimiter)}</div>
             </div>
@@ -103,30 +103,30 @@ export function WorkbenchInspector(props: WorkbenchInspectorProps) {
         ) : jsonCheck ? (
           <div className="grid grid-cols-2 gap-2 font-mono-jk text-xs">
             <div
-              className={`p-2 rounded border border-[var(--ink)] ${
-                jsonCheck.valid ? 'bg-[var(--accent-mint)] text-[#111111]' : 'bg-[var(--accent-coral)] text-[#111111]'
+              className={`p-2 rounded border border-[var(--line)] ${
+                jsonCheck.valid ? 'bg-[var(--accent-success)] text-[#111111]' : 'bg-[var(--accent-danger)] text-[#111111]'
               }`}
             >
               <div className="text-[10px] font-bold">STATUS</div>
               <div className="font-extrabold">{jsonCheck.valid ? 'VALID' : 'INVALID'}</div>
             </div>
-            <div className="p-2 bg-[var(--bg-subtle)] rounded border border-[var(--ink)]">
+            <div className="p-2 bg-[var(--bg-subtle)] rounded border border-[var(--line)]">
               <div className="text-[10px] text-[var(--ink-muted)]">SIZE</div>
               <div className="font-extrabold">{formatByteSize(jsonCheck.metrics.byteSize)}</div>
             </div>
-            <div className="p-2 bg-[var(--bg-subtle)] rounded border border-[var(--ink)]">
+            <div className="p-2 bg-[var(--bg-subtle)] rounded border border-[var(--line)]">
               <div className="text-[10px] text-[var(--ink-muted)]">LINES</div>
               <div className="font-extrabold">{jsonCheck.metrics.lineCount}</div>
             </div>
-            <div className="p-2 bg-[var(--bg-subtle)] rounded border border-[var(--ink)]">
+            <div className="p-2 bg-[var(--bg-subtle)] rounded border border-[var(--line)]">
               <div className="text-[10px] text-[var(--ink-muted)]">NODES</div>
               <div className="font-extrabold">{jsonCheck.metrics.nodeCount}</div>
             </div>
-            <div className="p-2 bg-[var(--bg-subtle)] rounded border border-[var(--ink)]">
+            <div className="p-2 bg-[var(--bg-subtle)] rounded border border-[var(--line)]">
               <div className="text-[10px] text-[var(--ink-muted)]">DEPTH</div>
               <div className="font-extrabold">{jsonCheck.metrics.maxDepth}</div>
             </div>
-            <div className="p-2 bg-[var(--bg-subtle)] rounded border border-[var(--ink)]">
+            <div className="p-2 bg-[var(--bg-subtle)] rounded border border-[var(--line)]">
               <div className="text-[10px] text-[var(--ink-muted)]">KEYS</div>
               <div className="font-extrabold">{jsonCheck.metrics.keyCount}</div>
             </div>
@@ -192,7 +192,7 @@ export function WorkbenchInspector(props: WorkbenchInspectorProps) {
               <button
                 type="button"
                 onClick={() => onApplyCsvAction('rfc')}
-                className="py-1.5 px-2 text-xs font-extrabold bg-[var(--accent-sky)] text-[#111111] jk-tactile-sm cursor-pointer"
+                className="py-1.5 px-2 text-xs font-extrabold bg-[var(--accent-info)] text-[#111111] jk-tactile-sm cursor-pointer"
                 style={{ borderRadius: 'var(--radius-sm)' }}
               >
                 Normalize
@@ -249,7 +249,7 @@ export function WorkbenchInspector(props: WorkbenchInspectorProps) {
               <button
                 type="button"
                 onClick={() => onApplyJsonFormat('min', sortKeys)}
-                className="py-1.5 px-2 text-xs font-extrabold bg-[var(--accent-sky)] text-[#111111] jk-tactile-sm cursor-pointer"
+                className="py-1.5 px-2 text-xs font-extrabold bg-[var(--accent-info)] text-[#111111] jk-tactile-sm cursor-pointer"
                 style={{ borderRadius: 'var(--radius-sm)' }}
               >
                 Minify
@@ -263,7 +263,7 @@ export function WorkbenchInspector(props: WorkbenchInspectorProps) {
             type="button"
             onClick={onCopy}
             disabled={!canExport}
-            className="inline-flex items-center justify-center gap-1 py-1.5 px-2 text-xs font-extrabold bg-[var(--accent-yellow)] text-[#111111] jk-tactile-sm cursor-pointer disabled:opacity-45"
+            className="inline-flex items-center justify-center gap-1 py-1.5 px-2 text-xs font-extrabold bg-[var(--accent-primary)] text-[#111111] jk-tactile-sm cursor-pointer disabled:opacity-45"
             style={{ borderRadius: 'var(--radius-sm)' }}
           >
             {copied ? <Check className="w-3.5 h-3.5" aria-hidden="true" /> : <Copy className="w-3.5 h-3.5" aria-hidden="true" />}
@@ -273,7 +273,7 @@ export function WorkbenchInspector(props: WorkbenchInspectorProps) {
             type="button"
             onClick={onDownload}
             disabled={!canExport}
-            className="inline-flex items-center justify-center gap-1 py-1.5 px-2 text-xs font-extrabold bg-[var(--accent-mint)] text-[#111111] jk-tactile-sm cursor-pointer disabled:opacity-45"
+            className="inline-flex items-center justify-center gap-1 py-1.5 px-2 text-xs font-extrabold bg-[var(--accent-success)] text-[#111111] jk-tactile-sm cursor-pointer disabled:opacity-45"
             style={{ borderRadius: 'var(--radius-sm)' }}
           >
             <Download className="w-3.5 h-3.5" aria-hidden="true" />

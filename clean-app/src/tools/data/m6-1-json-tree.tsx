@@ -95,7 +95,7 @@ function TreeNode({
           type="button"
           onClick={() => onCopyPath(path)}
           title={`Copy path ${path}`}
-          className="ms-auto opacity-0 group-hover:opacity-100 focus:opacity-100 inline-flex items-center gap-1 px-1.5 py-0.5 text-[10px] font-bold bg-[var(--surface)] border border-[var(--ink)] rounded cursor-pointer"
+          className="ms-auto opacity-0 group-hover:opacity-100 focus:opacity-100 inline-flex items-center gap-1 px-1.5 py-0.5 text-[10px] font-bold bg-[var(--surface)] border border-[var(--line)] rounded cursor-pointer"
         >
           {copiedPath === path ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
           <span>{copiedPath === path ? 'Copied' : path}</span>
