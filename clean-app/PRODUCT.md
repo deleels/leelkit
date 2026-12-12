@@ -20,8 +20,8 @@ Files never leave the device. The app has no accounts, ads or analytics, works o
 
 ## Operating Context
 
-- Two build targets from one codebase in `clean-app/`: a static web app for GitHub Pages or any static host, and a Chrome Manifest V3 extension.
-- The extension icon opens the full app in a new tab (`clean-app/ext/background.js`). There is no popup today.
+- Two build targets from one codebase in this folder: a static web app for GitHub Pages or any static host, and a Chrome Manifest V3 extension.
+- The extension icon opens the full app in a new tab (`ext/background.js`). There is no popup today.
 - Tools are grouped by category: Images, PDF, Data, Developer, Text, Design, Files, Utilities, Media, Business, Security, Social.
 - A tool page shows one tab per mode. Every mode keeps its own URL, such as `/tools/png-to-jpg/`.
 - Navigation: sidebar, home page, category pages, search and a command palette. Favorites and recent tools are stored locally.
@@ -37,12 +37,12 @@ Files never leave the device. The app has no accounts, ads or analytics, works o
 
 ## Brand Commitments
 
-- Name in use: LeelKit. The extension is listed as "LeelKit Offline". Logo files: `clean-app/public/logo.png`, `clean-app/public/icon.svg`.
+- Name in use: LeelKit. The extension is listed as "LeelKit Offline". Logo files: `public/logo.png`, `public/icon.svg`.
 - The overhaul replaces the current neo-brutalist look. The old look is evidence of what to move away from, not a base to polish.
 
 ## Evidence on Hand
 
-- Real tool catalog and copy: `clean-app/src/tools/`, `clean-app/src/tools/groups.ts`, locale files `en.json` and `id.json`.
+- Real tool catalog and copy: `src/tools/`, `src/tools/groups.ts`, locale files `en.json` and `id.json`.
 - No testimonials, user counts, press or benchmarks exist. Do not invent them.
 
 ## Product Principles
