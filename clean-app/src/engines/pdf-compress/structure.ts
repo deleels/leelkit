@@ -113,9 +113,7 @@ function isRecompressible(stream: PDFRawStream, doc: PDFDocument): boolean {
 
 export interface RecompressOptions {
   deflate: Deflate;
-  /** A slower, stronger deflate used for streams up to strongLimit bytes (decoded). */
-  strongDeflate?: Deflate;
-  strongLimit?: number;
+  onProgress?: (done: number, total: number) => void;
 }
 
 /**
@@ -125,20 +123,19 @@ export interface RecompressOptions {
 export async function recompressStreams(doc: PDFDocument, options: RecompressOptions): Promise<number> {
   let saved = 0;
   const ctx = doc.context;
-  for (const [ref, obj] of [...ctx.enumerateIndirectObjects()]) {
-    if (!(obj instanceof PDFRawStream) || !isRecompressible(obj, doc)) continue;
+  const streams = [...ctx.enumerateIndirectObjects()].filter(
+    (e): e is [PDFRef, PDFRawStream] => e[1] instanceof PDFRawStream && isRecompressible(e[1], doc)
+  );
+  for (let i = 0; i < streams.length; i++) {
+    const [ref, obj] = streams[i];
+    if (i % 16 === 0) options.onProgress?.(i + 1, streams.length);
     const decoded = decodeGeneric(obj, doc);
     if (!decoded) continue;
     const filters = filterNames(obj.dict, doc);
     // Predictor parameters only stay valid when Flate or LZW was the filter they belonged to.
     const predictor = hasPredictor(obj.dict, doc);
     if (predictor && !(filters.length === 1 && (filters[0] === 'FlateDecode' || filters[0] === 'LZWDecode'))) continue;
-    const useStrong = options.strongDeflate && decoded.length <= (options.strongLimit ?? 4 * 1024 * 1024);
-    let data = await options.deflate(decoded);
-    if (useStrong) {
-      const strong = await options.strongDeflate!(decoded);
-      if (strong.length < data.length) data = strong;
-    }
+    const data = await options.deflate(decoded);
     const current = obj.contents.length;
     if (data.length + 12 >= current && filters.length === 1 && filters[0] === 'FlateDecode') continue;
     if (data.length >= decoded.length + 12 && filters.length === 0) continue;

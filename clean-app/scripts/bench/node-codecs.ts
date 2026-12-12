@@ -15,16 +15,13 @@ export function installNodeCodecs(): void {
     const enc = await import('@jsquash/jpeg/encode');
     const dec = await import('@jsquash/jpeg/decode');
     const oxi = await import('@jsquash/oxipng/optimise');
-    const zop = await import('@gfx/zopfli');
     await enc.init(wasm('@jsquash/jpeg/codec/enc/mozjpeg_enc.wasm'));
     await dec.init(wasm('@jsquash/jpeg/codec/dec/mozjpeg_dec.wasm'));
     await oxi.init(wasm('@jsquash/oxipng/codec/pkg/squoosh_oxipng_bg.wasm'));
-    const zopfli = (zop as unknown as { default?: typeof zop }).default ?? zop;
     return makeCodecs({
       jpegEncode: (data, opts) => enc.default(data, opts),
       jpegDecode: (data) => dec.default(data),
       oxipng: (data, opts) => oxi.default(data, opts),
-      zopfliZlib: (data, opts) => zopfli.zlibAsync(data, opts),
       harfbuzzWasm: async () => (await WebAssembly.instantiate(wasm('harfbuzzjs/dist/harfbuzz-subset.wasm'), {})).exports
     });
   });

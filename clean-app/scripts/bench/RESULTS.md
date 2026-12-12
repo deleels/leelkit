@@ -32,3 +32,5 @@ npx vite-node scripts/bench/run.ts <corpus> <out>
 | 22_photobook_30pages | 11236.9 | 11226.9 (0%), 99 dB | 1219.6 / 35.16 | 3121 | 566.5 / 31.27 | 1004 | same | ok |
 | 23_mixed_report | 1479.1 | 1386.8 (6%), 99 dB | 121.4 / 39.71 | 210 | 56.1 / 35.31 | 99 | same | ok |
 | 24_tiny_1page | 1.2 | 0.8 (29%), 99 dB | 0.8 / 99 | 1.1 | 0.8 / 99 | 1.1 | same | ok |
+
+Note: these sizes were measured while the writer still used Zopfli for streams up to 1 to 2 MB. Zopfli is removed because @gfx/zopfli never finishes in a browser worker. Deflate level 9 makes text and vector streams about 5% larger. On a 12-page test file with images, Recommended grew from 847.8 KB to 850.8 KB.

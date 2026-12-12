@@ -26,8 +26,6 @@ export interface Codecs {
   encodeJpeg(image: RasterImage, options: JpegEncodeOptions): Promise<Uint8Array>;
   /** Losslessly optimizes a PNG file with oxipng. */
   optimizePng(png: Uint8Array, level: number): Promise<Uint8Array>;
-  /** zlib-wrapped Zopfli deflate. */
-  zopfli(data: Uint8Array, iterations: number): Promise<Uint8Array>;
   /** Raw harfbuzz-subset.wasm instance exports. */
   harfbuzz(): Promise<WebAssembly.Exports>;
 }
@@ -108,7 +106,6 @@ export function makeCodecs(mods: {
   jpegEncode: (data: ImageData, opts: object) => Promise<ArrayBuffer>;
   jpegDecode: (data: ArrayBuffer) => Promise<ImageData>;
   oxipng: (data: ArrayBuffer, opts: object) => Promise<ArrayBuffer>;
-  zopfliZlib: (data: Uint8Array, opts: object) => Promise<Uint8Array>;
   harfbuzzWasm: () => Promise<WebAssembly.Exports>;
 }): Codecs {
   let hb: Promise<WebAssembly.Exports> | null = null;
@@ -133,9 +130,6 @@ export function makeCodecs(mods: {
       const out = await mods.oxipng(png.slice().buffer, { level, interlace: false, optimiseAlpha: false });
       return new Uint8Array(out);
     },
-    zopfli(data, iterations) {
-      return mods.zopfliZlib(data, { numiterations: iterations, blocksplitting: true, blocksplittingmax: 15 });
-    },
     harfbuzz() {
       if (!hb) hb = mods.harfbuzzWasm();
       return hb;
@@ -144,17 +138,15 @@ export function makeCodecs(mods: {
 }
 
 const browserCodecLoader: CodecLoader = async () => {
-  const [enc, dec, oxi, zop] = await Promise.all([
+  const [enc, dec, oxi] = await Promise.all([
     import('@jsquash/jpeg/encode'),
     import('@jsquash/jpeg/decode'),
-    import('@jsquash/oxipng/optimise'),
-    import('@gfx/zopfli')
+    import('@jsquash/oxipng/optimise')
   ]);
   return makeCodecs({
     jpegEncode: (data, opts) => enc.default(data, opts),
     jpegDecode: (data) => dec.default(data),
     oxipng: (data, opts) => oxi.default(data, opts),
-    zopfliZlib: (data, opts) => zop.zlibAsync(data, opts),
     harfbuzzWasm: async () => {
       const url = (await import('harfbuzzjs/dist/harfbuzz-subset.wasm?url')).default;
       const { instance } = await WebAssembly.instantiateStreaming(fetch(url), {});
