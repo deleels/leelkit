@@ -23,7 +23,7 @@ import {
 import * as pdfjsLib from 'pdfjs-dist';
 import type { PDFDocumentProxy, PDFPageProxy } from 'pdfjs-dist';
 import { resolveAssetUrl } from '../utils/assets';
-import { compressPdfImages, pruneUnneededObjects, type ImageRecompressor } from './pdf-compress';
+import { compressPdfImages, pruneUnneededObjects, type ImageRecompressor, type PageJpegRenderer, type SkipReason } from './pdf-compress';
 
 interface PromiseWithResolversPolyfill<T> {
   promise: Promise<T>;
@@ -590,7 +590,42 @@ export interface CompressPdfResult {
   imagesRecompressed?: number;
   /** True when compression could not beat the original, so the original bytes are returned. */
   keptOriginal?: boolean;
+  /** Images left as is, by reason (image presets only). */
+  skipped?: Partial<Record<SkipReason, number>>;
 }
+
+/** Renders each page with pdf.js at 1 px per point and encodes it as JPEG. */
+const pdfJsPageJpegRenderer: PageJpegRenderer = async (pdfBytes, quality) => {
+  if (typeof document === 'undefined') throw new Error('Rendering requires a browser DOM context.');
+  const pdfDoc = await openPdfJsDocument(pdfBytes);
+  const out: Array<Uint8Array | null> = [];
+  try {
+    for (let i = 1; i <= pdfDoc.numPages; i++) {
+      try {
+        const page = await pdfDoc.getPage(i);
+        const viewport = page.getViewport({ scale: 1 });
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.max(1, Math.round(viewport.width));
+        canvas.height = Math.max(1, Math.round(viewport.height));
+        const ctx = canvas.getContext('2d');
+        if (!ctx) { out.push(null); continue; }
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        await page.render({ canvasContext: ctx, viewport }).promise;
+        const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/jpeg', quality));
+        out.push(blob ? new Uint8Array(await blob.arrayBuffer()) : null);
+        canvas.width = 0;
+        canvas.height = 0;
+        page.cleanup();
+      } catch {
+        out.push(null);
+      }
+    }
+  } finally {
+    await pdfDoc.destroy();
+  }
+  return out;
+};
 
 export const COMPRESS_PRESET_DEFAULTS: Record<Exclude<CompressPreset, 'lossless'>, { dpi: number; jpegQuality: number }> = {
   ebook: { dpi: 150, jpegQuality: 0.72 },
@@ -638,6 +673,7 @@ export async function compressPdf(
     pruneMetadata?: boolean;
     rasterizer?: PageRasterizer;
     recompressor?: ImageRecompressor;
+    pageRenderer?: PageJpegRenderer;
     onProgress?: (done: number, total: number) => void;
   } = {}
 ): Promise<CompressPdfResult> {
@@ -658,11 +694,13 @@ export async function compressPdf(
       jpegQuality: quality,
       pruneMetadata: options.pruneMetadata,
       recompressor: options.recompressor,
+      pageRenderer: options.pageRenderer ?? pdfJsPageJpegRenderer,
       onProgress: options.onProgress
     });
     return finishCompression(pdfBytes, stats.bytes, stats.pageCount, preset, {
       imagesFound: stats.imagesFound,
-      imagesRecompressed: stats.imagesRecompressed
+      imagesRecompressed: stats.imagesRecompressed,
+      skipped: stats.skipped
     });
   }
 

@@ -214,6 +214,56 @@ describe('pdf-inspect-crypto engine', () => {
     expect(Array.from(downscaleGray(src, 4, 2, 2, 1))).toEqual([128, 100]);
   });
 
+  it('sends spot-colour images to the page renderer and reports skipped images', async () => {
+    const doc = await PDFDocument.create();
+    const page = doc.addPage([600, 600]);
+    let seed = 11;
+    const noise = (n: number) => {
+      const b = new Uint8Array(n);
+      for (let i = 0; i < n; i++) { seed = (seed * 1103515245 + 12345) >>> 0; b[i] = seed >>> 24; }
+      return b;
+    };
+    // Spot colour (Separation) image, as InDesign exports for print.
+    const tint = doc.context.obj({ FunctionType: 2, Domain: [0, 1], C0: [0, 0, 0, 0], C1: [0, 0.5, 1, 0], N: 1 });
+    const sep = doc.context.register(doc.context.flateStream(noise(800 * 800), {
+      Type: 'XObject', Subtype: 'Image', Width: 800, Height: 800, BitsPerComponent: 8,
+      ColorSpace: [PDFName.of('Separation'), PDFName.of('PANTONE 300 C'), PDFName.of('DeviceCMYK'), tint]
+    }));
+    // A 1-bit scan stays as is.
+    const bw = doc.context.register(doc.context.flateStream(noise(800 * 100), {
+      Type: 'XObject', Subtype: 'Image', Width: 800, Height: 800, BitsPerComponent: 1, ColorSpace: 'DeviceGray'
+    }));
+    page.node.setXObject(PDFName.of('Sep'), sep);
+    page.node.setXObject(PDFName.of('Bw'), bw);
+    page.pushOperators(
+      pushGraphicsState(), concatTransformationMatrix(300, 0, 0, 300, 0, 0), drawObject('Sep'), popGraphicsState(),
+      pushGraphicsState(), concatTransformationMatrix(300, 0, 0, 300, 300, 0), drawObject('Bw'), popGraphicsState()
+    );
+    const sample = await doc.save();
+
+    const rendered: Array<{ w: number; h: number }> = [];
+    const res = await compressPdf(sample, 'ebook', {
+      recompressor: async () => { throw new Error('fast path must not see spot colours'); },
+      pageRenderer: async (bytes) => {
+        const tmp = await PDFDocument.load(bytes);
+        return tmp.getPages().map((p) => {
+          const { width, height } = p.getSize();
+          rendered.push({ w: width, h: height });
+          return new Uint8Array([0xff, 0xd8, 0xff, 0xd9, 9, 9]);
+        });
+      }
+    });
+    // 300 pt drawn at 150 DPI = 625 px.
+    expect(rendered).toEqual([{ w: 625, h: 625 }]);
+    expect(res.imagesFound).toBe(2);
+    expect(res.imagesRecompressed).toBe(1);
+    expect(res.skipped).toEqual({ bilevel: 1 });
+    const out = await PDFDocument.load(res.bytes);
+    const dict = (out.context.lookup(sep) as PDFRawStream).dict;
+    expect(dict.get(PDFName.of('ColorSpace'))).toBe(PDFName.of('DeviceRGB'));
+    expect((dict.get(PDFName.of('Width')) as PDFNumber).asNumber()).toBe(625);
+  });
+
   it('reverses PNG predictors for Flate images', () => {
     // 2x2 RGB rows: filter Sub (1) then Up (2)
     const encoded = new Uint8Array([1, 10, 20, 30, 5, 5, 5, 2, 1, 1, 1, 2, 2, 2]);

@@ -7,8 +7,13 @@ import {
   PDFObject,
   PDFRawStream,
   PDFRef,
+  PDFObjectCopier,
   PDFStream,
-  decodePDFRawStream
+  concatTransformationMatrix,
+  decodePDFRawStream,
+  drawObject,
+  popGraphicsState,
+  pushGraphicsState
 } from 'pdf-lib';
 
 // ---------------------------------------------------------------------------
@@ -42,19 +47,31 @@ export type ImageRecompressor = (
   quality: number
 ) => Promise<RecompressedImage | null>;
 
+/**
+ * Renders each page of a PDF to a JPEG at exactly the page size in points (1 pt = 1 px).
+ * Used for image types the browser cannot decode directly (CMYK, JPEG 2000, palette,
+ * spot colours, unusual bit depths). Returns null for a page that failed.
+ */
+export type PageJpegRenderer = (pdfBytes: Uint8Array, quality: number) => Promise<Array<Uint8Array | null>>;
+
 export interface ImageCompressOptions {
   dpi: number;
   jpegQuality: number;
   pruneMetadata?: boolean;
   recompressor?: ImageRecompressor;
+  pageRenderer?: PageJpegRenderer;
   onProgress?: (done: number, total: number) => void;
 }
+
+/** Why an image was left as is. */
+export type SkipReason = 'bilevel' | 'small' | 'notSmaller' | 'colorKey' | 'failed';
 
 export interface ImageCompressStats {
   bytes: Uint8Array;
   pageCount: number;
   imagesFound: number;
   imagesRecompressed: number;
+  skipped: Partial<Record<SkipReason, number>>;
 }
 
 const N = (name: string) => PDFName.of(name);
@@ -148,7 +165,34 @@ function hasDefaultDecode(dict: PDFDict, doc: PDFDocument): boolean {
   return d.asArray().every((v, i) => num(doc.context.lookup(v) as PDFObject) === (i % 2 === 0 ? 0 : 1));
 }
 
-/** Builds a decodable source for an image XObject, or null when the image is left as is. */
+type Route =
+  | { route: 'fast'; source: ImageSource; width: number; height: number }
+  | { route: 'render'; width: number; height: number }
+  | { route: 'skip'; reason: SkipReason };
+
+const BILEVEL_FILTERS = new Set(['CCITTFaxDecode', 'JBIG2Decode']);
+
+/** Decides how an image XObject is handled. */
+function classifyImage(stream: PDFRawStream, doc: PDFDocument): Route {
+  const dict = stream.dict;
+  const width = num(dict.get(N('Width'))) ?? 0;
+  const height = num(dict.get(N('Height'))) ?? 0;
+  if (!width || !height) return { route: 'skip', reason: 'failed' };
+  const bpc = num(doc.context.lookup(dict.get(N('BitsPerComponent'))) as PDFObject);
+  const filters = filterNames(dict, doc);
+  // Black-and-white scans and stencil masks are already compact, and JPEG would blur them.
+  if (dict.get(N('ImageMask')) || bpc === 1 || filters.some((f) => BILEVEL_FILTERS.has(f))) {
+    return { route: 'skip', reason: 'bilevel' };
+  }
+  const smaskInData = num(dict.get(N('SMaskInData'))) ?? 0;
+  if (dict.get(N('Mask')) instanceof PDFArray || smaskInData > 0) return { route: 'skip', reason: 'colorKey' };
+  if (stream.contents.length < 12 * 1024) return { route: 'skip', reason: 'small' };
+  const source = readImage(stream, doc);
+  if (source) return { route: 'fast', source, width, height };
+  return { route: 'render', width, height };
+}
+
+/** Builds a source the browser can decode directly, or null when pdf.js must decode it. */
 function readImage(stream: PDFRawStream, doc: PDFDocument): ImageSource | null {
   const dict = stream.dict;
   if (dict.get(N('ImageMask'))) return null;
@@ -163,7 +207,7 @@ function readImage(stream: PDFRawStream, doc: PDFDocument): ImageSource | null {
   if (!comps) return null;
 
   // Browsers and PDF viewers disagree on how to read CMYK JPEGs (Adobe inverted
-  // channels), so a converted copy can come out with inverted colours. Keep CMYK as is.
+  // channels), so CMYK goes through pdf.js, which follows the PDF rules.
   if (comps.cmyk) return null;
 
   if (filters.length === 1 && filters[0] === 'DCTDecode') {
@@ -540,6 +584,31 @@ function shrinkSoftMask(doc: PDFDocument, ref: PDFRef, width: number, height: nu
 
 const KEEP_IMAGE_KEYS = new Set(['Type', 'Subtype', 'SMask', 'Interpolate', 'Intent', 'Name', 'OC', 'Metadata', 'StructParent', 'Alternates', 'ID', 'OPI']);
 
+const RENDER_DROP_KEYS = new Set(['SMask', 'Mask', 'Metadata', 'OC', 'StructParent', 'Alternates', 'OPI', 'Length']);
+
+/**
+ * Builds a PDF with one page per image, each page sized to the image's target size,
+ * so pdf.js decodes the image (any colour space or filter) and scales it in one step.
+ */
+async function buildRenderDocument(
+  src: PDFDocument,
+  batch: Array<{ stream: PDFRawStream; w: number; h: number }>
+): Promise<Uint8Array> {
+  const out = await PDFDocument.create();
+  const copier = PDFObjectCopier.for(src.context, out.context);
+  for (const { stream, w, h } of batch) {
+    const dict = out.context.obj({});
+    for (const [k, v] of stream.dict.entries()) {
+      if (!RENDER_DROP_KEYS.has(k.decodeText())) dict.set(k, copier.copy(v));
+    }
+    const ref = out.context.register(PDFRawStream.of(dict, stream.contents));
+    const page = out.addPage([w, h]);
+    page.node.setXObject(N('Im0'), ref);
+    page.pushOperators(pushGraphicsState(), concatTransformationMatrix(w, 0, 0, h, 0, 0), drawObject('Im0'), popGraphicsState());
+  }
+  return out.save({ useObjectStreams: false });
+}
+
 export async function compressPdfImages(pdfBytes: Uint8Array, options: ImageCompressOptions): Promise<ImageCompressStats> {
   const doc = await PDFDocument.load(pdfBytes, { updateMetadata: false, ignoreEncryption: true });
   if (doc.isEncrypted) {
@@ -564,19 +633,14 @@ export async function compressPdfImages(pdfBytes: Uint8Array, options: ImageComp
 
   let recompressed = 0;
   let done = 0;
+  const skipped: Partial<Record<SkipReason, number>> = {};
+  const skip = (reason: SkipReason) => { skipped[reason] = (skipped[reason] ?? 0) + 1; };
   const shrunkMasks = new Set<string>();
-  for (const [ref, stream] of images) {
-    done++;
-    options.onProgress?.(done, images.length);
-    if (smaskRefs.has(ref.toString())) continue;
-    const source = readImage(stream, doc);
-    if (!source) continue;
-    const cap = caps.get(ref.toString()) ?? fallback;
-    const result = await recompress(source, cap.w, cap.h, options.jpegQuality);
-    // Give the browser a chance to repaint between large images.
-    await new Promise((r) => setTimeout(r, 0));
-    if (!result || result.bytes.length >= stream.contents.length * 0.9) continue;
+  const total = images.length - smaskRefs.size;
+  const tick = () => { done++; options.onProgress?.(done, total); };
 
+  const replaceImage = (ref: PDFRef, stream: PDFRawStream, result: RecompressedImage): boolean => {
+    if (result.bytes.length >= stream.contents.length * 0.95) return false;
     const replacement = doc.context.stream(result.bytes, {
       Type: 'XObject',
       Subtype: 'Image',
@@ -597,10 +661,66 @@ export async function compressPdfImages(pdfBytes: Uint8Array, options: ImageComp
       shrunkMasks.add(smask.toString());
       shrinkSoftMask(doc, smask, result.width, result.height);
     }
+    return true;
+  };
+
+  const targetSize = (ref: PDFRef, width: number, height: number) => {
+    const cap = caps.get(ref.toString()) ?? fallback;
+    const ratio = Math.min(1, cap.w / width, cap.h / height);
+    return { w: Math.max(1, Math.round(width * ratio)), h: Math.max(1, Math.round(height * ratio)) };
+  };
+
+  // Pass 1: images the browser decodes directly.
+  const toRender: Array<{ ref: PDFRef; stream: PDFRawStream; w: number; h: number }> = [];
+  for (const [ref, stream] of images) {
+    if (smaskRefs.has(ref.toString())) continue;
+    const route = classifyImage(stream, doc);
+    if (route.route === 'skip') { skip(route.reason); tick(); continue; }
+    const size = targetSize(ref, route.width, route.height);
+    if (route.route === 'render') { toRender.push({ ref, stream, w: size.w, h: size.h }); continue; }
+    tick();
+    let result: RecompressedImage | null = null;
+    try {
+      result = await recompress(route.source, size.w, size.h, options.jpegQuality);
+    } catch {
+      result = null;
+    }
+    // Give the browser a chance to repaint between large images.
+    await new Promise((r) => setTimeout(r, 0));
+    if (!result) { toRender.push({ ref, stream, w: size.w, h: size.h }); done--; continue; }
+    if (!replaceImage(ref, stream, result)) skip('notSmaller');
+  }
+
+  // Pass 2: everything else is decoded by pdf.js, a batch of images per temporary PDF.
+  const renderer = options.pageRenderer;
+  const BATCH_BYTES = 48 * 1024 * 1024;
+  let start = 0;
+  while (start < toRender.length) {
+    let end = start;
+    let bytes = 0;
+    while (end < toRender.length && (end === start || bytes + toRender[end].stream.contents.length <= BATCH_BYTES) && end - start < 60) {
+      bytes += toRender[end].stream.contents.length;
+      end++;
+    }
+    const batch = toRender.slice(start, end);
+    start = end;
+    if (!renderer) { batch.forEach(() => { skip('failed'); tick(); }); continue; }
+    let rendered: Array<Uint8Array | null> = [];
+    try {
+      rendered = await renderer(await buildRenderDocument(doc, batch), options.jpegQuality);
+    } catch {
+      rendered = [];
+    }
+    batch.forEach((item, i) => {
+      tick();
+      const jpeg = rendered[i];
+      if (!jpeg) { skip('failed'); return; }
+      if (!replaceImage(item.ref, item.stream, { bytes: jpeg, width: item.w, height: item.h })) skip('notSmaller');
+    });
   }
 
   pruneUnneededObjects(doc, options.pruneMetadata !== false);
   deflateUncompressedStreams(doc);
   const bytes = await doc.save({ useObjectStreams: true, addDefaultPage: false });
-  return { bytes, pageCount: doc.getPageCount(), imagesFound: images.length - smaskRefs.size, imagesRecompressed: recompressed };
+  return { bytes, pageCount: doc.getPageCount(), imagesFound: total, imagesRecompressed: recompressed, skipped };
 }

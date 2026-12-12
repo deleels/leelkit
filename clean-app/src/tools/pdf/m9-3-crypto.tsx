@@ -391,7 +391,17 @@ export function PdfCompressTool({ initialFile, onClearInitialFile }: PdfToolProp
   const summary = (res: CompressPdfResult) => {
     if (res.keptOriginal) return `${pdf.fileName} is already as small as this preset can make it. The original file is kept.`;
     const images = res.imagesFound !== undefined ? ` Shrank ${res.imagesRecompressed} of ${res.imagesFound} images.` : '';
-    return `Compressed ${pdf.fileName}: ${res.savingsPct}% smaller.${images}`;
+    const s = res.skipped ?? {};
+    const labels: Array<[number | undefined, string]> = [
+      [s.bilevel, 'black-and-white (already compact)'],
+      [s.small, 'small'],
+      [s.notSmaller, 'already well compressed'],
+      [s.colorKey, 'with special transparency'],
+      [s.failed, 'could not be read']
+    ];
+    const left = labels.filter(([n]) => n).map(([n, label]) => `${n} ${label}`);
+    const leftText = left.length ? ` Left as is: ${left.join(', ')}.` : '';
+    return `Compressed ${pdf.fileName}: ${res.savingsPct}% smaller.${images}${leftText}`;
   };
 
   return (
