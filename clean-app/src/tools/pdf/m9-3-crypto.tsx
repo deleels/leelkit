@@ -4,7 +4,7 @@ import {
   Minimize2, Paperclip, ShieldAlert, Unlock
 } from 'lucide-react';
 import {
-  DEFAULT_PDF_PERMISSIONS, addPdfAttachment, changePdfPassword, compressPdf,
+  DEFAULT_PDF_PERMISSIONS, addPdfAttachment, changePdfPassword, compressPdf, COMPRESS_PRESET_DEFAULTS,
   downloadBytes, formatBytes, inspectPdfAttachments, inspectPdfMetadata,
   protectPdf, removePdfMetadata, restrictPdf, unlockPdf,
   type CompressPdfResult, type CompressPreset, type PdfAttachmentItem,
@@ -358,35 +358,54 @@ export function PdfChangePasswordTool({ initialFile, onClearInitialFile }: PdfTo
   );
 }
 
+const COMPRESS_PRESETS: ReadonlyArray<readonly [CompressPreset, string, string]> = [
+  ['ebook', 'Recommended', 'Shrinks images to 150 DPI. Text stays sharp and selectable.'],
+  ['screen', 'Strong', 'Shrinks images to 96 DPI with stronger JPEG compression. Best for sharing on screen.'],
+  ['lossless', 'Lossless', 'Keeps every image as is. Removes unused objects, metadata and thumbnails.'],
+  ['flatten', 'Flatten pages', 'Turns each page into one image. Smallest for scans, but text is no longer selectable.']
+];
+
 export function PdfCompressTool({ initialFile, onClearInitialFile }: PdfToolProps) {
   const { setStatusText } = useToolShell();
   const pdf = usePdfInput(initialFile, onClearInitialFile);
   const { busy, run } = useAsyncOp(pdf);
   const [preset, setPreset] = useState<CompressPreset>('ebook');
-  const [dpi, setDpi] = useState(150);
-  const [quality, setQuality] = useState(0.8);
+  const [dpi, setDpi] = useState(COMPRESS_PRESET_DEFAULTS.ebook.dpi);
+  const [quality, setQuality] = useState(COMPRESS_PRESET_DEFAULTS.ebook.jpegQuality);
   const [pruneMetadata, setPruneMetadata] = useState(true);
+  const [progress, setProgress] = useState('');
   const [result, setResult] = useState<CompressPdfResult | null>(null);
 
   useEffect(() => { setResult(null); }, [pdf.bytes]);
   const selectPreset = (next: CompressPreset) => {
     setPreset(next);
-    if (next === 'screen') { setDpi(72); setQuality(0.62); }
-    else if (next === 'ebook') { setDpi(150); setQuality(0.8); }
+    if (next !== 'lossless') {
+      setDpi(COMPRESS_PRESET_DEFAULTS[next].dpi);
+      setQuality(COMPRESS_PRESET_DEFAULTS[next].jpegQuality);
+    }
   };
   const outName = deriveName(pdf.fileName, 'compressed');
+  const unit = preset === 'flatten' ? 'page' : 'image';
+  const presetHint = COMPRESS_PRESETS.find(([id]) => id === preset)?.[2];
+
+  const summary = (res: CompressPdfResult) => {
+    if (res.keptOriginal) return `${pdf.fileName} is already as small as this preset can make it. The original file is kept.`;
+    const images = res.imagesFound !== undefined ? ` Shrank ${res.imagesRecompressed} of ${res.imagesFound} images.` : '';
+    return `Compressed ${pdf.fileName}: ${res.savingsPct}% smaller.${images}`;
+  };
 
   return (
-    <CryptoShell pdf={pdf} title="Compress PDFs with Lossless object streams or 72/150 DPI optimization" onDownload={result ? () => downloadBytes(result.bytes, outName) : undefined} downloadLabel="Download Compressed PDF">
+    <CryptoShell pdf={pdf} title="Compress PDFs by shrinking embedded images while keeping text and vectors" onDownload={result ? () => downloadBytes(result.bytes, outName) : undefined} downloadLabel="Download Compressed PDF">
       <div className="space-y-4">
         <div className="p-4 bg-[var(--surface)] jk-surface space-y-4">
           <div className="flex flex-wrap gap-2">
-            {([['lossless', 'Lossless (Object Streams)'], ['ebook', 'eBook (150 DPI)'], ['screen', 'Screen (72 DPI)']] as const).map(([id, label]) => (
-              <button key={id} type="button" onClick={() => selectPreset(id)} className={`px-3 py-1.5 text-xs font-extrabold jk-tactile-sm cursor-pointer ${preset === id ? 'bg-[var(--accent-yellow)] text-[#111111]' : 'bg-[var(--bg-subtle)]'}`} style={SM}>
+            {COMPRESS_PRESETS.map(([id, label]) => (
+              <button key={id} type="button" onClick={() => selectPreset(id)} aria-pressed={preset === id} className={`px-3 py-1.5 text-xs font-extrabold jk-tactile-sm cursor-pointer ${preset === id ? 'bg-[var(--accent-yellow)] text-[#111111]' : 'bg-[var(--bg-subtle)]'}`} style={SM}>
                 {label}
               </button>
             ))}
           </div>
+          {presetHint && <p className="text-xs text-[var(--ink-muted)]">{presetHint}</p>}
           {preset === 'lossless' ? (
             <label className="inline-flex items-center gap-2 text-xs font-bold cursor-pointer">
               <input type="checkbox" checked={pruneMetadata} onChange={(e) => setPruneMetadata(e.target.checked)} className="w-4 h-4 accent-[#111111]" />
@@ -396,7 +415,7 @@ export function PdfCompressTool({ initialFile, onClearInitialFile }: PdfToolProp
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <label className="space-y-1 text-xs font-bold">
                 <div className="flex justify-between font-mono-jk"><span>Target DPI</span><span>{dpi} DPI</span></div>
-                <input type="range" min={60} max={240} step={6} value={dpi} onChange={(e) => setDpi(Number(e.target.value))} className="w-full accent-[#111111]" />
+                <input type="range" min={48} max={300} step={6} value={dpi} onChange={(e) => setDpi(Number(e.target.value))} className="w-full accent-[#111111]" />
               </label>
               <label className="space-y-1 text-xs font-bold">
                 <div className="flex justify-between font-mono-jk"><span>JPEG Quality</span><span>{Math.round(quality * 100)}%</span></div>
@@ -406,23 +425,39 @@ export function PdfCompressTool({ initialFile, onClearInitialFile }: PdfToolProp
           )}
           <ActionRow
             busy={busy}
-            busyLabel="Compressing..."
+            busyLabel={progress || 'Compressing...'}
             label="Compress PDF"
             icon={<Minimize2 className="w-3.5 h-3.5" />}
-            onRun={() => void run(() => compressPdf(pdf.bytes!, preset, { dpi, jpegQuality: quality, pruneMetadata }), (res) => { setResult(res); setStatusText(`Compressed ${pdf.fileName}: ${res.savingsPct}% size change`); }, 'Compression failed.')}
+            onRun={() => {
+              setProgress('');
+              setResult(null);
+              void run(
+                () => compressPdf(pdf.bytes!, preset, {
+                  dpi,
+                  jpegQuality: quality,
+                  pruneMetadata,
+                  onProgress: (done, total) => setProgress(`Compressing ${unit} ${done} of ${total}...`)
+                }),
+                (res) => { setResult(res); setProgress(''); setStatusText(summary(res)); },
+                'Compression failed.'
+              );
+            }}
             copyText={result ? `Mode: ${result.mode}\nOriginal: ${formatBytes(result.originalBytes)}\nCompressed: ${formatBytes(result.compressedBytes)}\nSavings: ${result.savingsPct}%` : undefined}
           />
         </div>
         {result && (
-          <MetricRow
-            cols="grid-cols-2 sm:grid-cols-4"
-            items={[
-              { label: 'Original', value: formatBytes(result.originalBytes) },
-              { label: 'Compressed', value: formatBytes(result.compressedBytes) },
-              { label: 'Size Delta', value: `${result.savingsPct >= 0 ? '-' : '+'}${Math.abs(result.savingsPct)}%`, accent: result.savingsPct > 0 ? 'var(--accent-mint)' : 'var(--accent-sky)' },
-              { label: 'Pages', value: String(result.pageCount) }
-            ]}
-          />
+          <>
+            <MetricRow
+              cols="grid-cols-2 sm:grid-cols-4"
+              items={[
+                { label: 'Original', value: formatBytes(result.originalBytes) },
+                { label: 'Compressed', value: formatBytes(result.compressedBytes) },
+                { label: 'Size Delta', value: `${result.savingsPct > 0 ? '-' : ''}${Math.abs(result.savingsPct)}%`, accent: result.savingsPct > 0 ? 'var(--accent-mint)' : 'var(--accent-sky)' },
+                { label: result.imagesFound !== undefined ? 'Images Shrunk' : 'Pages', value: result.imagesFound !== undefined ? `${result.imagesRecompressed} / ${result.imagesFound}` : String(result.pageCount) }
+              ]}
+            />
+            <p className="text-xs font-bold" data-testid="pdf-compress-summary">{summary(result)}</p>
+          </>
         )}
       </div>
     </CryptoShell>

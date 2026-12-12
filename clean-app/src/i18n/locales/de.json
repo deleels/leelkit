@@ -2143,7 +2143,7 @@
     },
     "pdf-compress": {
       "name": "PDF komprimieren",
-      "shortDesc": "PDF-Dateigröße lokal mit Screen-72dpi-, Ebook-150dpi- oder verlustfreien Object-Stream-Presets reduzieren."
+      "shortDesc": "PDF-Dateigröße lokal verkleinern, indem eingebettete Bilder auf 150 oder 96 DPI reduziert werden. Text bleibt auswählbar. Mit verlustfreiem Modus und Modus zum Reduzieren auf Bilder."
     },
     "pdf-fonts": {
       "name": "PDF-Schriftarten-Inspektor",

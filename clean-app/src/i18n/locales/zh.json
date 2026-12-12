@@ -2143,7 +2143,7 @@
     },
     "pdf-compress": {
       "name": "压缩 PDF",
-      "shortDesc": "使用屏幕 72dpi、电子书 150dpi 或无损对象流预设在本地缩减 PDF 文件体积。"
+      "shortDesc": "将内嵌图片降至 150 或 96 DPI，在本地缩小 PDF 文件。文字仍可选中。另有无损模式和扁平化模式。"
     },
     "pdf-fonts": {
       "name": "PDF 字体检查器",

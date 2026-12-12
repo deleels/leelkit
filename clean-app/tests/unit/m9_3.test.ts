@@ -1,6 +1,10 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
-import { PDFDocument } from 'pdf-lib';
+import {
+  PDFDocument, PDFName, PDFNumber, PDFRawStream, StandardFonts,
+  concatTransformationMatrix, drawObject, popGraphicsState, pushGraphicsState
+} from 'pdf-lib';
+import { downscaleGray, undoPngPredictor, type ImageRecompressor } from '../../src/engines/pdf-compress';
 import TOOLS from '../../src/tools/pdf/batch-m9-3';
 import m93Locale from '../../src/i18n/tools/m9_3.json';
 import {
@@ -9,6 +13,7 @@ import {
   changePdfPassword,
   comparePdfText,
   compressPdf,
+  extractPdfPagesText,
   computePixelDiffImageData,
   createSampleEncryptedPdf,
   createSamplePdf,
@@ -141,10 +146,78 @@ describe('pdf-inspect-crypto engine', () => {
     expect(lossless.pageCount).toBe(2);
     expect(lossless.compressedBytes).toBeGreaterThan(0);
 
-    const screen = await compressPdf(sample, 'screen', { rasterizer: mockRasterizer });
-    expect(screen.mode).toBe('screen');
-    expect(screen.pageCount).toBe(2);
-    expect((await PDFDocument.load(screen.bytes)).getPageCount()).toBe(2);
+    const flat = await compressPdf(sample, 'flatten', { rasterizer: mockRasterizer });
+    expect(flat.mode).toBe('flatten');
+    expect(flat.pageCount).toBe(2);
+    expect((await PDFDocument.load(flat.bytes)).getPageCount()).toBe(2);
+    // Never returns a file larger than the input.
+    expect(flat.compressedBytes).toBeLessThanOrEqual(flat.originalBytes);
+  });
+
+  it('downsamples embedded images and keeps text in the image presets', async () => {
+    const doc = await PDFDocument.create();
+    const page = doc.addPage([612, 792]);
+    const font = await doc.embedFont(StandardFonts.Helvetica);
+    page.drawText('Selectable text survives', { x: 50, y: 740, size: 14, font });
+    // A 1200x1200 noisy RGB image stored with Flate, as many scanners write it.
+    const w = 1200;
+    const h = 1200;
+    const pixels = new Uint8Array(w * h * 3);
+    let seed = 7;
+    for (let i = 0; i < pixels.length; i++) { seed = (seed * 1103515245 + 12345) >>> 0; pixels[i] = seed >>> 24; }
+    const imgRef = doc.context.register(doc.context.flateStream(pixels, {
+      Type: 'XObject', Subtype: 'Image', Width: w, Height: h, ColorSpace: 'DeviceRGB', BitsPerComponent: 8
+    }));
+    page.node.setXObject(PDFName.of('Im0'), imgRef);
+    // Drawn at 300 x 300 pt, inside a form-like nested q/Q with a translate.
+    page.pushOperators(
+      pushGraphicsState(),
+      concatTransformationMatrix(1, 0, 0, 1, 20, 20),
+      pushGraphicsState(),
+      concatTransformationMatrix(300, 0, 0, 300, 50, 300),
+      drawObject('Im0'),
+      popGraphicsState(),
+      popGraphicsState()
+    );
+    const sample = await doc.save();
+
+    const calls: Array<{ kind: string; maxW: number; quality: number }> = [];
+    const fakeRecompressor: ImageRecompressor = async (source, maxW, maxH, quality) => {
+      calls.push({ kind: source.kind, maxW, quality });
+      if (source.kind === 'rgba') expect(source.data.length).toBe(w * h * 4);
+      const width = Math.min(source.width, maxW);
+      const height = Math.min(source.height, maxH);
+      return { bytes: new Uint8Array([0xff, 0xd8, 0xff, 0xd9, 1, 2, 3]), width, height };
+    };
+
+    const res = await compressPdf(sample, 'screen', { recompressor: fakeRecompressor });
+    expect(res.mode).toBe('screen');
+    expect(res.imagesFound).toBe(1);
+    expect(res.imagesRecompressed).toBe(1);
+    expect(res.keptOriginal).toBe(false);
+    expect(res.savingsPct).toBeGreaterThan(90);
+    // Drawn 300 pt wide at 96 DPI caps the image at 400 px.
+    expect(calls[0]).toEqual({ kind: 'rgba', maxW: 400, quality: 0.55 });
+
+    const out = await PDFDocument.load(res.bytes);
+    const replaced = out.context.lookup(imgRef);
+    expect(replaced).toBeInstanceOf(PDFRawStream);
+    const dict = (replaced as PDFRawStream).dict;
+    expect(dict.get(PDFName.of('Filter'))).toBe(PDFName.of('DCTDecode'));
+    expect((dict.get(PDFName.of('Width')) as PDFNumber).asNumber()).toBe(400);
+    const text = (await extractPdfPagesText(res.bytes))[0].text;
+    expect(text).toContain('Selectable text survives');
+  });
+
+  it('area-averages grayscale soft masks', () => {
+    const src = new Uint8Array([0, 255, 100, 100, 255, 0, 100, 100]); // 4x2
+    expect(Array.from(downscaleGray(src, 4, 2, 2, 1))).toEqual([128, 100]);
+  });
+
+  it('reverses PNG predictors for Flate images', () => {
+    // 2x2 RGB rows: filter Sub (1) then Up (2)
+    const encoded = new Uint8Array([1, 10, 20, 30, 5, 5, 5, 2, 1, 1, 1, 2, 2, 2]);
+    expect(Array.from(undoPngPredictor(encoded, 3, 2)!)).toEqual([10, 20, 30, 15, 25, 35, 11, 21, 31, 17, 27, 37]);
   });
 
   it('strips Info dictionary & XMP metadata and manages embedded attachments', async () => {

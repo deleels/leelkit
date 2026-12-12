@@ -1459,7 +1459,7 @@
     },
     "pdf-compress": {
       "name": "Comprimir PDF",
-      "shortDesc": "Reduza o tamanho do arquivo PDF localmente usando predefinições Tela 72dpi, Ebook 150dpi ou fluxos de objetos sem perdas."
+      "shortDesc": "Reduza o tamanho do PDF localmente diminuindo as imagens incorporadas para 150 ou 96 DPI. O texto continua selecionável. Inclui modos sem perdas e de achatamento."
     },
     "pdf-crop": {
       "name": "Recortar páginas de PDF",

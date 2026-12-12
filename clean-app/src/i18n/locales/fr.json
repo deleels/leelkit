@@ -2303,7 +2303,7 @@
     },
     "pdf-compress": {
       "name": "Compresser un PDF",
-      "shortDesc": "Réduisez la taille d'un PDF localement via préréglages Écran 72 dpi, Ebook 150 dpi ou flux d'objets sans perte."
+      "shortDesc": "Réduisez la taille d'un PDF localement en ramenant les images intégrées à 150 ou 96 DPI. Le texte reste sélectionnable. Modes sans perte et aplatissement inclus."
     },
     "pdf-fonts": {
       "name": "Inspecteur de polices PDF",

@@ -23,6 +23,7 @@ import {
 import * as pdfjsLib from 'pdfjs-dist';
 import type { PDFDocumentProxy, PDFPageProxy } from 'pdfjs-dist';
 import { resolveAssetUrl } from '../utils/assets';
+import { compressPdfImages, pruneUnneededObjects, type ImageRecompressor } from './pdf-compress';
 
 interface PromiseWithResolversPolyfill<T> {
   promise: Promise<T>;
@@ -575,7 +576,7 @@ export async function changePdfPassword(
 // 3. Compression (pdf-compress)
 // ---------------------------------------------------------------------------
 
-export type CompressPreset = 'screen' | 'ebook' | 'lossless';
+export type CompressPreset = 'lossless' | 'ebook' | 'screen' | 'flatten';
 
 export interface CompressPdfResult {
   bytes: Uint8Array;
@@ -584,75 +585,103 @@ export interface CompressPdfResult {
   savingsPct: number;
   pageCount: number;
   mode: CompressPreset;
+  /** Number of embedded images found, and how many were shrunk (image presets only). */
+  imagesFound?: number;
+  imagesRecompressed?: number;
+  /** True when compression could not beat the original, so the original bytes are returned. */
+  keptOriginal?: boolean;
 }
 
+export const COMPRESS_PRESET_DEFAULTS: Record<Exclude<CompressPreset, 'lossless'>, { dpi: number; jpegQuality: number }> = {
+  ebook: { dpi: 150, jpegQuality: 0.72 },
+  screen: { dpi: 96, jpegQuality: 0.55 },
+  flatten: { dpi: 110, jpegQuality: 0.6 }
+};
+
+function finishCompression(
+  originalBytes: Uint8Array,
+  bytes: Uint8Array,
+  pageCount: number,
+  mode: CompressPreset,
+  extra: Partial<CompressPdfResult> = {}
+): CompressPdfResult {
+  const keptOriginal = bytes.byteLength >= originalBytes.byteLength;
+  const out = keptOriginal ? originalBytes : bytes;
+  const savingsPct =
+    originalBytes.byteLength > 0
+      ? Math.round(((originalBytes.byteLength - out.byteLength) / originalBytes.byteLength) * 1000) / 10
+      : 0;
+  return {
+    bytes: out,
+    originalBytes: originalBytes.byteLength,
+    compressedBytes: out.byteLength,
+    savingsPct,
+    pageCount,
+    mode,
+    keptOriginal,
+    ...extra
+  };
+}
+
+/**
+ * Presets:
+ * - lossless: removes unused objects, metadata and thumbnails, deflates raw streams.
+ * - ebook / screen: also downsamples and re-encodes embedded images. Text stays text.
+ * - flatten: renders every page to a JPEG. Smallest for scanned files, but text is no longer selectable.
+ */
 export async function compressPdf(
   pdfBytes: Uint8Array,
   preset: CompressPreset = 'ebook',
-  options: { dpi?: number; jpegQuality?: number; pruneMetadata?: boolean; rasterizer?: PageRasterizer } = {}
+  options: {
+    dpi?: number;
+    jpegQuality?: number;
+    pruneMetadata?: boolean;
+    rasterizer?: PageRasterizer;
+    recompressor?: ImageRecompressor;
+    onProgress?: (done: number, total: number) => void;
+  } = {}
 ): Promise<CompressPdfResult> {
-  const originalBytes = pdfBytes.byteLength;
-
   if (preset === 'lossless') {
-    const doc = await PDFDocument.load(pdfBytes, {
-      ignoreEncryption: true,
-      updateMetadata: false
-    });
-    if (options.pruneMetadata !== false && doc.catalog.has(PDFName.of('Metadata'))) {
-      const ref = doc.catalog.get(PDFName.of('Metadata'));
-      doc.catalog.delete(PDFName.of('Metadata'));
-      if (ref instanceof PDFRef) doc.context.delete(ref);
-    }
+    const doc = await PDFDocument.load(pdfBytes, { ignoreEncryption: true, updateMetadata: false });
+    if (!doc.isEncrypted) pruneUnneededObjects(doc, options.pruneMetadata !== false);
     const bytes = await doc.save({ useObjectStreams: true, addDefaultPage: false });
-    const compressedBytes = bytes.byteLength;
-    const savingsPct =
-      originalBytes > 0 ? Math.round(((originalBytes - compressedBytes) / originalBytes) * 1000) / 10 : 0;
-    return {
-      bytes,
-      originalBytes,
-      compressedBytes,
-      savingsPct,
-      pageCount: doc.getPageCount(),
-      mode: preset
-    };
+    return finishCompression(pdfBytes, bytes, doc.getPageCount(), preset);
   }
 
-  const targetDpi = options.dpi ?? (preset === 'screen' ? 72 : 150);
-  const quality = options.jpegQuality ?? (preset === 'screen' ? 0.62 : 0.8);
+  const defaults = COMPRESS_PRESET_DEFAULTS[preset];
+  const targetDpi = options.dpi ?? defaults.dpi;
+  const quality = options.jpegQuality ?? defaults.jpegQuality;
+
+  if (preset === 'ebook' || preset === 'screen') {
+    const stats = await compressPdfImages(pdfBytes, {
+      dpi: targetDpi,
+      jpegQuality: quality,
+      pruneMetadata: options.pruneMetadata,
+      recompressor: options.recompressor,
+      onProgress: options.onProgress
+    });
+    return finishCompression(pdfBytes, stats.bytes, stats.pageCount, preset, {
+      imagesFound: stats.imagesFound,
+      imagesRecompressed: stats.imagesRecompressed
+    });
+  }
+
   const scale = targetDpi / 72;
   const pdfDoc = await openPdfJsDocument(pdfBytes);
-
   try {
     const out = await PDFDocument.create();
-    const rasterize =
-      options.rasterizer ?? ((p, s) => defaultBrowserRasterizer(p, s, quality));
+    const rasterize = options.rasterizer ?? ((p, s) => defaultBrowserRasterizer(p, s, quality));
     for (let pageNum = 1; pageNum <= pdfDoc.numPages; pageNum++) {
+      options.onProgress?.(pageNum, pdfDoc.numPages);
       const page = await pdfDoc.getPage(pageNum);
       const rendered = await rasterize(page, scale);
       const pdfPage = out.addPage([rendered.widthPt, rendered.heightPt]);
-      const img =
-        rendered.format === 'jpeg'
-          ? await out.embedJpg(rendered.bytes)
-          : await out.embedPng(rendered.bytes);
-      pdfPage.drawImage(img, {
-        x: 0,
-        y: 0,
-        width: rendered.widthPt,
-        height: rendered.heightPt
-      });
+      const img = rendered.format === 'jpeg' ? await out.embedJpg(rendered.bytes) : await out.embedPng(rendered.bytes);
+      pdfPage.drawImage(img, { x: 0, y: 0, width: rendered.widthPt, height: rendered.heightPt });
+      page.cleanup();
     }
     const bytes = await out.save({ useObjectStreams: true });
-    const compressedBytes = bytes.byteLength;
-    const savingsPct =
-      originalBytes > 0 ? Math.round(((originalBytes - compressedBytes) / originalBytes) * 1000) / 10 : 0;
-    return {
-      bytes,
-      originalBytes,
-      compressedBytes,
-      savingsPct,
-      pageCount: pdfDoc.numPages,
-      mode: preset
-    };
+    return finishCompression(pdfBytes, bytes, pdfDoc.numPages, preset);
   } finally {
     await pdfDoc.destroy();
   }

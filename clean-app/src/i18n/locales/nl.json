@@ -2303,7 +2303,7 @@
     },
     "pdf-compress": {
       "name": "PDF comprimeren",
-      "shortDesc": "Verklein PDF-bestanden lokaal met voorinstellingen voor Scherm 72dpi, E-book 150dpi of verliesvrije objectstreams."
+      "shortDesc": "Verklein een PDF lokaal door ingesloten afbeeldingen terug te brengen naar 150 of 96 DPI. Tekst blijft selecteerbaar. Met verliesvrije modus en afvlakmodus."
     },
     "pdf-fonts": {
       "name": "PDF-lettertype-inspecteur",

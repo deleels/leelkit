@@ -75,7 +75,7 @@ test('M9.3 serves all 19 pdf inspect/crypto/viewer routes HTTP 200 and runs inte
   // 5. Compress PDF (Lossless)
   await page.goto('/tools/pdf-compress/');
   await page.getByRole('button', { name: 'Load Sample PDF', exact: true }).first().click();
-  await page.getByRole('button', { name: 'Lossless (Object Streams)', exact: true }).click();
+  await page.getByRole('button', { name: 'Lossless', exact: true }).click();
   await page.getByRole('button', { name: 'Compress PDF', exact: true }).click();
   await expect(page.getByText('Size Delta', { exact: true })).toBeVisible();
 

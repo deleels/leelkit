@@ -2143,7 +2143,7 @@
     },
     "pdf-compress": {
       "name": "Comprimir PDF",
-      "shortDesc": "Reduce el tamaño de archivo PDF en local usando preajustes Pantalla 72dpi, Ebook 150dpi o flujos de objetos sin pérdida."
+      "shortDesc": "Reduce el tamaño del PDF localmente bajando las imágenes incrustadas a 150 o 96 PPP. El texto sigue siendo seleccionable. Incluye modos sin pérdida y de aplanado."
     },
     "pdf-fonts": {
       "name": "Inspector de fuentes PDF",

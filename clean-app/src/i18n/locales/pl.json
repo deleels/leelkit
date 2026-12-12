@@ -2143,7 +2143,7 @@
     },
     "pdf-compress": {
       "name": "Kompresja PDF",
-      "shortDesc": "Zmniejszaj rozmiar plików PDF lokalnie przy użyciu presetów Ekran 72dpi, Ebook 150dpi lub bezstratnych strumieni obiektów."
+      "shortDesc": "Zmniejsz rozmiar pliku PDF lokalnie, obniżając rozdzielczość osadzonych obrazów do 150 lub 96 DPI. Tekst pozostaje zaznaczalny. Zawiera tryb bezstratny i spłaszczania."
     },
     "pdf-fonts": {
       "name": "Inspektor czcionek PDF",

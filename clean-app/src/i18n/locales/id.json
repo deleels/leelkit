@@ -2303,7 +2303,7 @@
     },
     "pdf-compress": {
       "name": "Kompres PDF",
-      "shortDesc": "Perkecil ukuran file PDF secara lokal menggunakan preset Screen 72dpi, Ebook 150dpi, atau object-stream lossless."
+      "shortDesc": "Perkecil ukuran file PDF secara lokal dengan menurunkan resolusi gambar di dalamnya ke 150 atau 96 DPI. Teks tetap bisa dipilih. Tersedia juga mode lossless dan flatten."
     },
     "pdf-fonts": {
       "name": "Inspektor Font PDF",

@@ -17,7 +17,7 @@
   },
   "pdf-compress": {
     "name": "Compress PDF",
-    "shortDesc": "Shrink PDF file size locally using Screen 72dpi, Ebook 150dpi, or lossless object-stream presets."
+    "shortDesc": "Shrink PDF file size locally by downsampling embedded images to 150 or 96 DPI. Text stays selectable. Lossless and flatten modes included."
   },
   "pdf-fonts": {
     "name": "PDF Font Inspector",

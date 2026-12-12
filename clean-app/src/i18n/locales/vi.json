@@ -2303,7 +2303,7 @@
     },
     "pdf-compress": {
       "name": "Nén dung lượng PDF",
-      "shortDesc": "Thu nhỏ kích thước tệp PDF cục bộ bằng các cấu hình Screen 72dpi, Ebook 150dpi hoặc luồng đối tượng không mất dữ liệu."
+      "shortDesc": "Giảm dung lượng PDF ngay trên máy bằng cách hạ ảnh nhúng xuống 150 hoặc 96 DPI. Văn bản vẫn chọn được. Có chế độ không mất dữ liệu và chế độ làm phẳng."
     },
     "pdf-fonts": {
       "name": "Kiểm tra phông chữ PDF",
