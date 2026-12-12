@@ -64,11 +64,11 @@ export function useM52HeaderActions(slug: string, copyText: string, exportObj: u
   useEffect(() => {
     setHeaderActions(
       <div className="flex items-center gap-1.5">
-        <button type="button" onClick={() => void handleCopy()} disabled={!copyText} className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold bg-[var(--accent-primary)] text-[#111111] jk-tactile-sm cursor-pointer disabled:opacity-45" style={{ borderRadius: 'var(--radius-sm)' }}>
+        <button type="button" onClick={() => void handleCopy()} disabled={!copyText} className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold bg-white/75 text-[#111111] jk-tactile-sm cursor-pointer disabled:opacity-45" style={{ borderRadius: 'var(--radius-sm)' }}>
           {copied ? <Check className="w-3.5 h-3.5" aria-hidden="true" /> : <Copy className="w-3.5 h-3.5" aria-hidden="true" />}
           <span>{copied ? 'Copied' : 'Copy'}</span>
         </button>
-        <button type="button" onClick={handleExport} disabled={!exportObj} className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold bg-[var(--accent-success)] text-[#111111] jk-tactile-sm cursor-pointer disabled:opacity-45" style={{ borderRadius: 'var(--radius-sm)' }}>
+        <button type="button" onClick={handleExport} disabled={!exportObj} className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold bg-[var(--ink)] text-white jk-tactile-sm cursor-pointer disabled:opacity-45" style={{ borderRadius: 'var(--radius-sm)' }}>
           <Download className="w-3.5 h-3.5" aria-hidden="true" />
           <span>Export</span>
         </button>

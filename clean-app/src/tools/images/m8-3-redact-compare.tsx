@@ -134,16 +134,14 @@ export function ImageRedactTool({
 
           <aside className="p-4 bg-[var(--surface)] jk-surface space-y-4">
             <div className="space-y-2">
-              <div className="font-mono-jk text-xs font-bold uppercase">Redaction Style</div>
+              <div className="text-xs font-bold">Redaction Style</div>
               <div className="grid grid-cols-3 gap-1.5">
                 {(['solid', 'blur', 'pixelate'] as const).map((m) => (
                   <button
                     key={m}
                     type="button"
                     onClick={() => setRedactMode(m)}
-                    className={`py-1.5 text-xs font-extrabold uppercase cursor-pointer ${
-                      redactMode === m ? 'bg-[var(--accent-primary)] text-[#111111]' : 'bg-[var(--bg-subtle)]'
-                    }`}
+                    className={` py-1.5 text-xs font-semibold cursor-pointer ${ redactMode === m ? 'bg-[var(--ink)] text-white' : 'bg-[var(--bg-subtle)]' }`}
                     style={{ border: 'var(--border)', borderRadius: 'var(--radius-sm)' }}
                   >
                     {m}
@@ -188,7 +186,7 @@ export function ImageRedactTool({
                   }
                 ])
               }
-              className="w-full py-2 text-xs font-bold bg-[var(--accent-info)] text-[#111111] jk-tactile-sm cursor-pointer"
+              className="w-full py-2 text-xs font-bold bg-white/75 text-[#111111] jk-tactile-sm cursor-pointer"
               style={{ borderRadius: 'var(--radius-sm)' }}
             >
               Add Sample Redaction Box
@@ -196,7 +194,7 @@ export function ImageRedactTool({
 
             <div className="space-y-2">
               <div className="flex items-center justify-between">
-                <span className="font-mono-jk text-xs font-bold uppercase">
+                <span className="text-xs font-bold">
                   Boxes ({boxes.length})
                 </span>
                 {boxes.length > 0 && (
@@ -284,7 +282,7 @@ export function ImageCompareTool() {
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2 p-3 bg-[var(--surface)] jk-surface">
         <div className="flex flex-wrap items-center gap-2">
-          <label className="px-3 py-1.5 text-xs font-extrabold bg-[var(--accent-primary)] text-[#111111] jk-tactile-sm cursor-pointer" style={{ borderRadius: 'var(--radius-sm)' }}>
+          <label className="px-3 py-1.5 text-xs font-extrabold bg-white/75 text-[#111111] jk-tactile-sm cursor-pointer" style={{ borderRadius: 'var(--radius-sm)' }}>
             Before Image
             <input
               type="file"
@@ -293,7 +291,7 @@ export function ImageCompareTool() {
               onChange={(e) => e.target.files?.[0] && void handleFile(e.target.files[0], 'before')}
             />
           </label>
-          <label className="px-3 py-1.5 text-xs font-extrabold bg-[var(--accent-info)] text-[#111111] jk-tactile-sm cursor-pointer" style={{ borderRadius: 'var(--radius-sm)' }}>
+          <label className="px-3 py-1.5 text-xs font-extrabold bg-white/75 text-[#111111] jk-tactile-sm cursor-pointer" style={{ borderRadius: 'var(--radius-sm)' }}>
             After Image
             <input
               type="file"
@@ -316,7 +314,7 @@ export function ImageCompareTool() {
           type="button"
           disabled={!beforeUrl || !afterUrl}
           onClick={handleExportSplit}
-          className="px-3.5 py-1.5 text-xs font-extrabold bg-[var(--accent-success)] text-[#111111] jk-tactile-sm cursor-pointer disabled:opacity-50"
+          className="px-3.5 py-1.5 text-xs font-extrabold bg-[var(--ink)] text-white jk-tactile-sm cursor-pointer disabled:opacity-50"
           style={{ borderRadius: 'var(--radius-sm)' }}
         >
           Export Split PNG
@@ -360,7 +358,7 @@ export function ImageCompareTool() {
           <button
             type="button"
             onClick={loadSamplePair}
-            className="px-4 py-2 text-xs font-extrabold bg-[var(--accent-primary)] text-[#111111] jk-tactile-sm cursor-pointer"
+            className="px-4 py-2 text-xs font-extrabold bg-white/75 text-[#111111] jk-tactile-sm cursor-pointer"
             style={{ borderRadius: 'var(--radius-sm)' }}
           >
             Load Sample Pair

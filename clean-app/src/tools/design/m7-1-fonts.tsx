@@ -35,7 +35,7 @@ function FontPairingPanel() {
               key={m}
               type="button"
               onClick={() => setMood(m)}
-              className="px-3 py-1 text-xs font-extrabold uppercase jk-tactile-sm cursor-pointer"
+              className="px-3 py-1 text-xs font-semibold jk-tactile-sm cursor-pointer"
               style={{
                 backgroundColor: mood === m ? 'var(--accent-primary)' : 'var(--surface)',
                 color: mood === m ? '#111111' : 'var(--ink)',
@@ -59,7 +59,7 @@ function FontPairingPanel() {
             style={{ outline: pair.id === active.id ? '3px solid var(--accent-blue)' : 'none' }}
           >
             <div className="flex items-center justify-between">
-              <span className="text-xs font-mono-jk uppercase font-bold text-[var(--ink-muted)]">{pair.mood}</span>
+              <span className="text-xs font-bold text-[var(--ink-muted)]">{pair.mood}</span>
               <span className="text-xs font-extrabold">{pair.name}</span>
             </div>
             <div className="text-2xl leading-tight" style={{ fontFamily: pair.headingFont, fontWeight: pair.headingWeight }}>
@@ -118,7 +118,7 @@ function FontInspectorPanel({
         <button
           type="button"
           onClick={() => fileRef.current?.click()}
-          className="px-3 py-1.5 text-xs font-extrabold bg-[var(--accent-primary)] text-[#111111] jk-tactile-sm cursor-pointer"
+          className="px-3 py-1.5 text-xs font-extrabold bg-white/75 text-[#111111] jk-tactile-sm cursor-pointer"
           style={{ borderRadius: 'var(--radius-sm)' }}
         >
           Open Font (.ttf / .otf / .woff)
@@ -126,7 +126,7 @@ function FontInspectorPanel({
         <button
           type="button"
           onClick={() => inspectBytes(createSampleSfntFont(), 'leelkit-specimen.ttf')}
-          className="px-3 py-1.5 text-xs font-extrabold bg-[var(--accent-success)] text-[#111111] jk-tactile-sm cursor-pointer"
+          className="px-3 py-1.5 text-xs font-extrabold bg-[var(--ink)] text-white jk-tactile-sm cursor-pointer"
           style={{ borderRadius: 'var(--radius-sm)' }}
         >
           Load Sample Font
@@ -152,7 +152,7 @@ function FontInspectorPanel({
 
           {Object.keys(report.names).length > 0 && (
             <div className="jk-surface p-4 space-y-2">
-              <div className="text-xs font-extrabold uppercase tracking-wider text-[var(--ink-muted)]">SFNT Name Records</div>
+              <div className="text-xs font-semibold text-[var(--ink-muted)]">SFNT Name Records</div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 font-mono-jk text-xs">
                 {Object.entries(report.names).map(([k, v]) => (
                   <div key={k} className="p-2 bg-[var(--bg-subtle)]" style={{ border: 'var(--border)', borderRadius: 'var(--radius-sm)' }}>
@@ -166,7 +166,7 @@ function FontInspectorPanel({
 
           {report.tables.length > 0 && (
             <div className="jk-surface p-4 overflow-x-auto">
-              <div className="text-xs font-extrabold uppercase tracking-wider text-[var(--ink-muted)] mb-2">Table Directory</div>
+              <div className="text-xs font-semibold text-[var(--ink-muted)] mb-2">Table Directory</div>
               <table className="w-full text-left font-mono-jk text-xs">
                 <thead>
                   <tr className="border-b-2 border-[var(--line)]">

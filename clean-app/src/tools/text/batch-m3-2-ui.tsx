@@ -52,7 +52,7 @@ function ActionButton({ onClick, disabled, children, accent }: {
       type="button"
       onClick={onClick}
       disabled={disabled}
-      className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold uppercase jk-tactile-sm cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
+      className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold jk-tactile-sm cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
       style={{ borderRadius: 'var(--radius-sm)', backgroundColor: accent ?? 'var(--surface)', color: accent ? '#111111' : 'var(--ink)' }}
     >
       {children}
@@ -69,7 +69,7 @@ function StatsGrid({ cards, cols = 2 }: { cards: CounterCardSpec[]; cols?: 2 | 3
           className="p-3 bg-[var(--surface)]"
           style={{ border: 'var(--border)', borderRadius: 'var(--radius-sm)', boxShadow: 'var(--shadow-sm)', backgroundColor: c.accent }}
         >
-          <div className={`font-mono-jk text-[11px] font-bold uppercase tracking-wide ${c.accent ? 'text-[#111111]/80' : 'text-[var(--ink-muted)]'}`}>
+          <div className={` text-xs font-bold ${c.accent ? 'text-[#111111]/80' : 'text-[var(--ink-muted)]'}`}>
             {c.label}
           </div>
           <div className={`text-xl sm:text-2xl font-black tabular-nums mt-0.5 ${c.accent ? 'text-[#111111]' : ''}`}>{c.value}</div>
@@ -282,7 +282,7 @@ export default function TextAnalyzeToolsUi({ tool, initialFile, onClearInitialFi
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
         <div className="lg:col-span-6 jk-surface p-3 sm:p-4 space-y-2">
           <div className="flex items-center justify-between">
-            <label htmlFor={`${uid}-source`} className="font-mono-jk text-xs font-extrabold uppercase tracking-wider">Source Text</label>
+            <label htmlFor={`${uid}-source`} className="text-xs font-semibold">Source Text</label>
             <span className="font-mono-jk text-[11px] text-[var(--ink-muted)]">{charStats.bytes} bytes</span>
           </div>
           <textarea
@@ -371,7 +371,7 @@ export default function TextAnalyzeToolsUi({ tool, initialFile, onClearInitialFi
                 ]}
               />
               <div className="flex items-center justify-between">
-                <h3 className="font-mono-jk text-xs font-extrabold uppercase">Top Word Frequencies</h3>
+                <h3 className="text-xs font-semibold">Top Word Frequencies</h3>
                 <ActionButton onClick={() => downloadTextFile('word-frequencies.csv', formatFrequencyAsCsv(fullAnalysis.topWords, 'word'), 'text/csv')} disabled={fullAnalysis.topWords.length === 0}>
                   <Download className="w-3.5 h-3.5" />
                   <span>CSV</span>

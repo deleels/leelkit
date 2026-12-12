@@ -100,7 +100,7 @@ function PdfTextHtmlTool({
               <button
                 type="button"
                 onClick={() => void handleCopy()}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-[var(--accent-info)] text-[#111111] jk-tactile-sm cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-white/75 text-[#111111] jk-tactile-sm cursor-pointer"
                 style={{ borderRadius: 'var(--radius-sm)' }}
               >
                 {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
@@ -137,13 +137,13 @@ function PdfTextHtmlTool({
           <div className="p-4 jk-surface flex flex-wrap items-end gap-3">
             {mode === 'html' && (
               <label className="space-y-1 text-xs font-bold flex-1 min-w-[180px]">
-                <span className="block font-mono-jk uppercase text-[11px] text-[var(--ink-muted)]">HTML Document Title</span>
+                <span className="block text-xs text-[var(--ink-muted)]">HTML Document Title</span>
                 <input type="text" value={docTitle} onChange={(e) => setDocTitle(e.target.value)} className="jk-input text-xs" />
               </label>
             )}
 
             <label className="space-y-1 text-xs font-bold flex-1 min-w-[140px]">
-              <span className="block font-mono-jk uppercase text-[11px] text-[var(--ink-muted)]">Pages (blank = all)</span>
+              <span className="block text-xs text-[var(--ink-muted)]">Pages (blank = all)</span>
               <input
                 type="text"
                 value={pageRange}
@@ -168,7 +168,7 @@ function PdfTextHtmlTool({
               type="button"
               onClick={() => void handleRerun()}
               disabled={source.loading}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-extrabold bg-[var(--accent-primary)] text-[#111111] jk-tactile-sm cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-extrabold bg-white/75 text-[#111111] jk-tactile-sm cursor-pointer"
               style={{ borderRadius: 'var(--radius-sm)' }}
             >
               {mode === 'html' ? <FileCode2 className="w-3.5 h-3.5" /> : <FileText className="w-3.5 h-3.5" />}
@@ -188,9 +188,7 @@ function PdfTextHtmlTool({
                       key={m}
                       type="button"
                       onClick={() => setViewMode(m)}
-                      className={`px-3 py-1 text-xs font-extrabold cursor-pointer ${
-                        viewMode === m ? 'bg-[var(--accent-primary)] text-[#111111]' : 'bg-[var(--surface)]'
-                      }`}
+                      className={`px-3 py-1 text-xs font-extrabold cursor-pointer ${ viewMode === m ? 'bg-[var(--ink)] text-white' : 'bg-[var(--surface)]' }`}
                     >
                       {mode === 'html'
                         ? m === 'primary'

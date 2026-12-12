@@ -61,7 +61,7 @@ export function FileInspectorTool({ initialFile, onClearInitialFile }: { initial
         <button
           type="button"
           onClick={() => fileRef.current?.click()}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-[var(--accent-success)] text-[#111111] jk-tactile-sm cursor-pointer"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-[var(--ink)] text-white jk-tactile-sm cursor-pointer"
           style={{ borderRadius: 'var(--radius-sm)' }}
         >
           <FileSearch className="w-3.5 h-3.5" aria-hidden="true" />
@@ -71,7 +71,7 @@ export function FileInspectorTool({ initialFile, onClearInitialFile }: { initial
         <button
           type="button"
           onClick={() => void runInspect(createSamplePdfFile())}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-[var(--accent-primary)] text-[#111111] jk-tactile-sm cursor-pointer"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-white/75 text-[#111111] jk-tactile-sm cursor-pointer"
           style={{ borderRadius: 'var(--radius-sm)' }}
         >
           <Play className="w-3.5 h-3.5" aria-hidden="true" />
@@ -94,7 +94,7 @@ export function FileInspectorTool({ initialFile, onClearInitialFile }: { initial
       {report ? (
         <div data-testid="file-inspector-report" className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div className="p-4 jk-surface space-y-2.5">
-            <h2 className="font-mono-jk text-xs font-extrabold uppercase pb-2" style={{ borderBlockEnd: 'var(--border)' }}>File Summary</h2>
+            <h2 className="text-xs font-semibold pb-2" style={{ borderBlockEnd: 'var(--border)' }}>File Summary</h2>
             <dl className="grid grid-cols-2 gap-2 text-xs font-mono-jk">
               <dt className="text-[var(--ink-muted)]">Filename</dt><dd className="font-bold text-end break-all">{report.name}</dd>
               <dt className="text-[var(--ink-muted)]">Size</dt><dd className="font-bold text-end">{report.sizeFormatted} ({report.size} B)</dd>
@@ -105,7 +105,7 @@ export function FileInspectorTool({ initialFile, onClearInitialFile }: { initial
           </div>
 
           <div className="p-4 jk-surface space-y-2.5">
-            <h2 className="font-mono-jk text-xs font-extrabold uppercase pb-2" style={{ borderBlockEnd: 'var(--border)' }}>Byte & Hash Metrics</h2>
+            <h2 className="text-xs font-semibold pb-2" style={{ borderBlockEnd: 'var(--border)' }}>Byte & Hash Metrics</h2>
             <dl className="grid grid-cols-2 gap-2 text-xs font-mono-jk">
               <dt className="text-[var(--ink-muted)]">Shannon Entropy</dt><dd className="font-bold text-end">{report.entropyBitsPerByte} / 8.00 bits/B</dd>
               <dt className="text-[var(--ink-muted)]">Printable ASCII</dt><dd className="font-bold text-end">{report.printableRatioPct}%</dd>
@@ -119,7 +119,7 @@ export function FileInspectorTool({ initialFile, onClearInitialFile }: { initial
             </dl>
             <div className="pt-2 space-y-1">
               <div className="flex items-center justify-between">
-                <span className="font-mono-jk text-[11px] text-[var(--ink-muted)] uppercase">SHA-256</span>
+                <span className="text-xs text-[var(--ink-muted)]">SHA-256</span>
                 <button type="button" onClick={() => void copySha()} className="inline-flex items-center gap-1 text-xs font-bold cursor-pointer">
                   {copied ? <Check className="w-3.5 h-3.5" aria-hidden="true" /> : <Copy className="w-3.5 h-3.5" aria-hidden="true" />}
                   <span>{copied ? 'Copied' : 'Copy'}</span>

@@ -249,7 +249,7 @@ export function PdfViewerTool({
 
           <aside className="p-4 bg-[var(--surface)] jk-surface space-y-4">
             <div className="space-y-2">
-              <label className="font-mono-jk text-xs font-extrabold uppercase flex items-center gap-1.5">
+              <label className="text-xs font-semibold flex items-center gap-1.5">
                 <Search className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>Search Document</span>
               </label>
@@ -288,7 +288,7 @@ export function PdfViewerTool({
               </div>
             ) : (
               <div className="space-y-2">
-                <div className="font-mono-jk text-xs font-extrabold uppercase">
+                <div className="text-xs font-semibold">
                   Extracted Text Summary
                 </div>
                 <div className="space-y-2 max-h-[420px] overflow-auto">

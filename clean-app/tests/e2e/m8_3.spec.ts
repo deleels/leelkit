@@ -91,7 +91,7 @@ test('M8.3 serves all 25 images tool routes HTTP 200 and processes studio/mockup
 
   await page.goto('/tools/remove-metadata/');
   await page.getByRole('button', { name: 'Load Sample', exact: true }).first().click();
-  await expect(page.getByTestId('remove-metadata-report')).toContainText('STRIPPED CHUNKS');
+  await expect(page.getByTestId('remove-metadata-report')).toContainText('Stripped chunks');
 
   await page.goto('/tools/image-to-ascii/');
   await page.getByRole('button', { name: 'Load Sample', exact: true }).first().click();

@@ -52,9 +52,9 @@ test('M2.1 verifies all 17 non-tool routes, Cmd+K search, theme persistence, RTL
 
   // 2. Verify Home dashboard parity elements
   await page.goto('/');
-  await expect(page.getByRole('heading', { name: /EVERYTHING YOU NEED/i })).toBeVisible();
-  await expect(page.getByText('DROP ANYTHING', { exact: true })).toBeVisible();
-  await expect(page.getByText('100+', { exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /every tool you need/i })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Drop a file' })).toBeVisible();
+  await expect(page.getByText('118', { exact: true })).toBeVisible();
 
   // 3. Verify Command Palette (Ctrl+K / Cmd+K) opens, filters, and navigates
   await page.keyboard.press('Control+k');
@@ -73,7 +73,7 @@ test('M2.1 verifies all 17 non-tool routes, Cmd+K search, theme persistence, RTL
     mimeType: 'application/json',
     buffer: Buffer.from('{"app":"LeelKit","offline":true}')
   });
-  await expect(page.getByText('Universal File Router')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Open a file' })).toBeVisible();
   await expect(page.getByText('JSON · heuristic')).toBeVisible();
   await page.keyboard.press('Escape');
 

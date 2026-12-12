@@ -280,11 +280,11 @@ function VideoTransformWorkspace({
             )}
 
             <div className="flex flex-wrap items-center gap-3 pt-1">
-              <button type="button" disabled={runner.busy || !videoState.playable} onClick={handleRun} className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-extrabold bg-[var(--accent-primary)] text-[#111111] jk-tactile-sm rounded cursor-pointer disabled:opacity-50">
+              <button type="button" disabled={runner.busy || !videoState.playable} onClick={handleRun} className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-extrabold bg-white/75 text-[#111111] jk-tactile-sm rounded cursor-pointer disabled:opacity-50">
                 {actionIcon}<span>{runner.busy ? `Processing ${runner.progress}%...` : actionLabel}</span>
               </button>
               {runner.result && (
-                <button type="button" onClick={() => triggerDownloadBlob(runner.result!.blob, replaceExt(`${mode}-${videoState.file.name}`, runner.result!.extension))} className="ms-auto inline-flex items-center gap-1.5 px-4 py-2 text-xs font-extrabold bg-[var(--accent-success)] text-[#111111] jk-tactile-sm rounded cursor-pointer">
+                <button type="button" onClick={() => triggerDownloadBlob(runner.result!.blob, replaceExt(`${mode}-${videoState.file.name}`, runner.result!.extension))} className="ms-auto inline-flex items-center gap-1.5 px-4 py-2 text-xs font-extrabold bg-[var(--ink)] text-white jk-tactile-sm rounded cursor-pointer">
                   <Download className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>Download {runner.result.extension.toUpperCase()} ({formatBytes(runner.result.bytes.length)})</span>
                 </button>
@@ -294,7 +294,7 @@ function VideoTransformWorkspace({
 
           <div data-testid={testId} className="grid grid-cols-1 lg:grid-cols-2 gap-4">
             <div className="jk-surface p-4 space-y-2">
-              <div className="font-mono-jk text-xs font-bold uppercase">Source Video</div>
+              <div className="text-xs font-bold">Source Video</div>
               {videoState.playable ? (
                 <video src={videoState.previewUrl} controls muted className="w-full max-h-64 rounded border border-[var(--line)] bg-black" />
               ) : (
@@ -304,7 +304,7 @@ function VideoTransformWorkspace({
               )}
             </div>
             <div className="jk-surface p-4 space-y-2 flex flex-col justify-center min-h-[220px]">
-              <div className="font-mono-jk text-xs font-bold uppercase">Processed Output</div>
+              <div className="text-xs font-bold">Processed Output</div>
               {runner.result ? (
                 <>
                   <video src={runner.result.previewUrl} controls className="w-full max-h-64 rounded border border-[var(--line-strong)] bg-black" />
@@ -388,7 +388,7 @@ export function VideoInspectorTool({ initialFile, onClearInitialFile }: VideoToo
                 ['Codecs', videoState.inspection.codecs.join(', ') || videoState.inspection.mime]
               ].map(([k, v]) => (
                 <div key={k} className="p-2.5 bg-[var(--bg-subtle)] rounded border border-[var(--line)]">
-                  <div className="text-[10px] text-[var(--ink-muted)] uppercase">{k}</div>
+                  <div className="text-xs text-[var(--ink-muted)]">{k}</div>
                   <div className="font-bold truncate">{v}</div>
                 </div>
               ))}
@@ -396,14 +396,14 @@ export function VideoInspectorTool({ initialFile, onClearInitialFile }: VideoToo
           </div>
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
             <div className="p-4 jk-surface space-y-3">
-              <div className="font-mono-jk text-xs font-bold uppercase">Tracks ({videoState.inspection.tracks.length})</div>
+              <div className="text-xs font-bold">Tracks ({videoState.inspection.tracks.length})</div>
               {videoState.inspection.tracks.length === 0 ? (
                 <div className="text-xs text-[var(--ink-muted)]">No track entries found in container header.</div>
               ) : (
                 <div className="space-y-2">
                   {videoState.inspection.tracks.map((tr) => (
                     <div key={tr.id} className="p-2.5 bg-[var(--bg-subtle)] rounded border border-[var(--line)] font-mono-jk text-xs flex flex-wrap gap-3">
-                      <span className="font-extrabold uppercase">#{tr.id} {tr.kind}</span><span>Codec: {tr.codec}</span>
+                      <span className="font-semibold">#{tr.id} {tr.kind}</span><span>Codec: {tr.codec}</span>
                       {tr.width && tr.height ? <span>{tr.width}×{tr.height}</span> : null}
                       {tr.sampleRate ? <span>{tr.sampleRate} Hz ({tr.channels ?? 1}ch)</span> : null}
                       {tr.language ? <span>Lang: {tr.language}</span> : null}
@@ -416,7 +416,7 @@ export function VideoInspectorTool({ initialFile, onClearInitialFile }: VideoToo
               )}
             </div>
             <div className="p-4 jk-surface space-y-3 max-h-80 overflow-y-auto jk-scroll-area">
-              <div className="font-mono-jk text-xs font-bold uppercase">Container Structure ({videoState.inspection.boxes.length} top nodes)</div>
+              <div className="text-xs font-bold">Container Structure ({videoState.inspection.boxes.length} top nodes)</div>
               {videoState.inspection.boxes.length > 0 ? <BoxTreeList boxes={videoState.inspection.boxes} /> : <div className="text-xs text-[var(--ink-muted)]">No ISOBMFF/EBML box tree parsed.</div>}
             </div>
           </div>
@@ -485,7 +485,7 @@ function VideoFrameExtractorBase({ mode, initialFile, onClearInitialFile }: Vide
                 <label className="inline-flex items-center gap-1.5 text-xs font-bold cursor-pointer"><input type="checkbox" checked={showTimestamps} onChange={(e) => setShowTimestamps(e.target.checked)} /><span>Timestamps</span></label>
               </>
             )}
-            <button type="button" disabled={busy || !videoState.playable} onClick={() => void handleRun()} className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-extrabold bg-[var(--accent-primary)] text-[#111111] jk-tactile-sm rounded cursor-pointer disabled:opacity-50">
+            <button type="button" disabled={busy || !videoState.playable} onClick={() => void handleRun()} className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-extrabold bg-white/75 text-[#111111] jk-tactile-sm rounded cursor-pointer disabled:opacity-50">
               {mode === 'thumbnails' ? <Grid className="w-3.5 h-3.5" aria-hidden="true" /> : <ImageIcon className="w-3.5 h-3.5" aria-hidden="true" />}
               <span>{busy ? 'Extracting...' : mode === 'thumbnails' ? 'Generate Contact Sheet' : 'Extract Frames'}</span>
             </button>
@@ -493,7 +493,7 @@ function VideoFrameExtractorBase({ mode, initialFile, onClearInitialFile }: Vide
               <button
                 type="button"
                 onClick={() => triggerDownloadBytes(createMediaZip(frames.map((f) => ({ path: f.filename, data: f.bytes }))), replaceExt(videoState.file.name, 'zip'), 'application/zip')}
-                className="ms-auto inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-extrabold bg-[var(--accent-success)] text-[#111111] jk-tactile-sm rounded cursor-pointer"
+                className="ms-auto inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-extrabold bg-[var(--ink)] text-white jk-tactile-sm rounded cursor-pointer"
               >
                 <Package className="w-3.5 h-3.5" aria-hidden="true" /><span>Download ZIP</span>
               </button>
@@ -502,8 +502,8 @@ function VideoFrameExtractorBase({ mode, initialFile, onClearInitialFile }: Vide
           {sheet && (
             <div data-testid="video-thumbnails-result" className="p-4 jk-surface space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="font-mono-jk text-xs font-bold uppercase">Contact Sheet ({sheet.width}×{sheet.height})</span>
-                <button type="button" onClick={() => triggerDownloadBytes(sheet.bytes, replaceExt(`sheet-${videoState.file.name}`, format), sheet.mime)} className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-[var(--accent-success)] text-[#111111] jk-tactile-sm rounded cursor-pointer">
+                <span className="text-xs font-bold">Contact Sheet ({sheet.width}×{sheet.height})</span>
+                <button type="button" onClick={() => triggerDownloadBytes(sheet.bytes, replaceExt(`sheet-${videoState.file.name}`, format), sheet.mime)} className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-[var(--ink)] text-white jk-tactile-sm rounded cursor-pointer">
                   <Download className="w-3.5 h-3.5" aria-hidden="true" /><span>Download Contact Sheet ({formatBytes(sheet.bytes.length)})</span>
                 </button>
               </div>
@@ -519,7 +519,7 @@ function VideoFrameExtractorBase({ mode, initialFile, onClearInitialFile }: Vide
                     <span className="font-bold">#{f.index + 1}</span>
                     <span className="text-[var(--ink-muted)]">{formatTimecode(f.timeSec)}</span>
                   </div>
-                  <button type="button" onClick={() => triggerDownloadBytes(f.bytes, f.filename, f.mime)} className="w-full inline-flex items-center justify-center gap-1 px-2 py-1.5 text-[11px] font-extrabold bg-[var(--accent-primary)] text-[#111111] jk-tactile-sm rounded cursor-pointer">
+                  <button type="button" onClick={() => triggerDownloadBytes(f.bytes, f.filename, f.mime)} className="w-full inline-flex items-center justify-center gap-1 px-2 py-1.5 text-[11px] font-extrabold bg-white/75 text-[#111111] jk-tactile-sm rounded cursor-pointer">
                     <Download className="w-3 h-3" aria-hidden="true" /><span>{formatBytes(f.bytes.length)}</span>
                   </button>
                 </div>

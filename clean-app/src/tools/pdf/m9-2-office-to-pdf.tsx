@@ -121,7 +121,7 @@ export function DocxToPdfTool({
           type="button"
           onClick={() => inputRef.current?.click()}
           disabled={busy}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-[var(--accent-success)] text-[#111111] jk-tactile-sm cursor-pointer"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-[var(--ink)] text-white jk-tactile-sm cursor-pointer"
           style={{ borderRadius: 'var(--radius-sm)' }}
         >
           <FileUp className="w-3.5 h-3.5" aria-hidden="true" />
@@ -132,7 +132,7 @@ export function DocxToPdfTool({
           type="button"
           onClick={loadSample}
           disabled={busy}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-[var(--accent-primary)] text-[#111111] jk-tactile-sm cursor-pointer"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-white/75 text-[#111111] jk-tactile-sm cursor-pointer"
           style={{ borderRadius: 'var(--radius-sm)' }}
         >
           <Play className="w-3.5 h-3.5" aria-hidden="true" />
@@ -152,7 +152,7 @@ export function DocxToPdfTool({
                   setCopiedHtml(true);
                   setTimeout(() => setCopiedHtml(false), 1800);
                 }}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-[var(--accent-info)] text-[#111111] jk-tactile-sm cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-white/75 text-[#111111] jk-tactile-sm cursor-pointer"
                 style={{ borderRadius: 'var(--radius-sm)' }}
               >
                 {copiedHtml ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
@@ -187,7 +187,7 @@ export function DocxToPdfTool({
         <>
           <div className="p-4 jk-surface flex flex-wrap items-end gap-3">
             <label className="space-y-1 text-xs font-bold">
-              <span className="block font-mono-jk uppercase text-[11px] text-[var(--ink-muted)]">Page Size</span>
+              <span className="block text-xs text-[var(--ink-muted)]">Page Size</span>
               <select value={opts.pageSize} onChange={(e) => setOpts((p) => ({ ...p, pageSize: e.target.value as 'a4' | 'letter' }))} className="jk-select">
                 <option value="a4">A4</option>
                 <option value="letter">US Letter</option>
@@ -195,7 +195,7 @@ export function DocxToPdfTool({
             </label>
 
             <label className="space-y-1 text-xs font-bold">
-              <span className="block font-mono-jk uppercase text-[11px] text-[var(--ink-muted)]">Font</span>
+              <span className="block text-xs text-[var(--ink-muted)]">Font</span>
               <select
                 value={opts.fontFamily}
                 onChange={(e) => setOpts((p) => ({ ...p, fontFamily: e.target.value as 'helvetica' | 'times' | 'courier' }))}
@@ -216,7 +216,7 @@ export function DocxToPdfTool({
 
           {htmlPreview && (
             <div className="p-4 jk-surface space-y-2">
-              <div className="font-mono-jk text-xs font-bold uppercase">Extracted Document Structure</div>
+              <div className="text-xs font-bold">Extracted Document Structure</div>
               <div
                 data-testid="docx-html-preview"
                 className="p-4 bg-white text-[#111111] border border-[var(--line-strong)] rounded text-sm space-y-2 max-h-60 overflow-auto"
@@ -327,7 +327,7 @@ export function PptxToPdfTool({
           type="button"
           onClick={() => inputRef.current?.click()}
           disabled={busy}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-[var(--accent-success)] text-[#111111] jk-tactile-sm cursor-pointer"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-[var(--ink)] text-white jk-tactile-sm cursor-pointer"
           style={{ borderRadius: 'var(--radius-sm)' }}
         >
           <FileUp className="w-3.5 h-3.5" aria-hidden="true" />
@@ -338,7 +338,7 @@ export function PptxToPdfTool({
           type="button"
           onClick={loadSample}
           disabled={busy}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-[var(--accent-primary)] text-[#111111] jk-tactile-sm cursor-pointer"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-white/75 text-[#111111] jk-tactile-sm cursor-pointer"
           style={{ borderRadius: 'var(--radius-sm)' }}
         >
           <Play className="w-3.5 h-3.5" aria-hidden="true" />
@@ -378,7 +378,7 @@ export function PptxToPdfTool({
         <>
           <div className="p-4 jk-surface flex flex-wrap items-end gap-3">
             <label className="space-y-1 text-xs font-bold">
-              <span className="block font-mono-jk uppercase text-[11px] text-[var(--ink-muted)]">Slide Theme</span>
+              <span className="block text-xs text-[var(--ink-muted)]">Slide Theme</span>
               <select value={slideTheme} onChange={(e) => setSlideTheme(e.target.value as 'light' | 'dark')} className="jk-select">
                 <option value="light">Light Paper</option>
                 <option value="dark">Dark Studio</option>
@@ -386,7 +386,7 @@ export function PptxToPdfTool({
             </label>
 
             <div className="space-y-1 text-xs font-bold">
-              <span className="block font-mono-jk uppercase text-[11px] text-[var(--ink-muted)]">Accent Stripe</span>
+              <span className="block text-xs text-[var(--ink-muted)]">Accent Stripe</span>
               <div className="flex items-center gap-1.5">
                 {['#ffd84d', '#6ee7b7', '#ff6b5e', '#7fd8ff'].map((hex) => (
                   <button

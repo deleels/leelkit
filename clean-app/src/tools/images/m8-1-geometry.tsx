@@ -399,9 +399,7 @@ export function ImageGeometryTool({
               type="button"
               onClick={() => setFlipH((v) => !v)}
               aria-pressed={flipH}
-              className={`inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold jk-tactile-sm cursor-pointer ${
-                flipH ? 'bg-[var(--accent-primary)] text-[#111111]' : 'bg-[var(--surface)]'
-              }`}
+              className={`inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold jk-tactile-sm cursor-pointer ${ flipH ? 'bg-[var(--ink)] text-white' : 'bg-[var(--surface)]' }`}
               style={{ borderRadius: 'var(--radius-sm)' }}
             >
               <FlipHorizontal className="w-3.5 h-3.5" aria-hidden="true" />
@@ -411,9 +409,7 @@ export function ImageGeometryTool({
               type="button"
               onClick={() => setFlipV((v) => !v)}
               aria-pressed={flipV}
-              className={`inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold jk-tactile-sm cursor-pointer ${
-                flipV ? 'bg-[var(--accent-primary)] text-[#111111]' : 'bg-[var(--surface)]'
-              }`}
+              className={`inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold jk-tactile-sm cursor-pointer ${ flipV ? 'bg-[var(--ink)] text-white' : 'bg-[var(--surface)]' }`}
               style={{ borderRadius: 'var(--radius-sm)' }}
             >
               <FlipVertical className="w-3.5 h-3.5" aria-hidden="true" />
@@ -482,7 +478,7 @@ export function ImageGeometryTool({
                 rendered.mime
               )
             }
-            className="ms-auto inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-extrabold bg-[var(--accent-success)] text-[#111111] jk-tactile-sm cursor-pointer"
+            className="ms-auto inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-extrabold bg-[var(--ink)] text-white jk-tactile-sm cursor-pointer"
             style={{ borderRadius: 'var(--radius-sm)' }}
           >
             <Download className="w-3.5 h-3.5" aria-hidden="true" />
@@ -499,7 +495,7 @@ export function ImageGeometryTool({
 
       <div data-testid="geometry-preview" className="jk-surface p-4 space-y-2">
         <div className="flex items-center justify-between font-mono-jk text-xs font-bold">
-          <span>LIVE TRANSFORM PREVIEW</span>
+          <span>Live transform preview</span>
           <span>
             {rendered
               ? `${rendered.width}×${rendered.height} · ${formatBytes(rendered.bytes.length)}`

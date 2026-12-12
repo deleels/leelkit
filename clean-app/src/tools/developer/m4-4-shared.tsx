@@ -94,7 +94,7 @@ export function DownloadButton({
       type="button"
       onClick={() => content && downloadTextFile(filename, content, mime)}
       disabled={!content}
-      className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold bg-[var(--accent-success)] text-[#111111] jk-tactile-sm cursor-pointer disabled:opacity-45"
+      className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold bg-[var(--ink)] text-white jk-tactile-sm cursor-pointer disabled:opacity-45"
       style={SM_RADIUS}
     >
       <Download className="w-3.5 h-3.5" aria-hidden="true" />
@@ -119,9 +119,7 @@ export function ActionBtn({
       type="button"
       onClick={onClick}
       disabled={disabled}
-      className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold ${bg} ${
-        bg !== 'bg-[var(--surface)]' ? 'text-[#111111]' : ''
-      } jk-tactile-sm cursor-pointer disabled:opacity-45`}
+      className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold ${bg} ${ bg !== 'bg-[var(--surface)]' ? 'text-[#111111]' : '' } jk-tactile-sm cursor-pointer disabled:opacity-45`}
       style={SM_RADIUS}
     >
       {children}
@@ -137,7 +135,7 @@ export function ErrorBanner({ title = 'Error', message }: { title?: string; mess
     >
       <AlertTriangle className="w-5 h-5 shrink-0 mt-0.5" aria-hidden="true" />
       <div className="space-y-0.5 min-w-0">
-        <div className="text-xs font-extrabold uppercase">{title}</div>
+        <div className="text-xs font-semibold">{title}</div>
         <div className="font-mono-jk text-xs break-words">{message}</div>
       </div>
     </div>

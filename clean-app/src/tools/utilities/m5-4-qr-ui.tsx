@@ -229,7 +229,7 @@ export function M54QrUi({
         <div className="p-4 sm:p-5 jk-surface flex flex-wrap items-center gap-3">
           <label
             htmlFor="m54-qr-upload"
-            className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-bold bg-[var(--accent-primary)] text-[#111111] jk-tactile-sm cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-bold bg-white/75 text-[#111111] jk-tactile-sm cursor-pointer"
             style={{ borderRadius: 'var(--radius-sm)' }}
           >
             <Upload className="w-4 h-4" aria-hidden="true" />
@@ -249,7 +249,7 @@ export function M54QrUi({
           <button
             type="button"
             onClick={() => (cameraActive ? stopCamera() : void startCamera())}
-            className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-bold bg-[var(--accent-info)] text-[#111111] jk-tactile-sm cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-bold bg-white/75 text-[#111111] jk-tactile-sm cursor-pointer"
             style={{ borderRadius: 'var(--radius-sm)' }}
           >
             {cameraActive ? <CameraOff className="w-4 h-4" /> : <Camera className="w-4 h-4" />}
@@ -264,7 +264,7 @@ export function M54QrUi({
         )}
 
         <div data-testid="m54-primary-output" className="p-5 jk-surface bg-[var(--accent-primary)] text-[#111111]">
-          <div className="font-mono-jk text-xs font-extrabold uppercase">Decoded QR Payload</div>
+          <div className="text-xs font-semibold">Decoded QR Payload</div>
           <div className="font-mono-jk text-base font-extrabold break-all mt-1">
             {scanResult || 'No QR code scanned yet — upload a PNG/JPG/SVG QR image or start your camera.'}
           </div>
@@ -286,7 +286,7 @@ export function M54QrUi({
       <div className="p-4 sm:p-5 jk-surface space-y-4">
         {mode === 'qr' && (
           <div className="space-y-1.5">
-            <label htmlFor="m54-qr-text" className="block font-mono-jk text-xs font-extrabold uppercase">
+            <label htmlFor="m54-qr-text" className="block text-xs font-semibold">
               URL or Text Content
             </label>
             <textarea
@@ -302,7 +302,7 @@ export function M54QrUi({
         {mode === 'wifi-qr' && (
           <div className="space-y-3">
             <div className="space-y-1">
-              <label htmlFor="m54-wifi-ssid" className="block font-mono-jk text-xs font-extrabold uppercase">
+              <label htmlFor="m54-wifi-ssid" className="block text-xs font-semibold">
                 Network Name (SSID)
               </label>
               <input
@@ -315,7 +315,7 @@ export function M54QrUi({
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div className="space-y-1">
-                <label htmlFor="m54-wifi-enc" className="block font-mono-jk text-xs font-extrabold uppercase">
+                <label htmlFor="m54-wifi-enc" className="block text-xs font-semibold">
                   Security
                 </label>
                 <select
@@ -330,7 +330,7 @@ export function M54QrUi({
                 </select>
               </div>
               <div className="space-y-1">
-                <label htmlFor="m54-wifi-pass" className="block font-mono-jk text-xs font-extrabold uppercase">
+                <label htmlFor="m54-wifi-pass" className="block text-xs font-semibold">
                   Password
                 </label>
                 <input
@@ -361,7 +361,7 @@ export function M54QrUi({
               { id: 'm54-vc-url', label: 'Website', val: vcUrl, set: setVcUrl }
             ].map((f) => (
               <div key={f.id} className="space-y-1">
-                <label htmlFor={f.id} className="block font-mono-jk text-[11px] font-extrabold uppercase">
+                <label htmlFor={f.id} className="block text-xs font-semibold">
                   {f.label}
                 </label>
                 <input
@@ -378,7 +378,7 @@ export function M54QrUi({
 
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2 border-t border-[var(--line)]">
           <div className="space-y-1">
-            <label htmlFor="m54-qr-ecc" className="block font-mono-jk text-[10px] font-bold uppercase">
+            <label htmlFor="m54-qr-ecc" className="block text-xs font-bold">
               Error Correction
             </label>
             <select
@@ -394,7 +394,7 @@ export function M54QrUi({
             </select>
           </div>
           <div className="space-y-1">
-            <label htmlFor="m54-qr-margin" className="block font-mono-jk text-[10px] font-bold uppercase">
+            <label htmlFor="m54-qr-margin" className="block text-xs font-bold">
               Quiet Margin
             </label>
             <input
@@ -408,7 +408,7 @@ export function M54QrUi({
             />
           </div>
           <div className="space-y-1">
-            <label htmlFor="m54-qr-dark" className="block font-mono-jk text-[10px] font-bold uppercase">
+            <label htmlFor="m54-qr-dark" className="block text-xs font-bold">
               Foreground
             </label>
             <input
@@ -420,7 +420,7 @@ export function M54QrUi({
             />
           </div>
           <div className="space-y-1">
-            <label htmlFor="m54-qr-light" className="block font-mono-jk text-[10px] font-bold uppercase">
+            <label htmlFor="m54-qr-light" className="block text-xs font-bold">
               Background
             </label>
             <input
@@ -452,7 +452,7 @@ export function M54QrUi({
                     mime: 'image/svg+xml;charset=utf-8'
                   })
                 }
-                className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-bold bg-[var(--accent-primary)] text-[#111111] jk-tactile-sm cursor-pointer"
+                className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-bold bg-white/75 text-[#111111] jk-tactile-sm cursor-pointer"
                 style={{ borderRadius: 'var(--radius-sm)' }}
               >
                 <Download className="w-3.5 h-3.5" aria-hidden="true" />
@@ -468,7 +468,7 @@ export function M54QrUi({
                     isDataUrl: true
                   })
                 }
-                className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-bold bg-[var(--accent-success)] text-[#111111] jk-tactile-sm cursor-pointer"
+                className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-bold bg-[var(--ink)] text-white jk-tactile-sm cursor-pointer"
                 style={{ borderRadius: 'var(--radius-sm)' }}
               >
                 <Download className="w-3.5 h-3.5" aria-hidden="true" />

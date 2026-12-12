@@ -52,11 +52,7 @@ export function M82ExtractPanel(props: {
                 key={a.id}
                 type="button"
                 onClick={() => onChange({ paletteAlgo: a.id })}
-                className={`px-2 py-1.5 text-xs font-bold jk-tactile-sm cursor-pointer ${
-                  params.paletteAlgo === a.id
-                    ? 'bg-[var(--accent-primary)] text-[#111111]'
-                    : 'bg-[var(--surface)]'
-                }`}
+                className={`px-2 py-1.5 text-xs font-bold jk-tactile-sm cursor-pointer ${ params.paletteAlgo === a.id ? 'bg-[var(--ink)] text-white' : 'bg-[var(--surface)]' }`}
                 style={{ borderRadius: 'var(--radius-sm)' }}
               >
                 {a.label}
@@ -75,7 +71,7 @@ export function M82ExtractPanel(props: {
         />
 
         <div className="space-y-2" data-testid="palette-swatches">
-          <div className="text-xs font-bold uppercase tracking-wide text-[var(--ink-muted)] font-mono-jk">
+          <div className="text-xs font-bold text-[var(--ink-muted)]">
             Extracted Swatches ({palette.length})
           </div>
           {palette.map((c) => (
@@ -125,7 +121,7 @@ export function M82ExtractPanel(props: {
           <button
             type="button"
             onClick={downloadJson}
-            className="inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 text-xs font-bold bg-[var(--accent-success)] text-[#111111] jk-tactile-sm cursor-pointer"
+            className="inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 text-xs font-bold bg-[var(--ink)] text-white jk-tactile-sm cursor-pointer"
             style={{ borderRadius: 'var(--radius-sm)' }}
           >
             <Download className="w-3.5 h-3.5" />
@@ -281,11 +277,7 @@ export function M82ExtractPanel(props: {
               key={opt.val}
               type="button"
               onClick={() => onChange({ sigInkHex: opt.val })}
-              className={`px-2 py-1.5 text-xs font-bold jk-tactile-sm cursor-pointer ${
-                params.sigInkHex === opt.val
-                  ? 'bg-[var(--accent-primary)] text-[#111111]'
-                  : 'bg-[var(--surface)]'
-              }`}
+              className={`px-2 py-1.5 text-xs font-bold jk-tactile-sm cursor-pointer ${ params.sigInkHex === opt.val ? 'bg-[var(--ink)] text-white' : 'bg-[var(--surface)]' }`}
               style={{ borderRadius: 'var(--radius-sm)' }}
             >
               {opt.label}

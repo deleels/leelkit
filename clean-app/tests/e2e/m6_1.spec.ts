@@ -60,7 +60,7 @@ test('M6.1 serves all 25 data tool routes HTTP 200 and processes real input-to-o
 
   // 2. Verify 3-column JSON workbench tabs & inspector
   await page.goto('/tools/json-studio/');
-  await expect(page.getByLabel('Document Inspector')).toContainText('DOCUMENT');
+  await expect(page.getByLabel('Document Inspector')).toContainText('Document');
   await page.locator('#m61-input').fill('{"hello":"world","n":42}');
   await page.getByRole('tab', { name: 'YAML' }).click();
   await expect(page.getByTestId('m61-output')).toContainText('hello: world');

@@ -56,7 +56,7 @@ export function ConventionalCommitView() {
         <button
           type="button"
           onClick={() => setMode('build')}
-          className={`px-3 py-1.5 text-xs font-extrabold jk-tactile-sm cursor-pointer ${mode === 'build' ? 'bg-[var(--accent-primary)] text-[#111111]' : 'bg-[var(--surface)]'}`}
+          className={`px-3 py-1.5 text-xs font-extrabold jk-tactile-sm cursor-pointer ${mode === 'build' ? 'bg-[var(--ink)] text-white' : 'bg-[var(--surface)]'}`}
           style={SM_RADIUS}
         >
           Commit Builder
@@ -64,7 +64,7 @@ export function ConventionalCommitView() {
         <button
           type="button"
           onClick={() => setMode('parse')}
-          className={`px-3 py-1.5 text-xs font-extrabold jk-tactile-sm cursor-pointer ${mode === 'parse' ? 'bg-[var(--accent-primary)] text-[#111111]' : 'bg-[var(--surface)]'}`}
+          className={`px-3 py-1.5 text-xs font-extrabold jk-tactile-sm cursor-pointer ${mode === 'parse' ? 'bg-[var(--ink)] text-white' : 'bg-[var(--surface)]'}`}
           style={SM_RADIUS}
         >
           Validate / Parse Existing
@@ -130,7 +130,7 @@ export function ConventionalCommitView() {
                   {built.data.message}
                 </pre>
                 <div className="flex items-center justify-between gap-2 pt-2">
-                  <span className="text-xs font-extrabold uppercase">CLI Command</span>
+                  <span className="text-xs font-semibold">CLI Command</span>
                   <CopyButton text={built.data.gitCommand} label="Copy Command" />
                 </div>
                 <pre className="p-3 bg-[var(--bg-subtle)] font-mono-jk text-xs whitespace-pre-wrap break-all" style={{ border: 'var(--border)', borderRadius: 'var(--radius-sm)' }}>
@@ -146,7 +146,7 @@ export function ConventionalCommitView() {
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
           <div className="jk-surface overflow-hidden">
-            <div className="px-3 py-2 bg-[var(--bg-subtle)] font-mono-jk text-xs font-extrabold uppercase" style={{ borderBlockEnd: 'var(--border)' }}>
+            <div className="px-3 py-2 bg-[var(--bg-subtle)] text-xs font-semibold" style={{ borderBlockEnd: 'var(--border)' }}>
               Commit Message to Validate
             </div>
             <textarea aria-label="Raw commit message" value={rawInput} onChange={(e) => setRawInput(e.target.value)} rows={8} className="w-full p-3 font-mono-jk text-xs bg-[var(--surface)] focus:outline-none" />
@@ -314,7 +314,7 @@ export function GitCommandsView() {
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
           {(['branch', 'file', 'commit', 'message'] as const).map((k) => (
             <label key={k} className="block text-[11px] font-bold">
-              <span className="uppercase text-[var(--ink-muted)]">{`{${k}}`}</span>
+              <span className="text-[var(--ink-muted)]">{`{${k}}`}</span>
               <input
                 type="text"
                 aria-label={`Placeholder ${k}`}
@@ -377,7 +377,7 @@ export function GitignoreGeneratorView() {
   return (
     <div className="max-w-7xl mx-auto space-y-4">
       <div className="p-4 jk-surface space-y-3">
-        <div className="text-xs font-extrabold uppercase">Select Languages, Frameworks, OS &amp; IDEs</div>
+        <div className="text-xs font-semibold">Select Languages, Frameworks, OS &amp; IDEs</div>
         <div className="flex flex-wrap gap-2">
           {GITIGNORE_TEMPLATES.map((tpl) => {
             const active = selected.includes(tpl.id);
@@ -387,9 +387,7 @@ export function GitignoreGeneratorView() {
                 type="button"
                 aria-pressed={active}
                 onClick={() => toggle(tpl.id)}
-                className={`px-2.5 py-1.5 text-xs font-bold jk-tactile-sm cursor-pointer ${
-                  active ? 'bg-[var(--accent-success)] text-[#111111]' : 'bg-[var(--surface)]'
-                }`}
+                className={`px-2.5 py-1.5 text-xs font-bold jk-tactile-sm cursor-pointer ${ active ? 'bg-[var(--accent-success)] text-[#111111]' : 'bg-[var(--surface)]' }`}
                 style={SM_RADIUS}
               >
                 {tpl.label}
@@ -405,7 +403,7 @@ export function GitignoreGeneratorView() {
 
       <div className="jk-surface overflow-hidden">
         <div className="px-3 py-2 bg-[var(--bg-subtle)] flex items-center justify-between gap-2" style={{ borderBlockEnd: 'var(--border)' }}>
-          <span className="font-mono-jk text-xs font-extrabold uppercase">.gitignore Preview</span>
+          <span className="text-xs font-semibold">.gitignore Preview</span>
           <div className="flex items-center gap-1.5">
             <CopyButton text={output} />
             <DownloadButton filename=".gitignore" content={output} />
@@ -492,13 +490,13 @@ export function DiffCheckerView({ initialFile, onClearInitialFile }: ToolCompone
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <div className="jk-surface overflow-hidden">
-          <div className="px-3 py-2 bg-[var(--bg-subtle)] font-mono-jk text-xs font-extrabold uppercase" style={{ borderBlockEnd: 'var(--border)' }}>
+          <div className="px-3 py-2 bg-[var(--bg-subtle)] text-xs font-semibold" style={{ borderBlockEnd: 'var(--border)' }}>
             Original Text
           </div>
           <textarea aria-label="Original text" value={left} onChange={(e) => setLeft(e.target.value)} rows={8} className="w-full p-3 font-mono-jk text-xs leading-6 bg-[var(--surface)] resize-y focus:outline-none" />
         </div>
         <div className="jk-surface overflow-hidden">
-          <div className="px-3 py-2 bg-[var(--bg-subtle)] font-mono-jk text-xs font-extrabold uppercase" style={{ borderBlockEnd: 'var(--border)' }}>
+          <div className="px-3 py-2 bg-[var(--bg-subtle)] text-xs font-semibold" style={{ borderBlockEnd: 'var(--border)' }}>
             Modified Text
           </div>
           <textarea aria-label="Modified text" value={right} onChange={(e) => setRight(e.target.value)} rows={8} className="w-full p-3 font-mono-jk text-xs leading-6 bg-[var(--surface)] resize-y focus:outline-none" />
@@ -506,7 +504,7 @@ export function DiffCheckerView({ initialFile, onClearInitialFile }: ToolCompone
       </div>
 
       <div className="jk-surface overflow-hidden" data-testid="diff-output">
-        <div className="px-3 py-2 bg-[var(--bg-subtle)] flex items-center gap-2 font-mono-jk text-xs font-extrabold uppercase" style={{ borderBlockEnd: 'var(--border)' }}>
+        <div className="px-3 py-2 bg-[var(--bg-subtle)] flex items-center gap-2 text-xs font-semibold" style={{ borderBlockEnd: 'var(--border)' }}>
           <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
           <span>Comparison Result</span>
         </div>

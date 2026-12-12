@@ -129,9 +129,7 @@ function PdfPageSubsetTool({ mode, ...props }: ToolProps & { mode: 'delete' | 'e
               summary: (m) => isDelete ? `Removed ${selected.length} page(s), kept ${m.pageCount}` : `Extracted ${m.pageCount} page(s)`,
               status: (m) => isDelete ? `Deleted ${selected.length} page(s)` : `Extracted ${m.pageCount} page(s)`
             }), 'Page operation failed.')}
-            className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-extrabold text-[#111111] jk-tactile-sm cursor-pointer disabled:opacity-50 ${
-              isDelete ? 'bg-[var(--accent-danger)]' : 'bg-[var(--accent-success)]'
-            }`}
+            className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-extrabold text-[#111111] jk-tactile-sm cursor-pointer disabled:opacity-50 ${ isDelete ? 'bg-[var(--accent-danger)]' : 'bg-[var(--accent-success)]' }`}
             style={btnStyle}
           >
             {isDelete ? <Trash2 className="w-3.5 h-3.5" aria-hidden="true" /> : <FileOutput className="w-3.5 h-3.5" aria-hidden="true" />}
@@ -176,9 +174,7 @@ function PdfPageSubsetTool({ mode, ...props }: ToolProps & { mode: 'delete' | 'e
                   type="button"
                   aria-pressed={isPicked}
                   onClick={() => syncSelection(isPicked ? selected.filter((i) => i !== p.index) : [...selected, p.index])}
-                  className={`p-2.5 text-start space-y-2 cursor-pointer ${
-                    isPicked ? (isDelete ? 'bg-[var(--accent-danger)]/25' : 'bg-[var(--accent-success)]/35') : 'bg-[var(--bg-subtle)]'
-                  }`}
+                  className={`p-2.5 text-start space-y-2 cursor-pointer ${ isPicked ? (isDelete ? 'bg-[var(--accent-danger)]/25' : 'bg-[var(--accent-success)]/35') : 'bg-[var(--bg-subtle)]' }`}
                   style={cardStyle}
                 >
                   <PdfPageThumbPreview thumb={session.thumbnails[p.index]} pageNumber={p.pageNumber} badge={isPicked ? (isDelete ? 'DELETE' : 'KEEP') : undefined} />
@@ -226,7 +222,7 @@ export function PdfExtractOddEvenTool(props: ToolProps) {
               summary: (m) => `Extracted ${mode} pages (${m.pageCount} total)`,
               status: (m) => `Extracted ${m.pageCount} ${mode} page(s)`
             }), 'Odd/even extraction failed.')}
-            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-extrabold bg-[var(--accent-success)] text-[#111111] jk-tactile-sm cursor-pointer disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-extrabold bg-[var(--ink)] text-white jk-tactile-sm cursor-pointer disabled:opacity-50"
             style={btnStyle}
           >
             <ListFilter className="w-3.5 h-3.5" aria-hidden="true" />
@@ -243,9 +239,7 @@ export function PdfExtractOddEvenTool(props: ToolProps) {
                 key={val}
                 type="button"
                 onClick={() => { setMode(val); state.setOutput(null); }}
-                className={`px-3 py-1.5 text-xs font-extrabold uppercase jk-tactile-sm cursor-pointer ${
-                  mode === val ? 'bg-[var(--accent-primary)] text-[#111111]' : 'bg-[var(--surface)]'
-                }`}
+                className={` px-3 py-1.5 text-xs font-semibold jk-tactile-sm cursor-pointer ${ mode === val ? 'bg-[var(--ink)] text-white' : 'bg-[var(--surface)]' }`}
                 style={btnStyle}
               >
                 {val} Pages ({val === 'odd' ? '1, 3, 5…' : '2, 4, 6…'})
@@ -301,7 +295,7 @@ export function PdfReverseTool(props: ToolProps) {
       {session && (
         <div className="p-4 jk-surface space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="font-mono-jk text-xs font-extrabold uppercase">Reversed Output Preview</span>
+            <span className="text-xs font-semibold">Reversed Output Preview</span>
             <span className="jk-pill bg-[var(--accent-primary)] text-[#111111]">
               New Order: {reversedPages.map((p) => p.pageNumber).join(' → ')}
             </span>
@@ -347,7 +341,7 @@ export function PdfDuplicateTool(props: ToolProps) {
               summary: () => mode === 'repeat-doc' ? `Repeated document ${repeatCount}x` : 'Custom per-page copy counts',
               status: (m) => `Generated duplicated PDF (${m.pageCount} pages)`
             }), 'Duplication failed.')}
-            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-extrabold bg-[var(--accent-success)] text-[#111111] jk-tactile-sm cursor-pointer disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-extrabold bg-[var(--ink)] text-white jk-tactile-sm cursor-pointer disabled:opacity-50"
             style={btnStyle}
           >
             <Copy className="w-3.5 h-3.5" aria-hidden="true" />
@@ -364,9 +358,7 @@ export function PdfDuplicateTool(props: ToolProps) {
                 key={val}
                 type="button"
                 onClick={() => { setMode(val); state.setOutput(null); }}
-                className={`px-3 py-1.5 text-xs font-extrabold jk-tactile-sm cursor-pointer ${
-                  mode === val ? 'bg-[var(--accent-primary)] text-[#111111]' : 'bg-[var(--surface)]'
-                }`}
+                className={`px-3 py-1.5 text-xs font-extrabold jk-tactile-sm cursor-pointer ${ mode === val ? 'bg-[var(--ink)] text-white' : 'bg-[var(--surface)]' }`}
                 style={btnStyle}
               >
                 {label}
@@ -490,7 +482,7 @@ export function PdfDeleteBlankTool(props: ToolProps) {
               type="button"
               disabled={analyzing}
               onClick={() => void runDetection(session.bytes, varianceThreshold, nonWhiteThreshold)}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-[var(--accent-primary)] text-[#111111] jk-tactile-sm cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-white/75 text-[#111111] jk-tactile-sm cursor-pointer"
               style={btnStyle}
             >
               <FileSearch className="w-3.5 h-3.5" aria-hidden="true" />

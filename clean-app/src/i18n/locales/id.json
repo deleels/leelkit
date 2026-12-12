@@ -1,6 +1,6 @@
 {
   "meta": {
-    "homeTitle": "LeelKit — 100+ Alat Browser Offline Gratis",
+    "homeTitle": "LeelKit, 118 alat browser gratis yang bekerja offline",
     "homeDescription": "Gambar, PDF, data, kode, file, dan LaTeX diproses 100% secara lokal di browser Anda. Tanpa unggahan, tanpa pelacakan."
   },
   "nav": {
@@ -18,7 +18,7 @@
     "openCategory": "Buka {name}"
   },
   "topBar": {
-    "dashboard": "Dasbor",
+    "dashboard": "Beranda",
     "searchHint": "Cari",
     "openFileHint": "buka file",
     "pasteHint": "tempel",
@@ -102,7 +102,12 @@
     "categoriesSub": "Setiap alat berjalan offline di dalam tab browser Anda.",
     "popularHeading": "Alat populer",
     "browseBtn": "Jelajahi alat",
-    "searchBtn": "Cari alat"
+    "searchBtn": "Cari alat",
+    "flowInput": "File Anda",
+    "flowProcessor": "Perangkat ini",
+    "flowConvert": "Konversi",
+    "flowCompress": "Kompres",
+    "flowRead": "Baca"
   },
   "pages": {
     "category": {
@@ -147,11 +152,11 @@
       "themeSystem": "Sistem",
       "languageTitle": "Bahasa",
       "languageHint": "Antarmuka tersedia dalam bahasa Inggris dan bahasa Indonesia.",
-      "workspaceTitle": "Preferensi Ruang Kerja",
+      "workspaceTitle": "Preferensi ruang kerja",
       "sidebarLabel": "Bilah sisi ringkas yang diciutkan di desktop",
-      "dataTitle": "Data Browser Lokal",
+      "dataTitle": "Data browser lokal",
       "dataDesc": "Menghapus semua kunci localStorage tb_* dan menghapus basis data IndexedDB leelkit-local-db.",
-      "clearDataBtn": "Hapus Semua Data Lokal",
+      "clearDataBtn": "Hapus semua data lokal",
       "clearedNotice": "Semua preferensi lokal, favorit, riwayat terbaru, dan data IndexedDB telah dihapus.",
       "offlineTitle": "Akses offline",
       "offlineDesc": "Aplikasi berjalan offline setelah kunjungan pertama Anda. Alat lain disimpan saat pertama kali dibuka. Unduh semuanya sekarang agar setiap alat bisa dipakai tanpa koneksi.",
@@ -163,7 +168,7 @@
     "notFound": {
       "title": "Halaman tidak ditemukan",
       "desc": "Rute yang diminta tidak terdaftar di ruang kerja ini.",
-      "backHome": "Kembali ke Dasbor",
+      "backHome": "Kembali ke beranda",
       "openSearch": "Cari alat (⌘K)"
     }
   },
@@ -191,7 +196,7 @@
       "navHint": "↑↓ navigasi · ↵ buka · Esc tutup"
     },
     "universalFile": {
-      "title": "Perute File Universal",
+      "title": "Buka file",
       "subtitle": "Inspeksi magic-byte berjalan secara lokal. Pilih alat untuk langsung membuka file Anda.",
       "chooseAnother": "Pilih file lain",
       "detectedLabel": "Format terdeteksi",
@@ -204,7 +209,7 @@
     }
   },
   "footer": {
-    "tagline": "100+ Alat Lokal · 100% Offline & Privat"
+    "tagline": "118 alat · berjalan di perangkat Anda"
   },
   "tools": {
     "audio-converter": {

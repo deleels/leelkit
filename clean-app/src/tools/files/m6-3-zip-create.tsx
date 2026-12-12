@@ -168,7 +168,7 @@ export function ZipCreateTool({
         <button
           type="button"
           onClick={() => filesRef.current?.click()}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-[var(--accent-success)] text-[#111111] jk-tactile-sm cursor-pointer"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-[var(--ink)] text-white jk-tactile-sm cursor-pointer"
           style={{ borderRadius: 'var(--radius-sm)' }}
         >
           <FileUp className="w-3.5 h-3.5" aria-hidden="true" />
@@ -179,7 +179,7 @@ export function ZipCreateTool({
           <button
             type="button"
             onClick={() => existingZipRef.current?.click()}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold bg-[var(--accent-info)] text-[#111111] jk-tactile-sm cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold bg-white/75 text-[#111111] jk-tactile-sm cursor-pointer"
             style={{ borderRadius: 'var(--radius-sm)' }}
           >
             <Archive className="w-3.5 h-3.5" aria-hidden="true" />
@@ -197,7 +197,7 @@ export function ZipCreateTool({
                 .map((e) => ({ id: `${e.path}-${Math.random().toString(36).slice(2, 8)}`, path: e.path, data: e.data }))
             );
           }}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-[var(--accent-primary)] text-[#111111] jk-tactile-sm cursor-pointer"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-white/75 text-[#111111] jk-tactile-sm cursor-pointer"
           style={{ borderRadius: 'var(--radius-sm)' }}
         >
           <Play className="w-3.5 h-3.5" aria-hidden="true" />
@@ -231,7 +231,7 @@ export function ZipCreateTool({
           type="button"
           onClick={handleBuildZip}
           disabled={items.length === 0}
-          className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-extrabold bg-[var(--accent-success)] text-[#111111] jk-tactile-sm cursor-pointer ms-auto disabled:opacity-45"
+          className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-extrabold bg-[var(--ink)] text-white jk-tactile-sm cursor-pointer ms-auto disabled:opacity-45"
           style={{ borderRadius: 'var(--radius-sm)' }}
         >
           <Download className="w-3.5 h-3.5" aria-hidden="true" />
@@ -248,7 +248,7 @@ export function ZipCreateTool({
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
         <div className="lg:col-span-5 jk-surface p-4 space-y-2.5">
-          <h2 className="font-mono-jk text-xs font-extrabold uppercase">Add Virtual Text Entry</h2>
+          <h2 className="text-xs font-semibold">Add Virtual Text Entry</h2>
           <input
             type="text"
             aria-label="Entry path inside ZIP"
@@ -268,7 +268,7 @@ export function ZipCreateTool({
           <button
             type="button"
             onClick={handleAddTextEntry}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold bg-[var(--accent-primary)] text-[#111111] jk-tactile-sm cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold bg-white/75 text-[#111111] jk-tactile-sm cursor-pointer"
             style={{ borderRadius: 'var(--radius-sm)' }}
           >
             <FilePlus2 className="w-3.5 h-3.5" aria-hidden="true" />
@@ -278,7 +278,7 @@ export function ZipCreateTool({
 
         <div className="lg:col-span-7 jk-surface p-4 space-y-2.5">
           <div className="flex items-center justify-between pb-2" style={{ borderBlockEnd: 'var(--border)' }}>
-            <h2 className="font-mono-jk text-xs font-extrabold uppercase">Archive Contents ({items.length})</h2>
+            <h2 className="text-xs font-semibold">Archive Contents ({items.length})</h2>
             <span className="font-mono-jk text-xs text-[var(--ink-muted)]">{formatBytes(totalRawBytes)} raw</span>
           </div>
 

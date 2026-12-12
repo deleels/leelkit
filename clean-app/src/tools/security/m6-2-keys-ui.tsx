@@ -66,7 +66,7 @@ function KeyPairOutputGrid({
             className="px-3 py-2 bg-[var(--bg-subtle)] flex items-center justify-between gap-2"
             style={{ borderBlockEnd: 'var(--border)' }}
           >
-            <span className="font-mono-jk text-xs font-extrabold uppercase">
+            <span className="text-xs font-semibold">
               OpenSSH Public Key (.pub / authorized_keys)
             </span>
             <div className="flex items-center gap-1.5">
@@ -95,7 +95,7 @@ function KeyPairOutputGrid({
             className="px-3 py-2 bg-[var(--bg-subtle)] flex items-center justify-between gap-2"
             style={{ borderBlockEnd: 'var(--border)' }}
           >
-            <span className="font-mono-jk text-xs font-extrabold uppercase">
+            <span className="text-xs font-semibold">
               OpenSSH Private Key (openssh-key-v1)
             </span>
             <div className="flex items-center gap-1.5">
@@ -124,7 +124,7 @@ function KeyPairOutputGrid({
             className="px-3 py-2 bg-[var(--bg-subtle)] flex items-center justify-between gap-2"
             style={{ borderBlockEnd: 'var(--border)' }}
           >
-            <span className="font-mono-jk text-xs font-extrabold uppercase">
+            <span className="text-xs font-semibold">
               Public Key (SPKI PEM)
             </span>
             <div className="flex items-center gap-1.5">
@@ -151,7 +151,7 @@ function KeyPairOutputGrid({
             className="px-3 py-2 bg-[var(--bg-subtle)] flex items-center justify-between gap-2"
             style={{ borderBlockEnd: 'var(--border)' }}
           >
-            <span className="font-mono-jk text-xs font-extrabold uppercase">
+            <span className="text-xs font-semibold">
               Private Key (PKCS#8 PEM)
             </span>
             <div className="flex items-center gap-1.5">
@@ -181,7 +181,7 @@ function KeyPairOutputGrid({
               className="px-3 py-2 bg-[var(--bg-subtle)] flex items-center justify-between"
               style={{ borderBlockEnd: 'var(--border)' }}
             >
-              <span className="font-mono-jk text-xs font-extrabold uppercase">Public JWK</span>
+              <span className="text-xs font-semibold">Public JWK</span>
               <CopyButton text={pubJwkJson} label="Copy" />
             </div>
             <pre className="p-3 font-mono-jk text-xs overflow-auto max-h-64">{pubJwkJson}</pre>
@@ -191,7 +191,7 @@ function KeyPairOutputGrid({
               className="px-3 py-2 bg-[var(--bg-subtle)] flex items-center justify-between"
               style={{ borderBlockEnd: 'var(--border)' }}
             >
-              <span className="font-mono-jk text-xs font-extrabold uppercase">Private JWK</span>
+              <span className="text-xs font-semibold">Private JWK</span>
               <CopyButton text={privJwkJson} label="Copy" />
             </div>
             <pre className="p-3 font-mono-jk text-xs overflow-auto max-h-64">{privJwkJson}</pre>

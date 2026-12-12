@@ -144,7 +144,7 @@ export function SpriteSheetTool({
           <button
             type="button"
             onClick={() => triggerDownloadBytes(sheet.bytes, 'sprite-sheet.png', 'image/png')}
-            className="ms-auto inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-extrabold bg-[var(--accent-success)] text-[#111111] jk-tactile-sm cursor-pointer"
+            className="ms-auto inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-extrabold bg-[var(--ink)] text-white jk-tactile-sm cursor-pointer"
             style={{ borderRadius: 'var(--radius-sm)' }}
           >
             <Download className="w-3.5 h-3.5" aria-hidden="true" />
@@ -161,7 +161,7 @@ export function SpriteSheetTool({
 
       <div data-testid="sprite-sheet-result" className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <div className="jk-surface p-4 space-y-2">
-          <div className="font-mono-jk text-xs font-bold uppercase">Packed Sprite Sheet</div>
+          <div className="text-xs font-bold">Packed Sprite Sheet</div>
           <div className="min-h-[220px] flex items-center justify-center rounded border border-[var(--line-strong)] p-2" style={CHECKERBOARD_STYLE}>
             {sheet ? (
               <img src={sheet.previewUrl} alt="Generated sprite sheet" className="max-h-72 max-w-full object-contain" />
@@ -173,7 +173,7 @@ export function SpriteSheetTool({
 
         <div className="jk-surface p-4 space-y-3">
           <div className="flex items-center justify-between">
-            <span className="font-mono-jk text-xs font-bold uppercase">Generated CSS &amp; Frame Map</span>
+            <span className="text-xs font-bold">Generated CSS &amp; Frame Map</span>
             {sheet && (
               <button
                 type="button"
@@ -182,7 +182,7 @@ export function SpriteSheetTool({
                   setCopiedCss(true);
                   setTimeout(() => setCopiedCss(false), 1500);
                 }}
-                className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold bg-[var(--accent-primary)] text-[#111111] jk-tactile-sm cursor-pointer"
+                className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold bg-white/75 text-[#111111] jk-tactile-sm cursor-pointer"
                 style={{ borderRadius: 'var(--radius-sm)' }}
               >
                 {copiedCss ? <Check className="w-3 h-3" aria-hidden="true" /> : <Copy className="w-3 h-3" aria-hidden="true" />}
@@ -411,7 +411,7 @@ export function BatchImagePipelineTool({
           type="button"
           disabled={items.length === 0 || busy}
           onClick={() => void runBatch()}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-[var(--accent-info)] text-[#111111] jk-tactile-sm cursor-pointer disabled:opacity-45"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-white/75 text-[#111111] jk-tactile-sm cursor-pointer disabled:opacity-45"
           style={{ borderRadius: 'var(--radius-sm)' }}
         >
           {busy ? <RefreshCw className="w-3.5 h-3.5 animate-spin" aria-hidden="true" /> : <Play className="w-3.5 h-3.5" aria-hidden="true" />}
@@ -428,7 +428,7 @@ export function BatchImagePipelineTool({
                 'application/zip'
               )
             }
-            className="ms-auto inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-extrabold bg-[var(--accent-success)] text-[#111111] jk-tactile-sm cursor-pointer"
+            className="ms-auto inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-extrabold bg-[var(--ink)] text-white jk-tactile-sm cursor-pointer"
             style={{ borderRadius: 'var(--radius-sm)' }}
           >
             <Download className="w-3.5 h-3.5" aria-hidden="true" />

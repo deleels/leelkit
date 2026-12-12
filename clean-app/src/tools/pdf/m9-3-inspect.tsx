@@ -54,7 +54,7 @@ function StatRow({ items, cols = 'grid-cols-2 sm:grid-cols-4' }: {
     <div className={`grid ${cols} gap-2.5`}>
       {items.map((s) => (
         <div key={s.label} className="p-3 jk-surface" style={s.accent ? { backgroundColor: s.accent, color: '#111111' } : undefined}>
-          <div className="font-mono-jk text-[10px] font-bold uppercase opacity-75">{s.label}</div>
+          <div className="text-xs font-bold opacity-75">{s.label}</div>
           <div className="text-sm font-extrabold font-mono-jk truncate mt-0.5">{s.value}</div>
         </div>
       ))}
@@ -66,7 +66,7 @@ function DataTable({ headers, rows }: { headers: string[]; rows: string[][] }) {
   return (
     <div className="overflow-x-auto jk-surface bg-[var(--surface)]">
       <table className="w-full text-xs text-start">
-        <thead className="bg-[var(--bg-subtle)] font-mono-jk uppercase">
+        <thead className="bg-[var(--bg-subtle)]">
           <tr>{headers.map((h) => <th key={h} className="p-2.5 text-start">{h}</th>)}</tr>
         </thead>
         <tbody>
@@ -93,7 +93,7 @@ function PillTabs<T extends string>({ items, value, onChange, activeBg = 'var(--
           key={item.id}
           type="button"
           onClick={() => onChange(item.id)}
-          className="px-3 py-1 text-xs font-extrabold uppercase jk-tactile-sm cursor-pointer"
+          className="px-3 py-1 text-xs font-semibold jk-tactile-sm cursor-pointer"
           style={{ ...SM, backgroundColor: value === item.id ? activeBg : 'var(--bg-subtle)', color: value === item.id ? '#111111' : 'var(--ink)' }}
         >
           {item.label}
@@ -495,7 +495,7 @@ export function PdfCompareTool({ initialFile, onClearInitialFile }: PdfToolProps
       <div className="p-3 bg-[var(--surface)] jk-surface flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-2">
           {(['left', 'right'] as const).map((side) => (
-            <label key={side} className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-[var(--accent-primary)] text-[#111111] jk-tactile-sm cursor-pointer" style={SM}>
+            <label key={side} className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-white/75 text-[#111111] jk-tactile-sm cursor-pointer" style={SM}>
               <FileUp className="w-3.5 h-3.5" />
               <span>{side === 'left' ? `Original: ${left?.name ?? 'Choose'}` : `Revised: ${right?.name ?? 'Choose'}`}</span>
               <input type="file" accept="application/pdf,.pdf" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) pickOne(side, f); e.target.value = ''; }} />
@@ -508,7 +508,7 @@ export function PdfCompareTool({ initialFile, onClearInitialFile }: PdfToolProps
         {diff && (
           <div className="flex items-center gap-2">
             <CopyBtn text={diff.patch} label="Copy Patch" />
-            <button type="button" onClick={() => downloadText('pdf-diff.patch', diff.patch, 'text/plain')} className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-[var(--accent-success)] text-[#111111] jk-tactile-sm cursor-pointer" style={SM}>
+            <button type="button" onClick={() => downloadText('pdf-diff.patch', diff.patch, 'text/plain')} className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-[var(--ink)] text-white jk-tactile-sm cursor-pointer" style={SM}>
               <Download className="w-3.5 h-3.5" /><span>Download Patch</span>
             </button>
           </div>
@@ -519,7 +519,7 @@ export function PdfCompareTool({ initialFile, onClearInitialFile }: PdfToolProps
         <div className="p-8 text-center bg-[var(--bg-subtle)] jk-surface space-y-3">
           <GitCompare className="w-6 h-6 mx-auto" />
           <p className="text-sm font-extrabold">Select two PDFs (Original & Revised) or load the sample pair to compare text & pixels</p>
-          <button type="button" onClick={() => void loadSamplePair()} className="px-4 py-2 text-xs font-extrabold bg-[var(--accent-primary)] text-[#111111] jk-tactile-sm cursor-pointer" style={SM}>Load Sample Pair</button>
+          <button type="button" onClick={() => void loadSamplePair()} className="px-4 py-2 text-xs font-extrabold bg-white/75 text-[#111111] jk-tactile-sm cursor-pointer" style={SM}>Load Sample Pair</button>
         </div>
       ) : (
         <div className="space-y-4">
@@ -552,7 +552,7 @@ export function PdfCompareTool({ initialFile, onClearInitialFile }: PdfToolProps
             <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
               {[{ title: 'Original', ref: leftCanvas }, { title: 'Revised', ref: rightCanvas }, { title: 'Pixel Diff', ref: diffCanvas }].map((c) => (
                 <div key={c.title} className="p-2 bg-[var(--surface)] jk-surface space-y-1.5">
-                  <div className="font-mono-jk text-[11px] font-extrabold uppercase">{c.title}</div>
+                  <div className="text-xs font-semibold">{c.title}</div>
                   <canvas ref={c.ref} className="w-full h-auto border border-[var(--line-strong)] bg-white" />
                 </div>
               ))}

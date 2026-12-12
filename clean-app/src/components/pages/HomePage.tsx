@@ -2,8 +2,9 @@ import { useRef, useState } from 'react';
 import { ArrowRight, ClipboardPaste, Search, Star } from 'lucide-react';
 import { useT } from '../../i18n';
 import { toggleFavorite, useFavorites } from '../../state/favorites-recents';
-import { CATEGORY_METAS, getFeaturedTools, getToolsByCategory, prefetchTool } from '../../tools/registry';
+import { CATEGORY_METAS, getAllTools, getFeaturedTools, getToolsByCategory, prefetchTool } from '../../tools/registry';
 import { CategoryCrystal, CategoryIcon, glassAsset } from '../layout/Icons';
+import { FlowDiagram } from '../layout/FlowDiagram';
 
 export interface HomePageProps {
   onNavigate: (canonicalPath: string) => void;
@@ -72,7 +73,7 @@ export function HomePage({ onNavigate, onFilePicked, onTriggerPaste, onOpenSearc
 
         <dl
           data-enter="4"
-          className="relative grid grid-cols-3 gap-4 px-[var(--edge)] pb-24 sm:pb-8 max-w-xl text-white [text-shadow:0_1px_3px_rgb(0_40_20/0.55)]"
+          className="relative grid grid-cols-3 gap-4 px-[var(--edge)] pb-28 lg:pb-8 max-w-xl text-white [text-shadow:0_1px_3px_rgb(0_40_20/0.55)]"
         >
           {(
             [
@@ -83,7 +84,7 @@ export function HomePage({ onNavigate, onFilePicked, onTriggerPaste, onOpenSearc
           ).map(([label, value]) => (
             <div key={label}>
               <dt className="text-sm font-semibold">{t(`home.${label}`)}</dt>
-              <dd className="m-0 text-2xl sm:text-3xl font-extrabold tracking-[-0.03em]">{t(`home.${value}`)}</dd>
+              <dd className="m-0 text-2xl sm:text-3xl font-extrabold tracking-[-0.03em]">{value === 'statToolsValue' ? getAllTools().length : t(`home.${value}`)}</dd>
             </div>
           ))}
         </dl>
@@ -184,15 +185,23 @@ export function HomePage({ onNavigate, onFilePicked, onTriggerPaste, onOpenSearc
               {t('home.nothingLeaves')}
             </p>
           </div>
-          <div className="relative overflow-hidden rounded-[var(--radius-lg)] min-h-[16rem] max-lg:hidden" aria-hidden="true">
+          <div className="relative lg:overflow-hidden lg:rounded-[var(--radius-lg)] lg:min-h-[16rem] flex items-end">
             <img
               src={glassAsset('objects-overhead-960.webp')}
               srcSet={`${glassAsset('objects-overhead-960.webp')} 960w, ${glassAsset('objects-overhead-1920.webp')} 1920w`}
               sizes="(min-width: 1024px) 45vw, 100vw"
               alt=""
+              aria-hidden="true"
               loading="lazy"
-              className="absolute inset-0 w-full h-full object-cover"
+              className="absolute inset-0 w-full h-full object-cover max-lg:hidden"
             />
+            <div className="relative w-full max-w-[28rem] max-lg:mx-auto lg:m-5 lg:max-w-[26rem] jk-surface-lg p-4 sm:p-5" style={{ background: '#ffffff', backdropFilter: 'none' }}>
+              <FlowDiagram
+                input={t('home.flowInput')}
+                processor={t('home.flowProcessor')}
+                lanes={[t('home.flowConvert'), t('home.flowCompress'), t('home.flowRead')]}
+              />
+            </div>
           </div>
         </div>
       </section>

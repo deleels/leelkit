@@ -134,7 +134,7 @@ function PdfBoxEdgesTool({ mode, ...props }: ToolProps & { mode: 'crop' | 'margi
                 status: (m) => `${isCrop ? 'Cropped' : 'Added margins to'} ${m.pageCount} page(s)`
               };
             }, 'Page geometry operation failed.')}
-            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-extrabold bg-[var(--accent-success)] text-[#111111] jk-tactile-sm cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-extrabold bg-[var(--ink)] text-white jk-tactile-sm cursor-pointer"
             style={btnStyle}
           >
             {isCrop ? <Crop className="w-3.5 h-3.5" aria-hidden="true" /> : <Expand className="w-3.5 h-3.5" aria-hidden="true" />}
@@ -152,9 +152,7 @@ function PdfBoxEdgesTool({ mode, ...props }: ToolProps & { mode: 'crop' | 'margi
                   key={u}
                   type="button"
                   onClick={() => setUnit(u)}
-                  className={`px-2.5 py-1 text-xs font-extrabold uppercase jk-tactile-sm cursor-pointer ${
-                    unit === u ? 'bg-[var(--accent-primary)] text-[#111111]' : 'bg-[var(--surface)]'
-                  }`}
+                  className={` px-2.5 py-1 text-xs font-semibold jk-tactile-sm cursor-pointer ${ unit === u ? 'bg-[var(--ink)] text-white' : 'bg-[var(--surface)]' }`}
                   style={btnStyle}
                 >
                   {u}
@@ -235,7 +233,7 @@ export function PdfResizeTool(props: ToolProps) {
               summary: () => `Resized to ${preset} (${fit}, ${orientation})`,
               status: (m) => `Resized ${m.pageCount} pages to ${preset}`
             }), 'Resize failed.')}
-            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-extrabold bg-[var(--accent-success)] text-[#111111] jk-tactile-sm cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-extrabold bg-[var(--ink)] text-white jk-tactile-sm cursor-pointer"
             style={btnStyle}
           >
             <Maximize2 className="w-3.5 h-3.5" aria-hidden="true" />
@@ -252,9 +250,7 @@ export function PdfResizeTool(props: ToolProps) {
                 key={p}
                 type="button"
                 onClick={() => { setPreset(p); state.setOutput(null); }}
-                className={`px-3 py-1.5 text-xs font-extrabold jk-tactile-sm cursor-pointer ${
-                  preset === p ? 'bg-[var(--accent-primary)] text-[#111111]' : 'bg-[var(--surface)]'
-                }`}
+                className={`px-3 py-1.5 text-xs font-extrabold jk-tactile-sm cursor-pointer ${ preset === p ? 'bg-[var(--ink)] text-white' : 'bg-[var(--surface)]' }`}
                 style={btnStyle}
               >
                 {p}
@@ -323,7 +319,7 @@ export function PdfNUpTool(props: ToolProps) {
               summary: (m) => `${nUp}-up grid on ${sheetPreset} (${m.pageCount} sheets)`,
               status: (m) => `Created ${nUp}-up PDF (${m.pageCount} sheets)`
             }), 'N-up layout failed.')}
-            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-extrabold bg-[var(--accent-success)] text-[#111111] jk-tactile-sm cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-extrabold bg-[var(--ink)] text-white jk-tactile-sm cursor-pointer"
             style={btnStyle}
           >
             <Grid2x2 className="w-3.5 h-3.5" aria-hidden="true" />
@@ -340,9 +336,7 @@ export function PdfNUpTool(props: ToolProps) {
                 key={n}
                 type="button"
                 onClick={() => { setNUp(n); state.setOutput(null); }}
-                className={`px-3 py-1.5 text-xs font-extrabold jk-tactile-sm cursor-pointer ${
-                  nUp === n ? 'bg-[var(--accent-primary)] text-[#111111]' : 'bg-[var(--surface)]'
-                }`}
+                className={`px-3 py-1.5 text-xs font-extrabold jk-tactile-sm cursor-pointer ${ nUp === n ? 'bg-[var(--ink)] text-white' : 'bg-[var(--surface)]' }`}
                 style={btnStyle}
               >
                 {n}-Up
@@ -411,7 +405,7 @@ export function PdfBookletTool(props: ToolProps) {
                 status: () => `Built booklet (${res.plan.length} printer sides)`
               };
             }, 'Booklet imposition failed.')}
-            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-extrabold bg-[var(--accent-success)] text-[#111111] jk-tactile-sm cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-extrabold bg-[var(--ink)] text-white jk-tactile-sm cursor-pointer"
             style={btnStyle}
           >
             <BookOpen className="w-3.5 h-3.5" aria-hidden="true" />
@@ -428,9 +422,7 @@ export function PdfBookletTool(props: ToolProps) {
                 key={preset}
                 type="button"
                 onClick={() => setSheetPreset(preset)}
-                className={`px-3 py-1.5 text-xs font-extrabold jk-tactile-sm cursor-pointer ${
-                  sheetPreset === preset ? 'bg-[var(--accent-primary)] text-[#111111]' : 'bg-[var(--surface)]'
-                }`}
+                className={`px-3 py-1.5 text-xs font-extrabold jk-tactile-sm cursor-pointer ${ sheetPreset === preset ? 'bg-[var(--ink)] text-white' : 'bg-[var(--surface)]' }`}
                 style={btnStyle}
               >
                 {preset} Landscape
@@ -509,9 +501,7 @@ export function PdfFlattenTool(props: ToolProps) {
                 key={val}
                 type="button"
                 onClick={() => { setMode(val); state.setOutput(null); }}
-                className={`px-3 py-1.5 text-xs font-extrabold jk-tactile-sm cursor-pointer ${
-                  mode === val ? 'bg-[var(--accent-primary)] text-[#111111]' : 'bg-[var(--surface)]'
-                }`}
+                className={`px-3 py-1.5 text-xs font-extrabold jk-tactile-sm cursor-pointer ${ mode === val ? 'bg-[var(--ink)] text-white' : 'bg-[var(--surface)]' }`}
                 style={btnStyle}
               >
                 {label}

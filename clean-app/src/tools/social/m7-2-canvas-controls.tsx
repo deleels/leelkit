@@ -120,7 +120,7 @@ export function SocialCanvasControls(props: SocialCanvasControlsProps) {
   return (
     <div className="lg:col-span-5 jk-surface p-4 space-y-4">
       <div className="space-y-2.5">
-        <div className="font-mono-jk text-xs font-extrabold uppercase tracking-wider text-[var(--ink-muted)]">
+        <div className="text-xs font-semibold text-[var(--ink-muted)]">
           Text &amp; Typography
         </div>
         <label className="block space-y-1">
@@ -237,7 +237,7 @@ export function SocialCanvasControls(props: SocialCanvasControlsProps) {
 
       {/* Background Swatches & Colors */}
       <div className="pt-3 space-y-2.5" style={{ borderBlockStart: 'var(--border)' }}>
-        <div className="font-mono-jk text-xs font-extrabold uppercase tracking-wider text-[var(--ink-muted)]">
+        <div className="text-xs font-semibold text-[var(--ink-muted)]">
           Background &amp; Theme
         </div>
         <div className="flex flex-wrap gap-1.5">
@@ -399,7 +399,7 @@ export function SocialCanvasControls(props: SocialCanvasControlsProps) {
 
           {imageAsset && (
             <div className="space-y-2">
-              <div className="font-mono-jk text-xs font-extrabold uppercase tracking-wider text-[var(--ink-muted)]">
+              <div className="text-xs font-semibold text-[var(--ink-muted)]">
                 Overlay Image ({imageAsset.width}×{imageAsset.height})
               </div>
               <div className="grid grid-cols-2 gap-2">

@@ -70,7 +70,7 @@ export function CopyButton({ text, label = 'Copy CSS' }: { text: string; label?:
     <button
       type="button"
       onClick={handleCopy}
-      className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-[var(--accent-primary)] text-[#111111] jk-tactile-sm cursor-pointer"
+      className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-white/75 text-[#111111] jk-tactile-sm cursor-pointer"
       style={{ borderRadius: 'var(--radius-sm)' }}
     >
       {copied ? <Check className="w-3.5 h-3.5" aria-hidden="true" /> : <Copy className="w-3.5 h-3.5" aria-hidden="true" />}
@@ -121,7 +121,7 @@ export function CodeOutputPanel({
   return (
     <div className="jk-surface p-4 space-y-2.5">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="font-mono-jk text-xs font-extrabold uppercase tracking-wider text-[var(--ink-muted)]">
+        <span className="text-xs font-semibold text-[var(--ink-muted)]">
           {title}
         </span>
         <div className="flex flex-wrap items-center gap-2">

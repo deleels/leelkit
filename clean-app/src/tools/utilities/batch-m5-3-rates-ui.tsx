@@ -180,15 +180,15 @@ export function BatchM53RatesPanel({
         <div className="p-4 sm:p-5 jk-surface space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div className="space-y-1.5">
-              <label htmlFor="m53-si-principal" className="block font-mono-jk text-xs font-extrabold uppercase">Principal ({currencySymbol})</label>
+              <label htmlFor="m53-si-principal" className="block text-xs font-semibold">Principal ({currencySymbol})</label>
               <input id="m53-si-principal" type="number" min={1} value={principal} onChange={(e) => setPrincipal(e.target.value)} className="jk-input font-mono-jk font-bold" />
             </div>
             <div className="space-y-1.5">
-              <label htmlFor="m53-si-rate" className="block font-mono-jk text-xs font-extrabold uppercase">Annual Interest Rate (%)</label>
+              <label htmlFor="m53-si-rate" className="block text-xs font-semibold">Annual Interest Rate (%)</label>
               <input id="m53-si-rate" type="number" min={0} step="0.1" value={rate} onChange={(e) => setRate(e.target.value)} className="jk-input font-mono-jk font-bold" />
             </div>
             <div className="space-y-1.5">
-              <label htmlFor="m53-si-time" className="block font-mono-jk text-xs font-extrabold uppercase">Time Period</label>
+              <label htmlFor="m53-si-time" className="block text-xs font-semibold">Time Period</label>
               <div className="flex gap-2">
                 <input id="m53-si-time" type="number" min={1} value={years} onChange={(e) => setYears(e.target.value)} className="jk-input font-mono-jk font-bold" />
                 <select aria-label="Time unit" value={simpleTimeUnit} onChange={(e) => setSimpleTimeUnit(e.target.value as 'years' | 'months' | 'days')} className="jk-select">
@@ -224,15 +224,15 @@ export function BatchM53RatesPanel({
         <div className="p-4 sm:p-5 jk-surface space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div className="space-y-1.5">
-              <label htmlFor="m53-cagr-start" className="block font-mono-jk text-xs font-extrabold uppercase">Beginning Value ({currencySymbol})</label>
+              <label htmlFor="m53-cagr-start" className="block text-xs font-semibold">Beginning Value ({currencySymbol})</label>
               <input id="m53-cagr-start" type="number" min={0.01} value={cagrStart} onChange={(e) => setCagrStart(e.target.value)} className="jk-input font-mono-jk font-bold" />
             </div>
             <div className="space-y-1.5">
-              <label htmlFor="m53-cagr-end" className="block font-mono-jk text-xs font-extrabold uppercase">Ending Value ({currencySymbol})</label>
+              <label htmlFor="m53-cagr-end" className="block text-xs font-semibold">Ending Value ({currencySymbol})</label>
               <input id="m53-cagr-end" type="number" min={0.01} value={cagrEnd} onChange={(e) => setCagrEnd(e.target.value)} className="jk-input font-mono-jk font-bold" />
             </div>
             <div className="space-y-1.5">
-              <label htmlFor="m53-cagr-years" className="block font-mono-jk text-xs font-extrabold uppercase">Number of Years</label>
+              <label htmlFor="m53-cagr-years" className="block text-xs font-semibold">Number of Years</label>
               <input id="m53-cagr-years" type="number" min={0.1} step="0.5" value={cagrYears} onChange={(e) => setCagrYears(e.target.value)} className="jk-input font-mono-jk font-bold" />
             </div>
           </div>
@@ -268,9 +268,7 @@ export function BatchM53RatesPanel({
                 key={opt.id}
                 type="button"
                 onClick={() => setInfDir(opt.id)}
-                className={`px-3 py-1.5 text-xs font-extrabold uppercase jk-tactile-sm cursor-pointer ${
-                  infDir === opt.id ? 'bg-[var(--accent-primary)] text-[#111111]' : 'bg-[var(--surface)] text-[var(--ink)]'
-                }`}
+                className={` px-3 py-1.5 text-xs font-semibold jk-tactile-sm cursor-pointer ${ infDir === opt.id ? 'bg-[var(--ink)] text-white' : 'bg-[var(--surface)] text-[var(--ink)]' }`}
                 style={{ borderRadius: 'var(--radius-sm)' }}
               >
                 {opt.label}
@@ -280,15 +278,15 @@ export function BatchM53RatesPanel({
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div className="space-y-1.5">
-              <label htmlFor="m53-inf-amount" className="block font-mono-jk text-xs font-extrabold uppercase">Amount Today ({currencySymbol})</label>
+              <label htmlFor="m53-inf-amount" className="block text-xs font-semibold">Amount Today ({currencySymbol})</label>
               <input id="m53-inf-amount" type="number" min={1} value={infAmount} onChange={(e) => setInfAmount(e.target.value)} className="jk-input font-mono-jk font-bold" />
             </div>
             <div className="space-y-1.5">
-              <label htmlFor="m53-inf-rate" className="block font-mono-jk text-xs font-extrabold uppercase">Annual Inflation Rate (%)</label>
+              <label htmlFor="m53-inf-rate" className="block text-xs font-semibold">Annual Inflation Rate (%)</label>
               <input id="m53-inf-rate" type="number" step="0.1" value={infRate} onChange={(e) => setInfRate(e.target.value)} className="jk-input font-mono-jk font-bold" />
             </div>
             <div className="space-y-1.5">
-              <label htmlFor="m53-inf-years" className="block font-mono-jk text-xs font-extrabold uppercase">Years</label>
+              <label htmlFor="m53-inf-years" className="block text-xs font-semibold">Years</label>
               <input id="m53-inf-years" type="number" min={1} max={150} value={infYears} onChange={(e) => setInfYears(e.target.value)} className="jk-input font-mono-jk font-bold" />
             </div>
           </div>
@@ -328,9 +326,7 @@ export function BatchM53RatesPanel({
               key={opt.id}
               type="button"
               onClick={() => setR72SolveFor(opt.id)}
-              className={`px-3 py-1.5 text-xs font-extrabold uppercase jk-tactile-sm cursor-pointer ${
-                r72SolveFor === opt.id ? 'bg-[var(--accent-primary)] text-[#111111]' : 'bg-[var(--surface)] text-[var(--ink)]'
-              }`}
+              className={` px-3 py-1.5 text-xs font-semibold jk-tactile-sm cursor-pointer ${ r72SolveFor === opt.id ? 'bg-[var(--ink)] text-white' : 'bg-[var(--surface)] text-[var(--ink)]' }`}
               style={{ borderRadius: 'var(--radius-sm)' }}
             >
               {opt.label}
@@ -341,18 +337,18 @@ export function BatchM53RatesPanel({
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           {r72SolveFor === 'years' ? (
             <div className="space-y-1.5">
-              <label htmlFor="m53-r72-rate" className="block font-mono-jk text-xs font-extrabold uppercase">Annual Return Rate (%)</label>
+              <label htmlFor="m53-r72-rate" className="block text-xs font-semibold">Annual Return Rate (%)</label>
               <input id="m53-r72-rate" type="number" min={0.1} step="0.5" value={r72Rate} onChange={(e) => setR72Rate(e.target.value)} className="jk-input font-mono-jk font-bold" />
             </div>
           ) : (
             <div className="space-y-1.5">
-              <label htmlFor="m53-r72-target-years" className="block font-mono-jk text-xs font-extrabold uppercase">Target Years to Double</label>
+              <label htmlFor="m53-r72-target-years" className="block text-xs font-semibold">Target Years to Double</label>
               <input id="m53-r72-target-years" type="number" min={0.5} step="0.5" value={r72TargetYears} onChange={(e) => setR72TargetYears(e.target.value)} className="jk-input font-mono-jk font-bold" />
             </div>
           )}
 
           <div className="space-y-1.5">
-            <label htmlFor="m53-r72-principal" className="block font-mono-jk text-xs font-extrabold uppercase">Sample Starting Amount ({currencySymbol})</label>
+            <label htmlFor="m53-r72-principal" className="block text-xs font-semibold">Sample Starting Amount ({currencySymbol})</label>
             <input id="m53-r72-principal" type="number" min={1} value={r72Principal} onChange={(e) => setR72Principal(e.target.value)} className="jk-input font-mono-jk font-bold" />
           </div>
         </div>

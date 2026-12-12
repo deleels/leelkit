@@ -238,7 +238,7 @@ export function Sidebar({
 
         <div className="pt-1 space-y-1">
           {!collapsed && (
-            <div className="px-2.5 pt-2 pb-1 text-xs font-semibold tracking-[0.08em] uppercase text-[var(--ink-muted)]">
+            <div className="px-2.5 pt-2 pb-1 text-xs font-semibold text-[var(--ink-muted)]">
               {t('nav.toolsHeading')}
             </div>
           )}

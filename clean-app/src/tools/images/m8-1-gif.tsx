@@ -138,7 +138,7 @@ export function GifMakerTool({
           type="button"
           disabled={items.length === 0 || busy}
           onClick={() => void buildGif()}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-[var(--accent-info)] text-[#111111] jk-tactile-sm cursor-pointer disabled:opacity-45"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-white/75 text-[#111111] jk-tactile-sm cursor-pointer disabled:opacity-45"
           style={{ borderRadius: 'var(--radius-sm)' }}
         >
           <Film className="w-3.5 h-3.5" aria-hidden="true" />
@@ -149,7 +149,7 @@ export function GifMakerTool({
           <button
             type="button"
             onClick={() => triggerDownloadBytes(gifResult.bytes, 'animated.gif', 'image/gif')}
-            className="ms-auto inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-extrabold bg-[var(--accent-success)] text-[#111111] jk-tactile-sm cursor-pointer"
+            className="ms-auto inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-extrabold bg-[var(--ink)] text-white jk-tactile-sm cursor-pointer"
             style={{ borderRadius: 'var(--radius-sm)' }}
           >
             <Download className="w-3.5 h-3.5" aria-hidden="true" />
@@ -166,7 +166,7 @@ export function GifMakerTool({
 
       <div data-testid="gif-maker-result" className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <div className="jk-surface p-4 space-y-2">
-          <div className="font-mono-jk text-xs font-bold uppercase">Frames ({items.length})</div>
+          <div className="text-xs font-bold">Frames ({items.length})</div>
           {items.length === 0 ? (
             <div className="p-6 text-center text-xs text-[var(--ink-muted)]">
               Add multiple images or click Load Sample Image to compose an animated GIF.
@@ -196,7 +196,7 @@ export function GifMakerTool({
         </div>
 
         <div className="jk-surface p-4 space-y-2">
-          <div className="font-mono-jk text-xs font-bold uppercase">Animated GIF Preview</div>
+          <div className="text-xs font-bold">Animated GIF Preview</div>
           <div className="min-h-[240px] flex items-center justify-center rounded border border-[var(--line-strong)] p-2" style={CHECKERBOARD_STYLE}>
             {gifResult ? (
               <img src={gifResult.previewUrl} alt="Animated GIF preview" className="max-h-64 max-w-full object-contain" />
@@ -305,7 +305,7 @@ export function GifToPngTool({
                 'application/zip'
               )
             }
-            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-extrabold bg-[var(--accent-success)] text-[#111111] jk-tactile-sm cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-extrabold bg-[var(--ink)] text-white jk-tactile-sm cursor-pointer"
             style={{ borderRadius: 'var(--radius-sm)' }}
           >
             <Download className="w-3.5 h-3.5" aria-hidden="true" />

@@ -21,7 +21,7 @@ export function PrivacyPage({ onNavigate }: PrivacyPageProps) {
       <header className="space-y-2">
         <span className="jk-pill jk-pill-mint">
           <ShieldCheck className="w-3.5 h-3.5" aria-hidden="true" />
-          <span>ZERO UPLOADS · ZERO TELEMETRY</span>
+          <span>Zero uploads · zero telemetry</span>
         </span>
         <h1 className="text-[clamp(2rem,4.6vw,3.2rem)] font-extrabold tracking-[-0.04em] leading-[1.05]">
           {t('pages.privacy.title')}

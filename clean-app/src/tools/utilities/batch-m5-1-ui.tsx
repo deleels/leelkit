@@ -343,7 +343,7 @@ export default function BatchM51Ui({ tool, initialFile, onClearInitialFile }: To
           type="button"
           onClick={() => void copyText(copyPayload, 'header')}
           disabled={!copyPayload}
-          className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold bg-[var(--accent-primary)] text-[#111111] jk-tactile-sm cursor-pointer disabled:opacity-45"
+          className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold bg-white/75 text-[#111111] jk-tactile-sm cursor-pointer disabled:opacity-45"
           style={{ borderRadius: 'var(--radius-sm)' }}
         >
           {copiedKey === 'header' ? <Check className="w-3.5 h-3.5" aria-hidden="true" /> : <Copy className="w-3.5 h-3.5" aria-hidden="true" />}
@@ -353,7 +353,7 @@ export default function BatchM51Ui({ tool, initialFile, onClearInitialFile }: To
           type="button"
           onClick={handleExport}
           disabled={!exportText}
-          className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold bg-[var(--accent-success)] text-[#111111] jk-tactile-sm cursor-pointer disabled:opacity-45"
+          className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold bg-[var(--ink)] text-white jk-tactile-sm cursor-pointer disabled:opacity-45"
           style={{ borderRadius: 'var(--radius-sm)' }}
         >
           <Download className="w-3.5 h-3.5" aria-hidden="true" />
@@ -398,11 +398,7 @@ export default function BatchM51Ui({ tool, initialFile, onClearInitialFile }: To
                     role="tab"
                     aria-selected={active}
                     onClick={() => handleSelectFamily(famId)}
-                    className={`px-3 py-1.5 text-xs font-bold tracking-[-0.01em] jk-tactile-sm cursor-pointer ${
-                      active
-                        ? 'bg-[var(--ink)] text-[var(--surface)]'
-                        : 'bg-[var(--surface)] text-[var(--ink)]'
-                    }`}
+                    className={`px-3 py-1.5 text-xs font-bold tracking-[-0.01em] jk-tactile-sm cursor-pointer ${ active ? 'bg-[var(--ink)] text-[var(--surface)]' : 'bg-[var(--surface)] text-[var(--ink)]' }`}
                     style={{ borderRadius: 'var(--radius-sm)' }}
                   >
                     {UNIT_FAMILIES[famId].label}
@@ -415,7 +411,7 @@ export default function BatchM51Ui({ tool, initialFile, onClearInitialFile }: To
           <div className="p-4 sm:p-5 jk-surface space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex flex-wrap items-center gap-1.5">
-                <span className="font-mono-jk text-[11px] font-bold uppercase text-[var(--ink-muted)] me-1">
+                <span className="text-xs font-bold text-[var(--ink-muted)] me-1">
                   Quick:
                 </span>
                 {UNIT_FAMILIES[family].presets.map((preset) => (
@@ -439,11 +435,7 @@ export default function BatchM51Ui({ tool, initialFile, onClearInitialFile }: To
                         key={std}
                         type="button"
                         onClick={() => setBytesFilter(std)}
-                        className={`px-2 py-1 text-[11px] font-mono-jk font-bold uppercase jk-tactile-sm cursor-pointer ${
-                          bytesFilter === std
-                            ? 'bg-[var(--accent-orange)] text-[#111111]'
-                            : 'bg-[var(--surface)] text-[var(--ink)]'
-                        }`}
+                        className={` px-2 py-1 text-xs font-bold jk-tactile-sm cursor-pointer ${ bytesFilter === std ? 'bg-[var(--accent-orange)] text-[#111111]' : 'bg-[var(--surface)] text-[var(--ink)]' }`}
                         style={{ borderRadius: 'var(--radius-sm)' }}
                       >
                         {std === 'all' ? 'All' : std === 'si' ? 'SI (10³)' : 'IEC (2¹⁰)'}
@@ -482,7 +474,7 @@ export default function BatchM51Ui({ tool, initialFile, onClearInitialFile }: To
 
             <div className="grid grid-cols-1 md:grid-cols-[1fr_auto_1fr] gap-3 items-end">
               <div className="space-y-2">
-                <label htmlFor="m51-unit-input" className="block font-mono-jk text-xs font-extrabold uppercase">
+                <label htmlFor="m51-unit-input" className="block text-xs font-semibold">
                   From Value
                 </label>
                 <div className="flex gap-2">
@@ -518,7 +510,7 @@ export default function BatchM51Ui({ tool, initialFile, onClearInitialFile }: To
                   onClick={swapUnits}
                   aria-label="Swap units"
                   title="Swap units"
-                  className="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 bg-[var(--accent-primary)] text-[#111111] font-extrabold text-xs jk-tactile-sm cursor-pointer"
+                  className="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 bg-white/75 text-[#111111] font-extrabold text-xs jk-tactile-sm cursor-pointer"
                   style={{ borderRadius: 'var(--radius-sm)' }}
                 >
                   <ArrowLeftRight className="w-4 h-4" aria-hidden="true" />
@@ -527,7 +519,7 @@ export default function BatchM51Ui({ tool, initialFile, onClearInitialFile }: To
               </div>
 
               <div className="space-y-2">
-                <label htmlFor="m51-to-unit" className="block font-mono-jk text-xs font-extrabold uppercase">
+                <label htmlFor="m51-to-unit" className="block text-xs font-semibold">
                   Converted Result
                 </label>
                 <div className="flex gap-2">
@@ -582,7 +574,7 @@ export default function BatchM51Ui({ tool, initialFile, onClearInitialFile }: To
                   <button
                     type="button"
                     onClick={() => void copyText(copyPayload, 'inline')}
-                    className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold bg-[var(--accent-primary)] text-[#111111] jk-tactile-sm cursor-pointer"
+                    className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold bg-white/75 text-[#111111] jk-tactile-sm cursor-pointer"
                     style={{ borderRadius: 'var(--radius-sm)' }}
                   >
                     {copiedKey === 'inline' ? <Check className="w-3.5 h-3.5" aria-hidden="true" /> : <Copy className="w-3.5 h-3.5" aria-hidden="true" />}
@@ -591,7 +583,7 @@ export default function BatchM51Ui({ tool, initialFile, onClearInitialFile }: To
                   <button
                     type="button"
                     onClick={handleExport}
-                    className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold bg-[var(--accent-success)] text-[#111111] jk-tactile-sm cursor-pointer"
+                    className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold bg-[var(--ink)] text-white jk-tactile-sm cursor-pointer"
                     style={{ borderRadius: 'var(--radius-sm)' }}
                   >
                     <Download className="w-3.5 h-3.5" aria-hidden="true" />
@@ -605,7 +597,7 @@ export default function BatchM51Ui({ tool, initialFile, onClearInitialFile }: To
           {unitState && !unitState.error && (
             <div className="space-y-2">
               <div className="flex items-center justify-between">
-                <h2 className="font-mono-jk text-xs font-extrabold uppercase tracking-wider text-[var(--ink-muted)]">
+                <h2 className="text-xs font-semibold text-[var(--ink-muted)]">
                   All {UNIT_FAMILIES[family].label} Equivalents ({unitState.rows.length} units)
                 </h2>
               </div>
@@ -616,13 +608,7 @@ export default function BatchM51Ui({ tool, initialFile, onClearInitialFile }: To
                   return (
                     <div
                       key={row.unit.id}
-                      className={`p-3 jk-surface flex items-center justify-between gap-2 ${
-                        isTarget
-                          ? 'bg-[var(--accent-primary)] text-[#111111]'
-                          : isSource
-                            ? 'bg-[var(--accent-success)] text-[#111111]'
-                            : ''
-                      }`}
+                      className={`p-3 jk-surface flex items-center justify-between gap-2 ${ isTarget ? 'bg-[var(--ink)] text-white' : isSource ? 'bg-[var(--accent-success)] text-[#111111]' : '' }`}
                     >
                       <button
                         type="button"
@@ -633,7 +619,7 @@ export default function BatchM51Ui({ tool, initialFile, onClearInitialFile }: To
                         <div className="flex items-center gap-1.5">
                           <span className="font-extrabold text-sm">{row.unit.label}</span>
                           {row.unit.standard && (
-                            <span className="font-mono-jk text-[10px] font-extrabold uppercase px-1.5 py-0.5 bg-[var(--surface)] text-[var(--ink)] border border-[var(--line)] rounded">
+                            <span className="text-xs font-semibold px-1.5 py-0.5 bg-[var(--surface)] text-[var(--ink)] border border-[var(--line)] rounded">
                               {row.unit.standard}
                             </span>
                           )}
@@ -672,7 +658,7 @@ export default function BatchM51Ui({ tool, initialFile, onClearInitialFile }: To
           <div className="p-4 sm:p-5 jk-surface space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex flex-wrap items-center gap-1.5">
-                <span className="font-mono-jk text-[11px] font-bold uppercase text-[var(--ink-muted)] me-1">
+                <span className="text-xs font-bold text-[var(--ink-muted)] me-1">
                   Presets:
                 </span>
                 {[
@@ -721,7 +707,7 @@ export default function BatchM51Ui({ tool, initialFile, onClearInitialFile }: To
             <div className="grid grid-cols-1 md:grid-cols-[1fr_auto_1fr] gap-3 items-end">
               <div className="space-y-2">
                 <div className="flex items-center justify-between gap-2">
-                  <label htmlFor="m51-base-input" className="font-mono-jk text-xs font-extrabold uppercase">
+                  <label htmlFor="m51-base-input" className="text-xs font-semibold">
                     Input Value (Base {fromBase})
                   </label>
                   <div className="flex items-center gap-1">
@@ -730,9 +716,7 @@ export default function BatchM51Ui({ tool, initialFile, onClearInitialFile }: To
                         key={qb.base}
                         type="button"
                         onClick={() => setFromBase(qb.base)}
-                        className={`px-1.5 py-0.5 text-[10px] font-mono-jk font-extrabold border border-[var(--line)] rounded cursor-pointer ${
-                          fromBase === qb.base ? 'bg-[var(--accent-primary)] text-[#111111]' : 'bg-[var(--bg-subtle)]'
-                        }`}
+                        className={`px-1.5 py-0.5 text-[10px] font-mono-jk font-extrabold border border-[var(--line)] rounded cursor-pointer ${ fromBase === qb.base ? 'bg-[var(--ink)] text-white' : 'bg-[var(--bg-subtle)]' }`}
                       >
                         {qb.label}
                       </button>
@@ -772,7 +756,7 @@ export default function BatchM51Ui({ tool, initialFile, onClearInitialFile }: To
                   onClick={swapBases}
                   aria-label="Swap bases"
                   title="Swap bases"
-                  className="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 bg-[var(--accent-primary)] text-[#111111] font-extrabold text-xs jk-tactile-sm cursor-pointer"
+                  className="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 bg-white/75 text-[#111111] font-extrabold text-xs jk-tactile-sm cursor-pointer"
                   style={{ borderRadius: 'var(--radius-sm)' }}
                 >
                   <ArrowLeftRight className="w-4 h-4" aria-hidden="true" />
@@ -782,7 +766,7 @@ export default function BatchM51Ui({ tool, initialFile, onClearInitialFile }: To
 
               <div className="space-y-2">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="font-mono-jk text-xs font-extrabold uppercase">
+                  <span className="text-xs font-semibold">
                     Converted (Base {toBase})
                   </span>
                   <div className="flex items-center gap-1">
@@ -791,9 +775,7 @@ export default function BatchM51Ui({ tool, initialFile, onClearInitialFile }: To
                         key={qb.base}
                         type="button"
                         onClick={() => setToBase(qb.base)}
-                        className={`px-1.5 py-0.5 text-[10px] font-mono-jk font-extrabold border border-[var(--line)] rounded cursor-pointer ${
-                          toBase === qb.base ? 'bg-[var(--accent-success)] text-[#111111]' : 'bg-[var(--bg-subtle)]'
-                        }`}
+                        className={`px-1.5 py-0.5 text-[10px] font-mono-jk font-extrabold border border-[var(--line)] rounded cursor-pointer ${ toBase === qb.base ? 'bg-[var(--accent-success)] text-[#111111]' : 'bg-[var(--bg-subtle)]' }`}
                       >
                         {qb.label}
                       </button>
@@ -847,7 +829,7 @@ export default function BatchM51Ui({ tool, initialFile, onClearInitialFile }: To
                   <button
                     type="button"
                     onClick={() => void copyText(baseState.result?.targetValue ?? '', 'inline')}
-                    className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold bg-[var(--accent-primary)] text-[#111111] jk-tactile-sm cursor-pointer"
+                    className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold bg-white/75 text-[#111111] jk-tactile-sm cursor-pointer"
                     style={{ borderRadius: 'var(--radius-sm)' }}
                   >
                     {copiedKey === 'inline' ? <Check className="w-3.5 h-3.5" aria-hidden="true" /> : <Copy className="w-3.5 h-3.5" aria-hidden="true" />}
@@ -856,7 +838,7 @@ export default function BatchM51Ui({ tool, initialFile, onClearInitialFile }: To
                   <button
                     type="button"
                     onClick={handleExport}
-                    className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold bg-[var(--accent-success)] text-[#111111] jk-tactile-sm cursor-pointer"
+                    className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold bg-[var(--ink)] text-white jk-tactile-sm cursor-pointer"
                     style={{ borderRadius: 'var(--radius-sm)' }}
                   >
                     <Download className="w-3.5 h-3.5" aria-hidden="true" />
@@ -872,7 +854,7 @@ export default function BatchM51Ui({ tool, initialFile, onClearInitialFile }: To
               {baseState.result.commonBases.map((item) => (
                 <div key={item.base} className="p-3 jk-surface flex items-start justify-between gap-2">
                   <div className="min-w-0 flex-1">
-                    <div className="font-mono-jk text-[11px] font-extrabold uppercase text-[var(--ink-muted)]">
+                    <div className="text-xs font-semibold text-[var(--ink-muted)]">
                       {item.label}
                     </div>
                     <div className="font-mono-jk text-sm font-extrabold break-all mt-1">
@@ -906,7 +888,7 @@ export default function BatchM51Ui({ tool, initialFile, onClearInitialFile }: To
         <>
           <div className="p-4 sm:p-5 jk-surface space-y-4">
             <div className="flex flex-wrap items-center gap-1.5">
-              <span className="font-mono-jk text-[11px] font-bold uppercase text-[var(--ink-muted)] me-1">
+              <span className="text-xs font-bold text-[var(--ink-muted)] me-1">
                 Presets:
               </span>
               {spec.mode === 'dpi'
@@ -944,7 +926,7 @@ export default function BatchM51Ui({ tool, initialFile, onClearInitialFile }: To
 
             <div className="grid grid-cols-1 sm:grid-cols-[1fr_auto_1fr_1fr] gap-3 items-end">
               <div className="space-y-1.5">
-                <label htmlFor="m51-width-px" className="block font-mono-jk text-xs font-extrabold uppercase">
+                <label htmlFor="m51-width-px" className="block text-xs font-semibold">
                   Width (px)
                 </label>
                 <input
@@ -964,7 +946,7 @@ export default function BatchM51Ui({ tool, initialFile, onClearInitialFile }: To
                   onClick={swapDimensions}
                   aria-label="Swap dimensions"
                   title="Swap width and height"
-                  className="inline-flex items-center justify-center px-3 py-2.5 bg-[var(--accent-primary)] text-[#111111] font-extrabold text-xs jk-tactile-sm cursor-pointer"
+                  className="inline-flex items-center justify-center px-3 py-2.5 bg-white/75 text-[#111111] font-extrabold text-xs jk-tactile-sm cursor-pointer"
                   style={{ borderRadius: 'var(--radius-sm)' }}
                 >
                   <ArrowLeftRight className="w-4 h-4" aria-hidden="true" />
@@ -972,7 +954,7 @@ export default function BatchM51Ui({ tool, initialFile, onClearInitialFile }: To
               </div>
 
               <div className="space-y-1.5">
-                <label htmlFor="m51-height-px" className="block font-mono-jk text-xs font-extrabold uppercase">
+                <label htmlFor="m51-height-px" className="block text-xs font-semibold">
                   Height (px)
                 </label>
                 <input
@@ -988,7 +970,7 @@ export default function BatchM51Ui({ tool, initialFile, onClearInitialFile }: To
 
               {spec.mode === 'dpi' ? (
                 <div className="space-y-1.5">
-                  <label htmlFor="m51-diagonal-in" className="block font-mono-jk text-xs font-extrabold uppercase">
+                  <label htmlFor="m51-diagonal-in" className="block text-xs font-semibold">
                     Diagonal (inches)
                   </label>
                   <input
@@ -1004,7 +986,7 @@ export default function BatchM51Ui({ tool, initialFile, onClearInitialFile }: To
                 </div>
               ) : (
                 <div className="space-y-1.5">
-                  <label htmlFor="m51-target-dpi" className="block font-mono-jk text-xs font-extrabold uppercase">
+                  <label htmlFor="m51-target-dpi" className="block text-xs font-semibold">
                     Target Print DPI
                   </label>
                   <input
@@ -1032,7 +1014,7 @@ export default function BatchM51Ui({ tool, initialFile, onClearInitialFile }: To
             <>
               <div data-testid="m51-primary-output" className="grid grid-cols-2 lg:grid-cols-4 gap-3">
                 <div className="p-4 jk-surface bg-[var(--accent-primary)] text-[#111111]">
-                  <div className="font-mono-jk text-[11px] font-extrabold uppercase">Pixel Density</div>
+                  <div className="text-xs font-semibold">Pixel Density</div>
                   <div className="text-2xl font-extrabold font-mono-jk mt-1">
                     {formatPrecisionNumber(dpiState.metrics.ppi, 2)} PPI
                   </div>
@@ -1041,7 +1023,7 @@ export default function BatchM51Ui({ tool, initialFile, onClearInitialFile }: To
                   </div>
                 </div>
                 <div className="p-4 jk-surface">
-                  <div className="font-mono-jk text-[11px] font-extrabold uppercase text-[var(--ink-muted)]">Megapixels</div>
+                  <div className="text-xs font-semibold text-[var(--ink-muted)]">Megapixels</div>
                   <div className="text-2xl font-extrabold font-mono-jk mt-1">
                     {formatPrecisionNumber(dpiState.metrics.megapixels, 2)} MP
                   </div>
@@ -1050,7 +1032,7 @@ export default function BatchM51Ui({ tool, initialFile, onClearInitialFile }: To
                   </div>
                 </div>
                 <div className="p-4 jk-surface">
-                  <div className="font-mono-jk text-[11px] font-extrabold uppercase text-[var(--ink-muted)]">Aspect & Diagonal</div>
+                  <div className="text-xs font-semibold text-[var(--ink-muted)]">Aspect & Diagonal</div>
                   <div className="text-2xl font-extrabold font-mono-jk mt-1">
                     {dpiState.metrics.aspectRatio}
                   </div>
@@ -1059,7 +1041,7 @@ export default function BatchM51Ui({ tool, initialFile, onClearInitialFile }: To
                   </div>
                 </div>
                 <div className="p-4 jk-surface bg-[var(--accent-success)] text-[#111111]">
-                  <div className="font-mono-jk text-[11px] font-extrabold uppercase">Physical Size</div>
+                  <div className="text-xs font-semibold">Physical Size</div>
                   <div className="text-lg font-extrabold font-mono-jk mt-1">
                     {formatPrecisionNumber(dpiState.metrics.physicalWidthIn, 2)} × {formatPrecisionNumber(dpiState.metrics.physicalHeightIn, 2)} in
                   </div>
@@ -1071,14 +1053,14 @@ export default function BatchM51Ui({ tool, initialFile, onClearInitialFile }: To
 
               <div className="p-4 jk-surface space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <h2 className="font-mono-jk text-xs font-extrabold uppercase flex items-center gap-1.5">
+                  <h2 className="text-xs font-semibold flex items-center gap-1.5">
                     <Monitor className="w-4 h-4" aria-hidden="true" />
                     <span>Print Size Equivalency Table</span>
                   </h2>
                   <button
                     type="button"
                     onClick={handleExport}
-                    className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold bg-[var(--accent-success)] text-[#111111] jk-tactile-sm cursor-pointer"
+                    className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold bg-[var(--ink)] text-white jk-tactile-sm cursor-pointer"
                     style={{ borderRadius: 'var(--radius-sm)' }}
                   >
                     <Download className="w-3.5 h-3.5" aria-hidden="true" />
@@ -1113,7 +1095,7 @@ export default function BatchM51Ui({ tool, initialFile, onClearInitialFile }: To
             <>
               <div data-testid="m51-primary-output" className="grid grid-cols-2 lg:grid-cols-4 gap-3">
                 <div className="p-4 jk-surface bg-[var(--accent-primary)] text-[#111111]">
-                  <div className="font-mono-jk text-[11px] font-extrabold uppercase">Megapixels</div>
+                  <div className="text-xs font-semibold">Megapixels</div>
                   <div className="text-2xl font-extrabold font-mono-jk mt-1">
                     {formatPrecisionNumber(resState.metrics.megapixels, 2)} MP
                   </div>
@@ -1122,7 +1104,7 @@ export default function BatchM51Ui({ tool, initialFile, onClearInitialFile }: To
                   </div>
                 </div>
                 <div className="p-4 jk-surface">
-                  <div className="font-mono-jk text-[11px] font-extrabold uppercase text-[var(--ink-muted)]">Aspect Ratio</div>
+                  <div className="text-xs font-semibold text-[var(--ink-muted)]">Aspect Ratio</div>
                   <div className="text-2xl font-extrabold font-mono-jk mt-1">
                     {resState.metrics.aspectRatio}
                   </div>
@@ -1131,7 +1113,7 @@ export default function BatchM51Ui({ tool, initialFile, onClearInitialFile }: To
                   </div>
                 </div>
                 <div className="p-4 jk-surface">
-                  <div className="font-mono-jk text-[11px] font-extrabold uppercase text-[var(--ink-muted)]">Diagonal & Tier</div>
+                  <div className="text-xs font-semibold text-[var(--ink-muted)]">Diagonal & Tier</div>
                   <div className="text-xl font-extrabold font-mono-jk mt-1">
                     {formatPrecisionNumber(resState.metrics.diagonalPx, 1)} px
                   </div>
@@ -1140,7 +1122,7 @@ export default function BatchM51Ui({ tool, initialFile, onClearInitialFile }: To
                   </div>
                 </div>
                 <div className="p-4 jk-surface bg-[var(--accent-success)] text-[#111111]">
-                  <div className="font-mono-jk text-[11px] font-extrabold uppercase">
+                  <div className="text-xs font-semibold">
                     Print @ {resState.metrics.targetDpi} DPI
                   </div>
                   <div className="text-lg font-extrabold font-mono-jk mt-1">
@@ -1154,7 +1136,7 @@ export default function BatchM51Ui({ tool, initialFile, onClearInitialFile }: To
 
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
                 <div className="p-4 jk-surface space-y-3">
-                  <h2 className="font-mono-jk text-xs font-extrabold uppercase">
+                  <h2 className="text-xs font-semibold">
                     Print Size at Standard DPIs
                   </h2>
                   <div className="overflow-x-auto">
@@ -1181,7 +1163,7 @@ export default function BatchM51Ui({ tool, initialFile, onClearInitialFile }: To
 
                 <div className="p-4 jk-surface space-y-3">
                   <div className="flex items-center justify-between gap-2">
-                    <h2 className="font-mono-jk text-xs font-extrabold uppercase">
+                    <h2 className="text-xs font-semibold">
                       Resolution Scaling & Buffer Size
                     </h2>
                     <span className="font-mono-jk text-[11px] font-bold text-[var(--ink-muted)]">

@@ -99,9 +99,7 @@ function AsciiTableView() {
               key={cat}
               type="button"
               onClick={() => setCategory(cat)}
-              className={`px-2.5 py-1 text-xs font-bold font-mono-jk cursor-pointer jk-tactile-sm ${
-                category === cat ? 'bg-[var(--accent-primary)] text-[#111111]' : 'bg-[var(--surface)]'
-              }`}
+              className={`px-2.5 py-1 text-xs font-bold font-mono-jk cursor-pointer jk-tactile-sm ${ category === cat ? 'bg-[var(--ink)] text-white' : 'bg-[var(--surface)]' }`}
               style={SM_RADIUS}
             >
               {cat}
@@ -120,7 +118,7 @@ function AsciiTableView() {
       <div className="jk-surface overflow-x-auto">
         <table className="w-full text-start border-collapse text-xs sm:text-sm">
           <thead>
-            <tr className="bg-[var(--bg-subtle)] font-mono-jk text-xs uppercase" style={{ borderBlockEnd: 'var(--border)' }}>
+            <tr className="bg-[var(--bg-subtle)] text-xs" style={{ borderBlockEnd: 'var(--border)' }}>
               {['Dec', 'Hex', 'Oct', 'Binary', 'Char', 'Group', 'Description'].map((h) => (
                 <th key={h} className="p-2.5 text-start">{h}</th>
               ))}
@@ -194,7 +192,7 @@ function UnicodeInspectorView({ initialFile, onClearInitialFile }: { initialFile
     <div className="max-w-6xl mx-auto space-y-5">
       <div className="p-4 jk-surface space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <label htmlFor="unicode-inspect-input" className="font-mono-jk text-xs font-extrabold uppercase">Input Text to Inspect</label>
+          <label htmlFor="unicode-inspect-input" className="text-xs font-semibold">Input Text to Inspect</label>
           <div className="flex items-center gap-2">
             <ActionBtn onClick={() => setText('Hello 🌍 café 日本語')}>Sample</ActionBtn>
             <ActionBtn onClick={() => setText('')}>Clear</ActionBtn>
@@ -206,7 +204,7 @@ function UnicodeInspectorView({ initialFile, onClearInitialFile }: { initialFile
       <div className="jk-surface overflow-x-auto">
         <table className="w-full text-start border-collapse text-xs sm:text-sm">
           <thead>
-            <tr className="bg-[var(--bg-subtle)] font-mono-jk text-xs uppercase" style={{ borderBlockEnd: 'var(--border)' }}>
+            <tr className="bg-[var(--bg-subtle)] text-xs" style={{ borderBlockEnd: 'var(--border)' }}>
               {['#', 'Char', 'Code Point', 'UTF-8', 'UTF-16', 'JS Escape', 'HTML', 'Block'].map((h) => (
                 <th key={h} className="p-2.5 text-start">{h}</th>
               ))}
@@ -231,7 +229,7 @@ function UnicodeInspectorView({ initialFile, onClearInitialFile }: { initialFile
 
       <div className="p-4 jk-surface space-y-3">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <h2 className="text-sm font-extrabold uppercase">Quick Symbol Reference</h2>
+          <h2 className="text-sm font-semibold">Quick Symbol Reference</h2>
           <input
             type="search"
             value={refQuery}
@@ -399,13 +397,7 @@ function ConverterWorkspace({ slug, initialFile, onClearInitialFile }: { slug: s
                   type="button"
                   onClick={() => setDirection(dir)}
                   aria-pressed={direction === dir}
-                  className={`px-3 py-1.5 text-xs font-extrabold cursor-pointer ${
-                    direction === dir
-                      ? dir === 'encode'
-                        ? 'bg-[var(--accent-primary)] text-[#111111]'
-                        : 'bg-[var(--accent-success)] text-[#111111]'
-                      : 'bg-[var(--surface)]'
-                  }`}
+                  className={`px-3 py-1.5 text-xs font-extrabold cursor-pointer ${ direction === dir ? dir === 'encode' ? 'bg-[var(--ink)] text-white' : 'bg-[var(--accent-success)] text-[#111111]' : 'bg-[var(--surface)]' }`}
                   style={{
                     border: 'var(--border)',
                     borderInlineStart: dir === 'decode' ? 'none' : 'var(--border)',
@@ -537,7 +529,7 @@ function ConverterWorkspace({ slug, initialFile, onClearInitialFile }: { slug: s
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <div className="p-4 jk-surface space-y-2">
           <div className="flex items-center justify-between">
-            <label htmlFor="m41-input" className="font-mono-jk text-xs font-extrabold uppercase">Input</label>
+            <label htmlFor="m41-input" className="text-xs font-semibold">Input</label>
             <span className="font-mono-jk text-[11px] text-[var(--ink-muted)]">{input.length} chars</span>
           </div>
           <textarea
@@ -550,7 +542,7 @@ function ConverterWorkspace({ slug, initialFile, onClearInitialFile }: { slug: s
 
         <div className="p-4 jk-surface space-y-2">
           <div className="flex items-center justify-between gap-2">
-            <label htmlFor="m41-output" className="font-mono-jk text-xs font-extrabold uppercase">Output</label>
+            <label htmlFor="m41-output" className="text-xs font-semibold">Output</label>
             <div className="flex items-center gap-1.5">
               <ActionBtn onClick={() => void handleCopy()} disabled={!output} bg="bg-[var(--accent-primary)]">
                 {copied ? <Check className="w-3.5 h-3.5" aria-hidden="true" /> : <Copy className="w-3.5 h-3.5" aria-hidden="true" />}

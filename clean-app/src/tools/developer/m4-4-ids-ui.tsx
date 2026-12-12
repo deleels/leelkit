@@ -87,7 +87,7 @@ export function UuidGeneratorView() {
       </div>
 
       <div className="jk-surface overflow-hidden">
-        <div className="px-3 py-2 bg-[var(--bg-subtle)] font-mono-jk text-xs font-extrabold uppercase" style={{ borderBlockEnd: 'var(--border)' }}>
+        <div className="px-3 py-2 bg-[var(--bg-subtle)] text-xs font-semibold" style={{ borderBlockEnd: 'var(--border)' }}>
           Generated UUIDs
         </div>
         <textarea
@@ -102,7 +102,7 @@ export function UuidGeneratorView() {
 
       <div className="p-4 jk-surface space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <label htmlFor="uuid-inspect-input" className="text-xs font-extrabold uppercase">
+          <label htmlFor="uuid-inspect-input" className="text-xs font-semibold">
             Inspect Existing UUID (Detect Version, Variant &amp; v7 Timestamp)
           </label>
           <ActionBtn onClick={() => setInspectInput(uuids[0] ?? '')}>
@@ -240,7 +240,7 @@ export function NanoidGeneratorView() {
 
       <div className="jk-surface overflow-hidden">
         <div className="px-3 py-2 bg-[var(--bg-subtle)] flex items-center justify-between" style={{ borderBlockEnd: 'var(--border)' }}>
-          <span className="font-mono-jk text-xs font-extrabold uppercase">Generated NanoIDs</span>
+          <span className="text-xs font-semibold">Generated NanoIDs</span>
           <div className="flex items-center gap-1.5">
             <CopyButton text={output} label="Copy All" />
             <DownloadButton filename="nanoids.txt" content={output} />
@@ -343,7 +343,7 @@ export function TimestampConverterView() {
             ].map(([label, value]) => (
               <div key={label} className="p-3 jk-surface flex items-center justify-between gap-2">
                 <div className="min-w-0">
-                  <div className="text-[11px] font-extrabold uppercase text-[var(--ink-muted)]">{label}</div>
+                  <div className="text-xs font-semibold text-[var(--ink-muted)]">{label}</div>
                   <div className="font-mono-jk text-xs font-bold break-all mt-0.5">{value}</div>
                 </div>
                 <CopyButton text={value} />
@@ -352,7 +352,7 @@ export function TimestampConverterView() {
           </div>
 
           <div className="jk-surface overflow-x-auto">
-            <div className="px-3 py-2 bg-[var(--bg-subtle)] font-mono-jk text-xs font-extrabold uppercase" style={{ borderBlockEnd: 'var(--border)' }}>
+            <div className="px-3 py-2 bg-[var(--bg-subtle)] text-xs font-semibold" style={{ borderBlockEnd: 'var(--border)' }}>
               World Timezones
             </div>
             <table className="w-full text-start border-collapse font-mono-jk text-xs">

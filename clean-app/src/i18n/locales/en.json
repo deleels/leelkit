@@ -1,6 +1,6 @@
 {
   "meta": {
-    "homeTitle": "LeelKit — 100+ Free Offline Browser Tools",
+    "homeTitle": "LeelKit, 118 free browser tools that work offline",
     "homeDescription": "Images, PDFs, data, code, files, and LaTeX processed 100% locally in your browser. Zero uploads, zero tracking."
   },
   "nav": {
@@ -18,7 +18,7 @@
     "openCategory": "Open {name}"
   },
   "topBar": {
-    "dashboard": "Dashboard",
+    "dashboard": "Home",
     "searchHint": "Search",
     "openFileHint": "open a file",
     "pasteHint": "paste",
@@ -102,7 +102,12 @@
     "categoriesSub": "Every tool runs offline inside your browser tab.",
     "popularHeading": "Popular tools",
     "browseBtn": "Browse tools",
-    "searchBtn": "Search tools"
+    "searchBtn": "Search tools",
+    "flowInput": "Your file",
+    "flowProcessor": "This device",
+    "flowConvert": "Convert",
+    "flowCompress": "Compress",
+    "flowRead": "Read"
   },
   "pages": {
     "category": {
@@ -149,9 +154,9 @@
       "languageHint": "The interface is available in English and Indonesian.",
       "workspaceTitle": "Workspace Preferences",
       "sidebarLabel": "Compact collapsed sidebar on desktop",
-      "dataTitle": "Local Browser Data",
+      "dataTitle": "Local browser data",
       "dataDesc": "Wipes all tb_* localStorage keys and deletes the leelkit-local-db IndexedDB database.",
-      "clearDataBtn": "Clear All Local Data",
+      "clearDataBtn": "Clear all local data",
       "clearedNotice": "All local preferences, favorites, recents, and IndexedDB data have been cleared.",
       "offlineTitle": "Offline access",
       "offlineDesc": "The app shell works offline after your first visit. Other tools are saved the first time you open them. Download them all now to use every tool without a connection.",
@@ -163,7 +168,7 @@
     "notFound": {
       "title": "Page not found",
       "desc": "The requested route is not registered in this workspace.",
-      "backHome": "Back to Dashboard",
+      "backHome": "Back to home",
       "openSearch": "Search tools (⌘K)"
     }
   },
@@ -191,7 +196,7 @@
       "navHint": "↑↓ navigate · ↵ open · Esc close"
     },
     "universalFile": {
-      "title": "Universal File Router",
+      "title": "Open a file",
       "subtitle": "Magic-byte inspection runs locally. Choose a tool to open your file immediately.",
       "chooseAnother": "Choose another file",
       "detectedLabel": "Detected format",
@@ -204,7 +209,7 @@
     }
   },
   "footer": {
-    "tagline": "100+ Local Tools · 100% Offline & Private"
+    "tagline": "118 tools · runs on your device"
   },
   "tools": {},
   "toolGroups": {

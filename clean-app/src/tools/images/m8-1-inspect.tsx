@@ -253,14 +253,14 @@ export function ImageDimensionsTool({
       {info && image ? (
         <div data-testid="dimensions-report" className="grid grid-cols-1 lg:grid-cols-3 gap-4">
           <div className="jk-surface p-4 flex flex-col gap-3">
-            <div className="font-mono-jk text-xs font-bold uppercase">Preview</div>
+            <div className="text-xs font-bold">Preview</div>
             <div className="flex-1 min-h-[200px] flex items-center justify-center rounded border border-[var(--line-strong)] p-2" style={CHECKERBOARD_STYLE}>
               <img src={image.previewUrl} alt={info.filename} className="max-h-56 max-w-full object-contain" />
             </div>
             <button
               type="button"
               onClick={() => void copyJson()}
-              className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-[var(--accent-primary)] text-[#111111] jk-tactile-sm cursor-pointer"
+              className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-white/75 text-[#111111] jk-tactile-sm cursor-pointer"
               style={{ borderRadius: 'var(--radius-sm)' }}
             >
               {copied ? <Check className="w-3.5 h-3.5" aria-hidden="true" /> : <Copy className="w-3.5 h-3.5" aria-hidden="true" />}
@@ -281,7 +281,7 @@ export function ImageDimensionsTool({
               { label: 'Parser Notes', value: info.notes }
             ].map((card) => (
               <div key={card.label} className="p-3 bg-[var(--bg-subtle)] rounded border border-[var(--line)] space-y-1">
-                <div className="font-mono-jk text-[10px] font-bold uppercase text-[var(--ink-muted)]">
+                <div className="text-xs font-bold text-[var(--ink-muted)]">
                   {card.label}
                 </div>
                 <div className="font-mono-jk text-xs font-extrabold break-words">{card.value}</div>
@@ -405,7 +405,7 @@ export function ImageSplitTool({
                 'application/zip'
               )
             }
-            className="ms-auto inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-extrabold bg-[var(--accent-success)] text-[#111111] jk-tactile-sm cursor-pointer"
+            className="ms-auto inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-extrabold bg-[var(--ink)] text-white jk-tactile-sm cursor-pointer"
             style={{ borderRadius: 'var(--radius-sm)' }}
           >
             <Download className="w-3.5 h-3.5" aria-hidden="true" />

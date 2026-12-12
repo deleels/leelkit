@@ -427,9 +427,7 @@ export function PdfOverlayStudioTool({
                         if (btn.id === 'highlight' && color === '#111111') setColor('#ffd84d');
                         if (btn.id !== 'highlight' && color === '#ffd84d') setColor('#111111');
                       }}
-                      className={`inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-bold border border-[var(--line-strong)] rounded cursor-pointer ${
-                        active ? 'bg-[var(--accent-primary)] text-[#111111]' : 'bg-[var(--bg-subtle)]'
-                      }`}
+                      className={`inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-bold border border-[var(--line-strong)] rounded cursor-pointer ${ active ? 'bg-[var(--ink)] text-white' : 'bg-[var(--bg-subtle)]' }`}
                     >
                       <Icon className="w-3.5 h-3.5" />
                       <span>{btn.label}</span>
@@ -702,7 +700,7 @@ export function PdfOverlayStudioTool({
 
             {mode === 'text' && (
               <div className="space-y-2 pt-2 border-t border-[var(--line)]/20">
-                <label htmlFor="editor-text-input" className="block text-xs font-extrabold uppercase">
+                <label htmlFor="editor-text-input" className="block text-xs font-semibold">
                   Text Box Content
                 </label>
                 <input
@@ -747,7 +745,7 @@ export function PdfOverlayStudioTool({
                 <button
                   type="button"
                   onClick={() => placeTextAt(0.12, 0.22)}
-                  className="w-full py-1.5 text-xs font-extrabold bg-[var(--accent-primary)] text-[#111111] jk-tactile-sm cursor-pointer"
+                  className="w-full py-1.5 text-xs font-extrabold bg-white/75 text-[#111111] jk-tactile-sm cursor-pointer"
                   style={{ borderRadius: 'var(--radius-sm)' }}
                 >
                   Add Text Box to Page
@@ -776,7 +774,7 @@ export function PdfOverlayStudioTool({
                   type="button"
                   disabled={!activeSig}
                   onClick={() => placeSignatureAt(0.28, 0.62)}
-                  className="w-full py-2 text-xs font-extrabold bg-[var(--accent-primary)] text-[#111111] jk-tactile-sm cursor-pointer disabled:opacity-50"
+                  className="w-full py-2 text-xs font-extrabold bg-white/75 text-[#111111] jk-tactile-sm cursor-pointer disabled:opacity-50"
                   style={{ borderRadius: 'var(--radius-sm)' }}
                 >
                   Place Signature on Page {pdf.pageIndex + 1}
@@ -787,7 +785,7 @@ export function PdfOverlayStudioTool({
             {/* Overlay List */}
             <div className="space-y-1.5 pt-2 border-t border-[var(--line)]/20">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-extrabold uppercase">
+                <span className="text-xs font-semibold">
                   Annotations ({items.length})
                 </span>
                 {items.length > 0 && (
@@ -840,7 +838,7 @@ export function PdfOverlayStudioTool({
               type="button"
               disabled={busy}
               onClick={() => void handleExport()}
-              className="w-full py-2.5 text-xs font-extrabold bg-[var(--accent-success)] text-[#111111] jk-tactile-sm cursor-pointer disabled:opacity-50"
+              className="w-full py-2.5 text-xs font-extrabold bg-[var(--ink)] text-white jk-tactile-sm cursor-pointer disabled:opacity-50"
               style={{ borderRadius: 'var(--radius-sm)' }}
             >
               {busy ? 'Baking PDF…' : 'Bake & Download PDF'}

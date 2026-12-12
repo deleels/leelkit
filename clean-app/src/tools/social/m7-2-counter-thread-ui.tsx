@@ -84,7 +84,7 @@ export function SocialCharacterCounterWorkspace({
             className="px-3 py-2 bg-[var(--bg-subtle)] flex items-center justify-between"
             style={{ borderBlockEnd: 'var(--border)' }}
           >
-            <label htmlFor="m72-counter-input" className="font-mono-jk text-xs font-extrabold uppercase">
+            <label htmlFor="m72-counter-input" className="text-xs font-semibold">
               Social Post Draft
             </label>
             <span className="font-mono-jk text-[11px] text-[var(--ink-muted)]">
@@ -115,11 +115,7 @@ export function SocialCharacterCounterWorkspace({
                     <div className="text-[11px] text-[var(--ink-muted)]">{p.surface}</div>
                   </div>
                   <span
-                    className={`font-mono-jk text-[11px] font-extrabold px-2 py-0.5 rounded border border-[var(--line-strong)] ${
-                      p.overLimit
-                        ? 'bg-[var(--accent-danger)] text-[#111111]'
-                        : 'bg-[var(--bg-subtle)]'
-                    }`}
+                    className={`font-mono-jk text-[11px] font-extrabold px-2 py-0.5 rounded border border-[var(--line-strong)] ${ p.overLimit ? 'bg-[var(--accent-danger)] text-[#111111]' : 'bg-[var(--bg-subtle)]' }`}
                   >
                     {p.overLimit ? `Over by ${Math.abs(p.remaining)}` : `${p.remaining} left`}
                   </span>
@@ -267,7 +263,7 @@ export function ThreadSplitterWorkspace({
                 }
               });
             }}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-[var(--accent-success)] text-[#111111] jk-tactile-sm cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-[var(--ink)] text-white jk-tactile-sm cursor-pointer"
             style={{ borderRadius: 'var(--radius-sm)' }}
           >
             {copiedAll ? <Check className="w-3.5 h-3.5" aria-hidden="true" /> : <Copy className="w-3.5 h-3.5" aria-hidden="true" />}
@@ -282,7 +278,7 @@ export function ThreadSplitterWorkspace({
             className="px-3 py-2 bg-[var(--bg-subtle)] flex items-center justify-between"
             style={{ borderBlockEnd: 'var(--border)' }}
           >
-            <label htmlFor="m72-thread-input" className="font-mono-jk text-xs font-extrabold uppercase">
+            <label htmlFor="m72-thread-input" className="text-xs font-semibold">
               Long-Form Draft
             </label>
             <span className="font-mono-jk text-[11px] text-[var(--ink-muted)]">

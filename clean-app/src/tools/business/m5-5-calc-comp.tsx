@@ -150,9 +150,7 @@ export function M55CalcCompPanel({
                 key={tab.id}
                 type="button"
                 onClick={() => setCommMode(tab.id)}
-                className={`px-3 py-1.5 text-xs font-extrabold jk-tactile-sm cursor-pointer ${
-                  commMode === tab.id ? 'bg-[var(--ink)] text-[var(--surface)]' : 'bg-[var(--bg-subtle)] text-[var(--ink)]'
-                }`}
+                className={`px-3 py-1.5 text-xs font-extrabold jk-tactile-sm cursor-pointer ${ commMode === tab.id ? 'bg-[var(--ink)] text-[var(--surface)]' : 'bg-[var(--bg-subtle)] text-[var(--ink)]' }`}
                 style={{ borderRadius: 'var(--radius-sm)' }}
               >
                 {tab.label}
@@ -282,7 +280,7 @@ export function M55CalcCompPanel({
       <div className="p-4 jk-surface grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
         <NumField id="m55-sal-amount" label={`Compensation Amount (${currencySymbol})`} value={salAmount} onChange={setSalAmount} />
         <div className="space-y-1">
-          <label htmlFor="m55-sal-freq" className="block text-xs font-extrabold uppercase">
+          <label htmlFor="m55-sal-freq" className="block text-xs font-semibold">
             Input Frequency
           </label>
           <select

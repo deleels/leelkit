@@ -50,11 +50,11 @@ export function CopyDownloadBar({
 
   return (
     <div className="flex flex-wrap items-center gap-1.5">
-      <button type="button" onClick={() => void handleCopy()} disabled={!text} className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold bg-[var(--accent-primary)] text-[#111111] jk-tactile-sm cursor-pointer disabled:opacity-45" style={{ borderRadius: 'var(--radius-sm)' }}>
+      <button type="button" onClick={() => void handleCopy()} disabled={!text} className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold bg-white/75 text-[#111111] jk-tactile-sm cursor-pointer disabled:opacity-45" style={{ borderRadius: 'var(--radius-sm)' }}>
         {copied ? <Check className="w-3.5 h-3.5" aria-hidden="true" /> : <Copy className="w-3.5 h-3.5" aria-hidden="true" />}
         <span>{copied ? 'Copied' : 'Copy'}</span>
       </button>
-      <button type="button" onClick={handleDownload} disabled={!text} className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold bg-[var(--accent-success)] text-[#111111] jk-tactile-sm cursor-pointer disabled:opacity-45" style={{ borderRadius: 'var(--radius-sm)' }}>
+      <button type="button" onClick={handleDownload} disabled={!text} className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold bg-[var(--ink)] text-white jk-tactile-sm cursor-pointer disabled:opacity-45" style={{ borderRadius: 'var(--radius-sm)' }}>
         <Download className="w-3.5 h-3.5" aria-hidden="true" />
         <span>Export</span>
       </button>
@@ -65,7 +65,7 @@ export function CopyDownloadBar({
 export function MetricCard({ label, value, mono = true }: { label: string; value: string | number; mono?: boolean }) {
   return (
     <div className="p-2.5 bg-[var(--bg-subtle)]" style={{ border: 'var(--border)', borderRadius: 'var(--radius-sm)' }}>
-      <div className="font-mono-jk text-[10px] font-bold uppercase text-[var(--ink-muted)]">{label}</div>
+      <div className="text-xs font-bold text-[var(--ink-muted)]">{label}</div>
       <div className={`text-xs font-extrabold break-all mt-0.5 ${mono ? 'font-mono-jk' : ''}`}>{String(value) || '—'}</div>
     </div>
   );
@@ -102,11 +102,11 @@ export function SubnetCalculatorTool() {
       <div className="p-4 jk-surface space-y-3">
         <div className="flex flex-wrap items-end gap-3">
           <div className="flex-1 min-w-[220px]">
-            <label htmlFor="subnet-v4-input" className="block font-mono-jk text-xs font-extrabold uppercase mb-1">IPv4 Address or CIDR</label>
+            <label htmlFor="subnet-v4-input" className="block text-xs font-semibold mb-1">IPv4 Address or CIDR</label>
             <input id="subnet-v4-input" type="text" value={cidrInput} onChange={(e) => setCidrInput(e.target.value)} placeholder="192.168.1.10/24" className="jk-input font-mono-jk text-sm" />
           </div>
           <div className="w-52">
-            <label htmlFor="subnet-mask-override" className="block font-mono-jk text-xs font-extrabold uppercase mb-1">Mask / Prefix (Optional)</label>
+            <label htmlFor="subnet-mask-override" className="block text-xs font-semibold mb-1">Mask / Prefix (Optional)</label>
             <input id="subnet-mask-override" type="text" value={maskInput} onChange={(e) => setMaskInput(e.target.value)} placeholder="255.255.255.0 or /26" className="jk-input font-mono-jk text-sm" />
           </div>
           <CopyDownloadBar text={outcome.data ? JSON.stringify(outcome.data, null, 2) : ''} filename="subnet-ipv4.json" mime="application/json" />
@@ -168,11 +168,11 @@ export function CidrSplitterTool() {
     <div className="max-w-6xl mx-auto space-y-4">
       <div className="p-4 jk-surface flex flex-wrap items-end gap-3">
         <div className="flex-1 min-w-[220px]">
-          <label htmlFor="cidr-split-input" className="block font-mono-jk text-xs font-extrabold uppercase mb-1">Parent CIDR (IPv4 or IPv6)</label>
+          <label htmlFor="cidr-split-input" className="block text-xs font-semibold mb-1">Parent CIDR (IPv4 or IPv6)</label>
           <input id="cidr-split-input" type="text" value={cidr} onChange={(e) => setCidr(e.target.value)} className="jk-input font-mono-jk text-sm" />
         </div>
         <div className="w-36">
-          <label htmlFor="cidr-split-prefix" className="block font-mono-jk text-xs font-extrabold uppercase mb-1">Target Prefix (/)</label>
+          <label htmlFor="cidr-split-prefix" className="block text-xs font-semibold mb-1">Target Prefix (/)</label>
           <input id="cidr-split-prefix" type="number" min={1} max={128} value={newPrefix} onChange={(e) => setNewPrefix(e.target.value)} className="jk-input font-mono-jk text-sm" />
         </div>
         <button type="button" onClick={() => { setCidr('10.10.0.0/22'); setNewPrefix('24'); }} className="px-2.5 py-2 text-xs font-mono-jk font-bold bg-[var(--bg-subtle)] jk-tactile-sm cursor-pointer" style={{ borderRadius: 'var(--radius-sm)' }}>IPv4 /22→/24</button>
@@ -240,11 +240,11 @@ export function IpRangeToCidrTool() {
     <div className="max-w-5xl mx-auto space-y-4">
       <div className="p-4 jk-surface flex flex-wrap items-end gap-3">
         <div className="flex-1 min-w-[200px]">
-          <label htmlFor="range-start-ip" className="block font-mono-jk text-xs font-extrabold uppercase mb-1">Start IP (IPv4 or IPv6)</label>
+          <label htmlFor="range-start-ip" className="block text-xs font-semibold mb-1">Start IP (IPv4 or IPv6)</label>
           <input id="range-start-ip" type="text" value={startIp} onChange={(e) => setStartIp(e.target.value)} className="jk-input font-mono-jk text-sm" />
         </div>
         <div className="flex-1 min-w-[200px]">
-          <label htmlFor="range-end-ip" className="block font-mono-jk text-xs font-extrabold uppercase mb-1">End IP</label>
+          <label htmlFor="range-end-ip" className="block text-xs font-semibold mb-1">End IP</label>
           <input id="range-end-ip" type="text" value={endIp} onChange={(e) => setEndIp(e.target.value)} className="jk-input font-mono-jk text-sm" />
         </div>
         <button type="button" onClick={() => { setStartIp('2001:db8::'); setEndIp('2001:db8:0:3::ffff'); }} className="px-2.5 py-2 text-xs font-mono-jk font-bold bg-[var(--bg-subtle)] jk-tactile-sm cursor-pointer" style={{ borderRadius: 'var(--radius-sm)' }}>IPv6 Sample</button>
@@ -286,7 +286,7 @@ export function Ipv6CalculatorTool() {
     <div className="max-w-6xl mx-auto space-y-4">
       <div className="p-4 jk-surface flex flex-wrap items-end gap-3">
         <div className="flex-1 min-w-[260px]">
-          <label htmlFor="ipv6-input" className="block font-mono-jk text-xs font-extrabold uppercase mb-1">IPv6 Address or CIDR</label>
+          <label htmlFor="ipv6-input" className="block text-xs font-semibold mb-1">IPv6 Address or CIDR</label>
           <input id="ipv6-input" type="text" value={input} onChange={(e) => setInput(e.target.value)} className="jk-input font-mono-jk text-sm" />
         </div>
         <div className="flex flex-wrap gap-1.5">
@@ -340,7 +340,7 @@ export function IpConverterTool() {
       <div className="p-4 jk-surface space-y-3">
         <div className="flex flex-wrap items-end gap-3">
           <div className="flex-1 min-w-[260px]">
-            <label htmlFor="ip-conv-input" className="block font-mono-jk text-xs font-extrabold uppercase mb-1">IPv4 / IPv6 / Integer / Hex / Binary</label>
+            <label htmlFor="ip-conv-input" className="block text-xs font-semibold mb-1">IPv4 / IPv6 / Integer / Hex / Binary</label>
             <input id="ip-conv-input" type="text" value={input} onChange={(e) => setInput(e.target.value)} className="jk-input font-mono-jk text-sm" />
           </div>
           <CopyDownloadBar text={outcome.data ? JSON.stringify(outcome.data, null, 2) : ''} filename="ip-formats.json" mime="application/json" />
@@ -400,7 +400,7 @@ export function CurlConverterTool({ initialText }: { initialText?: string }) {
     <div className="max-w-7xl mx-auto space-y-4">
       <div className="p-3 jk-surface flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <button type="button" onClick={() => setCurlInput(SAMPLE_CURL)} className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-[var(--accent-peach)] text-[#111111] jk-tactile-sm cursor-pointer" style={{ borderRadius: 'var(--radius-sm)' }}>
+          <button type="button" onClick={() => setCurlInput(SAMPLE_CURL)} className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-white/75 text-[#111111] jk-tactile-sm cursor-pointer" style={{ borderRadius: 'var(--radius-sm)' }}>
             <Play className="w-3.5 h-3.5" aria-hidden="true" /><span>Load Sample</span>
           </button>
           <button type="button" onClick={() => setCurlInput('')} className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold bg-[var(--surface)] jk-tactile-sm cursor-pointer" style={{ borderRadius: 'var(--radius-sm)' }}>
@@ -409,7 +409,7 @@ export function CurlConverterTool({ initialText }: { initialText?: string }) {
         </div>
         <div className="flex items-center gap-1.5" role="tablist" aria-label="Target output format">
           {(['fetch', 'axios', 'httpie'] as const).map((tab) => (
-            <button key={tab} type="button" role="tab" aria-selected={target === tab} onClick={() => setTarget(tab)} className={`px-3 py-1.5 text-xs font-extrabold uppercase jk-tactile-sm cursor-pointer ${target === tab ? 'bg-[var(--ink)] text-[var(--surface)]' : 'bg-[var(--surface)]'}`} style={{ borderRadius: 'var(--radius-sm)' }}>
+            <button key={tab} type="button" role="tab" aria-selected={target === tab} onClick={() => setTarget(tab)} className={` px-3 py-1.5 text-xs font-semibold jk-tactile-sm cursor-pointer ${target === tab ? 'bg-[var(--ink)] text-[var(--surface)]' : 'bg-[var(--surface)]'}`} style={{ borderRadius: 'var(--radius-sm)' }}>
               {tab}
             </button>
           ))}
@@ -418,14 +418,14 @@ export function CurlConverterTool({ initialText }: { initialText?: string }) {
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <div className="jk-surface flex flex-col overflow-hidden">
-          <div className="px-3 py-2 bg-[var(--bg-subtle)] font-mono-jk text-xs font-extrabold uppercase" style={{ borderBlockEnd: 'var(--border)' }}>
+          <div className="px-3 py-2 bg-[var(--bg-subtle)] text-xs font-semibold" style={{ borderBlockEnd: 'var(--border)' }}>
             <label htmlFor="curl-converter-input">cURL Command</label>
           </div>
           <textarea id="curl-converter-input" value={curlInput} onChange={(e) => setCurlInput(e.target.value)} spellCheck={false} placeholder="Paste a curl command..." className="w-full min-h-[300px] p-3 font-mono-jk text-xs leading-6 bg-[var(--surface)] text-[var(--ink)] resize-y focus:outline-none" />
         </div>
         <div className="jk-surface flex flex-col overflow-hidden">
           <div className="px-3 py-2 bg-[var(--bg-subtle)] flex items-center justify-between gap-2" style={{ borderBlockEnd: 'var(--border)' }}>
-            <span className="font-mono-jk text-xs font-extrabold uppercase">{target} Output</span>
+            <span className="text-xs font-semibold">{target} Output</span>
             <CopyDownloadBar text={activeCode} filename={`request-${target}.${target === 'httpie' ? 'sh' : 'js'}`} />
           </div>
           {outcome.error ? <div className="p-3"><ErrorCard message={outcome.error} /></div> : <pre data-testid="m43-output" className="flex-1 min-h-[300px] p-3 font-mono-jk text-xs leading-6 overflow-auto whitespace-pre-wrap break-words">{activeCode}</pre>}
@@ -523,7 +523,7 @@ export function RequestGeneratorOrClientTool({ mode }: { mode: 'curl' | 'fetch' 
           </select>
           <input aria-label="Request URL" type="url" value={req.url} onChange={(e) => setReq((p) => ({ ...p, url: e.target.value }))} className="jk-input flex-1 min-w-[240px] font-mono-jk text-xs" placeholder="https://api.example.com/v1/resource" />
           {mode === 'client' && (
-            <button type="button" onClick={() => void handleSend()} disabled={sending || !req.url.trim()} className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-extrabold bg-[var(--accent-success)] text-[#111111] jk-tactile-sm cursor-pointer disabled:opacity-50" style={{ borderRadius: 'var(--radius-sm)' }}>
+            <button type="button" onClick={() => void handleSend()} disabled={sending || !req.url.trim()} className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-extrabold bg-[var(--ink)] text-white jk-tactile-sm cursor-pointer disabled:opacity-50" style={{ borderRadius: 'var(--radius-sm)' }}>
               <Send className="w-3.5 h-3.5" aria-hidden="true" /><span>{sending ? 'Sending...' : 'Send'}</span>
             </button>
           )}
@@ -535,7 +535,7 @@ export function RequestGeneratorOrClientTool({ mode }: { mode: 'curl' | 'fetch' 
           {(['queryParams', 'headers'] as const).map((field) => (
             <div key={field} className="space-y-2">
               <div className="flex items-center justify-between">
-                <span className="font-mono-jk text-xs font-extrabold uppercase">{field === 'queryParams' ? 'Query Parameters' : 'Headers'}</span>
+                <span className="text-xs font-semibold">{field === 'queryParams' ? 'Query Parameters' : 'Headers'}</span>
                 <button type="button" onClick={() => setReq((p) => ({ ...p, [field]: [...p[field], { key: '', value: '' }] }))} className="inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-bold bg-[var(--bg-subtle)] jk-tactile-sm cursor-pointer" style={{ borderRadius: 'var(--radius-sm)' }}><Plus className="w-3 h-3" aria-hidden="true" /> Add</button>
               </div>
               {req[field].map((row, idx) => (
@@ -551,7 +551,7 @@ export function RequestGeneratorOrClientTool({ mode }: { mode: 'curl' | 'fetch' 
 
         {!['GET', 'HEAD'].includes(req.method) && (
           <div>
-            <label htmlFor="req-body-editor" className="block font-mono-jk text-xs font-extrabold uppercase mb-1">Request Body</label>
+            <label htmlFor="req-body-editor" className="block text-xs font-semibold mb-1">Request Body</label>
             <textarea id="req-body-editor" value={req.body} onChange={(e) => setReq((p) => ({ ...p, body: e.target.value }))} rows={4} className="jk-input font-mono-jk text-xs" />
           </div>
         )}
@@ -559,7 +559,7 @@ export function RequestGeneratorOrClientTool({ mode }: { mode: 'curl' | 'fetch' 
 
       <div className="jk-surface overflow-hidden">
         <div className="px-3 py-2 bg-[var(--bg-subtle)] flex items-center justify-between gap-2" style={{ borderBlockEnd: 'var(--border)' }}>
-          <span className="font-mono-jk text-xs font-extrabold uppercase flex items-center gap-1.5"><Globe className="w-3.5 h-3.5" aria-hidden="true" />{mode === 'client' ? 'Response & Exportable cURL' : `${mode.toUpperCase()} Snippet`}</span>
+          <span className="text-xs font-semibold flex items-center gap-1.5"><Globe className="w-3.5 h-3.5" aria-hidden="true" />{mode === 'client' ? 'Response & Exportable cURL' : `${mode.toUpperCase()} Snippet`}</span>
           <CopyDownloadBar text={mode === 'client' && responseState?.body ? responseState.body : generated} filename={mode === 'client' ? 'response.txt' : `${mode}-request.${mode === 'fetch' || mode === 'axios' ? (tsMode ? 'ts' : 'js') : 'sh'}`} />
         </div>
         {mode === 'client' && responseState ? (

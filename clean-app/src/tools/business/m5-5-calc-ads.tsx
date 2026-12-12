@@ -254,9 +254,7 @@ export function M55CalcAdsPanel({
                 key={tab.id}
                 type="button"
                 onClick={() => setCpmSolve(tab.id)}
-                className={`px-3 py-1.5 text-xs font-extrabold jk-tactile-sm cursor-pointer ${
-                  cpmSolve === tab.id ? 'bg-[var(--ink)] text-[var(--surface)]' : 'bg-[var(--bg-subtle)] text-[var(--ink)]'
-                }`}
+                className={`px-3 py-1.5 text-xs font-extrabold jk-tactile-sm cursor-pointer ${ cpmSolve === tab.id ? 'bg-[var(--ink)] text-[var(--surface)]' : 'bg-[var(--bg-subtle)] text-[var(--ink)]' }`}
                 style={{ borderRadius: 'var(--radius-sm)' }}
               >
                 {tab.label}

@@ -117,7 +117,7 @@ export function MockDataWorkspace({ toolId }: { toolId: MockDataSlug }) {
               key={preset.id}
               type="button"
               onClick={() => setFields(preset.fields.map((f) => ({ ...f })))}
-              className="px-2.5 py-1 text-xs font-bold bg-[var(--accent-peach)] text-[#111111] jk-tactile-sm cursor-pointer"
+              className="px-2.5 py-1 text-xs font-bold bg-white/75 text-[#111111] jk-tactile-sm cursor-pointer"
               style={{ borderRadius: 'var(--radius-sm)' }}
             >
               {preset.label}
@@ -156,7 +156,7 @@ export function MockDataWorkspace({ toolId }: { toolId: MockDataSlug }) {
         <button
           type="button"
           onClick={() => setNonce((n) => n + 1)}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-[var(--accent-primary)] text-[#111111] jk-tactile-sm cursor-pointer"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-white/75 text-[#111111] jk-tactile-sm cursor-pointer"
           style={{ borderRadius: 'var(--radius-sm)' }}
         >
           <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
@@ -169,9 +169,7 @@ export function MockDataWorkspace({ toolId }: { toolId: MockDataSlug }) {
               key={fmt}
               type="button"
               onClick={() => setOutputFormat(fmt)}
-              className={`px-2.5 py-1 text-xs font-mono-jk font-extrabold uppercase cursor-pointer ${
-                outputFormat === fmt ? 'bg-[var(--ink)] text-[var(--surface)]' : 'bg-[var(--surface)]'
-              }`}
+              className={` px-2.5 py-1 text-xs font-semibold cursor-pointer ${ outputFormat === fmt ? 'bg-[var(--ink)] text-[var(--surface)]' : 'bg-[var(--surface)]' }`}
               style={{ border: '1px solid var(--line-strong)', borderRadius: 'var(--radius-sm)' }}
             >
               {fmt}
@@ -183,11 +181,11 @@ export function MockDataWorkspace({ toolId }: { toolId: MockDataSlug }) {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
         <div className="lg:col-span-5 jk-surface flex flex-col overflow-hidden">
           <div className="px-3 py-2 bg-[var(--bg-subtle)] flex items-center justify-between" style={{ borderBlockEnd: 'var(--border)' }}>
-            <span className="font-mono-jk text-xs font-extrabold uppercase">Schema Columns ({fields.length})</span>
+            <span className="text-xs font-semibold">Schema Columns ({fields.length})</span>
             <button
               type="button"
               onClick={addField}
-              className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-extrabold bg-[var(--accent-success)] text-[#111111] jk-tactile-sm cursor-pointer"
+              className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-extrabold bg-[var(--ink)] text-white jk-tactile-sm cursor-pointer"
               style={{ borderRadius: 'var(--radius-sm)' }}
             >
               <Plus className="w-3.5 h-3.5" aria-hidden="true" />
@@ -327,7 +325,7 @@ export function MockDataWorkspace({ toolId }: { toolId: MockDataSlug }) {
               <button
                 type="button"
                 onClick={() => void handleCopy()}
-                className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold bg-[var(--accent-primary)] text-[#111111] jk-tactile-sm cursor-pointer"
+                className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold bg-white/75 text-[#111111] jk-tactile-sm cursor-pointer"
                 style={{ borderRadius: 'var(--radius-sm)' }}
               >
                 {copied ? <Check className="w-3.5 h-3.5" aria-hidden="true" /> : <Copy className="w-3.5 h-3.5" aria-hidden="true" />}
@@ -336,7 +334,7 @@ export function MockDataWorkspace({ toolId }: { toolId: MockDataSlug }) {
               <button
                 type="button"
                 onClick={handleDownloadActive}
-                className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold bg-[var(--accent-success)] text-[#111111] jk-tactile-sm cursor-pointer"
+                className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold bg-[var(--ink)] text-white jk-tactile-sm cursor-pointer"
                 style={{ borderRadius: 'var(--radius-sm)' }}
               >
                 <Download className="w-3.5 h-3.5" aria-hidden="true" />

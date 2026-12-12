@@ -101,9 +101,7 @@ export function AddCaptionTool({
                   key={pos}
                   type="button"
                   onClick={() => setPosition(pos)}
-                  className={`py-1.5 font-bold uppercase cursor-pointer ${
-                    position === pos ? 'bg-[var(--accent-primary)] text-[#111111]' : 'bg-[var(--bg-subtle)]'
-                  }`}
+                  className={` py-1.5 font-bold cursor-pointer ${ position === pos ? 'bg-[var(--ink)] text-white' : 'bg-[var(--bg-subtle)]' }`}
                   style={{ border: 'var(--border)', borderRadius: 'var(--radius-sm)' }}
                 >
                   {pos}
@@ -195,7 +193,7 @@ export function AddTextToImageTool({
                   { id: `t-${Date.now()}`, text: 'New Label', x: 0.5, y: 0.5, size: 32, color: '#ffffff', bgColor: '#111111' }
                 ])
               }
-              className="w-full inline-flex items-center justify-center gap-1.5 py-2 font-extrabold bg-[var(--accent-primary)] text-[#111111] jk-tactile-sm cursor-pointer"
+              className="w-full inline-flex items-center justify-center gap-1.5 py-2 font-extrabold bg-white/75 text-[#111111] jk-tactile-sm cursor-pointer"
               style={{ borderRadius: 'var(--radius-sm)' }}
             >
               <Plus className="w-4 h-4" aria-hidden="true" /> Add Text Layer

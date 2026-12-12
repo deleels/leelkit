@@ -99,7 +99,7 @@ export function M54TimestampsUi({
         <>
           <div className="p-4 sm:p-5 jk-surface flex flex-wrap items-end gap-3">
             <div className="flex-1 min-w-[240px] space-y-1.5">
-              <label htmlFor="m54-iso-input" className="block font-mono-jk text-xs font-extrabold uppercase">
+              <label htmlFor="m54-iso-input" className="block text-xs font-semibold">
                 Date, Time, or Timestamp Input
               </label>
               <input
@@ -114,7 +114,7 @@ export function M54TimestampsUi({
             <button
               type="button"
               onClick={() => setIsoInput(new Date().toISOString())}
-              className="px-3 py-2.5 text-xs font-bold bg-[var(--accent-success)] text-[#111111] jk-tactile-sm cursor-pointer"
+              className="px-3 py-2.5 text-xs font-bold bg-[var(--ink)] text-white jk-tactile-sm cursor-pointer"
               style={{ borderRadius: 'var(--radius-sm)' }}
             >
               Use Now (UTC)
@@ -135,7 +135,7 @@ export function M54TimestampsUi({
               ].map((row) => (
                 <div key={row.label} className="p-3 jk-surface flex items-center justify-between gap-3">
                   <div className="min-w-0">
-                    <div className="font-mono-jk text-[10px] font-bold uppercase text-[var(--ink-muted)]">{row.label}</div>
+                    <div className="text-xs font-bold text-[var(--ink-muted)]">{row.label}</div>
                     <div className="font-mono-jk text-sm font-extrabold truncate">{row.value}</div>
                   </div>
                   <button
@@ -157,7 +157,7 @@ export function M54TimestampsUi({
         <>
           <div className="p-4 sm:p-5 jk-surface flex flex-wrap items-end gap-3">
             <div className="flex-1 min-w-[220px] space-y-1.5">
-              <label htmlFor="m54-unix-input" className="block font-mono-jk text-xs font-extrabold uppercase">
+              <label htmlFor="m54-unix-input" className="block text-xs font-semibold">
                 Unix Epoch or Date String
               </label>
               <input
@@ -169,7 +169,7 @@ export function M54TimestampsUi({
               />
             </div>
             <div className="space-y-1.5">
-              <label htmlFor="m54-unix-unit" className="block font-mono-jk text-xs font-extrabold uppercase">
+              <label htmlFor="m54-unix-unit" className="block text-xs font-semibold">
                 Input Unit
               </label>
               <select
@@ -188,7 +188,7 @@ export function M54TimestampsUi({
             <button
               type="button"
               onClick={() => setUnixInput(String(Math.floor(Date.now() / 1000)))}
-              className="px-3 py-2.5 text-xs font-bold bg-[var(--accent-success)] text-[#111111] jk-tactile-sm cursor-pointer"
+              className="px-3 py-2.5 text-xs font-bold bg-[var(--ink)] text-white jk-tactile-sm cursor-pointer"
               style={{ borderRadius: 'var(--radius-sm)' }}
             >
               Current Epoch
@@ -208,7 +208,7 @@ export function M54TimestampsUi({
               ].map((row) => (
                 <div key={row.label} className="p-3 jk-surface flex items-center justify-between gap-2">
                   <div className="min-w-0">
-                    <div className="font-mono-jk text-[10px] font-bold uppercase text-[var(--ink-muted)]">{row.label}</div>
+                    <div className="text-xs font-bold text-[var(--ink-muted)]">{row.label}</div>
                     <div className="font-mono-jk text-sm font-extrabold truncate">{row.value}</div>
                   </div>
                   <button
@@ -230,7 +230,7 @@ export function M54TimestampsUi({
         <>
           <div className="p-4 sm:p-5 jk-surface grid grid-cols-1 md:grid-cols-3 gap-3">
             <div className="space-y-1.5">
-              <label htmlFor="m54-rel-target" className="block font-mono-jk text-xs font-extrabold uppercase">
+              <label htmlFor="m54-rel-target" className="block text-xs font-semibold">
                 Target Date / Timestamp
               </label>
               <input
@@ -242,7 +242,7 @@ export function M54TimestampsUi({
               />
             </div>
             <div className="space-y-1.5">
-              <label htmlFor="m54-rel-ref" className="block font-mono-jk text-xs font-extrabold uppercase">
+              <label htmlFor="m54-rel-ref" className="block text-xs font-semibold">
                 Reference Date (Now)
               </label>
               <input
@@ -254,7 +254,7 @@ export function M54TimestampsUi({
               />
             </div>
             <div className="space-y-1.5">
-              <label htmlFor="m54-rel-locale" className="block font-mono-jk text-xs font-extrabold uppercase">
+              <label htmlFor="m54-rel-locale" className="block text-xs font-semibold">
                 Intl Locale
               </label>
               <select
@@ -273,22 +273,22 @@ export function M54TimestampsUi({
           </div>
 
           <div data-testid="m54-primary-output" className="p-5 jk-surface bg-[var(--accent-primary)] text-[#111111]">
-            <div className="font-mono-jk text-xs font-extrabold uppercase">Relative Phrase</div>
+            <div className="text-xs font-semibold">Relative Phrase</div>
             <div className="text-2xl sm:text-3xl font-extrabold font-mono-jk mt-1">
               {relState?.res ? relState.res.primary : '—'}
             </div>
             {relState?.res && (
               <div className="mt-3 grid grid-cols-1 sm:grid-cols-3 gap-2">
                 <div className="p-2.5 bg-[var(--surface)] text-[var(--ink)] jk-surface">
-                  <div className="font-mono-jk text-[10px] font-bold uppercase text-[var(--ink-muted)]">Short Style</div>
+                  <div className="text-xs font-bold text-[var(--ink-muted)]">Short Style</div>
                   <div className="font-mono-jk text-sm font-extrabold">{relState.res.short}</div>
                 </div>
                 <div className="p-2.5 bg-[var(--surface)] text-[var(--ink)] jk-surface">
-                  <div className="font-mono-jk text-[10px] font-bold uppercase text-[var(--ink-muted)]">Narrow Style</div>
+                  <div className="text-xs font-bold text-[var(--ink-muted)]">Narrow Style</div>
                   <div className="font-mono-jk text-sm font-extrabold">{relState.res.narrow}</div>
                 </div>
                 <div className="p-2.5 bg-[var(--surface)] text-[var(--ink)] jk-surface">
-                  <div className="font-mono-jk text-[10px] font-bold uppercase text-[var(--ink-muted)]">Exact Breakdown</div>
+                  <div className="text-xs font-bold text-[var(--ink-muted)]">Exact Breakdown</div>
                   <div className="font-mono-jk text-sm font-extrabold">{relState.res.breakdown}</div>
                 </div>
               </div>

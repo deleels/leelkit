@@ -104,13 +104,13 @@ function ColorToolsPanel() {
         </div>
 
         <div className="jk-surface p-4 space-y-2.5" data-testid="m71-output">
-          <h2 className="text-xs font-extrabold uppercase tracking-wider text-[var(--ink-muted)]">Converted Spaces</h2>
+          <h2 className="text-xs font-semibold text-[var(--ink-muted)]">Converted Spaces</h2>
           {formats ? (
             <div className="space-y-2">
               {(Object.entries(formats) as Array<[string, string]>).map(([k, v]) => (
                 <div key={k} className="flex items-center justify-between gap-2 p-2 bg-[var(--bg-subtle)]" style={{ border: 'var(--border)', borderRadius: 'var(--radius-sm)' }}>
                   <div className="min-w-0">
-                    <span className="font-mono-jk text-[10px] font-bold uppercase text-[var(--ink-muted)] mr-2">{k}</span>
+                    <span className="text-xs font-bold text-[var(--ink-muted)] mr-2">{k}</span>
                     <span className="font-mono-jk text-xs font-bold break-all">{v}</span>
                   </div>
                   <CopyButton text={v} label="Copy" />
@@ -125,7 +125,7 @@ function ColorToolsPanel() {
 
       <div className="jk-surface p-4 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-xs font-extrabold uppercase tracking-wider text-[var(--ink-muted)]">Color Mixer</h2>
+          <h2 className="text-xs font-semibold text-[var(--ink-muted)]">Color Mixer</h2>
           <select aria-label="Mix color space" value={mixSpace} onChange={(e) => setMixSpace(e.target.value as 'oklch' | 'srgb')} className="jk-select text-xs">
             <option value="oklch">Perceptual OKLCH</option>
             <option value="srgb">Linear / sRGB</option>
@@ -183,7 +183,7 @@ function ContrastCheckerPanel() {
               <button
                 type="button"
                 onClick={() => setFg(report.suggestedFgHex!)}
-                className="px-3 py-1.5 text-xs font-extrabold bg-[var(--accent-success)] text-[#111111] jk-tactile-sm cursor-pointer"
+                className="px-3 py-1.5 text-xs font-extrabold bg-[var(--ink)] text-white jk-tactile-sm cursor-pointer"
                 style={{ borderRadius: 'var(--radius-sm)' }}
               >
                 Auto-Fix Text ({report.suggestedFgHex})
@@ -193,7 +193,7 @@ function ContrastCheckerPanel() {
               <button
                 type="button"
                 onClick={() => setBg(report.suggestedBgHex!)}
-                className="px-3 py-1.5 text-xs font-extrabold bg-[var(--accent-info)] text-[#111111] jk-tactile-sm cursor-pointer"
+                className="px-3 py-1.5 text-xs font-extrabold bg-white/75 text-[#111111] jk-tactile-sm cursor-pointer"
                 style={{ borderRadius: 'var(--radius-sm)' }}
               >
                 Auto-Fix Background ({report.suggestedBgHex})
@@ -205,7 +205,7 @@ function ContrastCheckerPanel() {
         <div className="jk-surface p-4 space-y-3" data-testid="m71-output">
           <div className="flex items-center justify-between">
             <div>
-              <div className="font-mono-jk text-xs text-[var(--ink-muted)] font-bold uppercase">WCAG 2.1 Ratio</div>
+              <div className="text-xs text-[var(--ink-muted)] font-bold">WCAG 2.1 Ratio</div>
               <div className="text-3xl font-extrabold">{report.ratio}:1</div>
             </div>
             <span

@@ -189,7 +189,7 @@ export function PdfRenderImagesTool({
                 <button
                   type="button"
                   onClick={() => downloadPdfBytes(pages[0].fileName, pages[0].bytes, pages[0].mime)}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-[var(--accent-info)] text-[#111111] jk-tactile-sm cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-white/75 text-[#111111] jk-tactile-sm cursor-pointer"
                   style={{ borderRadius: 'var(--radius-sm)' }}
                 >
                   <Download className="w-3.5 h-3.5" aria-hidden="true" />
@@ -227,7 +227,7 @@ export function PdfRenderImagesTool({
           <div className="p-4 jk-surface flex flex-wrap items-end gap-3">
             {!fixedFormat && (
               <label className="space-y-1 text-xs font-bold">
-                <span className="block font-mono-jk uppercase text-[11px] text-[var(--ink-muted)]">Format</span>
+                <span className="block text-xs text-[var(--ink-muted)]">Format</span>
                 <select value={format} onChange={(e) => setFormat(e.target.value as RenderImageFormat)} className="jk-select">
                   <option value="png">PNG (Lossless)</option>
                   <option value="jpg">JPG (Compressed)</option>
@@ -237,7 +237,7 @@ export function PdfRenderImagesTool({
             )}
 
             <label className="space-y-1 text-xs font-bold">
-              <span className="block font-mono-jk uppercase text-[11px] text-[var(--ink-muted)]">Resolution Scale</span>
+              <span className="block text-xs text-[var(--ink-muted)]">Resolution Scale</span>
               <select value={scale} onChange={(e) => setScale(Number(e.target.value))} className="jk-select">
                 <option value={1}>1x (72 DPI)</option>
                 <option value={2}>2x (144 DPI)</option>
@@ -247,7 +247,7 @@ export function PdfRenderImagesTool({
 
             {(activeFormat === 'jpg' || activeFormat === 'webp') && (
               <label className="space-y-1 text-xs font-bold min-w-[140px]">
-                <span className="block font-mono-jk uppercase text-[11px] text-[var(--ink-muted)]">
+                <span className="block text-xs text-[var(--ink-muted)]">
                   Quality ({Math.round(quality * 100)}%)
                 </span>
                 <input
@@ -264,7 +264,7 @@ export function PdfRenderImagesTool({
 
             {activeFormat !== 'jpg' && (
               <label className="space-y-1 text-xs font-bold">
-                <span className="block font-mono-jk uppercase text-[11px] text-[var(--ink-muted)]">Background</span>
+                <span className="block text-xs text-[var(--ink-muted)]">Background</span>
                 <select
                   value={background}
                   onChange={(e) => setBackground(e.target.value as 'white' | 'transparent')}
@@ -277,7 +277,7 @@ export function PdfRenderImagesTool({
             )}
 
             <label className="space-y-1 text-xs font-bold flex-1 min-w-[160px]">
-              <span className="block font-mono-jk uppercase text-[11px] text-[var(--ink-muted)]">
+              <span className="block text-xs text-[var(--ink-muted)]">
                 Pages (blank = all {totalPages || ''})
               </span>
               <input
@@ -300,7 +300,7 @@ export function PdfRenderImagesTool({
               type="button"
               onClick={() => void handleRerender()}
               disabled={source.loading}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-extrabold bg-[var(--accent-primary)] text-[#111111] jk-tactile-sm cursor-pointer disabled:opacity-60"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-extrabold bg-white/75 text-[#111111] jk-tactile-sm cursor-pointer disabled:opacity-60"
               style={{ borderRadius: 'var(--radius-sm)' }}
             >
               {mode === 'screenshot' ? <Camera className="w-3.5 h-3.5" /> : <RefreshCw className="w-3.5 h-3.5" />}
@@ -331,7 +331,7 @@ export function PdfRenderImagesTool({
                     <button
                       type="button"
                       onClick={() => downloadPdfBytes(p.fileName, p.bytes, p.mime)}
-                      className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-[var(--accent-success)] text-[#111111] jk-tactile-sm cursor-pointer"
+                      className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-[var(--ink)] text-white jk-tactile-sm cursor-pointer"
                       style={{ borderRadius: 'var(--radius-sm)' }}
                     >
                       <Download className="w-3.5 h-3.5" />
@@ -453,7 +453,7 @@ export function PdfExtractImagesTool({
         <>
           <div className="p-4 jk-surface flex flex-wrap items-end gap-3">
             <label className="space-y-1 text-xs font-bold flex-1 min-w-[160px]">
-              <span className="block font-mono-jk uppercase text-[11px] text-[var(--ink-muted)]">Pages (blank = all)</span>
+              <span className="block text-xs text-[var(--ink-muted)]">Pages (blank = all)</span>
               <input
                 type="text"
                 value={pageRange}
@@ -472,7 +472,7 @@ export function PdfExtractImagesTool({
               type="button"
               onClick={() => void handleRerun()}
               disabled={source.loading}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-extrabold bg-[var(--accent-primary)] text-[#111111] jk-tactile-sm cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-extrabold bg-white/75 text-[#111111] jk-tactile-sm cursor-pointer"
               style={{ borderRadius: 'var(--radius-sm)' }}
             >
               <ImageIcon className="w-3.5 h-3.5" />
@@ -510,7 +510,7 @@ export function PdfExtractImagesTool({
                   <button
                     type="button"
                     onClick={() => downloadPdfBytes(img.fileName, img.bytes, 'image/png')}
-                    className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-[var(--accent-success)] text-[#111111] jk-tactile-sm cursor-pointer mt-auto"
+                    className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-[var(--ink)] text-white jk-tactile-sm cursor-pointer mt-auto"
                     style={{ borderRadius: 'var(--radius-sm)' }}
                   >
                     <Download className="w-3.5 h-3.5" />

@@ -49,7 +49,7 @@ export function ImageMetadataTool({
             <button
               type="button"
               onClick={() => downloadTextFile(JSON.stringify(meta, null, 2), `${meta.fileName}-metadata.json`, 'application/json')}
-              className="px-3 py-1.5 text-xs font-extrabold bg-[var(--accent-success)] text-[#111111] jk-tactile-sm cursor-pointer"
+              className="px-3 py-1.5 text-xs font-extrabold bg-[var(--ink)] text-white jk-tactile-sm cursor-pointer"
               style={{ borderRadius: 'var(--radius-sm)' }}
             >
               Export JSON
@@ -84,7 +84,7 @@ export function ImageMetadataTool({
             ) : (
               meta.sections.map((sec) => (
                 <div key={sec.group} className="space-y-2">
-                  <h3 className="font-mono-jk text-xs font-extrabold uppercase">{sec.group}</h3>
+                  <h3 className="text-xs font-semibold">{sec.group}</h3>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs">
                     {sec.entries.map((entry) => (
                       <div
@@ -166,19 +166,19 @@ export function RemoveMetadataTool({
         <div data-testid="remove-metadata-report" className="p-5 bg-[var(--surface)] jk-surface space-y-3">
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 font-mono-jk text-xs">
             <div className="p-3 bg-[var(--bg-subtle)]" style={{ border: 'var(--border)', borderRadius: 'var(--radius-sm)' }}>
-              <div className="text-[var(--ink-muted)]">FORMAT</div>
-              <div className="text-sm font-extrabold uppercase">{stripResult.format}</div>
+              <div className="text-[var(--ink-muted)]">Format</div>
+              <div className="text-sm font-semibold">{stripResult.format}</div>
             </div>
             <div className="p-3 bg-[var(--bg-subtle)]" style={{ border: 'var(--border)', borderRadius: 'var(--radius-sm)' }}>
-              <div className="text-[var(--ink-muted)]">ORIGINAL</div>
+              <div className="text-[var(--ink-muted)]">Original</div>
               <div className="text-sm font-extrabold">{stripResult.originalBytes} B</div>
             </div>
             <div className="p-3 bg-[var(--bg-subtle)]" style={{ border: 'var(--border)', borderRadius: 'var(--radius-sm)' }}>
-              <div className="text-[var(--ink-muted)]">CLEANED</div>
+              <div className="text-[var(--ink-muted)]">Cleaned</div>
               <div className="text-sm font-extrabold">{stripResult.cleanedBytes} B</div>
             </div>
             <div className="p-3 bg-[var(--accent-success)] text-[#111111]" style={{ border: 'var(--border)', borderRadius: 'var(--radius-sm)' }}>
-              <div>STRIPPED CHUNKS</div>
+              <div>Stripped chunks</div>
               <div className="text-sm font-extrabold">{stripResult.removedChunks.length}</div>
             </div>
           </div>
@@ -245,7 +245,7 @@ export function ImageToAsciiTool({
               <button
                 type="button"
                 onClick={() => void navigator.clipboard?.writeText(ascii.text)}
-                className="px-3 py-1.5 text-xs font-bold bg-[var(--accent-primary)] text-[#111111] jk-tactile-sm cursor-pointer"
+                className="px-3 py-1.5 text-xs font-bold bg-white/75 text-[#111111] jk-tactile-sm cursor-pointer"
                 style={{ borderRadius: 'var(--radius-sm)' }}
               >
                 Copy ASCII
@@ -253,7 +253,7 @@ export function ImageToAsciiTool({
               <button
                 type="button"
                 onClick={() => downloadTextFile(ascii.text, 'ascii-art.txt')}
-                className="px-3 py-1.5 text-xs font-extrabold bg-[var(--accent-success)] text-[#111111] jk-tactile-sm cursor-pointer"
+                className="px-3 py-1.5 text-xs font-extrabold bg-[var(--ink)] text-white jk-tactile-sm cursor-pointer"
                 style={{ borderRadius: 'var(--radius-sm)' }}
               >
                 Download .TXT
@@ -356,7 +356,7 @@ export function PlaceholderImageTool() {
           <button
             type="button"
             onClick={() => downloadTextFile(svg, `placeholder-${width}x${height}.svg`, 'image/svg+xml')}
-            className="px-3.5 py-1.5 text-xs font-extrabold bg-[var(--accent-primary)] text-[#111111] jk-tactile-sm cursor-pointer"
+            className="px-3.5 py-1.5 text-xs font-extrabold bg-white/75 text-[#111111] jk-tactile-sm cursor-pointer"
             style={{ borderRadius: 'var(--radius-sm)' }}
           >
             Download SVG
@@ -364,7 +364,7 @@ export function PlaceholderImageTool() {
           <button
             type="button"
             onClick={() => void downloadPng()}
-            className="px-3.5 py-1.5 text-xs font-extrabold bg-[var(--accent-success)] text-[#111111] jk-tactile-sm cursor-pointer"
+            className="px-3.5 py-1.5 text-xs font-extrabold bg-[var(--ink)] text-white jk-tactile-sm cursor-pointer"
             style={{ borderRadius: 'var(--radius-sm)' }}
           >
             Download PNG

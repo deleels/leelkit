@@ -42,11 +42,11 @@ function ActionBar({ onCopy, copied, onDownload, onSample, onClear, onUpload }: 
       {onSample && <button type="button" onClick={onSample} className="px-2.5 py-1 text-xs font-bold bg-[var(--surface)] jk-tactile-sm cursor-pointer rounded">Sample</button>}
       {onClear && <button type="button" onClick={onClear} className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold bg-[var(--surface)] jk-tactile-sm cursor-pointer rounded"><Trash2 className="w-3.5 h-3.5" /> Clear</button>}
       {onCopy && (
-        <button type="button" onClick={onCopy} className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-extrabold bg-[var(--accent-primary)] text-[#111111] jk-tactile-sm cursor-pointer rounded">
+        <button type="button" onClick={onCopy} className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-extrabold bg-white/75 text-[#111111] jk-tactile-sm cursor-pointer rounded">
           {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}<span>{copied ? 'Copied' : 'Copy'}</span>
         </button>
       )}
-      {onDownload && <button type="button" onClick={onDownload} className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-extrabold bg-[var(--accent-success)] text-[#111111] jk-tactile-sm cursor-pointer rounded"><Download className="w-3.5 h-3.5" /> Download</button>}
+      {onDownload && <button type="button" onClick={onDownload} className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-extrabold bg-[var(--ink)] text-white jk-tactile-sm cursor-pointer rounded"><Download className="w-3.5 h-3.5" /> Download</button>}
     </div>
   );
 }
@@ -127,11 +127,11 @@ function DiffTool({ slug, initialFile, onClearInitialFile }: { slug: string; ini
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
         <div className="jk-surface p-3 space-y-1.5">
-          <div className="font-mono-jk text-xs font-extrabold uppercase">Before (Original)</div>
+          <div className="text-xs font-semibold">Before (Original)</div>
           <textarea value={before} onChange={(e) => setBefore(e.target.value)} rows={10} aria-label="Before text" className="jk-input font-mono-jk text-xs" />
         </div>
         <div className="jk-surface p-3 space-y-1.5">
-          <div className="font-mono-jk text-xs font-extrabold uppercase">After (Modified)</div>
+          <div className="text-xs font-semibold">After (Modified)</div>
           <textarea value={after} onChange={(e) => setAfter(e.target.value)} rows={10} aria-label="After text" className="jk-input font-mono-jk text-xs" />
         </div>
       </div>
@@ -269,11 +269,11 @@ function MarkdownSuiteTool({ slug, initialFile, onClearInitialFile }: { slug: st
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
         <div className="jk-surface p-3 space-y-1.5">
-          <div className="font-mono-jk text-xs font-extrabold uppercase">{slug === 'html-to-markdown' ? 'HTML Input' : 'Markdown Input'}</div>
+          <div className="text-xs font-semibold">{slug === 'html-to-markdown' ? 'HTML Input' : 'Markdown Input'}</div>
           <textarea value={input} onChange={(e) => setInput(e.target.value)} rows={16} aria-label="Source input" className="jk-input font-mono-jk text-xs leading-relaxed" />
         </div>
         <div className="jk-surface p-3 space-y-1.5 overflow-auto max-h-[460px]">
-          <div className="font-mono-jk text-xs font-extrabold uppercase">
+          <div className="text-xs font-semibold">
             {slug === 'markdown-editor' || slug === 'markdown-preview' ? 'Sanitized Live Preview'
               : slug === 'markdown-link-extractor' ? `Extracted Links (${filteredLinks.length})` : 'Output'}
           </div>
@@ -290,7 +290,7 @@ function MarkdownSuiteTool({ slug, initialFile, onClearInitialFile }: { slug: st
                 <tbody>
                   {filteredLinks.map((l, idx) => (
                     <tr key={`${l.line}-${idx}`} className="border-b border-[var(--line)]/20">
-                      <td className="py-1 px-2 uppercase font-bold">{l.type}</td>
+                      <td className="py-1 px-2 font-bold">{l.type}</td>
                       <td className="py-1 px-2">{l.text}</td>
                       <td className="py-1 px-2 break-all">{l.url}</td>
                       <td className="py-1 px-2">{l.line}</td>
@@ -444,11 +444,11 @@ function LineOpsTool({ slug, initialFile, onClearInitialFile }: { slug: string; 
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
         <div className="jk-surface p-3 space-y-1.5">
-          <div className="font-mono-jk text-xs font-extrabold uppercase">Input</div>
+          <div className="text-xs font-semibold">Input</div>
           <textarea value={input} onChange={(e) => setInput(e.target.value)} rows={14} aria-label="Text input" className="jk-input font-mono-jk text-xs leading-relaxed" />
         </div>
         <div className="jk-surface p-3 space-y-1.5">
-          <div className="font-mono-jk text-xs font-extrabold uppercase">Output</div>
+          <div className="text-xs font-semibold">Output</div>
           <textarea readOnly value={computed.output} rows={14} aria-label="Text output" className="jk-input font-mono-jk text-xs leading-relaxed" />
         </div>
       </div>

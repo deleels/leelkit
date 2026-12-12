@@ -296,7 +296,7 @@ export function PdfRedactTool({
 
           {/* Right Inspector & Controls */}
           <aside className="p-4 bg-[var(--surface)] jk-surface space-y-4">
-            <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider">
+            <div className="flex items-center gap-2 text-xs font-semibold">
               <ShieldAlert className="w-4 h-4 text-[var(--danger-text)]" />
               <span>True Bitmap Redaction</span>
             </div>
@@ -322,7 +322,7 @@ export function PdfRedactTool({
                   type="button"
                   disabled={busy || !searchQuery.trim()}
                   onClick={() => void handleFindAndMark()}
-                  className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-extrabold bg-[var(--accent-primary)] text-[#111111] jk-tactile-sm cursor-pointer shrink-0 disabled:opacity-50"
+                  className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-extrabold bg-white/75 text-[#111111] jk-tactile-sm cursor-pointer shrink-0 disabled:opacity-50"
                   style={{ borderRadius: 'var(--radius-sm)' }}
                 >
                   <Search className="w-3.5 h-3.5" />
@@ -414,7 +414,7 @@ export function PdfRedactTool({
 
             {/* Marked Regions List */}
             <div className="space-y-1.5 pt-2 border-t border-[var(--line)]/20">
-              <div className="text-xs font-extrabold uppercase">
+              <div className="text-xs font-semibold">
                 Marked Regions ({rects.length})
               </div>
               <div
@@ -457,7 +457,7 @@ export function PdfRedactTool({
               type="button"
               disabled={busy || rects.length === 0}
               onClick={() => void handleExportRedacted()}
-              className="w-full py-2.5 text-xs font-extrabold bg-[var(--accent-success)] text-[#111111] jk-tactile-sm cursor-pointer disabled:opacity-50"
+              className="w-full py-2.5 text-xs font-extrabold bg-[var(--ink)] text-white jk-tactile-sm cursor-pointer disabled:opacity-50"
               style={{ borderRadius: 'var(--radius-sm)' }}
             >
               {busy ? 'Rasterizing & Baking…' : 'Export Secure Redacted PDF'}

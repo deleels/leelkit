@@ -134,7 +134,7 @@ export function AudioConverterTool({ initialFile, onClearInitialFile }: Props) {
       {webmResult && (
         <div className="jk-surface p-4 space-y-3" data-testid="webm-output-result">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-extrabold uppercase tracking-wider">WebM/Opus Output</span>
+            <span className="text-xs font-semibold">WebM/Opus Output</span>
             <span className="jk-pill jk-pill-mint">{webmResult.mimeType}</span>
           </div>
           <div className="flex flex-wrap items-center gap-3">
@@ -189,14 +189,14 @@ export function AudioInspectorTool({ initialFile, onClearInitialFile }: Props) {
               ['Bitrate / Depth', info.bitrateKbps ? `${info.bitrateKbps} kbps` : info.bitDepth ? `${info.bitDepth}-bit` : '—']
             ].map(([label, val]) => (
               <div key={label} className="p-2.5 bg-[var(--bg-subtle)]" style={{ border: 'var(--border)', ...RADIUS_SM }}>
-                <div className="text-[10px] font-bold uppercase text-[var(--ink-muted)]">{label}</div>
+                <div className="text-xs font-bold text-[var(--ink-muted)]">{label}</div>
                 <div className="font-extrabold mt-0.5">{val}</div>
               </div>
             ))}
           </div>
           {info.details.length > 0 && (
             <div className="text-xs font-mono-jk space-y-1 p-3 bg-[var(--bg-subtle)]" style={{ border: 'var(--border)', ...RADIUS_SM }}>
-              <div className="font-extrabold uppercase text-[10px] text-[var(--ink-muted)]">Container Details</div>
+              <div className="font-semibold text-xs text-[var(--ink-muted)]">Container Details</div>
               {info.details.map((d) => <div key={d}>• {d}</div>)}
             </div>
           )}
@@ -223,7 +223,7 @@ export function AudioPitchTool({ initialFile, onClearInitialFile }: Props) {
             </div>
             <div className="flex flex-wrap gap-1.5">
               {[-12, -5, -2, 2, 5, 12].map((p) => (
-                <button key={p} type="button" onClick={() => setSemitones(p)} className={`px-2 py-1 text-xs font-mono-jk font-bold jk-tactile-sm cursor-pointer ${semitones === p ? 'bg-[var(--accent-primary)] text-[#111111]' : 'bg-[var(--bg-subtle)]'}`} style={RADIUS_SM}>
+                <button key={p} type="button" onClick={() => setSemitones(p)} className={`px-2 py-1 text-xs font-mono-jk font-bold jk-tactile-sm cursor-pointer ${semitones === p ? 'bg-[var(--ink)] text-white' : 'bg-[var(--bg-subtle)]'}`} style={RADIUS_SM}>
                   {p > 0 ? `+${p}` : p}
                 </button>
               ))}
@@ -256,7 +256,7 @@ export function AudioSpeedTool({ initialFile, onClearInitialFile }: Props) {
             </div>
             <div className="flex flex-wrap gap-1.5">
               {[0.5, 0.75, 1.25, 1.5, 2.0].map((r) => (
-                <button key={r} type="button" onClick={() => setSpeed(r)} className={`px-2 py-1 text-xs font-mono-jk font-bold jk-tactile-sm cursor-pointer ${speed === r ? 'bg-[var(--accent-primary)] text-[#111111]' : 'bg-[var(--bg-subtle)]'}`} style={RADIUS_SM}>
+                <button key={r} type="button" onClick={() => setSpeed(r)} className={`px-2 py-1 text-xs font-mono-jk font-bold jk-tactile-sm cursor-pointer ${speed === r ? 'bg-[var(--ink)] text-white' : 'bg-[var(--bg-subtle)]'}`} style={RADIUS_SM}>
                   {r}×
                 </button>
               ))}
@@ -571,7 +571,7 @@ export function VoiceRecorderTool({ initialFile, onClearInitialFile }: Props) {
       <div className="jk-surface p-4 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <div className="text-xs font-extrabold uppercase tracking-wider text-[var(--ink-muted)]">Local Microphone Studio</div>
+            <div className="text-xs font-semibold text-[var(--ink-muted)]">Local Microphone Studio</div>
             <div className="text-lg font-mono-jk font-extrabold mt-0.5">
               {recording ? `● REC ${elapsedSec.toFixed(1)}s` : recordedBuffer ? `Captured ${formatDuration(getDurationSec(recordedBuffer))}` : 'Ready to Record'}
             </div>

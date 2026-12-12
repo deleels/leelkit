@@ -155,7 +155,7 @@ export function StatsDataTools({ tool, initialFile, onClearInitialFile }: ToolCo
           <button
             type="button"
             onClick={() => setInput(SAMPLE_NUMBERS)}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-[var(--accent-peach)] text-[#111111] jk-tactile-sm cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-white/75 text-[#111111] jk-tactile-sm cursor-pointer"
             style={{ borderRadius: 'var(--radius-sm)' }}
           >
             <Play className="w-3.5 h-3.5" aria-hidden="true" />
@@ -188,9 +188,7 @@ export function StatsDataTools({ tool, initialFile, onClearInitialFile }: ToolCo
                   key={m}
                   type="button"
                   onClick={() => setStdMode(m)}
-                  className={`px-2.5 py-1 text-xs font-extrabold uppercase cursor-pointer ${
-                    stdMode === m ? 'bg-[var(--ink)] text-[var(--surface)]' : 'bg-[var(--bg-subtle)]'
-                  }`}
+                  className={` px-2.5 py-1 text-xs font-semibold cursor-pointer ${ stdMode === m ? 'bg-[var(--ink)] text-[var(--surface)]' : 'bg-[var(--bg-subtle)]' }`}
                   style={{ border: 'var(--border)', borderRadius: 'var(--radius-sm)' }}
                 >
                   {m === 'sample' ? 'Sample (n-1)' : 'Population (n)'}
@@ -211,7 +209,7 @@ export function StatsDataTools({ tool, initialFile, onClearInitialFile }: ToolCo
               type="button"
               onClick={() => void handleCopy()}
               disabled={!reportJson}
-              className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold bg-[var(--accent-primary)] text-[#111111] jk-tactile-sm cursor-pointer disabled:opacity-45"
+              className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold bg-white/75 text-[#111111] jk-tactile-sm cursor-pointer disabled:opacity-45"
               style={{ borderRadius: 'var(--radius-sm)' }}
             >
               {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
@@ -221,7 +219,7 @@ export function StatsDataTools({ tool, initialFile, onClearInitialFile }: ToolCo
               type="button"
               onClick={handleDownload}
               disabled={!reportJson}
-              className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold bg-[var(--accent-success)] text-[#111111] jk-tactile-sm cursor-pointer disabled:opacity-45"
+              className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold bg-[var(--ink)] text-white jk-tactile-sm cursor-pointer disabled:opacity-45"
               style={{ borderRadius: 'var(--radius-sm)' }}
             >
               <Download className="w-3.5 h-3.5" />
@@ -230,7 +228,7 @@ export function StatsDataTools({ tool, initialFile, onClearInitialFile }: ToolCo
           </div>
         </div>
 
-        <label htmlFor="m61-input" className="block text-xs font-extrabold uppercase font-mono-jk">
+        <label htmlFor="m61-input" className="block text-xs font-semibold">
           Dataset Numbers (comma, space, tab, or newline separated)
         </label>
         <textarea
@@ -269,7 +267,7 @@ export function StatsDataTools({ tool, initialFile, onClearInitialFile }: ToolCo
                   { label: 'Skewness', val: fmtNum(stats.skewness) }
                 ].map((card) => (
                   <div key={card.label} className="p-3 jk-surface">
-                    <div className="text-[10px] font-bold uppercase text-[var(--ink-muted)]">{card.label}</div>
+                    <div className="text-xs font-bold text-[var(--ink-muted)]">{card.label}</div>
                     <div className="text-base font-extrabold mt-0.5 truncate">{card.val}</div>
                   </div>
                 ))}
@@ -277,7 +275,7 @@ export function StatsDataTools({ tool, initialFile, onClearInitialFile }: ToolCo
 
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
                 <div className="jk-surface p-4 space-y-2">
-                  <h3 className="text-xs font-extrabold uppercase font-mono-jk">Distribution Histogram</h3>
+                  <h3 className="text-xs font-semibold">Distribution Histogram</h3>
                   <svg viewBox="0 0 460 200" className="w-full h-auto bg-[#ffffff] border border-[var(--line-strong)] rounded" role="img" aria-label="Histogram">
                     {stats.histogram.map((bin, i) => {
                       const barW = 410 / stats.histogram.length;
@@ -296,7 +294,7 @@ export function StatsDataTools({ tool, initialFile, onClearInitialFile }: ToolCo
                 </div>
 
                 <div className="jk-surface p-4 space-y-2 font-mono-jk text-xs">
-                  <h3 className="font-extrabold uppercase">Quartiles, Fences &amp; Outliers</h3>
+                  <h3 className="font-semibold">Quartiles, Fences &amp; Outliers</h3>
                   <div className="grid grid-cols-2 gap-2">
                     <div className="p-2 bg-[var(--bg-subtle)] border border-[var(--line)] rounded">Min / Max: <strong>{fmtNum(stats.min)} .. {fmtNum(stats.max)}</strong></div>
                     <div className="p-2 bg-[var(--bg-subtle)] border border-[var(--line)] rounded">Geometric Mean: <strong>{fmtNum(stats.geometricMean)}</strong></div>
@@ -316,23 +314,23 @@ export function StatsDataTools({ tool, initialFile, onClearInitialFile }: ToolCo
             <>
               <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 font-mono-jk">
                 <div className="p-3 jk-surface bg-[var(--accent-lime)] text-[#111111]">
-                  <div className="text-[10px] font-bold uppercase">{stdMode === 'sample' ? 'Sample SD (s)' : 'Population SD (σ)'}</div>
+                  <div className="text-xs font-bold">{stdMode === 'sample' ? 'Sample SD (s)' : 'Population SD (σ)'}</div>
                   <div className="text-xl font-extrabold">{fmtNum(stdDetails.stdDev)}</div>
                 </div>
                 <div className="p-3 jk-surface">
-                  <div className="text-[10px] font-bold uppercase text-[var(--ink-muted)]">Variance ({stdMode === 'sample' ? 's²' : 'σ²'})</div>
+                  <div className="text-xs font-bold text-[var(--ink-muted)]">Variance ({stdMode === 'sample' ? 's²' : 'σ²'})</div>
                   <div className="text-lg font-extrabold">{fmtNum(stdDetails.variance)}</div>
                 </div>
                 <div className="p-3 jk-surface">
-                  <div className="text-[10px] font-bold uppercase text-[var(--ink-muted)]">Mean</div>
+                  <div className="text-xs font-bold text-[var(--ink-muted)]">Mean</div>
                   <div className="text-lg font-extrabold">{fmtNum(stdDetails.mean)}</div>
                 </div>
                 <div className="p-3 jk-surface">
-                  <div className="text-[10px] font-bold uppercase text-[var(--ink-muted)]">Sum of Squares</div>
+                  <div className="text-xs font-bold text-[var(--ink-muted)]">Sum of Squares</div>
                   <div className="text-lg font-extrabold">{fmtNum(stdDetails.sumOfSquares)}</div>
                 </div>
                 <div className="p-3 jk-surface">
-                  <div className="text-[10px] font-bold uppercase text-[var(--ink-muted)]">Std Error (SEM)</div>
+                  <div className="text-xs font-bold text-[var(--ink-muted)]">Std Error (SEM)</div>
                   <div className="text-lg font-extrabold">{fmtNum(stdDetails.sem)}</div>
                 </div>
               </div>
@@ -375,7 +373,7 @@ export function StatsDataTools({ tool, initialFile, onClearInitialFile }: ToolCo
               <div className="p-4 jk-surface grid grid-cols-1 md:grid-cols-2 gap-4 items-center">
                 <div className="space-y-2">
                   <div className="flex items-center justify-between gap-2">
-                    <label htmlFor="m61-pct-input" className="text-xs font-extrabold uppercase font-mono-jk">Target Percentile (0–100)</label>
+                    <label htmlFor="m61-pct-input" className="text-xs font-semibold">Target Percentile (0–100)</label>
                     <input
                       id="m61-pct-input"
                       type="number"
@@ -411,11 +409,11 @@ export function StatsDataTools({ tool, initialFile, onClearInitialFile }: ToolCo
 
                 <div className="grid grid-cols-2 gap-3 font-mono-jk">
                   <div className="p-3 bg-[var(--accent-lime)] text-[#111111] border border-[var(--line-strong)] rounded">
-                    <div className="text-[10px] font-bold uppercase">P{targetPercentile} Value</div>
+                    <div className="text-xs font-bold">P{targetPercentile} Value</div>
                     <div className="text-2xl font-extrabold">{fmtNum(customPercentileVal)}</div>
                   </div>
                   <div className="p-3 bg-[var(--bg-subtle)] border border-[var(--line-strong)] rounded">
-                    <div className="text-[10px] font-bold uppercase text-[var(--ink-muted)]">IQR (Q3 - Q1)</div>
+                    <div className="text-xs font-bold text-[var(--ink-muted)]">IQR (Q3 - Q1)</div>
                     <div className="text-xl font-extrabold">{fmtNum(stats.iqr)}</div>
                   </div>
                   <div className="col-span-2 p-3 bg-[var(--surface)] border border-[var(--line-strong)] rounded flex items-center justify-between gap-2">
@@ -431,7 +429,7 @@ export function StatsDataTools({ tool, initialFile, onClearInitialFile }: ToolCo
               </div>
 
               <div className="jk-surface p-4">
-                <h3 className="text-xs font-extrabold uppercase font-mono-jk mb-2">Percentile Reference Table</h3>
+                <h3 className="text-xs font-semibold mb-2">Percentile Reference Table</h3>
                 <div className="grid grid-cols-3 sm:grid-cols-5 lg:grid-cols-9 gap-2 font-mono-jk text-xs">
                   {[1, 5, 10, 25, 50, 75, 90, 95, 99].map((p) => (
                     <div key={p} className="p-2 bg-[var(--bg-subtle)] border border-[var(--line)] rounded text-center">

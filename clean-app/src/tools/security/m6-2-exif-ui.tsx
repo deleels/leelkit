@@ -107,7 +107,7 @@ export function ExifViewerView({ initialFile, onClearInitialFile }: ToolComponen
               {result.sections.map((section) => (
                 <div key={section.name} className="jk-surface overflow-x-auto">
                   <div
-                    className="px-3 py-2 bg-[var(--bg-subtle)] font-mono-jk text-xs font-extrabold uppercase"
+                    className="px-3 py-2 bg-[var(--bg-subtle)] text-xs font-semibold"
                     style={{ borderBlockEnd: 'var(--border)' }}
                   >
                     {section.name} ({section.entries.length})

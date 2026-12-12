@@ -176,7 +176,7 @@ export function ImagesToPdfTool({
           type="button"
           onClick={() => inputRef.current?.click()}
           disabled={busy}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-[var(--accent-success)] text-[#111111] jk-tactile-sm cursor-pointer"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-[var(--ink)] text-white jk-tactile-sm cursor-pointer"
           style={{ borderRadius: 'var(--radius-sm)' }}
         >
           <FilePlus2 className="w-3.5 h-3.5" aria-hidden="true" />
@@ -187,7 +187,7 @@ export function ImagesToPdfTool({
           type="button"
           onClick={() => void loadSampleImages()}
           disabled={busy}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-[var(--accent-primary)] text-[#111111] jk-tactile-sm cursor-pointer"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-white/75 text-[#111111] jk-tactile-sm cursor-pointer"
           style={{ borderRadius: 'var(--radius-sm)' }}
         >
           <Play className="w-3.5 h-3.5" aria-hidden="true" />
@@ -212,7 +212,7 @@ export function ImagesToPdfTool({
 
       <div className="p-4 jk-surface flex flex-wrap items-end gap-3">
         <label className="space-y-1 text-xs font-bold">
-          <span className="block font-mono-jk uppercase text-[11px] text-[var(--ink-muted)]">Page Size</span>
+          <span className="block text-xs text-[var(--ink-muted)]">Page Size</span>
           <select
             value={opts.pageSize}
             onChange={(e) => setOpts((p) => ({ ...p, pageSize: e.target.value as ImagesToPdfOptions['pageSize'] }))}
@@ -225,7 +225,7 @@ export function ImagesToPdfTool({
         </label>
 
         <label className="space-y-1 text-xs font-bold">
-          <span className="block font-mono-jk uppercase text-[11px] text-[var(--ink-muted)]">Orientation</span>
+          <span className="block text-xs text-[var(--ink-muted)]">Orientation</span>
           <select
             value={opts.orientation}
             onChange={(e) => setOpts((p) => ({ ...p, orientation: e.target.value as ImagesToPdfOptions['orientation'] }))}
@@ -239,7 +239,7 @@ export function ImagesToPdfTool({
         </label>
 
         <label className="space-y-1 text-xs font-bold min-w-[140px]">
-          <span className="block font-mono-jk uppercase text-[11px] text-[var(--ink-muted)]">
+          <span className="block text-xs text-[var(--ink-muted)]">
             Margin ({opts.marginPt} pt)
           </span>
           <input
@@ -263,7 +263,7 @@ export function ImagesToPdfTool({
         />
       ) : (
         <div className="p-4 jk-surface space-y-2">
-          <div className="font-mono-jk text-xs font-extrabold uppercase text-[var(--ink-muted)]">
+          <div className="text-xs font-semibold text-[var(--ink-muted)]">
             Image Queue ({items.length})
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
@@ -450,7 +450,7 @@ export function MarkupTextToPdfTool({
         <button
           type="button"
           onClick={() => inputRef.current?.click()}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-[var(--accent-success)] text-[#111111] jk-tactile-sm cursor-pointer"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-[var(--ink)] text-white jk-tactile-sm cursor-pointer"
           style={{ borderRadius: 'var(--radius-sm)' }}
         >
           <FileUp className="w-3.5 h-3.5" aria-hidden="true" />
@@ -460,7 +460,7 @@ export function MarkupTextToPdfTool({
         <button
           type="button"
           onClick={handleLoadSample}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-[var(--accent-primary)] text-[#111111] jk-tactile-sm cursor-pointer"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-white/75 text-[#111111] jk-tactile-sm cursor-pointer"
           style={{ borderRadius: 'var(--radius-sm)' }}
         >
           <Play className="w-3.5 h-3.5" aria-hidden="true" />
@@ -497,7 +497,7 @@ export function MarkupTextToPdfTool({
 
       <div className="p-4 jk-surface flex flex-wrap items-end gap-3">
         <label className="space-y-1 text-xs font-bold">
-          <span className="block font-mono-jk uppercase text-[11px] text-[var(--ink-muted)]">Page Size</span>
+          <span className="block text-xs text-[var(--ink-muted)]">Page Size</span>
           <select value={opts.pageSize} onChange={(e) => setOpts((p) => ({ ...p, pageSize: e.target.value as 'a4' | 'letter' }))} className="jk-select">
             <option value="a4">A4</option>
             <option value="letter">US Letter</option>
@@ -505,7 +505,7 @@ export function MarkupTextToPdfTool({
         </label>
 
         <label className="space-y-1 text-xs font-bold">
-          <span className="block font-mono-jk uppercase text-[11px] text-[var(--ink-muted)]">Font</span>
+          <span className="block text-xs text-[var(--ink-muted)]">Font</span>
           <select
             value={opts.fontFamily}
             onChange={(e) => setOpts((p) => ({ ...p, fontFamily: e.target.value as 'helvetica' | 'times' | 'courier' }))}
@@ -518,7 +518,7 @@ export function MarkupTextToPdfTool({
         </label>
 
         <label className="space-y-1 text-xs font-bold w-24">
-          <span className="block font-mono-jk uppercase text-[11px] text-[var(--ink-muted)]">Size (pt)</span>
+          <span className="block text-xs text-[var(--ink-muted)]">Size (pt)</span>
           <input
             type="number"
             min={8}
@@ -542,7 +542,7 @@ export function MarkupTextToPdfTool({
       <div className={renderedHtml ? 'grid grid-cols-1 lg:grid-cols-2 gap-4' : 'space-y-4'}>
         <div className="p-4 jk-surface space-y-2">
           <div className="flex items-center justify-between font-mono-jk text-xs font-bold">
-            <span className="uppercase">{mode} Input</span>
+            <span className="">{mode} Input</span>
             <span className="text-[var(--ink-muted)]">{sourceText.length} chars</span>
           </div>
           <textarea
@@ -556,7 +556,7 @@ export function MarkupTextToPdfTool({
 
         {renderedHtml && (
           <div className="p-4 jk-surface space-y-2">
-            <div className="font-mono-jk text-xs font-bold uppercase">Sanitized HTML Preview</div>
+            <div className="text-xs font-bold">Sanitized HTML Preview</div>
             <div
               data-testid="markup-html-preview"
               className="p-4 bg-white text-[#111111] border border-[var(--line-strong)] rounded max-h-[320px] overflow-auto text-sm space-y-2"

@@ -228,7 +228,8 @@ Ground, then glass. Shadows are soft and tinted toward the sky (rgb 30 80 110), 
 ### Buttons
 - **Ink pill** (`.jk-btn-ink`): the one strong action on a screen. Ink fill, white text, 600 weight.
 - **Glass pill** (`.jk-btn-glass`): the secondary action beside it. White at 60% with a white inset rim and blur.
-- **Tool buttons** (`.jk-tactile-sm` with an `--accent-*` fill): actions inside tools.
+- **Tool buttons** (`.jk-tactile-sm`): actions inside tools. The main action is Ink with white text, other actions are white at 75%, and a destructive action keeps the Danger fill.
+- **Toggle groups**: the selected option is Ink with white text. The others sit on the surface fill.
 - **States:** hover steps up 2px; press moves 1px down and scales to 98%; disabled drops to 55% opacity; focus shows a 3px Ink Accent ring.
 
 ### Mode tabs
@@ -251,18 +252,26 @@ Ground, then glass. Shadows are soft and tinted toward the sky (rgb 30 80 110), 
 - `.jk-card-link`: lifts 2px on hover with a deeper shadow. A `.jk-zoom` picture inside scales to 1.03 within its frame.
 - **Category cards (home):** name, tool count, description, and the category's crystal sculpture in the bottom right over a soft glow in the category tint.
 
+### Labels
+- Field and panel labels are sentence case, 12px, 600 weight, in Plus Jakarta Sans. Mono is for code, values and keyboard keys only.
+
+### Flow diagram
+- `FlowDiagram` draws one input, the processor and three parallel lanes in SVG. It sits on a white pane over the drop section photo, and below the drop area under 1024px.
+- A pulse runs along each line on a 3s loop. The loop repeats and restarts when the pointer enters the diagram. Reduced motion hides the pulses.
+
 ### Imagery
 - Assets live in `public/assets/glass/`. All are WebP or PNG, resized from the user's renders.
 - **Glass icons** (`icons/`): one full-colour icon per category plus the app icon. `CategoryIcon` renders them.
 - **Crystal sculptures** (`crystal/`): one per category for home cards and category headers. `CategoryCrystal` renders them. The swatch fan's two lilac panes were recoloured to pink.
 - **Photographs**: the home hero uses glass spheres on a meadow (`hero-spheres`), and phones get a meadow without the rainbow (`meadow-tall`, cropped below the arc). The drop section pairs with an overhead view of glass objects on grass.
+- **App icon**: the glass blocks tile. `public/icons/`, `logo.png`, `favicon.ico` and `icon.svg` come from it, and `og.png` sets it on the hero photo.
 - **Objects**: a daisy bubble in the drop area and the favourites empty state, a droplet for the recent empty state, spheres and a bowl on the 404 page.
 - No caption or description sits under any image.
 
 ### Motion
 - Each hero enters once on load (`data-enter`, 1s, staggered 110ms): blur 8px and 16px rise to rest.
 - Hover: cards lift 2px, card pictures zoom to 1.03, buttons step, tab and link underlines draw.
-- Reduced motion turns off the entrance animation.
+- Reduced motion turns off the entrance animation and the diagram pulses.
 
 ## Do's and Don'ts
 

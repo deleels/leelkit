@@ -255,7 +255,7 @@ export function PlaygroundWorkspace({
         <button
           type="button"
           onClick={handleManualRun}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-[var(--accent-success)] text-[#111111] jk-tactile-sm cursor-pointer"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-[var(--ink)] text-white jk-tactile-sm cursor-pointer"
           style={{ borderRadius: 'var(--radius-sm)' }}
         >
           <Play className="w-3.5 h-3.5" aria-hidden="true" />
@@ -265,7 +265,7 @@ export function PlaygroundWorkspace({
         <button
           type="button"
           onClick={handleResetSample}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold bg-[var(--accent-peach)] text-[#111111] jk-tactile-sm cursor-pointer"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold bg-white/75 text-[#111111] jk-tactile-sm cursor-pointer"
           style={{ borderRadius: 'var(--radius-sm)' }}
         >
           <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
@@ -301,7 +301,7 @@ export function PlaygroundWorkspace({
           <button
             type="button"
             onClick={handleDownload}
-            className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold bg-[var(--accent-primary)] text-[#111111] jk-tactile-sm cursor-pointer"
+            className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold bg-white/75 text-[#111111] jk-tactile-sm cursor-pointer"
             style={{ borderRadius: 'var(--radius-sm)' }}
           >
             <Download className="w-3.5 h-3.5" aria-hidden="true" />
@@ -322,11 +322,7 @@ export function PlaygroundWorkspace({
                   key={tab.id}
                   type="button"
                   onClick={() => setActiveTab(tab.id)}
-                  className={`px-2.5 py-1 text-xs font-mono-jk font-extrabold cursor-pointer ${
-                    activeTab === tab.id
-                      ? 'bg-[var(--ink)] text-[var(--surface)]'
-                      : 'bg-[var(--surface)] text-[var(--ink)]'
-                  }`}
+                  className={`px-2.5 py-1 text-xs font-mono-jk font-extrabold cursor-pointer ${ activeTab === tab.id ? 'bg-[var(--ink)] text-[var(--surface)]' : 'bg-[var(--surface)] text-[var(--ink)]' }`}
                   style={{ border: '1px solid var(--line-strong)', borderRadius: 'var(--radius-sm)' }}
                 >
                   {tab.label}
@@ -354,7 +350,7 @@ export function PlaygroundWorkspace({
               className="px-3 py-2 bg-[var(--bg-subtle)] flex items-center justify-between gap-2"
               style={{ borderBlockEnd: 'var(--border)' }}
             >
-              <span className="font-mono-jk text-xs font-extrabold uppercase">Sandboxed Preview</span>
+              <span className="text-xs font-semibold">Sandboxed Preview</span>
               <span className="font-mono-jk text-[11px] text-[var(--ink-muted)]">connect-src: none</span>
             </div>
             <iframe
@@ -373,7 +369,7 @@ export function PlaygroundWorkspace({
               className="px-3 py-2 bg-[var(--bg-subtle)] flex items-center justify-between gap-2"
               style={{ borderBlockEnd: 'var(--border)' }}
             >
-              <span className="inline-flex items-center gap-1.5 font-mono-jk text-xs font-extrabold uppercase">
+              <span className="inline-flex items-center gap-1.5 text-xs font-semibold">
                 <Terminal className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>Console & Return Output</span>
               </span>
@@ -400,21 +396,15 @@ export function PlaygroundWorkspace({
                   {consoleLogs.map((entry) => (
                     <div
                       key={entry.id}
-                      className={`px-2 py-1.5 rounded border ${
-                        entry.level === 'error'
-                          ? 'bg-[var(--accent-danger)]/20 border-[var(--accent-danger)]'
-                          : entry.level === 'warn'
-                            ? 'bg-[var(--accent-primary)]/25 border-[var(--accent-primary)]'
-                            : 'bg-[var(--bg-subtle)] border-[var(--line)]/20'
-                      }`}
+                      className={`px-2 py-1.5 rounded border ${ entry.level === 'error' ? 'bg-[var(--accent-danger)]/20 border-[var(--accent-danger)]' : entry.level === 'warn' ? 'bg-[var(--accent-primary)]/25 border-[var(--accent-primary)]' : 'bg-[var(--bg-subtle)] border-[var(--line)]/20' }`}
                     >
-                      <span className="font-extrabold uppercase me-2 text-[10px]">[{entry.level}]</span>
+                      <span className="font-semibold me-2 text-xs">[{entry.level}]</span>
                       <span className="whitespace-pre-wrap break-words">{entry.text}</span>
                     </div>
                   ))}
                   {returnVal !== null && (
                     <div className="px-2 py-1.5 rounded border border-[var(--line)] bg-[var(--accent-success)]/30">
-                      <span className="font-extrabold uppercase me-2 text-[10px]">[return]</span>
+                      <span className="font-semibold me-2 text-xs">[return]</span>
                       <span className="whitespace-pre-wrap break-words">{returnVal}</span>
                     </div>
                   )}

@@ -242,7 +242,7 @@ export function SocialImageResizerWorkspace({
         <button
           type="button"
           onClick={() => fileInputRef.current?.click()}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-[var(--accent-info)] text-[#111111] jk-tactile-sm cursor-pointer"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-white/75 text-[#111111] jk-tactile-sm cursor-pointer"
           style={{ borderRadius: 'var(--radius-sm)' }}
         >
           <ImagePlus className="w-3.5 h-3.5" aria-hidden="true" />
@@ -341,7 +341,7 @@ export function SocialImageResizerWorkspace({
             data-testid="m72-resizer-zip-btn"
             disabled={activePresets.length === 0 || isExportingZip}
             onClick={() => void handleDownloadZip()}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-[var(--accent-success)] text-[#111111] jk-tactile-sm cursor-pointer disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-[var(--ink)] text-white jk-tactile-sm cursor-pointer disabled:opacity-50"
             style={{ borderRadius: 'var(--radius-sm)' }}
           >
             <Archive className="w-3.5 h-3.5" aria-hidden="true" />
@@ -365,9 +365,7 @@ export function SocialImageResizerWorkspace({
           return (
             <label
               key={preset.id}
-              className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-bold cursor-pointer border border-[var(--line)] rounded ${
-                checked ? 'bg-[var(--accent-primary)] text-[#111111]' : 'bg-[var(--bg-subtle)]'
-              }`}
+              className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-bold cursor-pointer border border-[var(--line)] rounded ${ checked ? 'bg-[var(--ink)] text-white' : 'bg-[var(--bg-subtle)]' }`}
             >
               <input
                 type="checkbox"

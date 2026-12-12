@@ -86,7 +86,7 @@ function GradientPanel() {
             <button
               type="button"
               onClick={() => setStops((p) => [...p, { id: String(Date.now()), color: '#6ee7b7', position: 75 }])}
-              className="px-2.5 py-1 text-xs font-extrabold bg-[var(--accent-success)] text-[#111111] jk-tactile-sm cursor-pointer"
+              className="px-2.5 py-1 text-xs font-extrabold bg-[var(--ink)] text-white jk-tactile-sm cursor-pointer"
               style={{ borderRadius: 'var(--radius-sm)' }}
             >
               + Add Stop
@@ -399,7 +399,7 @@ function NoiseTexturePanel() {
               <input type="checkbox" checked={monochrome} onChange={(e) => setMonochrome(e.target.checked)} />
               Monochrome
             </label>
-            <button type="button" onClick={() => setSeed((s) => s + 31)} className="px-3 py-1 text-xs font-extrabold bg-[var(--accent-primary)] text-[#111111] jk-tactile-sm cursor-pointer" style={{ borderRadius: 'var(--radius-sm)' }}>
+            <button type="button" onClick={() => setSeed((s) => s + 31)} className="px-3 py-1 text-xs font-extrabold bg-white/75 text-[#111111] jk-tactile-sm cursor-pointer" style={{ borderRadius: 'var(--radius-sm)' }}>
               New Seed
             </button>
             <ActionButton label="Download PNG" accent="var(--accent-success)" onClick={handlePng} />

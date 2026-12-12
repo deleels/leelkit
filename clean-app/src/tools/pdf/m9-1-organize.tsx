@@ -128,7 +128,7 @@ export function PdfRotateTool({
             <button
               type="button"
               onClick={() => rotateAll(90)}
-              className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-extrabold bg-[var(--accent-primary)] text-[#111111] jk-tactile-sm cursor-pointer"
+              className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-extrabold bg-white/75 text-[#111111] jk-tactile-sm cursor-pointer"
               style={{ borderRadius: 'var(--radius-sm)' }}
             >
               <RotateCw className="w-3.5 h-3.5" aria-hidden="true" />
@@ -290,7 +290,7 @@ export function PdfReorderTool({
             <button
               type="button"
               onClick={() => setOrder((prev) => [...prev].reverse())}
-              className="px-3 py-1.5 text-xs font-extrabold bg-[var(--accent-primary)] text-[#111111] jk-tactile-sm cursor-pointer"
+              className="px-3 py-1.5 text-xs font-extrabold bg-white/75 text-[#111111] jk-tactile-sm cursor-pointer"
               style={{ borderRadius: 'var(--radius-sm)' }}
             >
               Reverse All

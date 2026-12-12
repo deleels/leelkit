@@ -115,13 +115,13 @@ export function M54TimezonesUi({
         <>
           <div className="p-4 sm:p-5 jk-surface space-y-3">
             <div className="flex items-center justify-between">
-              <span className="font-mono-jk text-xs font-extrabold uppercase">Time Entries (HH:MM:SS or HH:MM)</span>
+              <span className="text-xs font-semibold">Time Entries (HH:MM:SS or HH:MM)</span>
               <button
                 type="button"
                 onClick={() =>
                   setTimeRows((prev) => [...prev, { id: Date.now() + prev.length, op: 'add', value: '00:30:00' }])
                 }
-                className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold bg-[var(--accent-success)] text-[#111111] jk-tactile-sm cursor-pointer"
+                className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold bg-[var(--ink)] text-white jk-tactile-sm cursor-pointer"
                 style={{ borderRadius: 'var(--radius-sm)' }}
               >
                 <Plus className="w-3.5 h-3.5" aria-hidden="true" />
@@ -173,7 +173,7 @@ export function M54TimezonesUi({
           </div>
 
           <div data-testid="m54-primary-output" className="p-5 jk-surface bg-[var(--accent-primary)] text-[#111111]">
-            <div className="font-mono-jk text-xs font-extrabold uppercase">Total Time</div>
+            <div className="text-xs font-semibold">Total Time</div>
             <div className="text-3xl font-extrabold font-mono-jk mt-1">
               {timeCalcState?.res ? timeCalcState.res.formattedHms : '—'}
             </div>
@@ -192,7 +192,7 @@ export function M54TimezonesUi({
         <>
           <div className="p-4 sm:p-5 jk-surface grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-1.5">
-              <label htmlFor="m54-dur-start" className="block font-mono-jk text-xs font-extrabold uppercase">
+              <label htmlFor="m54-dur-start" className="block text-xs font-semibold">
                 Start Date & Time
               </label>
               <input
@@ -204,7 +204,7 @@ export function M54TimezonesUi({
               />
             </div>
             <div className="space-y-1.5">
-              <label htmlFor="m54-dur-end" className="block font-mono-jk text-xs font-extrabold uppercase">
+              <label htmlFor="m54-dur-end" className="block text-xs font-semibold">
                 End Date & Time
               </label>
               <input
@@ -218,7 +218,7 @@ export function M54TimezonesUi({
           </div>
 
           <div data-testid="m54-primary-output" className="p-5 jk-surface bg-[var(--accent-primary)] text-[#111111]">
-            <div className="font-mono-jk text-xs font-extrabold uppercase">Elapsed Duration</div>
+            <div className="text-xs font-semibold">Elapsed Duration</div>
             <div className="text-2xl sm:text-3xl font-extrabold font-mono-jk mt-1">
               {durState?.res
                 ? `${durState.res.formattedHms} (${durState.res.days}d ${durState.res.hours}h ${durState.res.minutes}m ${durState.res.seconds}s)`
@@ -233,7 +233,7 @@ export function M54TimezonesUi({
                   { label: 'Total Days', value: durState.res.totalDays.toFixed(3) }
                 ].map((c) => (
                   <div key={c.label} className="p-2.5 bg-[var(--surface)] text-[var(--ink)] jk-surface">
-                    <div className="font-mono-jk text-[10px] font-bold uppercase text-[var(--ink-muted)]">{c.label}</div>
+                    <div className="text-xs font-bold text-[var(--ink-muted)]">{c.label}</div>
                     <div className="font-mono-jk text-sm font-extrabold">{c.value}</div>
                   </div>
                 ))}
@@ -247,7 +247,7 @@ export function M54TimezonesUi({
         <>
           <div className="p-4 sm:p-5 jk-surface space-y-4">
             <div className="space-y-1.5">
-              <label htmlFor="m54-tz-dt" className="block font-mono-jk text-xs font-extrabold uppercase">
+              <label htmlFor="m54-tz-dt" className="block text-xs font-semibold">
                 Date & Time (in Source Zone)
               </label>
               <input
@@ -260,7 +260,7 @@ export function M54TimezonesUi({
             </div>
             <div className="grid grid-cols-1 md:grid-cols-[1fr_auto_1fr] gap-3 items-end">
               <div className="space-y-1.5">
-                <label htmlFor="m54-from-tz" className="block font-mono-jk text-xs font-extrabold uppercase">
+                <label htmlFor="m54-from-tz" className="block text-xs font-semibold">
                   From Time Zone
                 </label>
                 <select
@@ -284,14 +284,14 @@ export function M54TimezonesUi({
                   setToTz(fromTz);
                 }}
                 aria-label="Swap time zones"
-                className="px-3 py-2.5 bg-[var(--accent-primary)] text-[#111111] jk-tactile-sm cursor-pointer inline-flex items-center justify-center"
+                className="px-3 py-2.5 bg-white/75 text-[#111111] jk-tactile-sm cursor-pointer inline-flex items-center justify-center"
                 style={{ borderRadius: 'var(--radius-sm)' }}
               >
                 <ArrowLeftRight className="w-4 h-4" aria-hidden="true" />
               </button>
 
               <div className="space-y-1.5">
-                <label htmlFor="m54-to-tz" className="block font-mono-jk text-xs font-extrabold uppercase">
+                <label htmlFor="m54-to-tz" className="block text-xs font-semibold">
                   To Time Zone
                 </label>
                 <select
@@ -311,7 +311,7 @@ export function M54TimezonesUi({
           </div>
 
           <div data-testid="m54-primary-output" className="p-5 jk-surface bg-[var(--accent-primary)] text-[#111111]">
-            <div className="font-mono-jk text-xs font-extrabold uppercase">Converted Time ({toTz})</div>
+            <div className="text-xs font-semibold">Converted Time ({toTz})</div>
             <div className="text-xl sm:text-2xl font-extrabold font-mono-jk mt-1">
               {tzState?.res ? tzState.res.toFormatted : '—'}
             </div>
@@ -327,7 +327,7 @@ export function M54TimezonesUi({
                   { label: 'UTC Instant', value: tzState.res.utcIso }
                 ].map((c) => (
                   <div key={c.label} className="p-2.5 bg-[var(--surface)] text-[var(--ink)] jk-surface">
-                    <div className="font-mono-jk text-[10px] font-bold uppercase text-[var(--ink-muted)]">{c.label}</div>
+                    <div className="text-xs font-bold text-[var(--ink-muted)]">{c.label}</div>
                     <div className="font-mono-jk text-xs font-extrabold truncate">{c.value}</div>
                   </div>
                 ))}
@@ -358,7 +358,7 @@ export function M54TimezonesUi({
                 onClick={() =>
                   setWorldZones((prev) => (prev.includes(addZoneChoice) ? prev : [...prev, addZoneChoice]))
                 }
-                className="inline-flex items-center gap-1 px-3 py-2 text-xs font-bold bg-[var(--accent-success)] text-[#111111] jk-tactile-sm cursor-pointer"
+                className="inline-flex items-center gap-1 px-3 py-2 text-xs font-bold bg-[var(--ink)] text-white jk-tactile-sm cursor-pointer"
                 style={{ borderRadius: 'var(--radius-sm)' }}
               >
                 <Plus className="w-3.5 h-3.5" aria-hidden="true" />

@@ -51,7 +51,7 @@ export function NumField({
 }) {
   return (
     <div className="space-y-1">
-      <label htmlFor={id} className="block text-xs font-extrabold uppercase tracking-wide">
+      <label htmlFor={id} className="block text-xs font-semibold">
         {label}
       </label>
       <input
@@ -91,7 +91,7 @@ export function MetricCard({
       style={accent ? { backgroundColor: accent, color: '#111111', border: 'var(--border-on-accent)' } : undefined}
     >
       <div
-        className="font-mono-jk text-[11px] font-extrabold uppercase tracking-wide"
+        className="text-xs font-semibold"
         style={accent ? { color: '#111111', opacity: 0.78 } : { color: 'var(--ink-muted)' }}
       >
         {label}
@@ -130,14 +130,14 @@ export function ScenarioTable({
         className="px-4 py-2.5 bg-[var(--bg-subtle)] flex flex-wrap items-center justify-between gap-2"
         style={{ borderBlockEnd: 'var(--border)' }}
       >
-        <h3 className="text-xs font-extrabold uppercase tracking-wider font-mono-jk">{title}</h3>
+        <h3 className="text-xs font-semibold">{title}</h3>
         <div className="flex items-center gap-2">
           {extraActions}
           <button
             type="button"
             data-testid="m55-export-csv"
             onClick={onExportCsv}
-            className="px-2.5 py-1 text-xs font-bold bg-[var(--accent-success)] text-[#111111] jk-tactile-sm cursor-pointer"
+            className="px-2.5 py-1 text-xs font-bold bg-[var(--ink)] text-white jk-tactile-sm cursor-pointer"
             style={{ borderRadius: 'var(--radius-sm)' }}
           >
             Export CSV
@@ -149,7 +149,7 @@ export function ScenarioTable({
           <thead>
             <tr className="bg-[var(--surface-raised)]" style={{ borderBlockEnd: 'var(--border)' }}>
               {headers.map((h) => (
-                <th key={h} className="px-3 py-2 text-start font-mono-jk text-[11px] font-extrabold uppercase">
+                <th key={h} className="px-3 py-2 text-start text-xs font-semibold">
                   {h}
                 </th>
               ))}

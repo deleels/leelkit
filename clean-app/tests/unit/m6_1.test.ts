@@ -292,8 +292,8 @@ describe('M6.1 UI Workbench & Tool Component Rendering', () => {
   it('renders 3-column workbench for json-studio with tabs and right inspector rail', () => {
     const { container, unmount } = mountTool('json-studio');
     expect(container.querySelector('[role="tablist"]')).not.toBeNull();
-    expect(container.querySelector('aside[aria-label="Document Inspector"]')?.textContent).toContain('DOCUMENT');
-    expect(container.querySelector('aside[aria-label="Document Inspector"]')?.textContent).toContain('FORMATTING');
+    expect(container.querySelector('aside[aria-label="Document Inspector"]')?.textContent).toContain('Document');
+    expect(container.querySelector('aside[aria-label="Document Inspector"]')?.textContent).toContain('Formatting');
 
     const yamlTab = Array.from(container.querySelectorAll('[role="tab"]')).find((el) => el.textContent === 'YAML') as HTMLButtonElement;
     act(() => yamlTab.click());

@@ -136,7 +136,7 @@ export function M55DocStudio({
             data-testid="m55-download-pdf"
             disabled={generating}
             onClick={() => void handleDownloadPdf()}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-extrabold uppercase bg-[var(--accent-primary)] text-[#111111] jk-tactile-sm cursor-pointer disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold bg-white/75 text-[#111111] jk-tactile-sm cursor-pointer disabled:opacity-50"
             style={{ borderRadius: 'var(--radius-sm)' }}
           >
             <Download className="w-4 h-4" aria-hidden="true" />
@@ -146,7 +146,7 @@ export function M55DocStudio({
             type="button"
             data-testid="m55-print-doc"
             onClick={() => window.print()}
-            className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-extrabold uppercase bg-[var(--accent-info)] text-[#111111] jk-tactile-sm cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold bg-white/75 text-[#111111] jk-tactile-sm cursor-pointer"
             style={{ borderRadius: 'var(--radius-sm)' }}
           >
             <Printer className="w-4 h-4" aria-hidden="true" />
@@ -214,12 +214,12 @@ export function M55DocStudio({
         <div className="xl:col-span-6 space-y-4">
           {/* Document Details */}
           <div className="p-4 jk-surface space-y-3">
-            <h2 className="font-mono-jk text-xs font-extrabold uppercase tracking-wider text-[var(--ink-muted)]">
+            <h2 className="text-xs font-semibold text-[var(--ink-muted)]">
               Document Metadata
             </h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div className="space-y-1">
-                <label htmlFor="m55-doc-number" className="block text-xs font-extrabold uppercase">
+                <label htmlFor="m55-doc-number" className="block text-xs font-semibold">
                   {tpl.numberLabel}
                 </label>
                 <input
@@ -231,7 +231,7 @@ export function M55DocStudio({
                 />
               </div>
               <div className="space-y-1">
-                <label htmlFor="m55-doc-ref" className="block text-xs font-extrabold uppercase">
+                <label htmlFor="m55-doc-ref" className="block text-xs font-semibold">
                   {doc.referenceLabel || tpl.refLabel}
                 </label>
                 <input
@@ -243,7 +243,7 @@ export function M55DocStudio({
                 />
               </div>
               <div className="space-y-1">
-                <label htmlFor="m55-doc-issue" className="block text-xs font-extrabold uppercase">
+                <label htmlFor="m55-doc-issue" className="block text-xs font-semibold">
                   {tpl.issueLabel}
                 </label>
                 <input
@@ -255,7 +255,7 @@ export function M55DocStudio({
                 />
               </div>
               <div className="space-y-1">
-                <label htmlFor="m55-doc-due" className="block text-xs font-extrabold uppercase">
+                <label htmlFor="m55-doc-due" className="block text-xs font-semibold">
                   {tpl.dueLabel}
                 </label>
                 <input
@@ -272,7 +272,7 @@ export function M55DocStudio({
           {/* Parties */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div className="p-4 jk-surface space-y-2.5">
-              <h3 className="font-mono-jk text-xs font-extrabold uppercase text-[var(--ink-muted)]">
+              <h3 className="text-xs font-semibold text-[var(--ink-muted)]">
                 {tpl.fromLabel}
               </h3>
               <div>
@@ -314,7 +314,7 @@ export function M55DocStudio({
             </div>
 
             <div className="p-4 jk-surface space-y-2.5">
-              <h3 className="font-mono-jk text-xs font-extrabold uppercase text-[var(--ink-muted)]">
+              <h3 className="text-xs font-semibold text-[var(--ink-muted)]">
                 {tpl.toLabel}
               </h3>
               <div>
@@ -359,14 +359,14 @@ export function M55DocStudio({
           {/* Line Items */}
           <div className="p-4 jk-surface space-y-3">
             <div className="flex items-center justify-between">
-              <h3 className="font-mono-jk text-xs font-extrabold uppercase text-[var(--ink-muted)]">
+              <h3 className="text-xs font-semibold text-[var(--ink-muted)]">
                 Line Items ({doc.items.length})
               </h3>
               <button
                 type="button"
                 data-testid="m55-add-item"
                 onClick={addItem}
-                className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-extrabold bg-[var(--accent-success)] text-[#111111] jk-tactile-sm cursor-pointer"
+                className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-extrabold bg-[var(--ink)] text-white jk-tactile-sm cursor-pointer"
                 style={{ borderRadius: 'var(--radius-sm)' }}
               >
                 <Plus className="w-3.5 h-3.5" aria-hidden="true" />
@@ -458,7 +458,7 @@ export function M55DocStudio({
 
           {/* Adjustments & Notes */}
           <div className="p-4 jk-surface space-y-3">
-            <h3 className="font-mono-jk text-xs font-extrabold uppercase text-[var(--ink-muted)]">
+            <h3 className="text-xs font-semibold text-[var(--ink-muted)]">
               Taxes, Discounts & Notes
             </h3>
             {docType === 'packing-slip' && (
@@ -481,7 +481,7 @@ export function M55DocStudio({
                     onChange={(v) => setDoc((p) => ({ ...p, taxRatePct: Math.max(0, v) }))}
                   />
                   <div className="space-y-1">
-                    <label htmlFor="m55-doc-discount" className="block text-xs font-extrabold uppercase">
+                    <label htmlFor="m55-doc-discount" className="block text-xs font-semibold">
                       {tpl.discountLabel}
                     </label>
                     <div className="flex gap-1">
@@ -520,7 +520,7 @@ export function M55DocStudio({
             </div>
 
             <div className="space-y-1">
-              <label htmlFor="m55-doc-notes" className="block text-xs font-extrabold uppercase">
+              <label htmlFor="m55-doc-notes" className="block text-xs font-semibold">
                 Notes & Payment Terms
               </label>
               <textarea
@@ -536,7 +536,7 @@ export function M55DocStudio({
 
         {/* Live A4 Preview */}
         <div className="xl:col-span-6 xl:sticky xl:top-16">
-          <div className="mb-2 flex items-center justify-between font-mono-jk text-xs font-extrabold uppercase text-[var(--ink-muted)]">
+          <div className="mb-2 flex items-center justify-between text-xs font-semibold text-[var(--ink-muted)]">
             <span>Live A4 Preview</span>
             <span>{doc.items.length} item(s)</span>
           </div>

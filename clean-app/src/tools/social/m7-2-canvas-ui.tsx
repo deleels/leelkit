@@ -250,7 +250,7 @@ export function SocialCanvasWorkspace({
         <button
           type="button"
           onClick={() => fileInputRef.current?.click()}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-[var(--accent-info)] text-[#111111] jk-tactile-sm cursor-pointer"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-white/75 text-[#111111] jk-tactile-sm cursor-pointer"
           style={{ borderRadius: 'var(--radius-sm)' }}
         >
           <ImagePlus className="w-3.5 h-3.5" aria-hidden="true" />
@@ -274,9 +274,7 @@ export function SocialCanvasWorkspace({
           data-testid="m72-safe-guide-toggle"
           onClick={() => setShowSafeZones((v) => !v)}
           aria-pressed={showSafeZones}
-          className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold jk-tactile-sm cursor-pointer ${
-            showSafeZones ? 'bg-[var(--accent-primary)] text-[#111111]' : 'bg-[var(--surface)]'
-          }`}
+          className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold jk-tactile-sm cursor-pointer ${ showSafeZones ? 'bg-[var(--ink)] text-white' : 'bg-[var(--surface)]' }`}
           style={{ borderRadius: 'var(--radius-sm)' }}
         >
           {showSafeZones ? <Eye className="w-3.5 h-3.5" aria-hidden="true" /> : <EyeOff className="w-3.5 h-3.5" aria-hidden="true" />}
@@ -306,9 +304,7 @@ export function SocialCanvasWorkspace({
               type="button"
               data-testid={`m72-export-${fmt}`}
               onClick={() => void handleDownload(fmt)}
-              className={`inline-flex items-center gap-1 px-3 py-1.5 text-xs font-extrabold jk-tactile-sm cursor-pointer ${
-                fmt === 'png' ? 'bg-[var(--accent-success)] text-[#111111]' : 'bg-[var(--surface)]'
-              }`}
+              className={`inline-flex items-center gap-1 px-3 py-1.5 text-xs font-extrabold jk-tactile-sm cursor-pointer ${ fmt === 'png' ? 'bg-[var(--accent-success)] text-[#111111]' : 'bg-[var(--surface)]' }`}
               style={{ borderRadius: 'var(--radius-sm)' }}
             >
               <Download className="w-3.5 h-3.5" aria-hidden="true" />
@@ -391,7 +387,7 @@ export function SocialCanvasWorkspace({
               className="px-3 py-2 bg-[var(--bg-subtle)] flex items-center justify-between gap-2"
               style={{ borderBlockEnd: 'var(--border)' }}
             >
-              <span className="font-mono-jk text-xs font-extrabold uppercase">
+              <span className="text-xs font-semibold">
                 Live Canvas Preview · {activePreset.platform}
               </span>
               <span className="font-mono-jk text-[11px] text-[var(--ink-muted)]">
@@ -422,7 +418,7 @@ export function SocialCanvasWorkspace({
           {isOgMaker && (
             <div className="jk-surface p-4 space-y-3" data-testid="m72-og-meta-panel">
               <div className="flex items-center justify-between gap-2">
-                <h2 className="font-mono-jk text-xs font-extrabold uppercase">
+                <h2 className="text-xs font-semibold">
                   Open Graph &amp; Twitter Card HTML Snippet
                 </h2>
                 <button
@@ -435,7 +431,7 @@ export function SocialCanvasWorkspace({
                       }
                     });
                   }}
-                  className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-extrabold bg-[var(--accent-primary)] text-[#111111] jk-tactile-sm cursor-pointer"
+                  className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-extrabold bg-white/75 text-[#111111] jk-tactile-sm cursor-pointer"
                   style={{ borderRadius: 'var(--radius-sm)' }}
                 >
                   {copiedOg ? <Check className="w-3.5 h-3.5" aria-hidden="true" /> : <Copy className="w-3.5 h-3.5" aria-hidden="true" />}

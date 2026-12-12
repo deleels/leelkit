@@ -179,7 +179,7 @@ export function BatchM53LoansPanel({
       <div className="space-y-4">
         <div className="p-4 sm:p-5 jk-surface space-y-4">
           <div className="flex flex-wrap items-center gap-1.5">
-            <span className="font-mono-jk text-[11px] font-bold uppercase text-[var(--ink-muted)] me-1">
+            <span className="text-xs font-bold text-[var(--ink-muted)] me-1">
               Presets:
             </span>
             {[
@@ -207,7 +207,7 @@ export function BatchM53LoansPanel({
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
             <div className="space-y-1.5">
-              <label htmlFor="m53-home-price" className="block font-mono-jk text-xs font-extrabold uppercase">
+              <label htmlFor="m53-home-price" className="block text-xs font-semibold">
                 Home Price ({currencySymbol})
               </label>
               <input
@@ -222,7 +222,7 @@ export function BatchM53LoansPanel({
 
             <div className="space-y-1.5">
               <div className="flex items-center justify-between gap-1">
-                <label htmlFor="m53-down-payment" className="font-mono-jk text-xs font-extrabold uppercase">
+                <label htmlFor="m53-down-payment" className="text-xs font-semibold">
                   Down Payment
                 </label>
                 <div className="inline-flex gap-1">
@@ -231,9 +231,7 @@ export function BatchM53LoansPanel({
                       key={dm}
                       type="button"
                       onClick={() => setDownPaymentMode(dm)}
-                      className={`px-1.5 py-0.5 text-[10px] font-mono-jk font-extrabold border border-[var(--line)] rounded cursor-pointer ${
-                        downPaymentMode === dm ? 'bg-[var(--accent-primary)] text-[#111111]' : 'bg-[var(--bg-subtle)]'
-                      }`}
+                      className={`px-1.5 py-0.5 text-[10px] font-mono-jk font-extrabold border border-[var(--line)] rounded cursor-pointer ${ downPaymentMode === dm ? 'bg-[var(--ink)] text-white' : 'bg-[var(--bg-subtle)]' }`}
                     >
                       {dm === 'amount' ? currencySymbol : '%'}
                     </button>
@@ -251,7 +249,7 @@ export function BatchM53LoansPanel({
             </div>
 
             <div className="space-y-1.5">
-              <label htmlFor="m53-mortgage-rate" className="block font-mono-jk text-xs font-extrabold uppercase">
+              <label htmlFor="m53-mortgage-rate" className="block text-xs font-semibold">
                 Interest Rate (% APR)
               </label>
               <input
@@ -266,7 +264,7 @@ export function BatchM53LoansPanel({
             </div>
 
             <div className="space-y-1.5">
-              <label htmlFor="m53-mortgage-years" className="block font-mono-jk text-xs font-extrabold uppercase">
+              <label htmlFor="m53-mortgage-years" className="block text-xs font-semibold">
                 Loan Term (Years)
               </label>
               <input
@@ -281,7 +279,7 @@ export function BatchM53LoansPanel({
             </div>
 
             <div className="space-y-1.5">
-              <label htmlFor="m53-property-tax" className="block font-mono-jk text-xs font-extrabold uppercase">
+              <label htmlFor="m53-property-tax" className="block text-xs font-semibold">
                 Property Tax / Year
               </label>
               <input
@@ -295,7 +293,7 @@ export function BatchM53LoansPanel({
             </div>
 
             <div className="space-y-1.5">
-              <label htmlFor="m53-home-insurance" className="block font-mono-jk text-xs font-extrabold uppercase">
+              <label htmlFor="m53-home-insurance" className="block text-xs font-semibold">
                 Home Insurance / Year
               </label>
               <input
@@ -309,7 +307,7 @@ export function BatchM53LoansPanel({
             </div>
 
             <div className="space-y-1.5">
-              <label htmlFor="m53-hoa" className="block font-mono-jk text-xs font-extrabold uppercase">
+              <label htmlFor="m53-hoa" className="block text-xs font-semibold">
                 HOA Fee / Month
               </label>
               <input
@@ -323,7 +321,7 @@ export function BatchM53LoansPanel({
             </div>
 
             <div className="space-y-1.5">
-              <label htmlFor="m53-mortgage-extra" className="block font-mono-jk text-xs font-extrabold uppercase">
+              <label htmlFor="m53-mortgage-extra" className="block text-xs font-semibold">
                 Extra Monthly Principal
               </label>
               <input
@@ -397,7 +395,7 @@ export function BatchM53LoansPanel({
     <div className="space-y-4">
       <div className="p-4 sm:p-5 jk-surface space-y-4">
         <div className="flex flex-wrap items-center gap-1.5">
-          <span className="font-mono-jk text-[11px] font-bold uppercase text-[var(--ink-muted)] me-1">
+          <span className="text-xs font-bold text-[var(--ink-muted)] me-1">
             Presets:
           </span>
           {(mode === 'emi'
@@ -431,7 +429,7 @@ export function BatchM53LoansPanel({
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           <div className="space-y-1.5">
-            <label htmlFor="m53-loan-principal" className="block font-mono-jk text-xs font-extrabold uppercase">
+            <label htmlFor="m53-loan-principal" className="block text-xs font-semibold">
               Loan Principal ({currencySymbol})
             </label>
             <input
@@ -445,7 +443,7 @@ export function BatchM53LoansPanel({
           </div>
 
           <div className="space-y-1.5">
-            <label htmlFor="m53-loan-rate" className="block font-mono-jk text-xs font-extrabold uppercase">
+            <label htmlFor="m53-loan-rate" className="block text-xs font-semibold">
               Interest Rate (% p.a.)
             </label>
             <input
@@ -460,7 +458,7 @@ export function BatchM53LoansPanel({
           </div>
 
           <div className="space-y-1.5">
-            <label htmlFor="m53-loan-term" className="block font-mono-jk text-xs font-extrabold uppercase">
+            <label htmlFor="m53-loan-term" className="block text-xs font-semibold">
               Tenure
             </label>
             <div className="flex gap-2">
@@ -485,7 +483,7 @@ export function BatchM53LoansPanel({
           </div>
 
           <div className="space-y-1.5">
-            <label htmlFor="m53-extra-payment" className="block font-mono-jk text-xs font-extrabold uppercase">
+            <label htmlFor="m53-extra-payment" className="block text-xs font-semibold">
               Extra Payment / Period
             </label>
             <input
@@ -501,7 +499,7 @@ export function BatchM53LoansPanel({
           {mode === 'loan' && (
             <>
               <div className="space-y-1.5">
-                <label htmlFor="m53-loan-freq" className="block font-mono-jk text-xs font-extrabold uppercase">
+                <label htmlFor="m53-loan-freq" className="block text-xs font-semibold">
                   Payment Frequency
                 </label>
                 <select
@@ -516,7 +514,7 @@ export function BatchM53LoansPanel({
                 </select>
               </div>
               <div className="space-y-1.5">
-                <label htmlFor="m53-origination-fee" className="block font-mono-jk text-xs font-extrabold uppercase">
+                <label htmlFor="m53-origination-fee" className="block text-xs font-semibold">
                   Origination Fee ({currencySymbol})
                 </label>
                 <input

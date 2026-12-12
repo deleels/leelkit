@@ -67,7 +67,7 @@ function ClampPanel() {
       <CodeOutputPanel title="Fluid CSS clamp()" code={res.error ? res.error : res.cssProperty} />
 
       <div className="jk-surface p-4">
-        <div className="text-xs font-extrabold uppercase tracking-wider text-[var(--ink-muted)] mb-2">Interpolated Viewport Sizes</div>
+        <div className="text-xs font-semibold text-[var(--ink-muted)] mb-2">Interpolated Viewport Sizes</div>
         <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2 font-mono-jk text-xs">
           {res.samples.map((s) => (
             <div key={s.viewportPx} className="p-2 bg-[var(--bg-subtle)]" style={{ border: 'var(--border)', borderRadius: 'var(--radius-sm)' }}>
@@ -130,7 +130,7 @@ function PxToRemPanel() {
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <div className="jk-surface p-4 space-y-2">
-          <label htmlFor="px-rem-batch" className="block text-xs font-extrabold uppercase tracking-wider text-[var(--ink-muted)]">
+          <label htmlFor="px-rem-batch" className="block text-xs font-semibold text-[var(--ink-muted)]">
             Batch CSS px → rem Converter
           </label>
           <textarea id="px-rem-batch" rows={5} value={cssSnippet} onChange={(e) => setCssSnippet(e.target.value)} className="jk-input font-mono-jk text-xs" />
@@ -182,7 +182,7 @@ function ResponsiveFontPanel() {
           <tbody>
             {out.steps.map((s) => (
               <tr key={s.name} className="border-b border-[var(--bg-subtle)]">
-                <td className="py-2 pr-3 font-extrabold uppercase">{s.name}</td>
+                <td className="py-2 pr-3 font-semibold">{s.name}</td>
                 <td className="py-2 pr-3">{s.mobilePx}px</td>
                 <td className="py-2 pr-3">{s.tabletPx}px</td>
                 <td className="py-2 pr-3">{s.desktopPx}px</td>

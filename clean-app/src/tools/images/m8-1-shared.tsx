@@ -11,12 +11,12 @@ import {
 } from '../../engines/image-convert';
 
 export const CHECKERBOARD_STYLE: CSSProperties = {
-  backgroundColor: '#f0ece1',
+  backgroundColor: '#f4f9fc',
   backgroundImage:
-    'linear-gradient(45deg, rgba(17,17,17,0.09) 25%, transparent 25%), ' +
-    'linear-gradient(-45deg, rgba(17,17,17,0.09) 25%, transparent 25%), ' +
-    'linear-gradient(45deg, transparent 75%, rgba(17,17,17,0.09) 75%), ' +
-    'linear-gradient(-45deg, transparent 75%, rgba(17,17,17,0.09) 75%)',
+    'linear-gradient(45deg, rgba(13,43,62,0.07) 25%, transparent 25%), ' +
+    'linear-gradient(-45deg, rgba(13,43,62,0.07) 25%, transparent 25%), ' +
+    'linear-gradient(45deg, transparent 75%, rgba(13,43,62,0.07) 75%), ' +
+    'linear-gradient(-45deg, transparent 75%, rgba(13,43,62,0.07) 75%)',
   backgroundSize: '16px 16px',
   backgroundPosition: '0 0, 0 8px, 8px -8px, -8px 0px'
 };
@@ -292,7 +292,7 @@ export function ImageDropBar({
       <button
         type="button"
         onClick={() => inputRef.current?.click()}
-        className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-[var(--accent-success)] text-[#111111] jk-tactile-sm cursor-pointer"
+        className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-[var(--ink)] text-white jk-tactile-sm cursor-pointer"
         style={{ borderRadius: 'var(--radius-sm)' }}
       >
         <Upload className="w-3.5 h-3.5" aria-hidden="true" />
@@ -302,7 +302,7 @@ export function ImageDropBar({
       <button
         type="button"
         onClick={onLoadSample}
-        className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-[var(--accent-primary)] text-[#111111] jk-tactile-sm cursor-pointer"
+        className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-white/75 text-[#111111] jk-tactile-sm cursor-pointer"
         style={{ borderRadius: 'var(--radius-sm)' }}
       >
         <Play className="w-3.5 h-3.5" aria-hidden="true" />

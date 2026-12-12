@@ -236,7 +236,7 @@ export function CsvInspectTools({ tool, initialFile, onClearInitialFile }: ToolC
         <button
           type="button"
           onClick={() => setInput(tool.slug === 'tsv-to-csv' ? SAMPLE_TSV : SAMPLE_CSV)}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-[var(--accent-peach)] text-[#111111] jk-tactile-sm cursor-pointer"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-white/75 text-[#111111] jk-tactile-sm cursor-pointer"
           style={{ borderRadius: 'var(--radius-sm)' }}
         >
           <Play className="w-3.5 h-3.5" aria-hidden="true" />
@@ -379,9 +379,7 @@ export function CsvInspectTools({ tool, initialFile, onClearInitialFile }: ToolC
       {tool.slug === 'csv-validator' && validation && (
         <div
           role="status"
-          className={`p-3 jk-surface flex items-center gap-2.5 text-sm font-bold ${
-            validation.valid ? 'bg-[var(--accent-success)] text-[#111111]' : 'bg-[var(--accent-danger)] text-[#111111]'
-          }`}
+          className={`p-3 jk-surface flex items-center gap-2.5 text-sm font-bold ${ validation.valid ? 'bg-[var(--accent-success)] text-[#111111]' : 'bg-[var(--accent-danger)] text-[#111111]' }`}
         >
           {validation.valid ? <CheckCircle2 className="w-5 h-5 shrink-0" /> : <AlertTriangle className="w-5 h-5 shrink-0" />}
           <span>
@@ -396,7 +394,7 @@ export function CsvInspectTools({ tool, initialFile, onClearInitialFile }: ToolC
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <div className="jk-surface flex flex-col overflow-hidden">
           <div className="px-3 py-2 bg-[var(--bg-subtle)] flex items-center justify-between gap-2" style={{ borderBlockEnd: 'var(--border)' }}>
-            <label htmlFor="m61-input" className="font-mono-jk text-xs font-extrabold uppercase">
+            <label htmlFor="m61-input" className="text-xs font-semibold">
               {tool.slug === 'tsv-to-csv' ? 'TSV Input' : 'CSV / TSV Input'}
             </label>
             <span className="font-mono-jk text-[11px] text-[var(--ink-muted)]">{formatByteSize(input.length)}</span>
@@ -413,7 +411,7 @@ export function CsvInspectTools({ tool, initialFile, onClearInitialFile }: ToolC
 
         <div className="jk-surface flex flex-col overflow-hidden">
           <div className="px-3 py-2 bg-[var(--bg-subtle)] flex items-center justify-between gap-2" style={{ borderBlockEnd: 'var(--border)' }}>
-            <span className="font-mono-jk text-xs font-extrabold uppercase">
+            <span className="text-xs font-semibold">
               {tool.slug === 'csv-analyzer' ? 'Column Analysis' : tool.slug === 'csv-validator' ? 'Validation Diagnostics' : 'Output'}
             </span>
             <div className="flex items-center gap-1.5">
@@ -421,7 +419,7 @@ export function CsvInspectTools({ tool, initialFile, onClearInitialFile }: ToolC
                 type="button"
                 onClick={() => void handleCopy()}
                 disabled={!transformed.output}
-                className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold bg-[var(--accent-primary)] text-[#111111] jk-tactile-sm cursor-pointer disabled:opacity-45"
+                className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold bg-white/75 text-[#111111] jk-tactile-sm cursor-pointer disabled:opacity-45"
                 style={{ borderRadius: 'var(--radius-sm)' }}
               >
                 {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
@@ -431,7 +429,7 @@ export function CsvInspectTools({ tool, initialFile, onClearInitialFile }: ToolC
                 type="button"
                 onClick={handleDownload}
                 disabled={!transformed.output}
-                className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold bg-[var(--accent-success)] text-[#111111] jk-tactile-sm cursor-pointer disabled:opacity-45"
+                className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold bg-[var(--ink)] text-white jk-tactile-sm cursor-pointer disabled:opacity-45"
                 style={{ borderRadius: 'var(--radius-sm)' }}
               >
                 <Download className="w-3.5 h-3.5" />
@@ -445,10 +443,10 @@ export function CsvInspectTools({ tool, initialFile, onClearInitialFile }: ToolC
               analysis ? (
                 <div className="p-3 space-y-3">
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 font-mono-jk text-xs">
-                    <div className="p-2 bg-[var(--bg-subtle)] border border-[var(--line)] rounded"><div className="text-[10px] text-[var(--ink-muted)]">ROWS</div><div className="font-extrabold">{analysis.rowCount}</div></div>
-                    <div className="p-2 bg-[var(--bg-subtle)] border border-[var(--line)] rounded"><div className="text-[10px] text-[var(--ink-muted)]">COLS</div><div className="font-extrabold">{analysis.colCount}</div></div>
-                    <div className="p-2 bg-[var(--bg-subtle)] border border-[var(--line)] rounded"><div className="text-[10px] text-[var(--ink-muted)]">COMPLETE</div><div className="font-extrabold">{analysis.completenessPct.toFixed(1)}%</div></div>
-                    <div className="p-2 bg-[var(--bg-subtle)] border border-[var(--line)] rounded"><div className="text-[10px] text-[var(--ink-muted)]">DUP ROWS</div><div className="font-extrabold">{analysis.duplicateRowCount}</div></div>
+                    <div className="p-2 bg-[var(--bg-subtle)] border border-[var(--line)] rounded"><div className="text-xs text-[var(--ink-muted)]">Rows</div><div className="font-extrabold">{analysis.rowCount}</div></div>
+                    <div className="p-2 bg-[var(--bg-subtle)] border border-[var(--line)] rounded"><div className="text-xs text-[var(--ink-muted)]">Columns</div><div className="font-extrabold">{analysis.colCount}</div></div>
+                    <div className="p-2 bg-[var(--bg-subtle)] border border-[var(--line)] rounded"><div className="text-xs text-[var(--ink-muted)]">Complete</div><div className="font-extrabold">{analysis.completenessPct.toFixed(1)}%</div></div>
+                    <div className="p-2 bg-[var(--bg-subtle)] border border-[var(--line)] rounded"><div className="text-xs text-[var(--ink-muted)]">Duplicate rows</div><div className="font-extrabold">{analysis.duplicateRowCount}</div></div>
                   </div>
                   <table className="w-full border-collapse font-mono-jk text-xs">
                     <thead>
@@ -490,13 +488,13 @@ export function CsvInspectTools({ tool, initialFile, onClearInitialFile }: ToolC
                   )}
                   {validation.errors.map((err, i) => (
                     <div key={`e-${i}`} className="p-2.5 bg-[var(--accent-danger)]/30 border border-[var(--line)] rounded">
-                      <span className="font-extrabold uppercase">Error</span>
+                      <span className="font-semibold">Error</span>
                       {err.row ? ` [Row ${err.row}]` : ''}: {err.message}
                     </div>
                   ))}
                   {validation.warnings.map((warn, i) => (
                     <div key={`w-${i}`} className="p-2.5 bg-[var(--accent-primary)]/40 border border-[var(--line)] rounded">
-                      <span className="font-extrabold uppercase">Warning</span>
+                      <span className="font-semibold">Warning</span>
                       {warn.row ? ` [Row ${warn.row}]` : ''}: {warn.message}
                     </div>
                   ))}

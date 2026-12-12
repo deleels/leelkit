@@ -166,23 +166,23 @@ export function BatchM53BillsPanel({
         <div className="p-4 sm:p-5 jk-surface space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
             <div className="space-y-1.5">
-              <label htmlFor="m53-split-subtotal" className="block font-mono-jk text-xs font-extrabold uppercase">Bill Subtotal ({currencySymbol})</label>
+              <label htmlFor="m53-split-subtotal" className="block text-xs font-semibold">Bill Subtotal ({currencySymbol})</label>
               <input id="m53-split-subtotal" type="number" min={0} step="0.01" value={splitSubtotal} onChange={(e) => setSplitSubtotal(e.target.value)} className="jk-input font-mono-jk font-bold" />
             </div>
             <div className="space-y-1.5">
-              <label htmlFor="m53-split-people" className="block font-mono-jk text-xs font-extrabold uppercase">People</label>
+              <label htmlFor="m53-split-people" className="block text-xs font-semibold">People</label>
               <input id="m53-split-people" type="number" min={1} max={200} value={splitPeople} onChange={(e) => setSplitPeople(e.target.value)} className="jk-input font-mono-jk font-bold" />
             </div>
             <div className="space-y-1.5">
-              <label htmlFor="m53-split-tax" className="block font-mono-jk text-xs font-extrabold uppercase">Tax (%)</label>
+              <label htmlFor="m53-split-tax" className="block text-xs font-semibold">Tax (%)</label>
               <input id="m53-split-tax" type="number" min={0} step="0.5" value={splitTaxPct} onChange={(e) => setSplitTaxPct(e.target.value)} className="jk-input font-mono-jk font-bold" />
             </div>
             <div className="space-y-1.5">
-              <label htmlFor="m53-split-tip" className="block font-mono-jk text-xs font-extrabold uppercase">Tip (%)</label>
+              <label htmlFor="m53-split-tip" className="block text-xs font-semibold">Tip (%)</label>
               <input id="m53-split-tip" type="number" min={0} step="1" value={splitTipPct} onChange={(e) => setSplitTipPct(e.target.value)} className="jk-input font-mono-jk font-bold" />
             </div>
             <div className="space-y-1.5">
-              <label htmlFor="m53-split-round" className="block font-mono-jk text-xs font-extrabold uppercase">Rounding</label>
+              <label htmlFor="m53-split-round" className="block text-xs font-semibold">Rounding</label>
               <select id="m53-split-round" value={splitRounding} onChange={(e) => setSplitRounding(e.target.value as 'none' | 'up-dollar' | 'up-half')} className="jk-select w-full">
                 <option value="none">Exact</option>
                 <option value="up-half">Round up 0.50</option>
@@ -234,12 +234,12 @@ export function BatchM53BillsPanel({
       <div className="space-y-4">
         <div className="p-4 sm:p-5 jk-surface space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="font-mono-jk text-xs font-extrabold uppercase">Compare Product Sizes</span>
+            <span className="text-xs font-semibold">Compare Product Sizes</span>
             <button
               type="button"
               onClick={addOption}
               disabled={unitOptions.length >= 6}
-              className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold bg-[var(--accent-primary)] text-[#111111] jk-tactile-sm cursor-pointer disabled:opacity-40"
+              className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold bg-white/75 text-[#111111] jk-tactile-sm cursor-pointer disabled:opacity-40"
               style={{ borderRadius: 'var(--radius-sm)' }}
             >
               <Plus className="w-3.5 h-3.5" aria-hidden="true" />
@@ -283,7 +283,7 @@ export function BatchM53BillsPanel({
                 <div className="flex items-center justify-between gap-2">
                   <span className="font-extrabold text-sm truncate">{opt.name}</span>
                   {opt.isBest && (
-                    <span className="font-mono-jk text-[10px] font-extrabold uppercase px-2 py-0.5 bg-[var(--accent-primary)] text-[#111111] border border-[var(--line-strong)] rounded">
+                    <span className="text-xs font-semibold px-2 py-0.5 bg-[var(--accent-primary)] text-[#111111] border border-[var(--line-strong)] rounded">
                       Best Value
                     </span>
                   )}
@@ -309,7 +309,7 @@ export function BatchM53BillsPanel({
       <div className="space-y-4">
         <div className="p-4 sm:p-5 jk-surface space-y-4">
           <div className="flex flex-wrap items-center gap-1.5">
-            <span className="font-mono-jk text-[11px] font-bold uppercase text-[var(--ink-muted)] me-1">Appliances:</span>
+            <span className="text-xs font-bold text-[var(--ink-muted)] me-1">Appliances:</span>
             {[
               { label: 'Space Heater (1500W · 6h)', w: 1500, h: 6 },
               { label: 'Gaming PC (450W · 5h)', w: 450, h: 5 },
@@ -334,19 +334,19 @@ export function BatchM53BillsPanel({
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
             <div className="space-y-1.5">
-              <label htmlFor="m53-elec-watts" className="block font-mono-jk text-xs font-extrabold uppercase">Power (Watts)</label>
+              <label htmlFor="m53-elec-watts" className="block text-xs font-semibold">Power (Watts)</label>
               <input id="m53-elec-watts" type="number" min={1} value={watts} onChange={(e) => setWatts(e.target.value)} className="jk-input font-mono-jk font-bold" />
             </div>
             <div className="space-y-1.5">
-              <label htmlFor="m53-elec-hours" className="block font-mono-jk text-xs font-extrabold uppercase">Hours / Day</label>
+              <label htmlFor="m53-elec-hours" className="block text-xs font-semibold">Hours / Day</label>
               <input id="m53-elec-hours" type="number" min={0.1} max={24} step="0.5" value={hoursDay} onChange={(e) => setHoursDay(e.target.value)} className="jk-input font-mono-jk font-bold" />
             </div>
             <div className="space-y-1.5">
-              <label htmlFor="m53-elec-days" className="block font-mono-jk text-xs font-extrabold uppercase">Days / Month</label>
+              <label htmlFor="m53-elec-days" className="block text-xs font-semibold">Days / Month</label>
               <input id="m53-elec-days" type="number" min={1} max={31} value={daysMonth} onChange={(e) => setDaysMonth(e.target.value)} className="jk-input font-mono-jk font-bold" />
             </div>
             <div className="space-y-1.5">
-              <label htmlFor="m53-elec-rate" className="block font-mono-jk text-xs font-extrabold uppercase">Tariff ({currencySymbol} / kWh)</label>
+              <label htmlFor="m53-elec-rate" className="block text-xs font-semibold">Tariff ({currencySymbol} / kWh)</label>
               <input id="m53-elec-rate" type="number" min={0} step="0.01" value={rateKwh} onChange={(e) => setRateKwh(e.target.value)} className="jk-input font-mono-jk font-bold" />
             </div>
           </div>
@@ -371,7 +371,7 @@ export function BatchM53BillsPanel({
       <div className="p-4 sm:p-5 jk-surface space-y-4">
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div className="space-y-1.5">
-            <label htmlFor="m53-fuel-dist" className="block font-mono-jk text-xs font-extrabold uppercase">Trip Distance</label>
+            <label htmlFor="m53-fuel-dist" className="block text-xs font-semibold">Trip Distance</label>
             <div className="flex gap-2">
               <input id="m53-fuel-dist" type="number" min={0.1} value={fuelDist} onChange={(e) => setFuelDist(e.target.value)} className="jk-input font-mono-jk font-bold" />
               <select aria-label="Distance unit" value={fuelDistUnit} onChange={(e) => setFuelDistUnit(e.target.value as DistanceUnit)} className="jk-select">
@@ -381,7 +381,7 @@ export function BatchM53BillsPanel({
             </div>
           </div>
           <div className="space-y-1.5">
-            <label htmlFor="m53-fuel-eff" className="block font-mono-jk text-xs font-extrabold uppercase">Fuel Efficiency</label>
+            <label htmlFor="m53-fuel-eff" className="block text-xs font-semibold">Fuel Efficiency</label>
             <div className="flex gap-2">
               <input id="m53-fuel-eff" type="number" min={0.1} step="0.1" value={fuelEff} onChange={(e) => setFuelEff(e.target.value)} className="jk-input font-mono-jk font-bold" />
               <select aria-label="Efficiency unit" value={fuelEffUnit} onChange={(e) => setFuelEffUnit(e.target.value as EfficiencyUnit)} className="jk-select">
@@ -393,7 +393,7 @@ export function BatchM53BillsPanel({
             </div>
           </div>
           <div className="space-y-1.5">
-            <label htmlFor="m53-fuel-price" className="block font-mono-jk text-xs font-extrabold uppercase">Fuel Price ({currencySymbol})</label>
+            <label htmlFor="m53-fuel-price" className="block text-xs font-semibold">Fuel Price ({currencySymbol})</label>
             <div className="flex gap-2">
               <input id="m53-fuel-price" type="number" min={0} step="0.01" value={fuelPrice} onChange={(e) => setFuelPrice(e.target.value)} className="jk-input font-mono-jk font-bold" />
               <select aria-label="Fuel price unit" value={fuelPriceUnit} onChange={(e) => setFuelPriceUnit(e.target.value as FuelPriceUnit)} className="jk-select">

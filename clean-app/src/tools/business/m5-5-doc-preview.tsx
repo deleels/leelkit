@@ -61,15 +61,15 @@ export function M55A4Preview({ doc }: { doc: BusinessDocumentData }) {
         {/* Metadata Strip */}
         <div className="grid grid-cols-3 border border-[var(--line-strong)] bg-[#f6f3ec] divide-x-2 divide-[#111111] text-xs">
           <div className="p-2.5">
-            <div className="font-mono-jk text-[10px] font-bold uppercase text-[#4a4740]">{tpl.issueLabel}</div>
+            <div className="text-xs font-bold text-[#4a4740]">{tpl.issueLabel}</div>
             <div className="font-extrabold mt-0.5">{doc.issueDate || '—'}</div>
           </div>
           <div className="p-2.5">
-            <div className="font-mono-jk text-[10px] font-bold uppercase text-[#4a4740]">{tpl.dueLabel}</div>
+            <div className="text-xs font-bold text-[#4a4740]">{tpl.dueLabel}</div>
             <div className="font-extrabold mt-0.5">{doc.dueDate || '—'}</div>
           </div>
           <div className="p-2.5">
-            <div className="font-mono-jk text-[10px] font-bold uppercase text-[#4a4740]">
+            <div className="text-xs font-bold text-[#4a4740]">
               {doc.referenceLabel || tpl.refLabel}
             </div>
             <div className="font-extrabold mt-0.5 break-words">{doc.referenceValue || '—'}</div>
@@ -79,13 +79,13 @@ export function M55A4Preview({ doc }: { doc: BusinessDocumentData }) {
         {/* Parties */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
           <div className="p-3 border border-[var(--line-strong)] space-y-1">
-            <div className="font-mono-jk text-[10px] font-extrabold uppercase text-[#4a4740]">{tpl.fromLabel}</div>
+            <div className="text-xs font-semibold text-[#4a4740]">{tpl.fromLabel}</div>
             <div className="font-extrabold text-sm">{doc.fromName || '—'}</div>
             <div className="whitespace-pre-line text-[#333333] leading-snug">{doc.fromAddress}</div>
             {doc.fromEmail && <div className="font-mono-jk text-[11px] text-[#4a4740]">{doc.fromEmail}</div>}
           </div>
           <div className="p-3 border border-[var(--line-strong)] space-y-1">
-            <div className="font-mono-jk text-[10px] font-extrabold uppercase text-[#4a4740]">{tpl.toLabel}</div>
+            <div className="text-xs font-semibold text-[#4a4740]">{tpl.toLabel}</div>
             <div className="font-extrabold text-sm">{doc.toName || '—'}</div>
             <div className="whitespace-pre-line text-[#333333] leading-snug">{doc.toAddress}</div>
             {doc.toEmail && <div className="font-mono-jk text-[11px] text-[#4a4740]">{doc.toEmail}</div>}
@@ -96,7 +96,7 @@ export function M55A4Preview({ doc }: { doc: BusinessDocumentData }) {
         <div className="border border-[var(--line-strong)] overflow-x-auto">
           <table className="w-full text-start border-collapse text-xs">
             <thead>
-              <tr className="bg-[#111111] text-white font-mono-jk text-[10px] uppercase">
+              <tr className="bg-[#111111] text-white text-xs">
                 <th className="px-3 py-2 text-start">Description</th>
                 <th className="px-2.5 py-2 text-end">{tpl.qtyLabel}</th>
                 <th className="px-2.5 py-2 text-end">{tpl.priceLabel}</th>
@@ -134,7 +134,7 @@ export function M55A4Preview({ doc }: { doc: BusinessDocumentData }) {
         {/* Notes + Totals */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 items-start">
           <div className="p-3 border border-[var(--line-strong)] bg-[#f6f3ec] text-xs space-y-1">
-            <div className="font-mono-jk text-[10px] font-extrabold uppercase text-[#4a4740]">Notes & Terms</div>
+            <div className="text-xs font-semibold text-[#4a4740]">Notes & Terms</div>
             <p className="text-[#222222] whitespace-pre-line leading-relaxed">{doc.notes || '—'}</p>
           </div>
           <div className="border border-[var(--line-strong)] text-xs divide-y divide-[#d4cfc3]" data-testid="m55-primary-output">

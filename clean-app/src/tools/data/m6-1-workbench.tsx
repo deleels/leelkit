@@ -287,11 +287,7 @@ export function WorkbenchM61({ tool, initialFile, onClearInitialFile }: ToolComp
                     type="button"
                     aria-selected={active}
                     onClick={() => (isCsvStudio ? setCsvTab(tab.id as CsvTab) : setJsonTab(tab.id as JsonTab))}
-                    className={`px-2.5 py-1 text-xs font-extrabold uppercase cursor-pointer transition-colors ${
-                      active
-                        ? 'bg-[var(--ink)] text-[var(--surface)]'
-                        : 'bg-[var(--surface)] text-[var(--ink)] hover:bg-[var(--accent-primary)] hover:text-[#111111]'
-                    }`}
+                    className={` px-2.5 py-1 text-xs font-semibold cursor-pointer transition-colors ${ active ? 'bg-[var(--ink)] text-[var(--surface)]' : 'bg-[var(--surface)] text-[var(--ink)] hover:bg-[var(--accent-primary)] hover:text-[#111111]' }`}
                     style={{ border: 'var(--border)', borderRadius: 'var(--radius-sm)' }}
                   >
                     {tab.label}
@@ -305,7 +301,7 @@ export function WorkbenchM61({ tool, initialFile, onClearInitialFile }: ToolComp
                 <FileUp className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>Open</span>
               </button>
-              <button type="button" onClick={() => setInput(isCsvStudio ? SAMPLE_CSV : SAMPLE_JSON)} className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold bg-[var(--accent-peach)] text-[#111111] jk-tactile-sm cursor-pointer" style={{ borderRadius: 'var(--radius-sm)' }}>
+              <button type="button" onClick={() => setInput(isCsvStudio ? SAMPLE_CSV : SAMPLE_JSON)} className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold bg-white/75 text-[#111111] jk-tactile-sm cursor-pointer" style={{ borderRadius: 'var(--radius-sm)' }}>
                 <Play className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>Sample</span>
               </button>
@@ -409,7 +405,7 @@ export function WorkbenchM61({ tool, initialFile, onClearInitialFile }: ToolComp
             {((!isCsvStudio && jsonTab === 'schema') || (isCsvStudio && csvTab === 'schema')) && (
               <div className="flex-1 flex flex-col overflow-hidden">
                 <div className="px-3 py-2 bg-[var(--bg-subtle)] flex items-center gap-2 text-xs" style={{ borderBlockEnd: 'var(--border)' }}>
-                  <span className="font-bold uppercase">Inferred JSON Schema</span>
+                  <span className="font-bold">Inferred JSON Schema</span>
                   <select aria-label="JSON Schema draft" value={schemaDraft} onChange={(e) => setSchemaDraft(e.target.value as '2020-12' | 'draft-07')} className="jk-select py-0.5 text-xs ms-auto">
                     <option value="2020-12">Draft 2020-12</option>
                     <option value="draft-07">Draft-07</option>

@@ -110,11 +110,7 @@ export function M82EffectsPanel(props: {
                 key={m}
                 type="button"
                 onClick={() => onChange({ halftoneMode: m })}
-                className={`px-2 py-1.5 text-xs font-bold uppercase jk-tactile-sm cursor-pointer ${
-                  params.halftoneMode === m
-                    ? 'bg-[var(--accent-primary)] text-[#111111]'
-                    : 'bg-[var(--surface)]'
-                }`}
+                className={` px-2 py-1.5 text-xs font-bold jk-tactile-sm cursor-pointer ${ params.halftoneMode === m ? 'bg-[var(--ink)] text-white' : 'bg-[var(--surface)]' }`}
                 style={{ borderRadius: 'var(--radius-sm)' }}
               >
                 {m}
@@ -157,11 +153,7 @@ export function M82EffectsPanel(props: {
                 key={s}
                 type="button"
                 onClick={() => onChange({ pixelateShape: s })}
-                className={`px-2 py-1.5 text-xs font-bold uppercase jk-tactile-sm cursor-pointer ${
-                  params.pixelateShape === s
-                    ? 'bg-[var(--accent-primary)] text-[#111111]'
-                    : 'bg-[var(--surface)]'
-                }`}
+                className={` px-2 py-1.5 text-xs font-bold jk-tactile-sm cursor-pointer ${ params.pixelateShape === s ? 'bg-[var(--ink)] text-white' : 'bg-[var(--surface)]' }`}
                 style={{ borderRadius: 'var(--radius-sm)' }}
               >
                 {s}
@@ -255,11 +247,7 @@ export function M82EffectsPanel(props: {
                 key={p.id}
                 type="button"
                 onClick={() => onChange({ filterPreset: p.id })}
-                className={`px-2 py-1.5 text-xs font-bold jk-tactile-sm cursor-pointer ${
-                  params.filterPreset === p.id
-                    ? 'bg-[var(--accent-primary)] text-[#111111]'
-                    : 'bg-[var(--surface)]'
-                }`}
+                className={`px-2 py-1.5 text-xs font-bold jk-tactile-sm cursor-pointer ${ params.filterPreset === p.id ? 'bg-[var(--ink)] text-white' : 'bg-[var(--surface)]' }`}
                 style={{ borderRadius: 'var(--radius-sm)' }}
               >
                 {p.label}

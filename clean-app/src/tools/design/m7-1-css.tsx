@@ -143,7 +143,7 @@ function BoxShadowPanel() {
                   { x: 0, y: 8, blur: 16, spread: 0, color: '#111111', opacity: 0.15, inset: false }
                 ])
               }
-              className="px-3 py-1.5 text-xs font-extrabold bg-[var(--accent-success)] text-[#111111] jk-tactile-sm cursor-pointer"
+              className="px-3 py-1.5 text-xs font-extrabold bg-[var(--ink)] text-white jk-tactile-sm cursor-pointer"
               style={{ borderRadius: 'var(--radius-sm)' }}
             >
               + Add Layer
@@ -401,7 +401,7 @@ function NeoBrutalismPanel() {
               boxShadow: `${offsetX}px ${offsetY}px 0 ${inkHex}`
             }}
           >
-            <div className="text-base font-extrabold uppercase">Hard Offset Card</div>
+            <div className="text-base font-semibold">Hard Offset Card</div>
             <p className="text-xs font-bold mt-1 mb-0">Crisp ink stroke and zero blur.</p>
           </div>
         </div>
@@ -541,7 +541,7 @@ function BlobGeneratorPanel() {
             <button
               type="button"
               onClick={() => setSeed((s) => s + 17)}
-              className="px-3 py-1.5 text-xs font-extrabold bg-[var(--accent-primary)] text-[#111111] jk-tactile-sm cursor-pointer"
+              className="px-3 py-1.5 text-xs font-extrabold bg-white/75 text-[#111111] jk-tactile-sm cursor-pointer"
               style={{ borderRadius: 'var(--radius-sm)' }}
             >
               Randomize Shape

@@ -148,7 +148,7 @@ export function SvgSuite({
           <button
             type="button"
             onClick={() => fileRef.current?.click()}
-            className="px-3 py-1.5 text-xs font-extrabold bg-[var(--accent-primary)] text-[#111111] jk-tactile-sm cursor-pointer"
+            className="px-3 py-1.5 text-xs font-extrabold bg-white/75 text-[#111111] jk-tactile-sm cursor-pointer"
             style={{ borderRadius: 'var(--radius-sm)' }}
           >
             Open SVG File
@@ -177,7 +177,7 @@ export function SvgSuite({
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <div className="jk-surface p-4 space-y-2">
-          <label htmlFor="m71-svg-input" className="block text-xs font-extrabold uppercase tracking-wider text-[var(--ink-muted)]">
+          <label htmlFor="m71-svg-input" className="block text-xs font-semibold text-[var(--ink-muted)]">
             SVG Markup Input
           </label>
           <textarea
@@ -192,7 +192,7 @@ export function SvgSuite({
 
         <div className="jk-surface p-4 space-y-3">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-extrabold uppercase tracking-wider text-[var(--ink-muted)]">Sanitized Preview</span>
+            <span className="text-xs font-semibold text-[var(--ink-muted)]">Sanitized Preview</span>
             <span className="font-mono-jk text-xs text-[var(--ink-muted)]">
               {dims.width} × {dims.height}
             </span>

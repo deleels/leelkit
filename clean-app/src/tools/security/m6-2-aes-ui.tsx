@@ -89,7 +89,7 @@ export function EncryptTextView({ initialFile, onClearInitialFile }: ToolCompone
     <div className="max-w-6xl mx-auto space-y-4">
       <div className="p-3 sm:p-4 jk-surface flex flex-wrap items-center gap-3">
         <div className="flex items-center gap-2 flex-1 min-w-[240px]">
-          <span className="text-xs font-extrabold uppercase whitespace-nowrap">Passphrase:</span>
+          <span className="text-xs font-semibold whitespace-nowrap">Passphrase:</span>
           <PasswordInput
             id="encrypt-text-password"
             ariaLabel="Encryption password"
@@ -131,7 +131,7 @@ export function EncryptTextView({ initialFile, onClearInitialFile }: ToolCompone
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <div className="jk-surface overflow-hidden">
           <div
-            className="px-3 py-2 bg-[var(--bg-subtle)] font-mono-jk text-xs font-extrabold uppercase"
+            className="px-3 py-2 bg-[var(--bg-subtle)] text-xs font-semibold"
             style={{ borderBlockEnd: 'var(--border)' }}
           >
             Plaintext Input
@@ -151,7 +151,7 @@ export function EncryptTextView({ initialFile, onClearInitialFile }: ToolCompone
             className="px-3 py-2 bg-[var(--bg-subtle)] flex items-center justify-between gap-2"
             style={{ borderBlockEnd: 'var(--border)' }}
           >
-            <span className="font-mono-jk text-xs font-extrabold uppercase">
+            <span className="text-xs font-semibold">
               Encrypted JKENC Envelope (Base64)
             </span>
             <div className="flex items-center gap-1.5">
@@ -221,7 +221,7 @@ export function DecryptTextView({ initialFile, onClearInitialFile }: ToolCompone
     <div className="max-w-6xl mx-auto space-y-4">
       <div className="p-3 sm:p-4 jk-surface flex flex-wrap items-center gap-3">
         <div className="flex items-center gap-2 flex-1 min-w-[240px]">
-          <span className="text-xs font-extrabold uppercase whitespace-nowrap">Passphrase:</span>
+          <span className="text-xs font-semibold whitespace-nowrap">Passphrase:</span>
           <PasswordInput
             id="decrypt-text-password"
             ariaLabel="Decryption password"
@@ -255,7 +255,7 @@ export function DecryptTextView({ initialFile, onClearInitialFile }: ToolCompone
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <div className="jk-surface overflow-hidden">
           <div
-            className="px-3 py-2 bg-[var(--bg-subtle)] font-mono-jk text-xs font-extrabold uppercase"
+            className="px-3 py-2 bg-[var(--bg-subtle)] text-xs font-semibold"
             style={{ borderBlockEnd: 'var(--border)' }}
           >
             Encrypted Input (Base64 or Armored JKENC)
@@ -275,7 +275,7 @@ export function DecryptTextView({ initialFile, onClearInitialFile }: ToolCompone
             className="px-3 py-2 bg-[var(--bg-subtle)] flex items-center justify-between gap-2"
             style={{ borderBlockEnd: 'var(--border)' }}
           >
-            <span className="font-mono-jk text-xs font-extrabold uppercase">Decrypted Plaintext</span>
+            <span className="text-xs font-semibold">Decrypted Plaintext</span>
             <div className="flex items-center gap-1.5">
               <CopyButton text={result?.plaintext ?? ''} label="Copy" />
               <DownloadTextBtn
@@ -373,7 +373,7 @@ export function EncryptFileView({ initialFile, onClearInitialFile }: ToolCompone
             <span>Choose File</span>
           </ActionBtn>
           <div className="flex items-center gap-2 flex-1 min-w-[220px]">
-            <span className="text-xs font-extrabold uppercase whitespace-nowrap">Password:</span>
+            <span className="text-xs font-semibold whitespace-nowrap">Password:</span>
             <PasswordInput
               ariaLabel="File encryption password"
               value={password}
@@ -406,7 +406,7 @@ export function EncryptFileView({ initialFile, onClearInitialFile }: ToolCompone
         <div data-testid="encrypt-file-result" className="p-4 jk-surface space-y-3 bg-[var(--surface-raised)]">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <div className="text-sm font-extrabold uppercase">Encrypted Archive Ready</div>
+              <div className="text-sm font-semibold">Encrypted Archive Ready</div>
               <div className="font-mono-jk text-xs text-[var(--ink-muted)]">
                 {result.suggestedName} · {formatBytes(result.encryptedBytes.length)}
               </div>
@@ -496,7 +496,7 @@ export function DecryptFileView({ initialFile, onClearInitialFile }: ToolCompone
             <span>Open .jkenc File</span>
           </ActionBtn>
           <div className="flex items-center gap-2 flex-1 min-w-[220px]">
-            <span className="text-xs font-extrabold uppercase whitespace-nowrap">Password:</span>
+            <span className="text-xs font-semibold whitespace-nowrap">Password:</span>
             <PasswordInput
               ariaLabel="File decryption password"
               value={password}
@@ -529,7 +529,7 @@ export function DecryptFileView({ initialFile, onClearInitialFile }: ToolCompone
         <div data-testid="decrypt-file-result" className="p-4 jk-surface space-y-3 bg-[var(--surface-raised)]">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <div className="text-sm font-extrabold uppercase">File Decrypted & Verified</div>
+              <div className="text-sm font-semibold">File Decrypted & Verified</div>
               <div className="font-mono-jk text-xs text-[var(--ink-muted)]">
                 Restored: {result.fileName} · {formatBytes(result.bytes.length)} · {result.mimeType}
               </div>
