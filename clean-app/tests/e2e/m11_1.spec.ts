@@ -1,15 +1,13 @@
 import { expect, test } from '@playwright/test';
 
 const TEST_ROUTES = [
-  { path: '/es/tools/json-formatter/', lang: 'es', dir: 'ltr' },
-  { path: '/ja/', lang: 'ja', dir: 'ltr' },
-  { path: '/hi/pdf/', lang: 'hi', dir: 'ltr' },
-  { path: '/ar/', lang: 'ar', dir: 'rtl' },
-  { path: '/ur/', lang: 'ur', dir: 'rtl' },
-  { path: '/ar/tools/word-counter/', lang: 'ar', dir: 'rtl' }
+  { path: '/id/tools/json-formatter/', lang: 'id', dir: 'ltr' },
+  { path: '/id/', lang: 'id', dir: 'ltr' },
+  { path: '/id/pdf/', lang: 'id', dir: 'ltr' },
+  { path: '/id/tools/word-counter/', lang: 'id', dir: 'ltr' }
 ] as const;
 
-test('M11.1 serves localized LTR/RTL routes HTTP 200 offline, switches languages, and avoids overflow', async ({
+test('M11.1 serves localized routes HTTP 200 offline, switches languages, and avoids overflow', async ({
   page,
   context
 }) => {
@@ -62,20 +60,15 @@ test('M11.1 serves localized LTR/RTL routes HTTP 200 offline, switches languages
   }
 
   // 3. Language switcher works offline across LTR <-> RTL locales
-  await page.goto('/es/tools/json-formatter/');
-  await expect(page.locator('html')).toHaveAttribute('lang', 'es');
+  await page.goto('/tools/json-formatter/');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
 
   const langSelect = page.locator('header select');
   await expect(langSelect).toBeVisible();
 
-  await langSelect.selectOption('ar');
-  await expect(page).toHaveURL(/\/ar\/tools\/json-formatter\/$/);
-  await expect(page.locator('html')).toHaveAttribute('lang', 'ar');
-  await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
-
-  await langSelect.selectOption('ja');
-  await expect(page).toHaveURL(/\/ja\/tools\/json-formatter\/$/);
-  await expect(page.locator('html')).toHaveAttribute('lang', 'ja');
+  await langSelect.selectOption('id');
+  await expect(page).toHaveURL(/\/id\/tools\/json-formatter\/$/);
+  await expect(page.locator('html')).toHaveAttribute('lang', 'id');
   await expect(page.locator('html')).toHaveAttribute('dir', 'ltr');
 
   await langSelect.selectOption('en');
@@ -83,10 +76,10 @@ test('M11.1 serves localized LTR/RTL routes HTTP 200 offline, switches languages
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
   await expect(page.locator('html')).toHaveAttribute('dir', 'ltr');
 
-  // 4. Mobile viewport RTL check without horizontal overflow
+  // 4. Mobile viewport check without horizontal overflow
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('/ar/');
-  await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
+  await page.goto('/id/');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'id');
   const mobileNoOverflow = await page.evaluate(
     () => document.documentElement.scrollWidth <= window.innerWidth + 2
   );

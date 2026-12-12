@@ -1,6 +1,6 @@
 import { act, createElement } from 'react';
 import { createRoot } from 'react-dom/client';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeAll, describe, expect, it, vi } from 'vitest';
 import m42Tools from '../../src/tools/developer/batch-m4-2';
 import m42I18n from '../../src/i18n/tools/m4_2.json';
 
@@ -34,6 +34,7 @@ import {
   minifyHtml,
   minifyJson,
   minifySqlQuery,
+  preloadSqlFormatter,
   runCodeFormatterTool,
   sortJsonKeys,
   tokenizeCode,
@@ -93,6 +94,10 @@ const DEFAULT_OPTS: M42RunOptions = {
   removeComments: true,
   xmlBoolAttrs: false
 };
+
+beforeAll(async () => {
+  await preloadSqlFormatter();
+});
 
 describe('M4.2 Batch Manifest & i18n Coverage', () => {
   it('registers all 22 M4.2 developer tools with valid i18n metadata and lazy UI loader', () => {

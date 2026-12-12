@@ -1,18 +1,18 @@
 import type { ToolComponentProps } from '../../types/tool';
-import {
-  ImageConvertTool,
-  ImageToBase64Tool,
-  ImageToIcoTool
-} from './m8-1-converters';
-import { ImageGeometryTool } from './m8-1-geometry';
-import { ImageCompressTool } from './m8-1-compress';
-import {
-  ImageDimensionsTool,
-  ImageSplitTool,
-  ImageViewerTool
-} from './m8-1-inspect';
-import { GifMakerTool, GifToPngTool } from './m8-1-gif';
-import { BatchImagePipelineTool, SpriteSheetTool } from './m8-1-batch';
+import { lazyComponent } from '../../utils/lazy-component';
+
+const ImageConvertTool = lazyComponent(() => import('./m8-1-converters').then((m) => m.ImageConvertTool));
+const ImageToBase64Tool = lazyComponent(() => import('./m8-1-converters').then((m) => m.ImageToBase64Tool));
+const ImageToIcoTool = lazyComponent(() => import('./m8-1-converters').then((m) => m.ImageToIcoTool));
+const ImageGeometryTool = lazyComponent(() => import('./m8-1-geometry').then((m) => m.ImageGeometryTool));
+const ImageCompressTool = lazyComponent(() => import('./m8-1-compress').then((m) => m.ImageCompressTool));
+const ImageDimensionsTool = lazyComponent(() => import('./m8-1-inspect').then((m) => m.ImageDimensionsTool));
+const ImageSplitTool = lazyComponent(() => import('./m8-1-inspect').then((m) => m.ImageSplitTool));
+const ImageViewerTool = lazyComponent(() => import('./m8-1-inspect').then((m) => m.ImageViewerTool));
+const GifMakerTool = lazyComponent(() => import('./m8-1-gif').then((m) => m.GifMakerTool));
+const GifToPngTool = lazyComponent(() => import('./m8-1-gif').then((m) => m.GifToPngTool));
+const BatchImagePipelineTool = lazyComponent(() => import('./m8-1-batch').then((m) => m.BatchImagePipelineTool));
+const SpriteSheetTool = lazyComponent(() => import('./m8-1-batch').then((m) => m.SpriteSheetTool));
 
 export default function BatchM81Ui({
   tool,

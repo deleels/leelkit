@@ -1,7 +1,7 @@
 import { ArrowRight, Star, Trash2 } from 'lucide-react';
 import { useT } from '../../i18n';
 import { clearFavorites, toggleFavorite, useFavorites } from '../../state/favorites-recents';
-import { getCategoryMeta, getToolBySlug } from '../../tools/registry';
+import { getCategoryMeta, getToolBySlug, prefetchTool } from '../../tools/registry';
 import { CategoryIcon } from '../layout/Icons';
 
 export interface FavoritesPageProps {
@@ -68,6 +68,8 @@ export function FavoritesPage({ onNavigate }: FavoritesPageProps) {
                     </span>
                     <button
                       type="button"
+                      onMouseEnter={() => prefetchTool(slug)}
+                      onFocus={() => prefetchTool(slug)}
                       onClick={() => onNavigate(`/tools/${slug}/`)}
                       className="font-extrabold text-sm text-start truncate hover:underline cursor-pointer"
                     >
@@ -87,6 +89,8 @@ export function FavoritesPage({ onNavigate }: FavoritesPageProps) {
 
                 <button
                   type="button"
+                  onMouseEnter={() => prefetchTool(slug)}
+                  onFocus={() => prefetchTool(slug)}
                   onClick={() => onNavigate(`/tools/${slug}/`)}
                   className="inline-flex items-center gap-1 text-xs font-extrabold hover:underline cursor-pointer self-end"
                 >

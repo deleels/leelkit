@@ -57,6 +57,33 @@ function scanToolFiles(dir) {
 scanToolFiles(toolsDir);
 
 const missingInCode = routeToolSlugs.filter((s) => !registeredSlugs.has(s));
+
+// Check src/tools/groups.ts: every mode is a registered slug, sits in one group only,
+// and every group's own slug is one of its modes.
+const groupsSource = fs.readFileSync(path.join(toolsDir, 'groups.ts'), 'utf8');
+const groupsBody = groupsSource.slice(groupsSource.indexOf('TOOL_GROUPS'));
+const groupErrors = [];
+const groupOfMode = new Map();
+let groupCount = 0;
+for (const match of groupsBody.matchAll(/slug: '([a-z0-9-]+)',[\s\S]*?modes: \[([\s\S]*?)\]/g)) {
+  groupCount += 1;
+  const groupSlug = match[1];
+  const modes = [...match[2].matchAll(/'([a-z0-9-]+)'/g)].map((m) => m[1]);
+  if (!modes.includes(groupSlug)) groupErrors.push(`${groupSlug}: its own slug is not one of its modes`);
+  for (const mode of modes) {
+    if (!registeredSlugs.has(mode)) groupErrors.push(`${groupSlug}: unknown mode ${mode}`);
+    if (groupOfMode.has(mode)) groupErrors.push(`${mode}: in ${groupOfMode.get(mode)} and ${groupSlug}`);
+    groupOfMode.set(mode, groupSlug);
+  }
+}
+const visibleTools = [...registeredSlugs].filter((s) => !groupOfMode.has(s)).length + groupCount;
+console.log(
+  `[check-progress] Groups: ${groupCount} holding ${groupOfMode.size} modes | Tools shown: ${visibleTools}`
+);
+if (groupErrors.length > 0) {
+  console.error('[check-progress] Group integrity error:', groupErrors);
+  process.exit(1);
+}
 const doneMilestones = Object.values(progress.milestones || {}).filter((m) => m.status === 'done').length;
 const totalMilestones = Object.keys(progress.milestones || {}).length;
 const pct = ((registeredSlugs.size / routeToolSlugs.length) * 100).toFixed(1);

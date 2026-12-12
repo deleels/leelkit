@@ -99,7 +99,7 @@ function GradientPanel() {
                 <ColorPickerField label={`Stop ${idx + 1}`} value={s.color} onChange={(c) => setStops((p) => p.map((x) => (x.id === s.id ? { ...x, color: c } : x)))} />
                 <SliderField label="Position" value={s.position} min={0} max={100} unit="%" onChange={(pos) => setStops((p) => p.map((x) => (x.id === s.id ? { ...x, position: pos } : x)))} />
                 {stops.length > 2 && (
-                  <button type="button" onClick={() => setStops((p) => p.filter((x) => x.id !== s.id))} className="px-2 py-2 text-xs font-bold text-[var(--accent-coral)] cursor-pointer">
+                  <button type="button" onClick={() => setStops((p) => p.filter((x) => x.id !== s.id))} className="px-2 py-2 text-xs font-bold text-[var(--danger-text)] cursor-pointer">
                     ×
                   </button>
                 )}

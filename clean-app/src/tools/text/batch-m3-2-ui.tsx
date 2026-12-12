@@ -156,7 +156,7 @@ function tokenBadgeClass(token: WhitespaceToken): string {
     case 'tab': return 'bg-[var(--accent-yellow)] text-[#111111] px-0.5 rounded-[3px] font-bold';
     case 'lf':
     case 'crlf':
-    case 'cr': return 'text-[var(--accent-coral)] font-bold';
+    case 'cr': return 'text-[var(--danger-text)] font-bold';
     case 'nbsp': return 'bg-[var(--accent-lavender)] text-[#111111] px-0.5 rounded-[3px] font-bold';
     case 'zw': return 'bg-[var(--accent-pink)] text-[#111111] px-0.5 rounded-[3px] font-bold';
     default: return '';

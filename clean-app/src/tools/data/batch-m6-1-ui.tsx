@@ -1,10 +1,12 @@
 import type { ToolComponentProps } from '../../types/tool';
-import { CsvChartTool } from './m6-1-csv-chart';
-import { CsvInspectTools } from './m6-1-csv-inspect';
-import { CsvTransformTools } from './m6-1-csv-transform';
-import { JsonSpecializedTools } from './m6-1-json-tools';
-import { StatsDataTools } from './m6-1-stats-tools';
-import { WorkbenchM61 } from './m6-1-workbench';
+import { lazyComponent } from '../../utils/lazy-component';
+
+const CsvChartTool = lazyComponent(() => import('./m6-1-csv-chart').then((m) => m.CsvChartTool));
+const CsvInspectTools = lazyComponent(() => import('./m6-1-csv-inspect').then((m) => m.CsvInspectTools));
+const CsvTransformTools = lazyComponent(() => import('./m6-1-csv-transform').then((m) => m.CsvTransformTools));
+const JsonSpecializedTools = lazyComponent(() => import('./m6-1-json-tools').then((m) => m.JsonSpecializedTools));
+const StatsDataTools = lazyComponent(() => import('./m6-1-stats-tools').then((m) => m.StatsDataTools));
+const WorkbenchM61 = lazyComponent(() => import('./m6-1-workbench').then((m) => m.WorkbenchM61));
 
 const WORKBENCH_TOOLS = new Set([
   'csv-studio',

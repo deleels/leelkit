@@ -8,11 +8,9 @@ const ROUTES: string[] = JSON.parse(
 );
 
 const LOCALIZED_ROUTES = [
-  { path: '/es/tools/json-formatter/', lang: 'es', dir: 'ltr' },
-  { path: '/ja/', lang: 'ja', dir: 'ltr' },
-  { path: '/hi/pdf/', lang: 'hi', dir: 'ltr' },
-  { path: '/ar/', lang: 'ar', dir: 'rtl' },
-  { path: '/ur/', lang: 'ur', dir: 'rtl' }
+  { path: '/id/tools/json-formatter/', lang: 'id', dir: 'ltr' },
+  { path: '/id/', lang: 'id', dir: 'ltr' },
+  { path: '/id/pdf/', lang: 'id', dir: 'ltr' }
 ] as const;
 
 test('M12.1 offline full crawl of all 566 routes, localized/RTL routes, and brand identity', async ({
@@ -74,12 +72,12 @@ test('M12.1 offline full crawl of all 566 routes, localized/RTL routes, and bran
     expect(noOverflow, `Horizontal overflow on ${loc.path}`).toBe(true);
   }
 
-  // Mobile RTL overflow check on /ar/ and /ur/
+  // Mobile overflow check on the Indonesian home page
   await page.setViewportSize({ width: 390, height: 844 });
-  for (const rtlPath of ['/ar/', '/ur/']) {
+  for (const rtlPath of ['/id/']) {
     const res = await page.goto(rtlPath, { waitUntil: 'domcontentloaded' });
     expect(res?.status()).toBe(200);
-    await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
+    await expect(page.locator('html')).toHaveAttribute('lang', 'id');
     const mobileNoOverflow = await page.evaluate(
       () => document.documentElement.scrollWidth <= window.innerWidth + 2
     );

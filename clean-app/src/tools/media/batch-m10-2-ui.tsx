@@ -1,27 +1,23 @@
 import type { ToolComponentProps } from '../../types/tool';
-import {
-  ScreenRecorderTool,
-  WebcamPhotoTool,
-  WebcamRecorderTool
-} from './m10-2-capture';
-import {
-  GifFramesTool,
-  GifMakerMediaTool,
-  VideoToGifTool
-} from './m10-2-gif';
-import {
-  MuteVideoTool,
-  VideoCompressTool,
-  VideoConverterTool,
-  VideoCropTool,
-  VideoFramesTool,
-  VideoInspectorTool,
-  VideoResizeTool,
-  VideoRotateTool,
-  VideoSpeedTool,
-  VideoThumbnailsTool,
-  VideoTrimTool
-} from './m10-2-video';
+import { lazyComponent } from '../../utils/lazy-component';
+
+const ScreenRecorderTool = lazyComponent(() => import('./m10-2-capture').then((m) => m.ScreenRecorderTool));
+const WebcamPhotoTool = lazyComponent(() => import('./m10-2-capture').then((m) => m.WebcamPhotoTool));
+const WebcamRecorderTool = lazyComponent(() => import('./m10-2-capture').then((m) => m.WebcamRecorderTool));
+const GifFramesTool = lazyComponent(() => import('./m10-2-gif').then((m) => m.GifFramesTool));
+const GifMakerMediaTool = lazyComponent(() => import('./m10-2-gif').then((m) => m.GifMakerMediaTool));
+const VideoToGifTool = lazyComponent(() => import('./m10-2-gif').then((m) => m.VideoToGifTool));
+const MuteVideoTool = lazyComponent(() => import('./m10-2-video').then((m) => m.MuteVideoTool));
+const VideoCompressTool = lazyComponent(() => import('./m10-2-video').then((m) => m.VideoCompressTool));
+const VideoConverterTool = lazyComponent(() => import('./m10-2-video').then((m) => m.VideoConverterTool));
+const VideoCropTool = lazyComponent(() => import('./m10-2-video').then((m) => m.VideoCropTool));
+const VideoFramesTool = lazyComponent(() => import('./m10-2-video').then((m) => m.VideoFramesTool));
+const VideoInspectorTool = lazyComponent(() => import('./m10-2-video').then((m) => m.VideoInspectorTool));
+const VideoResizeTool = lazyComponent(() => import('./m10-2-video').then((m) => m.VideoResizeTool));
+const VideoRotateTool = lazyComponent(() => import('./m10-2-video').then((m) => m.VideoRotateTool));
+const VideoSpeedTool = lazyComponent(() => import('./m10-2-video').then((m) => m.VideoSpeedTool));
+const VideoThumbnailsTool = lazyComponent(() => import('./m10-2-video').then((m) => m.VideoThumbnailsTool));
+const VideoTrimTool = lazyComponent(() => import('./m10-2-video').then((m) => m.VideoTrimTool));
 
 export default function BatchM102Ui({
   tool,

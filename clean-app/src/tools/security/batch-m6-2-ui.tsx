@@ -1,29 +1,26 @@
 import type { ToolComponentProps } from '../../types/tool';
-import {
-  DecryptFileView,
-  DecryptTextView,
-  EncryptFileView,
-  EncryptTextView
-} from './m6-2-aes-ui';
-import { ExifRemoverView, ExifViewerView } from './m6-2-exif-ui';
-import { FileHashView, JwtInspectView, TextRedactorView } from './m6-2-inspect-ui';
-import {
-  KeyPairGeneratorView,
-  RsaKeyGeneratorView,
-  SshKeyGeneratorView
-} from './m6-2-keys-ui';
-import {
-  PassphraseGeneratorView,
-  PasswordGeneratorView,
-  PinGeneratorView
-} from './m6-2-passwords-ui';
-import {
-  RandomBase64View,
-  RandomHexView,
-  RandomStringView,
-  SecretGeneratorView
-} from './m6-2-tokens-ui';
-import { TotpGeneratorView } from './m6-2-totp-ui';
+import { lazyComponent } from '../../utils/lazy-component';
+
+const DecryptFileView = lazyComponent(() => import('./m6-2-aes-ui').then((m) => m.DecryptFileView));
+const DecryptTextView = lazyComponent(() => import('./m6-2-aes-ui').then((m) => m.DecryptTextView));
+const EncryptFileView = lazyComponent(() => import('./m6-2-aes-ui').then((m) => m.EncryptFileView));
+const EncryptTextView = lazyComponent(() => import('./m6-2-aes-ui').then((m) => m.EncryptTextView));
+const ExifRemoverView = lazyComponent(() => import('./m6-2-exif-ui').then((m) => m.ExifRemoverView));
+const ExifViewerView = lazyComponent(() => import('./m6-2-exif-ui').then((m) => m.ExifViewerView));
+const FileHashView = lazyComponent(() => import('./m6-2-inspect-ui').then((m) => m.FileHashView));
+const JwtInspectView = lazyComponent(() => import('./m6-2-inspect-ui').then((m) => m.JwtInspectView));
+const TextRedactorView = lazyComponent(() => import('./m6-2-inspect-ui').then((m) => m.TextRedactorView));
+const KeyPairGeneratorView = lazyComponent(() => import('./m6-2-keys-ui').then((m) => m.KeyPairGeneratorView));
+const RsaKeyGeneratorView = lazyComponent(() => import('./m6-2-keys-ui').then((m) => m.RsaKeyGeneratorView));
+const SshKeyGeneratorView = lazyComponent(() => import('./m6-2-keys-ui').then((m) => m.SshKeyGeneratorView));
+const PassphraseGeneratorView = lazyComponent(() => import('./m6-2-passwords-ui').then((m) => m.PassphraseGeneratorView));
+const PasswordGeneratorView = lazyComponent(() => import('./m6-2-passwords-ui').then((m) => m.PasswordGeneratorView));
+const PinGeneratorView = lazyComponent(() => import('./m6-2-passwords-ui').then((m) => m.PinGeneratorView));
+const RandomBase64View = lazyComponent(() => import('./m6-2-tokens-ui').then((m) => m.RandomBase64View));
+const RandomHexView = lazyComponent(() => import('./m6-2-tokens-ui').then((m) => m.RandomHexView));
+const RandomStringView = lazyComponent(() => import('./m6-2-tokens-ui').then((m) => m.RandomStringView));
+const SecretGeneratorView = lazyComponent(() => import('./m6-2-tokens-ui').then((m) => m.SecretGeneratorView));
+const TotpGeneratorView = lazyComponent(() => import('./m6-2-totp-ui').then((m) => m.TotpGeneratorView));
 
 export default function BatchM62Ui(props: ToolComponentProps) {
   switch (props.tool.slug) {

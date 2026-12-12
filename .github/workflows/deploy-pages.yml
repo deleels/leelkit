@@ -43,7 +43,7 @@ jobs:
       - name: Verify tool catalog integrity
         run: npm run check:progress
 
-      - name: Verify i18n parity across all 22 locales
+      - name: Verify English and Indonesian text match
         run: npm run check:i18n
 
       - name: Build web bundle and prerender localized shells

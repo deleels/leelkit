@@ -1,7 +1,7 @@
 import DOMPurify from 'dompurify';
 import { XMLParser } from 'fast-xml-parser';
 import { strFromU8, strToU8, unzipSync, zipSync, zlibSync } from 'fflate';
-import mammoth from 'mammoth';
+import type mammothModule from 'mammoth';
 import { marked, type Token, type Tokens } from 'marked';
 import { PDFDocument, StandardFonts, rgb, type PDFFont, type PDFPage } from 'pdf-lib';
 import * as pdfjsLib from 'pdfjs-dist';
@@ -1620,7 +1620,10 @@ export async function convertDocxToPdf(
 ): Promise<{ pdfBytes: Uint8Array; html: string; warnings: string[]; pageCount: number; blockCount: number }> {
   const copy = new Uint8Array(docxBytes.byteLength);
   copy.set(docxBytes);
-  const input: Parameters<typeof mammoth.convertToHtml>[0] =
+  // mammoth and its XML and ZIP dependencies load only for DOCX input.
+  const mammothImport = (await import('mammoth')) as { default?: typeof mammothModule };
+  const mammoth = mammothImport.default ?? (mammothImport as unknown as typeof mammothModule);
+  const input: Parameters<typeof mammothModule.convertToHtml>[0] =
     typeof Buffer !== 'undefined'
       ? { buffer: Buffer.from(copy) }
       : { arrayBuffer: copy.buffer };

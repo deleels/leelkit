@@ -1,7 +1,19 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
+import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+
+// Node's built-in fetch ignores HTTPS_PROXY unless NODE_USE_ENV_PROXY=1 is set at startup.
+// Behind a proxy, run this script again in a child process with that variable set.
+const proxyUrl = process.env.HTTPS_PROXY || process.env.https_proxy;
+if (proxyUrl && process.env.NODE_USE_ENV_PROXY !== '1') {
+  const child = spawnSync(process.execPath, ['--no-warnings', ...process.argv.slice(1)], {
+    stdio: 'inherit',
+    env: { ...process.env, NODE_USE_ENV_PROXY: '1' }
+  });
+  process.exit(child.status ?? 1);
+}
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, '..');
@@ -9,7 +21,9 @@ const texDir = path.join(rootDir, 'public', 'tex');
 const wasmDir = path.join(texDir, 'wasm');
 const bundlesDir = path.join(texDir, 'bundles');
 
-const SIGLUM_RELEASE_ID = 'tl2026-0cc2592f50103429';
+const SIGLUM_RELEASE_ID = JSON.parse(
+  fs.readFileSync(path.join(rootDir, 'src', 'engines', 'siglum-release.json'), 'utf8')
+).releaseId;
 const SIGLUM_BASE_URL = `https://packages.siglum.org/releases/${SIGLUM_RELEASE_ID}`;
 const MAX_FILE_BYTES = 100 * 1024 * 1024;
 
@@ -146,7 +160,9 @@ async function main() {
 
   let downloaded = 0;
 
-  for (const rel of ['wasm/busytex.js', 'wasm/busytex.wasm']) {
+  // xzwasm.js decompresses packages fetched on demand. It is served from the app itself,
+  // because the page's security policy runs scripts only from the app's own origin.
+  for (const rel of ['wasm/busytex.js', 'wasm/busytex.wasm', 'xzwasm.js']) {
     const meta = files[rel];
     const didFetch = await fetchIfMissing(`${SIGLUM_BASE_URL}/${rel}`, path.join(texDir, rel), meta?.sha256);
     if (didFetch) downloaded++;

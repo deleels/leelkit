@@ -243,7 +243,7 @@ export function StatsDataTools({ tool, initialFile, onClearInitialFile }: ToolCo
           className="jk-input font-mono-jk text-xs leading-6"
         />
         {parsed.invalidTokens.length > 0 && (
-          <div className="text-xs font-mono-jk text-[var(--accent-coral)] font-bold">
+          <div className="text-xs font-mono-jk text-[var(--danger-text)] font-bold">
             Ignored {parsed.invalidTokens.length} non-numeric token(s): {parsed.invalidTokens.slice(0, 5).join(', ')}
           </div>
         )}
@@ -303,7 +303,7 @@ export function StatsDataTools({ tool, initialFile, onClearInitialFile }: ToolCo
                     <div className="p-2 bg-[var(--bg-subtle)] border border-[var(--ink)] rounded">Lower Fence: <strong>{fmtNum(stats.lowerFence)}</strong></div>
                     <div className="p-2 bg-[var(--bg-subtle)] border border-[var(--ink)] rounded">Upper Fence: <strong>{fmtNum(stats.upperFence)}</strong></div>
                   </div>
-                  <div className="p-2.5 bg-[var(--accent-yellow)]/45 border border-[var(--ink)] rounded">
+                  <div className="p-2.5 bg-[var(--accent-yellow)]/45 text-[var(--ink)] dark:bg-[var(--accent-yellow)] dark:text-[#111111] border border-[var(--ink)] rounded">
                     <strong>Tukey Outliers (1.5×IQR):</strong>{' '}
                     {stats.outliers.length > 0 ? stats.outliers.join(', ') : 'None detected'}
                   </div>

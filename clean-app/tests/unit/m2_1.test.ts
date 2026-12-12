@@ -27,8 +27,9 @@ import {
   setSidebarCollapsed,
   setTheme
 } from '../../src/state/preferences';
-import { getToolMeta, isRtlLocale, translate } from '../../src/i18n';
+import { getToolMeta, translate } from '../../src/i18n';
 import {
+  getAllModeDefinitions,
   getAllTools,
   getRelatedTools,
   getToolsByCategory,
@@ -81,8 +82,11 @@ describe('M2.1 File Handoff & Magic-Byte Detector', () => {
     expect(consumed?.file.name).toBe('pasted.json');
     expect(consumePendingHandoff('json-formatter')).toBeNull();
 
-    const suggestions = matchToolsForFile(fileDetected, getAllTools());
+    const suggestions = matchToolsForFile(fileDetected, getAllModeDefinitions());
     expect(suggestions.some((s) => s.slug === 'json-formatter')).toBe(true);
+    // Given the grouped catalog, the suggestion names the tool that holds the JSON modes.
+    const toolSuggestions = matchToolsForFile(fileDetected, getAllTools());
+    expect(toolSuggestions.some((s) => s.slug === 'json-studio')).toBe(true);
   });
 });
 
@@ -93,18 +97,15 @@ describe('M2.1 Preferences, Favorites & Recents State', () => {
     clearRecents();
   });
 
-  it('persists theme, locale, RTL dir, and sidebar collapse', async () => {
+  it('persists theme, locale and sidebar collapse', async () => {
     setTheme('dark');
     expect(getTheme()).toBe('dark');
     expect(document.documentElement.dataset.theme).toBe('dark');
 
-    setSavedLocale('ar');
-    expect(getSavedLocale()).toBe('ar');
-    expect(document.documentElement.lang).toBe('ar');
-    expect(document.documentElement.dir).toBe('rtl');
-    expect(isRtlLocale('ar')).toBe(true);
-    expect(isRtlLocale('ur')).toBe(true);
-    expect(isRtlLocale('en')).toBe(false);
+    setSavedLocale('id');
+    expect(getSavedLocale()).toBe('id');
+    expect(document.documentElement.lang).toBe('id');
+    expect(document.documentElement.dir).toBe('ltr');
 
     applyLocaleToDom('en');
     expect(document.documentElement.dir).toBe('ltr');
@@ -119,7 +120,8 @@ describe('M2.1 Preferences, Favorites & Recents State', () => {
   it('manages favorites and caps recent tools at 50 entries', () => {
     expect(toggleFavorite('json-formatter')).toBe(true);
     expect(isFavorite('json-formatter')).toBe(true);
-    expect(getFavorites()).toEqual(['json-formatter']);
+    // json-formatter is a mode of JSON Studio, so the favorite is stored under the tool.
+    expect(getFavorites()).toEqual(['json-studio']);
     expect(toggleFavorite('json-formatter')).toBe(false);
     expect(getFavorites()).toEqual([]);
 
@@ -160,14 +162,14 @@ describe('M2.1 Router, Registry & i18n', () => {
       expect(parsed.locale).toBe('en');
     }
 
-    expect(parseRoutePath('/ar/settings/')).toEqual({ kind: 'settings', locale: 'ar' });
-    expect(parseRoutePath('/es/tools/json-formatter/')).toEqual({
+    expect(parseRoutePath('/id/settings/')).toEqual({ kind: 'settings', locale: 'id' });
+    expect(parseRoutePath('/id/tools/json-formatter/')).toEqual({
       kind: 'tool',
       slug: 'json-formatter',
-      locale: 'es'
+      locale: 'id'
     });
-    expect(buildRoutePath('/settings/', 'ur')).toBe('/ur/settings/');
-    expect(buildHref('/settings/', 'ur', true)).toBe('#/ur/settings/');
+    expect(buildRoutePath('/settings/', 'id')).toBe('/id/settings/');
+    expect(buildHref('/settings/', 'id', true)).toBe('#/id/settings/');
     expect(buildHref('/settings/', 'en', false)).toBe('/settings/');
   });
 

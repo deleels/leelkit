@@ -8,15 +8,31 @@ import type { ToolComponentProps } from '../../types/tool';
 import { useToolShell } from '../../components/shell/ToolShell';
 import { isExtensionRuntime } from '../../utils/assets';
 import {
-  createDefaultLatexProject, createLatexCompiler, downloadTextOrBytes,
-  exportLatexProjectZip, extractLatexOutline, idbDeleteLatexProject,
-  idbGetAllLatexProjects, idbSaveLatexProject, parseImportedLatexFiles,
-  parseTexDiagnostics, renderKatexMath, renderPdfBytesToContainer,
-  tokenizeLatexLine, type LatexEngineChoice, type LatexProject
+  downloadTextOrBytes,
+  renderKatexMath,
+  isKatexReady,
+  preloadKatex
 } from '../../engines/markdown-latex';
+import {
+  createDefaultLatexProject,
+  createLatexCompiler,
+  exportLatexProjectZip,
+  extractLatexOutline,
+  findMissingTexFiles,
+  idbDeleteLatexProject,
+  idbGetAllLatexProjects,
+  idbSaveLatexProject,
+  parseImportedLatexFiles,
+  parseTexDiagnostics,
+  renderPdfBytesToContainer,
+  tokenizeLatexLine,
+  type LatexEngineChoice,
+  type LatexProject
+} from '../../engines/latex';
 
 const NOTICE_DISMISS_KEY = 'tb_latex_notice_dismissed';
 const ACTIVE_PROJECT_KEY = 'tb_latex_active_project';
+const ONLINE_PACKAGES_KEY = 'tb_latex_online_packages';
 const TOKEN_CLS = {
   plain: '',
   comment: 'text-emerald-600 dark:text-emerald-400 italic',
@@ -29,6 +45,17 @@ export default function LatexEditorTool({ initialFile, onClearInitialFile }: Too
   const { setHeaderActions, setStatusText } = useToolShell();
   const isExt = isExtensionRuntime();
 
+  // KaTeX loads on demand for the math preview. This state re-renders once it has loaded.
+  const [, setKatexReady] = useState(isKatexReady);
+  useEffect(() => {
+    let active = true;
+    void preloadKatex().then(() => {
+      if (active) setKatexReady(true);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
   const [projects, setProjects] = useState<LatexProject[]>(() => [createDefaultLatexProject()]);
   const [activeProjectId, setActiveProjectId] = useState<string>(() => {
     try { return localStorage.getItem(ACTIVE_PROJECT_KEY) || 'default-note'; } catch { return 'default-note'; }
@@ -38,6 +65,17 @@ export default function LatexEditorTool({ initialFile, onClearInitialFile }: Too
     try { return localStorage.getItem(NOTICE_DISMISS_KEY) === '1'; } catch { return false; }
   });
   const [engine, setEngine] = useState<LatexEngineChoice>('pdflatex');
+  // Off by default: compiles use only the staged TeX files. When on, missing packages are
+  // downloaded from packages.siglum.org. "Remember" stores the choice in this browser.
+  const [onlinePackages, setOnlinePackages] = useState<boolean>(() => {
+    try { return localStorage.getItem(ONLINE_PACKAGES_KEY) === '1'; } catch { return false; }
+  });
+  const [rememberOnline, setRememberOnline] = useState<boolean>(() => {
+    try { return localStorage.getItem(ONLINE_PACKAGES_KEY) === '1'; } catch { return false; }
+  });
+  const onlinePackagesRef = useRef(onlinePackages);
+  onlinePackagesRef.current = onlinePackages;
+  const compilerOnlineRef = useRef(false);
   const [autoCompile, setAutoCompile] = useState(false);
   const [zoom, setZoom] = useState(1);
   const [compiling, setCompiling] = useState(false);
@@ -45,6 +83,8 @@ export default function LatexEditorTool({ initialFile, onClearInitialFile }: Too
   const [compileLog, setCompileLog] = useState('');
   const [showRawLog, setShowRawLog] = useState(false);
   const [showMathPreview, setShowMathPreview] = useState(false);
+  // Below the lg breakpoint the editor and the PDF preview share the screen one at a time.
+  const [mobilePane, setMobilePane] = useState<'edit' | 'preview'>('edit');
   const [mathExpr, setMathExpr] = useState('\\int_{-\\infty}^{\\infty} e^{-x^2}\\,dx = \\sqrt{\\pi}');
   const [pdfBytes, setPdfBytes] = useState<Uint8Array | null>(null);
   const [pageCount, setPageCount] = useState(0);
@@ -60,6 +100,7 @@ export default function LatexEditorTool({ initialFile, onClearInitialFile }: Too
   const codeLines = useMemo(() => currentCode.split('\n'), [currentCode]);
   const outline = useMemo(() => extractLatexOutline(project.files[project.mainFile] ?? ''), [project]);
   const diagnostics = useMemo(() => parseTexDiagnostics(compileLog), [compileLog]);
+  const missingFiles = useMemo(() => findMissingTexFiles(compileLog), [compileLog]);
   const errorCount = diagnostics.filter((d) => d.severity === 'error').length;
   const warningCount = diagnostics.filter((d) => d.severity === 'warning').length;
 
@@ -70,11 +111,13 @@ export default function LatexEditorTool({ initialFile, onClearInitialFile }: Too
   const previewWrapRef = useRef<HTMLDivElement>(null);
   const importInputRef = useRef<HTMLInputElement>(null);
   const projectsDialogRef = useRef<HTMLDialogElement>(null);
+  const loadedFromDbRef = useRef(false);
 
   useEffect(() => {
     let alive = true;
     void idbGetAllLatexProjects().then((stored) => {
       if (!alive) return;
+      loadedFromDbRef.current = true;
       if (stored.length > 0) {
         const sorted = [...stored].sort((a, b) => b.updatedAt - a.updatedAt);
         setProjects(sorted);
@@ -105,12 +148,22 @@ export default function LatexEditorTool({ initialFile, onClearInitialFile }: Too
     setProjects((prevList) =>
       prevList.map((p) => {
         if (p.id !== project.id) return p;
-        const next = { ...updater(p), updatedAt: Date.now() };
-        void idbSaveLatexProject(next);
-        return next;
+        return { ...updater(p), updatedAt: Date.now() };
       })
     );
   }, [project.id]);
+
+  // Save the active project 600 ms after the last edit instead of on every keystroke.
+  useEffect(() => {
+    if (!loadedFromDbRef.current) return;
+    const timer = window.setTimeout(() => { void idbSaveLatexProject(project); }, 600);
+    return () => window.clearTimeout(timer);
+  }, [project]);
+  const latestProjectRef = useRef(project);
+  latestProjectRef.current = project;
+  useEffect(() => () => {
+    if (loadedFromDbRef.current) void idbSaveLatexProject(latestProjectRef.current);
+  }, []);
 
   useEffect(() => {
     if (!initialFile) return;
@@ -135,13 +188,20 @@ export default function LatexEditorTool({ initialFile, onClearInitialFile }: Too
     setCompiling(true);
     setProgressMsg('Initializing local BusyTeX WASM engine...');
     setStatusText('Compiling LaTeX locally...');
+    setCompileLog('');
 
     try {
+      const wantOnline = onlinePackagesRef.current;
+      if (compilerRef.current && compilerOnlineRef.current !== wantOnline) {
+        compilerRef.current.unload();
+        compilerRef.current = null;
+      }
       if (!compilerRef.current) {
         compilerRef.current = createLatexCompiler({
           onLog: (msg) => setCompileLog((prev) => (prev ? `${prev}\n${msg}` : msg)),
           onProgress: (_stage, detail) => { if (detail) setProgressMsg(detail); }
-        });
+        }, wantOnline);
+        compilerOnlineRef.current = wantOnline;
       }
       await compilerRef.current.init();
       const mainSource = project.files[project.mainFile] ?? '';
@@ -161,6 +221,8 @@ export default function LatexEditorTool({ initialFile, onClearInitialFile }: Too
         const copy = new Uint8Array(result.pdf.byteLength);
         copy.set(result.pdf);
         setPdfBytes(copy);
+        setShowRawLog(false);
+        setMobilePane('preview');
         setProgressMsg(`Compiled ${(copy.byteLength / 1024).toFixed(1)} KB PDF locally`);
         setStatusText(`PDF compiled (${(copy.byteLength / 1024).toFixed(1)} KB) · 0 uploads`);
       } else {
@@ -188,18 +250,30 @@ export default function LatexEditorTool({ initialFile, onClearInitialFile }: Too
     return () => window.clearTimeout(timer);
   }, [autoCompile, project.files, engine, handleCompile]);
 
+  // Re-render the pages when the preview width changes by more than a few pixels.
+  const [previewWidth, setPreviewWidth] = useState(0);
+  useEffect(() => {
+    const container = previewWrapRef.current;
+    if (!container || typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(([entry]) => {
+      const width = Math.round(entry.contentRect.width / 24) * 24;
+      setPreviewWidth((prev) => (prev === width ? prev : width));
+    });
+    observer.observe(container);
+    return () => observer.disconnect();
+  }, [pdfBytes !== null]);
+
   useEffect(() => {
     const container = previewWrapRef.current;
     if (!container || !pdfBytes) return;
     let cancelled = false;
-    container.innerHTML = '';
     void renderPdfBytesToContainer(container, pdfBytes, zoom, () => cancelled)
       .then((count) => { if (!cancelled && count > 0) setPageCount(count); })
       .catch((err: unknown) => {
         if (!cancelled) setProgressMsg(err instanceof Error ? err.message : 'PDF preview render error');
       });
     return () => { cancelled = true; };
-  }, [pdfBytes, zoom]);
+  }, [pdfBytes, zoom, previewWidth]);
 
   const handleNewProject = useCallback(() => {
     const id = `proj-${Date.now()}`;
@@ -288,7 +362,7 @@ export default function LatexEditorTool({ initialFile, onClearInitialFile }: Too
 
   return (
     <div className="space-y-3">
-      <input ref={importInputRef} type="file" multiple accept=".tex,.bib,.sty,.cls,.txt,.zip" className="sr-only" onChange={(e) => { void handleImportFiles(e.target.files); e.target.value = ''; }} />
+      <input ref={importInputRef} type="file" multiple aria-label="Import LaTeX files" accept=".tex,.bib,.sty,.cls,.txt,.zip" className="sr-only" onChange={(e) => { void handleImportFiles(e.target.files); e.target.value = ''; }} />
 
       {!noticeDismissed && (
         <div role="status" className="flex items-center justify-between gap-3 px-4 py-2.5 bg-[var(--accent-yellow)] text-[#111111] jk-tactile-sm rounded-lg">
@@ -303,8 +377,31 @@ export default function LatexEditorTool({ initialFile, onClearInitialFile }: Too
         </div>
       )}
 
+      <div className="lg:hidden flex items-center gap-2">
+        <div role="tablist" aria-label="Editor or preview" className="inline-flex border-2 border-[var(--ink)] rounded overflow-hidden bg-[var(--surface)]">
+          {(['edit', 'preview'] as const).map((pane) => (
+            <button
+              key={pane}
+              type="button"
+              role="tab"
+              aria-selected={mobilePane === pane}
+              onClick={() => setMobilePane(pane)}
+              className={`px-3 py-1 text-xs font-extrabold cursor-pointer ${mobilePane === pane ? 'bg-[var(--ink)] text-[var(--surface)]' : ''}`}
+            >
+              {pane === 'edit' ? 'Edit' : `Preview${errorCount > 0 ? ` (${errorCount} errors)` : ''}`}
+            </button>
+          ))}
+        </div>
+        {mobilePane === 'edit' && (
+          <button type="button" disabled={compiling} onClick={() => void handleCompile()} className="inline-flex items-center gap-1.5 px-3 py-1 text-xs font-extrabold bg-[var(--accent-yellow)] text-[#111111] jk-tactile-sm cursor-pointer disabled:opacity-60 rounded">
+            <Play className="w-3.5 h-3.5 fill-current" aria-hidden="true" />
+            <span>{compiling ? 'Compiling...' : 'Compile'}</span>
+          </button>
+        )}
+      </div>
+
       <div className="grid grid-cols-1 lg:grid-cols-[220px_minmax(0,1fr)_minmax(0,1fr)] gap-3 items-stretch min-h-[72vh]">
-        <aside className="jk-surface flex flex-col overflow-hidden bg-[var(--surface)]">
+        <aside className={`jk-surface flex flex-col overflow-hidden bg-[var(--surface)] ${mobilePane === 'preview' ? 'max-lg:hidden' : ''}`}>
           <div className="px-3 py-2 flex items-center justify-between bg-[var(--bg-subtle)] border-b-2 border-[var(--ink)]">
             <span className="font-mono-jk text-xs font-extrabold uppercase">FILES</span>
             <button type="button" onClick={() => setAddingFile((v) => !v)} className="inline-flex items-center gap-0.5 px-1.5 py-0.5 text-[11px] font-bold bg-[var(--surface)] jk-tactile-sm cursor-pointer rounded">
@@ -354,7 +451,7 @@ export default function LatexEditorTool({ initialFile, onClearInitialFile }: Too
                         updateActiveProject((p) => { const next = { ...p.files }; delete next[fname]; return { ...p, files: next }; });
                         if (activeFile === fname) setActiveFile(project.mainFile);
                       }}
-                      className="p-1 text-[var(--ink-muted)] hover:text-[var(--accent-coral)] cursor-pointer"
+                      className="p-1 text-[var(--ink-muted)] hover:text-[var(--danger-text)] cursor-pointer"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>
@@ -378,7 +475,7 @@ export default function LatexEditorTool({ initialFile, onClearInitialFile }: Too
           </div>
         </aside>
 
-        <section className="jk-surface flex flex-col overflow-hidden bg-[var(--surface)] min-h-[420px]">
+        <section className={`jk-surface flex flex-col overflow-hidden bg-[var(--surface)] min-h-[420px] ${mobilePane === 'preview' ? 'max-lg:hidden' : ''}`}>
           <div className="px-3 py-2 flex flex-wrap items-center justify-between gap-2 bg-[var(--bg-subtle)] border-b-2 border-[var(--ink)]">
             <span className="font-mono-jk text-xs font-extrabold uppercase">{activeFile.toUpperCase()} · {codeLines.length} lines</span>
             <div className="flex flex-wrap items-center gap-1">
@@ -436,7 +533,7 @@ export default function LatexEditorTool({ initialFile, onClearInitialFile }: Too
           </div>
         </section>
 
-        <section className="jk-surface flex flex-col overflow-hidden bg-[var(--surface)] min-h-[420px]">
+        <section className={`jk-surface flex flex-col overflow-hidden bg-[var(--surface)] min-h-[420px] ${mobilePane === 'edit' ? 'max-lg:hidden' : ''}`}>
           <div className="px-3 py-2 flex flex-wrap items-center justify-between gap-2 bg-[var(--bg-subtle)] border-b-2 border-[var(--ink)]">
             <div className="flex flex-wrap items-center gap-1.5">
               <button type="button" disabled={compiling} onClick={() => void handleCompile()} className="inline-flex items-center gap-1.5 px-3 py-1 text-xs font-extrabold bg-[var(--accent-yellow)] text-[#111111] jk-tactile-sm cursor-pointer disabled:opacity-60 rounded">
@@ -444,11 +541,25 @@ export default function LatexEditorTool({ initialFile, onClearInitialFile }: Too
                 <span>{compiling ? 'Compiling...' : 'Compile'}</span>
               </button>
               <div className="inline-flex border-2 border-[var(--ink)] rounded overflow-hidden bg-[var(--surface)]">
-                {(['pdflatex', 'xelatex', 'bibtex'] as const).map((eng) => (
-                  <button key={eng} type="button" onClick={() => setEngine(eng)} className={`px-2 py-1 text-[11px] font-extrabold cursor-pointer ${engine === eng ? 'bg-[var(--ink)] text-[var(--surface)]' : ''}`}>
-                    {eng === 'pdflatex' ? 'pdfLaTeX' : eng === 'xelatex' ? 'XeLaTeX' : 'BibTeX'}
-                  </button>
-                ))}
+                <button
+                  type="button"
+                  aria-pressed={engine !== 'xelatex'}
+                  title="pdfLaTeX. BibTeX runs automatically when the document has a bibliography."
+                  onClick={() => setEngine('pdflatex')}
+                  className="px-2 py-1 text-[11px] font-extrabold cursor-pointer bg-[var(--ink)] text-[var(--surface)]"
+                >
+                  pdfLaTeX
+                </button>
+                {/* XeTeX in the current engine build aborts at startup ("cannot read font names"),
+                    so the button stays visible but disabled until the engine is fixed upstream. */}
+                <button
+                  type="button"
+                  disabled
+                  title="XeLaTeX does not start in this TeX engine build yet. pdfLaTeX handles most documents, including accented text with \usepackage[T1]{fontenc}."
+                  className="px-2 py-1 text-[11px] font-extrabold opacity-50 cursor-not-allowed"
+                >
+                  XeLaTeX
+                </button>
               </div>
               <button type="button" role="switch" aria-checked={autoCompile} onClick={() => setAutoCompile((v) => !v)} className={`px-2 py-1 text-[11px] font-extrabold border-2 border-[var(--ink)] rounded cursor-pointer ${autoCompile ? 'bg-[var(--accent-mint)] text-[#111111]' : 'bg-[var(--surface)]'}`}>
                 Auto {autoCompile ? 'ON' : 'OFF'}
@@ -474,6 +585,42 @@ export default function LatexEditorTool({ initialFile, onClearInitialFile }: Too
             )}
           </div>
 
+          {missingFiles.length > 0 && !compiling && (
+            <div className="p-3 space-y-2 bg-[var(--accent-yellow)] text-[#111111] text-xs border-t-2 border-[var(--ink)]" data-testid="latex-missing-packages">
+              <p className="font-bold">
+                {onlinePackages
+                  ? `Could not find ${missingFiles.join(', ')}, even on packages.siglum.org. Check the package name.`
+                  : `${missingFiles.join(', ')} ${missingFiles.length === 1 ? 'is' : 'are'} not in the offline TeX files.`}
+              </p>
+              {!onlinePackages && (
+                <>
+                  <p>LeelKit can download the package from packages.siglum.org. Only the package name is sent; your document stays in this browser. Downloaded packages are cached for offline use.</p>
+                  <div className="flex flex-wrap items-center gap-3">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onlinePackagesRef.current = true;
+                        setOnlinePackages(true);
+                        try {
+                          if (rememberOnline) localStorage.setItem(ONLINE_PACKAGES_KEY, '1');
+                        } catch { /* ignore */ }
+                        void handleCompile();
+                      }}
+                      className="inline-flex items-center gap-1 px-2.5 py-1 font-extrabold bg-[var(--surface)] text-[var(--ink)] jk-tactile-sm cursor-pointer rounded"
+                    >
+                      <Download className="w-3.5 h-3.5" aria-hidden="true" />
+                      <span>Download and compile</span>
+                    </button>
+                    <label className="inline-flex items-center gap-1.5 font-bold cursor-pointer">
+                      <input type="checkbox" checked={rememberOnline} onChange={(e) => setRememberOnline(e.target.checked)} />
+                      Always download missing packages
+                    </label>
+                  </div>
+                </>
+              )}
+            </div>
+          )}
+
           {showRawLog && (
             <div className="max-h-48 overflow-auto p-3 bg-[#111111] text-[#f4f0e8] font-mono-jk text-[11px] whitespace-pre-wrap border-t-2 border-[var(--ink)]">
               {compileLog || 'No compiler output yet.'}
@@ -482,12 +629,33 @@ export default function LatexEditorTool({ initialFile, onClearInitialFile }: Too
 
           <div className="px-3 py-1.5 flex items-center justify-between gap-2 bg-[var(--surface)] font-mono-jk text-xs border-t-2 border-[var(--ink)]">
             <span className="inline-flex items-center gap-1.5 font-bold">
-              {errorCount > 0 && <AlertTriangle className="w-3.5 h-3.5 text-[var(--accent-coral)]" />}
+              {errorCount > 0 && <AlertTriangle className="w-3.5 h-3.5 text-[var(--danger-text)]" />}
               <span>{errorCount} errors · {warningCount} warnings{pageCount > 0 ? ` · ${pageCount} ${pageCount === 1 ? 'page' : 'pages'}` : ''}</span>
             </span>
-            <button type="button" onClick={() => setShowRawLog((v) => !v)} className="inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-bold bg-[var(--bg-subtle)] border border-[var(--ink)] rounded cursor-pointer">
-              <Terminal className="w-3 h-3" /><span>{showRawLog ? 'Hide log' : 'Raw log'}</span>
-            </button>
+            <span className="inline-flex items-center gap-1.5">
+              <button
+                type="button"
+                role="switch"
+                aria-checked={onlinePackages}
+                title="Download packages missing from the offline TeX files from packages.siglum.org"
+                onClick={() => {
+                  const next = !onlinePackages;
+                  onlinePackagesRef.current = next;
+                  setOnlinePackages(next);
+                  setRememberOnline(next);
+                  try {
+                    if (next) localStorage.setItem(ONLINE_PACKAGES_KEY, '1');
+                    else localStorage.removeItem(ONLINE_PACKAGES_KEY);
+                  } catch { /* ignore */ }
+                }}
+                className={`px-2 py-0.5 text-[11px] font-bold border border-[var(--ink)] rounded cursor-pointer ${onlinePackages ? 'bg-[var(--accent-mint)] text-[#111111]' : 'bg-[var(--bg-subtle)]'}`}
+              >
+                Online packages {onlinePackages ? 'ON' : 'OFF'}
+              </button>
+              <button type="button" onClick={() => setShowRawLog((v) => !v)} className="inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-bold bg-[var(--bg-subtle)] border border-[var(--ink)] rounded cursor-pointer">
+                <Terminal className="w-3 h-3" /><span>{showRawLog ? 'Hide log' : 'Raw log'}</span>
+              </button>
+            </span>
           </div>
         </section>
       </div>
@@ -508,7 +676,7 @@ export default function LatexEditorTool({ initialFile, onClearInitialFile }: Too
                 <div className="flex items-center gap-1.5 shrink-0">
                   <button type="button" onClick={() => { setActiveProjectId(p.id); setActiveFile(p.mainFile); setPdfBytes(null); try { localStorage.setItem(ACTIVE_PROJECT_KEY, p.id); } catch { /* ignore */ } setProjectsModalOpen(false); }} className="px-2.5 py-1 text-xs font-extrabold bg-[var(--accent-yellow)] text-[#111111] jk-tactile-sm cursor-pointer">Open</button>
                   {projects.length > 1 && (
-                    <button type="button" aria-label={`Delete project ${p.name}`} onClick={() => { void idbDeleteLatexProject(p.id); const rem = projects.filter((x) => x.id !== p.id); setProjects(rem); if (activeProjectId === p.id && rem[0]) { setActiveProjectId(rem[0].id); setActiveFile(rem[0].mainFile); } }} className="p-1.5 text-[var(--accent-coral)] cursor-pointer">
+                    <button type="button" aria-label={`Delete project ${p.name}`} onClick={() => { void idbDeleteLatexProject(p.id); const rem = projects.filter((x) => x.id !== p.id); setProjects(rem); if (activeProjectId === p.id && rem[0]) { setActiveProjectId(rem[0].id); setActiveFile(rem[0].mainFile); } }} className="p-1.5 text-[var(--danger-text)] cursor-pointer">
                       <Trash2 className="w-4 h-4" />
                     </button>
                   )}

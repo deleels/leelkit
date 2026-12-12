@@ -1,7 +1,9 @@
 import type { ToolComponentProps } from '../../types/tool';
-import { PdfOverlayStudioTool } from './m9-4-editor';
-import { PdfRedactTool } from './m9-4-redact';
-import { PdfStampTool } from './m9-4-stamps';
+import { lazyComponent } from '../../utils/lazy-component';
+
+const PdfOverlayStudioTool = lazyComponent(() => import('./m9-4-editor').then((m) => m.PdfOverlayStudioTool));
+const PdfRedactTool = lazyComponent(() => import('./m9-4-redact').then((m) => m.PdfRedactTool));
+const PdfStampTool = lazyComponent(() => import('./m9-4-stamps').then((m) => m.PdfStampTool));
 
 export default function BatchM94Ui({
   tool,

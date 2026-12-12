@@ -14,7 +14,7 @@ import {
 import type { CategoryId, ParsedRoute } from '../../types/tool';
 import { useT } from '../../i18n';
 import { setSidebarCollapsed, usePreferences } from '../../state/preferences';
-import { CATEGORY_METAS, getToolsByCategory } from '../../tools/registry';
+import { CATEGORY_METAS, getToolsByCategory, prefetchTool } from '../../tools/registry';
 import { resolveAssetUrl } from '../../utils/assets';
 import { CategoryIcon } from './Icons';
 
@@ -113,6 +113,8 @@ export function Sidebar({
                 <button
                   key={tool.slug}
                   type="button"
+                  onMouseEnter={() => prefetchTool(tool.slug)}
+                  onFocus={() => prefetchTool(tool.slug)}
                   onClick={() => navigateAndClose(`/tools/${tool.slug}/`)}
                   className="block w-full text-start text-xs py-1 px-2 rounded cursor-pointer truncate hover:underline"
                   style={{

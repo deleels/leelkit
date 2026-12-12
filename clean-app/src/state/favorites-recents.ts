@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react';
 import type { RecentToolEntry } from '../types/tool';
 import { STORAGE_KEYS } from './preferences';
+import { groupSlugOf } from '../tools/groups';
 
 export const MAX_RECENT_TOOLS = 50;
 
@@ -30,7 +31,14 @@ function safeWriteJson(key: string, value: unknown): void {
 function loadFavorites(): string[] {
   const parsed = safeReadJson<unknown>(STORAGE_KEYS.favorites, []);
   if (!Array.isArray(parsed)) return [];
-  return Array.from(new Set(parsed.filter((item): item is string => typeof item === 'string' && item.length > 0)));
+  // Slugs saved before tools were grouped are stored under the tool that now holds them.
+  return Array.from(
+    new Set(
+      parsed
+        .filter((item): item is string => typeof item === 'string' && item.length > 0)
+        .map(groupSlugOf)
+    )
+  );
 }
 
 function loadRecents(): RecentToolEntry[] {
@@ -43,11 +51,12 @@ function loadRecents(): RecentToolEntry[] {
       item &&
       typeof item === 'object' &&
       typeof (item as RecentToolEntry).slug === 'string' &&
-      typeof (item as RecentToolEntry).ts === 'number' &&
-      !seen.has((item as RecentToolEntry).slug)
+      typeof (item as RecentToolEntry).ts === 'number'
     ) {
-      seen.add((item as RecentToolEntry).slug);
-      valid.push({ slug: (item as RecentToolEntry).slug, ts: (item as RecentToolEntry).ts });
+      const slug = groupSlugOf((item as RecentToolEntry).slug);
+      if (seen.has(slug)) continue;
+      seen.add(slug);
+      valid.push({ slug, ts: (item as RecentToolEntry).ts });
     }
     if (valid.length >= MAX_RECENT_TOOLS) break;
   }
@@ -72,13 +81,14 @@ export function getFavorites(): string[] {
 }
 
 export function isFavorite(slug: string): boolean {
-  return favoritesCache.includes(slug);
+  return favoritesCache.includes(groupSlugOf(slug));
 }
 
 export function toggleFavorite(slug: string): boolean {
   const current = loadFavorites();
-  const exists = current.includes(slug);
-  const next = exists ? current.filter((s) => s !== slug) : [slug, ...current];
+  const key = groupSlugOf(slug);
+  const exists = current.includes(key);
+  const next = exists ? current.filter((s) => s !== key) : [key, ...current];
   safeWriteJson(STORAGE_KEYS.favorites, next);
   favoritesCache = next;
   for (const l of listeners) l();
@@ -97,8 +107,9 @@ export function getRecents(): RecentToolEntry[] {
 
 export function recordRecentTool(slug: string, now = Date.now()): RecentToolEntry[] {
   if (!slug) return recentsCache;
-  const current = loadRecents().filter((entry) => entry.slug !== slug);
-  const next = [{ slug, ts: now }, ...current].slice(0, MAX_RECENT_TOOLS);
+  const key = groupSlugOf(slug);
+  const current = loadRecents().filter((entry) => entry.slug !== key);
+  const next = [{ slug: key, ts: now }, ...current].slice(0, MAX_RECENT_TOOLS);
   safeWriteJson(STORAGE_KEYS.recents, next);
   recentsCache = next;
   for (const l of listeners) l();

@@ -16,12 +16,10 @@ import {
   convertTimezone,
   convertUnixTimestamp,
   cryptoRandomInt,
-  decodeQrFromImageData,
   formatIso8601,
   formatRelativeTime,
   formatStopwatchMs,
   formatTimerSeconds,
-  generateQrOutputs,
   generateRandomColors,
   generateRandomNames,
   generateRandomNumbers,
@@ -30,9 +28,9 @@ import {
   getWorldClockSnapshot,
   normalizeBarcodeInput,
   pickRandomItems,
-  renderBarcodeSvg,
   rollDiceExpression
 } from '../../src/engines/datetime-qr-random';
+import { decodeQrFromImageData, generateQrOutputs, renderBarcodeSvg } from '../../src/engines/qr-barcode';
 import M54_TOOLS from '../../src/tools/utilities/batch-m5-4';
 
 describe('M5.4 catalog completeness', () => {

@@ -1,7 +1,24 @@
 import { XMLBuilder, XMLParser, XMLValidator } from 'fast-xml-parser';
 import * as yaml from 'js-yaml';
 import Papa from 'papaparse';
-import { format as sqlFormatterLib, type KeywordCase, type SqlLanguage } from 'sql-formatter';
+import type { KeywordCase, SqlLanguage } from 'sql-formatter';
+
+// sql-formatter is large, so it loads only when a SQL tool needs it.
+type SqlFormatFn = typeof import('sql-formatter').format;
+let sqlFormatterLib: SqlFormatFn | null = null;
+let sqlFormatterLoading: Promise<void> | null = null;
+
+/** Loads sql-formatter. formatSqlQuery works once this promise resolves. */
+export function preloadSqlFormatter(): Promise<void> {
+  sqlFormatterLoading ??= import('sql-formatter').then((mod) => {
+    sqlFormatterLib = mod.format;
+  });
+  return sqlFormatterLoading;
+}
+
+export function isSqlFormatterReady(): boolean {
+  return sqlFormatterLib !== null;
+}
 
 export type SqlInsertDialect = 'standard' | 'postgresql' | 'mysql' | 'sqlite' | 'sqlserver';
 export type SqlFormatLanguage =
@@ -1118,6 +1135,10 @@ export function formatSqlQuery(
   const trimmed = input.trim();
   if (!trimmed) {
     throw new Error('SQL input is empty.');
+  }
+  if (!sqlFormatterLib) {
+    void preloadSqlFormatter();
+    throw new Error('Loading the SQL formatter…');
   }
   return sqlFormatterLib(trimmed, {
     language: (options.language ?? 'sql') as SqlLanguage,

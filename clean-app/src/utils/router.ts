@@ -1,32 +1,8 @@
 import type { CategoryId, LocaleCode, ParsedRoute } from '../types/tool';
 
-export const NON_EN_LOCALES: readonly LocaleCode[] = [
-  'zh',
-  'ja',
-  'es',
-  'fr',
-  'de',
-  'hi',
-  'pt',
-  'ru',
-  'te',
-  'ta',
-  'pl',
-  'nl',
-  'kn',
-  'vi',
-  'id',
-  'ur',
-  'bho',
-  'mai',
-  'ko',
-  'bn',
-  'ar'
-] as const;
+export const NON_EN_LOCALES: readonly LocaleCode[] = ['id'] as const;
 
 export const ALL_LOCALE_CODES: readonly LocaleCode[] = ['en', ...NON_EN_LOCALES] as const;
-
-export const RTL_LOCALES = new Set<LocaleCode>(['ar', 'ur']);
 
 export const CATEGORY_IDS: readonly CategoryId[] = [
   'images',
@@ -48,10 +24,6 @@ const NON_EN_SET = new Set<string>(NON_EN_LOCALES);
 
 export function isValidLocale(code: string | null | undefined): code is LocaleCode {
   return Boolean(code && (code === 'en' || NON_EN_SET.has(code)));
-}
-
-export function isRtlLocaleCode(locale: LocaleCode): boolean {
-  return RTL_LOCALES.has(locale);
 }
 
 export function normalizePathname(raw: string): string {

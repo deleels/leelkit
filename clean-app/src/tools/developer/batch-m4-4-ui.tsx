@@ -1,25 +1,26 @@
 import type { ToolComponentProps } from '../../types/tool';
-import { HashGeneratorView, JwtDecoderView, JwtGeneratorView } from './m4-4-crypto-ui';
-import { NanoidGeneratorView, TimestampConverterView, UuidGeneratorView } from './m4-4-ids-ui';
-import {
-  ConventionalCommitView,
-  DiffCheckerView,
-  GitBranchNameView,
-  GitCommandsView,
-  GitignoreGeneratorView
-} from './m4-4-git-ui';
-import { RegexEscapeView, RegexLibraryView } from './m4-4-regex-lib-ui';
-import {
-  RegexMatchExtractorView,
-  RegexSplitterView,
-  RegexTesterView
-} from './m4-4-regex-ui';
-import {
-  ChmodCalculatorView,
-  CronHelperView,
-  SemverCalculatorView,
-  SemverParserView
-} from './m4-4-sys-ui';
+import { lazyComponent } from '../../utils/lazy-component';
+
+const HashGeneratorView = lazyComponent(() => import('./m4-4-crypto-ui').then((m) => m.HashGeneratorView));
+const JwtDecoderView = lazyComponent(() => import('./m4-4-crypto-ui').then((m) => m.JwtDecoderView));
+const JwtGeneratorView = lazyComponent(() => import('./m4-4-crypto-ui').then((m) => m.JwtGeneratorView));
+const NanoidGeneratorView = lazyComponent(() => import('./m4-4-ids-ui').then((m) => m.NanoidGeneratorView));
+const TimestampConverterView = lazyComponent(() => import('./m4-4-ids-ui').then((m) => m.TimestampConverterView));
+const UuidGeneratorView = lazyComponent(() => import('./m4-4-ids-ui').then((m) => m.UuidGeneratorView));
+const ConventionalCommitView = lazyComponent(() => import('./m4-4-git-ui').then((m) => m.ConventionalCommitView));
+const DiffCheckerView = lazyComponent(() => import('./m4-4-git-ui').then((m) => m.DiffCheckerView));
+const GitBranchNameView = lazyComponent(() => import('./m4-4-git-ui').then((m) => m.GitBranchNameView));
+const GitCommandsView = lazyComponent(() => import('./m4-4-git-ui').then((m) => m.GitCommandsView));
+const GitignoreGeneratorView = lazyComponent(() => import('./m4-4-git-ui').then((m) => m.GitignoreGeneratorView));
+const RegexEscapeView = lazyComponent(() => import('./m4-4-regex-lib-ui').then((m) => m.RegexEscapeView));
+const RegexLibraryView = lazyComponent(() => import('./m4-4-regex-lib-ui').then((m) => m.RegexLibraryView));
+const RegexMatchExtractorView = lazyComponent(() => import('./m4-4-regex-ui').then((m) => m.RegexMatchExtractorView));
+const RegexSplitterView = lazyComponent(() => import('./m4-4-regex-ui').then((m) => m.RegexSplitterView));
+const RegexTesterView = lazyComponent(() => import('./m4-4-regex-ui').then((m) => m.RegexTesterView));
+const ChmodCalculatorView = lazyComponent(() => import('./m4-4-sys-ui').then((m) => m.ChmodCalculatorView));
+const CronHelperView = lazyComponent(() => import('./m4-4-sys-ui').then((m) => m.CronHelperView));
+const SemverCalculatorView = lazyComponent(() => import('./m4-4-sys-ui').then((m) => m.SemverCalculatorView));
+const SemverParserView = lazyComponent(() => import('./m4-4-sys-ui').then((m) => m.SemverParserView));
 
 export default function BatchM44Ui(props: ToolComponentProps) {
   switch (props.tool.slug) {

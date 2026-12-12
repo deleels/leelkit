@@ -62,11 +62,11 @@ test('M13.1 MV3 Chrome extension loads unpacked, runs sandboxed playground, cold
       }
     });
 
-    // 1. Home dashboard renders with LeelKit & 548+
+    // 1. Home dashboard renders with LeelKit & 100+
     await page.goto(`${extOrigin}/index.html`);
     await expect(page.locator('h1')).toBeVisible();
     await expect(page.getByText(/LeelKit/).first()).toBeVisible();
-    await expect(page.getByText('548+', { exact: true }).first()).toBeVisible();
+    await expect(page.getByText('100+', { exact: true }).first()).toBeVisible();
 
     // 2. JavaScript Playground runs inside sandboxed playground.html with no chrome.runtime access
     await page.goto(`${extOrigin}/index.html#/tools/javascript-playground/`);

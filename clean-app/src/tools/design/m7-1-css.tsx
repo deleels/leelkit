@@ -159,7 +159,7 @@ function BoxShadowPanel() {
                     Inset
                   </label>
                   {layers.length > 1 && (
-                    <button type="button" onClick={() => setLayers((p) => p.filter((_, i) => i !== idx))} className="text-xs font-bold text-[var(--accent-coral)] cursor-pointer">
+                    <button type="button" onClick={() => setLayers((p) => p.filter((_, i) => i !== idx))} className="text-xs font-bold text-[var(--danger-text)] cursor-pointer">
                       Remove
                     </button>
                   )}

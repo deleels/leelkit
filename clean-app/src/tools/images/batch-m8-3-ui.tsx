@@ -1,24 +1,22 @@
 import type { ToolComponentProps } from '../../types/tool';
-import {
-  ImageBorderTool,
-  ImageWatermarkTool,
-  MultiImageStitchTool
-} from './m8-3-border-stitch';
-import { IconPackGeneratorTool, TextFaviconTool } from './m8-3-icons-meta';
-import {
-  ImageMetadataTool,
-  ImageToAsciiTool,
-  PlaceholderImageTool,
-  RemoveMetadataTool
-} from './m8-3-meta-ascii';
-import { MockupStudioTool } from './m8-3-mockups';
-import {
-  AddCaptionTool,
-  AddTextToImageTool,
-  MemeGeneratorTool
-} from './m8-3-overlays-stitch';
-import { PhotoEditorTool } from './m8-3-photo-redact';
-import { ImageCompareTool, ImageRedactTool } from './m8-3-redact-compare';
+import { lazyComponent } from '../../utils/lazy-component';
+
+const ImageBorderTool = lazyComponent(() => import('./m8-3-border-stitch').then((m) => m.ImageBorderTool));
+const ImageWatermarkTool = lazyComponent(() => import('./m8-3-border-stitch').then((m) => m.ImageWatermarkTool));
+const MultiImageStitchTool = lazyComponent(() => import('./m8-3-border-stitch').then((m) => m.MultiImageStitchTool));
+const IconPackGeneratorTool = lazyComponent(() => import('./m8-3-icons-meta').then((m) => m.IconPackGeneratorTool));
+const TextFaviconTool = lazyComponent(() => import('./m8-3-icons-meta').then((m) => m.TextFaviconTool));
+const ImageMetadataTool = lazyComponent(() => import('./m8-3-meta-ascii').then((m) => m.ImageMetadataTool));
+const ImageToAsciiTool = lazyComponent(() => import('./m8-3-meta-ascii').then((m) => m.ImageToAsciiTool));
+const PlaceholderImageTool = lazyComponent(() => import('./m8-3-meta-ascii').then((m) => m.PlaceholderImageTool));
+const RemoveMetadataTool = lazyComponent(() => import('./m8-3-meta-ascii').then((m) => m.RemoveMetadataTool));
+const MockupStudioTool = lazyComponent(() => import('./m8-3-mockups').then((m) => m.MockupStudioTool));
+const AddCaptionTool = lazyComponent(() => import('./m8-3-overlays-stitch').then((m) => m.AddCaptionTool));
+const AddTextToImageTool = lazyComponent(() => import('./m8-3-overlays-stitch').then((m) => m.AddTextToImageTool));
+const MemeGeneratorTool = lazyComponent(() => import('./m8-3-overlays-stitch').then((m) => m.MemeGeneratorTool));
+const PhotoEditorTool = lazyComponent(() => import('./m8-3-photo-redact').then((m) => m.PhotoEditorTool));
+const ImageCompareTool = lazyComponent(() => import('./m8-3-redact-compare').then((m) => m.ImageCompareTool));
+const ImageRedactTool = lazyComponent(() => import('./m8-3-redact-compare').then((m) => m.ImageRedactTool));
 
 export default function BatchM83Ui({
   tool,

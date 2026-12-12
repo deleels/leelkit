@@ -1,35 +1,29 @@
 import type { ToolComponentProps } from '../../types/tool';
-import {
-  AudioFadeTool,
-  AudioJoinerTool,
-  AudioTrimmerTool,
-  AudioVolumeTool
-} from './m10-1-editors-a';
-import {
-  NormalizeAudioTool,
-  RemoveSilenceTool,
-  ReverseAudioTool,
-  StereoToMonoTool
-} from './m10-1-editors-b';
-import {
-  AudioConverterTool,
-  AudioInspectorTool,
-  AudioPitchTool,
-  AudioSpectrogramTool,
-  AudioSpeedTool,
-  AudioTempoTool,
-  AudioWaveformTool,
-  ExtractAudioTool,
-  VoiceRecorderTool
-} from './m10-1-convert-inspect';
-import {
-  BinauralBeatsTool,
-  DtmfGeneratorTool,
-  FrequencySweepTool,
-  MetronomeTool,
-  NoiseGeneratorTool,
-  ToneGeneratorTool
-} from './m10-1-synth';
+import { lazyComponent } from '../../utils/lazy-component';
+
+const AudioFadeTool = lazyComponent(() => import('./m10-1-editors-a').then((m) => m.AudioFadeTool));
+const AudioJoinerTool = lazyComponent(() => import('./m10-1-editors-a').then((m) => m.AudioJoinerTool));
+const AudioTrimmerTool = lazyComponent(() => import('./m10-1-editors-a').then((m) => m.AudioTrimmerTool));
+const AudioVolumeTool = lazyComponent(() => import('./m10-1-editors-a').then((m) => m.AudioVolumeTool));
+const NormalizeAudioTool = lazyComponent(() => import('./m10-1-editors-b').then((m) => m.NormalizeAudioTool));
+const RemoveSilenceTool = lazyComponent(() => import('./m10-1-editors-b').then((m) => m.RemoveSilenceTool));
+const ReverseAudioTool = lazyComponent(() => import('./m10-1-editors-b').then((m) => m.ReverseAudioTool));
+const StereoToMonoTool = lazyComponent(() => import('./m10-1-editors-b').then((m) => m.StereoToMonoTool));
+const AudioConverterTool = lazyComponent(() => import('./m10-1-convert-inspect').then((m) => m.AudioConverterTool));
+const AudioInspectorTool = lazyComponent(() => import('./m10-1-convert-inspect').then((m) => m.AudioInspectorTool));
+const AudioPitchTool = lazyComponent(() => import('./m10-1-convert-inspect').then((m) => m.AudioPitchTool));
+const AudioSpectrogramTool = lazyComponent(() => import('./m10-1-convert-inspect').then((m) => m.AudioSpectrogramTool));
+const AudioSpeedTool = lazyComponent(() => import('./m10-1-convert-inspect').then((m) => m.AudioSpeedTool));
+const AudioTempoTool = lazyComponent(() => import('./m10-1-convert-inspect').then((m) => m.AudioTempoTool));
+const AudioWaveformTool = lazyComponent(() => import('./m10-1-convert-inspect').then((m) => m.AudioWaveformTool));
+const ExtractAudioTool = lazyComponent(() => import('./m10-1-convert-inspect').then((m) => m.ExtractAudioTool));
+const VoiceRecorderTool = lazyComponent(() => import('./m10-1-convert-inspect').then((m) => m.VoiceRecorderTool));
+const BinauralBeatsTool = lazyComponent(() => import('./m10-1-synth').then((m) => m.BinauralBeatsTool));
+const DtmfGeneratorTool = lazyComponent(() => import('./m10-1-synth').then((m) => m.DtmfGeneratorTool));
+const FrequencySweepTool = lazyComponent(() => import('./m10-1-synth').then((m) => m.FrequencySweepTool));
+const MetronomeTool = lazyComponent(() => import('./m10-1-synth').then((m) => m.MetronomeTool));
+const NoiseGeneratorTool = lazyComponent(() => import('./m10-1-synth').then((m) => m.NoiseGeneratorTool));
+const ToneGeneratorTool = lazyComponent(() => import('./m10-1-synth').then((m) => m.ToneGeneratorTool));
 
 export default function BatchM101Ui({
   tool,

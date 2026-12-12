@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
 import m33Tools from '../../src/tools/text/batch-m3-3';
 import m33Locale from '../../src/i18n/tools/m3_3.json';
 import {
@@ -8,19 +8,16 @@ import {
   computeTextDiff,
   convertHtmlToMarkdown,
   convertSmartQuotes,
-  exportLatexProjectZip,
-  extractLatexOutline,
   extractMarkdownLinks,
   findAndReplace,
   formatMarkdown,
   generateLoremIpsum,
   generateMarkdownToc,
-  getBusyTexConfig,
-  parseTexDiagnostics,
   removeDuplicateLines,
   removeEmptyLines,
   removeExtraSpaces,
   renderKatexMath,
+  preloadKatex,
   renderMarkdownToSanitizedHtml,
   reverseLines,
   sanitizeHtml,
@@ -30,6 +27,12 @@ import {
   trimWhitespace,
   validateSafeRegex
 } from '../../src/engines/markdown-latex';
+import {
+  exportLatexProjectZip,
+  extractLatexOutline,
+  getBusyTexConfig,
+  parseTexDiagnostics
+} from '../../src/engines/latex';
 
 const EXPECTED_SLUGS = [
   'find-replace',
@@ -56,6 +59,11 @@ const EXPECTED_SLUGS = [
   'markdown-to-html',
   'markdown-toc'
 ];
+
+
+beforeAll(async () => {
+  await preloadKatex();
+});
 
 describe('M3.3 Tool Manifest & Locale Metadata', () => {
   it('registers all 23 M3.3 tools in text category with i18n entries', () => {
@@ -217,5 +225,35 @@ describe('M3.3 KaTeX & MV3-Safe BusyTeX Configuration', () => {
     const serialized = JSON.stringify(cfg);
     expect(serialized).not.toContain('blob:');
     expect(serialized).not.toContain('packages.siglum.org');
+  });
+});
+
+describe('LaTeX syntax highlighting', () => {
+  it('treats escaped symbols as commands so \\% does not start a comment', async () => {
+    const { tokenizeLatexLine } = await import('../../src/engines/latex');
+    const tokens = tokenizeLatexLine('100\\% done % real comment');
+    expect(tokens.find((t) => t.text === '\\%')?.kind).toBe('command');
+    expect(tokens.find((t) => t.kind === 'comment')?.text).toBe('% real comment');
+    expect(tokenizeLatexLine('a \\\\ b').find((t) => t.text === '\\\\')?.kind).toBe('command');
+  });
+});
+
+describe('LaTeX online packages', () => {
+  it('stays offline by default and uses packages.siglum.org only when allowed', async () => {
+    const { getBusyTexConfig, SIGLUM_RELEASE_URL } = await import('../../src/engines/latex');
+    const offline = getBusyTexConfig();
+    expect(offline.enableCtan).toBe(false);
+    expect(offline.ctanProxyUrl).toBeNull();
+    const online = getBusyTexConfig(true);
+    expect(online.enableCtan).toBe(true);
+    expect(online.ctanProxyUrl).toBe(SIGLUM_RELEASE_URL);
+    expect(online.xzwasmUrl).toMatch(/\/tex\/xzwasm\.js$/);
+  });
+
+  it('lists the files a failed compile could not find', async () => {
+    const { findMissingTexFiles } = await import('../../src/engines/latex');
+    const log = "! LaTeX Error: File `tikz.sty' not found.\n! LaTeX Error: File `siunitx.sty' not found.\n! LaTeX Error: File `tikz.sty' not found.";
+    expect(findMissingTexFiles(log)).toEqual(['tikz.sty', 'siunitx.sty']);
+    expect(findMissingTexFiles('Output written on main.pdf')).toEqual([]);
   });
 });

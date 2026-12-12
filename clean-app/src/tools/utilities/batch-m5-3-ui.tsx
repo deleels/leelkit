@@ -4,11 +4,13 @@ import type { ToolComponentProps } from '../../types/tool';
 import { useToolShell } from '../../components/shell/ToolShell';
 import { M53_TOOL_SPECS } from '../../engines/finance-calculators';
 import type { ToolResultMeta } from './batch-m5-3-schedule';
-import { BatchM53LoansPanel } from './batch-m5-3-loans-ui';
 import { BatchM53GrowthPanel, type GrowthMode } from './batch-m5-3-growth-ui';
 import { BatchM53RatesPanel, type RatesMode } from './batch-m5-3-rates-ui';
 import { BatchM53EverydayPanel, type EverydayMode } from './batch-m5-3-everyday-ui';
 import { BatchM53BillsPanel, type BillsMode } from './batch-m5-3-bills-ui';
+import { lazyComponent } from '../../utils/lazy-component';
+
+const BatchM53LoansPanel = lazyComponent(() => import('./batch-m5-3-loans-ui').then((m) => m.BatchM53LoansPanel));
 
 const CURRENCY_SYMBOLS = [
   { symbol: '$', label: '$ USD' },

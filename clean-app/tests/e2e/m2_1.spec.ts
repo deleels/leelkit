@@ -54,7 +54,7 @@ test('M2.1 verifies all 17 non-tool routes, Cmd+K search, theme persistence, RTL
   await page.goto('/');
   await expect(page.getByRole('heading', { name: /EVERYTHING YOU NEED/i })).toBeVisible();
   await expect(page.getByText('DROP ANYTHING', { exact: true })).toBeVisible();
-  await expect(page.getByText('548+', { exact: true })).toBeVisible();
+  await expect(page.getByText('100+', { exact: true })).toBeVisible();
 
   // 3. Verify Command Palette (Ctrl+K / Cmd+K) opens, filters, and navigates
   await page.keyboard.press('Control+k');
@@ -87,17 +87,17 @@ test('M2.1 verifies all 17 non-tool routes, Cmd+K search, theme persistence, RTL
     localStorage.setItem('tb_favorites', JSON.stringify(['json-formatter']));
   });
 
-  await page.getByLabel('Select language').selectOption('ar');
-  await expect(page.locator('html')).toHaveAttribute('lang', 'ar');
-  await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
+  await page.getByLabel('Select language').selectOption('id');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'id');
+  await expect(page.locator('html')).toHaveAttribute('dir', 'ltr');
 
   const overflow = await page.evaluate(
     () => document.documentElement.scrollWidth > window.innerWidth
   );
   expect(overflow).toBe(false);
 
-  // Switch back to English (the label is now in Arabic) and verify SW offline reload retains dark theme & favorites
-  await page.getByLabel('اختر اللغة').selectOption('en');
+  // Switch back to English (the label is now in Indonesian) and verify SW offline reload retains dark theme & favorites
+  await page.getByLabel('Pilih bahasa').selectOption('en');
   await page.evaluate(async () => {
     if ('serviceWorker' in navigator) {
       await navigator.serviceWorker.ready;

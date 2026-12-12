@@ -1,6 +1,6 @@
 # LeelKit
 
-LeelKit is a set of 549 browser tools for images, PDFs, data, code, files, audio, video, security and LaTeX. Every tool runs inside the browser tab. Files never leave the device, and the app has no accounts, ads or analytics.
+LeelKit is a set of 118 browser tools for images, PDFs, data, code, files, audio, video, security and LaTeX. Most tools have several modes, 549 in total, such as the PNG to JPG and WebP to PNG modes of the image format converter. Every tool runs inside the browser tab. Files never leave the device, and the app has no accounts, ads or analytics.
 
 LeelKit builds two targets from one codebase in `clean-app/`:
 
@@ -24,7 +24,19 @@ LeelKit builds two targets from one codebase in `clean-app/`:
 | Security | AES-256-GCM encryption with PBKDF2-SHA256, RSA/ECDSA/Ed25519/SSH key generators, TOTP, password generator |
 | Social | Platform-sized graphic makers, caption formatters, thread splitter |
 
-The interface has 22 languages. Arabic and Urdu switch the layout to right to left.
+The interface is in English and Indonesian.
+
+## How tools and modes are organized
+
+Each slug in a batch file under `clean-app/src/tools/<category>/batch-m*.ts` is a mode. `clean-app/src/tools/groups.ts` joins modes that work on the same input into one tool. For example, the JSON Studio tool holds JSON formatting, validation, minifying, diffing and conversion, which used to be split across the Data and Developer categories.
+
+- The sidebar, home page, category pages and search list tools, not modes.
+- A tool page shows a tab for each mode. Each mode renders its own component.
+- Every mode keeps its URL, so `/tools/png-to-jpg/` opens the image format converter with the PNG to JPG tab selected.
+- Search matches mode names and keywords, and opens the matching tab.
+- Favorites and recent tools saved under a mode slug move to the tool that holds the mode.
+- To add a mode to a tool, register the slug in a batch file and add it to the tool's `modes` list in `groups.ts`. A slug in no group is a tool on its own.
+- A group whose parent mode's name is too narrow has its own name and description under `toolGroups` in `en.json` and `id.json`.
 
 ## Build and run
 
@@ -76,7 +88,7 @@ npm run test:unit
 npm run test:e2e
 ```
 
-`check:progress` confirms every tool in `specs/routes.json` is registered. `check:i18n` confirms all 22 locale files have the same keys and placeholders. The unit test for the TeX worker needs `npm run build:web` or `npm run stage:tex` first.
+`check:progress` confirms every slug in `specs/routes.json` is registered, every mode in `groups.ts` exists, and no mode is in two groups. `check:i18n` confirms the Indonesian locale file has the same keys and placeholders as English. The unit test for the TeX worker needs `npm run build:web` or `npm run stage:tex` first.
 
 ## Deploy to GitHub Pages
 

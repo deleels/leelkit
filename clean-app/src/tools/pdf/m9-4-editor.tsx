@@ -826,7 +826,7 @@ export function PdfOverlayStudioTool({
                         type="button"
                         aria-label={`Delete annotation ${idx + 1}`}
                         onClick={() => commitState(items.filter((x) => x.id !== it.id))}
-                        className="p-0.5 hover:text-[var(--accent-coral)] cursor-pointer"
+                        className="p-0.5 hover:text-[var(--danger-text)] cursor-pointer"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>

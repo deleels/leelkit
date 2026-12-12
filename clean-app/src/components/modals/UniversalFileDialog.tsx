@@ -7,7 +7,7 @@ import {
   matchToolsForFile,
   setPendingHandoff
 } from '../../state/file-handoff';
-import { getAllTools, getCategoryMeta } from '../../tools/registry';
+import { getAllModeDefinitions, getCategoryMeta } from '../../tools/registry';
 
 export interface UniversalFileDialogProps {
   open: boolean;
@@ -34,7 +34,7 @@ export function UniversalFileDialog({
   onSelectFile,
   onNavigate
 }: UniversalFileDialogProps) {
-  const { t, toolMeta } = useT();
+  const { t, modeMeta } = useT();
   const dialogRef = useRef<HTMLDialogElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const [detected, setDetected] = useState<FileDetectionResult | null>(null);
@@ -65,7 +65,7 @@ export function UniversalFileDialog({
 
   const suggestions = useMemo(() => {
     if (!detected) return [];
-    return matchToolsForFile(detected, getAllTools());
+    return matchToolsForFile(detected, getAllModeDefinitions());
   }, [detected]);
 
   const handleOpenInTool = (slug: string) => {
@@ -199,7 +199,7 @@ export function UniversalFileDialog({
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                   {suggestions.map((item) => {
                     const catMeta = getCategoryMeta(item.category as never);
-                    const meta = toolMeta(item.slug);
+                    const meta = modeMeta(item.slug);
                     return (
                       <button
                         key={item.slug}

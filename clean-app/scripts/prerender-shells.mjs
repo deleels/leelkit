@@ -28,7 +28,6 @@ const template = fs.readFileSync(path.join(distDir, 'index.html'), 'utf8');
 const routes = JSON.parse(fs.readFileSync(path.join(rootDir, 'specs', 'routes.json'), 'utf8'));
 const extraLocales = JSON.parse(fs.readFileSync(path.join(rootDir, 'specs', 'locales.json'), 'utf8'));
 const allLocales = ['en', ...extraLocales];
-const RTL_LOCALES = new Set(['ar', 'ur']);
 
 function loadEnglishToolMeta() {
   const toolsDir = path.join(rootDir, 'src', 'i18n', 'tools');
@@ -83,7 +82,7 @@ function getMetaForRoute(route, locale) {
   const dict = dicts[locale] || dicts.en;
   if (route === '/') {
     return {
-      title: dict?.meta?.homeTitle || 'LeelKit — 548+ Free Offline Browser Tools',
+      title: dict?.meta?.homeTitle || 'LeelKit — 100+ Free Offline Browser Tools',
       description:
         dict?.meta?.homeDescription ||
         'Images, PDFs, data, code, files, and LaTeX processed 100% locally in your browser. Zero uploads, zero tracking.'
@@ -109,7 +108,7 @@ function getMetaForRoute(route, locale) {
     titleCaseSlug(pageKey);
   return {
     title: `${label} — LeelKit`,
-    description: `${label} on LeelKit — 548+ private, 100% offline browser tools.`
+    description: `${label} on LeelKit — 100+ private, 100% offline browser tools.`
   };
 }
 
@@ -123,7 +122,7 @@ function buildHreflangs(route) {
 }
 
 function renderShellHtml(route, locale) {
-  const dir = RTL_LOCALES.has(locale) ? 'rtl' : 'ltr';
+  const dir = 'ltr';
   const localizedPath = locale === 'en' ? route : `/${locale}${route}`;
   const canonicalUrl = `${SITE_ORIGIN}${localizedPath}`;
   const { title, description } = getMetaForRoute(route, locale);
@@ -216,10 +215,38 @@ self.addEventListener('install', (event) => {
   );
 });
 
+// Files under assets/ have a content hash in their name, so a copy cached by an older version is
+// still correct. Move the ones this version still uses into the new cache before deleting old
+// caches, so an update keeps the user's offline download and does not fetch unchanged files again.
+const ASSET_PREFIX = BASE + 'assets/';
+const FULL_URL_SET = new Set(FULL_URLS);
+
+async function carryOverAssets(oldKeys) {
+  const cache = await caches.open(CACHE_NAME);
+  for (const key of oldKeys) {
+    const old = await caches.open(key);
+    for (const req of await old.keys()) {
+      const pathname = new URL(req.url).pathname;
+      if (!pathname.startsWith(ASSET_PREFIX) || !FULL_URL_SET.has(pathname)) continue;
+      if (await cache.match(req, { ignoreVary: true })) continue;
+      const res = await old.match(req, { ignoreVary: true });
+      if (res) await cache.put(req, res);
+    }
+  }
+}
+
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))))
+      .then(async (keys) => {
+        const oldKeys = keys.filter((k) => k !== CACHE_NAME && k.startsWith('leelkit-'));
+        try {
+          await carryOverAssets(oldKeys);
+        } catch {
+          // Carrying files over is an optimization. The worker fetches anything missing.
+        }
+        await Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)));
+      })
       .then(() => self.clients.claim())
   );
 });

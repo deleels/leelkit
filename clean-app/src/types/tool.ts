@@ -14,29 +14,7 @@ export type CategoryId =
   | 'security'
   | 'social';
 
-export type LocaleCode =
-  | 'en'
-  | 'zh'
-  | 'ja'
-  | 'es'
-  | 'fr'
-  | 'de'
-  | 'hi'
-  | 'pt'
-  | 'ru'
-  | 'te'
-  | 'ta'
-  | 'pl'
-  | 'nl'
-  | 'kn'
-  | 'vi'
-  | 'id'
-  | 'ur'
-  | 'bho'
-  | 'mai'
-  | 'ko'
-  | 'bn'
-  | 'ar';
+export type LocaleCode = 'en' | 'id';
 
 export type ThemeMode = 'light' | 'dark' | 'system';
 
@@ -92,6 +70,11 @@ export interface ToolDefinition {
   accepts?: FileAcceptSpec;
   keywords: string[];
   featured?: boolean;
+  /**
+   * Set on a tool that groups several modes (see src/tools/groups.ts): the member slugs in tab order.
+   * Each member keeps its own definition, which getModeDefinition returns.
+   */
+  modes?: readonly string[];
   load: () => Promise<{ default: ComponentType<ToolComponentProps> }>;
 }
 

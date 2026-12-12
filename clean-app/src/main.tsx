@@ -1,6 +1,4 @@
-import '@fontsource-variable/space-grotesk';
-import '@fontsource-variable/jetbrains-mono';
-import '@fontsource-variable/noto-sans';
+import './styles/fonts.css';
 import './styles/tokens.css';
 
 import { StrictMode } from 'react';

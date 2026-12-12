@@ -1,10 +1,12 @@
 import type { ToolComponentProps } from '../../types/tool';
-import { ColorScienceSuite } from './m7-1-color';
-import { CssGeneratorsSuite } from './m7-1-css';
-import { BackgroundsSuite } from './m7-1-backgrounds';
-import { TypeLayoutSuite } from './m7-1-type-layout';
-import { FontsSuite } from './m7-1-fonts';
-import { SvgSuite } from './m7-1-svg';
+import { lazyComponent } from '../../utils/lazy-component';
+
+const ColorScienceSuite = lazyComponent(() => import('./m7-1-color').then((m) => m.ColorScienceSuite));
+const CssGeneratorsSuite = lazyComponent(() => import('./m7-1-css').then((m) => m.CssGeneratorsSuite));
+const BackgroundsSuite = lazyComponent(() => import('./m7-1-backgrounds').then((m) => m.BackgroundsSuite));
+const TypeLayoutSuite = lazyComponent(() => import('./m7-1-type-layout').then((m) => m.TypeLayoutSuite));
+const FontsSuite = lazyComponent(() => import('./m7-1-fonts').then((m) => m.FontsSuite));
+const SvgSuite = lazyComponent(() => import('./m7-1-svg').then((m) => m.SvgSuite));
 
 export default function BatchM71Ui({ tool, initialFile, onClearInitialFile }: ToolComponentProps) {
   const active = tool.slug;

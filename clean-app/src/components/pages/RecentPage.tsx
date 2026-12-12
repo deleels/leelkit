@@ -1,7 +1,7 @@
 import { ArrowRight, Clock, Trash2 } from 'lucide-react';
 import { useT } from '../../i18n';
 import { clearRecents, useRecents } from '../../state/favorites-recents';
-import { getCategoryMeta, getToolBySlug } from '../../tools/registry';
+import { getCategoryMeta, getToolBySlug, prefetchTool } from '../../tools/registry';
 import { CategoryIcon } from '../layout/Icons';
 
 export interface RecentPageProps {
@@ -51,6 +51,8 @@ export function RecentPage({ onNavigate }: RecentPageProps) {
               <button
                 key={entry.slug}
                 type="button"
+                onMouseEnter={() => prefetchTool(entry.slug)}
+                onFocus={() => prefetchTool(entry.slug)}
                 onClick={() => onNavigate(`/tools/${entry.slug}/`)}
                 className="p-4 text-start bg-[var(--surface)] jk-tactile cursor-pointer space-y-2"
                 style={{ borderRadius: 'var(--radius-md)' }}
