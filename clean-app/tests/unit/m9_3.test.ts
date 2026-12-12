@@ -254,15 +254,15 @@ describe('pdf-inspect-crypto engine', () => {
         });
       }
     });
-    // 300 pt drawn at 150 DPI = 625 px.
-    expect(rendered).toEqual([{ w: 625, h: 625 }]);
+    // Recommended caps images at 300 DPI: 300 pt is 1250 px, so the 800 px image keeps its size.
+    expect(rendered).toEqual([{ w: 800, h: 800 }]);
     expect(res.imagesFound).toBe(2);
     expect(res.imagesRecompressed).toBe(1);
     expect(res.skipped).toEqual({ bilevel: 1 });
     const out = await PDFDocument.load(res.bytes);
     const dict = (out.context.lookup(sep) as PDFRawStream).dict;
     expect(dict.get(PDFName.of('ColorSpace'))).toBe(PDFName.of('DeviceRGB'));
-    expect((dict.get(PDFName.of('Width')) as PDFNumber).asNumber()).toBe(625);
+    expect((dict.get(PDFName.of('Width')) as PDFNumber).asNumber()).toBe(800);
   });
 
   it('reverses PNG predictors for Flate images', () => {

@@ -26,6 +26,8 @@ export interface EngineOptions {
   quality?: number;
   grayscale?: boolean;
   cleanup?: CleanupOptions;
+  /** Overrides the level's quality search target; ignored when quality is given. */
+  targetPsnr?: number;
   /** Overrides the level's CMYK settings. */
   cmyk?: LevelSettings['cmyk'];
   pageRenderer?: PageRenderer;
@@ -90,6 +92,9 @@ export async function compressDocument(pdfBytes: Uint8Array, options: EngineOpti
     paletteFloor: level.paletteFloor,
     grayscale: options.grayscale,
     cmyk: options.cmyk ?? level.cmyk,
+    targetPsnr: options.quality !== undefined ? undefined : options.targetPsnr ?? level.targetPsnr,
+    qualityRange: level.qualityRange,
+    maskPsnr: level.maskPsnr,
     pageRenderer: options.pageRenderer,
     onProgress: (d, t) => options.onProgress?.('images', d, t)
   });

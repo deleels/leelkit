@@ -359,8 +359,8 @@ export function PdfChangePasswordTool({ initialFile, onClearInitialFile }: PdfTo
 }
 
 const COMPRESS_PRESETS: ReadonlyArray<readonly [CompressPreset, string, string]> = [
-  ['ebook', 'Recommended', 'Re-encodes photos with mozjpeg and recodes black-and-white scans as JBIG2. Subsets fonts. Text stays sharp and selectable.'],
-  ['screen', 'Strong', 'Like Recommended, with lower image resolution and stronger JPEG compression. Best for sharing on screen.'],
+  ['ebook', 'Recommended', 'Keeps images up to 300 DPI and picks each image\'s JPEG quality to meet a fixed quality target. Recodes black-and-white scans as JBIG2 and subsets fonts. Text stays selectable.'],
+  ['screen', 'Strong', 'Shrinks images to 100 DPI with a lower quality target. Best for sharing on screen.'],
   ['lossless', 'Lossless', 'Every page looks exactly the same. Subsets fonts, recodes scans and PNG-style images without loss, and rewrites the file compactly.'],
   ['flatten', 'Flatten pages', 'Turns each page into one image. Smallest for scans, but text is no longer selectable.']
 ];
@@ -383,7 +383,8 @@ export function PdfCompressTool({ initialFile, onClearInitialFile }: PdfToolProp
   const { busy, run } = useAsyncOp(pdf);
   const [preset, setPreset] = useState<CompressPreset>('ebook');
   const [dpi, setDpi] = useState(COMPRESS_PRESET_DEFAULTS.ebook.dpi);
-  const [quality, setQuality] = useState(COMPRESS_PRESET_DEFAULTS.ebook.jpegQuality);
+  // null = Auto: the engine picks each image's JPEG quality from a target PSNR.
+  const [quality, setQuality] = useState<number | null>(null);
   const [pruneMetadata, setPruneMetadata] = useState(false);
   const [progress, setProgress] = useState('');
   const [result, setResult] = useState<CompressPdfResult | null>(null);
@@ -393,7 +394,7 @@ export function PdfCompressTool({ initialFile, onClearInitialFile }: PdfToolProp
     setPreset(next);
     if (next !== 'lossless') {
       setDpi(COMPRESS_PRESET_DEFAULTS[next].dpi);
-      setQuality(COMPRESS_PRESET_DEFAULTS[next].jpegQuality);
+      setQuality(next === 'flatten' ? COMPRESS_PRESET_DEFAULTS.flatten.jpegQuality : null);
     }
   };
   const outName = deriveName(pdf.fileName, 'compressed');
@@ -445,8 +446,16 @@ export function PdfCompressTool({ initialFile, onClearInitialFile }: PdfToolProp
                 <input type="range" min={48} max={300} step={6} value={dpi} onChange={(e) => setDpi(Number(e.target.value))} className="w-full accent-[#111111]" />
               </label>
               <label className="space-y-1 text-xs font-bold">
-                <div className="flex justify-between font-mono-jk"><span>JPEG Quality</span><span>{Math.round(quality * 100)}%</span></div>
-                <input type="range" min={0.3} max={0.95} step={0.05} value={quality} onChange={(e) => setQuality(Number(e.target.value))} className="w-full accent-[#111111]" />
+                <div className="flex justify-between font-mono-jk">
+                  <span>JPEG Quality</span>
+                  <span>
+                    {quality === null ? 'Auto' : `${Math.round(quality * 100)}%`}
+                    {quality !== null && preset !== 'flatten' && (
+                      <button type="button" onClick={() => setQuality(null)} className="ml-2 underline cursor-pointer">Auto</button>
+                    )}
+                  </span>
+                </div>
+                <input type="range" min={0.1} max={0.95} step={0.05} value={quality ?? COMPRESS_PRESET_DEFAULTS[preset].jpegQuality} onChange={(e) => setQuality(Number(e.target.value))} aria-label="JPEG quality" className="w-full accent-[#111111]" />
               </label>
             </div>
           )}
@@ -461,7 +470,7 @@ export function PdfCompressTool({ initialFile, onClearInitialFile }: PdfToolProp
               void run(
                 () => compressPdf(pdf.bytes!, preset, {
                   dpi,
-                  jpegQuality: quality,
+                  jpegQuality: quality ?? undefined,
                   cleanup: { metadata: pruneMetadata },
                   onProgress: (done, total, stage) => setProgress(progressLabel(stage, unit, done, total))
                 }),
