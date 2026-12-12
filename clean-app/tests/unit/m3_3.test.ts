@@ -227,3 +227,13 @@ describe('M3.3 KaTeX & MV3-Safe BusyTeX Configuration', () => {
     expect(serialized).not.toContain('packages.siglum.org');
   });
 });
+
+describe('LaTeX syntax highlighting', () => {
+  it('treats escaped symbols as commands so \\% does not start a comment', async () => {
+    const { tokenizeLatexLine } = await import('../../src/engines/latex');
+    const tokens = tokenizeLatexLine('100\\% done % real comment');
+    expect(tokens.find((t) => t.text === '\\%')?.kind).toBe('command');
+    expect(tokens.find((t) => t.kind === 'comment')?.text).toBe('% real comment');
+    expect(tokenizeLatexLine('a \\\\ b').find((t) => t.text === '\\\\')?.kind).toBe('command');
+  });
+});

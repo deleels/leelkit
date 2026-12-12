@@ -255,7 +255,8 @@ export interface LatexHighlightToken {
 }
 
 export function tokenizeLatexLine(line: string): LatexHighlightToken[] {
-  const tokenRe = /(%.*$)|(\\[a-zA-Z@]+\*?)|(\$[^$\n]*\$)|([{}[\]])/g;
+  // Group 2 also matches escaped symbols such as \% \$ \{ and \\, so \% does not start a comment.
+  const tokenRe = /(%.*$)|(\\[a-zA-Z@]+\*?|\\[^a-zA-Z@\s])|(\$[^$\n]*\$)|([{}[\]])/g;
   const tokens: LatexHighlightToken[] = [];
   let last = 0;
   let m: RegExpExecArray | null;
@@ -330,29 +331,38 @@ export async function renderPdfBytesToContainer(
     standardFontDataUrl: resolveAssetUrl('/pdfjs/standard_fonts/')
   }).promise;
 
-  if (isCancelled()) {
-    await pdfDoc.destroy();
-    return 0;
-  }
-
-  for (let pageNum = 1; pageNum <= pdfDoc.numPages; pageNum++) {
-    const page = await pdfDoc.getPage(pageNum);
-    if (isCancelled()) break;
-    const viewport = page.getViewport({ scale: 1.35 * zoom });
-    const canvas = document.createElement('canvas');
+  try {
+    if (isCancelled()) return 0;
+    // Zoom 1 fits the page to the preview width. Pages render off screen and replace the old
+    // pages in one step, so a recompile does not blank the preview or reset its scroll position.
+    const availableWidth = Math.max(0, container.clientWidth - 12);
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    canvas.width = Math.floor(viewport.width * dpr);
-    canvas.height = Math.floor(viewport.height * dpr);
-    canvas.style.width = `${Math.floor(viewport.width)}px`;
-    canvas.style.height = `${Math.floor(viewport.height)}px`;
-    canvas.className = 'mx-auto bg-white border-2 border-[#111111] shadow-[4px_4px_0_#111111] block';
-    canvas.setAttribute('data-testid', `latex-pdf-page-${pageNum}`);
-    container.appendChild(canvas);
-    const ctx = canvas.getContext('2d');
-    if (ctx) {
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      await page.render({ canvasContext: ctx, viewport }).promise;
+    const canvases: HTMLCanvasElement[] = [];
+    for (let pageNum = 1; pageNum <= pdfDoc.numPages; pageNum++) {
+      const page = await pdfDoc.getPage(pageNum);
+      if (isCancelled()) return 0;
+      const baseWidth = page.getViewport({ scale: 1 }).width;
+      const fitScale = availableWidth > 0 ? availableWidth / baseWidth : 1.35;
+      const viewport = page.getViewport({ scale: fitScale * zoom });
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.floor(viewport.width * dpr);
+      canvas.height = Math.floor(viewport.height * dpr);
+      canvas.style.width = `${Math.floor(viewport.width)}px`;
+      canvas.style.height = `${Math.floor(viewport.height)}px`;
+      canvas.className = 'mx-auto bg-white border-2 border-[#111111] shadow-[4px_4px_0_#111111] block';
+      canvas.setAttribute('data-testid', `latex-pdf-page-${pageNum}`);
+      const ctx = canvas.getContext('2d');
+      if (ctx) {
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        await page.render({ canvasContext: ctx, viewport }).promise;
+      }
+      page.cleanup();
+      canvases.push(canvas);
     }
+    if (isCancelled()) return 0;
+    container.replaceChildren(...canvases);
+    return pdfDoc.numPages;
+  } finally {
+    await pdfDoc.destroy();
   }
-  return pdfDoc.numPages;
 }

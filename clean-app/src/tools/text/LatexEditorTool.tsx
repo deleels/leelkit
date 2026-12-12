@@ -95,11 +95,13 @@ export default function LatexEditorTool({ initialFile, onClearInitialFile }: Too
   const previewWrapRef = useRef<HTMLDivElement>(null);
   const importInputRef = useRef<HTMLInputElement>(null);
   const projectsDialogRef = useRef<HTMLDialogElement>(null);
+  const loadedFromDbRef = useRef(false);
 
   useEffect(() => {
     let alive = true;
     void idbGetAllLatexProjects().then((stored) => {
       if (!alive) return;
+      loadedFromDbRef.current = true;
       if (stored.length > 0) {
         const sorted = [...stored].sort((a, b) => b.updatedAt - a.updatedAt);
         setProjects(sorted);
@@ -130,12 +132,22 @@ export default function LatexEditorTool({ initialFile, onClearInitialFile }: Too
     setProjects((prevList) =>
       prevList.map((p) => {
         if (p.id !== project.id) return p;
-        const next = { ...updater(p), updatedAt: Date.now() };
-        void idbSaveLatexProject(next);
-        return next;
+        return { ...updater(p), updatedAt: Date.now() };
       })
     );
   }, [project.id]);
+
+  // Save the active project 600 ms after the last edit instead of on every keystroke.
+  useEffect(() => {
+    if (!loadedFromDbRef.current) return;
+    const timer = window.setTimeout(() => { void idbSaveLatexProject(project); }, 600);
+    return () => window.clearTimeout(timer);
+  }, [project]);
+  const latestProjectRef = useRef(project);
+  latestProjectRef.current = project;
+  useEffect(() => () => {
+    if (loadedFromDbRef.current) void idbSaveLatexProject(latestProjectRef.current);
+  }, []);
 
   useEffect(() => {
     if (!initialFile) return;
@@ -213,18 +225,30 @@ export default function LatexEditorTool({ initialFile, onClearInitialFile }: Too
     return () => window.clearTimeout(timer);
   }, [autoCompile, project.files, engine, handleCompile]);
 
+  // Re-render the pages when the preview width changes by more than a few pixels.
+  const [previewWidth, setPreviewWidth] = useState(0);
+  useEffect(() => {
+    const container = previewWrapRef.current;
+    if (!container || typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(([entry]) => {
+      const width = Math.round(entry.contentRect.width / 24) * 24;
+      setPreviewWidth((prev) => (prev === width ? prev : width));
+    });
+    observer.observe(container);
+    return () => observer.disconnect();
+  }, [pdfBytes !== null]);
+
   useEffect(() => {
     const container = previewWrapRef.current;
     if (!container || !pdfBytes) return;
     let cancelled = false;
-    container.innerHTML = '';
     void renderPdfBytesToContainer(container, pdfBytes, zoom, () => cancelled)
       .then((count) => { if (!cancelled && count > 0) setPageCount(count); })
       .catch((err: unknown) => {
         if (!cancelled) setProgressMsg(err instanceof Error ? err.message : 'PDF preview render error');
       });
     return () => { cancelled = true; };
-  }, [pdfBytes, zoom]);
+  }, [pdfBytes, zoom, previewWidth]);
 
   const handleNewProject = useCallback(() => {
     const id = `proj-${Date.now()}`;
