@@ -19,7 +19,7 @@
   },
   "topBar": {
     "dashboard": "DASHBOARD",
-    "searchHint": "search",
+    "searchHint": "Search",
     "openFileHint": "open a file",
     "pasteHint": "paste",
     "localPill": "LOCAL",

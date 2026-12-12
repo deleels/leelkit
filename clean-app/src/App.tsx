@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useMediaQuery } from './utils/use-media-query';
 import type { LocaleCode, ParsedRoute } from './types/tool';
 import { loadLocaleBundle, setLocale, useT } from './i18n';
 import {
@@ -123,6 +124,8 @@ export default function App() {
   const [fileNotice, setFileNotice] = useState<string | null>(null);
   const [globalDragOver, setGlobalDragOver] = useState(false);
   const [toolHeaderActions, setToolHeaderActions] = useState<ReactNode>(null);
+  // Phones have no room in the top bar for a tool's own buttons, so they go above the tool.
+  const isWideScreen = useMediaQuery('(min-width: 640px)');
 
   const hiddenFileInputRef = useRef<HTMLInputElement>(null);
 
@@ -336,14 +339,21 @@ export default function App() {
       case 'tool':
         if (activeTool) {
           return (
-            <ToolShell
-              tool={activeTool}
-              activeMode={route.slug}
-              initialFile={handoffFile}
-              onClearInitialFile={() => setHandoffFile(null)}
-              onNavigate={navigate}
-              onHeaderActionsChange={setToolHeaderActions}
-            />
+            <>
+              {!isWideScreen && toolHeaderActions ? (
+                <div className="mb-3 flex overflow-x-auto pb-1" data-testid="tool-actions-mobile">
+                  {toolHeaderActions}
+                </div>
+              ) : null}
+              <ToolShell
+                tool={activeTool}
+                activeMode={route.slug}
+                initialFile={handoffFile}
+                onClearInitialFile={() => setHandoffFile(null)}
+                onNavigate={navigate}
+                onHeaderActionsChange={setToolHeaderActions}
+              />
+            </>
           );
         }
         return (
@@ -388,7 +398,7 @@ export default function App() {
           ) : undefined
         }
         toolActionsSlot={
-          route.kind === 'tool' && activeTool ? toolHeaderActions : undefined
+          route.kind === 'tool' && activeTool && isWideScreen ? toolHeaderActions : undefined
         }
         hideFooter={route.kind === 'tool' && Boolean(activeTool)}
         onNavigate={navigate}

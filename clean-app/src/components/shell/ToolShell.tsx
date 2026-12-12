@@ -171,6 +171,16 @@ function ToolModeTabs({ tool, activeMode, onNavigate }: ToolModeTabsProps) {
   const { modeMeta, toolMeta, locale } = useT();
   const listRef = useRef<HTMLUListElement>(null);
   const modes = tool.modes ?? [];
+
+  // On phones the tabs sit in one row that scrolls sideways. Keep the active tab in view.
+  useEffect(() => {
+    const list = listRef.current;
+    const activeLink = list?.querySelector<HTMLElement>('a[aria-current="page"]');
+    if (!list || !activeLink || list.scrollWidth <= list.clientWidth) return;
+    const item = activeLink.parentElement ?? activeLink;
+    list.scrollLeft = item.offsetLeft - (list.clientWidth - item.offsetWidth) / 2;
+  }, [activeMode]);
+
   if (modes.length < 2) return null;
 
   // Each mode has its own URL, so the tabs are links in a navigation landmark.
@@ -196,11 +206,15 @@ function ToolModeTabs({ tool, activeMode, onNavigate }: ToolModeTabsProps) {
 
   return (
     <nav aria-label={toolMeta(tool.slug).name} className="mb-3 sm:mb-4">
-      <ul ref={listRef} onKeyDown={onKeyDown} className="flex flex-wrap gap-1.5">
+      <ul
+        ref={listRef}
+        onKeyDown={onKeyDown}
+        className="relative flex gap-1.5 overflow-x-auto pb-1 -mb-1 max-sm:[scrollbar-width:none] sm:flex-wrap sm:overflow-visible"
+      >
         {modes.map((slug) => {
           const active = slug === activeMode;
           return (
-            <li key={slug}>
+            <li key={slug} className="shrink-0">
               <a
                 href={withBasePath(buildRoutePath(`/tools/${slug}/`, locale))}
                 aria-current={active ? 'page' : undefined}
@@ -211,7 +225,7 @@ function ToolModeTabs({ tool, activeMode, onNavigate }: ToolModeTabsProps) {
                   event.preventDefault();
                   if (!active) onNavigate(`/tools/${slug}/`);
                 }}
-                className={`inline-block px-2.5 py-1 text-xs font-bold cursor-pointer ${
+                className={`inline-block whitespace-nowrap px-2.5 py-1 text-xs font-bold cursor-pointer ${
                   active
                     ? 'bg-[var(--accent-yellow)] text-[#111111]'
                     : 'bg-[var(--surface)] hover:bg-[var(--bg-subtle)]'

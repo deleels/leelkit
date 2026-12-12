@@ -231,7 +231,15 @@ function buildConsoleBridgeScript(runId: string, renderInDoc: boolean): string {
     postToParent({ type: 'leelkit-playground-result', runId: RUN_ID, text: text });
   };
   window.addEventListener('error', function (event) {
-    var msg = event && event.error ? serializeValue(event.error) : (event && event.message ? event.message : 'Script error');
+    var err = event && event.error;
+    var msg;
+    if (err && err.name === 'SyntaxError') {
+      // A syntax error in the user's code surfaces through the sandbox's document.write call.
+      // Show only the parser message, without that wrapper text or the sandbox stack.
+      msg = 'SyntaxError: ' + String(err.message || '').replace(/^Failed to execute 'write' on 'Document': /, '');
+    } else {
+      msg = err ? serializeValue(err) : (event && event.message ? event.message : 'Script error');
+    }
     emit('error', [msg]);
   });
   window.addEventListener('unhandledrejection', function (event) {
