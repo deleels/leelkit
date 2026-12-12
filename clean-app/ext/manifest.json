@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "LeelKit Offline",
-  "version": "1.0.3",
+  "version": "1.1.0",
   "description": "Open 100+ offline tools for PDFs, images, data, code, and LaTeX in a private tab. Zero uploads, zero sign-up, English and Indonesian.",
   "action": {
     "default_title": "Open LeelKit",
