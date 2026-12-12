@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import batchM32 from '../../src/tools/text/batch-m3-2';
 import m32Locale from '../../src/i18n/tools/m3_2.json';
-import { getToolMeta } from '../../src/i18n';
-import { getToolBySlug } from '../../src/tools/registry';
+import { getModeMeta } from '../../src/i18n';
+import { getModeDefinition } from '../../src/tools/registry';
 import {
   analyzeText,
   buildCounterReport,
@@ -55,11 +55,11 @@ describe('M3.2 Registry & Locale Metadata', () => {
     for (const tool of batchM32) {
       expect(tool.category).toBe('text');
       expect(tool.milestone).toBe('M3.2');
-      expect(getToolBySlug(tool.slug)?.slug).toBe(tool.slug);
+      expect(getModeDefinition(tool.slug)?.slug).toBe(tool.slug);
       const localeEntry = (m32Locale as Record<string, { name: string; shortDesc: string }>)[tool.slug];
       expect(localeEntry?.name.length).toBeGreaterThan(2);
       expect(localeEntry?.shortDesc.length).toBeGreaterThan(10);
-      expect(getToolMeta(tool.slug, 'en').name).toBe(localeEntry.name);
+      expect(getModeMeta(tool.slug, 'en').name).toBe(localeEntry.name);
       expect(M32_SAMPLE_TEXTS[tool.slug]).toBeTruthy();
     }
   });

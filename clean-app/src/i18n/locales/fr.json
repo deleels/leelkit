@@ -1,6 +1,6 @@
 {
   "meta": {
-    "homeTitle": "LeelKit — 548+ outils gratuits hors ligne dans le navigateur",
+    "homeTitle": "LeelKit — 100+ outils gratuits hors ligne dans le navigateur",
     "homeDescription": "Images, PDF, données, code, fichiers et LaTeX traités à 100 % localement dans votre navigateur. Zéro envoi, zéro suivi."
   },
   "nav": {
@@ -93,7 +93,7 @@
     "pasteBtn": "Coller",
     "nothingLeaves": "RIEN NE QUITTE CET APPAREIL",
     "statToolsLabel": "OUTILS",
-    "statToolsValue": "548+",
+    "statToolsValue": "100+",
     "statCategoriesLabel": "CATÉGORIES",
     "statCategoriesValue": "12",
     "statUploadsLabel": "ENVOIS",
@@ -206,7 +206,7 @@
     }
   },
   "footer": {
-    "tagline": "548+ outils locaux · 100 % hors ligne et privé"
+    "tagline": "100+ outils locaux · 100 % hors ligne et privé"
   },
   "tools": {
     "audio-converter": {

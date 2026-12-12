@@ -1,6 +1,6 @@
 {
   "meta": {
-    "homeTitle": "LeelKit — 548+ 무료 오프라인 브라우저 도구",
+    "homeTitle": "LeelKit — 100+ 무료 오프라인 브라우저 도구",
     "homeDescription": "이미지, PDF, 데이터, 코드, 파일 및 LaTeX를 브라우저에서 100% 로컬로 처리합니다. 업로드 없음, 추적 없음."
   },
   "nav": {
@@ -93,7 +93,7 @@
     "pasteBtn": "붙여넣기",
     "nothingLeaves": "어떠한 데이터도 기기를 떠나지 않습니다",
     "statToolsLabel": "도구",
-    "statToolsValue": "548+",
+    "statToolsValue": "100+",
     "statCategoriesLabel": "카테고리",
     "statCategoriesValue": "12",
     "statUploadsLabel": "업로드",
@@ -206,7 +206,7 @@
     }
   },
   "footer": {
-    "tagline": "548+ 로컬 도구 · 100% 오프라인 및 프라이빗"
+    "tagline": "100+ 로컬 도구 · 100% 오프라인 및 프라이빗"
   },
   "tools": {
     "audio-converter": {

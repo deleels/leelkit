@@ -1,6 +1,6 @@
 {
   "meta": {
-    "homeTitle": "LeelKit — ৫৪৮+ বিনামূল্যের অফলাইন ব্রাউজার টুল",
+    "homeTitle": "LeelKit — ১০০+ বিনামূল্যের অফলাইন ব্রাউজার টুল",
     "homeDescription": "ছবি, PDF, ডেটা, কোড, ফাইল এবং LaTeX সম্পূর্ণ ১০০% স্থানীয়ভাবে আপনার ব্রাউজারেই প্রসেস হয়। কোনো আপলোড নেই, কোনো ট্র্যাকিং নেই।"
   },
   "nav": {
@@ -93,7 +93,7 @@
     "pasteBtn": "পেস্ট করুন",
     "nothingLeaves": "কোনো কিছুই এই ডিভাইসের বাইরে যায় না",
     "statToolsLabel": "টুলস",
-    "statToolsValue": "548+",
+    "statToolsValue": "100+",
     "statCategoriesLabel": "বিভাগ",
     "statCategoriesValue": "12",
     "statUploadsLabel": "আপলোড",
@@ -206,7 +206,7 @@
     }
   },
   "footer": {
-    "tagline": "548+ লোকাল টুল · ১০০% অফলাইন ও ব্যক্তিগত"
+    "tagline": "100+ লোকাল টুল · ১০০% অফলাইন ও ব্যক্তিগত"
   },
   "tools": {
     "audio-converter": {

@@ -1,6 +1,6 @@
 {
   "meta": {
-    "homeTitle": "LeelKit — 548+ ಉಚಿತ ಆಫ್‌ಲೈನ್ ಬ್ರೌಸರ್ ಉಪಕರಣಗಳು",
+    "homeTitle": "LeelKit — 100+ ಉಚಿತ ಆಫ್‌ಲೈನ್ ಬ್ರೌಸರ್ ಉಪಕರಣಗಳು",
     "homeDescription": "ಚಿತ್ರಗಳು, PDFಗಳು, ಡೇಟಾ, ಕೋಡ್, ಫೈಲ್‌ಗಳು ಮತ್ತು LaTeX ನಿಮ್ಮ ಬ್ರೌಸರ್‌ನಲ್ಲೇ 100% ಸ್ಥಳೀಯವಾಗಿ ಸಂಸ್ಕರಿಸಲ್ಪಡುತ್ತವೆ. ಯಾವುದೇ ಅಪ್‌ಲೋಡ್‌ಗಳಿಲ್ಲ, ಯಾವುದೇ ಟ್ರ್ಯಾಕಿಂಗ್ ಇಲ್ಲ."
   },
   "nav": {
@@ -93,7 +93,7 @@
     "pasteBtn": "ಅಂಟಿಸಿ",
     "nothingLeaves": "ಈ ಸಾಧನದಿಂದ ಏನೂ ಹೊರಹೋಗುವುದಿಲ್ಲ",
     "statToolsLabel": "ಉಪಕರಣಗಳು",
-    "statToolsValue": "548+",
+    "statToolsValue": "100+",
     "statCategoriesLabel": "ವರ್ಗಗಳು",
     "statCategoriesValue": "12",
     "statUploadsLabel": "ಅಪ್‌ಲೋಡ್‌ಗಳು",
@@ -206,7 +206,7 @@
     }
   },
   "footer": {
-    "tagline": "548+ ಸ್ಥಳೀಯ ಉಪಕರಣಗಳು · 100% ಆಫ್‌ಲೈನ್ ಮತ್ತು ಖಾಸಗಿ"
+    "tagline": "100+ ಸ್ಥಳೀಯ ಉಪಕರಣಗಳು · 100% ಆಫ್‌ಲೈನ್ ಮತ್ತು ಖಾಸಗಿ"
   },
   "tools": {
     "audio-converter": {

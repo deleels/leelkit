@@ -1,6 +1,6 @@
 {
   "meta": {
-    "homeTitle": "LeelKit — 548種類以上の無料オフラインブラウザツール",
+    "homeTitle": "LeelKit — 100種類以上の無料オフラインブラウザツール",
     "homeDescription": "画像、PDF、データ、コード、ファイル、LaTeX をブラウザ内で100%ローカル処理。アップロードなし、トラッキングなし。"
   },
   "nav": {
@@ -93,7 +93,7 @@
     "pasteBtn": "貼り付け",
     "nothingLeaves": "データはこの端末から一切送信されません",
     "statToolsLabel": "ツール数",
-    "statToolsValue": "548+",
+    "statToolsValue": "100+",
     "statCategoriesLabel": "カテゴリー",
     "statCategoriesValue": "12",
     "statUploadsLabel": "アップロード",
@@ -206,7 +206,7 @@
     }
   },
   "footer": {
-    "tagline": "548+ ローカルツール · 100% オフライン＆プライベート"
+    "tagline": "100+ ローカルツール · 100% オフライン＆プライベート"
   },
   "tools": {
     "camel-case": {

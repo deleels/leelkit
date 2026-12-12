@@ -1,6 +1,6 @@
 {
   "meta": {
-    "homeTitle": "LeelKit — 548+ Free Offline Browser Tools",
+    "homeTitle": "LeelKit — 100+ Free Offline Browser Tools",
     "homeDescription": "Images, PDFs, data, code, files, and LaTeX processed 100% locally in your browser. Zero uploads, zero tracking."
   },
   "nav": {
@@ -93,7 +93,7 @@
     "pasteBtn": "Paste",
     "nothingLeaves": "NOTHING LEAVES THIS DEVICE",
     "statToolsLabel": "TOOLS",
-    "statToolsValue": "548+",
+    "statToolsValue": "100+",
     "statCategoriesLabel": "CATEGORIES",
     "statCategoriesValue": "12",
     "statUploadsLabel": "UPLOADS",
@@ -206,7 +206,7 @@
     }
   },
   "footer": {
-    "tagline": "548+ Local Tools · 100% Offline & Private"
+    "tagline": "100+ Local Tools · 100% Offline & Private"
   },
   "tools": {}
 }

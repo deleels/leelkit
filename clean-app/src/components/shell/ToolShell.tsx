@@ -13,7 +13,7 @@ import { GitFork, Star } from 'lucide-react';
 import type { ToolDefinition } from '../../types/tool';
 import { useT } from '../../i18n';
 import { recordRecentTool, toggleFavorite, useFavorites } from '../../state/favorites-recents';
-import { getCategoryMeta, getRelatedTools } from '../../tools/registry';
+import { getCategoryMeta, getModeDefinition, getRelatedTools } from '../../tools/registry';
 import { CategoryIcon } from '../layout/Icons';
 
 export interface ToolShellContextValue {
@@ -140,14 +140,57 @@ export function ToolTopBarHeader({ tool, onNavigate }: ToolHeaderBarProps) {
 
 export interface ToolShellProps {
   tool: ToolDefinition;
+  /** The slug in the URL: the tool's own slug or one of its modes. */
+  activeMode?: string;
   initialFile?: File | null;
   onClearInitialFile?: () => void;
   onNavigate: (canonicalPath: string) => void;
   onHeaderActionsChange?: (actions: ReactNode) => void;
 }
 
+interface ToolModeTabsProps {
+  tool: ToolDefinition;
+  activeMode: string;
+  onNavigate: (canonicalPath: string) => void;
+}
+
+function ToolModeTabs({ tool, activeMode, onNavigate }: ToolModeTabsProps) {
+  const { modeMeta, toolMeta } = useT();
+  const modes = tool.modes ?? [];
+  if (modes.length < 2) return null;
+  return (
+    <nav aria-label={toolMeta(tool.slug).name} className="mb-3 sm:mb-4">
+      <ul className="flex flex-wrap gap-1.5">
+        {modes.map((slug) => {
+          const active = slug === activeMode;
+          return (
+            <li key={slug}>
+              <button
+                type="button"
+                aria-current={active ? 'page' : undefined}
+                onClick={() => {
+                  if (!active) onNavigate(`/tools/${slug}/`);
+                }}
+                className={`inline-block px-2.5 py-1 text-xs font-bold cursor-pointer ${
+                  active
+                    ? 'bg-[var(--accent-yellow)] text-[#111111]'
+                    : 'bg-[var(--surface)] hover:bg-[var(--bg-subtle)]'
+                }`}
+                style={{ border: 'var(--border)', borderRadius: 'var(--radius-sm)' }}
+              >
+                {modeMeta(slug).name}
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+    </nav>
+  );
+}
+
 export function ToolShell({
   tool,
+  activeMode,
   initialFile,
   onClearInitialFile,
   onNavigate,
@@ -162,17 +205,24 @@ export function ToolShell({
   }> | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
 
+  // A grouped tool renders the definition of its active mode, so each mode keeps its own component.
+  const modeSlug = activeMode && tool.modes?.includes(activeMode) ? activeMode : tool.slug;
+  const modeTool = useMemo(() => getModeDefinition(modeSlug) ?? tool, [modeSlug, tool]);
+
   useEffect(() => {
     recordRecentTool(tool.slug);
+  }, [tool.slug]);
+
+  useEffect(() => {
     setStatusText('');
     onHeaderActionsChange?.(null);
-  }, [tool.slug, onHeaderActionsChange]);
+  }, [modeTool.slug, onHeaderActionsChange]);
 
   useEffect(() => {
     let mounted = true;
     setToolComponent(null);
     setLoadError(null);
-    tool
+    modeTool
       .load()
       .then((mod) => {
         if (mounted) {
@@ -187,7 +237,7 @@ export function ToolShell({
     return () => {
       mounted = false;
     };
-  }, [tool]);
+  }, [modeTool]);
 
   const contextValue = useMemo<ToolShellContextValue>(
     () => ({
@@ -205,7 +255,8 @@ export function ToolShell({
       <div className="flex flex-col min-h-[calc(100vh-56px)]">
         {/* Interactive Workspace */}
         <section aria-label={meta.name} className="flex-1 p-3 sm:p-5">
-          <ToolErrorBoundary slug={tool.slug}>
+          <ToolModeTabs tool={tool} activeMode={modeSlug} onNavigate={onNavigate} />
+          <ToolErrorBoundary slug={modeTool.slug}>
             {loadError ? (
               <div className="p-6 jk-surface space-y-2">
                 <h2 className="text-base font-extrabold">{t('toolShell.toolUnavailableTitle')}</h2>
@@ -220,7 +271,8 @@ export function ToolShell({
                 }
               >
                 <ToolComponent
-                  tool={tool}
+                  key={modeTool.slug}
+                  tool={modeTool}
                   initialFile={initialFile}
                   onClearInitialFile={onClearInitialFile}
                 />

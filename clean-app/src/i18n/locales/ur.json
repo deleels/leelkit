@@ -1,6 +1,6 @@
 {
   "meta": {
-    "homeTitle": "LeelKit — 548+ مفت آف لائن براؤزر ٹولز",
+    "homeTitle": "LeelKit — 100+ مفت آف لائن براؤزر ٹولز",
     "homeDescription": "تصاویر، PDFs، ڈیٹا، کوڈ، فائلیں اور LaTeX آپ کے براؤزر میں 100% مقامی طور پر پروسیس ہوتے ہیں۔ کوئی اپ لوڈ نہیں، کوئی ٹریکنگ نہیں۔"
   },
   "nav": {
@@ -93,7 +93,7 @@
     "pasteBtn": "چسپاں کریں",
     "nothingLeaves": "کچھ بھی اس ڈیوائس سے باہر نہیں جاتا",
     "statToolsLabel": "ٹولز",
-    "statToolsValue": "548+",
+    "statToolsValue": "100+",
     "statCategoriesLabel": "زمرے",
     "statCategoriesValue": "12",
     "statUploadsLabel": "اپ لوڈز",
@@ -206,7 +206,7 @@
     }
   },
   "footer": {
-    "tagline": "548+ مقامی ٹولز · 100% آف لائن اور نجی"
+    "tagline": "100+ مقامی ٹولز · 100% آف لائن اور نجی"
   },
   "tools": {
     "audio-converter": {

@@ -5,6 +5,7 @@ import type {
   FileHandoffPayload,
   ToolDefinition
 } from '../types/tool';
+import { groupSlugOf } from '../tools/groups';
 
 const EXTENSION_MIME_MAP: Record<string, { kind: DetectedFileKind; mime: string; label: string; isText: boolean }> = {
   pdf: { kind: 'pdf', mime: 'application/pdf', label: 'PDF Document', isText: false },
@@ -462,10 +463,14 @@ export function matchToolsForFile(
     }
   }
 
+  // Generic "Supports <kind>" entries show one mode per grouped tool.
+  const seenGroups = new Set(results.map((r) => groupSlugOf(r.slug)));
+
   // 2. Featured matching tools
   for (const tool of matchingTools) {
-    if (!tool.featured || seen.has(tool.slug)) continue;
+    if (!tool.featured || seen.has(tool.slug) || seenGroups.has(groupSlugOf(tool.slug))) continue;
     seen.add(tool.slug);
+    seenGroups.add(groupSlugOf(tool.slug));
     results.push({
       slug: tool.slug,
       category: tool.category,
@@ -476,8 +481,9 @@ export function matchToolsForFile(
 
   // 3. Remaining matching tools
   for (const tool of matchingTools) {
-    if (seen.has(tool.slug)) continue;
+    if (seen.has(tool.slug) || seenGroups.has(groupSlugOf(tool.slug))) continue;
     seen.add(tool.slug);
+    seenGroups.add(groupSlugOf(tool.slug));
     results.push({
       slug: tool.slug,
       category: tool.category,

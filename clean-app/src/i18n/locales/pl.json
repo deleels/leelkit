@@ -1,6 +1,6 @@
 {
   "meta": {
-    "homeTitle": "LeelKit — Ponad 548 darmowych narzędzi offline w przeglądarce",
+    "homeTitle": "LeelKit — Ponad 100 darmowych narzędzi offline w przeglądarce",
     "homeDescription": "Obrazy, pliki PDF, dane, kod, pliki i LaTeX przetwarzane w 100% lokalnie w Twojej przeglądarce. Zero wysyłania, zero śledzenia."
   },
   "nav": {
@@ -93,7 +93,7 @@
     "pasteBtn": "Wklej",
     "nothingLeaves": "NIC NIE OPUSZCZA TEGO URZĄDZENIA",
     "statToolsLabel": "NARZĘDZIA",
-    "statToolsValue": "548+",
+    "statToolsValue": "100+",
     "statCategoriesLabel": "KATEGORIE",
     "statCategoriesValue": "12",
     "statUploadsLabel": "WYSŁANE PLIKI",
@@ -206,7 +206,7 @@
     }
   },
   "footer": {
-    "tagline": "548+ narzędzi lokalnych · 100% offline i prywatnie"
+    "tagline": "100+ narzędzi lokalnych · 100% offline i prywatnie"
   },
   "tools": {
     "camel-case": {

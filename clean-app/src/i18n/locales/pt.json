@@ -1,6 +1,6 @@
 {
   "meta": {
-    "homeTitle": "LeelKit — Mais de 548 ferramentas offline gratuitas no navegador",
+    "homeTitle": "LeelKit — Mais de 100 ferramentas offline gratuitas no navegador",
     "homeDescription": "Imagens, PDFs, dados, código, arquivos e LaTeX processados 100% localmente no seu navegador. Zero envios, zero rastreamento."
   },
   "nav": {
@@ -93,7 +93,7 @@
     "pasteBtn": "Colar",
     "nothingLeaves": "NADA SAI DESTE DISPOSITIVO",
     "statToolsLabel": "FERRAMENTAS",
-    "statToolsValue": "548+",
+    "statToolsValue": "100+",
     "statCategoriesLabel": "CATEGORIAS",
     "statCategoriesValue": "12",
     "statUploadsLabel": "ENVIOS",
@@ -206,7 +206,7 @@
     }
   },
   "footer": {
-    "tagline": "548+ ferramentas locais · 100% offline e privado"
+    "tagline": "100+ ferramentas locais · 100% offline e privado"
   },
   "tools": {
     "add-caption": {

@@ -1,6 +1,6 @@
 {
   "meta": {
-    "homeTitle": "LeelKit — 548+ Gratis Offline Browsertools",
+    "homeTitle": "LeelKit — 100+ Gratis Offline Browsertools",
     "homeDescription": "Afbeeldingen, PDF's, data, code, bestanden en LaTeX 100% lokaal verwerkt in je browser. Geen uploads, geen tracking."
   },
   "nav": {
@@ -93,7 +93,7 @@
     "pasteBtn": "Plakken",
     "nothingLeaves": "NIETS VERLAAT DIT APPARAAT",
     "statToolsLabel": "TOOLS",
-    "statToolsValue": "548+",
+    "statToolsValue": "100+",
     "statCategoriesLabel": "CATEGORIEËN",
     "statCategoriesValue": "12",
     "statUploadsLabel": "UPLOADS",
@@ -206,7 +206,7 @@
     }
   },
   "footer": {
-    "tagline": "548+ Lokale Tools · 100% Offline & Privé"
+    "tagline": "100+ Lokale Tools · 100% Offline & Privé"
   },
   "tools": {
     "audio-converter": {

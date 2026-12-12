@@ -1,6 +1,6 @@
 {
   "meta": {
-    "homeTitle": "LeelKit — Más de 548 herramientas gratuitas sin conexión en el navegador",
+    "homeTitle": "LeelKit — Más de 100 herramientas gratuitas sin conexión en el navegador",
     "homeDescription": "Imágenes, PDF, datos, código, archivos y LaTeX procesados 100 % en local en tu navegador. Cero subidas, cero rastreo."
   },
   "nav": {
@@ -93,7 +93,7 @@
     "pasteBtn": "Pegar",
     "nothingLeaves": "NADA SALE DE ESTE DISPOSITIVO",
     "statToolsLabel": "HERRAMIENTAS",
-    "statToolsValue": "548+",
+    "statToolsValue": "100+",
     "statCategoriesLabel": "CATEGORÍAS",
     "statCategoriesValue": "12",
     "statUploadsLabel": "SUBIDAS",
@@ -206,7 +206,7 @@
     }
   },
   "footer": {
-    "tagline": "Más de 548 herramientas locales · 100 % sin conexión y privado"
+    "tagline": "Más de 100 herramientas locales · 100 % sin conexión y privado"
   },
   "tools": {
     "camel-case": {

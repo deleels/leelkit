@@ -1,6 +1,6 @@
 {
   "meta": {
-    "homeTitle": "LeelKit — 548+ Alat Browser Offline Gratis",
+    "homeTitle": "LeelKit — 100+ Alat Browser Offline Gratis",
     "homeDescription": "Gambar, PDF, data, kode, file, dan LaTeX diproses 100% secara lokal di browser Anda. Tanpa unggahan, tanpa pelacakan."
   },
   "nav": {
@@ -93,7 +93,7 @@
     "pasteBtn": "Tempel",
     "nothingLeaves": "TIDAK ADA YANG MENINGGALKAN PERANGKAT INI",
     "statToolsLabel": "ALAT",
-    "statToolsValue": "548+",
+    "statToolsValue": "100+",
     "statCategoriesLabel": "KATEGORI",
     "statCategoriesValue": "12",
     "statUploadsLabel": "UNGGAHAN",
@@ -206,7 +206,7 @@
     }
   },
   "footer": {
-    "tagline": "548+ Alat Lokal · 100% Offline & Privat"
+    "tagline": "100+ Alat Lokal · 100% Offline & Privat"
   },
   "tools": {
     "audio-converter": {

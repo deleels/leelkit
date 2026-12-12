@@ -4,6 +4,7 @@ import spreadsheetPdf from './spreadsheet-pdf.json';
 import type { LocaleCode } from '../types/tool';
 import { setSavedLocale, usePreferences } from '../state/preferences';
 import { isRtlLocaleCode, isValidLocale } from '../utils/router';
+import { getGroupSpec } from '../tools/groups';
 
 export interface LocaleInfo {
   code: LocaleCode;
@@ -135,7 +136,11 @@ export function translate(
   );
 }
 
-export function getToolMeta(
+/**
+ * Name and description of one mode: the slug's own entry, as registered before tools were grouped.
+ * Tool pages use this for mode tabs.
+ */
+export function getModeMeta(
   slug: string,
   locale: LocaleCode = getLocale()
 ): { name: string; shortDesc: string } {
@@ -151,6 +156,26 @@ export function getToolMeta(
   return { name, shortDesc };
 }
 
+/**
+ * Name and description of a tool as users see it. A group can override the English name and
+ * description of its parent mode in src/tools/groups.ts. Other locales keep the parent's translation.
+ */
+export function getToolMeta(
+  slug: string,
+  locale: LocaleCode = getLocale()
+): { name: string; shortDesc: string } {
+  const modeMeta = getModeMeta(slug, locale);
+  const group = getGroupSpec(slug);
+  if (!group) return modeMeta;
+  const activeDict = loadedLocales.get(locale) as LocaleDict | undefined;
+  const hasTranslation = locale !== 'en' && Boolean(activeDict?.tools?.[slug]?.name);
+  if (hasTranslation) return modeMeta;
+  return {
+    name: group.name ?? modeMeta.name,
+    shortDesc: group.shortDesc ?? modeMeta.shortDesc
+  };
+}
+
 export function useT() {
   const { locale } = usePreferences();
 
@@ -164,11 +189,17 @@ export function useT() {
     [locale]
   );
 
+  const modeMeta = useCallback(
+    (slug: string) => getModeMeta(slug, locale),
+    [locale]
+  );
+
   return {
     t,
     locale,
     isRtl: isRtlLocaleCode(locale),
     toolMeta,
+    modeMeta,
     setLocale
   };
 }

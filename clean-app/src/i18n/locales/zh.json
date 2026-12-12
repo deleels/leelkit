@@ -1,6 +1,6 @@
 {
   "meta": {
-    "homeTitle": "LeelKit — 548+ 免费离线浏览器工具",
+    "homeTitle": "LeelKit — 100+ 免费离线浏览器工具",
     "homeDescription": "图像、PDF、数据、代码、文件与 LaTeX 均在您的浏览器中 100% 本地处理。零上传，零追踪。"
   },
   "nav": {
@@ -93,7 +93,7 @@
     "pasteBtn": "粘贴",
     "nothingLeaves": "数据绝不离开此设备",
     "statToolsLabel": "工具数量",
-    "statToolsValue": "548+",
+    "statToolsValue": "100+",
     "statCategoriesLabel": "分类数量",
     "statCategoriesValue": "12",
     "statUploadsLabel": "服务器上传",
@@ -206,7 +206,7 @@
     }
   },
   "footer": {
-    "tagline": "548+ 本地工具 · 100% 离线与私密"
+    "tagline": "100+ 本地工具 · 100% 离线与私密"
   },
   "tools": {
     "camel-case": {

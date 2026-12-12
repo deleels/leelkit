@@ -1,6 +1,6 @@
 {
   "meta": {
-    "homeTitle": "LeelKit — +548 أداة متصفح مجانية بدون إنترنت",
+    "homeTitle": "LeelKit — +100 أداة متصفح مجانية بدون إنترنت",
     "homeDescription": "تُعالَج الصور وملفات PDF والبيانات والأكواد والملفات وLaTeX محلياً بنسبة 100% داخل متصفحك. بلا رفع للملفات وبلا تتبع."
   },
   "nav": {
@@ -93,7 +93,7 @@
     "pasteBtn": "لصق",
     "nothingLeaves": "لا شيء يغادر هذا الجهاز",
     "statToolsLabel": "أداة",
-    "statToolsValue": "548+",
+    "statToolsValue": "100+",
     "statCategoriesLabel": "تصنيفاً",
     "statCategoriesValue": "12",
     "statUploadsLabel": "عمليات رفع",
@@ -206,7 +206,7 @@
     }
   },
   "footer": {
-    "tagline": "548+ أداة محلية · 100% دون إنترنت وبخصوصية تامة"
+    "tagline": "100+ أداة محلية · 100% دون إنترنت وبخصوصية تامة"
   },
   "tools": {
     "audio-converter": {

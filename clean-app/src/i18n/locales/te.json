@@ -1,6 +1,6 @@
 {
   "meta": {
-    "homeTitle": "LeelKit — 548+ ఉచిత ఆఫ్‌లైన్ బ్రౌజర్ టూల్స్",
+    "homeTitle": "LeelKit — 100+ ఉచిత ఆఫ్‌లైన్ బ్రౌజర్ టూల్స్",
     "homeDescription": "చిత్రాలు, PDFలు, డేటా, కోడ్, ఫైళ్లు మరియు LaTeX అన్నీ మీ బ్రౌజర్‌లోనే 100% లోకల్‌గా ప్రాసెస్ చేయబడతాయి. అప్‌లోడ్‌లు లేవు, ట్రాకింగ్ లేదు."
   },
   "nav": {
@@ -93,7 +93,7 @@
     "pasteBtn": "పేస్ట్ చేయండి",
     "nothingLeaves": "ఈ పరికరం నుండి ఏదీ బయటకు వెళ్లదు",
     "statToolsLabel": "టూల్స్",
-    "statToolsValue": "548+",
+    "statToolsValue": "100+",
     "statCategoriesLabel": "వర్గాలు",
     "statCategoriesValue": "12",
     "statUploadsLabel": "అప్‌లోడ్‌లు",
@@ -206,7 +206,7 @@
     }
   },
   "footer": {
-    "tagline": "548+ లోకల్ టూల్స్ · 100% ఆఫ్‌లైన్ & ప్రైవేట్"
+    "tagline": "100+ లోకల్ టూల్స్ · 100% ఆఫ్‌లైన్ & ప్రైవేట్"
   },
   "tools": {
     "camel-case": {

@@ -1,6 +1,6 @@
 {
   "meta": {
-    "homeTitle": "LeelKit — 548+ Công Cụ Trình Duyệt Ngoại Tuyến Miễn Phí",
+    "homeTitle": "LeelKit — 100+ Công Cụ Trình Duyệt Ngoại Tuyến Miễn Phí",
     "homeDescription": "Xử lý hình ảnh, PDF, dữ liệu, mã nguồn, tệp tin và LaTeX 100% cục bộ ngay trên trình duyệt. Không tải lên, không theo dõi."
   },
   "nav": {
@@ -93,7 +93,7 @@
     "pasteBtn": "Dán",
     "nothingLeaves": "KHÔNG DỮ LIỆU NÀO RỜI KHỎI THIẾT BỊ NÀY",
     "statToolsLabel": "CÔNG CỤ",
-    "statToolsValue": "548+",
+    "statToolsValue": "100+",
     "statCategoriesLabel": "DANH MỤC",
     "statCategoriesValue": "12",
     "statUploadsLabel": "LƯỢT TẢI LÊN",
@@ -206,7 +206,7 @@
     }
   },
   "footer": {
-    "tagline": "548+ Công cụ cục bộ · 100% Ngoại tuyến & Riêng tư"
+    "tagline": "100+ Công cụ cục bộ · 100% Ngoại tuyến & Riêng tư"
   },
   "tools": {
     "audio-converter": {

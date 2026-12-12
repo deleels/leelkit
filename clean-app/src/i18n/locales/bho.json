@@ -1,6 +1,6 @@
 {
   "meta": {
-    "homeTitle": "LeelKit — 548+ मुफ्त ऑफलाइन ब्राउज़र टूल",
+    "homeTitle": "LeelKit — 100+ मुफ्त ऑफलाइन ब्राउज़र टूल",
     "homeDescription": "फोटो, PDF, डेटा, कोड, फाइल आ LaTeX सभे 100% रउआ ब्राउज़र में स्थानीय स्तर प प्रोसेस होला। कवनो अपलोड ना, कवनो ट्रैकिंग ना।"
   },
   "nav": {
@@ -93,7 +93,7 @@
     "pasteBtn": "पेस्ट करीं",
     "nothingLeaves": "एह डिवाइस से कुछुओ बाहर ना जाला",
     "statToolsLabel": "टूल्स",
-    "statToolsValue": "548+",
+    "statToolsValue": "100+",
     "statCategoriesLabel": "श्रेणियाँ",
     "statCategoriesValue": "12",
     "statUploadsLabel": "अपलोड",
@@ -206,7 +206,7 @@
     }
   },
   "footer": {
-    "tagline": "548+ लोकल टूल · 100% ऑफलाइन आ निजी"
+    "tagline": "100+ लोकल टूल · 100% ऑफलाइन आ निजी"
   },
   "tools": {
     "audio-converter": {

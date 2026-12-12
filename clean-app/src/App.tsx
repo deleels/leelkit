@@ -46,7 +46,7 @@ function readCurrentRawPath(hashMode: boolean): string {
 export default function App() {
   const hashMode = useHashMode();
   const { locale: savedLocale } = usePreferences();
-  const { t, toolMeta } = useT();
+  const { t, toolMeta, modeMeta } = useT();
 
   const [rawPath, setRawPath] = useState<string>(() => readCurrentRawPath(hashMode));
   const [batchesVersion, setBatchesVersion] = useState(0);
@@ -284,17 +284,22 @@ export default function App() {
       case 'settings':
         return t('nav.settings').toUpperCase();
       case 'tool':
-        return toolMeta(route.slug).name.toUpperCase();
+        return toolMeta(activeTool?.slug ?? route.slug).name.toUpperCase();
       case 'not-found':
         return '404';
     }
-  }, [route, t, toolMeta]);
+  }, [route, t, toolMeta, activeTool]);
 
   useEffect(() => {
     if (route.kind === 'home') {
       document.title = t('meta.homeTitle');
     } else if (route.kind === 'tool') {
-      document.title = `${toolMeta(route.slug).name} — LeelKit`;
+      // A mode URL keeps the mode's own title, such as "PNG to JPG Converter".
+      const titleName =
+        activeTool && activeTool.slug !== route.slug
+          ? modeMeta(route.slug).name
+          : toolMeta(route.slug).name;
+      document.title = `${titleName} — LeelKit`;
     } else if (route.kind === 'category') {
       document.title = `${t(`categories.${route.category}.name`)} — LeelKit`;
     } else if (route.kind !== 'not-found') {
@@ -302,7 +307,7 @@ export default function App() {
     } else {
       document.title = `404 — LeelKit`;
     }
-  }, [route, t, toolMeta]);
+  }, [route, t, toolMeta, modeMeta, activeTool]);
 
   const renderPage = () => {
     switch (route.kind) {
@@ -333,6 +338,7 @@ export default function App() {
           return (
             <ToolShell
               tool={activeTool}
+              activeMode={route.slug}
               initialFile={handoffFile}
               onClearInitialFile={() => setHandoffFile(null)}
               onNavigate={navigate}

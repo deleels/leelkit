@@ -92,6 +92,11 @@ export interface ToolDefinition {
   accepts?: FileAcceptSpec;
   keywords: string[];
   featured?: boolean;
+  /**
+   * Set on a tool that groups several modes (see src/tools/groups.ts): the member slugs in tab order.
+   * Each member keeps its own definition, which getModeDefinition returns.
+   */
+  modes?: readonly string[];
   load: () => Promise<{ default: ComponentType<ToolComponentProps> }>;
 }
 

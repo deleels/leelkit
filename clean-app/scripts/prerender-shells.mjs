@@ -83,7 +83,7 @@ function getMetaForRoute(route, locale) {
   const dict = dicts[locale] || dicts.en;
   if (route === '/') {
     return {
-      title: dict?.meta?.homeTitle || 'LeelKit — 548+ Free Offline Browser Tools',
+      title: dict?.meta?.homeTitle || 'LeelKit — 100+ Free Offline Browser Tools',
       description:
         dict?.meta?.homeDescription ||
         'Images, PDFs, data, code, files, and LaTeX processed 100% locally in your browser. Zero uploads, zero tracking.'
@@ -109,7 +109,7 @@ function getMetaForRoute(route, locale) {
     titleCaseSlug(pageKey);
   return {
     title: `${label} — LeelKit`,
-    description: `${label} on LeelKit — 548+ private, 100% offline browser tools.`
+    description: `${label} on LeelKit — 100+ private, 100% offline browser tools.`
   };
 }
 

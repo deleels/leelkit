@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowRight, Search, X } from 'lucide-react';
 import { useT } from '../../i18n';
-import { CATEGORY_METAS, getCategoryMeta, searchTools } from '../../tools/registry';
+import { CATEGORY_METAS, getCategoryMeta, searchToolHits } from '../../tools/registry';
 import { CategoryIcon } from '../layout/Icons';
 
 export interface CommandPaletteDialogProps {
@@ -24,7 +24,7 @@ export function CommandPaletteDialog({
   onClose,
   onNavigate
 }: CommandPaletteDialogProps) {
-  const { t, toolMeta } = useT();
+  const { t, toolMeta, modeMeta } = useT();
   const dialogRef = useRef<HTMLDialogElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState('');
@@ -49,15 +49,17 @@ export function CommandPaletteDialog({
 
   const items = useMemo<PaletteItem[]>(() => {
     const q = query.trim().toLowerCase();
-    const matchedTools = searchTools(query, 18).map((tool) => {
+    const matchedTools = searchToolHits(query, 18).map(({ tool, mode }) => {
       const catMeta = getCategoryMeta(tool.category);
-      const meta = toolMeta(tool.slug);
+      const toolName = toolMeta(tool.slug).name;
+      // When a mode matched, show it first so "png to jpg" reads as a hit, and open that tab.
+      const title = mode === tool.slug ? toolName : `${modeMeta(mode).name} · ${toolName}`;
       return {
         id: `tool:${tool.slug}`,
         kind: 'tool' as const,
-        title: meta.name,
-        subtitle: `${t(`categories.${tool.category}.name`)} · /tools/${tool.slug}/`,
-        path: `/tools/${tool.slug}/`,
+        title,
+        subtitle: `${t(`categories.${tool.category}.name`)} · /tools/${mode}/`,
+        path: `/tools/${mode}/`,
         accent: catMeta.accentVar
       };
     });
@@ -90,7 +92,7 @@ export function CommandPaletteDialog({
     const leadingPages = q ? filteredPages.filter((p) => p.title.toLowerCase().startsWith(q)) : [];
     const otherPages = filteredPages.filter((p) => !leadingPages.includes(p));
     return [...leadingPages, ...matchedTools, ...otherPages].slice(0, 24);
-  }, [query, t, toolMeta]);
+  }, [query, t, toolMeta, modeMeta]);
 
   useEffect(() => {
     setActiveIndex((idx) => (items.length === 0 ? 0 : Math.min(idx, items.length - 1)));
