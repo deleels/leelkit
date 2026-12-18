@@ -216,7 +216,7 @@ describe('pdf-inspect-crypto engine', () => {
     expect(Array.from(downscale({ data: src, width: 4, height: 2, channels: 1 }, 2, 1).data)).toEqual([128, 100]);
   });
 
-  it('sends spot-colour images to the page renderer and reports skipped images', async () => {
+  it('sends two-ink images to the page renderer and reports skipped images', async () => {
     const doc = await PDFDocument.create();
     const page = doc.addPage([600, 600]);
     let seed = 11;
@@ -225,11 +225,12 @@ describe('pdf-inspect-crypto engine', () => {
       for (let i = 0; i < n; i++) { seed = (seed * 1103515245 + 12345) >>> 0; b[i] = seed >>> 24; }
       return b;
     };
-    // Spot colour (Separation) image, as InDesign exports for print.
-    const tint = doc.context.obj({ FunctionType: 2, Domain: [0, 1], C0: [0, 0, 0, 0], C1: [0, 0.5, 1, 0], N: 1 });
-    const sep = doc.context.register(doc.context.flateStream(noise(800 * 800), {
+    // Two inks (DeviceN). One-ink Separation images are handled without the renderer.
+    const tint = doc.context.stream('{0 0}', { FunctionType: 4, Domain: [0, 1, 0, 1], Range: [0, 1, 0, 1, 0, 1, 0, 1] });
+    const tintRef = doc.context.register(tint);
+    const sep = doc.context.register(doc.context.flateStream(noise(800 * 800 * 2), {
       Type: 'XObject', Subtype: 'Image', Width: 800, Height: 800, BitsPerComponent: 8,
-      ColorSpace: [PDFName.of('Separation'), PDFName.of('PANTONE 300 C'), PDFName.of('DeviceCMYK'), tint]
+      ColorSpace: [PDFName.of('DeviceN'), [PDFName.of('PANTONE 300 C'), PDFName.of('Black')], PDFName.of('DeviceCMYK'), tintRef]
     }));
     // A 1-bit scan stays as is.
     const bw = doc.context.register(doc.context.flateStream(noise(800 * 100), {
@@ -260,7 +261,8 @@ describe('pdf-inspect-crypto engine', () => {
     expect(res.imagesRecompressed).toBe(1);
     expect(res.skipped).toEqual({ bilevel: 1 });
     const out = await PDFDocument.load(res.bytes);
-    const dict = (out.context.lookup(sep) as PDFRawStream).dict;
+    // Objects are renumbered on save, so find the image by its new filter.
+    const dict = out.context.enumerateIndirectObjects().map(([, o]) => o).find((o): o is PDFRawStream => o instanceof PDFRawStream && o.dict.get(PDFName.of('Filter')) === PDFName.of('DCTDecode'))!.dict;
     expect(dict.get(PDFName.of('ColorSpace'))).toBe(PDFName.of('DeviceRGB'));
     expect((dict.get(PDFName.of('Width')) as PDFNumber).asNumber()).toBe(800);
   });

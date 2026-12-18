@@ -34,7 +34,7 @@ interface Job extends TaskRequest {
 export function poolSize(): number {
   const nav = navigator as Navigator & { deviceMemory?: number };
   const cores = (nav.hardwareConcurrency || 2) - 1;
-  return Math.max(1, Math.min(cores, (nav.deviceMemory ?? 8) <= 4 ? 2 : 6));
+  return Math.max(1, Math.min(cores, (nav.deviceMemory ?? 8) <= 4 ? 2 : 8));
 }
 
 export function createTaskPool(size: number, spawn: () => Worker): TaskRunner {

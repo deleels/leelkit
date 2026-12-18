@@ -90,6 +90,12 @@ function colorInfo(doc: PDFDocument, csObj: PDFObject | undefined): ColorInfo | 
       if (n === 1 || n === 3 || n === 4) return { n, space: csObj, device: false };
       return null;
     }
+    // One ink: a gray image whose samples are tint values. DeviceN with one colorant is the same.
+    if (fam === 'Separation') return { n: 1, space: csObj, device: false };
+    if (fam === 'DeviceN') {
+      const names = lookup(doc, cs.get(1));
+      return names instanceof PDFArray && names.size() === 1 ? { n: 1, space: csObj, device: false } : null;
+    }
     if (fam === 'Indexed' && cs.size() === 4) {
       const base = colorInfo(doc, cs.get(1));
       const hival = num(lookup(doc, cs.get(2)));
@@ -471,7 +477,7 @@ export async function recompressImages(doc: PDFDocument, options: ImageOptions):
       th = Math.max(1, Math.round(height / factor));
     }
     if (!info) {
-      if (lossy && (filters.includes('JPXDecode') || !filters.length || filters.every((f) => f === 'FlateDecode'))) toRender.push({ ref, stream, w: tw, h: th });
+      if (lossy) toRender.push({ ref, stream, w: tw, h: th });
       else skip('unsupported');
       return;
     }
@@ -481,7 +487,7 @@ export async function recompressImages(doc: PDFDocument, options: ImageOptions):
       decoded = null;
     }
     if (!decoded) {
-      if (lossy && filters.includes('JPXDecode')) toRender.push({ ref, stream, w: tw, h: th });
+      if (lossy) toRender.push({ ref, stream, w: tw, h: th });
       else skip('unsupported');
       return;
     }
@@ -529,21 +535,22 @@ export async function recompressImages(doc: PDFDocument, options: ImageOptions):
         const subsample = fl.flat ? '444' : '420';
         const viewW = Math.max(1, (baseCap.w * 100) / Math.max(1, options.dpi));
         const jpegDict = { ColorSpace: space, BitsPerComponent: 8, Filter: N('DCTDecode') };
-        const jpeg = options.targetPsnr
-          ? tasks.jpegAtTarget({ image: img, alpha, viewFactor: img.width / viewW, targetPsnr: options.targetPsnr, range: options.qualityRange ?? [10, 90], subsample })
-          : tasks.encodeJpeg(img, { quality: options.quality, subsample });
-        const jobs: Array<Promise<Candidate | null>> = [jpeg.then((data) => ({ data, label: 'jpeg', dict: jpegDict }))];
         if (fl.flat) {
-          // PNG candidates compete at the fastest oxipng level. Only one that can win gets the slow level.
-          jobs.push(losslessPng(img, space, tasks, doc, 0));
+          // PNG first, so the JPEG search can stop early when PNG wins. Candidates compete at
+          // the fastest oxipng level; only one that can win gets the slow level.
+          const exact = await losslessPng(img, space, tasks, doc, 0);
+          if (exact) candidates.push(exact);
           if ((fl.colors < 0 || fl.colors > 256) && img.channels === 3) {
-            jobs.push(tasks.quantizedPng(img, options.paletteFloor, 0).then((png) => {
-              const c = png && pngToPdf(png, space, 3, doc);
-              return c && { ...c, draft: png };
-            }, () => null));
+            const png = await tasks.quantizedPng(img, options.paletteFloor, 0).catch(() => null);
+            const c = png && pngToPdf(png, space, 3, doc);
+            if (c) candidates.push({ ...c, draft: png });
           }
         }
-        for (const c of await Promise.all(jobs)) if (c) candidates.push(c);
+        const beat = candidates.length ? Math.min(...candidates.map((c) => c.data.length)) : undefined;
+        const jpeg = options.targetPsnr
+          ? await tasks.jpegAtTarget({ image: img, alpha, viewFactor: img.width / viewW, targetPsnr: options.targetPsnr, range: options.qualityRange ?? [10, 90], subsample, beat })
+          : await tasks.encodeJpeg(img, { quality: options.quality, subsample });
+        if (jpeg) candidates.push({ data: jpeg, label: 'jpeg', dict: jpegDict });
         // Level 2 saves at most about 20% over level 0.
         const smallest = Math.min(...candidates.map((c) => c.data.length));
         const draft = candidates.filter((c) => c.draft).sort((a, b) => a.data.length - b.data.length)[0];

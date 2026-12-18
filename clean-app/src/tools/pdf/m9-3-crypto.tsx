@@ -418,6 +418,7 @@ export function PdfCompressTool({ initialFile, onClearInitialFile }: PdfToolProp
       [s.small, 'small'],
       [s.notSmaller, 'already well compressed'],
       [s.colorKey, 'with special transparency'],
+      [s.unsupported, 'in a format this tool cannot shrink'],
       [s.failed, 'could not be read']
     ];
     const left = labels.filter(([n]) => n).map(([n, label]) => `${n} ${label}`);

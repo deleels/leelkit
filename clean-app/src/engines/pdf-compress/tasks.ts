@@ -17,6 +17,8 @@ export interface JpegTargetJob {
   targetPsnr: number;
   range: [number, number];
   subsample: '420' | '444';
+  /** Size of another candidate. The search stops once a JPEG good enough would be larger. */
+  beat?: number;
 }
 
 /** A 1-bit image as PDF sample rows (MSB first, rows padded to whole bytes). */
@@ -41,8 +43,8 @@ export interface ImageTasks {
   downscale(image: RasterImage, width: number, height: number): Promise<RasterImage>;
   encodeJpeg(image: RasterImage, options: JpegEncodeOptions): Promise<Uint8Array>;
   optimizePng(png: Uint8Array, level: number): Promise<Uint8Array>;
-  /** Encodes at the lowest JPEG quality that reaches the target PSNR. */
-  jpegAtTarget(job: JpegTargetJob): Promise<Uint8Array>;
+  /** Encodes at the lowest JPEG quality that reaches the target PSNR. Null when it cannot beat `beat`. */
+  jpegAtTarget(job: JpegTargetJob): Promise<Uint8Array | null>;
   /** Exact PNG of a gray or RGB image, with a palette when it has at most 256 colours. */
   losslessPng(image: RasterImage, level: number): Promise<Uint8Array>;
   /** 256-colour PNG of an RGB image, or null when its PSNR is below the floor. */
@@ -60,9 +62,10 @@ export function localTasks(load: () => Promise<Codecs> = getCodecs): ImageTasks 
     downscale: async (image, width, height) => downscale(image, width, height),
     encodeJpeg: async (image, options) => (await load()).encodeJpeg(image, options),
     optimizePng: async (png, level) => (await load()).optimizePng(png, level),
-    async jpegAtTarget({ image, alpha, viewFactor, targetPsnr, range, subsample }) {
+    async jpegAtTarget({ image, alpha, viewFactor, targetPsnr, range, subsample, beat }) {
       const codecs = await load();
-      const quality = await searchQuality(image, viewFactor, targetPsnr, range, subsample, codecs, alpha);
+      const quality = await searchQuality(image, viewFactor, targetPsnr, range, subsample, codecs, alpha, beat);
+      if (quality === null) return null;
       return codecs.encodeJpeg(image, { quality, subsample });
     },
     async losslessPng(image, level) {
@@ -108,7 +111,7 @@ function crop(img: RasterImage, x: number, y: number, w: number, h: number): Ras
  * of tiles. Each step interpolates between the qualities already measured, which takes
  * about 4 measurements where a plain bisection that starts at both ends takes 8.
  */
-async function searchQuality(img: RasterImage, viewFactor: number, target: number, range: [number, number], subsample: '420' | '444', codecs: Codecs, alpha: RasterImage | null = null): Promise<number> {
+async function searchQuality(img: RasterImage, viewFactor: number, target: number, range: [number, number], subsample: '420' | '444', codecs: Codecs, alpha: RasterImage | null = null, beat = Infinity): Promise<number | null> {
   const f = viewFactor > 1.15 ? viewFactor : 1;
   const tiles: RasterImage[] = [];
   const masks: Array<RasterImage | null> = [];
@@ -126,10 +129,14 @@ async function searchQuality(img: RasterImage, viewFactor: number, target: numbe
   const view = (t: RasterImage) => (f > 1 ? downscale(t, Math.max(1, Math.round(t.width / f)), Math.max(1, Math.round(t.height / f))) : t);
   const refs = tiles.map(view);
   const weights = masks.map((m) => (m ? view(m).data : null));
+  let bytes = 0;
   const score = async (q: number): Promise<number> => {
     let se = 0, n = 0;
+    bytes = 0;
     for (let i = 0; i < tiles.length; i++) {
-      const dec = await codecs.decodeJpeg(await codecs.encodeJpeg(tiles[i], { quality: q, subsample, progressive: false }));
+      const jpeg = await codecs.encodeJpeg(tiles[i], { quality: q, subsample, progressive: false });
+      bytes += jpeg.length;
+      const dec = await codecs.decodeJpeg(jpeg);
       if (!dec) return 0;
       // The decoder may return RGB for a gray tile or the reverse; compare on the source layout.
       const got = dec.channels === tiles[i].channels ? dec : dec.channels === 3 && tiles[i].channels === 1 ? toGray(dec) : null;
@@ -155,7 +162,14 @@ async function searchQuality(img: RasterImage, viewFactor: number, target: numbe
   let q = Math.max(min, Math.min(max, Math.round(min + (max - min) * 0.4)));
   for (;;) {
     const got = await score(q);
-    if (got >= target) { pass = q; passAt = got; } else { fail = q; failAt = got; }
+    if (got >= target) { pass = q; passAt = got; } else {
+      fail = q;
+      failAt = got;
+      // Higher quality only adds bytes. The final progressive file is up to about 10% smaller.
+      if (tiles[0] === img && bytes * 0.9 >= beat) return null;
+      // Far out of reach: measuring the top quality would not change the answer.
+      if (q + (target - got) * 14 > max + 10) return max;
+    }
     if (pass <= min) return min;
     if (fail >= max) return max;
     if (pass <= max && pass - fail <= 2) return pass;
