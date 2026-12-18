@@ -145,7 +145,8 @@ export function serialize(obj: PDFObject, mapRef: RefMapper = defaultRef): strin
   if (obj instanceof PDFNumber) return formatNumber(obj.asNumber());
   if (obj instanceof PDFString || obj instanceof PDFHexString) return encodePdfString(obj.asBytes());
   if (obj instanceof PDFBool) return obj.toString();
-  if (obj === PDFNull || obj.toString() === 'null') return 'null';
+  // No toString() here: on a stream it builds a string of the whole image.
+  if (obj === PDFNull) return 'null';
   if (obj instanceof PDFArray) return '[' + join(obj.asArray().map((v) => serialize(v, mapRef))) + ']';
   if (obj instanceof PDFDict) {
     const parts: string[] = [];

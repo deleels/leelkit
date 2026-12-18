@@ -144,7 +144,8 @@ function unpackSamples(raw: Uint8Array, width: number, height: number, comps: nu
   return out;
 }
 
-async function decodeImage(doc: PDFDocument, stream: PDFRawStream, info: ColorInfo, tasks: ImageTasks): Promise<Decoded | null> {
+/** A JPEG may come back already scaled to `target`; other formats keep their own size. */
+async function decodeImage(doc: PDFDocument, stream: PDFRawStream, info: ColorInfo, tasks: ImageTasks, target?: { w: number; h: number }): Promise<Decoded | null> {
   const dict = stream.dict;
   const width = num(lookup(doc, dict.get(N('Width'))))!;
   const height = num(lookup(doc, dict.get(N('Height'))))!;
@@ -174,17 +175,18 @@ async function decodeImage(doc: PDFDocument, stream: PDFRawStream, info: ColorIn
       }
     }
     if (!isDefaultDecode(doc, dict, info.n, 8)) return null;
-    const img = await tasks.decodeJpeg(stream.contents);
-    if (!img || img.width !== width || img.height !== height) return null;
+    const tw = target?.w ?? width, th = target?.h ?? height;
+    const img = await tasks.decodeJpegScaled(stream.contents, width, height, tw, th);
+    if (!img) return null;
     if (info.n === 3 && img.channels === 1) {
-      const rgb = new Uint8Array(width * height * 3);
-      for (let i = 0; i < width * height; i++) { const g = img.data[i]; rgb[i * 3] = g; rgb[i * 3 + 1] = g; rgb[i * 3 + 2] = g; }
-      return { image: { data: rgb, width, height, channels: 3 } };
+      const rgb = new Uint8Array(tw * th * 3);
+      for (let i = 0; i < tw * th; i++) { const g = img.data[i]; rgb[i * 3] = g; rgb[i * 3 + 1] = g; rgb[i * 3 + 2] = g; }
+      return { image: { data: rgb, width: tw, height: th, channels: 3 } };
     }
     if (info.n === 1 && img.channels === 3) {
-      const g = new Uint8Array(width * height);
+      const g = new Uint8Array(tw * th);
       for (let i = 0; i < g.length; i++) g[i] = img.data[i * 3];
-      return { image: { data: g, width, height, channels: 1 } };
+      return { image: { data: g, width: tw, height: th, channels: 1 } };
     }
     return { image: img };
   }
@@ -225,6 +227,8 @@ interface Candidate {
   data: Uint8Array;
   dict: Record<string, unknown>;
   label: string;
+  /** The PNG file behind this candidate, when a higher oxipng level may still shrink it. */
+  draft?: Uint8Array;
   /** Pixel size when it differs from the decoded, capped image. */
   w?: number;
   h?: number;
@@ -284,9 +288,10 @@ function hexString(bytes: Uint8Array): PDFObject {
 function flatness(img: RasterImage): { colors: number; flat: boolean } {
   const ch = img.channels === 4 ? 0 : img.channels;
   if (!ch) return { colors: -1, flat: false };
-  const colors = countColors(img.data, ch as 1 | 3, 4096);
+  // A gray photo never has more than 256 values, so gray needs a much lower limit.
+  const colors = countColors(img.data, ch as 1 | 3, ch === 1 ? 16 : 4096);
   if (colors >= 0) return { colors, flat: true };
-  // Many colours: flat if most neighbouring pixels are identical.
+  // Otherwise flat if most neighbouring pixels are identical.
   let same = 0, total = 0;
   const step = Math.max(1, Math.floor(img.height / 200));
   for (let y = 0; y < img.height; y += step) {
@@ -298,13 +303,15 @@ function flatness(img: RasterImage): { colors: number; flat: boolean } {
       total++;
     }
   }
-  return { colors: -1, flat: total > 0 && same / total > 0.6 };
+  return { colors, flat: total > 0 && same / total > 0.6 };
 }
 
-async function losslessPng(img: RasterImage, space: PDFObject, tasks: ImageTasks, doc: PDFDocument): Promise<Candidate | null> {
+async function losslessPng(img: RasterImage, space: PDFObject, tasks: ImageTasks, doc: PDFDocument, level = 2): Promise<Candidate | null> {
   if (img.channels === 4) return null;
   try {
-    return pngToPdf(await tasks.losslessPng(img, 2), space, img.channels, doc);
+    const png = await tasks.losslessPng(img, level);
+    const c = pngToPdf(png, space, img.channels, doc);
+    return c && { ...c, draft: png };
   } catch {
     return null;
   }
@@ -469,7 +476,7 @@ export async function recompressImages(doc: PDFDocument, options: ImageOptions):
       return;
     }
     let decoded: Decoded | null = null;
-    try { decoded = await decodeImage(doc, stream, info, tasks); } catch (err) {
+    try { decoded = await decodeImage(doc, stream, info, tasks, { w: tw, h: th }); } catch (err) {
       if (err instanceof Error && err.name === CODEC_LOAD_ERROR) throw err;
       decoded = null;
     }
@@ -479,7 +486,7 @@ export async function recompressImages(doc: PDFDocument, options: ImageOptions):
       return;
     }
     let img = decoded.image;
-    if (tw !== width || th !== height) img = downscale(img, tw, th);
+    if (img.width !== tw || img.height !== th) img = await tasks.downscale(img, tw, th);
     let space: PDFObject = info.space;
     if (options.grayscale && img.channels !== 1) {
       img = toGray(img);
@@ -527,12 +534,25 @@ export async function recompressImages(doc: PDFDocument, options: ImageOptions):
           : tasks.encodeJpeg(img, { quality: options.quality, subsample });
         const jobs: Array<Promise<Candidate | null>> = [jpeg.then((data) => ({ data, label: 'jpeg', dict: jpegDict }))];
         if (fl.flat) {
-          jobs.push(losslessPng(img, space, tasks, doc));
+          // PNG candidates compete at the fastest oxipng level. Only one that can win gets the slow level.
+          jobs.push(losslessPng(img, space, tasks, doc, 0));
           if ((fl.colors < 0 || fl.colors > 256) && img.channels === 3) {
-            jobs.push(tasks.quantizedPng(img, options.paletteFloor).then((png) => png && pngToPdf(png, space, 3, doc), () => null));
+            jobs.push(tasks.quantizedPng(img, options.paletteFloor, 0).then((png) => {
+              const c = png && pngToPdf(png, space, 3, doc);
+              return c && { ...c, draft: png };
+            }, () => null));
           }
         }
         for (const c of await Promise.all(jobs)) if (c) candidates.push(c);
+        // Level 2 saves at most about 20% over level 0.
+        const smallest = Math.min(...candidates.map((c) => c.data.length));
+        const draft = candidates.filter((c) => c.draft).sort((a, b) => a.data.length - b.data.length)[0];
+        if (draft && draft.data.length * 0.8 <= smallest) {
+          try {
+            const c = pngToPdf(await tasks.optimizePng(draft.draft!, 2), space, img.channels, doc);
+            if (c) candidates.push(c);
+          } catch { /* keep the draft */ }
+        }
       }
     }
     candidates.sort((a, b) => a.data.length - b.data.length);

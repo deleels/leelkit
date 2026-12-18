@@ -36,6 +36,9 @@ export interface BilevelGroupResult {
 
 export interface ImageTasks {
   decodeJpeg(bytes: Uint8Array): Promise<RasterImage | null>;
+  /** Decodes a JPEG whose size must be width x height, then scales it to tw x th. */
+  decodeJpegScaled(bytes: Uint8Array, width: number, height: number, tw: number, th: number): Promise<RasterImage | null>;
+  downscale(image: RasterImage, width: number, height: number): Promise<RasterImage>;
   encodeJpeg(image: RasterImage, options: JpegEncodeOptions): Promise<Uint8Array>;
   optimizePng(png: Uint8Array, level: number): Promise<Uint8Array>;
   /** Encodes at the lowest JPEG quality that reaches the target PSNR. */
@@ -43,13 +46,18 @@ export interface ImageTasks {
   /** Exact PNG of a gray or RGB image, with a palette when it has at most 256 colours. */
   losslessPng(image: RasterImage, level: number): Promise<Uint8Array>;
   /** 256-colour PNG of an RGB image, or null when its PSNR is below the floor. */
-  quantizedPng(image: RasterImage, floor: number): Promise<Uint8Array | null>;
+  quantizedPng(image: RasterImage, floor: number, level: number): Promise<Uint8Array | null>;
   bilevelGroup(pages: PackedBitmap[]): Promise<BilevelGroupResult>;
 }
 
 export function localTasks(load: () => Promise<Codecs> = getCodecs): ImageTasks {
   return {
     decodeJpeg: async (bytes) => (await load()).decodeJpeg(bytes),
+    async decodeJpegScaled(bytes, width, height, tw, th) {
+      const img = await (await load()).decodeJpeg(bytes);
+      return img && img.width === width && img.height === height ? downscale(img, tw, th) : null;
+    },
+    downscale: async (image, width, height) => downscale(image, width, height),
     encodeJpeg: async (image, options) => (await load()).encodeJpeg(image, options),
     optimizePng: async (png, level) => (await load()).optimizePng(png, level),
     async jpegAtTarget({ image, alpha, viewFactor, targetPsnr, range, subsample }) {
@@ -63,12 +71,12 @@ export function localTasks(load: () => Promise<Codecs> = getCodecs): ImageTasks 
       const png = pal ? encodePng(image.width, image.height, 1, pal.indices, pal.palette) : encodePng(image.width, image.height, ch, image.data);
       return (await load()).optimizePng(png, level);
     },
-    async quantizedPng(image, floor) {
+    async quantizedPng(image, floor, level) {
       const q = quantize(image.data, 256);
       const back = new Uint8Array(image.data.length);
       for (let p = 0; p < q.indices.length; p++) { const k = q.indices[p] * 3; back[p * 3] = q.palette[k]; back[p * 3 + 1] = q.palette[k + 1]; back[p * 3 + 2] = q.palette[k + 2]; }
       if (psnr(image.data, back) < floor) return null;
-      return (await load()).optimizePng(encodePng(image.width, image.height, 1, q.indices, q.palette), 2);
+      return (await load()).optimizePng(encodePng(image.width, image.height, 1, q.indices, q.palette), level);
     },
     async bilevelGroup(pages) {
       const bitmaps = pages.map((p) => bitmapFromSamples(p.samples, p.width, p.height, p.inkIsZero));
@@ -104,10 +112,10 @@ async function searchQuality(img: RasterImage, viewFactor: number, target: numbe
   const f = viewFactor > 1.15 ? viewFactor : 1;
   const tiles: RasterImage[] = [];
   const masks: Array<RasterImage | null> = [];
-  if (img.width * img.height <= 1_200_000) { tiles.push(img); masks.push(alpha); }
+  if (img.width * img.height <= 900_000) { tiles.push(img); masks.push(alpha); }
   else {
     // Tile size: a multiple of 16 (whole MCUs) that is also close to a whole number of view pixels.
-    const size = Math.min(512, img.width, img.height) & ~15;
+    const size = Math.min(304, img.width, img.height) & ~15;
     for (let gy = 0; gy < 3; gy++) for (let gx = 0; gx < 3; gx++) {
       const x = Math.floor(((img.width - size) * (gx + 0.5)) / 3 / 16) * 16;
       const y = Math.floor(((img.height - size) * (gy + 0.5)) / 3 / 16) * 16;

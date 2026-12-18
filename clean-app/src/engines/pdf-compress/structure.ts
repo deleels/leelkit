@@ -11,8 +11,7 @@ import {
   nameOf,
   remapRefs,
   serialize,
-  streamData,
-  toBytes
+  streamData
 } from './pdf-objects';
 import type { Deflate } from './writer';
 
@@ -76,12 +75,14 @@ export function dedupeObjects(doc: PDFDocument): number {
       if (isIdentityObject(obj)) continue;
       const text = serialize(obj);
       let data: Uint8Array | undefined;
-      let h = fnv1a(toBytes(text));
+      let h = 0;
       if (obj instanceof PDFStream) {
         data = streamData(obj);
-        h = fnv1a(data, h);
+        // A sample is enough to separate different streams. Equal samples are compared in full.
+        const step = Math.max(1, Math.floor(data.length / 64));
+        h = fnv1a(Uint8Array.from({ length: Math.min(64, data.length) }, (_, i) => data![i * step]));
       }
-      const key = `${h}:${text.length}:${data?.length ?? -1}`;
+      const key = `${h}:${data?.length ?? -1}:${text}`;
       const list = buckets.get(key);
       if (!list) { buckets.set(key, [{ ref, text, data }]); continue; }
       const twin = list.find((c) => c.text === text && (c.data === undefined ? data === undefined : data !== undefined && bytesEqual(c.data, data)));
