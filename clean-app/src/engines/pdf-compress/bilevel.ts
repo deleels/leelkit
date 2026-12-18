@@ -1,8 +1,7 @@
 import { PDFArray, PDFDocument, PDFName, PDFRawStream, PDFRef } from 'pdf-lib';
-import { encodeCcittG4 } from './ccitt';
-import { bitmapFromSamples, encodeGenericPage, encodeSymbolDocument, type Bitmap } from './jbig2';
 import { N, decodeGeneric, filterNames, lastDecodeParms, lookup, nameOf, num } from './pdf-objects';
 import { undoPngPredictor } from './predictor';
+import type { ImageTasks, PackedBitmap } from './tasks';
 
 // Lossless recompression of 1-bit images (scans, stencil masks) as JBIG2 or CCITT G4.
 // Every candidate decodes to exactly the same samples; the smallest one wins.
@@ -12,8 +11,7 @@ interface BilevelImage {
   stream: PDFRawStream;
   width: number;
   height: number;
-  /** 1 = foreground in JBIG2 terms. */
-  bitmap: Bitmap;
+  bitmap: PackedBitmap;
   /** True when the JBIG2 foreground maps to PDF sample 1, so Decode must be flipped. */
   flipped: boolean;
   isMask: boolean;
@@ -72,7 +70,7 @@ function readBilevel(ref: PDFRef, stream: PDFRawStream, doc: PDFDocument): Bilev
   }
   const zeros = width * height - ones;
   const inkIsZero = zeros <= ones;
-  const bitmap = bitmapFromSamples(raw, width, height, inkIsZero);
+  const bitmap = { samples: raw, width, height, inkIsZero };
   return { ref, stream, width, height, bitmap, flipped: !inkIsZero, isMask };
 }
 
@@ -93,63 +91,72 @@ function decodeArray(doc: PDFDocument, img: BilevelImage): number[] | null {
 
 export interface BilevelStats { images: number; saved: number }
 
+/**
+ * Images that share one symbol dictionary. Compared with 1 dictionary for the whole file,
+ * groups cost a few percent in size, and they bound memory and let groups run in parallel.
+ */
+const GROUP = 8;
+
+function isBilevelCandidate(obj: unknown, doc: PDFDocument): obj is PDFRawStream {
+  if (!(obj instanceof PDFRawStream) || nameOf(obj.dict.get(N('Subtype'))) !== 'Image') return false;
+  return lookup(doc, obj.dict.get(N('ImageMask')))?.toString() === 'true' || num(lookup(doc, obj.dict.get(N('BitsPerComponent')))) === 1;
+}
+
 /** Replaces 1-bit images with the smallest of JBIG2 (symbol or generic) and CCITT G4. */
-export function recompressBilevel(doc: PDFDocument, options: { symbolMode: boolean }): BilevelStats {
+export async function recompressBilevel(
+  doc: PDFDocument,
+  options: { tasks: ImageTasks; concurrency: number; onProgress?: (done: number, total: number) => void }
+): Promise<BilevelStats> {
   const ctx = doc.context;
-  const images: BilevelImage[] = [];
-  for (const [ref, obj] of ctx.enumerateIndirectObjects()) {
-    if (!(obj instanceof PDFRawStream)) continue;
-    const img = readBilevel(ref, obj, doc);
-    if (img) images.push(img);
-  }
-  if (images.length === 0) return { images: 0, saved: 0 };
+  const entries = [...ctx.enumerateIndirectObjects()].filter((e): e is [PDFRef, PDFRawStream] => isBilevelCandidate(e[1], doc));
+  const stats: BilevelStats = { images: 0, saved: 0 };
+  let next = 0;
+  let done = 0;
 
-  type Candidate = { data: Uint8Array; kind: 'jbig2' | 'g4' };
-  const perImage: Candidate[] = images.map((img) => {
-    const generic = encodeGenericPage(img.bitmap);
-    // CCITT G4 uses 0 = black with BlackIs1 false; our foreground is "black".
-    const g4 = encodeCcittG4(img.bitmap);
-    return g4.length < generic.length ? { data: g4, kind: 'g4' } : { data: generic, kind: 'jbig2' };
-  });
-  const perImageTotal = perImage.reduce((s, c) => s + c.data.length, 0);
+  const runGroup = async (group: Array<[PDFRef, PDFRawStream]>) => {
+    const images = group.map(([ref, obj]) => readBilevel(ref, obj, doc)).filter((i): i is BilevelImage => i !== null);
+    if (!images.length) return;
+    const res = await options.tasks.bilevelGroup(images.map((i) => i.bitmap));
+    const before = images.reduce((s, i) => s + i.stream.contents.length, 0);
+    const after = res.images.reduce((s, i) => s + i.data.length, res.globals?.length ?? 0);
+    // Symbol pages depend on the shared dictionary, so they are used together or not at all.
+    if (res.symbol && after >= before) return;
+    const globalsRef = res.globals ? ctx.register(PDFRawStream.of(ctx.obj({}), res.globals)) : undefined;
+    if (res.globals) stats.saved -= res.globals.length;
+    images.forEach((img, i) => {
+      const { data, kind } = res.images[i];
+      if (!res.symbol && data.length >= img.stream.contents.length) return;
+      const dict = img.stream.dict.clone(ctx);
+      dict.delete(PDFName.Length);
+      dict.delete(N('DecodeParms'));
+      dict.set(N('BitsPerComponent'), ctx.obj(1));
+      if (kind === 'jbig2') {
+        dict.set(N('Filter'), N('JBIG2Decode'));
+        if (globalsRef) dict.set(N('DecodeParms'), ctx.obj({ JBIG2Globals: globalsRef }));
+      } else {
+        dict.set(N('Filter'), N('CCITTFaxDecode'));
+        dict.set(N('DecodeParms'), ctx.obj({ K: -1, Columns: img.width, Rows: img.height, BlackIs1: false, EncodedByteAlign: false }));
+      }
+      if (img.flipped) {
+        const dec = decodeArray(doc, img);
+        if (!dec) return;
+        dict.set(N('Decode'), ctx.obj([dec[1], dec[0]]));
+      }
+      stats.saved += img.stream.contents.length - data.length;
+      ctx.assign(img.ref, PDFRawStream.of(dict, data));
+      stats.images++;
+    });
+  };
 
-  let symbolDoc: ReturnType<typeof encodeSymbolDocument> | null = null;
-  if (options.symbolMode) {
-    symbolDoc = encodeSymbolDocument(images.map((i) => i.bitmap));
-    const total = symbolDoc.pages.reduce((s, p) => s + p.length, 0) + (symbolDoc.globals?.length ?? 0);
-    if (total >= perImageTotal) symbolDoc = null;
-  }
-
-  let globalsRef: PDFRef | undefined;
-  if (symbolDoc?.globals) globalsRef = ctx.register(PDFRawStream.of(ctx.obj({}), symbolDoc.globals));
-
-  let saved = 0;
-  let count = 0;
-  images.forEach((img, i) => {
-    const data = symbolDoc ? symbolDoc.pages[i] : perImage[i].data;
-    const kind = symbolDoc ? 'jbig2' : perImage[i].kind;
-    // The globals are shared; count them against the whole set, not one image.
-    if (!symbolDoc && data.length >= img.stream.contents.length) return;
-    const dict = img.stream.dict.clone(ctx);
-    dict.delete(PDFName.Length);
-    dict.delete(N('DecodeParms'));
-    dict.set(N('BitsPerComponent'), ctx.obj(1));
-    if (kind === 'jbig2') {
-      dict.set(N('Filter'), N('JBIG2Decode'));
-      if (globalsRef) dict.set(N('DecodeParms'), ctx.obj({ JBIG2Globals: globalsRef }));
-    } else {
-      dict.set(N('Filter'), N('CCITTFaxDecode'));
-      dict.set(N('DecodeParms'), ctx.obj({ K: -1, Columns: img.width, Rows: img.height, BlackIs1: false, EncodedByteAlign: false }));
+  if (entries.length) options.onProgress?.(0, entries.length);
+  await Promise.all(Array.from({ length: options.concurrency }, async () => {
+    while (next < entries.length) {
+      const group = entries.slice(next, next + GROUP);
+      next += GROUP;
+      await runGroup(group);
+      done += group.length;
+      options.onProgress?.(done, entries.length);
     }
-    if (img.flipped) {
-      const dec = decodeArray(doc, img);
-      if (!dec) return;
-      dict.set(N('Decode'), ctx.obj([dec[1], dec[0]]));
-    }
-    saved += img.stream.contents.length - data.length;
-    ctx.assign(img.ref, PDFRawStream.of(dict, data));
-    count++;
-  });
-  if (symbolDoc?.globals) saved -= symbolDoc.globals.length;
-  return { images: count, saved };
+  }));
+  return stats;
 }

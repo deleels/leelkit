@@ -1,7 +1,7 @@
 import { zlibSync } from 'fflate';
 
 // Codec access for the compression engine. Heavy codecs are WASM modules that load on
-// first use. The browser loader imports them lazily; tests and the Node benchmark
+// first use (see browser-codecs.ts); tests and the Node benchmark
 // install their own loader with setCodecLoader().
 
 export interface RasterImage {
@@ -29,6 +29,9 @@ export interface Codecs {
   /** Raw harfbuzz-subset.wasm instance exports. */
   harfbuzz(): Promise<WebAssembly.Exports>;
 }
+
+/** Name of the error thrown when a codec could not be downloaded. Fails the job instead of one image. */
+export const CODEC_LOAD_ERROR = 'CodecLoadError';
 
 export type CodecLoader = () => Promise<Codecs>;
 
@@ -105,12 +108,15 @@ export function mozjpegOptions(image: RasterImage, options: JpegEncodeOptions) {
 export function makeCodecs(mods: {
   jpegEncode: (data: ImageData, opts: object) => Promise<ArrayBuffer>;
   jpegDecode: (data: ArrayBuffer) => Promise<ImageData>;
-  oxipng: (data: ArrayBuffer, opts: object) => Promise<ArrayBuffer>;
+  /** Loads the decoder. Its failure is an error, unlike a JPEG the decoder cannot read. */
+  loadJpegDecoder?: () => Promise<unknown>;
+  oxipng: (data: ArrayBuffer, opts: { level: number; interlace: boolean; optimiseAlpha: boolean }) => Promise<ArrayBuffer>;
   harfbuzzWasm: () => Promise<WebAssembly.Exports>;
 }): Codecs {
   let hb: Promise<WebAssembly.Exports> | null = null;
   return {
     async decodeJpeg(bytes) {
+      await mods.loadJpegDecoder?.();
       try {
         const copy = bytes.slice().buffer;
         const img = await mods.jpegDecode(copy);
@@ -131,26 +137,10 @@ export function makeCodecs(mods: {
       return new Uint8Array(out);
     },
     harfbuzz() {
-      if (!hb) hb = mods.harfbuzzWasm();
+      if (!hb) hb = mods.harfbuzzWasm().catch((err) => { hb = null; throw err; });
       return hb;
     }
   };
 }
 
-const browserCodecLoader: CodecLoader = async () => {
-  const [enc, dec, oxi] = await Promise.all([
-    import('@jsquash/jpeg/encode'),
-    import('@jsquash/jpeg/decode'),
-    import('@jsquash/oxipng/optimise')
-  ]);
-  return makeCodecs({
-    jpegEncode: (data, opts) => enc.default(data, opts),
-    jpegDecode: (data) => dec.default(data),
-    oxipng: (data, opts) => oxi.default(data, opts),
-    harfbuzzWasm: async () => {
-      const url = (await import('harfbuzzjs/dist/harfbuzz-subset.wasm?url')).default;
-      const { instance } = await WebAssembly.instantiateStreaming(fetch(url), {});
-      return instance.exports;
-    }
-  });
-};
+const browserCodecLoader: CodecLoader = async () => (await import('./browser-codecs')).browserCodecs();

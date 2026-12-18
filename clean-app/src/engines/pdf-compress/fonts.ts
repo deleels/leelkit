@@ -484,7 +484,10 @@ export async function subsetFonts(doc: PDFDocument): Promise<FontSubsetStats> {
         for (const c of codepointsForGlyphs(sfnt, p, e, new Set([...t.gids]))) t.unicodes.add(c);
       }
     }
-    if (!hb) hb = await (await getCodecs()).harfbuzz();
+    if (!hb) {
+      // Without HarfBuzz the fonts stay whole. The rest of the file still gets compressed.
+      try { hb = await (await getCodecs()).harfbuzz(); } catch { break; }
+    }
     let subset: Uint8Array | null = null;
     try {
       subset = await runSubset(hb, sfnt.data, t.gids, t.unicodes, t.simple);

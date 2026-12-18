@@ -15,7 +15,7 @@ export function installNodeCodecs(): void {
     const enc = await import('@jsquash/jpeg/encode');
     const dec = await import('@jsquash/jpeg/decode');
     const oxi = await import('@jsquash/oxipng/optimise');
-    await enc.init(wasm('@jsquash/jpeg/codec/enc/mozjpeg_enc.wasm'));
+    await (enc.init as (w: WebAssembly.Module, o: object) => Promise<void>)(wasm('@jsquash/jpeg/codec/enc/mozjpeg_enc.wasm'), { printErr: () => {} });
     await dec.init(wasm('@jsquash/jpeg/codec/dec/mozjpeg_dec.wasm'));
     await oxi.init(wasm('@jsquash/oxipng/codec/pkg/squoosh_oxipng_bg.wasm'));
     return makeCodecs({

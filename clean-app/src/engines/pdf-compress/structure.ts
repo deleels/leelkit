@@ -6,6 +6,7 @@ import {
   filterNames,
   fnv1a,
   hasPredictor,
+  isOptimal,
   lastDecodeParms,
   nameOf,
   remapRefs,
@@ -105,6 +106,7 @@ export function dedupeObjects(doc: PDFDocument): number {
 
 /** Streams whose data we can decode and re-deflate without changing meaning. */
 function isRecompressible(stream: PDFRawStream, doc: PDFDocument): boolean {
+  if (isOptimal(stream)) return false;
   const type = nameOf(stream.dict.get(N('Type')));
   if (type === 'XRef' || type === 'ObjStm') return false;
   const filters = filterNames(stream.dict, doc);
