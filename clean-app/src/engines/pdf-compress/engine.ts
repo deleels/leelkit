@@ -6,6 +6,7 @@ import { applyCleanup, type CleanupOptions } from './cleanup';
 import { subsetFonts } from './fonts';
 import { recompressImages, type ImageStats, type PageRenderer } from './images';
 import { dedupeObjects, recompressStreams, removeUnreachable } from './structure';
+import { getTaskRunner } from './task-runner';
 import { writePdf } from './writer';
 import { LEVEL_SETTINGS, type CompressLevel, type LevelSettings } from './levels';
 
@@ -18,7 +19,7 @@ import { LEVEL_SETTINGS, type CompressLevel, type LevelSettings } from './levels
 export type { CompressLevel, LevelSettings } from './levels';
 export { LEVEL_SETTINGS } from './levels';
 
-export type EngineStage = 'reading' | 'images' | 'fonts' | 'content' | 'writing';
+export type EngineStage = 'reading' | 'scans' | 'images' | 'fonts' | 'content' | 'writing';
 
 export interface EngineOptions {
   level: CompressLevel;
@@ -73,7 +74,8 @@ export async function compressDocument(pdfBytes: Uint8Array, options: EngineOpti
   applyCleanup(doc, options.cleanup);
   dedupeObjects(doc);
   removeUnreachable(doc);
-  const bilevel = recompressBilevel(doc, { symbolMode: true });
+  const { tasks, concurrency } = getTaskRunner();
+  const bilevel = await recompressBilevel(doc, { tasks, concurrency, onProgress: (d, t) => options.onProgress?.('scans', d, t) });
   const images = await recompressImages(doc, {
     mode: options.level === 'lossless' ? 'lossless' : 'lossy',
     dpi: options.dpi ?? level.dpi,
@@ -85,6 +87,8 @@ export async function compressDocument(pdfBytes: Uint8Array, options: EngineOpti
     qualityRange: level.qualityRange,
     maskPsnr: level.maskPsnr,
     pageRenderer: options.pageRenderer,
+    tasks,
+    concurrency,
     onProgress: (d, t) => options.onProgress?.('images', d, t)
   });
   const { bytes, fontsSubset } = await finishDocument(doc, options.onProgress);

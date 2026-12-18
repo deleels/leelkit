@@ -20,7 +20,7 @@ export const LEVEL_SETTINGS: Record<CompressLevel, LevelSettings> = {
   lossless: { dpi: 0, quality: 100, paletteFloor: 99 },
   recommended: {
     dpi: 300, quality: 70, paletteFloor: 40,
-    targetPsnr: 34, qualityRange: [18, 90], maskPsnr: 40,
+    targetPsnr: 34, qualityRange: [18, 78], maskPsnr: 40,
     cmyk: { dpi: 300, quality: 60, subsample: '420' }
   },
   strong: {

@@ -1,18 +1,25 @@
 import { PDFArray, PDFDict, PDFDocument, PDFHexString, PDFObject, PDFObjectCopier, PDFRawStream, PDFRef, concatTransformationMatrix, drawObject, popGraphicsState, pushGraphicsState } from 'pdf-lib';
 import { zlibSync } from 'fflate';
-import { getCodecs, type Codecs, type RasterImage } from './codecs';
+import { CODEC_LOAD_ERROR, type RasterImage } from './codecs';
 import { imagePixelCaps } from './image-caps';
 import { encodePlanarJpeg, encodeYcck } from './jpeg-encoder';
 import { mergeYcck } from './jpeg-merge';
-import { N, decodeGeneric, filterNames, lastDecodeParms, lookup, nameOf, num } from './pdf-objects';
+import { N, decodeGeneric, markOptimal, filterNames, lastDecodeParms, lookup, nameOf, num } from './pdf-objects';
 import { encodePng, parsePng } from './png';
 import { undoPngPredictor } from './predictor';
-import { countColors, exactPalette, psnr, quantize } from './quantize';
+import { countColors, psnr } from './quantize';
+import { downscale, toGray } from './resample';
+import type { ImageTasks } from './tasks';
 import { decodeJpegPlanes } from './vendor/jpeg-decoder';
 
 // Image recompression. Colour spaces stay as they are: an RGB image stays RGB in the same
 // colour space object (ICC profiles kept), a CMYK image becomes a CMYK JPEG with the same
 // Adobe conventions and Decode array, and gray stays gray. Only the grayscale option converts.
+
+export { downscale } from './resample';
+
+/** Pixels being worked on at once. Bounds memory: each takes about 12 bytes across the workers. */
+const PIXELS_IN_FLIGHT = 50_000_000;
 
 export type ImageMode = 'lossless' | 'lossy';
 
@@ -39,6 +46,9 @@ export interface ImageOptions {
   maskPsnr?: number;
   /** CMYK images are print assets: their own resolution cap, quality and chroma sampling. */
   cmyk?: { dpi: number; quality: number; subsample: '420' | '444' };
+  tasks: ImageTasks;
+  /** Images worked on at once. */
+  concurrency: number;
   onProgress?: (done: number, total: number) => void;
 }
 
@@ -79,6 +89,12 @@ function colorInfo(doc: PDFDocument, csObj: PDFObject | undefined): ColorInfo | 
       const n = icc instanceof PDFRawStream ? num(lookup(doc, icc.dict.get(N('N')))) : undefined;
       if (n === 1 || n === 3 || n === 4) return { n, space: csObj, device: false };
       return null;
+    }
+    // One ink: a gray image whose samples are tint values. DeviceN with one colorant is the same.
+    if (fam === 'Separation') return { n: 1, space: csObj, device: false };
+    if (fam === 'DeviceN') {
+      const names = lookup(doc, cs.get(1));
+      return names instanceof PDFArray && names.size() === 1 ? { n: 1, space: csObj, device: false } : null;
     }
     if (fam === 'Indexed' && cs.size() === 4) {
       const base = colorInfo(doc, cs.get(1));
@@ -134,7 +150,8 @@ function unpackSamples(raw: Uint8Array, width: number, height: number, comps: nu
   return out;
 }
 
-async function decodeImage(doc: PDFDocument, stream: PDFRawStream, info: ColorInfo, codecs: Codecs): Promise<Decoded | null> {
+/** A JPEG may come back already scaled to `target`; other formats keep their own size. */
+async function decodeImage(doc: PDFDocument, stream: PDFRawStream, info: ColorInfo, tasks: ImageTasks, target?: { w: number; h: number }): Promise<Decoded | null> {
   const dict = stream.dict;
   const width = num(lookup(doc, dict.get(N('Width'))))!;
   const height = num(lookup(doc, dict.get(N('Height'))))!;
@@ -164,17 +181,18 @@ async function decodeImage(doc: PDFDocument, stream: PDFRawStream, info: ColorIn
       }
     }
     if (!isDefaultDecode(doc, dict, info.n, 8)) return null;
-    const img = await codecs.decodeJpeg(stream.contents);
-    if (!img || img.width !== width || img.height !== height) return null;
+    const tw = target?.w ?? width, th = target?.h ?? height;
+    const img = await tasks.decodeJpegScaled(stream.contents, width, height, tw, th);
+    if (!img) return null;
     if (info.n === 3 && img.channels === 1) {
-      const rgb = new Uint8Array(width * height * 3);
-      for (let i = 0; i < width * height; i++) { const g = img.data[i]; rgb[i * 3] = g; rgb[i * 3 + 1] = g; rgb[i * 3 + 2] = g; }
-      return { image: { data: rgb, width, height, channels: 3 } };
+      const rgb = new Uint8Array(tw * th * 3);
+      for (let i = 0; i < tw * th; i++) { const g = img.data[i]; rgb[i * 3] = g; rgb[i * 3 + 1] = g; rgb[i * 3 + 2] = g; }
+      return { image: { data: rgb, width: tw, height: th, channels: 3 } };
     }
     if (info.n === 1 && img.channels === 3) {
-      const g = new Uint8Array(width * height);
+      const g = new Uint8Array(tw * th);
       for (let i = 0; i < g.length; i++) g[i] = img.data[i * 3];
-      return { image: { data: g, width, height, channels: 1 } };
+      return { image: { data: g, width: tw, height: th, channels: 1 } };
     }
     return { image: img };
   }
@@ -211,90 +229,12 @@ async function decodeImage(doc: PDFDocument, stream: PDFRawStream, info: ColorIn
   return { image: { data: samples, width, height, channels: info.n } };
 }
 
-/** For each output index, the source indices it covers and the exact share of each. */
-function boxWeights(src: number, dst: number): Array<{ start: number; weights: Float64Array }> {
-  const r = src / dst;
-  const out = [];
-  for (let i = 0; i < dst; i++) {
-    const lo = i * r;
-    const hi = Math.min(src, (i + 1) * r);
-    const start = Math.floor(lo);
-    const end = Math.min(src, Math.ceil(hi - 1e-9));
-    const weights = new Float64Array(Math.max(1, end - start));
-    for (let k = start; k < end; k++) weights[k - start] = (Math.min(hi, k + 1) - Math.max(lo, k)) / r;
-    out.push({ start, weights });
-  }
-  return out;
-}
-
-/**
- * Area-average downscale for any channel count. Each output pixel is the mean of the
- * source area it covers, with fractional coverage at its edges. Rows stream through, so
- * memory stays near one output image.
- */
-export function downscale(img: RasterImage, dw: number, dh: number): RasterImage {
-  const { width: sw, height: sh, channels: c, data } = img;
-  if (dw >= sw && dh >= sh) return img;
-  dw = Math.min(dw, sw);
-  dh = Math.min(dh, sh);
-  const xw = boxWeights(sw, dw);
-  const yw = boxWeights(sh, dh);
-  const out = new Uint8Array(dw * dh * c);
-  const rowLen = dw * c;
-  // Horizontally resampled source rows; adjacent output rows share at most one, so a tiny cache suffices.
-  let cachedIndex = -1;
-  let cached = new Float64Array(rowLen);
-  let spare = new Float64Array(rowLen);
-  const hrow = (yy: number): Float64Array => {
-    if (yy === cachedIndex) return cached;
-    const row = spare;
-    const base = yy * sw * c;
-    for (let x = 0; x < dw; x++) {
-      const { start, weights } = xw[x];
-      for (let k = 0; k < c; k++) {
-        let sum = 0;
-        for (let j = 0; j < weights.length; j++) sum += data[base + (start + j) * c + k] * weights[j];
-        row[x * c + k] = sum;
-      }
-    }
-    spare = cached;
-    cached = row;
-    cachedIndex = yy;
-    return row;
-  };
-  const acc = new Float64Array(rowLen);
-  for (let y = 0; y < dh; y++) {
-    const { start, weights } = yw[y];
-    acc.fill(0);
-    for (let j = 0; j < weights.length; j++) {
-      const row = hrow(start + j);
-      const w = weights[j];
-      for (let i = 0; i < rowLen; i++) acc[i] += row[i] * w;
-    }
-    const o = y * rowLen;
-    for (let i = 0; i < rowLen; i++) out[o + i] = Math.min(255, Math.round(acc[i]));
-  }
-  return { data: out, width: dw, height: dh, channels: c };
-}
-
-function toGray(img: RasterImage): RasterImage {
-  if (img.channels === 1) return img;
-  const n = img.width * img.height;
-  const g = new Uint8Array(n);
-  const d = img.data;
-  if (img.channels === 3) for (let p = 0; p < n; p++) g[p] = Math.round(0.299 * d[p * 3] + 0.587 * d[p * 3 + 1] + 0.114 * d[p * 3 + 2]);
-  else for (let p = 0; p < n; p++) {
-    const k = d[p * 4 + 3];
-    const r = 255 - Math.min(255, d[p * 4] + k), gg = 255 - Math.min(255, d[p * 4 + 1] + k), b = 255 - Math.min(255, d[p * 4 + 2] + k);
-    g[p] = Math.round(0.299 * r + 0.587 * gg + 0.114 * b);
-  }
-  return { data: g, width: img.width, height: img.height, channels: 1 };
-}
-
 interface Candidate {
   data: Uint8Array;
   dict: Record<string, unknown>;
   label: string;
+  /** The PNG file behind this candidate, when a higher oxipng level may still shrink it. */
+  draft?: Uint8Array;
   /** Pixel size when it differs from the decoded, capped image. */
   w?: number;
   h?: number;
@@ -354,9 +294,10 @@ function hexString(bytes: Uint8Array): PDFObject {
 function flatness(img: RasterImage): { colors: number; flat: boolean } {
   const ch = img.channels === 4 ? 0 : img.channels;
   if (!ch) return { colors: -1, flat: false };
-  const colors = countColors(img.data, ch as 1 | 3, 4096);
+  // A gray photo never has more than 256 values, so gray needs a much lower limit.
+  const colors = countColors(img.data, ch as 1 | 3, ch === 1 ? 16 : 4096);
   if (colors >= 0) return { colors, flat: true };
-  // Many colours: flat if most neighbouring pixels are identical.
+  // Otherwise flat if most neighbouring pixels are identical.
   let same = 0, total = 0;
   const step = Math.max(1, Math.floor(img.height / 200));
   for (let y = 0; y < img.height; y += step) {
@@ -368,19 +309,15 @@ function flatness(img: RasterImage): { colors: number; flat: boolean } {
       total++;
     }
   }
-  return { colors: -1, flat: total > 0 && same / total > 0.6 };
+  return { colors, flat: total > 0 && same / total > 0.6 };
 }
 
-async function losslessPng(img: RasterImage, space: PDFObject, codecs: Codecs, doc: PDFDocument, level: number): Promise<Candidate | null> {
+async function losslessPng(img: RasterImage, space: PDFObject, tasks: ImageTasks, doc: PDFDocument, level = 2): Promise<Candidate | null> {
   if (img.channels === 4) return null;
-  const ch = img.channels as 1 | 3;
-  const pal = img.width * img.height <= 40_000_000 ? exactPalette(img.data, ch) : null;
-  let png: Uint8Array;
-  if (pal && ch === 3) png = encodePng(img.width, img.height, 1, pal.indices, pal.palette);
-  else png = encodePng(img.width, img.height, ch, img.data);
   try {
-    const opt = await codecs.optimizePng(png, level);
-    return pngToPdf(opt, space, ch, doc);
+    const png = await tasks.losslessPng(img, level);
+    const c = pngToPdf(png, space, img.channels, doc);
+    return c && { ...c, draft: png };
   } catch {
     return null;
   }
@@ -392,7 +329,7 @@ const KEEP_KEYS = new Set(['Type', 'Subtype', 'Width', 'Height', 'SMask', 'Inter
  * Soft masks: tries the mask at the image's new size and at its own size, each through
  * oxipng, and keeps the smallest, including the original. Values stay exact at the chosen size.
  */
-async function shrinkMask(doc: PDFDocument, ref: PDFRef, width: number, height: number, codecs: Codecs, jpegFloor?: number): Promise<void> {
+async function shrinkMask(doc: PDFDocument, ref: PDFRef, width: number, height: number, tasks: ImageTasks, jpegFloor?: number): Promise<void> {
   const mask = doc.context.lookup(ref);
   if (!(mask instanceof PDFRawStream)) return;
   const dict = mask.dict;
@@ -414,7 +351,7 @@ async function shrinkMask(doc: PDFDocument, ref: PDFRef, width: number, height: 
   for (const img of sizes) {
     let c: Candidate | null = null;
     try {
-      const png = await codecs.optimizePng(encodePng(img.width, img.height, 1, img.data), 2);
+      const png = await tasks.optimizePng(encodePng(img.width, img.height, 1, img.data), 2);
       // A mask must stay DeviceGray, so a palette PNG is not usable here.
       if (parsePng(png)?.colorType === 0) c = pngToPdf(png, N('DeviceGray'), 1, doc);
     } catch { c = null; }
@@ -428,9 +365,9 @@ async function shrinkMask(doc: PDFDocument, ref: PDFRef, width: number, height: 
   if (jpegFloor && best) {
     for (const q of [60, 75, 88]) {
       try {
-        const jpeg = await codecs.encodeJpeg(small, { quality: q, subsample: '444' });
+        const jpeg = await tasks.encodeJpeg(small, { quality: q, subsample: '444' });
         if (jpeg.length >= best.data.length) break;
-        const dec = await codecs.decodeJpeg(jpeg);
+        const dec = await tasks.decodeJpeg(jpeg);
         const got = dec && (dec.channels === 1 ? dec : toGray(dec));
         if (got && got.width === small.width && got.height === small.height && psnr(small.data, got.data) >= jpegFloor) {
           best = { data: jpeg, dict: { ColorSpace: N('DeviceGray'), BitsPerComponent: 8, Filter: N('DCTDecode') }, w: small.width, h: small.height };
@@ -442,7 +379,7 @@ async function shrinkMask(doc: PDFDocument, ref: PDFRef, width: number, height: 
   if (!best || best.data.length >= mask.contents.length) return;
   const out = doc.context.stream(best.data, { Type: 'XObject', Subtype: 'Image', Width: best.w, Height: best.h });
   for (const [k, v] of Object.entries(best.dict)) out.dict.set(N(k), v as PDFObject);
-  doc.context.assign(ref, out);
+  doc.context.assign(ref, markOptimal(out));
 }
 
 /** Builds a PDF with one page per image, page size = target size, for the page renderer. */
@@ -461,9 +398,23 @@ async function renderDocument(src: PDFDocument, batch: Array<{ stream: PDFRawStr
   return out.save({ useObjectStreams: false });
 }
 
+/** Runs work over items with at most `limit` at once and at most `budget` total cost (one item always runs). */
+async function runLimited<T>(items: T[], limit: number, budget: number, cost: (item: T) => number, work: (item: T) => Promise<void>): Promise<void> {
+  const active = new Set<Promise<void>>();
+  let load = 0;
+  for (const item of items) {
+    const c = cost(item);
+    while (active.size && (active.size >= limit || load + c > budget)) await Promise.race(active);
+    load += c;
+    const p: Promise<void> = work(item).finally(() => { active.delete(p); load -= c; });
+    active.add(p);
+  }
+  await Promise.all(active);
+}
+
 export async function recompressImages(doc: PDFDocument, options: ImageOptions): Promise<ImageStats> {
   const ctx = doc.context;
-  const codecs = await getCodecs();
+  const { tasks } = options;
   const lossy = options.mode === 'lossy';
   const { caps, fallback } = imagePixelCaps(doc, Math.max(1, options.dpi));
   const images: Array<[PDFRef, PDFRawStream]> = [];
@@ -479,34 +430,37 @@ export async function recompressImages(doc: PDFDocument, options: ImageOptions):
   const targets = images.filter(([ref]) => !smasks.has(ref));
   stats.imagesFound = targets.length;
   const toRender: Array<{ ref: PDFRef; stream: PDFRawStream; w: number; h: number }> = [];
-  let done = 0;
+  const maskSizes = new Map<PDFRef, { w: number; h: number }>();
 
-  const replace = async (ref: PDFRef, stream: PDFRawStream, cand: Candidate, w: number, h: number, keepDecode: boolean) => {
+  const replace = (ref: PDFRef, stream: PDFRawStream, cand: Candidate, w: number, h: number, keepDecode: boolean): void => {
     const dict = ctx.obj({});
     for (const [k, v] of stream.dict.entries()) if (KEEP_KEYS.has(k.decodeText())) dict.set(k, v);
     if (keepDecode && stream.dict.has(N('Decode'))) dict.set(N('Decode'), stream.dict.get(N('Decode'))!);
     dict.set(N('Width'), ctx.obj(w));
     dict.set(N('Height'), ctx.obj(h));
     for (const [k, v] of Object.entries(cand.dict)) dict.set(N(k), typeof v === 'number' ? ctx.obj(v) : (v as PDFObject));
-    ctx.assign(ref, PDFRawStream.of(dict, cand.data));
+    ctx.assign(ref, markOptimal(PDFRawStream.of(dict, cand.data)));
     stats.imagesRecompressed++;
     const sm = stream.dict.get(N('SMask'));
-    if (sm instanceof PDFRef && lossy) await shrinkMask(doc, sm, w, h, codecs, options.maskPsnr);
+    if (sm instanceof PDFRef && lossy) {
+      // Masks are shrunk after all images, because images can share one.
+      const size = maskSizes.get(sm) ?? { w: 0, h: 0 };
+      maskSizes.set(sm, { w: Math.max(size.w, w), h: Math.max(size.h, h) });
+    }
   };
 
-  for (const [ref, stream] of targets) {
-    options.onProgress?.(++done, targets.length);
+  const processImage = async ([ref, stream]: [PDFRef, PDFRawStream]): Promise<void> => {
     const dict = stream.dict;
     const width = num(lookup(doc, dict.get(N('Width'))));
     const height = num(lookup(doc, dict.get(N('Height'))));
-    if (!width || !height) { skip('failed'); continue; }
+    if (!width || !height) { skip('failed'); return; }
     const bpc = num(lookup(doc, dict.get(N('BitsPerComponent'))));
-    if (lookup(doc, dict.get(N('ImageMask')))?.toString() === 'true' || (bpc === 1 && !lookup(doc, dict.get(N('ColorSpace')))?.toString().includes('Indexed'))) { skip('bilevel'); continue; }
-    if (lookup(doc, dict.get(N('Mask'))) instanceof PDFArray || (num(dict.get(N('SMaskInData'))) ?? 0) > 0) { skip('colorKey'); continue; }
-    if (stream.contents.length < 600) { skip('small'); continue; }
+    if (lookup(doc, dict.get(N('ImageMask')))?.toString() === 'true' || (bpc === 1 && !lookup(doc, dict.get(N('ColorSpace')))?.toString().includes('Indexed'))) { skip('bilevel'); return; }
+    if (lookup(doc, dict.get(N('Mask'))) instanceof PDFArray || (num(dict.get(N('SMaskInData'))) ?? 0) > 0) { skip('colorKey'); return; }
+    if (stream.contents.length < 600) { skip('small'); return; }
     const filters = filterNames(dict, doc);
     const isJpeg = filters.length === 1 && filters[0] === 'DCTDecode';
-    if (!lossy && (isJpeg || bpc === 16)) continue; // lossless mode keeps JPEG data and 16-bit samples as they are
+    if (!lossy && (isJpeg || bpc === 16)) return; // lossless mode keeps JPEG data and 16-bit samples as they are
     const info = colorInfo(doc, dict.get(N('ColorSpace')));
     const baseCap = caps.get(ref.toString()) ?? fallback;
     const cmykScale = info?.n === 4 && options.cmyk && options.dpi > 0 ? options.cmyk.dpi / options.dpi : 1;
@@ -523,19 +477,22 @@ export async function recompressImages(doc: PDFDocument, options: ImageOptions):
       th = Math.max(1, Math.round(height / factor));
     }
     if (!info) {
-      if (lossy && (filters.includes('JPXDecode') || !filters.length || filters.every((f) => f === 'FlateDecode'))) toRender.push({ ref, stream, w: tw, h: th });
+      if (lossy) toRender.push({ ref, stream, w: tw, h: th });
       else skip('unsupported');
-      continue;
+      return;
     }
     let decoded: Decoded | null = null;
-    try { decoded = await decodeImage(doc, stream, info, codecs); } catch { decoded = null; }
+    try { decoded = await decodeImage(doc, stream, info, tasks, { w: tw, h: th }); } catch (err) {
+      if (err instanceof Error && err.name === CODEC_LOAD_ERROR) throw err;
+      decoded = null;
+    }
     if (!decoded) {
-      if (lossy && filters.includes('JPXDecode')) toRender.push({ ref, stream, w: tw, h: th });
+      if (lossy) toRender.push({ ref, stream, w: tw, h: th });
       else skip('unsupported');
-      continue;
+      return;
     }
     let img = decoded.image;
-    if (tw !== width || th !== height) img = downscale(img, tw, th);
+    if (img.width !== tw || img.height !== th) img = await tasks.downscale(img, tw, th);
     let space: PDFObject = info.space;
     if (options.grayscale && img.channels !== 1) {
       img = toGray(img);
@@ -556,7 +513,7 @@ export async function recompressImages(doc: PDFDocument, options: ImageOptions):
     const candidates: Candidate[] = [];
     const original = stream.contents.length;
     if (!lossy) {
-      const c = await losslessPng(img, space, codecs, doc, 3);
+      const c = await losslessPng(img, space, tasks, doc);
       if (c) candidates.push(c);
     } else {
       const fl = flatness(img);
@@ -567,7 +524,7 @@ export async function recompressImages(doc: PDFDocument, options: ImageOptions):
         const cq = options.cmyk?.quality ?? options.quality;
         const cmykDict = { ColorSpace: space, BitsPerComponent: 8, Filter: N('DCTDecode') };
         if (adobe !== null) {
-          const moz = await encodeYcckMozjpeg(img, cq, options.cmyk?.subsample ?? '444', codecs);
+          const moz = await encodeYcckMozjpeg(img, cq, options.cmyk?.subsample ?? '444', tasks);
           if (moz) candidates.push({ data: moz, label: 'jpeg-cmyk', dict: cmykDict });
           else candidates.push({ data: encodeYcck(img.width, img.height, img.data, cq, false), label: 'jpeg-cmyk', dict: cmykDict });
         } else {
@@ -578,27 +535,30 @@ export async function recompressImages(doc: PDFDocument, options: ImageOptions):
         const subsample = fl.flat ? '444' : '420';
         const viewW = Math.max(1, (baseCap.w * 100) / Math.max(1, options.dpi));
         const jpegDict = { ColorSpace: space, BitsPerComponent: 8, Filter: N('DCTDecode') };
-        if (options.targetPsnr) {
-          const q = await searchQuality(img, img.width / viewW, options.targetPsnr, options.qualityRange ?? [10, 90], subsample, codecs, alpha);
-          candidates.push({ data: await codecs.encodeJpeg(img, { quality: q, subsample }), label: 'jpeg', dict: jpegDict });
-        } else {
-          candidates.push({ data: await codecs.encodeJpeg(img, { quality: options.quality, subsample }), label: 'jpeg', dict: jpegDict });
-        }
         if (fl.flat) {
-          const exact = await losslessPng(img, space, codecs, doc, 2);
+          // PNG first, so the JPEG search can stop early when PNG wins. Candidates compete at
+          // the fastest oxipng level; only one that can win gets the slow level.
+          const exact = await losslessPng(img, space, tasks, doc, 0);
           if (exact) candidates.push(exact);
           if ((fl.colors < 0 || fl.colors > 256) && img.channels === 3) {
-            const q = quantize(img.data, 256);
-            const back = new Uint8Array(img.data.length);
-            for (let p = 0; p < q.indices.length; p++) { const k = q.indices[p] * 3; back[p * 3] = q.palette[k]; back[p * 3 + 1] = q.palette[k + 1]; back[p * 3 + 2] = q.palette[k + 2]; }
-            if (psnr(img.data, back) >= options.paletteFloor) {
-              try {
-                const opt = await codecs.optimizePng(encodePng(img.width, img.height, 1, q.indices, q.palette), 2);
-                const c = pngToPdf(opt, space, 3, doc);
-                if (c) candidates.push(c);
-              } catch { /* keep other candidates */ }
-            }
+            const png = await tasks.quantizedPng(img, options.paletteFloor, 0).catch(() => null);
+            const c = png && pngToPdf(png, space, 3, doc);
+            if (c) candidates.push({ ...c, draft: png });
           }
+        }
+        const beat = candidates.length ? Math.min(...candidates.map((c) => c.data.length)) : undefined;
+        const jpeg = options.targetPsnr
+          ? await tasks.jpegAtTarget({ image: img, alpha, viewFactor: img.width / viewW, targetPsnr: options.targetPsnr, range: options.qualityRange ?? [10, 90], subsample, beat })
+          : await tasks.encodeJpeg(img, { quality: options.quality, subsample });
+        if (jpeg) candidates.push({ data: jpeg, label: 'jpeg', dict: jpegDict });
+        // Level 2 saves at most about 20% over level 0.
+        const smallest = Math.min(...candidates.map((c) => c.data.length));
+        const draft = candidates.filter((c) => c.draft).sort((a, b) => a.data.length - b.data.length)[0];
+        if (draft && draft.data.length * 0.8 <= smallest) {
+          try {
+            const c = pngToPdf(await tasks.optimizePng(draft.draft!, 2), space, img.channels, doc);
+            if (c) candidates.push(c);
+          } catch { /* keep the draft */ }
         }
       }
     }
@@ -609,10 +569,18 @@ export async function recompressImages(doc: PDFDocument, options: ImageOptions):
     const resized = bw !== width || bh !== height;
     // Re-encoding a JPEG at the same size must save at least 10% to be worth the generation loss.
     const needed = isJpeg && !resized ? original * 0.9 : original;
-    if (!best || (best.data.length >= needed && !options.grayscale)) { skip('notSmaller'); continue; }
-    await replace(ref, stream, best, bw, bh, !!decoded.keepDecode && best.label === 'jpeg-cmyk');
-    await new Promise((r) => setTimeout(r, 0));
-  }
+    if (!best || (best.data.length >= needed && !options.grayscale)) { skip('notSmaller'); return; }
+    replace(ref, stream, best, bw, bh, !!decoded.keepDecode && best.label === 'jpeg-cmyk');
+  };
+
+  if (targets.length) options.onProgress?.(1, targets.length);
+  let done = 0;
+  const pixels = ([, s]: [PDFRef, PDFRawStream]) => (num(lookup(doc, s.dict.get(N('Width')))) ?? 0) * (num(lookup(doc, s.dict.get(N('Height')))) ?? 0);
+  await runLimited(targets, options.concurrency, PIXELS_IN_FLIGHT, pixels, async (t) => {
+    await processImage(t);
+    done++;
+    options.onProgress?.(Math.min(done + 1, targets.length), targets.length);
+  });
 
   // Images no codec here can decode (JPEG 2000, unusual colour spaces): render with pdf.js.
   if (toRender.length && options.pageRenderer) {
@@ -625,29 +593,31 @@ export async function recompressImages(doc: PDFDocument, options: ImageOptions):
         const item = batch[k];
         const jpeg = rendered[k];
         if (!jpeg || jpeg.length >= item.stream.contents.length) { skip(jpeg ? 'notSmaller' : 'failed'); continue; }
-        await replace(item.ref, item.stream, { data: jpeg, label: 'render', dict: { ColorSpace: N('DeviceRGB'), BitsPerComponent: 8, Filter: N('DCTDecode') } }, item.w, item.h, false);
+        replace(item.ref, item.stream, { data: jpeg, label: 'render', dict: { ColorSpace: N('DeviceRGB'), BitsPerComponent: 8, Filter: N('DCTDecode') } }, item.w, item.h, false);
       }
     }
   } else {
     for (let i = 0; i < toRender.length; i++) skip('unsupported');
   }
 
+  await runLimited([...maskSizes], options.concurrency, PIXELS_IN_FLIGHT, ([, m]) => m.w * m.h, ([ref, m]) => shrinkMask(doc, ref, m.w, m.h, tasks, options.maskPsnr));
+
   // Lossless mode: soft masks are images too; optimize their Flate data.
   if (!lossy) {
-    for (const ref of smasks) {
+    await runLimited([...smasks], options.concurrency, PIXELS_IN_FLIGHT, () => 0, async (ref) => {
       const m = ctx.lookup(ref);
-      if (!(m instanceof PDFRawStream)) continue;
+      if (!(m instanceof PDFRawStream)) return;
       const info = colorInfo(doc, N('DeviceGray'));
-      const dec = await decodeImage(doc, m, info!, codecs).catch(() => null);
-      if (!dec) continue;
-      const c = await losslessPng(dec.image, N('DeviceGray'), codecs, doc, 3);
+      const dec = await decodeImage(doc, m, info!, tasks).catch(() => null);
+      if (!dec) return;
+      const c = await losslessPng(dec.image, N('DeviceGray'), tasks, doc);
       if (c && c.data.length < m.contents.length) {
         const dict = ctx.obj({});
         for (const [k, v] of m.dict.entries()) if (!['Filter', 'DecodeParms', 'Length', 'BitsPerComponent', 'ColorSpace'].includes(k.decodeText())) dict.set(k, v);
         for (const [k, v] of Object.entries(c.dict)) dict.set(N(k), typeof v === 'number' ? ctx.obj(v) : (v as PDFObject));
-        ctx.assign(ref, PDFRawStream.of(dict, c.data));
+        ctx.assign(ref, markOptimal(PDFRawStream.of(dict, c.data)));
       }
-    }
+    });
   }
   return stats;
 }
@@ -656,7 +626,7 @@ export async function recompressImages(doc: PDFDocument, options: ImageOptions):
  * YCCK with mozjpeg: the inverted C, M, Y samples go through mozjpeg as RGB, whose YCbCr
  * transform is the YCCK one, and K as a gray JPEG. The two files are merged into one.
  */
-async function encodeYcckMozjpeg(img: RasterImage, quality: number, subsample: '420' | '444', codecs: Codecs): Promise<Uint8Array | null> {
+async function encodeYcckMozjpeg(img: RasterImage, quality: number, subsample: '420' | '444', tasks: ImageTasks): Promise<Uint8Array | null> {
   const px = img.width * img.height;
   const rgb = new Uint8Array(px * 3);
   const k = new Uint8Array(px);
@@ -665,75 +635,12 @@ async function encodeYcckMozjpeg(img: RasterImage, quality: number, subsample: '
     k[p] = img.data[s + 3];
   }
   try {
-    const color = await codecs.encodeJpeg({ data: rgb, width: img.width, height: img.height, channels: 3 }, { quality, subsample });
-    const gray = await codecs.encodeJpeg({ data: k, width: img.width, height: img.height, channels: 1 }, { quality, subsample: '444' });
+    const color = await tasks.encodeJpeg({ data: rgb, width: img.width, height: img.height, channels: 3 }, { quality, subsample });
+    const gray = await tasks.encodeJpeg({ data: k, width: img.width, height: img.height, channels: 1 }, { quality, subsample: '444' });
     return mergeYcck(color, gray);
   } catch {
     return null;
   }
-}
-
-/** Cuts a tile out of an image. */
-function crop(img: RasterImage, x: number, y: number, w: number, h: number): RasterImage {
-  const c = img.channels;
-  const out = new Uint8Array(w * h * c);
-  for (let r = 0; r < h; r++) out.set(img.data.subarray(((y + r) * img.width + x) * c, ((y + r) * img.width + x + w) * c), r * w * c);
-  return { data: out, width: w, height: h, channels: c };
-}
-
-/**
- * Finds the lowest JPEG quality whose PSNR reaches `target` dB once source and result are
- * both scaled down by `viewFactor` (to 100 DPI). Large images are measured on a 3 x 3 grid
- * of tiles, so the search costs a few small encodes plus the final one.
- */
-async function searchQuality(img: RasterImage, viewFactor: number, target: number, range: [number, number], subsample: '420' | '444', codecs: Codecs, alpha: RasterImage | null = null): Promise<number> {
-  const f = viewFactor > 1.15 ? viewFactor : 1;
-  const tiles: RasterImage[] = [];
-  const masks: Array<RasterImage | null> = [];
-  if (img.width * img.height <= 1_200_000) { tiles.push(img); masks.push(alpha); }
-  else {
-    // Tile size: a multiple of 16 (whole MCUs) that is also close to a whole number of view pixels.
-    const size = Math.min(512, img.width, img.height) & ~15;
-    for (let gy = 0; gy < 3; gy++) for (let gx = 0; gx < 3; gx++) {
-      const x = Math.floor(((img.width - size) * (gx + 0.5)) / 3 / 16) * 16;
-      const y = Math.floor(((img.height - size) * (gy + 0.5)) / 3 / 16) * 16;
-      tiles.push(crop(img, Math.max(0, x), Math.max(0, y), size, size));
-      masks.push(alpha ? crop(alpha, Math.max(0, x), Math.max(0, y), size, size) : null);
-    }
-  }
-  const view = (t: RasterImage) => (f > 1 ? downscale(t, Math.max(1, Math.round(t.width / f)), Math.max(1, Math.round(t.height / f))) : t);
-  const refs = tiles.map(view);
-  const weights = masks.map((m) => (m ? view(m).data : null));
-  const score = async (q: number): Promise<number> => {
-    let se = 0, n = 0;
-    for (let i = 0; i < tiles.length; i++) {
-      const dec = await codecs.decodeJpeg(await codecs.encodeJpeg(tiles[i], { quality: q, subsample }));
-      if (!dec) return 0;
-      // The decoder may return RGB for a gray tile or the reverse; compare on the source layout.
-      const got = dec.channels === tiles[i].channels ? dec : dec.channels === 3 && tiles[i].channels === 1 ? toGray(dec) : null;
-      if (!got) return 0;
-      const a = view(got).data, b = refs[i].data;
-      const wt = weights[i];
-      if (!wt) {
-        for (let k = 0; k < a.length; k++) { const d = a[k] - b[k]; se += d * d; }
-        n += a.length;
-      } else {
-        // Composited over the page, a pixel's visible error is its opacity times its difference.
-        const c = tiles[i].channels;
-        for (let k = 0; k < a.length; k++) { const w = wt[(k / c) | 0] / 255; const d = (a[k] - b[k]) * w; se += d * d; }
-        n += a.length;
-      }
-    }
-    return se === 0 ? 99 : 10 * Math.log10((255 * 255 * n) / se);
-  };
-  let [lo, hi] = range;
-  if ((await score(hi)) < target) return hi;
-  if ((await score(lo)) >= target) return lo;
-  while (hi - lo > 2) {
-    const mid = (lo + hi) >> 1;
-    if ((await score(mid)) >= target) hi = mid; else lo = mid;
-  }
-  return hi;
 }
 
 /** The soft mask's opacity at the given size, or null when it cannot be read. */

@@ -16,6 +16,8 @@ import {
 } from 'pdf-lib';
 import { unzlibSync } from 'fflate';
 
+export { concatBytes } from './bytes';
+
 // Small helpers shared by the compression modules, plus a compact serializer
 // for PDF objects that writes the fewest bytes a reader accepts.
 
@@ -143,7 +145,8 @@ export function serialize(obj: PDFObject, mapRef: RefMapper = defaultRef): strin
   if (obj instanceof PDFNumber) return formatNumber(obj.asNumber());
   if (obj instanceof PDFString || obj instanceof PDFHexString) return encodePdfString(obj.asBytes());
   if (obj instanceof PDFBool) return obj.toString();
-  if (obj === PDFNull || obj.toString() === 'null') return 'null';
+  // No toString() here: on a stream it builds a string of the whole image.
+  if (obj === PDFNull) return 'null';
   if (obj instanceof PDFArray) return '[' + join(obj.asArray().map((v) => serialize(v, mapRef))) + ']';
   if (obj instanceof PDFDict) {
     const parts: string[] = [];
@@ -189,14 +192,6 @@ export function bytesEqual(a: Uint8Array, b: Uint8Array): boolean {
   return true;
 }
 
-export function concatBytes(parts: Uint8Array[]): Uint8Array {
-  const total = parts.reduce((s, p) => s + p.length, 0);
-  const out = new Uint8Array(total);
-  let o = 0;
-  for (const p of parts) { out.set(p, o); o += p.length; }
-  return out;
-}
-
 /** Calls fn for every value inside obj (recursively through arrays and dictionaries). */
 export function walkValues(obj: PDFObject, fn: (v: PDFObject) => void): void {
   fn(obj);
@@ -221,3 +216,13 @@ export function remapRefs(obj: PDFObject, map: Map<string, PDFRef>): void {
     }
   }
 }
+
+const optimal = new WeakSet<PDFStream>();
+
+/** Marks a stream whose encoder already compressed harder than our deflate, so it is not tried again. */
+export function markOptimal<T extends PDFStream>(stream: T): T {
+  optimal.add(stream);
+  return stream;
+}
+
+export const isOptimal = (stream: PDFStream): boolean => optimal.has(stream);

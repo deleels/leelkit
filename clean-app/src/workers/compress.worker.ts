@@ -1,6 +1,10 @@
 /// <reference lib="webworker" />
+import { browserCodecs } from '../engines/pdf-compress/browser-codecs';
+import { setCodecLoader } from '../engines/pdf-compress/codecs';
 import { compressDocument } from '../engines/pdf-compress/engine';
 import type { FromWorker, ToWorker } from '../engines/pdf-compress/protocol';
+import { createTaskPool, poolSize } from '../engines/pdf-compress/task-pool';
+import { setTaskRunner } from '../engines/pdf-compress/task-runner';
 
 // Runs the compression engine off the main thread. pdf.js page rendering needs a
 // canvas, so the worker asks the page to render the few images it cannot decode itself.
@@ -8,6 +12,12 @@ import type { FromWorker, ToWorker } from '../engines/pdf-compress/protocol';
 const scope = self as unknown as DedicatedWorkerGlobalScope;
 const pendingRenders = new Map<number, (pages: Array<Uint8Array | null>) => void>();
 let nextReq = 1;
+
+setCodecLoader(async () => browserCodecs());
+// Browsers without nested workers keep the default and run every step in this worker.
+if (typeof Worker !== 'undefined') {
+  setTaskRunner(createTaskPool(poolSize(), () => new Worker(new URL('./compress-task.worker.ts', import.meta.url), { type: 'module', name: 'compress-task' })));
+}
 
 function post(msg: FromWorker, transfer: Transferable[] = []): void {
   scope.postMessage(msg, transfer);

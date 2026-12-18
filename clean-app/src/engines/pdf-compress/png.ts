@@ -1,5 +1,5 @@
 import { zlibSync } from 'fflate';
-import { concatBytes } from './pdf-objects';
+import { concatBytes } from './bytes';
 
 // Builds PNG files for oxipng and reads its output back as PDF image data.
 // A PNG IDAT stream is a zlib stream of PNG-filtered rows, which is exactly what PDF's
