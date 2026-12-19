@@ -25,6 +25,7 @@ if (!fs.existsSync(path.join(distDir, 'index.html'))) {
 }
 
 const template = fs.readFileSync(path.join(distDir, 'index.html'), 'utf8');
+const { MERGED_CATEGORIES } = await import('../src/utils/categories.ts');
 const routes = JSON.parse(fs.readFileSync(path.join(rootDir, 'specs', 'routes.json'), 'utf8'));
 const extraLocales = JSON.parse(fs.readFileSync(path.join(rootDir, 'specs', 'locales.json'), 'utf8'));
 const allLocales = ['en', ...extraLocales];
@@ -99,7 +100,8 @@ function getMetaForRoute(route, locale) {
         `Free offline ${name} running directly in your browser with LeelKit. Nothing leaves your device.`
     };
   }
-  const pageKey = route.replace(/^\/|\/$/g, '');
+  const page = route.replace(/^\/|\/$/g, '');
+  const pageKey = ['recent', 'favorites'].includes(page) ? 'saved' : MERGED_CATEGORIES[page] ?? page;
   const label =
     dict?.categories?.[pageKey]?.name ||
     dict?.nav?.[pageKey] ||

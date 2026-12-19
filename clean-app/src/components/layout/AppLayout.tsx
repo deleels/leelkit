@@ -1,6 +1,5 @@
 import { useState, type ReactNode } from 'react';
 import type { LocaleCode, ParsedRoute } from '../../types/tool';
-import { Footer } from './Footer';
 import { MobileNav } from './MobileNav';
 import { SkyBackdrop } from './SkyBackdrop';
 import { Sidebar } from './Sidebar';
@@ -11,12 +10,9 @@ export interface AppLayoutProps {
   viewLabel: string;
   toolHeaderSlot?: ReactNode;
   toolActionsSlot?: ReactNode;
-  hideFooter?: boolean;
   onNavigate: (canonicalPath: string) => void;
   onChangeLocale: (locale: LocaleCode) => void;
   onOpenCommandPalette: () => void;
-  onOpenFilePicker: () => void;
-  onTriggerPaste: () => void;
   children: ReactNode;
 }
 
@@ -25,12 +21,9 @@ export function AppLayout({
   viewLabel,
   toolHeaderSlot,
   toolActionsSlot,
-  hideFooter = false,
   onNavigate,
   onChangeLocale,
   onOpenCommandPalette,
-  onOpenFilePicker,
-  onTriggerPaste,
   children
 }: AppLayoutProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -46,21 +39,14 @@ export function AppLayout({
 
       <div className="jk-main-column">
         <TopBar
-          route={route}
           viewLabel={viewLabel}
           toolHeaderSlot={toolHeaderSlot}
           toolActionsSlot={toolActionsSlot}
-          onNavigate={onNavigate}
           onChangeLocale={onChangeLocale}
-          onOpenCommandPalette={onOpenCommandPalette}
-          onOpenFilePicker={onOpenFilePicker}
-          onTriggerPaste={onTriggerPaste}
           onOpenMobileMenu={() => setMobileMenuOpen(true)}
         />
 
         <main className="flex-1 min-w-0">{children}</main>
-
-        {!hideFooter && <Footer onNavigate={onNavigate} />}
       </div>
 
       <MobileNav

@@ -23,7 +23,7 @@ test('M1.1 boots LeelKit offline with zero external requests and sandboxed playg
   const res = await page.goto('/');
   expect(res?.status()).toBe(200);
   await expect(page.getByText('LeelKit').first()).toBeVisible();
-  await expect(page.getByText('118 tools · runs on your device')).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
 
   await page.evaluate(async () => {
     if ('serviceWorker' in navigator) {

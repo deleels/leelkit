@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { Clock, Home, Search, Settings, Star, X } from 'lucide-react';
+import { Home, Search, Settings, Star, X } from 'lucide-react';
 import type { ParsedRoute } from '../../types/tool';
 import { useT } from '../../i18n';
 import { Sidebar } from './Sidebar';
@@ -86,19 +86,11 @@ export function MobileNav({
         </button>
         <button
           type="button"
-          onClick={() => onNavigate('/recent/')}
-          className="flex flex-col items-center gap-0.5 px-2 py-1 text-[11px] font-medium cursor-pointer rounded-full"
-        >
-          <Clock className="w-4 h-4" aria-hidden="true" />
-          <span>{t('nav.recent')}</span>
-        </button>
-        <button
-          type="button"
           onClick={() => onNavigate('/favorites/')}
           className="flex flex-col items-center gap-0.5 px-2 py-1 text-[11px] font-medium cursor-pointer rounded-full"
         >
           <Star className="w-4 h-4" aria-hidden="true" />
-          <span>{t('nav.favorites')}</span>
+          <span>{t('nav.saved')}</span>
         </button>
         <button
           type="button"

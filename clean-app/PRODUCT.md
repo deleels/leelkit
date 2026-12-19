@@ -12,7 +12,7 @@ Students and office workers. They open LeelKit to finish one document task: merg
 
 ## Product Purpose
 
-LeelKit is a set of 118 browser tools with 549 modes, for images, PDFs, data, code, files, audio, video, security and LaTeX. Every tool runs inside the browser tab. Success means a user finds the right tool, finishes the task, and downloads the result without creating an account or sending a file anywhere.
+LeelKit is a set of 43 browser tools with 549 modes, for images, PDFs, data, code, files, audio, video, security and LaTeX. Every tool runs inside the browser tab. Success means a user finds the right tool, finishes the task, and downloads the result without creating an account or sending a file anywhere.
 
 ## Positioning
 
@@ -22,9 +22,9 @@ Files never leave the device. The app has no accounts, ads or analytics, works o
 
 - Two build targets from one codebase in this folder: a static web app for GitHub Pages or any static host, and a Chrome Manifest V3 extension.
 - The extension icon opens the full app in a new tab (`ext/background.js`). There is no popup today.
-- Tools are grouped by category: Images, PDF, Data, Developer, Text, Design, Files, Utilities, Media, Business, Security, Social.
-- A tool page shows one tab per mode. Every mode keeps its own URL, such as `/tools/png-to-jpg/`.
-- Navigation: sidebar, home page, category pages, search and a command palette. Favorites and recent tools are stored locally.
+- Tools are grouped in 8 categories: Images, PDF, Audio and video, Text and data, Everyday and business, Files and security, Developer, Design.
+- A tool page shows one tab per section, and a picker for the modes in a section. Every mode keeps its own URL, such as `/tools/png-to-jpg/`. Modes that repeat another mode are not listed.
+- Navigation: sidebar, home page, category pages and search. Favorites and recent tools share one page, Your tools, and are stored locally.
 
 ## Capabilities and Constraints
 

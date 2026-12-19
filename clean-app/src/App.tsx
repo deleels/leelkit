@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useMediaQuery } from './utils/use-media-query';
 import type { LocaleCode, ParsedRoute } from './types/tool';
 import { loadLocaleBundle, setLocale, useT } from './i18n';
@@ -20,11 +20,10 @@ import { AppLayout } from './components/layout/AppLayout';
 import { CommandPaletteDialog } from './components/modals/CommandPaletteDialog';
 import { UniversalFileDialog } from './components/modals/UniversalFileDialog';
 import { CategoryPage } from './components/pages/CategoryPage';
-import { FavoritesPage } from './components/pages/FavoritesPage';
 import { HomePage } from './components/pages/HomePage';
 import { NotFoundPage } from './components/pages/NotFoundPage';
 import { PrivacyPage } from './components/pages/PrivacyPage';
-import { RecentPage } from './components/pages/RecentPage';
+import { SavedPage } from './components/pages/SavedPage';
 import { SettingsPage } from './components/pages/SettingsPage';
 import { ToolShell, ToolTopBarHeader } from './components/shell/ToolShell';
 
@@ -50,7 +49,7 @@ export default function App() {
   const { t, toolMeta, modeMeta } = useT();
 
   const [rawPath, setRawPath] = useState<string>(() => readCurrentRawPath(hashMode));
-  const [batchesVersion, setBatchesVersion] = useState(0);
+  const [catalogVersion, setCatalogVersion] = useState(0);
 
   const route: ParsedRoute = useMemo(
     () => parseRoutePath(rawPath, savedLocale),
@@ -61,15 +60,15 @@ export default function App() {
   useEffect(() => {
     if (route.locale !== savedLocale) {
       void setLocale(route.locale);
-    } else {
-      void loadLocaleBundle(route.locale);
     }
+    // Draw again once the strings have loaded.
+    void loadLocaleBundle(route.locale).then(() => setCatalogVersion((v) => v + 1));
   }, [route.locale, savedLocale]);
 
   // Register lazy tool batches
   useEffect(() => {
     void ensureAllBatchesRegistered().then(() => {
-      setBatchesVersion((v) => v + 1);
+      setCatalogVersion((v) => v + 1);
     });
   }, []);
 
@@ -127,8 +126,6 @@ export default function App() {
   // Phones have no room in the top bar for a tool's own buttons, so they go above the tool.
   const isWideScreen = useMediaQuery('(min-width: 640px)');
 
-  const hiddenFileInputRef = useRef<HTMLInputElement>(null);
-
   const openFileInRouter = useCallback(
     (file: File, source: 'drop' | 'pick' | 'paste') => {
       setFileNotice(null);
@@ -138,23 +135,6 @@ export default function App() {
     },
     []
   );
-
-  const triggerClipboardPaste = useCallback(async () => {
-    try {
-      const text = await navigator.clipboard?.readText?.();
-      if (text && text.trim().length > 0) {
-        const { file } = createFileFromPastedText(text);
-        openFileInRouter(file, 'paste');
-        return;
-      }
-    } catch {
-      // Clipboard API requires gesture/permission in some contexts
-    }
-    setRoutedFile(null);
-    setRoutedSource('paste');
-    setFileNotice(t('dialogs.universalFile.pasteEmpty'));
-    setFileDialogOpen(true);
-  }, [openFileInRouter, t]);
 
   // Global keyboard shortcuts: Cmd/Ctrl+K, Cmd/Ctrl+O
   useEffect(() => {
@@ -255,9 +235,9 @@ export default function App() {
   // Active tool lookup & handoff consumption
   const activeTool = useMemo(() => {
     if (route.kind !== 'tool') return undefined;
-    void batchesVersion;
+    void catalogVersion;
     return getToolBySlug(route.slug);
-  }, [route, batchesVersion]);
+  }, [route, catalogVersion]);
 
   const [handoffFile, setHandoffFile] = useState<File | null>(null);
 
@@ -271,17 +251,16 @@ export default function App() {
     }
   }, [route]);
 
-  // View label & document.title
+  // View label & document.title. catalogVersion changes when the strings for the language load.
   const viewLabel = useMemo(() => {
+    void catalogVersion;
     switch (route.kind) {
       case 'home':
         return t('topBar.dashboard');
       case 'category':
         return t(`categories.${route.category}.name`);
-      case 'recent':
-        return t('nav.recent');
-      case 'favorites':
-        return t('nav.favorites');
+      case 'saved':
+        return t('nav.saved');
       case 'privacy':
         return t('nav.privacy');
       case 'settings':
@@ -291,9 +270,10 @@ export default function App() {
       case 'not-found':
         return '404';
     }
-  }, [route, t, toolMeta, activeTool]);
+  }, [route, t, toolMeta, activeTool, catalogVersion]);
 
   useEffect(() => {
+    void catalogVersion;
     if (route.kind === 'home') {
       document.title = t('meta.homeTitle');
     } else if (route.kind === 'tool') {
@@ -310,7 +290,7 @@ export default function App() {
     } else {
       document.title = `404 — LeelKit`;
     }
-  }, [route, t, toolMeta, modeMeta, activeTool]);
+  }, [route, t, toolMeta, modeMeta, activeTool, catalogVersion]);
 
   const renderPage = () => {
     switch (route.kind) {
@@ -319,16 +299,13 @@ export default function App() {
           <HomePage
             onNavigate={navigate}
             onFilePicked={openFileInRouter}
-            onTriggerPaste={() => void triggerClipboardPaste()}
             onOpenSearch={() => setCommandOpen(true)}
           />
         );
       case 'category':
         return <CategoryPage category={route.category} onNavigate={navigate} />;
-      case 'recent':
-        return <RecentPage onNavigate={navigate} />;
-      case 'favorites':
-        return <FavoritesPage onNavigate={navigate} />;
+      case 'saved':
+        return <SavedPage onNavigate={navigate} />;
       case 'privacy':
         return <PrivacyPage onNavigate={navigate} />;
       case 'settings':
@@ -377,19 +354,6 @@ export default function App() {
 
   return (
     <>
-      <input
-        ref={hiddenFileInputRef}
-        type="file"
-        className="sr-only"
-        aria-hidden="true"
-        tabIndex={-1}
-        onChange={(e) => {
-          const picked = e.target.files?.[0];
-          if (picked) openFileInRouter(picked, 'pick');
-          e.target.value = '';
-        }}
-      />
-
       <AppLayout
         route={route}
         viewLabel={viewLabel}
@@ -401,12 +365,9 @@ export default function App() {
         toolActionsSlot={
           route.kind === 'tool' && activeTool && isWideScreen ? toolHeaderActions : undefined
         }
-        hideFooter={route.kind === 'tool' && Boolean(activeTool)}
         onNavigate={navigate}
         onChangeLocale={(loc) => void handleChangeLocale(loc)}
         onOpenCommandPalette={() => setCommandOpen(true)}
-        onOpenFilePicker={() => hiddenFileInputRef.current?.click()}
-        onTriggerPaste={() => void triggerClipboardPaste()}
       >
         {renderPage()}
       </AppLayout>
@@ -430,7 +391,7 @@ export default function App() {
       {globalDragOver && (
         <div className="jk-global-drop-overlay">
           <div className="text-center space-y-2 p-6 bg-white border border-[var(--line-strong)] rounded-xl [box-shadow:var(--shadow-lg)]">
-            <div className="text-2xl font-black uppercase">{t('home.dropTitle')}</div>
+            <div className="text-2xl font-extrabold">{t('home.dropTitle')}</div>
             <div className="text-sm font-bold">{t('home.dropSubtitle')}</div>
           </div>
         </div>

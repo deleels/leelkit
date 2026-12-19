@@ -1,134 +1,78 @@
 {
   "meta": {
-    "homeTitle": "LeelKit, 118 free browser tools that work offline",
+    "homeTitle": "LeelKit, free browser tools that work offline",
     "homeDescription": "Images, PDFs, data, code, files, and LaTeX processed 100% locally in your browser. Zero uploads, zero tracking."
   },
   "nav": {
     "brand": "LeelKit",
     "searchPlaceholder": "Search everything",
     "home": "Home",
-    "recent": "Recent",
-    "favorites": "Favorites",
+    "saved": "Your tools",
     "privacy": "Privacy",
     "settings": "Settings",
-    "toolsHeading": "Tools",
     "collapseSidebar": "Collapse sidebar",
-    "expandSidebar": "Expand sidebar",
-    "allCount": "All {count} tools",
-    "openCategory": "Open {name}"
+    "expandSidebar": "Expand sidebar"
   },
   "topBar": {
     "dashboard": "Home",
     "searchHint": "Search",
-    "openFileHint": "open a file",
-    "pasteHint": "paste",
-    "localPill": "Local",
-    "toggleTheme": "Toggle color theme",
-    "settingsLabel": "Settings",
     "languageLabel": "Select language",
     "openMenu": "Open navigation menu"
   },
   "categories": {
     "images": {
       "name": "Images",
-      "description": "Convert, compress, resize, crop, filter, redact, and frame images locally on canvas."
+      "description": "Convert, compress, edit and combine images, and make social posts."
     },
     "pdf": {
       "name": "PDF",
-      "description": "Merge, split, organize, compress, convert, sign, and securely redact PDFs in-browser."
+      "description": "Compress, organize, edit, sign, convert and protect PDF files."
     },
-    "data": {
-      "name": "Data",
-      "description": "Format, validate, transform, and analyze JSON, CSV, TSV, and statistical datasets."
+    "media": {
+      "name": "Audio and video",
+      "description": "Edit, convert and record sound and video."
+    },
+    "text": {
+      "name": "Text and data",
+      "description": "Work with text, Markdown, LaTeX, JSON and CSV."
     },
     "developer": {
       "name": "Developer",
-      "description": "Encoders, code formatters, regex testers, JWT tools, CIDR calculators, and playgrounds."
-    },
-    "text": {
-      "name": "Text",
-      "description": "Case converters, word counters, diff tools, Markdown editors, and full local LaTeX."
+      "description": "Encode, format, test and look up what you need while coding."
     },
     "design": {
       "name": "Design",
-      "description": "Color contrast, palettes, CSS generators, type scales, and SVG optimizers."
-    },
-    "files": {
-      "name": "Files",
-      "description": "ZIP archives, hex viewer, file type signatures, batch renamers, and file comparison."
+      "description": "Pick colors, generate CSS and optimize SVG files."
     },
     "utilities": {
-      "name": "Utilities",
-      "description": "Unit converters, math & finance calculators, timers, QR codes, and barcode generators."
+      "name": "Everyday and business",
+      "description": "Calculators, units, dates, QR codes and invoices."
     },
-    "media": {
-      "name": "Media",
-      "description": "Audio DSP trimming, waveforms, tone generators, video inspection, and GIF creation."
-    },
-    "business": {
-      "name": "Business",
-      "description": "Margin, ROI, salary calculators, invoices, receipts, quotes, and purchase orders."
-    },
-    "security": {
-      "name": "Security",
-      "description": "AES-256-GCM encryption, key pair generators, TOTP, password generators, and EXIF removal."
-    },
-    "social": {
-      "name": "Social",
-      "description": "Platform-sized social banners, OG image makers, caption formatters, and thread splitters."
+    "files": {
+      "name": "Files and security",
+      "description": "ZIP, compare, rename and encrypt files, and create passwords."
     }
   },
   "home": {
-    "eyebrow": "LeelKit · RUNS IN YOUR BROWSER",
     "headlinePart1": "Every tool you need,",
     "headlinePart2": "right in your",
     "headlineHighlight": "browser.",
-    "subcopyPrefix": "Images, PDFs, data, code and files.",
-    "subcopyBold": "Your browser does all the work,",
-    "subcopySuffix": "so your files never leave this device.",
-    "dropBadge": "Any file",
+    "subcopy": "Choose a file, drop it anywhere on this page, or paste it. Your files never leave this device.",
     "dropTitle": "Drop a file",
     "dropSubtitle": "LeelKit reads its type and opens the right tool.",
     "chooseFile": "Choose file",
-    "pasteBtn": "Paste",
-    "nothingLeaves": "Nothing leaves this device",
-    "statToolsLabel": "Tools",
-    "statToolsValue": "100+",
-    "statCategoriesLabel": "Categories",
-    "statCategoriesValue": "12",
-    "statUploadsLabel": "Uploads",
-    "statUploadsValue": "0",
-    "categoriesHeading": "Browse by category",
-    "categoriesSub": "Every tool runs offline inside your browser tab.",
-    "popularHeading": "Popular tools",
-    "browseBtn": "Browse tools",
     "searchBtn": "Search tools",
-    "flowInput": "Your file",
-    "flowProcessor": "This device",
-    "flowConvert": "Convert",
-    "flowCompress": "Compress",
-    "flowRead": "Read"
+    "categoriesHeading": "What do you want to do?"
   },
   "pages": {
-    "category": {
-      "filterPlaceholder": "Filter tools in {category}...",
-      "toolsCount": "{count} tools",
-      "emptyFilter": "No tools matched \"{query}\".",
-      "emptyBatch": "Tools in this category load lazily as category packs are registered."
-    },
-    "recent": {
-      "title": "Recent Tools",
-      "subtitle": "Your last 50 locally opened tools, stored only in this browser.",
-      "clearBtn": "Clear recent history",
-      "emptyTitle": "No recent tools yet",
-      "emptyDesc": "Open any tool from the sidebar, category grid, or ⌘K search to see it here."
-    },
-    "favorites": {
-      "title": "Favorite Tools",
-      "subtitle": "Star any tool to pin it here for instant one-click access.",
-      "clearBtn": "Clear favorites",
-      "emptyTitle": "No favorites yet",
-      "emptyDesc": "Click the star icon on any tool header or card to save it locally."
+    "saved": {
+      "title": "Your tools",
+      "favorites": "Favorites",
+      "recent": "Recent",
+      "clearFavorites": "Clear favorites",
+      "clearRecent": "Clear recent",
+      "emptyFavorites": "Click the star on a tool to keep it here.",
+      "emptyRecent": "Tools you open show up here. The list stays in this browser."
     },
     "privacy": {
       "title": "Privacy Policy",
@@ -173,16 +117,12 @@
     }
   },
   "toolShell": {
-    "relatedBtn": "Related",
-    "relatedHeading": "Related Tools",
-    "aboutHeading": "About",
+    "optionLabel": "Mode",
     "opensLabel": "Opens",
-    "modesHeading": "{count} modes in this tool",
     "statusFooter": "Runs in this browser · nothing uploaded",
-    "statusReady": "Ready · local execution",
-    "loadingTool": "Loading local tool module...",
-    "toolUnavailableTitle": "Tool module pending batch load",
-    "toolUnavailableDesc": "This tool route is reserved in the LeelKit catalog and activates when its category batch is loaded.",
+    "statusReady": "Ready",
+    "loadingTool": "Loading…",
+    "toolUnavailableTitle": "This tool did not load",
     "favoriteAdd": "Add to favorites",
     "favoriteRemove": "Remove from favorites"
   },
@@ -190,244 +130,352 @@
     "commandPalette": {
       "title": "Search tools & pages",
       "placeholder": "Search by tool name, slug, keyword, or extension (.pdf, .json, .png)...",
-      "empty": "No matching tools or pages found.",
-      "pagesGroup": "Pages & Categories",
-      "toolsGroup": "Tools",
-      "navHint": "↑↓ navigate · ↵ open · Esc close"
+      "empty": "No matching tools or pages found."
     },
     "universalFile": {
       "title": "Open a file",
-      "subtitle": "Magic-byte inspection runs locally. Choose a tool to open your file immediately.",
+      "subtitle": "Choose a tool for this file. The file stays on this device.",
       "chooseAnother": "Choose another file",
-      "detectedLabel": "Detected format",
-      "sizeLabel": "Size",
-      "mimeLabel": "MIME",
-      "suggestedTools": "Matching local tools",
-      "noTools": "Select a file or paste text to detect its format.",
-      "dropPrompt": "Drop any file here or pick one from disk.",
-      "pasteEmpty": "Clipboard was empty or unreadable. Try pasting directly inside the target tool."
+      "suggestedTools": "Tools for this file",
+      "dropPrompt": "Drop any file here or pick one from disk."
     }
-  },
-  "footer": {
-    "tagline": "118 tools · runs on your device"
   },
   "tools": {},
   "toolGroups": {
-    "text-analyzer": {
-      "name": "Word Counter & Text Analyzer",
-      "shortDesc": "Count characters, words, sentences, paragraphs and lines, estimate reading time and find repeated words."
-    },
-    "extract-emails": {
-      "name": "Text Extractor",
-      "shortDesc": "Pull emails, URLs, phone numbers, numbers, hashtags, mentions and Markdown links out of any text."
-    },
-    "text-cleaner": {
-      "name": "Text Cleaner & Line Tools",
-      "shortDesc": "Find and replace, sort, deduplicate, shuffle, reverse and number lines, and strip spaces, tags and quotes."
-    },
-    "base64": {
-      "name": "Encoder & Decoder",
-      "shortDesc": "Encode and decode Base64, Base32, hex, URL, HTML entities, Unicode escapes, JSON strings, ROT13 and Morse code."
-    },
-    "ascii-converter": {
-      "name": "Character & Number Code Converter",
-      "shortDesc": "Convert text to ASCII, binary, octal and code points, convert numbers between bases and inspect Unicode characters."
-    },
-    "html-formatter": {
-      "name": "Code Formatter & Minifier",
-      "shortDesc": "Format, minify and validate HTML, CSS, SQL, XML and YAML."
-    },
-    "sql-insert-generator": {
-      "name": "SQL Generator",
-      "shortDesc": "Turn CSV, JSON or a list of values into SQL INSERT statements and IN clauses."
-    },
-    "http-client": {
-      "name": "HTTP Request Client & Code Generator",
-      "shortDesc": "Send HTTP requests and convert them between cURL, Fetch, Axios and HTTPie code."
-    },
-    "http-status": {
-      "name": "HTTP Reference",
-      "shortDesc": "Look up HTTP status codes, HTTP headers and MIME types."
-    },
-    "subnet-calculator": {
-      "name": "IP & Subnet Calculator",
-      "shortDesc": "Calculate IPv4 and IPv6 subnets, split CIDR blocks, convert IP ranges to CIDR and convert IP address formats."
-    },
-    "url-parser": {
-      "name": "URL Tools",
-      "shortDesc": "Parse URLs and query strings, build query strings and UTM links, and remove tracking parameters."
-    },
-    "git-commands": {
-      "name": "Git Helper",
-      "shortDesc": "Look up Git commands and build commit messages, branch names and .gitignore files."
-    },
-    "jwt-decoder": {
-      "name": "JWT Decoder, Generator & Inspector",
-      "shortDesc": "Decode, sign and security-check JSON Web Tokens."
-    },
-    "html-playground": {
-      "name": "Code Playground",
-      "shortDesc": "Write and run HTML, CSS and JavaScript in a sandbox."
-    },
-    "color-tools": {
-      "name": "Color Tools",
-      "shortDesc": "Convert and mix colors, build palettes, check WCAG contrast, simulate color blindness and pick random colors."
-    },
-    "background-generator": {
-      "name": "Background & Pattern Generator",
-      "shortDesc": "Generate CSS gradients, mesh gradients, patterns, noise textures and blobs."
-    },
-    "css-shadow": {
-      "name": "CSS Effects Generator",
-      "shortDesc": "Generate CSS box shadows, text shadows, border radius, buttons, glassmorphism, neumorphism and neo-brutalism."
-    },
-    "px-to-rem": {
-      "name": "CSS Units & Scale Calculator",
-      "shortDesc": "Convert px to rem and viewport units, generate clamp() values, type scales, spacing scales and grids."
-    },
-    "font-inspector": {
-      "name": "Font Inspector & Pairing",
-      "shortDesc": "Inspect TTF, OTF, TTC, and WOFF1 font headers, SFNT table directories, metrics, and name records locally with zero uploads."
+    "image-convert": {
+      "name": "Convert and Compress Images",
+      "shortDesc": "Change the format of an image, make it smaller, or process many images at once."
     },
     "image-transform": {
-      "name": "Resize, Crop & Rotate Image",
-      "shortDesc": "Resize, crop, circle-crop, round the corners of, rotate and flip an image."
-    },
-    "batch-convert": {
-      "name": "Batch Image Processor",
-      "shortDesc": "Convert, compress, resize, crop and rotate many images at once."
-    },
-    "image-metadata": {
-      "name": "Image Metadata Viewer & Remover",
-      "shortDesc": "View EXIF and other metadata in a photo and remove it before sharing."
+      "name": "Edit Image",
+      "shortDesc": "Resize, crop, rotate, retouch, add text, and hide private details."
     },
     "image-combine": {
-      "name": "Combine & Split Images",
-      "shortDesc": "Stitch screenshots, combine images, build sprite sheets and contact sheets, and split an image into a grid."
+      "name": "Combine, Split and Compare",
+      "shortDesc": "Join images into one, cut one image into tiles, or compare two versions."
+    },
+    "image-metadata": {
+      "name": "Image Details",
+      "shortDesc": "See and remove hidden metadata, check the size, and pick colors from an image."
     },
     "gif-maker": {
-      "name": "GIF Maker & Frame Extractor",
-      "shortDesc": "Make animated GIFs from images or video and extract frames from GIFs."
-    },
-    "add-text-to-image": {
-      "name": "Add Text, Caption or Watermark",
-      "shortDesc": "Add text, captions, meme text or a watermark to an image."
-    },
-    "favicon-generator": {
-      "name": "Favicon & App Icon Generator",
-      "shortDesc": "Create standard favicon PNG sizes, multi-resolution favicon.ico, manifest, and HTML link tags in one ZIP."
+      "name": "GIF Maker",
+      "shortDesc": "Make a GIF from images or video, or save the frames of a GIF."
     },
     "screenshot-studio": {
-      "name": "Screenshot Studio & Mockups",
-      "shortDesc": "Put screenshots in browser, window, phone and laptop frames."
+      "name": "Screenshot Mockups",
+      "shortDesc": "Put a screenshot in a browser, window, phone or laptop frame, or turn code into an image."
     },
-    "audio-trimmer": {
-      "name": "Audio Editor",
-      "shortDesc": "Trim, join, fade, change volume, speed, tempo and pitch, normalize, reverse, remove silence and downmix audio."
+    "favicon-generator": {
+      "name": "Icons and Image Makers",
+      "shortDesc": "Make favicons and app icons, placeholder images, pixel art and ASCII art."
     },
-    "audio-inspector": {
-      "name": "Audio Inspector & Visualizer",
-      "shortDesc": "Inspect WAV, MP3, FLAC, OGG, and M4A container headers alongside peak, RMS, and LUFS loudness metrics."
+    "social-image-maker": {
+      "name": "Social Posts",
+      "shortDesc": "Make images in the right size for each platform, and format captions and threads."
     },
-    "video-trim": {
-      "name": "Video Editor",
-      "shortDesc": "Trim, crop, resize, rotate, compress, mute and change the speed of a video."
+    "pdf-organizer": {
+      "name": "Organize PDF",
+      "shortDesc": "Reorder, rotate, delete and extract pages, merge files, split a file, or change the page size."
     },
-    "video-inspector": {
-      "name": "Video Inspector & Frame Extractor",
-      "shortDesc": "Parse binary MP4/ISOBMFF boxes and WebM/EBML headers alongside resolution, duration, aspect ratio, and bitrate."
-    },
-    "screen-recorder": {
-      "name": "Screen, Webcam & Voice Recorder",
-      "shortDesc": "Record the screen, webcam video, webcam photos or your voice."
-    },
-    "pdf-resize": {
-      "name": "PDF Page Layout",
-      "shortDesc": "Resize and crop PDF pages, add margins, and lay out pages as N-up grids or booklets."
-    },
-    "pdf-to-text": {
-      "name": "PDF to Text & HTML",
-      "shortDesc": "Extract clean, reading-order plain text with paragraph reconstruction from any PDF locally."
+    "pdf-editor": {
+      "name": "Edit and Sign PDF",
+      "shortDesc": "Add text, shapes and signatures, hide private text, and stamp page numbers or watermarks."
     },
     "docx-to-pdf": {
       "name": "Convert to PDF",
-      "shortDesc": "Convert Word, PowerPoint, Excel, images, text, Markdown and HTML to PDF."
+      "shortDesc": "Turn Word, PowerPoint, Excel, images, text, Markdown or HTML into a PDF."
+    },
+    "pdf-to-images": {
+      "name": "Convert from PDF",
+      "shortDesc": "Turn PDF pages into images, or take the text out of a PDF."
     },
     "pdf-protect": {
-      "name": "PDF Password & Permissions",
-      "shortDesc": "Add, change or remove a PDF password and restrict printing, copying and editing."
+      "name": "Protect PDF",
+      "shortDesc": "Add, change or remove a password, set permissions, and remove hidden metadata."
     },
-    "pdf-header-footer": {
-      "name": "PDF Page Numbers, Headers & Watermarks",
-      "shortDesc": "Stamp page numbers, Bates numbers, dates, headers, footers and watermarks on PDF pages."
+    "pdf-viewer": {
+      "name": "View and Check PDF",
+      "shortDesc": "Read or present a PDF, check its pages, fonts and size, or compare two files."
     },
-    "encrypt-file": {
-      "name": "Encrypt & Decrypt",
-      "shortDesc": "Encrypt and decrypt text and files with AES-256-GCM and a password."
+    "audio-trimmer": {
+      "name": "Audio Editor",
+      "shortDesc": "Trim, join, fade and clean up audio, change the format, or see its waveform."
     },
-    "secret-generator": {
-      "name": "Random ID & Secret Generator",
-      "shortDesc": "Generate API secrets, UUIDs, NanoIDs and random hex, Base64 and character strings."
+    "video-trim": {
+      "name": "Video Editor",
+      "shortDesc": "Trim, crop, resize, speed up and compress video, change the format, or save frames."
     },
-    "caption-formatter": {
-      "name": "Social Post Formatter",
-      "shortDesc": "Format captions, hashtags and line breaks, count characters per platform and split long text into threads."
+    "screen-recorder": {
+      "name": "Recorder",
+      "shortDesc": "Record your screen, webcam or voice, or take a webcam photo."
     },
-    "resolution-calculator": {
-      "name": "Resolution, DPI & Aspect Ratio",
-      "shortDesc": "Analyze pixel dimensions for megapixel count, simplified aspect ratio, diagonal pixels, scaling, and print size."
+    "tone-generator": {
+      "name": "Sound Generator",
+      "shortDesc": "Make tones, noise, sweeps and phone tones, or keep time with a metronome."
     },
-    "number-to-words": {
-      "name": "Number to Words & Roman Numerals",
-      "shortDesc": "Spell out integers, decimals, negative numbers, and large international-scale values in English cardinal and ordinal words."
+    "text-cleaner": {
+      "name": "Text Tools",
+      "shortDesc": "Clean up, change case, count, extract, compare, redact and generate text."
     },
-    "fraction-calculator": {
-      "name": "Math Calculator",
-      "shortDesc": "Work with fractions, exponents, logarithms, factorials, modulo, GCD and LCM, primes and quadratic equations."
+    "markdown-editor": {
+      "name": "Markdown Editor",
+      "shortDesc": "Write Markdown with a live preview, tidy it up, or convert it to and from HTML."
     },
-    "bmi-calculator": {
-      "name": "BMI, Calorie & Pace Calculator",
-      "shortDesc": "Calculate Body Mass Index, WHO classification, healthy weight range, BMI Prime, and Ponderal Index in metric or imperial."
+    "json-studio": {
+      "name": "JSON and YAML",
+      "shortDesc": "View, format, check, compare, query and convert JSON."
     },
-    "compound-interest": {
-      "name": "Savings & Investment Calculator",
-      "shortDesc": "Calculate compound interest, SIP returns, CAGR, savings goals, inflation and the rule of 72."
+    "csv-studio": {
+      "name": "CSV and Tables",
+      "shortDesc": "View, clean, check, sort, split, convert and chart CSV data."
     },
-    "discount-calculator": {
-      "name": "Shopping & Bill Calculator",
-      "shortDesc": "Calculate discounts, VAT and GST, unit prices, tips, split bills and fuel and electricity costs."
+    "base64": {
+      "name": "Encode and Decode",
+      "shortDesc": "Base64, hex, URL, HTML entities, JSON strings and Morse code, plus character codes and number bases."
     },
-    "date-difference": {
-      "name": "Date & Time Calculator",
-      "shortDesc": "Count days between dates, add days, count working days, find week numbers and ages, and add up durations."
+    "html-formatter": {
+      "name": "Code Tools",
+      "shortDesc": "Format and minify code, run HTML, CSS and JavaScript, and make SQL and test data."
     },
-    "timer": {
-      "name": "Timer & Stopwatch",
-      "shortDesc": "Simple countdown timer with quick presets, pause/resume controls, and optional Web Audio chime."
+    "http-client": {
+      "name": "Web and Network",
+      "shortDesc": "Send HTTP requests, read and build URLs, calculate subnets, and look up status codes."
     },
-    "qr-generator": {
-      "name": "QR Code Generator & Scanner",
-      "shortDesc": "Generate customizable QR codes for URLs or text with error correction controls and SVG/PNG export."
+    "jwt-decoder": {
+      "name": "Tokens and Hashes",
+      "shortDesc": "Read, create and verify JWTs, and hash text or files."
     },
-    "random-number": {
-      "name": "Random Number, Name & Dice",
-      "shortDesc": "Generate unbiased integers or decimals with custom bounds, uniqueness, and sorting via crypto.getRandomValues."
+    "regex-tester": {
+      "name": "Regex Tester",
+      "shortDesc": "Test a regular expression, extract or split text with it, or start from a ready pattern."
+    },
+    "git-commands": {
+      "name": "Command Helpers",
+      "shortDesc": "Build Git commands, compare versions, and write cron schedules and file permissions."
+    },
+    "color-tools": {
+      "name": "Colors",
+      "shortDesc": "Convert colors, build palettes, and check contrast and color blindness."
+    },
+    "css-shadow": {
+      "name": "CSS Generator",
+      "shortDesc": "Make shadows, buttons, gradients and patterns, and calculate units, type scales and font pairs."
+    },
+    "svg-tools": {
+      "name": "SVG Tools",
+      "shortDesc": "Make an SVG smaller, see what is inside it, or save it as PNG or code."
+    },
+    "scientific-calculator-pro": {
+      "name": "Calculator",
+      "shortDesc": "Scientific calculator, percentages, fractions, primes, equations and statistics."
+    },
+    "unit-converter": {
+      "name": "Unit Converter",
+      "shortDesc": "Convert length, weight, temperature, data and more, write numbers as words, and work out DPI."
+    },
+    "loan-calculator": {
+      "name": "Money Calculator",
+      "shortDesc": "Work out loans, savings, bills, salary, profit and ad costs."
     },
     "invoice-generator": {
-      "name": "Invoice & Business Document Generator",
-      "shortDesc": "Create invoices, quotes, receipts, purchase orders, credit notes, packing slips and expense reports as PDF."
+      "name": "Invoices and Documents",
+      "shortDesc": "Make invoices, quotes, receipts, purchase orders and other business documents as PDF."
     },
-    "profit-margin": {
-      "name": "Profit, Markup & ROI Calculator",
-      "shortDesc": "Calculate profit margin, markup, break-even, revenue, ROI and commission."
+    "date-difference": {
+      "name": "Dates and Time",
+      "shortDesc": "Count days, set timers, convert time zones and read timestamps."
     },
-    "roas-calculator": {
-      "name": "Ad Metrics Calculator",
-      "shortDesc": "Calculate ROAS, CPC, CPM, CTR and conversion rate."
+    "qr-generator": {
+      "name": "QR Codes and Barcodes",
+      "shortDesc": "Make QR codes for links, Wi-Fi and contacts, scan a QR code, or make a barcode."
     },
-    "salary-calculator": {
-      "name": "Salary & Freelance Rate Calculator",
-      "shortDesc": "Convert hourly, daily, weekly, bi-weekly, monthly, and annual pay with gross and net tax breakdowns."
+    "random-number": {
+      "name": "Everyday Extras",
+      "shortDesc": "Pick random numbers and names, roll dice, check BMI, calories and pace, or test a keyboard."
+    },
+    "file-inspector": {
+      "name": "File Tools",
+      "shortDesc": "Create and open ZIP files, see what a file is, compare files, find duplicates, and rename many files."
+    },
+    "encrypt-file": {
+      "name": "Encrypt and Decrypt",
+      "shortDesc": "Lock files or text with a password, and create key pairs."
+    },
+    "password-generator": {
+      "name": "Passwords and Codes",
+      "shortDesc": "Create passwords, PINs, secrets and IDs, and generate two-factor codes."
+    }
+  },
+  "toolSections": {
+    "image-convert": {
+      "convert": "Convert",
+      "compress": "Compress",
+      "batch": "Many images"
+    },
+    "image-transform": {
+      "resize": "Resize and crop",
+      "adjust": "Adjust",
+      "effects": "Effects",
+      "background": "Background",
+      "text": "Text",
+      "redact": "Redact"
+    },
+    "image-combine": {
+      "combine": "Combine",
+      "split": "Split",
+      "compare": "Compare"
+    },
+    "image-metadata": {
+      "metadata": "Metadata",
+      "view": "Size and zoom",
+      "colors": "Colors"
+    },
+    "screenshot-studio": {
+      "frames": "Screenshot",
+      "code": "Code"
+    },
+    "favicon-generator": {
+      "icons": "Icons",
+      "placeholder": "Placeholder",
+      "pixel": "Pixel art",
+      "ascii": "ASCII art"
+    },
+    "social-image-maker": {
+      "images": "Images",
+      "captions": "Captions"
+    },
+    "pdf-organizer": {
+      "pages": "Pages",
+      "merge": "Merge",
+      "split": "Split",
+      "layout": "Page size"
+    },
+    "pdf-editor": {
+      "edit": "Edit",
+      "sign": "Sign",
+      "redact": "Redact",
+      "stamps": "Numbers and watermarks",
+      "flatten": "Flatten"
+    },
+    "pdf-to-images": {
+      "images": "Images",
+      "text": "Text"
+    },
+    "pdf-protect": {
+      "password": "Password",
+      "metadata": "Metadata"
+    },
+    "pdf-viewer": {
+      "view": "View",
+      "inspect": "Details",
+      "compare": "Compare"
+    },
+    "audio-trimmer": {
+      "edit": "Edit",
+      "convert": "Convert",
+      "inspect": "Details"
+    },
+    "video-trim": {
+      "edit": "Edit",
+      "convert": "Convert",
+      "inspect": "Details and frames"
+    },
+    "tone-generator": {
+      "sounds": "Sounds",
+      "metronome": "Metronome"
+    },
+    "text-cleaner": {
+      "clean": "Clean up",
+      "case": "Case",
+      "count": "Count",
+      "extract": "Extract",
+      "compare": "Compare",
+      "redact": "Redact",
+      "generate": "Generate"
+    },
+    "base64": {
+      "encode": "Encode and decode",
+      "codes": "Characters and numbers"
+    },
+    "html-formatter": {
+      "format": "Format",
+      "playground": "Playground",
+      "sql": "SQL",
+      "mock": "Test data"
+    },
+    "http-client": {
+      "request": "Requests",
+      "url": "URLs",
+      "ip": "IP and subnets",
+      "reference": "Reference",
+      "browser": "Browser"
+    },
+    "jwt-decoder": {
+      "jwt": "JWT",
+      "hash": "Hash"
+    },
+    "git-commands": {
+      "git": "Git",
+      "semver": "Versions",
+      "cron": "Cron",
+      "chmod": "Permissions"
+    },
+    "css-shadow": {
+      "effects": "Effects",
+      "backgrounds": "Backgrounds",
+      "units": "Units and layout",
+      "fonts": "Fonts"
+    },
+    "scientific-calculator-pro": {
+      "scientific": "Scientific",
+      "percent": "Percentages",
+      "math": "Math",
+      "statistics": "Statistics"
+    },
+    "unit-converter": {
+      "units": "Units",
+      "words": "Numbers as words",
+      "resolution": "Screen and print size"
+    },
+    "loan-calculator": {
+      "loans": "Loans",
+      "savings": "Savings",
+      "spending": "Bills and shopping",
+      "salary": "Salary",
+      "profit": "Profit",
+      "ads": "Ads"
+    },
+    "date-difference": {
+      "dates": "Dates",
+      "timers": "Timers",
+      "zones": "Time zones",
+      "timestamps": "Timestamps"
+    },
+    "qr-generator": {
+      "qr": "QR code",
+      "barcode": "Barcode"
+    },
+    "random-number": {
+      "random": "Random",
+      "health": "Health",
+      "keyboard": "Keyboard test"
+    },
+    "file-inspector": {
+      "zip": "ZIP",
+      "inspect": "Details",
+      "compare": "Compare",
+      "duplicates": "Duplicates",
+      "rename": "Rename"
+    },
+    "encrypt-file": {
+      "encrypt": "Encrypt",
+      "keys": "Key pairs"
+    },
+    "password-generator": {
+      "passwords": "Passwords",
+      "secrets": "Secrets and IDs",
+      "totp": "Two-factor codes"
     }
   }
 }

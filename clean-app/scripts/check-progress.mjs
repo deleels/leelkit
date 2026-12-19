@@ -58,27 +58,31 @@ scanToolFiles(toolsDir);
 
 const missingInCode = routeToolSlugs.filter((s) => !registeredSlugs.has(s));
 
-// Check src/tools/groups.ts: every mode is a registered slug, sits in one group only,
-// and every group's own slug is one of its modes.
-const groupsSource = fs.readFileSync(path.join(toolsDir, 'groups.ts'), 'utf8');
-const groupsBody = groupsSource.slice(groupsSource.indexOf('TOOL_GROUPS'));
+// Check src/tools/groups.ts: every registered slug is listed once, as a mode or as a preset,
+// and every tool's own slug is one of its modes.
+const { PRESETS, TOOL_GROUPS, modesOf } = await import('../src/tools/groups.ts');
 const groupErrors = [];
-const groupOfMode = new Map();
-let groupCount = 0;
-for (const match of groupsBody.matchAll(/slug: '([a-z0-9-]+)',[\s\S]*?modes: \[([\s\S]*?)\]/g)) {
-  groupCount += 1;
-  const groupSlug = match[1];
-  const modes = [...match[2].matchAll(/'([a-z0-9-]+)'/g)].map((m) => m[1]);
-  if (!modes.includes(groupSlug)) groupErrors.push(`${groupSlug}: its own slug is not one of its modes`);
-  for (const mode of modes) {
-    if (!registeredSlugs.has(mode)) groupErrors.push(`${groupSlug}: unknown mode ${mode}`);
-    if (groupOfMode.has(mode)) groupErrors.push(`${mode}: in ${groupOfMode.get(mode)} and ${groupSlug}`);
-    groupOfMode.set(mode, groupSlug);
-  }
+const holderOf = new Map();
+const list = (slug, holder) => {
+  if (!registeredSlugs.has(slug)) groupErrors.push(`${holder}: unknown mode ${slug}`);
+  if (holderOf.has(slug)) groupErrors.push(`${slug}: in ${holderOf.get(slug)} and ${holder}`);
+  holderOf.set(slug, holder);
+};
+for (const group of TOOL_GROUPS) {
+  const modes = modesOf(group);
+  if (!modes.includes(group.slug)) groupErrors.push(`${group.slug}: its own slug is not one of its modes`);
+  for (const mode of modes) list(mode, group.slug);
 }
-const visibleTools = [...registeredSlugs].filter((s) => !groupOfMode.has(s)).length + groupCount;
+const modeCount = holderOf.size;
+for (const [mode, presets] of Object.entries(PRESETS)) {
+  if (!holderOf.has(mode)) groupErrors.push(`${mode}: has presets but is in no tool`);
+  for (const preset of presets) list(preset, mode);
+}
+for (const slug of registeredSlugs) {
+  if (!holderOf.has(slug)) groupErrors.push(`${slug}: in no tool`);
+}
 console.log(
-  `[check-progress] Groups: ${groupCount} holding ${groupOfMode.size} modes | Tools shown: ${visibleTools}`
+  `[check-progress] Tools: ${TOOL_GROUPS.length} with ${modeCount} modes and ${holderOf.size - modeCount} presets`
 );
 if (groupErrors.length > 0) {
   console.error('[check-progress] Group integrity error:', groupErrors);

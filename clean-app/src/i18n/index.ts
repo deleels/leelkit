@@ -148,6 +148,11 @@ export function getToolMeta(
   return group ? { name: group.name, shortDesc: group.shortDesc } : getModeMeta(slug, locale);
 }
 
+/** Name of one section of a tool, from `toolSections.<tool>.<section>`. */
+export function getSectionName(tool: string, section: string, locale: LocaleCode = getLocale()): string {
+  return translate(locale, `toolSections.${tool}.${section}`);
+}
+
 export function useT() {
   const { locale } = usePreferences();
 

@@ -31,7 +31,6 @@ import { getToolMeta, translate } from '../../src/i18n';
 import {
   getAllModeDefinitions,
   getAllTools,
-  getRelatedTools,
   getToolsByCategory,
   registerToolBatch,
   searchTools
@@ -196,7 +195,6 @@ describe('M2.1 Router, Registry & i18n', () => {
     expect(
       searchTools('unit-test-json-helper').some((t) => t.slug === 'unit-test-json-helper')
     ).toBe(true);
-    expect(getRelatedTools(getToolsByCategory('data')[0], 6).length).toBeGreaterThanOrEqual(0);
     expect(translate('en', 'nav.brand')).toBe('LeelKit');
     expect(getToolMeta('unit-test-json-helper').name).toBe('Unit Test JSON Helper');
   });

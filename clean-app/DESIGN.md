@@ -37,13 +37,13 @@ colors:
 typography:
   display:
     fontFamily: "Plus Jakarta Sans Variable, Noto Sans Variable, system-ui, sans-serif"
-    fontSize: "clamp(2.4rem, 6.4vw, 5.6rem)"
+    fontSize: "clamp(2.1rem, 4.6vw, 3.8rem)"
     fontWeight: 800
     lineHeight: 0.98
     letterSpacing: "-0.035em"
   title:
     fontFamily: "Plus Jakarta Sans Variable, Noto Sans Variable, system-ui, sans-serif"
-    fontSize: "clamp(1.85rem, 4.4vw, 3.5rem)"
+    fontSize: "clamp(1.6rem, 3.2vw, 2.4rem)"
     fontWeight: 800
     lineHeight: 1.02
     letterSpacing: "-0.035em"
@@ -145,7 +145,7 @@ The overhaul replaced a neo-brutalist look (black 2px borders, hard offset shado
 - A fixed ground gradient: pale sky at the top, meadow haze at the bottom.
 - Clear glass panes with a white rim; large panes add the thin-film rim.
 - One ink pill for the main action on a screen; glass pills beside it.
-- Underline mode tabs whose line draws in from the left.
+- Underline section tabs whose line draws in from the left.
 - Full-colour glass icons for categories and the app, and clear crystal sculptures on category cards and headers.
 - Light theme only.
 
@@ -156,7 +156,7 @@ The overhaul replaced a neo-brutalist look (black 2px borders, hard offset shado
 - **Ink Accent** (#1f6d8f): the coloured word in the home headline, text links and focus rings.
 
 ### Thin film
-- **Film** (#9fe6ff, #c8f7dc, #fff1b8, #ffd2b8, #ffc2d8): a conic gradient on the 1px rim of large panes, the status bar and the phone bottom bar. It drops the violet band a real soap film has.
+- **Film** (#9fe6ff, #c8f7dc, #fff1b8, #ffd2b8, #ffc2d8): a conic gradient on the 1px rim of large panes and the phone bottom bar. It drops the violet band a real soap film has.
 
 ### Accent fills
 - **Primary, Success, Danger, Info, Peach, Orange, Lime, Pink** (#a9e4fb, #c8f2c4, #ffc9c2, #d6f1fd, #ffd9c2, #ffd79a, #def5a8, #ffcfe0): buttons and chips inside tools. All are light enough for Ink text at more than 7:1.
@@ -181,8 +181,8 @@ The overhaul replaced a neo-brutalist look (black 2px borders, hard offset shado
 **Tool font:** Space Grotesk Variable stays loaded because the image and social tools offer it as a choice for user output. The interface never uses it.
 
 ### Hierarchy
-- **Display** (800, clamp 2.4rem to 5.6rem, tracking -0.035em): the home headline.
-- **Title** (800, clamp 1.85rem to 3.5rem): the tool name at the top of the tool page, and page titles.
+- **Display** (800, clamp 2.1rem to 3.8rem, tracking -0.035em): the home headline.
+- **Title** (800, clamp 1.6rem to 2.4rem on tools, 1.8rem to 3rem on other pages): the tool name at the top of the tool page, and page titles.
 - **Section** (800, clamp 1.6rem to 2.3rem): home and tool-page section headings, in sentence case.
 - **Card title** (600, 1rem): tool and category names on cards.
 - **Body** (400, 0.875rem to 1rem, line-height 1.6): descriptions and help text.
@@ -199,8 +199,8 @@ The overhaul replaced a neo-brutalist look (black 2px borders, hard offset shado
 - The app shell is a 256px glass sidebar (76px collapsed) and a main column with a 60px sticky glass top bar.
 - Every page uses the same horizontal edge, `--edge` (clamp 16px to 56px), on both sides. Content edges match left and right.
 - Below 1024px the sidebar hides, a menu button opens it as a drawer, and a floating glass bottom bar appears.
-- The home hero fills the first screen (100svh minus the top bar). Sections below it are one screen tall or less at 1440x900.
-- Tool page: title and description, underline mode tabs (wrap from 640px, scroll sideways below it), the tool's panes, the film status pill, then About and Related.
+- The home page has two parts: a hero with the file button and search, at most 27rem tall, and the 8 category cards. Nothing else goes on it.
+- Tool page: title and description, section tabs, the mode picker, the tool's panes, then one status line. The tabs scroll sideways when they do not fit.
 - The layout must work at Chrome extension popup width, about 400px.
 
 ## Elevation & Depth
@@ -219,7 +219,7 @@ Ground, then glass. Shadows are soft and tinted toward the sky (rgb 30 80 110), 
 
 ## Shapes
 
-- 12px for tool buttons and nav rows; 14px for inputs and selects; 18px for panels; 24px for film panes, dialogs, the drop area and photo frames; full pill for the ink and glass buttons, chips, the search field, the status bar and the bottom bar.
+- 12px for tool buttons and nav rows; 14px for inputs and selects; 18px for panels; 24px for film panes, dialogs, the drop area and photo frames; full pill for the ink and glass buttons, chips, the search field and the bottom bar.
 - Glass uses a white rim plus an inset Line. Film panes swap the rim for the 1px conic film.
 - The drop area uses a 1.5px dashed rim in Ink Accent at 35%, 60% on hover.
 
@@ -232,9 +232,10 @@ Ground, then glass. Shadows are soft and tinted toward the sky (rgb 30 80 110), 
 - **Toggle groups**: the selected option is Ink with white text. The others sit on the surface fill.
 - **States:** hover steps up 2px; press moves 1px down and scales to 98%; disabled drops to 55% opacity; focus shows a 3px Ink Accent ring.
 
-### Mode tabs
-- Underline tabs (`.jk-tabs`, `.jk-tab`), one link per mode with its own URL.
-- The underline draws from the left: 35% on hover, full width on the current mode, which also turns Ink and bold.
+### Section tabs and mode picker
+- Underline tabs (`.jk-tabs`, `.jk-tab`), one link per section.
+- Up to 4 modes in a section are pills (`.jk-choice`), and the current one is Ink with white text. More than 4 go in a select.
+- The underline draws from the left: 35% on hover, full width on the current section, which also turns Ink and bold.
 
 ### Glass panes
 - `.jk-surface`: the everyday pane. Glass fill, white rim, inset Line, Small shadow, 18px.
@@ -246,32 +247,29 @@ Ground, then glass. Shadows are soft and tinted toward the sky (rgb 30 80 110), 
 ### Navigation
 - **Sidebar rows:** quiet by default, white at 50% on hover. The current row is white at 85% with a soft shadow and 600 weight.
 - **Category rows:** lead with the category's 28px glass icon.
-- **Top bar:** on tool pages, the category's glass icon and name (a link) then the tool name, the favourite star and Related; then language, the Local pill (hidden below 768px) and settings.
+- **Top bar:** on tool pages, the category's glass icon and name (a link) then the tool name and the favourite star; then language.
 
 ### Cards
 - `.jk-card-link`: lifts 2px on hover with a deeper shadow. A `.jk-zoom` picture inside scales to 1.03 within its frame.
-- **Category cards (home):** name, tool count, description, and the category's crystal sculpture in the bottom right over a soft glow in the category tint.
+- **Category cards (home):** name, description, and the category's crystal sculpture in the bottom right.
+- **Tool cards** (`ToolCard`): name, star, description, and the section names.
 
 ### Labels
 - Field and panel labels are sentence case, 12px, 600 weight, in Plus Jakarta Sans. Mono is for code, values and keyboard keys only.
-
-### Flow diagram
-- `FlowDiagram` draws one input, the processor and three parallel lanes in SVG. It sits on a white pane over the drop section photo, and below the drop area under 1024px.
-- A pulse runs along each line on a 3s loop. The loop repeats and restarts when the pointer enters the diagram. Reduced motion hides the pulses.
 
 ### Imagery
 - Assets live in `public/assets/glass/`. All are WebP or PNG, resized from the user's renders.
 - **Glass icons** (`icons/`): one full-colour icon per category plus the app icon. `CategoryIcon` renders them.
 - **Crystal sculptures** (`crystal/`): one per category for home cards and category headers. `CategoryCrystal` renders them. The swatch fan's two lilac panes were recoloured to pink.
-- **Photographs**: the home hero uses glass spheres on a meadow (`hero-spheres`), and phones get a meadow without the rainbow (`meadow-tall`, cropped below the arc). The drop section pairs with an overhead view of glass objects on grass.
+- **Photographs**: the home hero uses glass spheres on a meadow (`hero-spheres`), and phones get a meadow without the rainbow (`meadow-tall`, cropped below the arc).
 - **App icon**: the glass blocks tile. `public/icons/`, `logo.png`, `favicon.ico` and `icon.svg` come from it, and `og.png` sets it on the hero photo.
-- **Objects**: a daisy bubble in the drop area and the favourites empty state, a droplet for the recent empty state, spheres and a bowl on the 404 page.
+- **Objects**: spheres and a bowl on the 404 page.
 - No caption or description sits under any image.
 
 ### Motion
 - Each hero enters once on load (`data-enter`, 1s, staggered 110ms): blur 8px and 16px rise to rest.
 - Hover: cards lift 2px, card pictures zoom to 1.03, buttons step, tab and link underlines draw.
-- Reduced motion turns off the entrance animation and the diagram pulses.
+- Reduced motion turns off the entrance animation.
 
 ## Do's and Don'ts
 
