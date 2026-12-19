@@ -24,6 +24,7 @@ import * as pdfjsLib from 'pdfjs-dist';
 import type { PDFDocumentProxy, PDFPageProxy } from 'pdfjs-dist';
 import { resolveAssetUrl } from '../utils/assets';
 import { runCompression } from './pdf-compress/client';
+export { warmCompression } from './pdf-compress/client';
 import type { CleanupOptions } from './pdf-compress/cleanup';
 import { LEVEL_SETTINGS, type CompressLevel } from './pdf-compress/levels';
 import type { EngineStage } from './pdf-compress/engine';

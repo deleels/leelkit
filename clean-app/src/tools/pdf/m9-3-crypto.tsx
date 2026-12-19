@@ -6,7 +6,7 @@ import {
 import {
   DEFAULT_PDF_PERMISSIONS, addPdfAttachment, changePdfPassword, compressPdf, COMPRESS_PRESET_DEFAULTS,
   downloadBytes, formatBytes, inspectPdfAttachments, inspectPdfMetadata,
-  protectPdf, removePdfMetadata, restrictPdf, unlockPdf,
+  protectPdf, removePdfMetadata, restrictPdf, unlockPdf, warmCompression,
   type CompressPdfResult, type CompressPreset, type PdfAttachmentItem,
   type PdfMetadataSnapshot, type PdfPermissionsOptions
 } from '../../engines/pdf-inspect-crypto';
@@ -391,6 +391,7 @@ export function PdfCompressTool({ initialFile, onClearInitialFile }: PdfToolProp
   const [progress, setProgress] = useState('');
   const [result, setResult] = useState<CompressPdfResult | null>(null);
 
+  useEffect(warmCompression, []);
   useEffect(() => { setResult(null); }, [pdf.bytes]);
   const selectPreset = (next: CompressPreset) => {
     setPreset(next);

@@ -12,15 +12,52 @@ export interface RunOptions {
 
 let jobId = 1;
 
+/** Idle workers keep their pool and codecs for this long, so a next file starts at once. */
+const KEEP_MS = 60_000;
+let spare: { worker: Worker; timer: ReturnType<typeof setTimeout> } | null = null;
+
+const inWorker = () => typeof Worker !== 'undefined' && typeof window !== 'undefined' && import.meta.env?.MODE !== 'test';
+
+function takeWorker(): Worker {
+  if (!spare) return new Worker(new URL('../../workers/compress.worker.ts', import.meta.url), { type: 'module', name: 'compress' });
+  clearTimeout(spare.timer);
+  const { worker } = spare;
+  spare = null;
+  return worker;
+}
+
+function keepWorker(worker: Worker): void {
+  if (spare) { worker.terminate(); return; }
+  worker.onmessage = null;
+  const drop = () => {
+    if (spare?.worker !== worker) return;
+    clearTimeout(spare.timer);
+    spare = null;
+    worker.terminate();
+  };
+  worker.onerror = drop;
+  spare = { worker, timer: setTimeout(drop, KEEP_MS) };
+}
+
+/** Starts the workers and downloads the codecs while the user is still choosing settings. */
+export function warmCompression(): void {
+  if (!inWorker() || spare) return;
+  try {
+    const worker = takeWorker();
+    worker.postMessage({ type: 'warm' } satisfies ToWorker);
+    keepWorker(worker);
+  } catch { /* the job itself reports what is wrong */ }
+}
+
 export async function runCompression(bytes: Uint8Array, options: WorkerJobOptions, run: RunOptions = {}): Promise<EngineResult> {
-  if (typeof Worker === 'undefined' || typeof window === 'undefined' || import.meta.env?.MODE === 'test') {
+  if (!inWorker()) {
     const { compressDocument } = await import('./engine');
     return compressDocument(bytes, { ...options, pageRenderer: run.pageRenderer, onProgress: run.onProgress });
   }
-  const worker = new Worker(new URL('../../workers/compress.worker.ts', import.meta.url), { type: 'module', name: 'compress' });
+  const worker = takeWorker();
   const id = jobId++;
   try {
-    return await new Promise<EngineResult>((resolve, reject) => {
+    const result = await new Promise<EngineResult>((resolve, reject) => {
       worker.onerror = (e) => reject(new Error(e.message || 'The compression worker failed to start.'));
       worker.onmessage = async (event: MessageEvent<FromWorker>) => {
         const msg = event.data;
@@ -40,7 +77,10 @@ export async function runCompression(bytes: Uint8Array, options: WorkerJobOption
       const job: ToWorker = { type: 'compress', id, bytes: copy, options };
       worker.postMessage(job, [copy.buffer]);
     });
-  } finally {
+    keepWorker(worker);
+    return result;
+  } catch (err) {
     worker.terminate();
+    throw err;
   }
 }

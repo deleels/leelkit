@@ -16,6 +16,8 @@ import {
 } from 'pdf-lib';
 import { unzlibSync } from 'fflate';
 
+import { encodePdfString } from './bytes';
+
 export { concatBytes } from './bytes';
 
 // Small helpers shared by the compression modules, plus a compact serializer
@@ -90,24 +92,6 @@ export function hasPredictor(dict: PDFDict, doc: PDFDocument): boolean {
 // ---------------------------------------------------------------------------
 
 const enc = new TextEncoder();
-
-/** Writes a byte string as a PDF string, choosing literal or hex form, whichever is shorter. */
-export function encodePdfString(bytes: Uint8Array): string {
-  let lit = '(';
-  let litLen = 2;
-  for (let i = 0; i < bytes.length; i++) {
-    const b = bytes[i];
-    if (b === 0x28 || b === 0x29 || b === 0x5c) { lit += '\\' + String.fromCharCode(b); litLen += 2; }
-    else if (b === 0x0d) { lit += '\\r'; litLen += 2; }
-    else { lit += String.fromCharCode(b); litLen += 1; }
-  }
-  lit += ')';
-  const hexLen = 2 + bytes.length * 2;
-  if (litLen <= hexLen) return lit;
-  let hex = '<';
-  for (let i = 0; i < bytes.length; i++) hex += bytes[i].toString(16).padStart(2, '0');
-  return hex + '>';
-}
 
 /** Formats a number with the fewest characters that parse to the same value. */
 export function formatNumber(value: number): string {

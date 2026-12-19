@@ -1,18 +1,10 @@
-import encodeJpegWasm, { init as initEncoder } from '@jsquash/jpeg/encode';
-import decodeJpegWasm, { init as initDecoder } from '@jsquash/jpeg/decode';
-import initOxipng, { optimise } from '@jsquash/oxipng/codec/pkg/squoosh_oxipng.js';
-import encoderUrl from '@jsquash/jpeg/codec/enc/mozjpeg_enc.wasm?url';
-import decoderUrl from '@jsquash/jpeg/codec/dec/mozjpeg_dec.wasm?url';
-import oxipngUrl from '@jsquash/oxipng/codec/pkg/squoosh_oxipng_bg.wasm?url';
 import harfbuzzUrl from 'harfbuzzjs/dist/harfbuzz-subset.wasm?url';
-import { CODEC_LOAD_ERROR, makeCodecs, type Codecs } from './codecs';
+import { CODEC_LOAD_ERROR, type Codecs } from './codecs';
+import { Kernel } from './native/kernel';
+import kernelUrl from './native/kernel.wasm?url';
 
 // Browser codecs. Each WASM file downloads on first use. A download that stops sending
 // data is cancelled and retried, so a stalled connection cannot leave a job waiting forever.
-
-// mozjpeg prints a warning for every trial encode at low quality.
-// The package's types leave out the options argument of init().
-const initQuietEncoder = initEncoder as (wasm: WebAssembly.Module, options: object) => Promise<void>;
 
 const IDLE_MS = 10_000;
 const ATTEMPTS = 3;
@@ -70,16 +62,10 @@ function once<T>(load: () => Promise<T>): () => Promise<T> {
   return () => (cached ??= load());
 }
 
-export function browserCodecs(): Codecs {
-  const encoder = once(async () => initQuietEncoder(await loadWasm(encoderUrl), { printErr: () => {} }));
-  const decoder = once(async () => initDecoder(await loadWasm(decoderUrl)));
-  // The single-threaded build: the threaded one needs cross-origin isolation, which GitHub Pages lacks.
-  const oxipng = once(async () => initOxipng(await loadWasm(oxipngUrl)));
-  return makeCodecs({
-    jpegEncode: async (data, opts) => { await encoder(); return encodeJpegWasm(data, opts); },
-    loadJpegDecoder: decoder,
-    jpegDecode: (data) => decodeJpegWasm(data),
-    oxipng: async (data, opts) => { await oxipng(); return optimise(new Uint8Array(data), opts.level, false, false).buffer as ArrayBuffer; },
-    harfbuzzWasm: async () => (await WebAssembly.instantiate(await loadWasm(harfbuzzUrl), {})).exports
-  });
+export function browserCodecs(module: () => Promise<WebAssembly.Module> = loadKernelModule): Codecs {
+  const harfbuzz = once(async () => (await WebAssembly.instantiate(await loadWasm(harfbuzzUrl), {})).exports);
+  return { kernel: once(async () => new Kernel(await module())), harfbuzz };
 }
+
+/** The compiled kernel. The pool compiles it once and hands it to its workers. */
+export const loadKernelModule = once(() => loadWasm(kernelUrl));

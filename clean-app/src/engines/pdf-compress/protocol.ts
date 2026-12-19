@@ -13,7 +13,12 @@ export interface WorkerJobOptions {
 
 export type ToWorker =
   | { type: 'compress'; id: number; bytes: Uint8Array; options: WorkerJobOptions }
+  /** Starts the workers and loads the codecs, so the first job does not wait for them. */
+  | { type: 'warm' }
   | { type: 'rendered'; reqId: number; pages: Array<Uint8Array | null> };
+
+/** First message to a pool worker: the compiled kernel, or why it could not be loaded. */
+export type KernelMessage = { kernel: WebAssembly.Module } | { kernelError: { name: string; message: string } };
 
 export type FromWorker =
   | { type: 'progress'; id: number; stage: EngineStage; done: number; total: number }

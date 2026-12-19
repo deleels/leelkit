@@ -107,13 +107,14 @@ function measureImageUse(
   depth: number
 ): void {
   const xobjects = resources ? doc.context.lookup(resources.get(N('XObject'))) : undefined;
+  if (!(xobjects instanceof PDFDict)) return;
   let ctm = base;
   const stack: Matrix[] = [];
   for (const { op, nums, name } of scanContent(data)) {
     if (op === 'q') stack.push(ctm);
     else if (op === 'Q') ctm = stack.pop() ?? base;
     else if (op === 'cm' && nums.length >= 6) ctm = multiply(nums.slice(-6) as Matrix, ctm);
-    else if (op === 'Do' && name && xobjects instanceof PDFDict) {
+    else if (op === 'Do' && name) {
       const ref = xobjects.get(PDFName.of(name));
       const target = doc.context.lookup(ref);
       if (!(target instanceof PDFStream)) continue;
@@ -150,8 +151,11 @@ export function imagePixelCaps(doc: PDFDocument, dpi: number): { caps: Map<strin
     const resources = page.node.Resources();
     let measured = false;
     try {
-      const data = pageContentBytes(doc, page.node.get(N('Contents')));
-      if (data) {
+      // Without XObjects the page draws no images, so its content is not worth reading.
+      const draws = doc.context.lookup(resources?.get(N('XObject'))) instanceof PDFDict;
+      const data = draws ? pageContentBytes(doc, page.node.get(N('Contents'))) : null;
+      if (!draws) measured = true;
+      else if (data) {
         // User space includes /UserUnit when set; otherwise 1 unit = 1/72 inch.
         const unit = num(page.node.get(N('UserUnit'))) ?? 1;
         measureImageUse(doc, data, resources, [unit, 0, 0, unit, 0, 0], dpi, caps, 0);

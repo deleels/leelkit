@@ -13,7 +13,8 @@ import {
   serialize,
   streamData
 } from './pdf-objects';
-import type { Deflate } from './writer';
+import { deflate, deflateAll } from './deflate';
+
 
 // Structure cleanup that never changes how a page looks.
 
@@ -114,34 +115,43 @@ function isRecompressible(stream: PDFRawStream, doc: PDFDocument): boolean {
   return filters.every((f) => ['FlateDecode', 'LZWDecode', 'ASCII85Decode', 'ASCIIHexDecode', 'RunLengthDecode'].includes(f));
 }
 
-export interface RecompressOptions {
-  deflate: Deflate;
-  onProgress?: (done: number, total: number) => void;
-}
-
 /**
  * Re-deflates every stream that uses general-purpose filters, or none, and keeps the result
  * when it is smaller. Predictor parameters are kept because the predicted bytes are kept.
  */
-export async function recompressStreams(doc: PDFDocument, options: RecompressOptions): Promise<number> {
+export async function recompressStreams(doc: PDFDocument, onProgress?: (done: number, total: number) => void): Promise<number> {
   let saved = 0;
   const ctx = doc.context;
-  const streams = [...ctx.enumerateIndirectObjects()].filter(
-    (e): e is [PDFRef, PDFRawStream] => e[1] instanceof PDFRawStream && isRecompressible(e[1], doc)
-  );
+  const streams = [...ctx.enumerateIndirectObjects()].filter((e): e is [PDFRef, PDFRawStream] => {
+    const s = e[1];
+    if (!(s instanceof PDFRawStream) || !isRecompressible(s, doc)) return false;
+    const filters = filterNames(s.dict, doc);
+    // Predictor parameters only stay valid when Flate or LZW was the filter they belonged to.
+    return !hasPredictor(s.dict, doc) || (filters.length === 1 && (filters[0] === 'FlateDecode' || filters[0] === 'LZWDecode'));
+  });
+  const decode = (s: PDFRawStream) => decodeGeneric(s, doc);
+  const items = streams.map(([, s]) => {
+    const filters = filterNames(s.dict, doc);
+    if (filters.length === 1 && filters[0] === 'FlateDecode') return { bytes: s.contents, deflated: true };
+    return { bytes: decode(s), deflated: false };
+  });
+  const usable = items.flatMap((item, i) => (item.bytes ? [{ i, bytes: item.bytes, deflated: item.deflated }] : []));
+  const packed = new Array<Uint8Array | null>(streams.length).fill(null);
+  (await deflateAll(usable, onProgress)).forEach((p, k) => { packed[usable[k].i] = p; });
   for (let i = 0; i < streams.length; i++) {
     const [ref, obj] = streams[i];
-    if (i % 16 === 0) options.onProgress?.(i + 1, streams.length);
-    const decoded = decodeGeneric(obj, doc);
-    if (!decoded) continue;
+    let data = packed[i];
+    if (!data && items[i].deflated) {
+      // Damaged zlib data: pdf-lib's decoder may still read it.
+      const raw = decode(obj);
+      data = raw && await deflate(raw);
+    }
+    if (!data) continue;
     const filters = filterNames(obj.dict, doc);
-    // Predictor parameters only stay valid when Flate or LZW was the filter they belonged to.
     const predictor = hasPredictor(obj.dict, doc);
-    if (predictor && !(filters.length === 1 && (filters[0] === 'FlateDecode' || filters[0] === 'LZWDecode'))) continue;
-    const data = await options.deflate(decoded);
     const current = obj.contents.length;
     if (data.length + 12 >= current && filters.length === 1 && filters[0] === 'FlateDecode') continue;
-    if (data.length >= decoded.length + 12 && filters.length === 0) continue;
+    if (data.length + 12 >= current && filters.length === 0) continue;
     if (data.length >= current && filters.length > 0) continue;
     const dict = obj.dict.clone(ctx);
     dict.set(N('Filter'), N('FlateDecode'));

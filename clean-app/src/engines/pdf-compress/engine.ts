@@ -1,6 +1,5 @@
 import { PDFDocument } from 'pdf-lib';
 import { recompressBilevel } from './bilevel';
-import { deflate9 } from './codecs';
 import { optimizeContentStreams } from './content-pass';
 import { applyCleanup, type CleanupOptions } from './cleanup';
 import { subsetFonts } from './fonts';
@@ -49,14 +48,12 @@ export async function finishDocument(doc: PDFDocument, onProgress?: EngineOption
   onProgress?.('fonts', 0, 1);
   const fonts = await subsetFonts(doc);
   onProgress?.('content', 0, 1);
-  optimizeContentStreams(doc);
+  await optimizeContentStreams(doc, getTaskRunner().tasks, (done, total) => onProgress?.('content', done, total));
   dedupeObjects(doc);
   removeUnreachable(doc);
   onProgress?.('writing', 0, 1);
-  // Deflate level 9 only. Zopfli was about 5% smaller on text streams, but @gfx/zopfli
-  // never finishes in a browser worker and takes about 3 s per MB where it does run.
-  await recompressStreams(doc, { deflate: deflate9, onProgress: (done, total) => onProgress?.('writing', done, total) });
-  return { bytes: await writePdf(doc, { deflate: deflate9 }), fontsSubset: fonts.fontsSubset };
+  await recompressStreams(doc, (done, total) => onProgress?.('writing', done, total));
+  return { bytes: await writePdf(doc), fontsSubset: fonts.fontsSubset };
 }
 
 export async function loadForCompression(pdfBytes: Uint8Array): Promise<PDFDocument> {

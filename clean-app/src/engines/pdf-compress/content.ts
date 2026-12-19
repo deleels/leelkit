@@ -1,4 +1,4 @@
-import { encodePdfString } from './pdf-objects';
+import { encodePdfString } from './bytes';
 
 // Content stream optimizer. Every rewrite here is exact: the page draws the same
 // operations with the same values, so rendering and text extraction do not change.
@@ -52,7 +52,18 @@ function hexValue(c: number): number {
   return -1;
 }
 
+const latin1 = new TextDecoder('latin1');
+
+/** Numbers already in canonical form, which is most of them: no sign of redundant zeros. */
+const CANONICAL = /^-?(?:[1-9]\d*)?(?:\.\d*[1-9])?$/;
+
 export function parseContent(data: Uint8Array): Op[] {
+  // Tokens are cut from one string. Bytes from 0x80 decode differently there, so tokens with them are read byte by byte.
+  const text = latin1.decode(data);
+  const token = (from: number, to: number): string => {
+    for (let k = from; k < to; k++) if (data[k] > 0x7f) return String.fromCharCode(...data.subarray(from, to));
+    return text.slice(from, to);
+  };
   const ops: Op[] = [];
   let i = 0;
   const n = data.length;
@@ -153,16 +164,17 @@ export function parseContent(data: Uint8Array): Op[] {
     if (c === 0x2f) {
       let j = i + 1;
       while (j < n && !isWs(data[j]) && !isDelim(data[j])) j++;
-      pushToken({ t: 'name', s: String.fromCharCode(...data.subarray(i, j)) });
+      pushToken({ t: 'name', s: token(i, j) });
       i = j;
       continue;
     }
     let j = i;
     while (j < n && !isWs(data[j]) && !isDelim(data[j])) j++;
     if (j === i) throw new ContentParseError('Unexpected byte');
-    const tok = String.fromCharCode(...data.subarray(i, j));
+    const tok = token(i, j);
     i = j;
-    const numText = /^[+\-.\d]/.test(tok) ? canonicalNumber(tok) : null;
+    // '+' to '9' covers signs, the point and digits.
+    const numText = c < 0x2b || c > 0x39 ? null : tok.length && tok !== '-' && CANONICAL.test(tok) ? tok : canonicalNumber(tok);
     if (numText !== null) { pushToken({ t: 'num', s: numText }); continue; }
     if (tok === 'true' || tok === 'false' || tok === 'null') { pushToken({ t: 'kw', s: tok }); continue; }
     if (containers.length) throw new ContentParseError('Operator inside array or dictionary');
