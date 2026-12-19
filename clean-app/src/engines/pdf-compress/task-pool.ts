@@ -37,7 +37,8 @@ export function poolSize(): number {
   return Math.max(1, Math.min(cores, (nav.deviceMemory ?? 8) <= 4 ? 2 : 8));
 }
 
-export function createTaskPool(size: number, spawn: () => Worker): TaskRunner {
+/** `warm` starts the workers before there is work for them. */
+export function createTaskPool(size: number, spawn: () => Worker): TaskRunner & { warm(): void } {
   const local = localTasks();
   const queue: Job[] = [];
   const idle: Worker[] = [];
@@ -86,5 +87,10 @@ export function createTaskPool(size: number, spawn: () => Worker): TaskRunner {
     new Promise<unknown>((resolve, reject) => { queue.push({ method, args, resolve, reject }); pump(); });
 
   const tasks = Object.fromEntries((Object.keys(local) as Method[]).map((m) => [m, call(m)])) as unknown as ImageTasks;
-  return { tasks, concurrency: size };
+  const warm = () => {
+    while (!broken && alive < size) {
+      try { idle.push(spawn()); alive++; } catch { broken = true; }
+    }
+  };
+  return { tasks, concurrency: size, warm };
 }

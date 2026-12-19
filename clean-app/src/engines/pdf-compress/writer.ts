@@ -1,4 +1,5 @@
 import { PDFDict, PDFDocument, PDFName, PDFObject, PDFRef, PDFStream } from 'pdf-lib';
+import { deflate, deflateAll } from './deflate';
 import { N, concatBytes, nameOf, serialize, streamData, toBytes } from './pdf-objects';
 
 // Writes a PDFDocument as a compact PDF 1.7 file:
@@ -7,13 +8,8 @@ import { N, concatBytes, nameOf, serialize, streamData, toBytes } from './pdf-ob
 //   - the cross-reference table is a compressed stream with a PNG predictor,
 //   - dictionaries are written without optional whitespace.
 
-export type Deflate = (data: Uint8Array) => Uint8Array | Promise<Uint8Array>;
-
-export interface WriteOptions {
-  deflate: Deflate;
-  /** Objects per object stream. Bigger groups compress better; readers load a whole group at once. */
-  objectsPerStream?: number;
-}
+/** Objects per object stream. Bigger groups compress better; readers load a whole group at once. */
+const OBJECTS_PER_STREAM = 400;
 
 const SKIP_TYPES = new Set(['XRef', 'ObjStm']);
 
@@ -23,9 +19,9 @@ function mustStayOutside(obj: PDFObject): boolean {
   return false;
 }
 
-export async function writePdf(doc: PDFDocument, options: WriteOptions): Promise<Uint8Array> {
+export async function writePdf(doc: PDFDocument): Promise<Uint8Array> {
   const ctx = doc.context;
-  const per = options.objectsPerStream ?? 400;
+  const per = OBJECTS_PER_STREAM;
   const trailer = ctx.trailerInfo;
 
   // Order: catalog and page tree first helps readers, then everything else in original order.
@@ -79,7 +75,8 @@ export async function writePdf(doc: PDFDocument, options: WriteOptions): Promise
     push(toBytes('\nendstream\nendobj\n'));
   }
 
-  for (const os of objStreams) {
+  const firsts: number[] = [];
+  const packed = await deflateAll(objStreams.map((os) => {
     let header = '';
     let body = '';
     os.members.forEach(([n, text], index) => {
@@ -87,14 +84,16 @@ export async function writePdf(doc: PDFDocument, options: WriteOptions): Promise
       body += text + '\n';
       xref[n] = { type: 2, a: os.number, b: index };
     });
-    const first = header.length;
-    const raw = toBytes(header + body);
-    const data = await options.deflate(raw);
+    firsts.push(header.length);
+    return { bytes: toBytes(header + body), deflated: false };
+  }));
+  objStreams.forEach((os, i) => {
+    const data = packed[i]!;
     xref[os.number] = { type: 1, a: offset, b: 0 };
-    push(toBytes(`${os.number} 0 obj\n<</Type/ObjStm/N ${os.members.length}/First ${first}/Filter/FlateDecode/Length ${data.length}>>stream\n`));
+    push(toBytes(`${os.number} 0 obj\n<</Type/ObjStm/N ${os.members.length}/First ${firsts[i]}/Filter/FlateDecode/Length ${data.length}>>stream\n`));
     push(data);
     push(toBytes('\nendstream\nendobj\n'));
-  }
+  });
 
   // Cross-reference stream.
   const xrefOffset = offset;
@@ -128,7 +127,7 @@ export async function writePdf(doc: PDFDocument, options: WriteOptions): Promise
       predicted[i * (row + 1) + 1 + j] = (rows[i * row + j] - up) & 0xff;
     }
   }
-  const xrefData = await options.deflate(predicted);
+  const xrefData = await deflate(predicted);
   const trailerDict = new Map<string, string>();
   if (trailer.Root) trailerDict.set('Root', serialize(trailer.Root, mapRef));
   if (trailer.Info && trailer.Info instanceof PDFRef && numbering.has(trailer.Info)) {

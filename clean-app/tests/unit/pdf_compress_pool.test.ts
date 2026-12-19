@@ -10,10 +10,7 @@ import { localTasks } from '../../src/engines/pdf-compress/tasks';
 
 installNodeCodecs();
 
-const gray = (seed: number) => {
-  const data = new Uint8Array(64 * 64).map((_, i) => (i * seed) % 251);
-  return { data, width: 64, height: 64, channels: 1 as const };
-};
+const block = (seed: number) => [{ bytes: new Uint8Array(64 * 64).map((_, i) => (i * seed) % 251), deflated: false }];
 
 /** Stands in for a Worker: runs tasks in place, or fails the way a crashed worker does. */
 function fakeWorker(crash: boolean): Worker {
@@ -37,9 +34,9 @@ describe('pdf-compress task pool', () => {
   it('returns each job its own result and starts no more workers than its size', async () => {
     let spawned = 0;
     const { tasks } = createTaskPool(3, () => { spawned++; return fakeWorker(false); });
-    const images = Array.from({ length: 10 }, (_, i) => gray(i + 1));
-    const got = await Promise.all(images.map((i) => tasks.losslessPng(i, 1)));
-    const want = await Promise.all(images.map((i) => localTasks().losslessPng(i, 1)));
+    const blocks = Array.from({ length: 10 }, (_, i) => block(i + 1));
+    const got = await Promise.all(blocks.map((b) => tasks.deflate(b)));
+    const want = await Promise.all(blocks.map((b) => localTasks().deflate(b)));
     expect(got).toEqual(want);
     expect(spawned).toBe(3);
   });
@@ -47,8 +44,8 @@ describe('pdf-compress task pool', () => {
   it('finishes every job when workers crash or cannot start', async () => {
     for (const spawn of [() => fakeWorker(true), () => { throw new Error('no workers'); }]) {
       const { tasks } = createTaskPool(2, spawn);
-      const got = await Promise.all([1, 2, 3, 4, 5].map((i) => tasks.losslessPng(gray(i), 1)));
-      expect(got.every((p) => p.length > 0)).toBe(true);
+      const got = await Promise.all([1, 2, 3, 4, 5].map((i) => tasks.deflate(block(i))));
+      expect(got.every(([p]) => p!.length > 0)).toBe(true);
     }
   });
 

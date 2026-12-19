@@ -23,89 +23,88 @@ const QE: ReadonlyArray<readonly [number, number, number, number]> = [
   [0x0015, 43, 40, 0], [0x0009, 44, 41, 0], [0x0005, 45, 42, 0], [0x0001, 45, 43, 0], [0x5601, 46, 46, 0]
 ];
 
-/** Adaptive context: state index and MPS packed as index*2 + mps. */
+/**
+ * QE flattened for the coder's inner loop. A state is index * 2 + mps, so one lookup gives
+ * the next state for either symbol: NEXT[state * 2] after an MPS, NEXT[state * 2 + 1] after an LPS.
+ */
+const QE_VALUE = new Int32Array(QE.length * 2);
+const NEXT = new Uint8Array(QE.length * 4);
+QE.forEach(([qe, nmps, nlps, sw], i) => {
+  for (let mps = 0; mps < 2; mps++) {
+    const st = i * 2 + mps;
+    QE_VALUE[st] = qe;
+    NEXT[st * 2] = nmps * 2 + mps;
+    NEXT[st * 2 + 1] = nlps * 2 + (sw ? 1 - mps : mps);
+  }
+});
+
+/** Adaptive contexts, one state (index * 2 + mps) per context. */
 export class Contexts {
   readonly s: Uint8Array;
-  constructor(size: number) { this.s = new Uint8Array(size * 2); }
+  constructor(size: number) { this.s = new Uint8Array(size); }
 }
 
-/** MQ arithmetic encoder (T.88 Annex E). */
+/** MQ arithmetic encoder (T.88 Annex E). The C register never exceeds 28 bits, so int32 math is exact. */
 export class MQEncoder {
   private a = 0x8000;
   private c = 0;
   private ct = 12;
-  private out: number[] = [0]; // out[0] is the dummy byte before the stream
-  private get b() { return this.out[this.out.length - 1]; }
+  private out = new Uint8Array(1024); // out[0] is the dummy byte before the stream
+  private n = 1;
 
   encode(cx: Contexts, i: number, d: number): void {
-    const st = cx.s;
-    const idx = st[i * 2];
-    const mps = st[i * 2 + 1];
-    const [qe, nmps, nlps, sw] = QE[idx];
-    this.a -= qe;
-    if (d === mps) {
-      if ((this.a & 0x8000) === 0) {
-        if (this.a < qe) this.a = qe;
-        else this.c += qe;
-        st[i * 2] = nmps;
-        this.renorm();
-      } else {
-        this.c += qe;
-      }
+    const s = cx.s;
+    const st = s[i];
+    const qe = QE_VALUE[st];
+    let a = this.a - qe;
+    if (d === (st & 1)) {
+      if (a & 0x8000) { this.c += qe; this.a = a; return; }
+      if (a < qe) a = qe; else this.c += qe;
+      s[i] = NEXT[st * 2];
     } else {
-      if (this.a < qe) this.c += qe;
-      else this.a = qe;
-      if (sw) st[i * 2 + 1] = 1 - mps;
-      st[i * 2] = nlps;
-      this.renorm();
+      if (a < qe) this.c += qe; else a = qe;
+      s[i] = NEXT[st * 2 + 1];
     }
-  }
-
-  private renorm(): void {
     do {
-      this.a = (this.a << 1) & 0xffff;
-      this.c = this.c * 2;
-      this.ct--;
-      if (this.ct === 0) this.byteOut();
-    } while ((this.a & 0x8000) === 0);
+      a <<= 1;
+      this.c <<= 1;
+      if (--this.ct === 0) this.byteOut();
+    } while ((a & 0x8000) === 0);
+    this.a = a;
   }
 
   private byteOut(): void {
-    if (this.b === 0xff) {
-      this.out.push(Math.floor(this.c / 0x100000) & 0xff);
-      this.c = this.c % 0x100000;
+    if (this.n + 1 >= this.out.length) { const grown = new Uint8Array(this.out.length * 2); grown.set(this.out); this.out = grown; }
+    const out = this.out;
+    if (out[this.n - 1] !== 0xff && this.c >= 0x8000000) {
+      out[this.n - 1]++;
+      this.c &= 0x7ffffff;
+    }
+    if (out[this.n - 1] === 0xff) {
+      out[this.n++] = this.c >>> 20;
+      this.c &= 0xfffff;
       this.ct = 7;
-    } else if (this.c < 0x8000000) {
-      this.out.push(Math.floor(this.c / 0x80000) & 0xff);
-      this.c = this.c % 0x80000;
-      this.ct = 8;
     } else {
-      this.out[this.out.length - 1]++;
-      if (this.b === 0xff) {
-        this.c = this.c % 0x8000000;
-        this.out.push(Math.floor(this.c / 0x100000) & 0xff);
-        this.c = this.c % 0x100000;
-        this.ct = 7;
-      } else {
-        this.out.push(Math.floor(this.c / 0x80000) & 0xff);
-        this.c = this.c % 0x80000;
-        this.ct = 8;
-      }
+      out[this.n++] = this.c >>> 19;
+      this.c &= 0x7ffff;
+      this.ct = 8;
     }
   }
 
   finish(): Uint8Array {
     // SETBITS
     const tempc = this.c + this.a;
-    this.c = this.c | 0xffff;
+    this.c |= 0xffff;
     if (this.c >= tempc) this.c -= 0x8000;
-    this.c = this.c * 2 ** this.ct;
+    this.c <<= this.ct;
     this.byteOut();
-    this.c = this.c * 2 ** this.ct;
+    this.c <<= this.ct;
     this.byteOut();
-    if (this.b !== 0xff) this.out.push(0xff);
-    this.out.push(0xac);
-    return Uint8Array.from(this.out.slice(1));
+    const tail = this.out[this.n - 1] !== 0xff ? [0xff, 0xac] : [0xac];
+    const res = new Uint8Array(this.n - 1 + tail.length);
+    res.set(this.out.subarray(1, this.n));
+    res.set(tail, this.n - 1);
+    return res;
   }
 }
 
@@ -151,6 +150,47 @@ export interface Bitmap {
   height: number;
   /** One byte per pixel, 1 = foreground. */
   data: Uint8Array;
+  runs?: Runs;
+}
+
+/**
+ * Colour changes of every row: foreground starts and ends in turn, left to right. A page is
+ * mostly white, so walking its runs is far cheaper than walking its pixels.
+ */
+export interface Runs {
+  /** Row y uses pos[rows[y]] up to pos[rows[y + 1]]. Always an even count. */
+  rows: Int32Array;
+  pos: Int32Array;
+}
+
+class RunWriter {
+  readonly rows: Int32Array;
+  pos = new Int32Array(8192);
+  n = 0;
+  constructor(height: number) { this.rows = new Int32Array(height + 1); }
+  reserve(extra: number): void {
+    if (this.n + extra <= this.pos.length) return;
+    const grown = new Int32Array(Math.max(this.pos.length * 2, this.n + extra));
+    grown.set(this.pos);
+    this.pos = grown;
+  }
+  endRow(y: number, width: number): void {
+    if ((this.n - this.rows[y]) & 1) this.pos[this.n++] = width;
+    this.rows[y + 1] = this.n;
+  }
+}
+
+export function runsOf(bm: Bitmap): Runs {
+  if (bm.runs) return bm.runs;
+  const { width: w, height: h, data } = bm;
+  const out = new RunWriter(h);
+  for (let y = 0; y < h; y++) {
+    out.reserve(w + 2);
+    let prev = 0;
+    for (let x = 0, o = y * w; x < w; x++) if (data[o + x] !== prev) { prev ^= 1; out.pos[out.n++] = x; }
+    out.endRow(y, w);
+  }
+  return (bm.runs = { rows: out.rows, pos: out.pos });
 }
 
 /**
@@ -178,18 +218,19 @@ export function encodeGeneric(enc: MQEncoder, cx: Contexts, bm: Bitmap, tpgdon: 
       ltp = same;
       if (ltp) continue;
     }
+    // Each row's part of the context slides left one pixel at a time:
+    //   row y-2: x-2 (A4) to x+2 (A3), row y-1: x-3 (A2) to x+3 (A1), row y: x-4 to x-1.
+    let c2 = (pad[r2] << 2) | (pad[r2 + 1] << 1);
+    let c1 = (pad[r1] << 3) | (pad[r1 + 1] << 2) | (pad[r1 + 2] << 1);
+    let c0 = 0;
     for (let x = 0; x < w; x++) {
-      const p = r0 + x;
-      const q1 = r1 + x;
-      const q2 = r2 + x;
-      // Row y-2: x-2 (A4), x-1, x, x+1, x+2 (A3)
-      // Row y-1: x-3 (A2), x-2, x-1, x, x+1, x+2, x+3 (A1)
-      // Row y:   x-4, x-3, x-2, x-1
-      const ctx =
-        (pad[q2 - 2] << 15) | (pad[q2 - 1] << 14) | (pad[q2] << 13) | (pad[q2 + 1] << 12) | (pad[q2 + 2] << 11) |
-        (pad[q1 - 3] << 10) | (pad[q1 - 2] << 9) | (pad[q1 - 1] << 8) | (pad[q1] << 7) | (pad[q1 + 1] << 6) | (pad[q1 + 2] << 5) | (pad[q1 + 3] << 4) |
-        (pad[p - 4] << 3) | (pad[p - 3] << 2) | (pad[p - 2] << 1) | pad[p - 1];
-      enc.encode(cx, ctx, pad[p]);
+      c2 = (c2 & 31) | pad[r2 + x + 2];
+      c1 = (c1 & 127) | pad[r1 + x + 3];
+      const bit = pad[r0 + x];
+      enc.encode(cx, (c2 << 11) | (c1 << 4) | c0, bit);
+      c2 = (c2 << 1) & 31;
+      c1 = (c1 << 1) & 127;
+      c0 = ((c0 << 1) | bit) & 15;
     }
   }
 }
@@ -265,59 +306,70 @@ interface SymbolBitmap extends Bitmap { key: string; uses: number }
 
 /** 8-connected component labeling on 1-bit data, returning each component's own pixels. */
 export function components(bm: Bitmap, maxSize = 4096): { boxes: Array<{ x: number; y: number; w: number; h: number; pixels: Uint8Array }> } {
-  const { width: w, height: h, data } = bm;
-  const labels = new Int32Array(w * h);
-  const parent: number[] = [0];
+  const { height: h } = bm;
+  const { rows, pos } = runsOf(bm);
+  // Runs are labelled, not pixels. Run r covers pos[2r] up to pos[2r + 1].
+  const total = rows[h] >> 1;
+  const parent = new Int32Array(total);
   const find = (a: number) => { while (parent[a] !== a) { parent[a] = parent[parent[a]]; a = parent[a]; } return a; };
-  const union = (a: number, b: number) => { a = find(a); b = find(b); if (a !== b) { if (a < b) parent[b] = a; else parent[a] = b; } };
   for (let y = 0; y < h; y++) {
-    const row = y * w;
-    for (let x = 0; x < w; x++) {
-      if (!data[row + x]) continue;
-      let l = 0;
-      const nb = [
-        x > 0 ? labels[row + x - 1] : 0,
-        y > 0 && x > 0 ? labels[row - w + x - 1] : 0,
-        y > 0 ? labels[row - w + x] : 0,
-        y > 0 && x + 1 < w ? labels[row - w + x + 1] : 0
-      ];
-      for (const n of nb) if (n) { if (!l) l = n; else if (n !== l) union(l, n); }
-      if (!l) { l = parent.length; parent.push(l); }
-      labels[row + x] = l;
-    }
-  }
-  const boxMap = new Map<number, { x0: number; y0: number; x1: number; y1: number }>();
-  for (let y = 0; y < h; y++) {
-    const row = y * w;
-    for (let x = 0; x < w; x++) {
-      let l = labels[row + x];
-      if (!l) continue;
-      l = find(l);
-      labels[row + x] = l;
-      const b = boxMap.get(l);
-      if (!b) boxMap.set(l, { x0: x, y0: y, x1: x, y1: y });
-      else { if (x < b.x0) b.x0 = x; if (x > b.x1) b.x1 = x; if (y > b.y1) b.y1 = y; }
-    }
-  }
-  const boxes: Array<{ x: number; y: number; w: number; h: number; pixels: Uint8Array }> = [];
-  for (const [l, b] of boxMap) {
-    const bw = b.x1 - b.x0 + 1;
-    const bh = b.y1 - b.y0 + 1;
-    // Very large components (frames, big shapes) are split into tiles so symbols stay small.
-    for (let ty = 0; ty < bh; ty += maxSize) {
-      for (let tx = 0; tx < bw; tx += maxSize) {
-        const tw = Math.min(maxSize, bw - tx);
-        const th = Math.min(maxSize, bh - ty);
-        const px = new Uint8Array(tw * th);
-        let any = false;
-        for (let y = 0; y < th; y++) {
-          const src = (b.y0 + ty + y) * w + b.x0 + tx;
-          for (let x = 0; x < tw; x++) if (labels[src + x] === l) { px[y * tw + x] = 1; any = true; }
-        }
-        if (any) boxes.push({ x: b.x0 + tx, y: b.y0 + ty, w: tw, h: th, pixels: px });
+    let u = y > 0 ? rows[y - 1] >> 1 : 0;
+    const uEnd = y > 0 ? rows[y] >> 1 : 0;
+    for (let r = rows[y] >> 1, e = rows[y + 1] >> 1; r < e; r++) {
+      parent[r] = r;
+      const from = pos[r * 2], to = pos[r * 2 + 1];
+      // 8-connected: runs of the row above that overlap [from - 1, to + 1).
+      while (u < uEnd && pos[u * 2 + 1] < from) u++;
+      for (let k = u; k < uEnd && pos[k * 2] <= to; k++) {
+        const a = find(k), b = find(r);
+        if (a < b) parent[b] = a; else parent[a] = b;
       }
     }
   }
+  // The root is the component's first run, so components come out in scan order.
+  const x0 = new Int32Array(total), y0 = new Int32Array(total), x1 = new Int32Array(total), y1 = new Int32Array(total);
+  const slot = new Int32Array(total);
+  const roots: number[] = [];
+  const boxes: Array<{ x: number; y: number; w: number; h: number; pixels: Uint8Array }> = [];
+  for (let y = 0; y < h; y++) {
+    for (let r = rows[y] >> 1, e = rows[y + 1] >> 1; r < e; r++) {
+      const l = (parent[r] = find(r));
+      const from = pos[r * 2], to = pos[r * 2 + 1] - 1;
+      if (l === r) { roots.push(l); x0[l] = from; y0[l] = y; x1[l] = to; y1[l] = y; continue; }
+      if (from < x0[l]) x0[l] = from;
+      if (to > x1[l]) x1[l] = to;
+      y1[l] = y;
+    }
+  }
+  // Very large components (frames, big shapes) are split into tiles so symbols stay small.
+  const tiles: Array<(typeof boxes)[number] & { any: boolean }> = [];
+  for (const l of roots) {
+    const bw = x1[l] - x0[l] + 1;
+    const bh = y1[l] - y0[l] + 1;
+    slot[l] = tiles.length;
+    for (let ty = 0; ty < bh; ty += maxSize) for (let tx = 0; tx < bw; tx += maxSize) {
+      const tw = Math.min(maxSize, bw - tx);
+      const th = Math.min(maxSize, bh - ty);
+      tiles.push({ x: x0[l] + tx, y: y0[l] + ty, w: tw, h: th, pixels: new Uint8Array(tw * th), any: false });
+    }
+  }
+  for (let y = 0; y < h; y++) {
+    for (let r = rows[y] >> 1, e = rows[y + 1] >> 1; r < e; r++) {
+      const l = parent[r];
+      const across = Math.ceil((x1[l] - x0[l] + 1) / maxSize);
+      const down = Math.floor((y - y0[l]) / maxSize);
+      for (let x = pos[r * 2]; x < pos[r * 2 + 1];) {
+        const i = Math.floor((x - x0[l]) / maxSize);
+        const t = tiles[slot[l] + down * across + i];
+        const to = Math.min(pos[r * 2 + 1], t.x + t.w);
+        const o = (y - t.y) * t.w - t.x;
+        t.pixels.fill(1, o + x, o + to);
+        t.any = true;
+        x = to;
+      }
+    }
+  }
+  for (const { any, ...box } of tiles) if (any) boxes.push(box);
   return { boxes };
 }
 
@@ -348,37 +400,46 @@ export interface Jbig2Document {
  */
 export function encodeRefinement(enc: MQEncoder, cx: Contexts, bm: Bitmap, ref: Bitmap, dx: number, dy: number): void {
   const { width: w, height: h, data } = bm;
-  const rw = ref.width;
-  const rh = ref.height;
-  const rd = ref.data;
-  const cur = (x: number, y: number) => (y < 0 || x < 0 || x >= w ? 0 : data[y * w + x]);
-  const rp = (x: number, y: number) => {
-    const xx = x - dx;
+  // Padded copies: the symbol, and the reference moved to the symbol's coordinates.
+  const pw = w + 2;
+  const cur = new Uint8Array(pw * (h + 2));
+  const rp = new Uint8Array(pw * (h + 2));
+  for (let y = 0; y < h; y++) cur.set(data.subarray(y * w, y * w + w), (y + 1) * pw + 1);
+  for (let y = -1; y <= h; y++) {
     const yy = y - dy;
-    return yy < 0 || yy >= rh || xx < 0 || xx >= rw ? 0 : rd[yy * rw + xx];
-  };
+    if (yy < 0 || yy >= ref.height) continue;
+    const from = Math.max(-1, dx), to = Math.min(w + 1, ref.width + dx);
+    if (to > from) rp.set(ref.data.subarray(yy * ref.width + from - dx, yy * ref.width + to - dx), (y + 1) * pw + 1 + from);
+  }
   for (let y = 0; y < h; y++) {
+    const r = (y + 1) * pw + 1;
     for (let x = 0; x < w; x++) {
+      const p = r + x, u = p - pw, d = p + pw;
       const ctx =
-        (cur(x, y - 1) << 12) | (cur(x + 1, y - 1) << 11) | (cur(x - 1, y) << 10) | (cur(x - 1, y - 1) << 9) |
-        (rp(x, y - 1) << 8) | (rp(x + 1, y - 1) << 7) | (rp(x - 1, y) << 6) | (rp(x, y) << 5) | (rp(x + 1, y) << 4) |
-        (rp(x - 1, y + 1) << 3) | (rp(x, y + 1) << 2) | (rp(x + 1, y + 1) << 1) | rp(x - 1, y - 1);
-      enc.encode(cx, ctx, data[y * w + x]);
+        (cur[u] << 12) | (cur[u + 1] << 11) | (cur[p - 1] << 10) | (cur[u - 1] << 9) |
+        (rp[u] << 8) | (rp[u + 1] << 7) | (rp[p - 1] << 6) | (rp[p] << 5) | (rp[p + 1] << 4) |
+        (rp[d - 1] << 3) | (rp[d] << 2) | (rp[d + 1] << 1) | rp[u - 1];
+      enc.encode(cx, ctx, cur[p]);
     }
   }
 }
 
-/** Number of differing pixels when ref is placed at (dx, dy) under bm. */
+/** Number of differing pixels when ref is placed at (dx, dy) under bm. Stops once above limit. */
 function xorCount(bm: Bitmap, ref: Bitmap, dx: number, dy: number, limit: number): number {
   let n = 0;
   const { width: w, height: h, data } = bm;
+  const { width: rw, height: rh, data: rd } = ref;
+  const from = Math.max(0, dx), to = Math.min(w, rw + dx);
   for (let y = 0; y < h; y++) {
+    const o = y * w;
     const yy = y - dy;
-    for (let x = 0; x < w; x++) {
-      const xx = x - dx;
-      const r = yy < 0 || yy >= ref.height || xx < 0 || xx >= ref.width ? 0 : ref.data[yy * ref.width + xx];
-      if (r !== data[y * w + x] && ++n > limit) return n;
+    if (yy < 0 || yy >= rh) { for (let x = 0; x < w; x++) n += data[o + x]; } else {
+      const ro = yy * rw - dx;
+      for (let x = 0; x < from; x++) n += data[o + x];
+      for (let x = from; x < to; x++) n += data[o + x] ^ rd[ro + x];
+      for (let x = to; x < w; x++) n += data[o + x];
     }
+    if (n > limit) return n;
   }
   // Reference pixels outside the target box are not coded, so they do not count.
   return n;
@@ -600,15 +661,42 @@ function encodeTextRegion(list: Component[], newId: Int32Array, symbols: SymbolB
   return enc.finish();
 }
 
-/** Packs a bitmap to PDF 1-bit rows (MSB first), with 1 = foreground written as sample 0. */
+/** Reads PDF 1-bit rows (MSB first). Pixels are unpacked on first use, because most coders need only the runs. */
 export function bitmapFromSamples(samples: Uint8Array, width: number, height: number, inkIsZero: boolean): Bitmap {
   const rowBytes = Math.ceil(width / 8);
-  const data = new Uint8Array(width * height);
+  const flip = inkIsZero ? 0xff : 0;
+  const out = new RunWriter(height);
   for (let y = 0; y < height; y++) {
-    for (let x = 0; x < width; x++) {
-      const bit = (samples[y * rowBytes + (x >> 3)] >> (7 - (x & 7))) & 1;
-      data[y * width + x] = inkIsZero ? 1 - bit : bit;
+    out.reserve(width + 2);
+    const { pos } = out;
+    const row = y * rowBytes;
+    let n = out.n;
+    let last = 0; // the previous pixel
+    for (let i = 0; i < rowBytes; i++) {
+      const b = samples[row + i] ^ flip;
+      // A set bit marks a pixel that differs from the one before it.
+      let diff = b ^ ((last << 7) | (b >> 1));
+      last = b & 1;
+      while (diff) {
+        const k = Math.clz32(diff) - 24;
+        const x = i * 8 + k;
+        if (x < width) pos[n++] = x;
+        diff &= ~(0x80 >> k);
+      }
     }
+    out.n = n;
+    out.endRow(y, width);
   }
-  return { width, height, data };
+  const runs: Runs = { rows: out.rows, pos: out.pos };
+  let data: Uint8Array | null = null;
+  return {
+    width, height, runs,
+    get data() {
+      if (!data) {
+        data = new Uint8Array(width * height);
+        for (let y = 0; y < height; y++) for (let k = runs.rows[y]; k < runs.rows[y + 1]; k += 2) data.fill(1, y * width + runs.pos[k], y * width + runs.pos[k + 1]);
+      }
+      return data;
+    }
+  };
 }

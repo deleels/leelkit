@@ -1,4 +1,4 @@
-import type { Bitmap } from './jbig2';
+import { runsOf, type Bitmap } from './jbig2';
 
 // CCITT Group 4 (T.6) encoder for PDF's CCITTFaxDecode filter with K = -1 and
 // BlackIs1 = false. Bitmap value 1 is black, which decodes to sample 0.
@@ -27,18 +27,20 @@ const EXT_MAKEUP = ['00000001000', '00000001100', '00000001101', '000000010010',
 const VERTICAL: Record<number, string> = { [-3]: '0000010', [-2]: '000010', [-1]: '010', 0: '1', 1: '011', 2: '000011', 3: '0000011' };
 
 class BitWriter {
-  private bytes: number[] = [];
+  private bytes = new Uint8Array(4096);
+  private len = 0;
   private acc = 0;
   private n = 0;
   put(code: string): void {
+    if (this.len + 8 > this.bytes.length) { const grown = new Uint8Array(this.bytes.length * 2); grown.set(this.bytes); this.bytes = grown; }
     for (let i = 0; i < code.length; i++) {
       this.acc = (this.acc << 1) | (code.charCodeAt(i) - 48);
-      if (++this.n === 8) { this.bytes.push(this.acc); this.acc = 0; this.n = 0; }
+      if (++this.n === 8) { this.bytes[this.len++] = this.acc; this.acc = 0; this.n = 0; }
     }
   }
   finish(): Uint8Array {
-    if (this.n) this.bytes.push(this.acc << (8 - this.n));
-    return Uint8Array.from(this.bytes);
+    if (this.n) this.bytes[this.len++] = this.acc << (8 - this.n);
+    return this.bytes.slice(0, this.len);
   }
 }
 
@@ -53,27 +55,16 @@ function putRun(w: BitWriter, run: number, black: boolean): void {
   w.put((black ? BLACK_TERM : WHITE_TERM)[run]);
 }
 
-/** Positions where the colour changes, followed by two width sentinels. */
-function changes(row: Uint8Array, offset: number, width: number, out: Int32Array): number {
-  let n = 0;
-  let prev = 0;
-  for (let x = 0; x < width; x++) {
-    const v = row[offset + x];
-    if (v !== prev) { out[n++] = x; prev = v; }
-  }
-  out[n] = width;
-  out[n + 1] = width;
-  return n;
-}
-
 export function encodeCcittG4(bm: Bitmap): Uint8Array {
-  const { width, height, data } = bm;
+  const { width, height } = bm;
+  const { rows, pos } = runsOf(bm);
   const w = new BitWriter();
-  let ref = new Int32Array(width + 3);
-  let cur = new Int32Array(width + 3);
+  let ref: Int32Array = pos.subarray(0, 0);
   let nr = 0; // the imaginary first reference line is all white: no changes
   for (let y = 0; y < height; y++) {
-    const nc = changes(data, y * width, width, cur);
+    const cur = pos.subarray(rows[y], rows[y + 1]);
+    // A run that reaches the right edge ends at the width, which is not a colour change.
+    const nc = cur.length && cur[cur.length - 1] === width ? cur.length - 1 : cur.length;
     let a0 = -1;
     let color = 0; // colour of a0: 0 white, 1 black
     let ia = 0;
@@ -105,7 +96,7 @@ export function encodeCcittG4(bm: Bitmap): Uint8Array {
       putRun(w, a2 - a1, color === 0);
       a0 = a2;
     }
-    const t = ref; ref = cur; cur = t;
+    ref = cur;
     nr = nc;
   }
   // EOFB

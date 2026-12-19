@@ -1,25 +1,16 @@
 import { PDFArray, PDFDict, PDFDocument, PDFHexString, PDFObject, PDFObjectCopier, PDFRawStream, PDFRef, concatTransformationMatrix, drawObject, popGraphicsState, pushGraphicsState } from 'pdf-lib';
-import { zlibSync } from 'fflate';
-import { CODEC_LOAD_ERROR, type RasterImage } from './codecs';
+import { CODEC_LOAD_ERROR } from './codecs';
 import { imagePixelCaps } from './image-caps';
-import { encodePlanarJpeg, encodeYcck } from './jpeg-encoder';
-import { mergeYcck } from './jpeg-merge';
+import type { ImageEncoding, ImageJob, ImageResult, ImageSource } from './image-job';
 import { N, decodeGeneric, markOptimal, filterNames, lastDecodeParms, lookup, nameOf, num } from './pdf-objects';
-import { encodePng, parsePng } from './png';
-import { undoPngPredictor } from './predictor';
-import { countColors, psnr } from './quantize';
-import { downscale, toGray } from './resample';
 import type { ImageTasks } from './tasks';
-import { decodeJpegPlanes } from './vendor/jpeg-decoder';
 
 // Image recompression. Colour spaces stay as they are: an RGB image stays RGB in the same
 // colour space object (ICC profiles kept), a CMYK image becomes a CMYK JPEG with the same
 // Adobe conventions and Decode array, and gray stays gray. Only the grayscale option converts.
 
-export { downscale } from './resample';
-
-/** Pixels being worked on at once. Bounds memory: each takes about 12 bytes across the workers. */
-const PIXELS_IN_FLIGHT = 50_000_000;
+/** Pixels being worked on at once, which bounds memory across the workers. */
+const PIXELS_IN_FLIGHT = 80_000_000;
 
 export type ImageMode = 'lossless' | 'lossy';
 
@@ -111,15 +102,6 @@ function colorInfo(doc: PDFDocument, csObj: PDFObject | undefined): ColorInfo | 
   return null;
 }
 
-/** Decoded image ready for re-encoding. CMYK is interleaved 4-channel (not RGBA). */
-interface Decoded {
-  image: RasterImage;
-  /** Adobe transform of the source JPEG for CMYK, kept on re-encode; undefined = no APP14. */
-  adobe?: number | null;
-  /** Keep the source Decode array (CMYK JPEGs with inverted samples). */
-  keepDecode?: boolean;
-}
-
 function isDefaultDecode(doc: PDFDocument, dict: PDFDict, n: number, bpc: number): boolean {
   const d = lookup(doc, dict.get(N('Decode')));
   if (d === undefined) return true;
@@ -128,161 +110,72 @@ function isDefaultDecode(doc: PDFDocument, dict: PDFDict, n: number, bpc: number
   return d.asArray().every((v, i) => num(lookup(doc, v)) === (i % 2 === 0 ? 0 : max));
 }
 
-function unpackSamples(raw: Uint8Array, width: number, height: number, comps: number, bpc: number): Uint8Array | null {
-  const rowBytes = Math.ceil((width * comps * bpc) / 8);
-  if (raw.length < rowBytes * height) return null;
-  if (bpc === 8) {
-    if (rowBytes === width * comps) return raw.subarray(0, rowBytes * height);
-    return null;
-  }
-  const out = new Uint8Array(width * height * comps);
-  for (let y = 0; y < height; y++) {
-    const row = y * rowBytes;
-    for (let i = 0; i < width * comps; i++) {
-      if (bpc === 16) out[y * width * comps + i] = raw[row + i * 2];
-      else {
-        const bit = i * bpc;
-        const v = (raw[row + (bit >> 3)] >> (8 - bpc - (bit & 7))) & ((1 << bpc) - 1);
-        out[y * width * comps + i] = v;
-      }
-    }
-  }
-  return out;
-}
-
-/** A JPEG may come back already scaled to `target`; other formats keep their own size. */
-async function decodeImage(doc: PDFDocument, stream: PDFRawStream, info: ColorInfo, tasks: ImageTasks, target?: { w: number; h: number }): Promise<Decoded | null> {
+/** Describes an image's samples for a worker, or null when only pdf.js may be able to read them. */
+function imageSource(doc: PDFDocument, stream: PDFRawStream, info: ColorInfo): ImageSource | null {
   const dict = stream.dict;
-  const width = num(lookup(doc, dict.get(N('Width'))))!;
-  const height = num(lookup(doc, dict.get(N('Height'))))!;
+  const w = num(lookup(doc, dict.get(N('Width'))))!;
+  const h = num(lookup(doc, dict.get(N('Height'))))!;
   const bpc = num(lookup(doc, dict.get(N('BitsPerComponent')))) ?? 8;
   const filters = filterNames(dict, doc);
   if (filters.length === 1 && filters[0] === 'DCTDecode') {
     if (info.indexed) return null;
-    if (info.n === 4) {
-      try {
-        const jp = decodeJpegPlanes(stream.contents);
-        if (jp.planes.length !== 4 || jp.width !== width || jp.height !== height) return null;
-        const data = new Uint8Array(width * height * 4);
-        for (let c = 0; c < 4; c++) { const p = jp.planes[c]; for (let i = 0, o = c; i < p.length; i++, o += 4) data[o] = p[i]; }
-        if (jp.adobe?.transformCode === 2) {
-          // YCCK: YCbCr to R, G, B, and the stored sample is 255 minus each (Adobe convention).
-          const clamp = (v: number) => (v < 0 ? 0 : v > 255 ? 255 : Math.round(v));
-          for (let o = 0; o < data.length; o += 4) {
-            const Y = data[o], cb = data[o + 1] - 128, cr = data[o + 2] - 128;
-            data[o] = 255 - clamp(Y + 1.402 * cr);
-            data[o + 1] = 255 - clamp(Y - 0.344136 * cb - 0.714136 * cr);
-            data[o + 2] = 255 - clamp(Y + 1.772 * cb);
-          }
-        }
-        return { image: { data, width, height, channels: 4 }, adobe: jp.adobe ? jp.adobe.transformCode : null, keepDecode: true };
-      } catch {
-        return null;
-      }
-    }
-    if (!isDefaultDecode(doc, dict, info.n, 8)) return null;
-    const tw = target?.w ?? width, th = target?.h ?? height;
-    const img = await tasks.decodeJpegScaled(stream.contents, width, height, tw, th);
-    if (!img) return null;
-    if (info.n === 3 && img.channels === 1) {
-      const rgb = new Uint8Array(tw * th * 3);
-      for (let i = 0; i < tw * th; i++) { const g = img.data[i]; rgb[i * 3] = g; rgb[i * 3 + 1] = g; rgb[i * 3 + 2] = g; }
-      return { image: { data: rgb, width: tw, height: th, channels: 3 } };
-    }
-    if (info.n === 1 && img.channels === 3) {
-      const g = new Uint8Array(tw * th);
-      for (let i = 0; i < g.length; i++) g[i] = img.data[i * 3];
-      return { image: { data: g, width: tw, height: th, channels: 1 } };
-    }
-    return { image: img };
+    // A CMYK JPEG keeps its Decode array, so any is fine there.
+    if (info.n !== 4 && !isDefaultDecode(doc, dict, info.n, 8)) return null;
+    return { kind: 'jpeg', bytes: stream.contents, w, h, n: info.n };
   }
   if (!filters.every((f) => ['FlateDecode', 'LZWDecode', 'ASCII85Decode', 'ASCIIHexDecode', 'RunLengthDecode'].includes(f))) return null;
-  const comps = info.indexed ? 1 : info.n;
+  const n = info.indexed ? 1 : info.n;
   if (![1, 2, 4, 8, 16].includes(bpc) || (!info.indexed && bpc !== 8 && bpc !== 16)) return null;
-  if (!isDefaultDecode(doc, dict, comps, bpc)) return null;
-  let raw = decodeGeneric(stream, doc);
-  if (!raw) return null;
+  if (!isDefaultDecode(doc, dict, n, bpc)) return null;
   const parms = lastDecodeParms(dict, doc);
   const predictor = parms ? num(lookup(doc, parms.get(N('Predictor')))) ?? 1 : 1;
   if (predictor >= 10) {
     const colors = num(lookup(doc, parms!.get(N('Colors')))) ?? 1;
     const columns = num(lookup(doc, parms!.get(N('Columns')))) ?? 1;
     const pbpc = num(lookup(doc, parms!.get(N('BitsPerComponent')))) ?? 8;
-    if (colors !== comps || columns !== width || pbpc !== bpc) return null;
-    const bytesPerPixel = Math.max(1, Math.round((comps * bpc) / 8));
-    const rowBytes = Math.ceil((width * comps * bpc) / 8);
-    const un = undoPngPredictor(raw, bytesPerPixel, rowBytes / bytesPerPixel);
-    if (!un) return null;
-    raw = un;
+    if (colors !== n || columns !== w || pbpc !== bpc) return null;
   } else if (predictor !== 1) return null;
-  const samples = unpackSamples(raw, width, height, comps, bpc);
-  if (!samples) return null;
-  if (info.indexed) {
-    const { n, lookup: table, hival } = info.indexed;
-    const out = new Uint8Array(width * height * n);
-    for (let p = 0; p < width * height; p++) {
-      const idx = Math.min(samples[p], hival);
-      for (let c = 0; c < n; c++) out[p * n + c] = table[idx * n + c];
-    }
-    return { image: { data: out, width, height, channels: n } };
-  }
-  return { image: { data: samples, width, height, channels: info.n } };
+  const plain = filters.length === 1 && filters[0] === 'FlateDecode';
+  const bytes = plain ? stream.contents : decodeGeneric(stream, doc);
+  return bytes && { kind: 'flate', bytes, w, h, n, bpc, deflated: plain, rowFilter: predictor >= 10, indexed: info.indexed };
 }
 
-interface Candidate {
-  data: Uint8Array;
-  dict: Record<string, unknown>;
-  label: string;
-  /** The PNG file behind this candidate, when a higher oxipng level may still shrink it. */
-  draft?: Uint8Array;
-  /** Pixel size when it differs from the decoded, capped image. */
-  w?: number;
-  h?: number;
+/** The 8-bit gray samples of a soft mask, or null when it has features this code does not handle. */
+function maskSource(doc: PDFDocument, mask: PDFObject | undefined): ImageSource | null {
+  if (!(mask instanceof PDFRawStream)) return null;
+  const dict = mask.dict;
+  if (dict.get(N('Matte')) || dict.get(N('Decode'))) return null;
+  if (!num(lookup(doc, dict.get(N('Width')))) || !num(lookup(doc, dict.get(N('Height')))) || num(lookup(doc, dict.get(N('BitsPerComponent')))) !== 8) return null;
+  if (filterNames(dict, doc).some((f) => f !== 'FlateDecode')) return null;
+  return imageSource(doc, mask, { n: 1, space: N('DeviceGray'), device: true });
 }
 
-/** A PNG produced by oxipng, mapped onto a PDF image in the given colour space. */
-function pngToPdf(png: Uint8Array, space: PDFObject, n: 1 | 3, doc: PDFDocument): Candidate | null {
-  const p = parsePng(png);
-  if (!p || p.interlaced || p.hasTransparency) return null;
+/** Writes the colour space and filter entries for an encoding, in the given colour space of `n` components. */
+function setEncoding(dict: PDFDict, e: ImageEncoding, space: PDFObject, n: 1 | 3 | 4, width: number, doc: PDFDocument): void {
   const ctx = doc.context;
-  let colorSpace: PDFObject;
-  let colors: number;
-  if (p.colorType === 0) {
-    if (n === 1) { colorSpace = space; colors = 1; }
-    else {
-      const levels = 1 << p.bitDepth;
-      const table = new Uint8Array(levels * 3);
-      for (let i = 0; i < levels; i++) { const v = Math.round((i * 255) / (levels - 1)); table[i * 3] = v; table[i * 3 + 1] = v; table[i * 3 + 2] = v; }
-      colorSpace = ctx.obj([N('Indexed'), space, levels - 1, hexString(table)]);
-      colors = 1;
-    }
-  } else if (p.colorType === 2) {
-    if (n !== 3 || p.bitDepth !== 8) return null;
-    colorSpace = space; colors = 3;
-  } else if (p.colorType === 3 && p.palette) {
-    const entries = p.palette.length / 3;
-    let table: Uint8Array;
-    if (n === 1) {
-      table = new Uint8Array(entries);
-      for (let i = 0; i < entries; i++) {
-        if (p.palette[i * 3] !== p.palette[i * 3 + 1] || p.palette[i * 3] !== p.palette[i * 3 + 2]) return null;
-        table[i] = p.palette[i * 3];
-      }
-    } else table = p.palette;
-    colorSpace = ctx.obj([N('Indexed'), space, entries - 1, hexString(table)]);
-    colors = 1;
-  } else return null;
-  return {
-    data: p.idat,
-    label: 'png',
-    dict: {
-      ColorSpace: colorSpace,
-      BitsPerComponent: p.bitDepth,
-      Filter: N('FlateDecode'),
-      DecodeParms: ctx.obj({ Predictor: 15, Colors: colors, BitsPerComponent: p.bitDepth, Columns: p.width })
-    }
-  };
+  if (e.kind !== 'flat') {
+    dict.set(N('ColorSpace'), space);
+    dict.set(N('BitsPerComponent'), ctx.obj(8));
+    dict.set(N('Filter'), N('DCTDecode'));
+    return;
+  }
+  let colorSpace = space;
+  let table = e.palette;
+  if (!table && e.colors === 1 && n === 3) {
+    // A gray ramp, so a gray image can stay in its RGB space.
+    const levels = 1 << e.depth;
+    table = new Uint8Array(levels * 3).map((_, i) => Math.round((Math.floor(i / 3) * 255) / (levels - 1)));
+  }
+  if (table) {
+    if (n === 1) table = table.filter((_, i) => i % 3 === 0);
+    colorSpace = ctx.obj([N('Indexed'), space, table.length / n - 1, hexString(table)]);
+  }
+  dict.set(N('ColorSpace'), colorSpace);
+  dict.set(N('BitsPerComponent'), ctx.obj(e.depth));
+  dict.set(N('Filter'), N('FlateDecode'));
+  dict.set(N('DecodeParms'), ctx.obj({ Predictor: 15, Colors: e.colors, BitsPerComponent: e.depth, Columns: width }));
 }
+
 
 function hexString(bytes: Uint8Array): PDFObject {
   let s = '';
@@ -290,95 +183,16 @@ function hexString(bytes: Uint8Array): PDFObject {
   return PDFHexString.of(s);
 }
 
-/** True when the image has large flat areas and few colours (screenshots, charts, slides). */
-function flatness(img: RasterImage): { colors: number; flat: boolean } {
-  const ch = img.channels === 4 ? 0 : img.channels;
-  if (!ch) return { colors: -1, flat: false };
-  // A gray photo never has more than 256 values, so gray needs a much lower limit.
-  const colors = countColors(img.data, ch as 1 | 3, ch === 1 ? 16 : 4096);
-  if (colors >= 0) return { colors, flat: true };
-  // Otherwise flat if most neighbouring pixels are identical.
-  let same = 0, total = 0;
-  const step = Math.max(1, Math.floor(img.height / 200));
-  for (let y = 0; y < img.height; y += step) {
-    for (let x = 1; x < img.width; x++) {
-      const a = (y * img.width + x) * ch;
-      let eq = true;
-      for (let k = 0; k < ch; k++) if (img.data[a + k] !== img.data[a - ch + k]) { eq = false; break; }
-      if (eq) same++;
-      total++;
-    }
-  }
-  return { colors, flat: total > 0 && same / total > 0.6 };
-}
-
-async function losslessPng(img: RasterImage, space: PDFObject, tasks: ImageTasks, doc: PDFDocument, level = 2): Promise<Candidate | null> {
-  if (img.channels === 4) return null;
-  try {
-    const png = await tasks.losslessPng(img, level);
-    const c = pngToPdf(png, space, img.channels, doc);
-    return c && { ...c, draft: png };
-  } catch {
-    return null;
-  }
-}
-
 const KEEP_KEYS = new Set(['Type', 'Subtype', 'Width', 'Height', 'SMask', 'Interpolate', 'Intent', 'Name', 'OC', 'Metadata', 'StructParent', 'Alternates', 'ID', 'OPI']);
 
-/**
- * Soft masks: tries the mask at the image's new size and at its own size, each through
- * oxipng, and keeps the smallest, including the original. Values stay exact at the chosen size.
- */
-async function shrinkMask(doc: PDFDocument, ref: PDFRef, width: number, height: number, tasks: ImageTasks, jpegFloor?: number): Promise<void> {
+async function shrinkMask(doc: PDFDocument, ref: PDFRef, w: number, h: number, tasks: ImageTasks, jpegFloor?: number): Promise<void> {
   const mask = doc.context.lookup(ref);
-  if (!(mask instanceof PDFRawStream)) return;
-  const dict = mask.dict;
-  if (dict.get(N('Matte')) || dict.get(N('Decode'))) return;
-  const sw = num(lookup(doc, dict.get(N('Width'))));
-  const sh = num(lookup(doc, dict.get(N('Height'))));
-  const bpc = num(lookup(doc, dict.get(N('BitsPerComponent'))));
-  if (!sw || !sh || bpc !== 8) return;
-  if (filterNames(dict, doc).some((f) => f !== 'FlateDecode')) return;
-  let raw = decodeGeneric(mask, doc);
-  if (!raw) return;
-  const parms = lastDecodeParms(dict, doc);
-  if (parms && (num(lookup(doc, parms.get(N('Predictor')))) ?? 1) >= 10) { const un = undoPngPredictor(raw, 1, sw); if (!un) return; raw = un; }
-  if (raw.length < sw * sh) return;
-  const full: RasterImage = { data: raw.subarray(0, sw * sh), width: sw, height: sh, channels: 1 };
-  const sizes = [full];
-  if (sw > width || sh > height) sizes.push(downscale(full, Math.min(width, sw), Math.min(height, sh)));
-  let best: { data: Uint8Array; dict: Record<string, unknown>; w: number; h: number } | null = null;
-  for (const img of sizes) {
-    let c: Candidate | null = null;
-    try {
-      const png = await tasks.optimizePng(encodePng(img.width, img.height, 1, img.data), 2);
-      // A mask must stay DeviceGray, so a palette PNG is not usable here.
-      if (parsePng(png)?.colorType === 0) c = pngToPdf(png, N('DeviceGray'), 1, doc);
-    } catch { c = null; }
-    const data = c ? c.data : zlibSync(img.data, { level: 9 });
-    const d = c ? c.dict : { ColorSpace: N('DeviceGray'), BitsPerComponent: 8, Filter: N('FlateDecode') };
-    if (!best || data.length < best.data.length) best = { data, dict: d, w: img.width, h: img.height };
-  }
-  // Lossy levels: smooth masks (feathered edges, gradients) compress far better as JPEG.
-  // Kept only when the mask itself stays above the floor.
-  const small = sizes[sizes.length - 1];
-  if (jpegFloor && best) {
-    for (const q of [60, 75, 88]) {
-      try {
-        const jpeg = await tasks.encodeJpeg(small, { quality: q, subsample: '444' });
-        if (jpeg.length >= best.data.length) break;
-        const dec = await tasks.decodeJpeg(jpeg);
-        const got = dec && (dec.channels === 1 ? dec : toGray(dec));
-        if (got && got.width === small.width && got.height === small.height && psnr(small.data, got.data) >= jpegFloor) {
-          best = { data: jpeg, dict: { ColorSpace: N('DeviceGray'), BitsPerComponent: 8, Filter: N('DCTDecode') }, w: small.width, h: small.height };
-          break;
-        }
-      } catch { break; }
-    }
-  }
-  if (!best || best.data.length >= mask.contents.length) return;
-  const out = doc.context.stream(best.data, { Type: 'XObject', Subtype: 'Image', Width: best.w, Height: best.h });
-  for (const [k, v] of Object.entries(best.dict)) out.dict.set(N(k), v as PDFObject);
+  const source = maskSource(doc, mask);
+  if (!source) return;
+  const res = await tasks.mask({ source, w, h, jpegFloor });
+  if (!res || res.best.data.length >= (mask as PDFRawStream).contents.length) return;
+  const out = doc.context.stream(res.best.data, { Type: 'XObject', Subtype: 'Image', Width: res.w, Height: res.h });
+  setEncoding(out.dict, res.best, N('DeviceGray'), 1, res.w, doc);
   doc.context.assign(ref, markOptimal(out));
 }
 
@@ -416,7 +230,6 @@ export async function recompressImages(doc: PDFDocument, options: ImageOptions):
   const ctx = doc.context;
   const { tasks } = options;
   const lossy = options.mode === 'lossy';
-  const { caps, fallback } = imagePixelCaps(doc, Math.max(1, options.dpi));
   const images: Array<[PDFRef, PDFRawStream]> = [];
   const smasks = new Set<PDFRef>();
   for (const [ref, obj] of ctx.enumerateIndirectObjects()) {
@@ -425,6 +238,7 @@ export async function recompressImages(doc: PDFDocument, options: ImageOptions):
     const sm = obj.dict.get(N('SMask'));
     if (sm instanceof PDFRef) smasks.add(sm);
   }
+  const { caps, fallback } = lossy && images.length ? imagePixelCaps(doc, Math.max(1, options.dpi)) : { caps: new Map(), fallback: { w: 1, h: 1 } };
   const stats: ImageStats = { imagesFound: 0, imagesRecompressed: 0, imagesAtTarget: 0, skipped: {} };
   const skip = (r: SkipReason) => { stats.skipped[r] = (stats.skipped[r] ?? 0) + 1; };
   const targets = images.filter(([ref]) => !smasks.has(ref));
@@ -432,14 +246,14 @@ export async function recompressImages(doc: PDFDocument, options: ImageOptions):
   const toRender: Array<{ ref: PDFRef; stream: PDFRawStream; w: number; h: number }> = [];
   const maskSizes = new Map<PDFRef, { w: number; h: number }>();
 
-  const replace = (ref: PDFRef, stream: PDFRawStream, cand: Candidate, w: number, h: number, keepDecode: boolean): void => {
+  const replace = (ref: PDFRef, stream: PDFRawStream, best: ImageEncoding, space: PDFObject, n: 1 | 3 | 4, w: number, h: number): void => {
     const dict = ctx.obj({});
     for (const [k, v] of stream.dict.entries()) if (KEEP_KEYS.has(k.decodeText())) dict.set(k, v);
-    if (keepDecode && stream.dict.has(N('Decode'))) dict.set(N('Decode'), stream.dict.get(N('Decode'))!);
+    if (best.kind === 'cmyk' && stream.dict.has(N('Decode'))) dict.set(N('Decode'), stream.dict.get(N('Decode'))!);
     dict.set(N('Width'), ctx.obj(w));
     dict.set(N('Height'), ctx.obj(h));
-    for (const [k, v] of Object.entries(cand.dict)) dict.set(N(k), typeof v === 'number' ? ctx.obj(v) : (v as PDFObject));
-    ctx.assign(ref, markOptimal(PDFRawStream.of(dict, cand.data)));
+    setEncoding(dict, best, space, n, w, doc);
+    ctx.assign(ref, markOptimal(PDFRawStream.of(dict, best.data)));
     stats.imagesRecompressed++;
     const sm = stream.dict.get(N('SMask'));
     if (sm instanceof PDFRef && lossy) {
@@ -447,6 +261,14 @@ export async function recompressImages(doc: PDFDocument, options: ImageOptions):
       const size = maskSizes.get(sm) ?? { w: 0, h: 0 };
       maskSizes.set(sm, { w: Math.max(size.w, w), h: Math.max(size.h, h) });
     }
+  };
+
+  /** Runs a job, and once more with the Flate data read by a more tolerant decoder when the worker's fails. */
+  const encode = async (stream: PDFRawStream, job: ImageJob): Promise<ImageResult> => {
+    const res = await tasks.image(job);
+    if (res.status !== 'inflate' || job.source.kind !== 'flate') return res;
+    const bytes = decodeGeneric(stream, doc);
+    return bytes ? tasks.image({ ...job, source: { ...job.source, bytes, deflated: false } }) : res;
   };
 
   const processImage = async ([ref, stream]: [PDFRef, PDFRawStream]): Promise<void> => {
@@ -481,101 +303,42 @@ export async function recompressImages(doc: PDFDocument, options: ImageOptions):
       else skip('unsupported');
       return;
     }
-    let decoded: Decoded | null = null;
-    try { decoded = await decodeImage(doc, stream, info, tasks, { w: tw, h: th }); } catch (err) {
+    const source = imageSource(doc, stream, info);
+    const original = stream.contents.length;
+    const resized = tw !== width || th !== height;
+    // Re-encoding a JPEG at the same size must save at least 10% to be worth the generation loss.
+    const needed = isJpeg && !resized ? original * 0.9 : original;
+    const sm = dict.get(N('SMask'));
+    const viewW = Math.max(1, (baseCap.w * 100) / Math.max(1, options.dpi));
+    const res = source && await encode(stream, {
+      source, w: tw, h: th, lossy, grayscale: !!options.grayscale,
+      alpha: lossy && sm instanceof PDFRef ? maskSource(doc, ctx.lookup(sm)) : null,
+      quality: options.quality,
+      target: options.targetPsnr ? { psnr: options.targetPsnr, range: options.qualityRange ?? [10, 90], factor: tw / viewW } : undefined,
+      paletteFloor: options.paletteFloor,
+      cmyk: options.cmyk ?? { quality: options.quality, subsample: '444' },
+      limit: options.grayscale ? Infinity : needed
+    }).catch((err: unknown) => {
       if (err instanceof Error && err.name === CODEC_LOAD_ERROR) throw err;
-      decoded = null;
-    }
-    if (!decoded) {
+      return null;
+    });
+    if (!res || res.status !== 'ok') {
       if (lossy) toRender.push({ ref, stream, w: tw, h: th });
       else skip('unsupported');
       return;
     }
-    let img = decoded.image;
-    if (img.width !== tw || img.height !== th) img = await tasks.downscale(img, tw, th);
-    let space: PDFObject = info.space;
-    if (options.grayscale && img.channels !== 1) {
-      img = toGray(img);
-      space = N('DeviceGray');
-      decoded.keepDecode = false;
-      decoded.adobe = undefined;
-    }
-    // Under a soft mask, fully hidden pixels are invisible: flatten them so JPEG spends no
-    // bytes there, and weight the quality search by opacity.
-    let alpha: RasterImage | null = null;
-    if (lossy && img.channels !== 4) {
-      const sm = dict.get(N('SMask'));
-      if (sm instanceof PDFRef) {
-        alpha = maskAt(doc, sm, img.width, img.height);
-        if (alpha) img = fillHidden(img, alpha.data);
-      }
-    }
-    const candidates: Candidate[] = [];
-    const original = stream.contents.length;
-    if (!lossy) {
-      const c = await losslessPng(img, space, tasks, doc);
-      if (c) candidates.push(c);
-    } else {
-      const fl = flatness(img);
-      if (img.channels === 4) {
-        const planes = [0, 1, 2, 3].map((c) => { const p = new Uint8Array(img.width * img.height); for (let i = 0, o = c; i < p.length; i++, o += 4) p[i] = img.data[o]; return p; });
-        const adobe = decoded.adobe === undefined ? null : decoded.adobe;
-        // With an Adobe marker, a YCCK JPEG decodes to the same stored samples.
-        const cq = options.cmyk?.quality ?? options.quality;
-        const cmykDict = { ColorSpace: space, BitsPerComponent: 8, Filter: N('DCTDecode') };
-        if (adobe !== null) {
-          const moz = await encodeYcckMozjpeg(img, cq, options.cmyk?.subsample ?? '444', tasks);
-          if (moz) candidates.push({ data: moz, label: 'jpeg-cmyk', dict: cmykDict });
-          else candidates.push({ data: encodeYcck(img.width, img.height, img.data, cq, false), label: 'jpeg-cmyk', dict: cmykDict });
-        } else {
-          const jpeg = encodePlanarJpeg({ width: img.width, height: img.height, planes }, { quality: cq, adobeTransform: null });
-          candidates.push({ data: jpeg, label: 'jpeg-cmyk', dict: cmykDict });
-        }
-      } else {
-        const subsample = fl.flat ? '444' : '420';
-        const viewW = Math.max(1, (baseCap.w * 100) / Math.max(1, options.dpi));
-        const jpegDict = { ColorSpace: space, BitsPerComponent: 8, Filter: N('DCTDecode') };
-        if (fl.flat) {
-          // PNG first, so the JPEG search can stop early when PNG wins. Candidates compete at
-          // the fastest oxipng level; only one that can win gets the slow level.
-          const exact = await losslessPng(img, space, tasks, doc, 0);
-          if (exact) candidates.push(exact);
-          if ((fl.colors < 0 || fl.colors > 256) && img.channels === 3) {
-            const png = await tasks.quantizedPng(img, options.paletteFloor, 0).catch(() => null);
-            const c = png && pngToPdf(png, space, 3, doc);
-            if (c) candidates.push({ ...c, draft: png });
-          }
-        }
-        const beat = candidates.length ? Math.min(...candidates.map((c) => c.data.length)) : undefined;
-        const jpeg = options.targetPsnr
-          ? await tasks.jpegAtTarget({ image: img, alpha, viewFactor: img.width / viewW, targetPsnr: options.targetPsnr, range: options.qualityRange ?? [10, 90], subsample, beat })
-          : await tasks.encodeJpeg(img, { quality: options.quality, subsample });
-        if (jpeg) candidates.push({ data: jpeg, label: 'jpeg', dict: jpegDict });
-        // Level 2 saves at most about 20% over level 0.
-        const smallest = Math.min(...candidates.map((c) => c.data.length));
-        const draft = candidates.filter((c) => c.draft).sort((a, b) => a.data.length - b.data.length)[0];
-        if (draft && draft.data.length * 0.8 <= smallest) {
-          try {
-            const c = pngToPdf(await tasks.optimizePng(draft.draft!, 2), space, img.channels, doc);
-            if (c) candidates.push(c);
-          } catch { /* keep the draft */ }
-        }
-      }
-    }
-    candidates.sort((a, b) => a.data.length - b.data.length);
-    const best = candidates[0];
-    const bw = best?.w ?? img.width;
-    const bh = best?.h ?? img.height;
-    const resized = bw !== width || bh !== height;
-    // Re-encoding a JPEG at the same size must save at least 10% to be worth the generation loss.
-    const needed = isJpeg && !resized ? original * 0.9 : original;
-    if (!best || (best.data.length >= needed && !options.grayscale)) { skip('notSmaller'); return; }
-    replace(ref, stream, best, bw, bh, !!decoded.keepDecode && best.label === 'jpeg-cmyk');
+    if (!res.best || (res.best.data.length >= needed && !options.grayscale)) { skip('notSmaller'); return; }
+    const space = options.grayscale && info.n !== 1 ? N('DeviceGray') : info.space;
+    replace(ref, stream, res.best, space, res.channels, tw, th);
   };
 
   if (targets.length) options.onProgress?.(1, targets.length);
   let done = 0;
-  const pixels = ([, s]: [PDFRef, PDFRawStream]) => (num(lookup(doc, s.dict.get(N('Width')))) ?? 0) * (num(lookup(doc, s.dict.get(N('Height')))) ?? 0);
+  // A JPEG is scaled as it decodes, so it needs less memory than other images of its size.
+  const pixels = ([, s]: [PDFRef, PDFRawStream]) =>
+    ((num(lookup(doc, s.dict.get(N('Width')))) ?? 0) * (num(lookup(doc, s.dict.get(N('Height')))) ?? 0)) / (filterNames(s.dict, doc)[0] === 'DCTDecode' ? 3 : 1);
+  // Largest first, so no big image is left to run alone at the end.
+  targets.sort((a, b) => pixels(b) - pixels(a));
   await runLimited(targets, options.concurrency, PIXELS_IN_FLIGHT, pixels, async (t) => {
     await processImage(t);
     done++;
@@ -593,7 +356,7 @@ export async function recompressImages(doc: PDFDocument, options: ImageOptions):
         const item = batch[k];
         const jpeg = rendered[k];
         if (!jpeg || jpeg.length >= item.stream.contents.length) { skip(jpeg ? 'notSmaller' : 'failed'); continue; }
-        replace(item.ref, item.stream, { data: jpeg, label: 'render', dict: { ColorSpace: N('DeviceRGB'), BitsPerComponent: 8, Filter: N('DCTDecode') } }, item.w, item.h, false);
+        replace(item.ref, item.stream, { kind: 'jpeg', data: jpeg }, N('DeviceRGB'), 3, item.w, item.h);
       }
     }
   } else {
@@ -607,96 +370,15 @@ export async function recompressImages(doc: PDFDocument, options: ImageOptions):
     await runLimited([...smasks], options.concurrency, PIXELS_IN_FLIGHT, () => 0, async (ref) => {
       const m = ctx.lookup(ref);
       if (!(m instanceof PDFRawStream)) return;
-      const info = colorInfo(doc, N('DeviceGray'));
-      const dec = await decodeImage(doc, m, info!, tasks).catch(() => null);
-      if (!dec) return;
-      const c = await losslessPng(dec.image, N('DeviceGray'), tasks, doc);
-      if (c && c.data.length < m.contents.length) {
-        const dict = ctx.obj({});
-        for (const [k, v] of m.dict.entries()) if (!['Filter', 'DecodeParms', 'Length', 'BitsPerComponent', 'ColorSpace'].includes(k.decodeText())) dict.set(k, v);
-        for (const [k, v] of Object.entries(c.dict)) dict.set(N(k), typeof v === 'number' ? ctx.obj(v) : (v as PDFObject));
-        ctx.assign(ref, markOptimal(PDFRawStream.of(dict, c.data)));
-      }
+      const source = imageSource(doc, m, { n: 1, space: N('DeviceGray'), device: true });
+      if (!source || source.kind === 'jpeg' || source.bpc === 16) return;
+      const res = await tasks.mask({ source, w: source.w, h: source.h });
+      if (!res || res.best.data.length >= m.contents.length) return;
+      const dict = ctx.obj({});
+      for (const [k, v] of m.dict.entries()) if (!['Filter', 'DecodeParms', 'Length', 'BitsPerComponent', 'ColorSpace'].includes(k.decodeText())) dict.set(k, v);
+      setEncoding(dict, res.best, N('DeviceGray'), 1, res.w, doc);
+      ctx.assign(ref, markOptimal(PDFRawStream.of(dict, res.best.data)));
     });
   }
   return stats;
-}
-
-/**
- * YCCK with mozjpeg: the inverted C, M, Y samples go through mozjpeg as RGB, whose YCbCr
- * transform is the YCCK one, and K as a gray JPEG. The two files are merged into one.
- */
-async function encodeYcckMozjpeg(img: RasterImage, quality: number, subsample: '420' | '444', tasks: ImageTasks): Promise<Uint8Array | null> {
-  const px = img.width * img.height;
-  const rgb = new Uint8Array(px * 3);
-  const k = new Uint8Array(px);
-  for (let p = 0, s = 0, o = 0; p < px; p++, s += 4, o += 3) {
-    rgb[o] = 255 - img.data[s]; rgb[o + 1] = 255 - img.data[s + 1]; rgb[o + 2] = 255 - img.data[s + 2];
-    k[p] = img.data[s + 3];
-  }
-  try {
-    const color = await tasks.encodeJpeg({ data: rgb, width: img.width, height: img.height, channels: 3 }, { quality, subsample });
-    const gray = await tasks.encodeJpeg({ data: k, width: img.width, height: img.height, channels: 1 }, { quality, subsample: '444' });
-    return mergeYcck(color, gray);
-  } catch {
-    return null;
-  }
-}
-
-/** The soft mask's opacity at the given size, or null when it cannot be read. */
-function maskAt(doc: PDFDocument, ref: PDFRef, width: number, height: number): RasterImage | null {
-  const mask = doc.context.lookup(ref);
-  if (!(mask instanceof PDFRawStream)) return null;
-  const dict = mask.dict;
-  if (dict.get(N('Matte')) || dict.get(N('Decode'))) return null;
-  const sw = num(lookup(doc, dict.get(N('Width'))));
-  const sh = num(lookup(doc, dict.get(N('Height'))));
-  if (!sw || !sh || num(lookup(doc, dict.get(N('BitsPerComponent')))) !== 8) return null;
-  if (filterNames(dict, doc).some((f) => f !== 'FlateDecode')) return null;
-  let raw = decodeGeneric(mask, doc);
-  if (!raw) return null;
-  const parms = lastDecodeParms(dict, doc);
-  if (parms && (num(lookup(doc, parms.get(N('Predictor')))) ?? 1) >= 10) { const un = undoPngPredictor(raw, 1, sw); if (!un) return null; raw = un; }
-  if (raw.length < sw * sh) return null;
-  const full: RasterImage = { data: raw.subarray(0, sw * sh), width: sw, height: sh, channels: 1 };
-  if (sw === width && sh === height) return full;
-  if (sw < width || sh < height) return null; // an upscaled mask would need resampling; skip
-  return downscale(full, width, height);
-}
-
-/**
- * Replaces pixels the mask hides completely with the mean of the visible pixels in their
- * 16 x 16 block (one 4:2:0 MCU), or of the whole image when the block has none.
- */
-function fillHidden(img: RasterImage, alpha: Uint8Array): RasterImage {
-  const { width: w, height: h, channels: c } = img;
-  let hidden = 0;
-  for (let p = 0; p < w * h; p++) if (alpha[p] === 0) hidden++;
-  if (hidden === 0 || hidden === w * h) return img;
-  const data = img.data.slice();
-  const global = new Float64Array(c);
-  let gn = 0;
-  for (let p = 0; p < w * h; p++) if (alpha[p] !== 0) { for (let k = 0; k < c; k++) global[k] += data[p * c + k]; gn++; }
-  for (let k = 0; k < c; k++) global[k] /= gn;
-  const sum = new Float64Array(c);
-  for (let by = 0; by < h; by += 16) {
-    for (let bx = 0; bx < w; bx += 16) {
-      const ey = Math.min(h, by + 16), ex = Math.min(w, bx + 16);
-      sum.fill(0);
-      let n = 0, hid = 0;
-      for (let y = by; y < ey; y++) for (let x = bx; x < ex; x++) {
-        const p = y * w + x;
-        if (alpha[p] === 0) { hid++; continue; }
-        for (let k = 0; k < c; k++) sum[k] += data[p * c + k];
-        n++;
-      }
-      if (!hid) continue;
-      for (let y = by; y < ey; y++) for (let x = bx; x < ex; x++) {
-        const p = y * w + x;
-        if (alpha[p] !== 0) continue;
-        for (let k = 0; k < c; k++) data[p * c + k] = Math.round(n ? sum[k] / n : global[k]);
-      }
-    }
-  }
-  return { data, width: w, height: h, channels: c };
 }

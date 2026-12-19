@@ -4,7 +4,7 @@ import {
   PDFDocument, PDFName, PDFNumber, PDFRawStream, StandardFonts,
   concatTransformationMatrix, drawObject, popGraphicsState, pushGraphicsState
 } from 'pdf-lib';
-import { downscale } from '../../src/engines/pdf-compress/images';
+import { downscale } from './helpers/pixels';
 import { undoPngPredictor } from '../../src/engines/pdf-compress/predictor';
 import { installNodeCodecs } from '../../scripts/bench/node-codecs';
 

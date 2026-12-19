@@ -409,6 +409,9 @@ export interface FontSubsetStats {
 }
 
 export async function subsetFonts(doc: PDFDocument): Promise<FontSubsetStats> {
+  // Reading every page for the glyphs it shows only pays off with a TrueType font to subset.
+  const embedded = doc.context.enumerateIndirectObjects().some(([, o]) => o instanceof PDFDict && o.has(N('FontFile2')));
+  if (!embedded) return { fontsSubset: 0, bytesSaved: 0 };
   const { use, unsafe } = collectFontUse(doc);
   const targets = new Map<PDFRef, FontTarget>();
   const blocked = new Set<PDFRef>();

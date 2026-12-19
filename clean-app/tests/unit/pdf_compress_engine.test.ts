@@ -8,9 +8,8 @@ import { installNodeCodecs } from '../../scripts/bench/node-codecs';
 import { encodeCcittG4 } from '../../src/engines/pdf-compress/ccitt';
 import { optimizeContent } from '../../src/engines/pdf-compress/content';
 import { compressDocument } from '../../src/engines/pdf-compress/engine';
-import { downscale } from '../../src/engines/pdf-compress/images';
+import { downscale, encodeJpeg } from './helpers/pixels';
 import { encodeGenericPage, encodeSymbolDocument, type Bitmap } from '../../src/engines/pdf-compress/jbig2';
-import { encodeYcck } from '../../src/engines/pdf-compress/jpeg-encoder';
 import { glyphBytes, readSfnt } from '../../src/engines/pdf-compress/truetype';
 import { extractPdfPagesText } from '../../src/engines/pdf-inspect-crypto';
 
@@ -187,7 +186,7 @@ describe('pdf-compress engine', () => {
       const o = (y * w + x) * 4;
       cmyk[o] = (x * 255) / w; cmyk[o + 1] = (y * 255) / h; cmyk[o + 2] = ((x + y) * 127) / (w + h); cmyk[o + 3] = (40 * y) / h;
     }
-    const src = encodeYcck(w, h, cmyk, 95, false);
+    const src = encodeJpeg({ data: cmyk, width: w, height: h, channels: 4 }, 95, '444', true);
     // 900 px drawn over 216 pt is 300 DPI.
     const { bytes } = await imagePdf(w, h, src, { ColorSpace: 'DeviceCMYK', BitsPerComponent: 8, Filter: 'DCTDecode' }, [216, 144]);
     const res = await compressDocument(bytes, { level: 'recommended' });
