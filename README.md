@@ -1,6 +1,6 @@
 # LeelKit
 
-LeelKit is a set of 118 browser tools for images, PDFs, data, code, files, audio, video, security and LaTeX. Most tools have several modes, 549 in total, such as the PNG to JPG and WebP to PNG modes of the image format converter. Every tool runs inside the browser tab. Files never leave the device, and the app has no accounts, ads or analytics.
+LeelKit is a set of 43 browser tools for images, PDFs, data, code, files, audio, video, security and LaTeX. Most tools have several modes, 549 in total, such as the compress and resize modes of the PDF and image tools. Every tool runs inside the browser tab. Files never leave the device, and the app has no accounts, ads or analytics.
 
 LeelKit builds two targets from one codebase in `clean-app/`:
 
@@ -9,34 +9,30 @@ LeelKit builds two targets from one codebase in `clean-app/`:
 
 ## Tool categories
 
-| Category | Examples |
+| Category | Tools |
 |---|---|
-| Images | Format conversion, compression, crop, filters, redaction, EXIF removal, device mockups |
-| PDF | Merge, split, organize, compress, redact, sign, watermark, password protect, DOCX/HTML/Markdown/PPTX/XLSX to PDF |
-| Data | JSON and CSV workbenches, schema validation, diffs, charts, SQL conversion, statistics |
-| Developer | Encoders, formatters, regex tester, JWT tools, CIDR calculators, request code generators, sandboxed playgrounds |
-| Text | Counters, extractors, diffs, Markdown editor with KaTeX, LaTeX editor using BusyTeX WebAssembly |
-| Design | Color converters, WCAG contrast checker, color blindness simulator, CSS and SVG generators, font inspector |
-| Files | ZIP browser and creator, hex viewer, file type detection, duplicate finder, batch renamer |
-| Utilities | Unit converters, calculators, loan and investment calculators, timers, QR codes, barcodes |
-| Media | Web Audio pitch, tempo, trim, normalize, spectrogram, synths, and Canvas/MediaRecorder video tools |
-| Business | Invoices, quotes, receipts, purchase orders, expense reports, margin and ROI calculators |
-| Security | AES-256-GCM encryption with PBKDF2-SHA256, RSA/ECDSA/Ed25519/SSH key generators, TOTP, password generator |
-| Social | Platform-sized graphic makers, caption formatters, thread splitter |
+| Images | Convert and Compress Images, Edit Image, Combine, Split and Compare, Image Details, GIF Maker, Screenshot Mockups, Icons and Image Makers, Social Posts |
+| PDF | Compress PDF, Organize PDF, Edit and Sign PDF, Convert to PDF, Convert from PDF, Protect PDF, View and Check PDF |
+| Audio and video | Audio Editor, Video Editor, Recorder, Sound Generator |
+| Text and data | Text Tools, Markdown Editor, LaTeX Editor, JSON and YAML, CSV and Tables |
+| Everyday and business | Calculator, Unit Converter, Money Calculator, Invoices and Documents, Dates and Time, QR Codes and Barcodes, Everyday Extras |
+| Files and security | File Tools, Encrypt and Decrypt, Passwords and Codes |
+| Developer | Encode and Decode, Code Tools, Web and Network, Tokens and Hashes, Regex Tester, Command Helpers |
+| Design | Colors, CSS Generator, SVG Tools |
 
 The interface is in English and Indonesian.
 
 ## How tools and modes are organized
 
-Each slug in a batch file under `clean-app/src/tools/<category>/batch-m*.ts` is a mode. `clean-app/src/tools/groups.ts` joins modes that work on the same input into one tool. For example, the JSON Studio tool holds JSON formatting, validation, minifying, diffing and conversion, which used to be split across the Data and Developer categories.
+Each slug in a batch file under `clean-app/src/tools/<category>/batch-m*.ts` is a mode. `clean-app/src/tools/groups.ts` joins the 549 modes into 43 tools in 8 categories.
 
 - The sidebar, home page, category pages and search list tools, not modes.
-- A tool page shows a tab for each mode. Each mode renders its own component.
-- Every mode keeps its URL, so `/tools/png-to-jpg/` opens the image format converter with the PNG to JPG tab selected.
-- Search matches mode names and keywords, and opens the matching tab.
+- A tool splits its modes into sections. The tool page shows a tab for each section, and a picker for the modes in the open section.
+- 91 modes are presets: another mode already does the same job. The tool page does not list them. `/tools/png-to-jpg/` still opens the image converter with JPG selected, and search still finds it.
+- Every mode keeps its URL. The old category pages `/data/`, `/business/`, `/security/` and `/social/` open the category that now holds their tools.
 - Favorites and recent tools saved under a mode slug move to the tool that holds the mode.
-- To add a mode to a tool, register the slug in a batch file and add it to the tool's `modes` list in `groups.ts`. A slug in no group is a tool on its own.
-- A group whose parent mode's name is too narrow has its own name and description under `toolGroups` in `en.json` and `id.json`.
+- To add a mode, register the slug in a batch file, then add it to a section in `groups.ts`, or to `PRESETS` if another mode already does its job.
+- Tool names are under `toolGroups` in `en.json` and `id.json`. Section names are under `toolSections`.
 
 ## Build and run
 
@@ -88,7 +84,7 @@ npm run test:unit
 npm run test:e2e
 ```
 
-`check:progress` confirms every slug in `specs/routes.json` is registered, every mode in `groups.ts` exists, and no mode is in two groups. `check:i18n` confirms the Indonesian locale file has the same keys and placeholders as English. The unit test for the TeX worker needs `npm run build:web` or `npm run stage:tex` first.
+`check:progress` confirms every slug in `specs/routes.json` is registered, and that `groups.ts` lists every slug exactly once. `check:i18n` confirms the Indonesian locale file has the same keys and placeholders as English. The unit test for the TeX worker needs `npm run build:web` or `npm run stage:tex` first.
 
 ## Deploy to GitHub Pages
 

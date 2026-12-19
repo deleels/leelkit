@@ -8,21 +8,17 @@ import type {
   ToolDefinition
 } from '../types/tool';
 import { getModeMeta, getToolMeta } from '../i18n';
-import { TOOL_GROUPS, groupSlugOf } from './groups';
+import { PRESETS, TOOL_GROUPS, groupSlugOf, modesOf } from './groups';
 
 export const CATEGORY_METAS: readonly CategoryMeta[] = [
   { id: 'images', accent: '#8fd3ff', accentVar: 'var(--cat-images)', order: 1 },
   { id: 'pdf', accent: '#ffa3a3', accentVar: 'var(--cat-pdf)', order: 2 },
-  { id: 'data', accent: '#9be47a', accentVar: 'var(--cat-data)', order: 3 },
-  { id: 'developer', accent: '#cbbdff', accentVar: 'var(--cat-developer)', order: 4 },
-  { id: 'text', accent: '#ffc36e', accentVar: 'var(--cat-text)', order: 5 },
-  { id: 'design', accent: '#ffb3d6', accentVar: 'var(--cat-design)', order: 6 },
-  { id: 'files', accent: '#7fe3d4', accentVar: 'var(--cat-files)', order: 7 },
-  { id: 'utilities', accent: '#ffe27a', accentVar: 'var(--cat-utilities)', order: 8 },
-  { id: 'media', accent: '#a9b9ff', accentVar: 'var(--cat-media)', order: 9 },
-  { id: 'business', accent: '#b8edb1', accentVar: 'var(--cat-business)', order: 10 },
-  { id: 'security', accent: '#9fe0ff', accentVar: 'var(--cat-security)', order: 11 },
-  { id: 'social', accent: '#ffcba4', accentVar: 'var(--cat-social)', order: 12 }
+  { id: 'media', accent: '#a9b9ff', accentVar: 'var(--cat-media)', order: 3 },
+  { id: 'text', accent: '#ffc36e', accentVar: 'var(--cat-text)', order: 4 },
+  { id: 'utilities', accent: '#ffe27a', accentVar: 'var(--cat-utilities)', order: 5 },
+  { id: 'files', accent: '#7fe3d4', accentVar: 'var(--cat-files)', order: 6 },
+  { id: 'developer', accent: '#cbbdff', accentVar: 'var(--cat-developer)', order: 7 },
+  { id: 'design', accent: '#ffb3d6', accentVar: 'var(--cat-design)', order: 8 }
 ] as const;
 
 const CATEGORY_MAP = new Map<CategoryId, CategoryMeta>(
@@ -78,20 +74,25 @@ function buildCatalog(): Catalog {
   for (const group of TOOL_GROUPS) {
     const parent = modeMap.get(group.slug);
     if (!parent) continue;
-    const members = group.modes
+    const members = modesOf(group)
+      .flatMap((slug) => [slug, ...(PRESETS[slug] ?? [])])
       .map((slug) => modeMap.get(slug))
       .filter((def): def is ToolDefinition => Boolean(def));
     groupTools.set(group.slug, {
       ...parent,
-      category: group.category ?? parent.category,
+      category: group.category,
+      // A tool is listed in one category only.
+      secondaryCategories: undefined,
       keywords: Array.from(new Set(members.flatMap((def) => def.keywords))),
       accepts: unionAccepts(members),
       featured: members.some((def) => def.featured),
-      modes: members.map((def) => def.slug)
+      modes: members.map((def) => def.slug),
+      sections: group.sections
     });
   }
 
-  const tools: ToolDefinition[] = [];
+  // Tools keep the order of groups.ts.
+  const tools: ToolDefinition[] = [...groupTools.values()];
   const toolBySlug = new Map<string, ToolDefinition>();
   for (const def of modeMap.values()) {
     const ownerSlug = groupSlugOf(def.slug);
@@ -103,7 +104,7 @@ function buildCatalog(): Catalog {
       continue;
     }
     toolBySlug.set(def.slug, owner);
-    if (!tools.includes(owner)) tools.push(owner);
+    if (owner === def) tools.push(def);
   }
   return { tools, toolBySlug };
 }
@@ -202,26 +203,6 @@ export function getToolsByCategory(category: CategoryId): ToolDefinition[] {
   return getAllTools().filter(
     (tool) => tool.category === category || tool.secondaryCategories?.includes(category)
   );
-}
-
-export function getRelatedTools(tool: ToolDefinition, limit = 6): ToolDefinition[] {
-  const sameCategory = getToolsByCategory(tool.category).filter((t) => t.slug !== tool.slug);
-  const featuredFirst = [
-    ...sameCategory.filter((t) => t.featured),
-    ...sameCategory.filter((t) => !t.featured)
-  ];
-  if (featuredFirst.length >= limit) {
-    return featuredFirst.slice(0, limit);
-  }
-  const seen = new Set([tool.slug, ...featuredFirst.map((t) => t.slug)]);
-  const extra = getAllTools().filter((t) => !seen.has(t.slug));
-  return [...featuredFirst, ...extra].slice(0, limit);
-}
-
-export function getFeaturedTools(limit = 12): ToolDefinition[] {
-  const all = getAllTools();
-  const featured = all.filter((t) => t.featured);
-  return (featured.length > 0 ? featured : all).slice(0, limit);
 }
 
 export interface ToolSearchHit {

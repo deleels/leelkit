@@ -1,4 +1,5 @@
 import type { CategoryId, LocaleCode, ParsedRoute } from '../types/tool';
+import { MERGED_CATEGORIES } from './categories';
 
 export const NON_EN_LOCALES: readonly LocaleCode[] = ['id'] as const;
 
@@ -7,16 +8,12 @@ export const ALL_LOCALE_CODES: readonly LocaleCode[] = ['en', ...NON_EN_LOCALES]
 export const CATEGORY_IDS: readonly CategoryId[] = [
   'images',
   'pdf',
-  'data',
-  'developer',
-  'text',
-  'design',
-  'files',
-  'utilities',
   'media',
-  'business',
-  'security',
-  'social'
+  'text',
+  'utilities',
+  'files',
+  'developer',
+  'design'
 ] as const;
 
 const CATEGORY_SET = new Set<string>(CATEGORY_IDS);
@@ -52,12 +49,12 @@ export function parseRoutePath(rawPath: string, fallbackLocale: LocaleCode = 'en
   }
 
   if (rest.length === 1) {
-    const seg = rest[0];
+    const seg = MERGED_CATEGORIES[rest[0]] ?? rest[0];
     if (CATEGORY_SET.has(seg)) {
       return { kind: 'category', category: seg as CategoryId, locale };
     }
-    if (seg === 'recent') return { kind: 'recent', locale };
-    if (seg === 'favorites') return { kind: 'favorites', locale };
+    // Favorites and recent tools share one page.
+    if (seg === 'recent' || seg === 'favorites') return { kind: 'saved', locale };
     if (seg === 'privacy') return { kind: 'privacy', locale };
     if (seg === 'settings') return { kind: 'settings', locale };
   }

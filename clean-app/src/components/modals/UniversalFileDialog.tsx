@@ -7,7 +7,9 @@ import {
   matchToolsForFile,
   setPendingHandoff
 } from '../../state/file-handoff';
-import { getAllModeDefinitions, getCategoryMeta } from '../../tools/registry';
+import { getAllModeDefinitions, getToolBySlug } from '../../tools/registry';
+import { modeOf } from '../../tools/groups';
+import { CategoryIcon } from '../layout/Icons';
 
 export interface UniversalFileDialogProps {
   open: boolean;
@@ -65,7 +67,9 @@ export function UniversalFileDialog({
 
   const suggestions = useMemo(() => {
     if (!detected) return [];
-    return matchToolsForFile(detected, getAllModeDefinitions());
+    // A preset and the mode it belongs to are one choice.
+    const modes = matchToolsForFile(detected, getAllModeDefinitions()).map((item) => modeOf(item.slug));
+    return [...new Set(modes)].slice(0, 8);
   }, [detected]);
 
   const handleOpenInTool = (slug: string) => {
@@ -197,31 +201,20 @@ export function UniversalFileDialog({
                   {t('dialogs.universalFile.suggestedTools')}
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                  {suggestions.map((item) => {
-                    const catMeta = getCategoryMeta(item.category as never);
-                    const meta = modeMeta(item.slug);
+                  {suggestions.map((slug) => {
+                    const tool = getToolBySlug(slug);
                     return (
                       <button
-                        key={item.slug}
+                        key={slug}
                         type="button"
-                        onClick={() => handleOpenInTool(item.slug)}
+                        onClick={() => handleOpenInTool(slug)}
                         className="flex items-center justify-between gap-2 p-3 text-start bg-[var(--surface)] jk-tactile-sm cursor-pointer"
                         style={{ borderRadius: 'var(--radius-sm)' }}
                       >
-                        <div className="min-w-0">
-                          <div className="flex items-center gap-2">
-                            <span
-                              className="inline-block w-2.5 h-2.5 rounded-full shrink-0"
-                              style={{ backgroundColor: catMeta.accent }}
-                            />
-                            <span className="text-sm font-extrabold truncate">
-                              {meta.name}
-                            </span>
-                          </div>
-                          <div className="text-xs text-[var(--ink-muted)] truncate mt-0.5">
-                            {item.reason}
-                          </div>
-                        </div>
+                        <span className="flex items-center gap-2.5 min-w-0">
+                          {tool && <CategoryIcon category={tool.category} className="w-7 h-7 shrink-0" />}
+                          <span className="text-sm font-semibold">{modeMeta(slug).name}</span>
+                        </span>
                         <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
                       </button>
                     );

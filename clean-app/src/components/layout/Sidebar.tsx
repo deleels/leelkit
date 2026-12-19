@@ -1,20 +1,9 @@
-import { useState } from 'react';
-import {
-  ChevronDown,
-  ChevronRight,
-  Clock,
-  Home,
-  PanelLeftClose,
-  PanelLeftOpen,
-  Search,
-  Settings,
-  ShieldCheck,
-  Star
-} from 'lucide-react';
-import type { CategoryId, ParsedRoute } from '../../types/tool';
+import type { ReactNode } from 'react';
+import { Home, PanelLeftClose, PanelLeftOpen, Search, Settings, ShieldCheck, Star } from 'lucide-react';
+import type { ParsedRoute } from '../../types/tool';
 import { useT } from '../../i18n';
 import { setSidebarCollapsed, usePreferences } from '../../state/preferences';
-import { CATEGORY_METAS, getToolsByCategory, prefetchTool } from '../../tools/registry';
+import { CATEGORY_METAS, getToolBySlug } from '../../tools/registry';
 import { resolveAssetUrl } from '../../utils/assets';
 import { CategoryIcon } from './Icons';
 
@@ -33,102 +22,40 @@ export function Sidebar({
   compactDrawer = false,
   onCloseDrawer
 }: SidebarProps) {
-  const { t, toolMeta } = useT();
+  const { t } = useT();
   const { sidebarCollapsed } = usePreferences();
   const collapsed = !compactDrawer && sidebarCollapsed;
-
-  const initialExpanded: CategoryId | null =
-    route.kind === 'category' ? route.category : null;
-  const [expandedCat, setExpandedCat] = useState<CategoryId | null>(initialExpanded);
+  const currentCategory =
+    route.kind === 'category'
+      ? route.category
+      : route.kind === 'tool'
+        ? getToolBySlug(route.slug)?.category
+        : undefined;
 
   const navigateAndClose = (path: string) => {
     onNavigate(path);
     onCloseDrawer?.();
   };
 
-  const renderCategoryRow = (catId: CategoryId) => {
-    const tools = getToolsByCategory(catId);
-    const isCurrentCategory =
-      (route.kind === 'category' && route.category === catId) || expandedCat === catId;
-    const isExpanded = !collapsed && expandedCat === catId;
-    const featuredSlice = tools.slice(0, 4);
+  const row = (path: string, label: string, icon: ReactNode, active: boolean) => (
+    <button
+      key={path}
+      type="button"
+      onClick={() => navigateAndClose(path)}
+      className="jk-nav-row w-full flex items-center gap-2.5 px-2.5 py-2 text-sm font-medium text-start cursor-pointer"
+      data-active={String(active)}
+      aria-current={active ? 'page' : undefined}
+      aria-label={collapsed ? label : undefined}
+      title={collapsed ? label : undefined}
+    >
+      <span className="w-7 flex justify-center shrink-0" aria-hidden="true">
+        {icon}
+      </span>
+      {!collapsed && <span className="truncate">{label}</span>}
+    </button>
+  );
 
-    return (
-      <div key={catId} className="space-y-1">
-        <button
-          type="button"
-          onClick={() => {
-            if (collapsed) {
-              navigateAndClose(`/${catId}/`);
-              return;
-            }
-            setExpandedCat((prev) => (prev === catId ? null : catId));
-          }}
-          aria-expanded={isExpanded}
-          title={collapsed ? t(`categories.${catId}.name`) : undefined}
-          data-active={isCurrentCategory ? 'true' : 'false'}
-          className="jk-nav-row w-full flex items-center justify-between gap-2 px-2 py-1.5 text-sm font-medium cursor-pointer"
-        >
-          <span className="flex items-center gap-2.5 min-w-0">
-            <CategoryIcon category={catId} className="w-7 h-7" />
-            {!collapsed && (
-              <span className="truncate">{t(`categories.${catId}.name`)}</span>
-            )}
-          </span>
-          {!collapsed && (
-            <span className="flex items-center gap-1.5 shrink-0 text-xs text-[var(--ink-muted)]">
-              <span>{tools.length}</span>
-              {isExpanded ? (
-                <ChevronDown className="w-3.5 h-3.5" aria-hidden="true" />
-              ) : (
-                <ChevronRight className="w-3.5 h-3.5" aria-hidden="true" />
-              )}
-            </span>
-          )}
-        </button>
-
-        {isExpanded && (
-          <div
-            className="ms-4 ps-3 py-1 space-y-1"
-            style={{ borderInlineStart: '1px solid var(--line-strong)' }}
-          >
-            {featuredSlice.map((tool) => {
-              const activeTool = route.kind === 'tool' && route.slug === tool.slug;
-              return (
-                <button
-                  key={tool.slug}
-                  type="button"
-                  onMouseEnter={() => prefetchTool(tool.slug)}
-                  onFocus={() => prefetchTool(tool.slug)}
-                  onClick={() => navigateAndClose(`/tools/${tool.slug}/`)}
-                  className="block w-full text-start text-xs py-1 px-2 rounded-lg cursor-pointer truncate jk-link"
-                  style={{
-                    fontWeight: activeTool ? 700 : 500,
-                    backgroundColor: activeTool ? 'var(--surface)' : 'transparent'
-                  }}
-                >
-                  {toolMeta(tool.slug).name}
-                </button>
-              );
-            })}
-            <button
-              type="button"
-              onClick={() => navigateAndClose(`/${catId}/`)}
-              className="block w-full text-start text-xs font-semibold text-[var(--accent-blue)] py-1 px-2 cursor-pointer"
-            >
-              {tools.length > 0
-                ? t('nav.allCount', { count: tools.length })
-                : t('nav.openCategory', { name: t(`categories.${catId}.name`) })}
-            </button>
-          </div>
-        )}
-      </div>
-    );
-  };
-
-  const firstSix = CATEGORY_METAS.slice(0, 6);
-  const remainingSix = CATEGORY_METAS.slice(6);
-
+  const collapseLabel = collapsed ? t('nav.expandSidebar') : t('nav.collapseSidebar');
 
   return (
     <aside
@@ -136,14 +63,11 @@ export function Sidebar({
       data-collapsed={collapsed ? 'true' : 'false'}
       aria-label="Primary navigation"
     >
-      {/* Header */}
-      <div
-        className="flex items-center justify-between gap-2 px-3 py-3 shrink-0"
-        style={{ borderBlockEnd: 'var(--border)' }}
-      >
+      <div className="flex items-center justify-between gap-2 px-3 py-3 shrink-0">
         <button
           type="button"
           onClick={() => navigateAndClose('/')}
+          aria-label={collapsed ? t('nav.brand') : undefined}
           className="flex items-center gap-2.5 min-w-0 cursor-pointer text-start"
         >
           <img
@@ -159,13 +83,12 @@ export function Sidebar({
             </span>
           )}
         </button>
-
         {!compactDrawer && (
           <button
             type="button"
             onClick={() => setSidebarCollapsed(!collapsed)}
-            aria-label={collapsed ? t('nav.expandSidebar') : t('nav.collapseSidebar')}
-            title={collapsed ? t('nav.expandSidebar') : t('nav.collapseSidebar')}
+            aria-label={collapseLabel}
+            title={collapseLabel}
             className="p-1.5 cursor-pointer hover:bg-[var(--surface)] rounded"
           >
             {collapsed ? (
@@ -177,7 +100,6 @@ export function Sidebar({
         )}
       </div>
 
-      {/* Search Trigger */}
       <div className="p-2.5 shrink-0">
         <button
           type="button"
@@ -186,95 +108,34 @@ export function Sidebar({
             onCloseDrawer?.();
           }}
           aria-label={t('nav.searchPlaceholder')}
-          className="w-full flex items-center justify-between gap-2 px-3.5 py-2.5 text-sm text-[var(--ink-muted)] rounded-full bg-white/65 shadow-[inset_0_0_0_1px_var(--line)] hover:bg-white/85 transition-colors cursor-pointer"
+          title="Ctrl K"
+          className="w-full flex items-center gap-2 px-3.5 py-2.5 text-sm text-[var(--ink-muted)] rounded-full bg-white/65 shadow-[inset_0_0_0_1px_var(--line)] hover:bg-white/85 transition-colors cursor-pointer"
         >
-          <span className="flex items-center gap-2 min-w-0">
-            <Search className="w-4 h-4 shrink-0" aria-hidden="true" />
-            {!collapsed && <span className="truncate">{t('nav.searchPlaceholder')}</span>}
-          </span>
-          {!collapsed && (
-            <span className="flex items-center gap-1 shrink-0">
-              <kbd className="jk-keycap">⌘</kbd>
-              <kbd className="jk-keycap">K</kbd>
-            </span>
-          )}
+          <Search className="w-4 h-4 shrink-0" aria-hidden="true" />
+          {!collapsed && <span className="truncate">{t('nav.searchPlaceholder')}</span>}
         </button>
       </div>
 
-      {/* Scrollable Nav & Categories */}
-      <nav className="flex-1 overflow-y-auto jk-scroll-area px-2.5 pb-3 space-y-3">
+      <nav className="flex-1 overflow-y-auto jk-scroll-area px-2.5 pb-3 space-y-5">
         <div className="space-y-1">
-          <button
-            type="button"
-            onClick={() => navigateAndClose('/')}
-            className="jk-nav-row w-full flex items-center gap-2.5 px-2.5 py-2 text-sm font-medium cursor-pointer"
-            data-active={String(route.kind === 'home')}
-            title={collapsed ? t('nav.home') : undefined}
-          >
-            <Home className="w-4 h-4 shrink-0" aria-hidden="true" />
-            {!collapsed && <span>{t('nav.home')}</span>}
-          </button>
-          <button
-            type="button"
-            onClick={() => navigateAndClose('/recent/')}
-            className="jk-nav-row w-full flex items-center gap-2.5 px-2.5 py-2 text-sm font-medium cursor-pointer"
-            data-active={String(route.kind === 'recent')}
-            title={collapsed ? t('nav.recent') : undefined}
-          >
-            <Clock className="w-4 h-4 shrink-0" aria-hidden="true" />
-            {!collapsed && <span>{t('nav.recent')}</span>}
-          </button>
-          <button
-            type="button"
-            onClick={() => navigateAndClose('/favorites/')}
-            className="jk-nav-row w-full flex items-center gap-2.5 px-2.5 py-2 text-sm font-medium cursor-pointer"
-            data-active={String(route.kind === 'favorites')}
-            title={collapsed ? t('nav.favorites') : undefined}
-          >
-            <Star className="w-4 h-4 shrink-0" aria-hidden="true" />
-            {!collapsed && <span>{t('nav.favorites')}</span>}
-          </button>
+          {row('/', t('nav.home'), <Home className="w-4 h-4" />, route.kind === 'home')}
+          {row('/favorites/', t('nav.saved'), <Star className="w-4 h-4" />, route.kind === 'saved')}
         </div>
-
-        <div className="pt-1 space-y-1">
-          {!collapsed && (
-            <div className="px-2.5 pt-2 pb-1 text-xs font-semibold text-[var(--ink-muted)]">
-              {t('nav.toolsHeading')}
-            </div>
+        <div className="space-y-1">
+          {CATEGORY_METAS.map((meta) =>
+            row(
+              `/${meta.id}/`,
+              t(`categories.${meta.id}.name`),
+              <CategoryIcon category={meta.id} className="w-7 h-7" />,
+              currentCategory === meta.id
+            )
           )}
-          {firstSix.map((meta) => renderCategoryRow(meta.id))}
-
-          {remainingSix.map((meta) => renderCategoryRow(meta.id))}
         </div>
       </nav>
 
-      {/* Sticky Footer */}
-      <div
-        className="p-2.5 space-y-1 shrink-0"
-        style={{ borderBlockStart: 'var(--border)' }}
-      >
-
-        <button
-          type="button"
-          onClick={() => navigateAndClose('/privacy/')}
-          className="jk-nav-row w-full flex items-center gap-2.5 px-2.5 py-1.5 text-xs font-medium cursor-pointer"
-          data-active={String(route.kind === 'privacy')}
-          title={collapsed ? t('nav.privacy') : undefined}
-        >
-          <ShieldCheck className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-          {!collapsed && <span>{t('nav.privacy')}</span>}
-        </button>
-
-        <button
-          type="button"
-          onClick={() => navigateAndClose('/settings/')}
-          className="jk-nav-row w-full flex items-center gap-2.5 px-2.5 py-1.5 text-xs font-medium cursor-pointer"
-          data-active={String(route.kind === 'settings')}
-          title={collapsed ? t('nav.settings') : undefined}
-        >
-          <Settings className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-          {!collapsed && <span>{t('nav.settings')}</span>}
-        </button>
+      <div className="p-2.5 space-y-1 shrink-0" style={{ borderBlockStart: 'var(--border)' }}>
+        {row('/privacy/', t('nav.privacy'), <ShieldCheck className="w-4 h-4" />, route.kind === 'privacy')}
+        {row('/settings/', t('nav.settings'), <Settings className="w-4 h-4" />, route.kind === 'settings')}
       </div>
     </aside>
   );

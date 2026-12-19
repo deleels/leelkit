@@ -71,10 +71,12 @@ export interface ToolDefinition {
   keywords: string[];
   featured?: boolean;
   /**
-   * Set on a tool that groups several modes (see src/tools/groups.ts): the member slugs in tab order.
+   * Set on a tool that groups several modes (see src/tools/groups.ts): every slug it holds, presets included.
    * Each member keeps its own definition, which getModeDefinition returns.
    */
   modes?: readonly string[];
+  /** Set with `modes`: the modes the tool page lists, by section. Presets are left out. */
+  sections?: Readonly<Record<string, readonly string[]>>;
   load: () => Promise<{ default: ComponentType<ToolComponentProps> }>;
 }
 
@@ -109,8 +111,7 @@ export interface FileHandoffPayload {
 export type ParsedRoute =
   | { kind: 'home'; locale: LocaleCode }
   | { kind: 'category'; category: CategoryId; locale: LocaleCode }
-  | { kind: 'recent'; locale: LocaleCode }
-  | { kind: 'favorites'; locale: LocaleCode }
+  | { kind: 'saved'; locale: LocaleCode }
   | { kind: 'privacy'; locale: LocaleCode }
   | { kind: 'settings'; locale: LocaleCode }
   | { kind: 'tool'; slug: string; locale: LocaleCode }

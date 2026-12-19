@@ -96,7 +96,7 @@ describe('M11.1 i18n runtime and locale completeness', () => {
     for (const loc of targetLocales) {
       await loadLocaleBundle(loc);
       const translatedHome = translate(loc, 'nav.home');
-      const countText = translate(loc, 'pages.category.toolsCount', { count: 42 });
+      const countText = translate(loc, 'pages.settings.offlineProgress', { done: 42, total: 50 });
       const jsonMeta = getToolMeta('json-formatter', loc);
       const wordMeta = getToolMeta('word-counter', loc);
 
