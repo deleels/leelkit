@@ -152,11 +152,12 @@ function useAsyncOp(pdf: ReturnType<typeof usePdfInput>) {
 }
 
 function CryptoShell({
-  pdf, sampleVariant = 'report', withEncryptedSample, overrideBytes, onDownload, downloadLabel, children
+  pdf, sampleVariant = 'report', onEncryptedSample, overrideBytes, onDownload, downloadLabel, children
 }: {
   pdf: ReturnType<typeof usePdfInput>;
   sampleVariant?: 'report' | 'deck' | 'metadata' | 'modified';
-  withEncryptedSample?: boolean;
+  /** Shows the encrypted sample button. The tool fills in the password of the sample. */
+  onEncryptedSample?: () => void;
   overrideBytes?: Uint8Array | null;
   onDownload?: () => void;
   downloadLabel?: string;
@@ -178,7 +179,7 @@ function CryptoShell({
         <EmptyPdfDropPrompt
           onPickFile={pdf.loadFromFile}
           onLoadSample={() => void pdf.loadSample(sampleVariant)}
-          onLoadSampleEncrypted={withEncryptedSample ? () => void pdf.loadSampleEncrypted() : undefined}
+          onLoadSampleEncrypted={onEncryptedSample ? () => { onEncryptedSample(); void pdf.loadSampleEncrypted(); } : undefined}
         />
       ) : children}
     </div>
@@ -189,7 +190,7 @@ export function PdfProtectTool({ initialFile, onClearInitialFile }: PdfToolProps
   const { setStatusText } = useToolShell();
   const pdf = usePdfInput(initialFile, onClearInitialFile);
   const { busy, run } = useAsyncOp(pdf);
-  const [userPw, setUserPw] = useState('leelkit');
+  const [userPw, setUserPw] = useState('');
   const [ownerPw, setOwnerPw] = useState('');
   const [perms, setPerms] = useState<PdfPermissionsOptions>({ ...DEFAULT_PDF_PERMISSIONS });
   const [outBytes, setOutBytes] = useState<Uint8Array | null>(null);
@@ -236,7 +237,7 @@ export function PdfRestrictTool({ initialFile, onClearInitialFile }: PdfToolProp
   const { setStatusText } = useToolShell();
   const pdf = usePdfInput(initialFile, onClearInitialFile);
   const { busy, run } = useAsyncOp(pdf);
-  const [ownerPw, setOwnerPw] = useState('leelkit-owner');
+  const [ownerPw, setOwnerPw] = useState('');
   const [perms, setPerms] = useState<PdfPermissionsOptions>({
     ...DEFAULT_PDF_PERMISSIONS, allowModifying: false, allowCopying: false, allowAnnotating: false, allowAssembly: false
   });
@@ -288,7 +289,7 @@ export function PdfUnlockTool({ initialFile, onClearInitialFile }: PdfToolProps)
   const { setStatusText } = useToolShell();
   const pdf = usePdfInput(initialFile, onClearInitialFile);
   const { busy, run } = useAsyncOp(pdf);
-  const [password, setPassword] = useState('leelkit');
+  const [password, setPassword] = useState('');
   const [scale, setScale] = useState(2);
   const [result, setResult] = useState<{ bytes: Uint8Array; wasEncrypted: boolean; pageCount: number } | null>(null);
 
@@ -297,7 +298,7 @@ export function PdfUnlockTool({ initialFile, onClearInitialFile }: PdfToolProps)
   useOfferResult(result?.bytes, outName, 'application/pdf');
 
   return (
-    <CryptoShell pdf={pdf} withEncryptedSample onDownload={result ? () => downloadBytes(result.bytes, outName) : undefined} downloadLabel={tx('Download Unlocked PDF')}>
+    <CryptoShell pdf={pdf} onEncryptedSample={() => setPassword('leelkit')} onDownload={result ? () => downloadBytes(result.bytes, outName) : undefined} downloadLabel={tx('Download Unlocked PDF')}>
       <div className="space-y-4">
         <div className="p-4 bg-[var(--surface)] jk-surface space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-[1fr_180px] gap-3">
@@ -336,8 +337,8 @@ export function PdfChangePasswordTool({ initialFile, onClearInitialFile }: PdfTo
   const { setStatusText } = useToolShell();
   const pdf = usePdfInput(initialFile, onClearInitialFile);
   const { busy, run } = useAsyncOp(pdf);
-  const [oldPw, setOldPw] = useState('leelkit');
-  const [newUserPw, setNewUserPw] = useState('new-secret-2026');
+  const [oldPw, setOldPw] = useState('');
+  const [newUserPw, setNewUserPw] = useState('');
   const [newOwnerPw, setNewOwnerPw] = useState('');
   const [perms, setPerms] = useState<PdfPermissionsOptions>({ ...DEFAULT_PDF_PERMISSIONS });
   const [result, setResult] = useState<{ bytes: Uint8Array; wasEncrypted: boolean; pageCount: number } | null>(null);
@@ -346,11 +347,11 @@ export function PdfChangePasswordTool({ initialFile, onClearInitialFile }: PdfTo
   const outName = deriveName(pdf.fileName, 'reprotected');
 
   return (
-    <CryptoShell pdf={pdf} withEncryptedSample onDownload={result ? () => downloadBytes(result.bytes, outName) : undefined} downloadLabel={tx('Download Re-encrypted PDF')}>
+    <CryptoShell pdf={pdf} onEncryptedSample={() => setOldPw('leelkit')} onDownload={result ? () => downloadBytes(result.bytes, outName) : undefined} downloadLabel={tx('Download Re-encrypted PDF')}>
       <div className="space-y-4">
         <div className="p-4 bg-[var(--surface)] jk-surface space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <PasswordInput id="chg-old-pw" label={tx('Current Password')} value={oldPw} onChange={setOldPw} placeholder={tx('leelkit')} />
+            <PasswordInput id="chg-old-pw" label={tx('Current Password')} value={oldPw} onChange={setOldPw} placeholder={tx('User or owner password')} />
             <PasswordInput id="chg-new-user" label={tx('New User Password')} value={newUserPw} onChange={setNewUserPw} placeholder={tx('New open password')} />
             <PasswordInput id="chg-new-owner" label={tx('New Owner Password')} value={newOwnerPw} onChange={setNewOwnerPw} placeholder={tx('Optional')} />
           </div>

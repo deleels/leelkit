@@ -44,8 +44,18 @@ test('M9.3 serves all 6 pdf compress and protect routes HTTP 200 and runs intera
   // 2. Protect PDF
   await page.goto('/tools/pdf-protect/');
   await page.getByRole('button', { name: 'Load Sample PDF', exact: true }).first().click();
-  await page.getByRole('button', { name: 'Encrypt & Protect PDF', exact: true }).click();
+  // The app never suggests a password, and does not run without one.
+  const protect = page.getByRole('button', { name: 'Encrypt & Protect PDF', exact: true });
+  await expect(page.locator('#protect-user-pw')).toHaveValue('');
+  await expect(protect).toBeDisabled();
+  await page.locator('#protect-user-pw').fill('my-own-password');
+  await protect.click();
   await expect(page.getByText('Encrypted (RC4-128)', { exact: true })).toBeVisible();
+
+  await page.goto('/tools/pdf-restrict/');
+  await page.getByRole('button', { name: 'Load Sample PDF', exact: true }).first().click();
+  await expect(page.locator('#restrict-owner-pw')).toHaveValue('');
+  await expect(page.getByRole('button', { name: 'Apply Restrictions', exact: true })).toBeDisabled();
 
   // 3. Unlock PDF
   await page.goto('/tools/pdf-unlock/');
@@ -56,7 +66,11 @@ test('M9.3 serves all 6 pdf compress and protect routes HTTP 200 and runs intera
   // 4. Change Password
   await page.goto('/tools/pdf-change-password/');
   await page.getByRole('button', { name: 'Load Sample Encrypted PDF', exact: true }).first().click();
-  await page.getByRole('button', { name: 'Change Password', exact: true }).click();
+  const change = page.getByRole('button', { name: 'Change Password', exact: true });
+  await expect(page.locator('#chg-new-user')).toHaveValue('');
+  await expect(change).toBeDisabled();
+  await page.locator('#chg-new-user').fill('my-new-password');
+  await change.click();
   await expect(page.getByText('Password Updated', { exact: true })).toBeVisible();
 
   // 5. Compress PDF (Lossless)
