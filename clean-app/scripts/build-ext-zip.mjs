@@ -18,7 +18,6 @@ const requiredFiles = [
   'manifest.json',
   'background.js',
   'index.html',
-  'playground.html',
   'icons/16.png',
   'icons/32.png',
   'icons/48.png',

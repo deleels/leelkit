@@ -1,14 +1,33 @@
-import { useCallback, useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import {
-  Check, Copy, Download, Eraser, Eye, EyeOff, FilePlus2, KeyRound, Lock,
-  Minimize2, Paperclip, ShieldAlert, Unlock
+  Check,
+  Copy,
+  Eraser,
+  Eye,
+  EyeOff,
+  KeyRound,
+  Lock,
+  Minimize2,
+  ShieldAlert,
+  Unlock
 } from 'lucide-react';
 import {
-  DEFAULT_PDF_PERMISSIONS, addPdfAttachment, changePdfPassword, compressPdf, COMPRESS_PRESET_DEFAULTS,
-  downloadBytes, formatBytes, inspectPdfAttachments, inspectPdfMetadata,
-  protectPdf, removePdfMetadata, restrictPdf, unlockPdf, warmCompression,
-  type CompressPdfResult, type CompressPreset, type PdfAttachmentItem,
-  type PdfMetadataSnapshot, type PdfPermissionsOptions
+  DEFAULT_PDF_PERMISSIONS,
+  changePdfPassword,
+  compressPdf,
+  COMPRESS_PRESET_DEFAULTS,
+  downloadBytes,
+  formatBytes,
+  inspectPdfMetadata,
+  protectPdf,
+  removePdfMetadata,
+  restrictPdf,
+  unlockPdf,
+  warmCompression,
+  type CompressPdfResult,
+  type CompressPreset,
+  type PdfMetadataSnapshot,
+  type PdfPermissionsOptions
 } from '../../engines/pdf-inspect-crypto';
 import { useToolShell } from '../../components/shell/ToolShell';
 import { EmptyPdfDropPrompt, PdfUploadBar, usePdfInput } from './m9-3-shared';
@@ -551,77 +570,6 @@ export function PdfRemoveMetadataTool({ initialFile, onClearInitialFile }: PdfTo
               { label: 'XMP Stream', value: displayMeta.hasXmpMetadata ? `${displayMeta.xmpBytes} B` : 'None' }
             ]}
           />
-        )}
-      </div>
-    </CryptoShell>
-  );
-}
-
-export function PdfAttachmentsTool({ initialFile, onClearInitialFile }: PdfToolProps) {
-  const { setStatusText } = useToolShell();
-  const pdf = usePdfInput(initialFile, onClearInitialFile);
-  const { busy, run } = useAsyncOp(pdf);
-  const [workingBytes, setWorkingBytes] = useState<Uint8Array | null>(null);
-  const [items, setItems] = useState<PdfAttachmentItem[]>([]);
-  const [attachDesc, setAttachDesc] = useState('');
-
-  const refreshAttachments = useCallback(async (bytes: Uint8Array) => {
-    try {
-      const found = await inspectPdfAttachments(bytes);
-      setItems(found);
-      setStatusText(`Found ${found.length} embedded attachment(s)`);
-    } catch (err) {
-      pdf.setError(err instanceof Error ? err.message : 'Unable to inspect attachments.');
-    }
-  }, [pdf, setStatusText]);
-
-  useEffect(() => {
-    setWorkingBytes(pdf.bytes);
-    if (pdf.bytes) void refreshAttachments(pdf.bytes);
-    else setItems([]);
-  }, [pdf.bytes, refreshAttachments]);
-
-  const outName = deriveName(pdf.fileName, 'attachments');
-  return (
-    <CryptoShell pdf={pdf} overrideBytes={workingBytes} title="Inspect, extract, or embed files inside a PDF's /EmbeddedFiles tree" onDownload={workingBytes ? () => downloadBytes(workingBytes, outName) : undefined} downloadLabel="Download PDF">
-      <div className="space-y-4">
-        <div className="p-4 bg-[var(--surface)] jk-surface flex flex-wrap items-end justify-between gap-3">
-          <div className="flex-1 min-w-[220px] space-y-1">
-            <label htmlFor="attach-desc" className="block text-xs font-bold">Embed New Attachment (Optional Description)</label>
-            <input id="attach-desc" type="text" value={attachDesc} onChange={(e) => setAttachDesc(e.target.value)} placeholder="e.g. Supporting CSV dataset" className="jk-input text-xs" />
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <label className={BTN_PRIMARY} style={SM}>
-              <FilePlus2 className="w-3.5 h-3.5" />
-              <span>{busy ? 'Embedding...' : 'Attach File to PDF'}</span>
-              <input type="file" className="hidden" disabled={busy} onChange={(e) => {
-                const f = e.target.files?.[0];
-                if (f && workingBytes) void run(async () => addPdfAttachment(workingBytes, f.name, new Uint8Array(await f.arrayBuffer()), { mimeType: f.type || 'application/octet-stream', description: attachDesc.trim() }), async (updated) => { setWorkingBytes(updated); setAttachDesc(''); await refreshAttachments(updated); }, 'Failed to embed attachment.');
-                e.target.value = '';
-              }} />
-            </label>
-            <CopyTextButton label="Copy Manifest" text={JSON.stringify(items.map(({ name, mimeType, sizeBytes, description }) => ({ name, mimeType, sizeBytes, description })), null, 2)} />
-          </div>
-        </div>
-        {items.length === 0 ? (
-          <div className="p-6 text-center bg-[var(--bg-subtle)] jk-surface text-xs font-bold">No embedded files found in this PDF. Use "Attach File to PDF" above to embed one.</div>
-        ) : (
-          <div className="space-y-2">
-            {items.map((item, idx) => (
-              <div key={`${item.name}-${idx}`} className="p-3 bg-[var(--surface)] jk-surface flex flex-wrap items-center justify-between gap-3">
-                <div className="flex items-center gap-2.5 min-w-0">
-                  <Paperclip className="w-4 h-4 shrink-0" />
-                  <div className="min-w-0">
-                    <div className="text-xs font-extrabold truncate">{item.name}</div>
-                    <div className="font-mono-jk text-[11px] text-[var(--ink-muted)]">{item.mimeType} · {formatBytes(item.sizeBytes)}{item.description ? ` · ${item.description}` : ''}</div>
-                  </div>
-                </div>
-                <button type="button" onClick={() => downloadBytes(item.bytes, item.name, item.mimeType)} className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-[var(--ink)] text-white jk-tactile-sm cursor-pointer" style={SM}>
-                  <Download className="w-3.5 h-3.5" /><span>Extract</span>
-                </button>
-              </div>
-            ))}
-          </div>
         )}
       </div>
     </CryptoShell>

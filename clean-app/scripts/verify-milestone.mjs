@@ -51,7 +51,7 @@ const publicTex = path.join(rootDir, 'public', 'tex');
 const MAX_TEX_FILE = 100 * 1024 * 1024;
 const MAX_DIST_WEB = 1024 * 1024 * 1024;
 
-for (const reqFile of ['.nojekyll', '404.html', 'sw.js', 'playground.html', 'pdfjs/pdf.worker.min.mjs', 'tex/tex-worker.js']) {
+for (const reqFile of ['.nojekyll', '404.html', 'sw.js', 'pdfjs/pdf.worker.min.mjs', 'tex/tex-worker.js']) {
   if (!fs.existsSync(path.join(distWeb, reqFile))) {
     throw new Error(`Missing required dist-web artifact: ${reqFile}`);
   }

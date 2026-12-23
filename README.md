@@ -1,6 +1,6 @@
 # LeelKit
 
-LeelKit is a set of 43 browser tools for images, PDFs, data, code, files, audio, video, security and LaTeX. Most tools have several modes, 549 in total, such as the compress and resize modes of the PDF and image tools. Every tool runs inside the browser tab. Files never leave the device, and the app has no accounts, ads or analytics.
+LeelKit is a set of 11 browser tools for PDFs, images and LaTeX. Every tool runs inside the browser tab. Files never leave the device, and the app has no accounts, ads or analytics.
 
 LeelKit builds two targets from one codebase in `clean-app/`:
 
@@ -11,25 +11,22 @@ LeelKit builds two targets from one codebase in `clean-app/`:
 
 | Category | Tools |
 |---|---|
-| Images | Convert and Compress Images, Edit Image, Combine, Split and Compare, Image Details, GIF Maker, Screenshot Mockups, Icons and Image Makers, Social Posts |
-| PDF | Compress PDF, Organize PDF, Edit and Sign PDF, Convert to PDF, Convert from PDF, Protect PDF, View and Check PDF |
-| Audio and video | Audio Editor, Video Editor, Recorder, Sound Generator |
-| Text and data | Text Tools, Markdown Editor, LaTeX Editor, JSON and YAML, CSV and Tables |
-| Everyday and business | Calculator, Unit Converter, Money Calculator, Invoices and Documents, Dates and Time, QR Codes and Barcodes, Everyday Extras |
-| Files and security | File Tools, Encrypt and Decrypt, Passwords and Codes |
-| Developer | Encode and Decode, Code Tools, Web and Network, Tokens and Hashes, Regex Tester, Command Helpers |
-| Design | Colors, CSS Generator, SVG Tools |
+| PDF | Compress PDF, Organize PDF, Edit and Sign PDF, Images to PDF, Convert from PDF, Protect PDF |
+| Images | Convert and Compress Images, Edit Image, Combine Images, Image Metadata |
+| LaTeX | LaTeX Editor |
+
+A tool belongs here only if it handles a private file and does the job at least as well as the free app people already have. Calculators, developer utilities, audio and video editing, and Office conversion were removed for that reason.
 
 The interface is in English and Indonesian.
 
 ## How tools and modes are organized
 
-Each slug in a batch file under `clean-app/src/tools/<category>/batch-m*.ts` is a mode. `clean-app/src/tools/groups.ts` joins the 549 modes into 43 tools in 8 categories.
+Each slug in a batch file under `clean-app/src/tools/<category>/batch-m*.ts` is a mode. `clean-app/src/tools/groups.ts` joins the 72 modes into 11 tools in 3 categories.
 
 - The sidebar, home page, category pages and search list tools, not modes.
 - A tool splits its modes into sections. The tool page shows a tab for each section, and a picker for the modes in the open section.
-- 91 modes are presets: another mode already does the same job. The tool page does not list them. `/tools/png-to-jpg/` still opens the image converter with JPG selected, and search still finds it.
-- Every mode keeps its URL. The old category pages `/data/`, `/business/`, `/security/` and `/social/` open the category that now holds their tools.
+- 23 modes are presets: another mode already does the same job. The tool page does not list them. `/tools/png-to-jpg/` still opens the image converter with JPG selected, and search still finds it.
+- Every mode keeps its URL.
 - Favorites and recent tools saved under a mode slug move to the tool that holds the mode.
 - To add a mode, register the slug in a batch file, then add it to a section in `groups.ts`, or to `PRESETS` if another mode already does its job.
 - Tool names are under `toolGroups` in `en.json` and `id.json`. Section names are under `toolSections`.
@@ -94,14 +91,13 @@ Any repository name works. The workflow reads the base path from the Pages confi
 
 ## Offline use
 
-The service worker caches the app shell on the first visit, about 0.6 MB. Each tool is cached the first time it is opened. Settings has a "Download all tools" button that caches every tool, about 12.5 MB. A new deploy uses a new cache name and deletes the old cache.
+The service worker caches the app shell on the first visit, about 0.4 MB. Each tool is cached the first time it is opened. Settings has a "Download all tools" button that caches every tool, about 7 MB. A new deploy uses a new cache name and deletes the old cache.
 
 ## Privacy and security
 
-- The tools make no network requests, except the API request tester, which sends a request only when the user presses Send.
+- The tools make no network requests, except the LaTeX editor, which downloads missing packages only when the user allows it.
 - A Content-Security-Policy in `index.html` allows scripts only from the site itself and blocks `eval`.
-- User HTML, Markdown and SVG pass through DOMPurify before display.
-- The HTML/CSS/JS playground runs in a sandboxed iframe without same-origin access.
+- HTML taken from user files passes through DOMPurify before display.
 - The app keeps preferences in `localStorage` under `tb_*` keys and optional LaTeX project data in the `leelkit-local-db` IndexedDB database. Settings has a button that deletes both.
 
 ## Project layout
@@ -109,7 +105,7 @@ The service worker caches the app shell on the first visit, about 0.6 MB. Each t
 ```text
 clean-app/
 ├── ext/        Chrome extension manifest and background worker
-├── public/     Icons, web app manifest, sandboxed playground page; the build stages pdfjs/ and tex/ here
+├── public/     Icons, web app manifest; the build stages pdfjs/ and tex/ here
 ├── scripts/    Asset staging, prerender and service worker generation, catalog and i18n checks, extension packaging
 ├── specs/      Route list, locale codes, tool catalog
 ├── src/        React app: components, engines, i18n, state, tools, utils

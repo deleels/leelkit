@@ -1,8 +1,9 @@
 import { useRef } from 'react';
 import { Search, Upload } from 'lucide-react';
 import { useT } from '../../i18n';
-import { CATEGORY_METAS } from '../../tools/registry';
-import { CategoryCrystal, glassAsset } from '../layout/Icons';
+import { getAllTools } from '../../tools/registry';
+import { ToolCard } from '../layout/ToolCard';
+import { glassAsset } from '../layout/Icons';
 
 export interface HomePageProps {
   onNavigate: (canonicalPath: string) => void;
@@ -75,25 +76,9 @@ export function HomePage({ onNavigate, onFilePicked, onOpenSearch }: HomePagePro
         >
           {t('home.categoriesHeading')}
         </h2>
-        <div className="grid grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4">
-          {CATEGORY_METAS.map((cat) => (
-            <button
-              key={cat.id}
-              type="button"
-              onClick={() => onNavigate(`/${cat.id}/`)}
-              className="jk-surface jk-card-link relative overflow-hidden text-start cursor-pointer p-4 sm:p-5 min-h-[8.5rem] flex flex-col"
-            >
-              <CategoryCrystal
-                category={cat.id}
-                className="jk-zoom absolute -right-3 -bottom-4 w-20 h-20 sm:w-28 sm:h-28"
-              />
-              <span className="relative text-base sm:text-lg font-bold tracking-[-0.02em] leading-snug">
-                {t(`categories.${cat.id}.name`)}
-              </span>
-              <span className="relative mt-1.5 max-w-[68%] text-xs sm:text-[0.8rem] leading-relaxed text-[var(--ink-muted)] max-sm:hidden">
-                {t(`categories.${cat.id}.description`)}
-              </span>
-            </button>
+        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3 sm:gap-4">
+          {getAllTools().map((tool) => (
+            <ToolCard key={tool.slug} tool={tool} onNavigate={onNavigate} showIcon />
           ))}
         </div>
       </section>

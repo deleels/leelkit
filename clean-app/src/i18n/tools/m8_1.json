@@ -31,18 +31,6 @@
     "name": "BMP to PNG Converter",
     "shortDesc": "Convert uncompressed BMP bitmap images into compact lossless PNG files directly in your browser."
   },
-  "circle-crop": {
-    "name": "Circle Crop Image",
-    "shortDesc": "Crop any photo or graphic into a crisp circular avatar with transparent PNG background."
-  },
-  "gif-maker": {
-    "name": "Animated GIF Maker",
-    "shortDesc": "Combine multiple image frames into an animated GIF with custom frame delays, loop count, and palette size."
-  },
-  "gif-to-png": {
-    "name": "GIF to PNG Frame Extractor",
-    "shortDesc": "Decode animated GIF files into individual PNG frames and download single frames or all frames as a ZIP."
-  },
   "image-compress": {
     "name": "Image Compressor",
     "shortDesc": "Reduce image file sizes locally with quality control and lossless or quantized PNG compression."
@@ -54,10 +42,6 @@
   "image-crop": {
     "name": "Image Cropper",
     "shortDesc": "Crop images to exact pixel coordinates or preset aspect ratios like 1:1, 4:3, and 16:9 locally."
-  },
-  "image-dimensions": {
-    "name": "Image Dimensions Inspector",
-    "shortDesc": "Inspect image width, height, aspect ratio, megapixels, color depth, and alpha channel metadata locally."
   },
   "image-flip": {
     "name": "Image Flipper",
@@ -75,25 +59,9 @@
     "name": "Image Rotator",
     "shortDesc": "Rotate images by 90°, 180°, 270°, or any custom angle with clean transparent or solid fill."
   },
-  "image-split": {
-    "name": "Image Grid Splitter",
-    "shortDesc": "Slice an image into rows and columns of equal tiles and download individual pieces or a ZIP archive."
-  },
-  "image-to-base64": {
-    "name": "Image to Base64 Converter",
-    "shortDesc": "Encode any image into raw Base64, Data URL, CSS background-image url(), and HTML img tag snippets."
-  },
-  "image-to-ico": {
-    "name": "Image to ICO Converter",
-    "shortDesc": "Generate multi-size Windows and favicon .ico bundles containing 16, 32, 48, and 256 px PNG icons."
-  },
   "image-transform": {
     "name": "Image Transform Studio",
     "shortDesc": "Crop, resize, rotate, flip, and convert an image in one unified non-destructive local studio."
-  },
-  "image-viewer": {
-    "name": "Image Viewer & Transparency Inspector",
-    "shortDesc": "Inspect images with smooth pan and zoom controls, checkered transparency grid, and pixel details."
   },
   "jpg-to-png": {
     "name": "JPG to PNG Converter",
@@ -110,14 +78,6 @@
   "png-to-webp": {
     "name": "PNG to WebP Converter",
     "shortDesc": "Convert PNG images to WebP while preserving alpha transparency and reducing file size locally."
-  },
-  "rounded-corners": {
-    "name": "Rounded Corners Image Maker",
-    "shortDesc": "Add smooth rounded corners to any image with transparent PNG output or custom background fill."
-  },
-  "sprite-sheet-generator": {
-    "name": "Sprite Sheet Generator",
-    "shortDesc": "Pack multiple images into a single PNG sprite sheet with generated CSS positions and JSON frame map."
   },
   "webp-to-jpg": {
     "name": "WebP to JPG Converter",

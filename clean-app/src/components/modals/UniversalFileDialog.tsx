@@ -198,7 +198,7 @@ export function UniversalFileDialog({
 
               <div className="space-y-2">
                 <div className="text-xs font-semibold text-[var(--ink-muted)]">
-                  {t('dialogs.universalFile.suggestedTools')}
+                  {t(suggestions.length > 0 ? 'dialogs.universalFile.suggestedTools' : 'dialogs.universalFile.noTools')}
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                   {suggestions.map((slug) => {

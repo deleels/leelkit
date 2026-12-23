@@ -4,23 +4,14 @@ const NON_TOOL_ROUTES = [
   '/',
   '/images/',
   '/pdf/',
-  '/data/',
-  '/developer/',
   '/text/',
-  '/design/',
-  '/files/',
-  '/utilities/',
-  '/media/',
-  '/business/',
-  '/security/',
-  '/social/',
   '/recent/',
   '/favorites/',
   '/privacy/',
   '/settings/'
 ];
 
-test('M2.1 verifies all 17 non-tool routes, Cmd+K search, theme persistence, RTL & zero network/console errors', async ({
+test('M2.1 verifies all 8 non-tool routes, Cmd+K search, theme persistence, RTL & zero network/console errors', async ({
   page,
   context
 }) => {
@@ -43,7 +34,7 @@ test('M2.1 verifies all 17 non-tool routes, Cmd+K search, theme persistence, RTL
     }
   });
 
-  // 1. Verify all 17 non-tool routes return HTTP 200
+  // 1. Verify all 8 non-tool routes return HTTP 200
   for (const route of NON_TOOL_ROUTES) {
     const res = await page.goto(route);
     expect(res?.status()).toBe(200);
@@ -52,9 +43,9 @@ test('M2.1 verifies all 17 non-tool routes, Cmd+K search, theme persistence, RTL
 
   // 2. Verify Home dashboard parity elements
   await page.goto('/');
-  await expect(page.getByRole('heading', { name: /every tool you need/i })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /every pdf and image job/i })).toBeVisible();
   await expect(page.getByRole('main').getByText('Choose file')).toBeVisible();
-  await expect(page.locator('main section[aria-labelledby="categories-heading"] button')).toHaveCount(8);
+  await expect(page.locator('main section[aria-labelledby="categories-heading"] .jk-card-link')).toHaveCount(11);
 
   // 3. Verify Command Palette (Ctrl+K / Cmd+K) opens, filters, and navigates
   await page.keyboard.press('Control+k');
@@ -69,12 +60,12 @@ test('M2.1 verifies all 17 non-tool routes, Cmd+K search, theme persistence, RTL
   await page.goto('/');
   const fileInput = page.locator('input[type="file"][aria-label="Choose file"]');
   await fileInput.setInputFiles({
-    name: 'sample.json',
-    mimeType: 'application/json',
-    buffer: Buffer.from('{"app":"LeelKit","offline":true}')
+    name: 'sample.pdf',
+    mimeType: 'application/pdf',
+    buffer: Buffer.from('%PDF-1.7')
   });
   await expect(page.getByRole('heading', { name: 'Open a file' })).toBeVisible();
-  await expect(page.getByText('JSON · heuristic')).toBeVisible();
+  await expect(page.getByText('PDF · magic')).toBeVisible();
   await page.keyboard.press('Escape');
 
   await page.goto('/');
@@ -83,7 +74,7 @@ test('M2.1 verifies all 17 non-tool routes, Cmd+K search, theme persistence, RTL
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
 
   await page.evaluate(() => {
-    localStorage.setItem('tb_favorites', JSON.stringify(['json-formatter']));
+    localStorage.setItem('tb_favorites', JSON.stringify(['pdf-merge']));
   });
 
   await page.getByLabel('Select language').selectOption('id');
@@ -108,7 +99,7 @@ test('M2.1 verifies all 17 non-tool routes, Cmd+K search, theme persistence, RTL
   expect(offlineRes?.status()).toBe(200);
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
   const persistedFavs = await page.evaluate(() => localStorage.getItem('tb_favorites'));
-  expect(persistedFavs).toBe('["json-formatter"]');
+  expect(persistedFavs).toBe('["pdf-merge"]');
 
   expect(consoleErrors).toEqual([]);
   expect(pageErrors).toEqual([]);

@@ -242,7 +242,3 @@ function PdfTextHtmlTool({
 export function PdfToTextTool(props: { initialFile?: File | null; onClearInitialFile?: () => void }) {
   return <PdfTextHtmlTool mode="text" {...props} />;
 }
-
-export function PdfToHtmlTool(props: { initialFile?: File | null; onClearInitialFile?: () => void }) {
-  return <PdfTextHtmlTool mode="html" {...props} />;
-}

@@ -11,14 +11,9 @@ import { getModeMeta, getToolMeta } from '../i18n';
 import { PRESETS, TOOL_GROUPS, groupSlugOf, modesOf } from './groups';
 
 export const CATEGORY_METAS: readonly CategoryMeta[] = [
-  { id: 'images', accent: '#8fd3ff', accentVar: 'var(--cat-images)', order: 1 },
-  { id: 'pdf', accent: '#ffa3a3', accentVar: 'var(--cat-pdf)', order: 2 },
-  { id: 'media', accent: '#a9b9ff', accentVar: 'var(--cat-media)', order: 3 },
-  { id: 'text', accent: '#ffc36e', accentVar: 'var(--cat-text)', order: 4 },
-  { id: 'utilities', accent: '#ffe27a', accentVar: 'var(--cat-utilities)', order: 5 },
-  { id: 'files', accent: '#7fe3d4', accentVar: 'var(--cat-files)', order: 6 },
-  { id: 'developer', accent: '#cbbdff', accentVar: 'var(--cat-developer)', order: 7 },
-  { id: 'design', accent: '#ffb3d6', accentVar: 'var(--cat-design)', order: 8 }
+  { id: 'pdf', accent: '#ffa3a3', accentVar: 'var(--cat-pdf)', order: 1 },
+  { id: 'images', accent: '#8fd3ff', accentVar: 'var(--cat-images)', order: 2 },
+  { id: 'text', accent: '#ffc36e', accentVar: 'var(--cat-text)', order: 3 }
 ] as const;
 
 const CATEGORY_MAP = new Map<CategoryId, CategoryMeta>(

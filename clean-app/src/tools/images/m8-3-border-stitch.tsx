@@ -4,7 +4,6 @@ import {
   createSampleSvgDataUrl,
   fileToDataUrl,
   loadImageElement,
-  renderBorderToCanvas,
   renderStitchToCanvas,
   renderWatermarkToCanvas,
   type ImageExportFormat
@@ -16,115 +15,6 @@ import {
   ImageUploadBar,
   useImageInput
 } from './m8-3-shared';
-
-export function ImageBorderTool({
-  initialFile,
-  onClearInitialFile
-}: {
-  initialFile?: File | null;
-  onClearInitialFile?: () => void;
-}) {
-  const { setStatusText } = useToolShell();
-  const imgState = useImageInput(initialFile, onClearInitialFile, 'photo');
-  const [borderWidth, setBorderWidth] = useState(24);
-  const [borderColor, setBorderColor] = useState('#ffffff');
-  const [radius, setRadius] = useState(12);
-  const [outerPad, setOuterPad] = useState(24);
-  const [outerBg, setOuterBg] = useState('#ffd84d');
-  const [polaroidBottom, setPolaroidBottom] = useState(64);
-  const [caption, setCaption] = useState('Summer 2026');
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-
-  useEffect(() => {
-    const c = canvasRef.current;
-    if (!c || !imgState.img) return;
-    const out = renderBorderToCanvas(imgState.img, {
-      borderWidth,
-      borderColor,
-      radius,
-      outerPad,
-      outerBg,
-      polaroidBottom,
-      caption
-    });
-    c.width = out.width;
-    c.height = out.height;
-    c.getContext('2d')?.drawImage(out, 0, 0);
-    setStatusText(`Framed image: ${out.width} × ${out.height}px`);
-  }, [imgState.img, borderWidth, borderColor, radius, outerPad, outerBg, polaroidBottom, caption, setStatusText]);
-
-  const handleDownload = async () => {
-    if (!imgState.img) return;
-    const out = renderBorderToCanvas(imgState.img, {
-      borderWidth,
-      borderColor,
-      radius,
-      outerPad,
-      outerBg,
-      polaroidBottom,
-      caption
-    });
-    await exportCanvasDownload(out, `${imgState.fileName}-framed`, 'image/png');
-  };
-
-  return (
-    <div className="space-y-4">
-      <ImageUploadBar
-        onPickFile={imgState.loadFromFile}
-        onLoadSample={() => imgState.loadSample('photo')}
-        hasImage={Boolean(imgState.img)}
-        onDownload={handleDownload}
-        downloadLabel="Download Framed PNG"
-      />
-      {!imgState.img ? (
-        <EmptyImageDropPrompt
-          onPickFile={imgState.loadFromFile}
-          onLoadSample={() => imgState.loadSample('photo')}
-        />
-      ) : (
-        <div className="grid grid-cols-1 lg:grid-cols-[1fr_300px] gap-4">
-          <div className="p-4 bg-[var(--bg-subtle)] jk-surface flex items-center justify-center">
-            <canvas ref={canvasRef} data-testid="border-canvas" className="max-w-full max-h-[520px] border border-[var(--line-strong)]" />
-          </div>
-          <aside className="p-4 bg-[var(--surface)] jk-surface space-y-3 text-xs">
-            <label className="block space-y-1">
-              <span className="font-bold">Frame Thickness ({borderWidth}px)</span>
-              <input type="range" min={0} max={80} value={borderWidth} onChange={(e) => setBorderWidth(Number(e.target.value))} className="w-full" />
-            </label>
-            <label className="block space-y-1">
-              <span className="font-bold">Outer Padding ({outerPad}px)</span>
-              <input type="range" min={0} max={80} value={outerPad} onChange={(e) => setOuterPad(Number(e.target.value))} className="w-full" />
-            </label>
-            <label className="block space-y-1">
-              <span className="font-bold">Corner Radius ({radius}px)</span>
-              <input type="range" min={0} max={48} value={radius} onChange={(e) => setRadius(Number(e.target.value))} className="w-full" />
-            </label>
-            <label className="block space-y-1">
-              <span className="font-bold">Polaroid Bottom ({polaroidBottom}px)</span>
-              <input type="range" min={0} max={120} value={polaroidBottom} onChange={(e) => setPolaroidBottom(Number(e.target.value))} className="w-full" />
-            </label>
-            {polaroidBottom >= 30 && (
-              <label className="block space-y-1">
-                <span className="font-bold">Frame Note</span>
-                <input type="text" value={caption} onChange={(e) => setCaption(e.target.value)} className="jk-input text-xs" />
-              </label>
-            )}
-            <div className="grid grid-cols-2 gap-2">
-              <label className="flex items-center justify-between font-bold">
-                <span>Frame</span>
-                <input type="color" value={borderColor} onChange={(e) => setBorderColor(e.target.value)} />
-              </label>
-              <label className="flex items-center justify-between font-bold">
-                <span>Matte</span>
-                <input type="color" value={outerBg} onChange={(e) => setOuterBg(e.target.value)} />
-              </label>
-            </div>
-          </aside>
-        </div>
-      )}
-    </div>
-  );
-}
 
 export function ImageWatermarkTool({
   initialFile,

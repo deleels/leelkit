@@ -13,7 +13,7 @@ import { useToolShell } from '../../components/shell/ToolShell';
 import { deriveOutputName, downloadPdfBytes } from './m9-1-shared';
 import { EmptyDropPrompt, FromPdfToolbar, usePdfBytesSource, type LoadedPdfDoc } from './m9-2-shared';
 
-export { PdfToHtmlTool, PdfToTextTool } from './m9-2-text-html';
+export { PdfToTextTool } from './m9-2-text-html';
 
 export function PdfRenderImagesTool({
   mode,

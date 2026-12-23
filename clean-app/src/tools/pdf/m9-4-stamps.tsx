@@ -550,9 +550,3 @@ export function PdfStampTool({ variant, initialFile, onClearInitialFile }: Stamp
     </div>
   );
 }
-
-export const PdfWatermarkTool = (p: Omit<StampToolProps, 'variant'>) => <PdfStampTool variant="watermark" {...p} />;
-export const PdfPageNumbersTool = (p: Omit<StampToolProps, 'variant'>) => <PdfStampTool variant="page-numbers" {...p} />;
-export const PdfHeaderFooterTool = (p: Omit<StampToolProps, 'variant'>) => <PdfStampTool variant="header-footer" {...p} />;
-export const PdfBatesTool = (p: Omit<StampToolProps, 'variant'>) => <PdfStampTool variant="bates" {...p} />;
-export const PdfAddDateTool = (p: Omit<StampToolProps, 'variant'>) => <PdfStampTool variant="add-date" {...p} />;

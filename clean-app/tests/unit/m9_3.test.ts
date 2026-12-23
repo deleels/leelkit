@@ -12,25 +12,14 @@ installNodeCodecs();
 import TOOLS from '../../src/tools/pdf/batch-m9-3';
 import m93Locale from '../../src/i18n/tools/m9_3.json';
 import {
-  addPdfAttachment,
-  analyzePdfSize,
   changePdfPassword,
-  comparePdfText,
   compressPdf,
   extractPdfPagesText,
-  computePixelDiffImageData,
   createSampleEncryptedPdf,
   createSamplePdf,
   formatBytes,
-  inspectPdfAttachments,
-  inspectPdfColorSpaces,
-  inspectPdfDimensions,
-  inspectPdfFonts,
   inspectPdfMetadata,
-  inspectPdfOverview,
-  inspectPdfStructure,
   inspectPdfVersion,
-  inspectPdfWords,
   PdfPasswordError,
   protectPdf,
   removePdfMetadata,
@@ -41,25 +30,12 @@ import {
 import { createSolidSamplePngBytes } from '../../src/engines/pdf-convert';
 
 const EXPECTED_SLUGS = [
-  'pdf-attachments',
   'pdf-change-password',
-  'pdf-color-space',
-  'pdf-compare',
   'pdf-compress',
-  'pdf-fonts',
-  'pdf-inspector',
-  'pdf-page-counter',
-  'pdf-page-dimensions',
-  'pdf-presentation',
   'pdf-protect',
   'pdf-remove-metadata',
   'pdf-restrict',
-  'pdf-size-analyzer',
-  'pdf-structure',
-  'pdf-unlock',
-  'pdf-version',
-  'pdf-viewer',
-  'pdf-word-counter'
+  'pdf-unlock'
 ] as const;
 
 const mockRasterizer: PageRasterizer = async (page) => {
@@ -73,8 +49,8 @@ const mockRasterizer: PageRasterizer = async (page) => {
 };
 
 describe('M9.3 catalog and i18n registration', () => {
-  it('registers all 19 exact M9.3 pdf slugs with locale metadata', () => {
-    expect(TOOLS).toHaveLength(19);
+  it('registers all 6 exact M9.3 pdf slugs with locale metadata', () => {
+    expect(TOOLS).toHaveLength(6);
     const slugs = TOOLS.map((t) => t.slug).sort();
     expect(slugs).toEqual([...EXPECTED_SLUGS].sort());
 
@@ -273,7 +249,7 @@ describe('pdf-inspect-crypto engine', () => {
     expect(Array.from(undoPngPredictor(encoded, 3, 2)!)).toEqual([10, 20, 30, 15, 25, 35, 11, 21, 31, 17, 27, 37]);
   });
 
-  it('strips Info dictionary & XMP metadata and manages embedded attachments', async () => {
+  it('strips Info dictionary & XMP metadata', async () => {
     const sample = await createSamplePdf('metadata');
     const before = await inspectPdfMetadata(sample);
     expect(before.title).toContain('LeelKit');
@@ -286,67 +262,5 @@ describe('pdf-inspect-crypto engine', () => {
     expect(stripped.after.author).toBe('');
     expect(stripped.after.hasXmpMetadata).toBe(false);
     expect(stripped.after.infoEntryCount).toBe(0);
-
-    const initialAttach = await inspectPdfAttachments(sample);
-    expect(initialAttach).toHaveLength(1);
-    expect(initialAttach[0].name).toBe('manifest-sample.json');
-
-    const extraBytes = new TextEncoder().encode('col1,col2\n1,2\n');
-    const updatedPdf = await addPdfAttachment(sample, 'metrics.csv', extraBytes, {
-      mimeType: 'text/csv',
-      description: 'Metrics table'
-    });
-    const afterAttach = await inspectPdfAttachments(updatedPdf);
-    expect(afterAttach.map((a) => a.name).sort()).toEqual(['manifest-sample.json', 'metrics.csv']);
-    const csvItem = afterAttach.find((a) => a.name === 'metrics.csv')!;
-    expect(new TextDecoder().decode(csvItem.bytes)).toBe('col1,col2\n1,2\n');
-  });
-
-  it('inspects version, dimensions, fonts, color spaces, size, structure, words, and diffs', async () => {
-    const report = await createSamplePdf('report');
-    const modified = await createSamplePdf('modified');
-
-    const overview = await inspectPdfOverview(report, 'report.pdf');
-    expect(overview.fileName).toBe('report.pdf');
-    expect(overview.version.hasEofMarker).toBe(true);
-    expect(overview.dimensions).toHaveLength(2);
-    expect(overview.dimensions[0].paperFormat).toBe('A4');
-    expect(overview.dimensions[0].orientation).toBe('Portrait');
-    expect(overview.dimensions[1].paperFormat).toBe('US Letter');
-    expect(overview.dimensions[1].orientation).toBe('Landscape');
-
-    expect(overview.fonts.length).toBeGreaterThanOrEqual(3);
-    expect(overview.colorSpaces.some((c) => c.colorSpace === 'DeviceRGB')).toBe(true);
-    expect(overview.sizeAnalysis.totalFileBytes).toBe(report.byteLength);
-    expect(overview.sizeAnalysis.categories.length).toBeGreaterThan(0);
-    expect(overview.structure.pageCount).toBe(2);
-    expect(overview.structure.hasEmbeddedFiles).toBe(true);
-    expect(overview.structure.hasXmpMetadata).toBe(true);
-
-    const words = await inspectPdfWords(report);
-    expect(words.pageCount).toBe(2);
-    expect(words.totalWords).toBeGreaterThan(20);
-    expect(words.fullText).toContain('LEELKIT ENGINEERING REPORT');
-
-    const textDiff = await comparePdfText(report, modified);
-    expect(textDiff.leftPages).toBe(2);
-    expect(textDiff.rightPages).toBe(2);
-    expect(textDiff.addedLines).toBeGreaterThan(0);
-    expect(textDiff.patch).toContain('--- left.pdf.txt');
-
-    // Pixel diff engine check
-    const pxA = new Uint8ClampedArray([255, 255, 255, 255, 10, 10, 10, 255]);
-    const pxB = new Uint8ClampedArray([255, 255, 255, 255, 240, 240, 240, 255]);
-    const pxDiff = computePixelDiffImageData(pxA, pxB, 2, 1, 18);
-    expect(pxDiff.totalPixels).toBe(2);
-    expect(pxDiff.changedPixels).toBe(1);
-    expect(pxDiff.diffPercent).toBe(50);
-
-    // Individual inspectors consistency
-    expect((await inspectPdfDimensions(report))).toEqual(overview.dimensions);
-    expect((await inspectPdfFonts(report))).toEqual(overview.fonts);
-    expect((await inspectPdfColorSpaces(report))).toEqual(overview.colorSpaces);
-    expect((await analyzePdfSize(report)).objectCount).toBe(overview.sizeAnalysis.objectCount);
-    expect((await inspectPdfStructure(report)).objectCount).toBe(overview.structure.objectCount);
   });
 });

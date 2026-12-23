@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-test('M1.1 boots LeelKit offline with zero external requests and sandboxed playground', async ({
+test('M1.1 boots LeelKit offline with zero external requests', async ({
   page,
   context
 }) => {
@@ -31,40 +31,7 @@ test('M1.1 boots LeelKit offline with zero external requests and sandboxed playg
     }
   });
 
-  // 2. Sandboxed playground.html postMessage check (online: Chrome does not route
-  //    sandboxed iframes without allow-same-origin through the service worker)
-  await page.evaluate(() => {
-    return new Promise<void>((resolve) => {
-      const iframe = document.createElement('iframe');
-      iframe.id = 'pg';
-      iframe.setAttribute('sandbox', 'allow-scripts');
-      iframe.src = '/playground.html';
-      iframe.style.width = '400px';
-      iframe.style.height = '160px';
-
-      const onMsg = (ev: MessageEvent) => {
-        if (ev.data?.type === 'leelkit-playground-ready') {
-          window.removeEventListener('message', onMsg);
-          iframe.contentWindow?.postMessage(
-            {
-              type: 'leelkit-preview',
-              html:
-                '<div id="out"></div><script>var isolated = window.origin === "null"; try { void parent.document.title; isolated = false; } catch (e) {} document.getElementById("out").textContent = isolated ? "sandbox-ok" : "leak";</script>'
-            },
-            '*'
-          );
-          resolve();
-        }
-      };
-      window.addEventListener('message', onMsg);
-      document.body.appendChild(iframe);
-    });
-  });
-
-  const frame = page.frameLocator('#pg');
-  await expect(frame.locator('#out')).toHaveText('sandbox-ok');
-
-  // 3. Offline reload verification
+  // 2. Offline reload verification
   await context.setOffline(true);
   const offlineRes = await page.reload();
   expect(offlineRes?.status()).toBe(200);

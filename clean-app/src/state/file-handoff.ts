@@ -278,148 +278,40 @@ export interface SuggestedRouteMatch {
   registered: boolean;
 }
 
-const FALLBACK_RECOMMENDATIONS: Record<DetectedFileKind, Array<{ slug: string; category: string; reason: string }>> = {
+const FALLBACK_RECOMMENDATIONS: Partial<
+  Record<DetectedFileKind, Array<{ slug: string; category: string; reason: string }>>
+> = {
   pdf: [
-    { slug: 'pdf-viewer', category: 'pdf', reason: 'Inspect & read PDF' },
+    { slug: 'pdf-compress', category: 'pdf', reason: 'Compress PDF' },
     { slug: 'pdf-merge', category: 'pdf', reason: 'Merge PDFs' },
     { slug: 'pdf-split', category: 'pdf', reason: 'Split PDF pages' },
-    { slug: 'pdf-compress', category: 'pdf', reason: 'Compress PDF' },
-    { slug: 'pdf-to-text', category: 'pdf', reason: 'Extract text from PDF' }
+    { slug: 'pdf-editor', category: 'pdf', reason: 'Edit PDF' },
+    { slug: 'pdf-sign', category: 'pdf', reason: 'Sign PDF' },
+    { slug: 'pdf-to-images', category: 'pdf', reason: 'Convert PDF pages to images' }
   ],
   png: [
     { slug: 'image-compress', category: 'images', reason: 'Compress PNG' },
     { slug: 'image-resize', category: 'images', reason: 'Resize image' },
     { slug: 'png-to-jpg', category: 'images', reason: 'Convert PNG to JPG' },
-    { slug: 'png-to-webp', category: 'images', reason: 'Convert PNG to WebP' },
-    { slug: 'image-metadata', category: 'images', reason: 'Inspect image metadata' }
+    { slug: 'images-to-pdf', category: 'pdf', reason: 'Convert image to PDF' }
   ],
   jpeg: [
     { slug: 'image-compress', category: 'images', reason: 'Compress JPEG' },
     { slug: 'jpg-to-png', category: 'images', reason: 'Convert JPG to PNG' },
-    { slug: 'jpg-to-webp', category: 'images', reason: 'Convert JPG to WebP' },
-    { slug: 'exif-viewer', category: 'security', reason: 'View EXIF metadata' },
-    { slug: 'exif-remover', category: 'security', reason: 'Strip EXIF metadata' }
-  ],
-  gif: [
-    { slug: 'gif-frames', category: 'media', reason: 'Extract GIF frames' },
-    { slug: 'gif-to-png', category: 'images', reason: 'Convert GIF to PNG' },
-    { slug: 'image-resize', category: 'images', reason: 'Resize GIF' }
+    { slug: 'images-to-pdf', category: 'pdf', reason: 'Convert image to PDF' },
+    { slug: 'remove-metadata', category: 'images', reason: 'Remove EXIF metadata' }
   ],
   webp: [
     { slug: 'webp-to-png', category: 'images', reason: 'Convert WebP to PNG' },
     { slug: 'webp-to-jpg', category: 'images', reason: 'Convert WebP to JPG' },
     { slug: 'image-compress', category: 'images', reason: 'Compress WebP' }
   ],
-  svg: [
-    { slug: 'svg-optimizer', category: 'design', reason: 'Optimize SVG' },
-    { slug: 'svg-to-png', category: 'design', reason: 'Render SVG to PNG' },
-    { slug: 'svg-inspector', category: 'design', reason: 'Inspect SVG markup' }
-  ],
   avif: [
     { slug: 'avif-to-png', category: 'images', reason: 'Convert AVIF to PNG' },
     { slug: 'avif-to-jpg', category: 'images', reason: 'Convert AVIF to JPG' }
   ],
-  bmp: [
-    { slug: 'bmp-to-png', category: 'images', reason: 'Convert BMP to PNG' },
-    { slug: 'image-convert', category: 'images', reason: 'Convert image format' }
-  ],
-  ico: [
-    { slug: 'image-viewer', category: 'images', reason: 'View ICO icon' },
-    { slug: 'image-to-ico', category: 'images', reason: 'Create ICO icons' }
-  ],
-  wav: [
-    { slug: 'audio-inspector', category: 'media', reason: 'Inspect audio metadata' },
-    { slug: 'audio-trimmer', category: 'media', reason: 'Trim audio' },
-    { slug: 'audio-waveform', category: 'media', reason: 'Render waveform' }
-  ],
-  mp3: [
-    { slug: 'audio-inspector', category: 'media', reason: 'Inspect MP3 audio' },
-    { slug: 'audio-trimmer', category: 'media', reason: 'Trim audio' },
-    { slug: 'audio-converter', category: 'media', reason: 'Convert audio' }
-  ],
-  ogg: [
-    { slug: 'audio-inspector', category: 'media', reason: 'Inspect OGG audio' },
-    { slug: 'audio-converter', category: 'media', reason: 'Convert audio' }
-  ],
-  flac: [
-    { slug: 'audio-inspector', category: 'media', reason: 'Inspect FLAC audio' },
-    { slug: 'audio-converter', category: 'media', reason: 'Convert audio' }
-  ],
-  mp4: [
-    { slug: 'video-inspector', category: 'media', reason: 'Inspect MP4 video' },
-    { slug: 'video-to-gif', category: 'media', reason: 'Convert video to GIF' },
-    { slug: 'extract-audio', category: 'media', reason: 'Extract audio track' }
-  ],
-  webm: [
-    { slug: 'video-inspector', category: 'media', reason: 'Inspect WebM video' },
-    { slug: 'video-trim', category: 'media', reason: 'Trim video' }
-  ],
-  zip: [
-    { slug: 'zip-browser', category: 'files', reason: 'Browse ZIP contents' },
-    { slug: 'file-inspector', category: 'files', reason: 'Inspect archive' },
-    { slug: 'file-hash', category: 'security', reason: 'Compute SHA-256 hash' }
-  ],
-  json: [
-    { slug: 'json-formatter', category: 'data', reason: 'Format & inspect JSON' },
-    { slug: 'json-validator', category: 'data', reason: 'Validate JSON' },
-    { slug: 'json-to-csv', category: 'data', reason: 'Convert JSON to CSV' },
-    { slug: 'json-to-typescript', category: 'developer', reason: 'Generate TypeScript types' }
-  ],
-  csv: [
-    { slug: 'csv-studio', category: 'data', reason: 'Open in CSV Studio' },
-    { slug: 'csv-to-json', category: 'data', reason: 'Convert CSV to JSON' },
-    { slug: 'csv-analyzer', category: 'data', reason: 'Analyze CSV columns' }
-  ],
-  tsv: [
-    { slug: 'tsv-to-csv', category: 'data', reason: 'Convert TSV to CSV' },
-    { slug: 'csv-studio', category: 'data', reason: 'Open in CSV Studio' }
-  ],
-  xml: [
-    { slug: 'xml-formatter', category: 'developer', reason: 'Format XML' },
-    { slug: 'xml-validator', category: 'developer', reason: 'Validate XML' }
-  ],
-  yaml: [
-    { slug: 'yaml-formatter', category: 'developer', reason: 'Format YAML' },
-    { slug: 'yaml-json', category: 'developer', reason: 'Convert YAML / JSON' }
-  ],
-  latex: [
-    { slug: 'latex-editor', category: 'text', reason: 'Compile in LaTeX Editor' },
-    { slug: 'word-counter', category: 'text', reason: 'Count words' }
-  ],
-  markdown: [
-    { slug: 'markdown-editor', category: 'text', reason: 'Edit & preview Markdown' },
-    { slug: 'markdown-to-html', category: 'text', reason: 'Convert Markdown to HTML' },
-    { slug: 'markdown-to-pdf', category: 'pdf', reason: 'Export Markdown to PDF' }
-  ],
-  html: [
-    { slug: 'html-formatter', category: 'developer', reason: 'Format HTML' },
-    { slug: 'html-to-markdown', category: 'text', reason: 'Convert HTML to Markdown' },
-    { slug: 'html-playground', category: 'developer', reason: 'Run in HTML Playground' }
-  ],
-  css: [
-    { slug: 'css-formatter', category: 'developer', reason: 'Format CSS' },
-    { slug: 'css-minifier', category: 'developer', reason: 'Minify CSS' }
-  ],
-  js: [
-    { slug: 'javascript-playground', category: 'developer', reason: 'Run in JS Playground' },
-    { slug: 'file-hash', category: 'security', reason: 'Hash file' }
-  ],
-  sql: [
-    { slug: 'sql-formatter', category: 'developer', reason: 'Format SQL query' },
-    { slug: 'sql-minifier', category: 'developer', reason: 'Minify SQL query' }
-  ],
-  text: [
-    { slug: 'text-analyzer', category: 'text', reason: 'Analyze text statistics' },
-    { slug: 'word-counter', category: 'text', reason: 'Count words & characters' },
-    { slug: 'base64', category: 'developer', reason: 'Encode Base64' },
-    { slug: 'hash-generator', category: 'developer', reason: 'Generate text hashes' }
-  ],
-  binary: [
-    { slug: 'hex-viewer', category: 'files', reason: 'Inspect bytes in Hex Viewer' },
-    { slug: 'file-type-detector', category: 'files', reason: 'Detect file signature' },
-    { slug: 'file-hash', category: 'security', reason: 'Compute file hashes' },
-    { slug: 'encrypt-file', category: 'security', reason: 'Encrypt file locally' }
-  ]
+  bmp: [{ slug: 'bmp-to-png', category: 'images', reason: 'Convert BMP to PNG' }],
+  latex: [{ slug: 'latex-editor', category: 'text', reason: 'Compile in LaTeX Editor' }]
 };
 
 export function matchToolsForFile(
@@ -429,7 +321,7 @@ export function matchToolsForFile(
   const registeredBySlug = new Map(tools.map((t) => [t.slug, t]));
   const results: SuggestedRouteMatch[] = [];
   const seen = new Set<string>();
-  const kindRecs = FALLBACK_RECOMMENDATIONS[detected.kind] || FALLBACK_RECOMMENDATIONS.binary;
+  const kindRecs = FALLBACK_RECOMMENDATIONS[detected.kind] ?? [];
 
   // 1. Registered tools from FALLBACK_RECOMMENDATIONS[detected.kind]
   for (const rec of kindRecs) {
@@ -492,7 +384,7 @@ export function matchToolsForFile(
     });
   }
 
-  // 4. Remaining FALLBACK_RECOMMENDATIONS + hex-viewer + file-hash
+  // 4. Remaining FALLBACK_RECOMMENDATIONS
   for (const rec of kindRecs) {
     if (!seen.has(rec.slug)) {
       seen.add(rec.slug);
@@ -501,26 +393,6 @@ export function matchToolsForFile(
         registered: registeredBySlug.has(rec.slug)
       });
     }
-  }
-
-  if (!seen.has('hex-viewer')) {
-    seen.add('hex-viewer');
-    results.push({
-      slug: 'hex-viewer',
-      category: 'files',
-      reason: 'Inspect raw bytes',
-      registered: registeredBySlug.has('hex-viewer')
-    });
-  }
-
-  if (!seen.has('file-hash')) {
-    seen.add('file-hash');
-    results.push({
-      slug: 'file-hash',
-      category: 'security',
-      reason: 'Compute local checksum',
-      registered: registeredBySlug.has('file-hash')
-    });
   }
 
   return results.slice(0, 10);

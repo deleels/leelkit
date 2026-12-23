@@ -52,10 +52,6 @@ const GifReaderCtor: OmggifReaderCtor =
     .GifReader ??
   (omggifModule as unknown as { default: { GifReader: OmggifReaderCtor } }).default.GifReader;
 
-export type ImageOutputFormat = 'png' | 'jpg' | 'webp' | 'avif' | 'ico' | 'gif';
-
-export const ICO_DEFAULT_SIZES = [16, 32, 48, 256] as const;
-
 export interface ImageHeaderInfo {
   format: string;
   mime: string;
@@ -77,34 +73,6 @@ export interface ResizeCalcOptions {
   height?: number;
   percent?: number;
   keepAspect?: boolean;
-}
-
-export interface SplitGridTile {
-  index: number;
-  row: number;
-  col: number;
-  x: number;
-  y: number;
-  width: number;
-  height: number;
-  filename: string;
-}
-
-export interface SpriteSheetPlacement {
-  index: number;
-  name: string;
-  x: number;
-  y: number;
-  width: number;
-  height: number;
-}
-
-export interface SpriteSheetLayoutResult {
-  width: number;
-  height: number;
-  placements: SpriteSheetPlacement[];
-  cssText: string;
-  jsonText: string;
 }
 
 export interface CanvasTransformOptions {
@@ -136,30 +104,6 @@ export interface GifEncodeOptions {
   repeat?: number; // 0 = forever, -1 = once, >0 = N times
   maxColors?: number; // 2..256
   transparent?: boolean;
-}
-
-export interface DecodedGifFrame {
-  index: number;
-  width: number;
-  height: number;
-  delayMs: number;
-  rgba: Uint8ClampedArray;
-}
-
-export interface DecodedGifResult {
-  width: number;
-  height: number;
-  loopCount: number;
-  frames: DecodedGifFrame[];
-}
-
-export interface Base64Outputs {
-  rawBase64: string;
-  dataUrl: string;
-  cssUrl: string;
-  htmlImg: string;
-  byteLength: number;
-  base64Length: number;
 }
 
 export interface ParsedIcoEntry {
@@ -245,48 +189,6 @@ export function replaceFileExtension(name: string, nextExt: string): string {
   const cleanExt = nextExt.replace(/^\./, '');
   const stem = (name || 'image').replace(/\.[^/.]+$/, '') || 'image';
   return `${stem}.${cleanExt}`;
-}
-
-export function uint8ToBase64(bytes: Uint8Array): string {
-  if (bytes.length === 0) return '';
-  let binary = '';
-  const chunkSize = 0x8000;
-  for (let i = 0; i < bytes.length; i += chunkSize) {
-    const sub = bytes.subarray(i, Math.min(i + chunkSize, bytes.length));
-    binary += String.fromCharCode(...sub);
-  }
-  return btoa(binary);
-}
-
-export function base64ToUint8(b64: string): Uint8Array {
-  const clean = b64.replace(/^data:[^;]+;base64,/, '').replace(/\s+/g, '');
-  const binary = atob(clean);
-  const out = new Uint8Array(binary.length);
-  for (let i = 0; i < binary.length; i++) {
-    out[i] = binary.charCodeAt(i);
-  }
-  return out;
-}
-
-export function buildBase64Outputs(
-  bytes: Uint8Array,
-  mime: string,
-  altText = 'Embedded image'
-): Base64Outputs {
-  const rawBase64 = uint8ToBase64(bytes);
-  const safeMime = mime || 'image/png';
-  const dataUrl = `data:${safeMime};base64,${rawBase64}`;
-  const cssUrl = `background-image: url("${dataUrl}");`;
-  const escapedAlt = altText.replace(/"/g, '&quot;');
-  const htmlImg = `<img src="${dataUrl}" alt="${escapedAlt}" />`;
-  return {
-    rawBase64,
-    dataUrl,
-    cssUrl,
-    htmlImg,
-    byteLength: bytes.length,
-    base64Length: rawBase64.length
-  };
 }
 
 function readUint16LE(bytes: Uint8Array, off: number): number {
@@ -682,43 +584,6 @@ export function decodeBmpToRgba(bytes: Uint8Array): { width: number; height: num
   return { width, height, rgba };
 }
 
-export function encodeIcoFromPngEntries(
-  entries: ReadonlyArray<{ width: number; height: number; pngBytes: Uint8Array }>
-): Uint8Array {
-  if (entries.length === 0) {
-    throw new Error('At least one PNG entry is required to build an ICO file');
-  }
-  const dirHeaderSize = 6 + entries.length * 16;
-  const totalPayload = entries.reduce((sum, e) => sum + e.pngBytes.length, 0);
-  const out = new Uint8Array(dirHeaderSize + totalPayload);
-  const view = new DataView(out.buffer);
-
-  // ICONDIR header
-  view.setUint16(0, 0, true); // reserved
-  view.setUint16(2, 1, true); // type 1 = ICO
-  view.setUint16(4, entries.length, true);
-
-  let dataOffset = dirHeaderSize;
-  for (let i = 0; i < entries.length; i++) {
-    const entry = entries[i];
-    const headerOff = 6 + i * 16;
-    const w = Math.max(1, Math.min(256, Math.round(entry.width)));
-    const h = Math.max(1, Math.min(256, Math.round(entry.height)));
-    out[headerOff] = w >= 256 ? 0 : w;
-    out[headerOff + 1] = h >= 256 ? 0 : h;
-    out[headerOff + 2] = 0; // color palette count (0 = >=256 colors)
-    out[headerOff + 3] = 0; // reserved
-    view.setUint16(headerOff + 4, 1, true); // color planes
-    view.setUint16(headerOff + 6, 32, true); // bits per pixel
-    view.setUint32(headerOff + 8, entry.pngBytes.length, true);
-    view.setUint32(headerOff + 12, dataOffset, true);
-
-    out.set(entry.pngBytes, dataOffset);
-    dataOffset += entry.pngBytes.length;
-  }
-  return out;
-}
-
 export function parseIcoHeader(bytes: Uint8Array): ParsedIcoEntry[] {
   if (bytes.length < 6) return [];
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
@@ -825,70 +690,6 @@ export function encodeAnimatedGif(
   return gif.bytes();
 }
 
-export function decodeGifFrames(gifBytes: Uint8Array): DecodedGifResult {
-  const reader = new GifReaderCtor(gifBytes);
-  const width = reader.width;
-  const height = reader.height;
-  const numFrames = reader.numFrames();
-  const loopCount = reader.loopCount() ?? 0;
-  const frames: DecodedGifFrame[] = [];
-
-  const canvasPixels = new Uint8ClampedArray(width * height * 4);
-  let previousSnapshot: Uint8ClampedArray | null = null;
-
-  for (let i = 0; i < numFrames; i++) {
-    const info = reader.frameInfo(i);
-    if (info.disposal === 3) {
-      previousSnapshot = new Uint8ClampedArray(canvasPixels);
-    }
-    const frameBlit = new Uint8Array(width * height * 4);
-    reader.decodeAndBlitFrameRGBA(i, frameBlit);
-
-    for (let y = 0; y < info.height; y++) {
-      for (let x = 0; x < info.width; x++) {
-        const px = info.x + x;
-        const py = info.y + y;
-        if (px < 0 || py < 0 || px >= width || py >= height) continue;
-        const idx = (py * width + px) * 4;
-        const a = frameBlit[idx + 3];
-        if (a > 0) {
-          canvasPixels[idx] = frameBlit[idx];
-          canvasPixels[idx + 1] = frameBlit[idx + 1];
-          canvasPixels[idx + 2] = frameBlit[idx + 2];
-          canvasPixels[idx + 3] = a;
-        }
-      }
-    }
-
-    frames.push({
-      index: i,
-      width,
-      height,
-      delayMs: Math.max(20, (info.delay || 10) * 10),
-      rgba: new Uint8ClampedArray(canvasPixels)
-    });
-
-    if (info.disposal === 2) {
-      for (let y = 0; y < info.height; y++) {
-        for (let x = 0; x < info.width; x++) {
-          const px = info.x + x;
-          const py = info.y + y;
-          if (px < 0 || py < 0 || px >= width || py >= height) continue;
-          const idx = (py * width + px) * 4;
-          canvasPixels[idx] = 0;
-          canvasPixels[idx + 1] = 0;
-          canvasPixels[idx + 2] = 0;
-          canvasPixels[idx + 3] = 0;
-        }
-      }
-    } else if (info.disposal === 3 && previousSnapshot) {
-      canvasPixels.set(previousSnapshot);
-    }
-  }
-
-  return { width, height, loopCount, frames };
-}
-
 export function createImagesZip(
   entries: ReadonlyArray<{ path: string; data: Uint8Array }>,
   level: 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 = 6
@@ -964,136 +765,6 @@ export function computeResizeDimensions(
       }
       return { width: reqW, height: reqH };
   }
-}
-
-export function computeSplitGrid(
-  width: number,
-  height: number,
-  rows: number,
-  cols: number,
-  stem = 'tile',
-  ext = 'png'
-): SplitGridTile[] {
-  const rCount = Math.max(1, Math.min(20, Math.round(rows)));
-  const cCount = Math.max(1, Math.min(20, Math.round(cols)));
-  const W = Math.max(1, Math.round(width));
-  const H = Math.max(1, Math.round(height));
-  const tiles: SplitGridTile[] = [];
-  let idx = 0;
-
-  for (let r = 0; r < rCount; r++) {
-    const y0 = Math.round((r * H) / rCount);
-    const y1 = Math.round(((r + 1) * H) / rCount);
-    for (let c = 0; c < cCount; c++) {
-      const x0 = Math.round((c * W) / cCount);
-      const x1 = Math.round(((c + 1) * W) / cCount);
-      const tw = Math.max(1, x1 - x0);
-      const th = Math.max(1, y1 - y0);
-      tiles.push({
-        index: idx++,
-        row: r + 1,
-        col: c + 1,
-        x: x0,
-        y: y0,
-        width: tw,
-        height: th,
-        filename: `${stem}_r${r + 1}_c${c + 1}.${ext}`
-      });
-    }
-  }
-  return tiles;
-}
-
-export function computeSpriteSheetLayout(
-  items: ReadonlyArray<{ name: string; width: number; height: number }>,
-  options: { mode: 'horizontal' | 'vertical' | 'grid'; columns?: number; padding?: number }
-): SpriteSheetLayoutResult {
-  const pad = Math.max(0, Math.round(options.padding ?? 0));
-  if (items.length === 0) {
-    return { width: 0, height: 0, placements: [], cssText: '', jsonText: '[]' };
-  }
-
-  const placements: SpriteSheetPlacement[] = [];
-  let totalWidth = 0;
-  let totalHeight = 0;
-
-  if (options.mode === 'horizontal') {
-    let cursorX = pad;
-    let maxH = 0;
-    for (let i = 0; i < items.length; i++) {
-      const it = items[i];
-      placements.push({ index: i, name: it.name, x: cursorX, y: pad, width: it.width, height: it.height });
-      cursorX += it.width + pad;
-      if (it.height > maxH) maxH = it.height;
-    }
-    totalWidth = Math.max(1, cursorX);
-    totalHeight = Math.max(1, maxH + pad * 2);
-  } else if (options.mode === 'vertical') {
-    let cursorY = pad;
-    let maxW = 0;
-    for (let i = 0; i < items.length; i++) {
-      const it = items[i];
-      placements.push({ index: i, name: it.name, x: pad, y: cursorY, width: it.width, height: it.height });
-      cursorY += it.height + pad;
-      if (it.width > maxW) maxW = it.width;
-    }
-    totalWidth = Math.max(1, maxW + pad * 2);
-    totalHeight = Math.max(1, cursorY);
-  } else {
-    const cols = Math.max(1, Math.round(options.columns ?? Math.ceil(Math.sqrt(items.length))));
-    const rows = Math.ceil(items.length / cols);
-    const colWidths = new Array<number>(cols).fill(0);
-    const rowHeights = new Array<number>(rows).fill(0);
-
-    for (let i = 0; i < items.length; i++) {
-      const c = i % cols;
-      const r = Math.floor(i / cols);
-      if (items[i].width > colWidths[c]) colWidths[c] = items[i].width;
-      if (items[i].height > rowHeights[r]) rowHeights[r] = items[i].height;
-    }
-
-    const colOffsets = new Array<number>(cols).fill(pad);
-    for (let c = 1; c < cols; c++) {
-      colOffsets[c] = colOffsets[c - 1] + colWidths[c - 1] + pad;
-    }
-    const rowOffsets = new Array<number>(rows).fill(pad);
-    for (let r = 1; r < rows; r++) {
-      rowOffsets[r] = rowOffsets[r - 1] + rowHeights[r - 1] + pad;
-    }
-
-    for (let i = 0; i < items.length; i++) {
-      const c = i % cols;
-      const r = Math.floor(i / cols);
-      placements.push({
-        index: i,
-        name: items[i].name,
-        x: colOffsets[c],
-        y: rowOffsets[r],
-        width: items[i].width,
-        height: items[i].height
-      });
-    }
-    totalWidth = Math.max(1, colOffsets[cols - 1] + colWidths[cols - 1] + pad);
-    totalHeight = Math.max(1, rowOffsets[rows - 1] + rowHeights[rows - 1] + pad);
-  }
-
-  const cssLines = [
-    `.sprite { background-image: url("sprite-sheet.png"); background-repeat: no-repeat; display: inline-block; }`
-  ];
-  for (const p of placements) {
-    const cls = p.name.replace(/\.[^.]+$/, '').replace(/[^a-zA-Z0-9_-]+/g, '-').toLowerCase() || `item-${p.index}`;
-    cssLines.push(
-      `.sprite-${cls} { width: ${p.width}px; height: ${p.height}px; background-position: -${p.x}px -${p.y}px; }`
-    );
-  }
-
-  return {
-    width: totalWidth,
-    height: totalHeight,
-    placements,
-    cssText: cssLines.join('\n'),
-    jsonText: JSON.stringify({ width: totalWidth, height: totalHeight, frames: placements }, null, 2)
-  };
 }
 
 // Browser Canvas operations
@@ -1299,52 +970,6 @@ export async function encodeCanvasToFormat(
   });
   const bytes = new Uint8Array(await pngBlob.arrayBuffer());
   return { bytes, mime: 'image/png', actualFormat: 'png' };
-}
-
-export async function buildMultiSizeIcoFromCanvas(
-  source: HTMLCanvasElement,
-  sizes: ReadonlyArray<number> = ICO_DEFAULT_SIZES
-): Promise<{
-  bytes: Uint8Array;
-  previews: Array<{ size: number; dataUrl: string; byteLength: number }>;
-}> {
-  const validSizes = [...new Set(sizes.map((s) => Math.max(8, Math.min(256, Math.round(s)))))].sort(
-    (a, b) => a - b
-  );
-  const entries: Array<{ width: number; height: number; pngBytes: Uint8Array }> = [];
-  const previews: Array<{ size: number; dataUrl: string; byteLength: number }> = [];
-
-  for (const size of validSizes) {
-    const c = document.createElement('canvas');
-    c.width = size;
-    c.height = size;
-    const ctx = c.getContext('2d');
-    if (ctx) {
-      ctx.imageSmoothingEnabled = true;
-      ctx.imageSmoothingQuality = 'high';
-      const scale = Math.min(size / source.width, size / source.height);
-      const dw = Math.max(1, Math.round(source.width * scale));
-      const dh = Math.max(1, Math.round(source.height * scale));
-      const dx = Math.round((size - dw) / 2);
-      const dy = Math.round((size - dh) / 2);
-      ctx.drawImage(source, dx, dy, dw, dh);
-    }
-    const blob = await new Promise<Blob>((resolve) => {
-      c.toBlob((b) => resolve(b ?? new Blob()), 'image/png');
-    });
-    const pngBytes = new Uint8Array(await blob.arrayBuffer());
-    entries.push({ width: size, height: size, pngBytes });
-    previews.push({
-      size,
-      dataUrl: c.toDataURL('image/png'),
-      byteLength: pngBytes.length
-    });
-  }
-
-  return {
-    bytes: encodeIcoFromPngEntries(entries),
-    previews
-  };
 }
 
 export function generateSampleCanvas(
