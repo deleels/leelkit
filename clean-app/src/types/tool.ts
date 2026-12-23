@@ -1,6 +1,6 @@
 import type { ComponentType } from 'react';
 
-export type CategoryId = 'images' | 'pdf' | 'text';
+export type CategoryId = 'images' | 'pdf';
 
 export type LocaleCode = 'en' | 'id';
 

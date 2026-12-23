@@ -4,11 +4,11 @@ import { extractPdfTextAndHtml, type PdfTextHtmlExtraction } from '../../engines
 import { useToolShell } from '../../components/shell/ToolShell';
 import { deriveOutputName, downloadPdfBytes } from './m9-1-shared';
 import {
-  EmptyDropPrompt,
   FromPdfToolbar,
   usePdfBytesSource,
   type LoadedPdfDoc
 } from './m9-2-shared';
+import { tx } from '../../i18n/ui';
 
 function PdfTextHtmlTool({
   mode,
@@ -37,8 +37,8 @@ function PdfTextHtmlTool({
       setResult(extracted);
       setStatusText(
         mode === 'html'
-          ? `Reconstructed semantic HTML (${extracted.pages.length} page(s))`
-          : `Extracted ${extracted.totalWords} words across ${extracted.pages.length} page(s)`
+          ? tx('Reconstructed semantic HTML ({length} page(s))', { length: extracted.pages.length })
+          : tx('Extracted {totalWords} words across {length} page(s)', { totalWords: extracted.totalWords, length: extracted.pages.length })
       );
     },
     [mode, setStatusText]
@@ -61,7 +61,7 @@ function PdfTextHtmlTool({
     try {
       await runExtract(source.doc, pageRange, includePageMarkers, docTitle);
     } catch (err) {
-      source.setError(err instanceof Error ? err.message : 'Extraction failed.');
+      source.setError(err instanceof Error ? err.message : tx('Extraction failed.'));
     } finally {
       source.setLoading(false);
     }
@@ -74,7 +74,7 @@ function PdfTextHtmlTool({
     await navigator.clipboard.writeText(payload);
     setCopied(true);
     setTimeout(() => setCopied(false), 1800);
-    setStatusText(`Copied ${mode === 'html' ? 'HTML' : 'text'} to clipboard`);
+    setStatusText(tx('Copied {v1} to clipboard', { v1: mode === 'html' ? 'HTML' : 'text' }));
   };
 
   const handleDownload = () => {
@@ -87,7 +87,7 @@ function PdfTextHtmlTool({
   };
 
   return (
-    <div className="max-w-5xl mx-auto space-y-4">
+    <div className="space-y-4">
       <FromPdfToolbar
         doc={source.doc}
         loading={source.loading}
@@ -100,67 +100,55 @@ function PdfTextHtmlTool({
               <button
                 type="button"
                 onClick={() => void handleCopy()}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-white/75 text-[#111111] jk-tactile-sm cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-[0.8125rem] font-semibold bg-white text-[var(--ink)] jk-tactile-sm cursor-pointer"
                 style={{ borderRadius: 'var(--radius-sm)' }}
               >
                 {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
-                <span>{copied ? 'Copied' : mode === 'html' ? 'Copy HTML' : 'Copy Text'}</span>
+                <span>{copied ? tx('Copied') : mode === 'html' ? tx('Copy HTML') : tx('Copy Text')}</span>
               </button>
               <button
                 type="button"
                 onClick={handleDownload}
-                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-extrabold bg-[var(--accent-danger)] text-[#111111] jk-tactile-sm cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-[0.8125rem] font-semibold bg-[var(--accent)] text-white jk-tactile-sm cursor-pointer"
                 style={{ borderRadius: 'var(--radius-sm)' }}
               >
                 <Download className="w-3.5 h-3.5" />
-                <span>{mode === 'html' ? 'Download .html' : 'Download .txt'}</span>
+                <span>{mode === 'html' ? tx('Download .html') : tx('Download .txt')}</span>
               </button>
             </>
           )
         }
       />
 
-      {!source.doc ? (
-        <EmptyDropPrompt
-          title={
-            mode === 'html'
-              ? 'Drop a PDF to reconstruct semantic headings, paragraphs, and lists as HTML'
-              : 'Drop a PDF to extract clean reading-order plain text'
-          }
-          subtitle="Runs 100% locally in your browser with DOMPurify sanitization."
-          sampleLabel="Load Sample PDF"
-          onPickFile={(f) => void source.loadFile(f)}
-          onLoadSample={() => void source.loadSample()}
-        />
-      ) : (
+      {source.doc && (
         <>
           <div className="p-4 jk-surface flex flex-wrap items-end gap-3">
             {mode === 'html' && (
-              <label className="space-y-1 text-xs font-bold flex-1 min-w-[180px]">
-                <span className="block text-xs text-[var(--ink-muted)]">HTML Document Title</span>
+              <label className="space-y-1 text-xs font-medium flex-1 min-w-[180px]">
+                <span className="block text-xs text-[var(--ink-muted)]">{tx('HTML Document Title')}</span>
                 <input type="text" value={docTitle} onChange={(e) => setDocTitle(e.target.value)} className="jk-input text-xs" />
               </label>
             )}
 
-            <label className="space-y-1 text-xs font-bold flex-1 min-w-[140px]">
-              <span className="block text-xs text-[var(--ink-muted)]">Pages (blank = all)</span>
+            <label className="space-y-1 text-xs font-medium flex-1 min-w-[140px]">
+              <span className="block text-xs text-[var(--ink-muted)]">{tx('Pages (blank = all)')}</span>
               <input
                 type="text"
                 value={pageRange}
                 onChange={(e) => setPageRange(e.target.value)}
                 placeholder="e.g. 1-3"
-                className="jk-input font-mono-jk text-xs"
+                className="jk-input text-xs"
               />
             </label>
 
             {mode === 'text' && (
-              <label className="inline-flex items-center gap-2 px-3 py-2 text-xs font-bold bg-[var(--bg-subtle)] border border-[var(--line-strong)] rounded cursor-pointer">
+              <label className="inline-flex items-center gap-2 px-3 py-2 text-xs font-medium bg-[var(--bg-subtle)] border border-[var(--line-strong)] rounded cursor-pointer">
                 <input
                   type="checkbox"
                   checked={includePageMarkers}
                   onChange={(e) => setIncludePageMarkers(e.target.checked)}
                 />
-                <span>Include page markers</span>
+                <span>{tx('Include page markers')}</span>
               </label>
             )}
 
@@ -168,11 +156,11 @@ function PdfTextHtmlTool({
               type="button"
               onClick={() => void handleRerun()}
               disabled={source.loading}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-extrabold bg-white/75 text-[#111111] jk-tactile-sm cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-[0.8125rem] font-semibold bg-white text-[var(--ink)] jk-tactile-sm cursor-pointer"
               style={{ borderRadius: 'var(--radius-sm)' }}
             >
               {mode === 'html' ? <FileCode2 className="w-3.5 h-3.5" /> : <FileText className="w-3.5 h-3.5" />}
-              <span>{mode === 'html' ? 'Rebuild HTML' : 'Extract Text'}</span>
+              <span>{mode === 'html' ? tx('Rebuild HTML') : tx('Extract Text')}</span>
             </button>
           </div>
 
@@ -180,7 +168,7 @@ function PdfTextHtmlTool({
             <div className="p-4 jk-surface space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span data-testid={mode === 'html' ? 'pdf-html-stats' : 'pdf-text-stats'} className="jk-pill bg-[var(--bg-subtle)]">
-                  {result.pages.length} page(s) · {result.totalWords} words · {payload.length} chars
+                  {result.pages.length} {tx('page(s) ·')} {result.totalWords} {tx('words ·')} {payload.length} {tx('chars')}
                 </span>
                 <div className="inline-flex border border-[var(--line-strong)] rounded overflow-hidden">
                   {(['primary', 'secondary'] as const).map((m) => (
@@ -188,15 +176,15 @@ function PdfTextHtmlTool({
                       key={m}
                       type="button"
                       onClick={() => setViewMode(m)}
-                      className={`px-3 py-1 text-xs font-extrabold cursor-pointer ${ viewMode === m ? 'bg-[var(--ink)] text-white' : 'bg-[var(--surface)]' }`}
+                      className={`px-3 py-1 text-xs font-semibold cursor-pointer ${ viewMode === m ? 'bg-[var(--accent-soft)] text-[var(--accent-hover)] border-[var(--accent)]' : 'bg-[var(--surface)]' }`}
                     >
                       {mode === 'html'
                         ? m === 'primary'
-                          ? 'Rendered Preview'
-                          : 'HTML Source'
+                          ? tx('Rendered Preview')
+                          : tx('HTML Source')
                         : m === 'primary'
-                          ? 'Combined Text'
-                          : 'By Page'}
+                          ? tx('Combined Text')
+                          : tx('By Page')}
                     </button>
                   ))}
                 </div>
@@ -205,19 +193,19 @@ function PdfTextHtmlTool({
               {mode === 'html' && viewMode === 'primary' ? (
                 <div
                   data-testid="pdf-html-preview"
-                  className="p-5 bg-white text-[#111111] border border-[var(--line-strong)] rounded prose max-w-none text-sm leading-relaxed space-y-3"
+                  className="p-5 bg-white text-[var(--ink)] border border-[var(--line-strong)] rounded prose max-w-none text-sm leading-relaxed space-y-3"
                   dangerouslySetInnerHTML={{ __html: result.bodyHtml }}
                 />
               ) : mode === 'text' && viewMode === 'secondary' ? (
                 <div className="space-y-3">
                   {result.pages.map((pg) => (
                     <div key={pg.pageNumber} className="p-3 bg-[var(--bg-subtle)] border border-[var(--line-strong)] rounded space-y-1.5">
-                      <div className="flex items-center justify-between font-mono-jk text-xs font-bold">
-                        <span>Page {pg.pageNumber}</span>
-                        <span className="text-[var(--ink-muted)]">{pg.wordCount} words</span>
+                      <div className="flex items-center justify-between text-xs font-medium">
+                        <span>{tx('Page')} {pg.pageNumber}</span>
+                        <span className="text-[var(--ink-muted)]">{pg.wordCount} {tx('words')}</span>
                       </div>
-                      <pre className="whitespace-pre-wrap font-mono-jk text-xs leading-relaxed m-0">
-                        {pg.text || '(No selectable text found on this page)'}
+                      <pre className="whitespace-pre-wrap text-xs leading-relaxed m-0">
+                        {pg.text || tx('(No selectable text found on this page)')}
                       </pre>
                     </div>
                   ))}
@@ -227,8 +215,8 @@ function PdfTextHtmlTool({
                   readOnly
                   value={payload}
                   rows={16}
-                  aria-label={mode === 'html' ? 'Generated HTML source' : 'Extracted plain text'}
-                  className="jk-input font-mono-jk text-xs leading-relaxed"
+                  aria-label={mode === 'html' ? tx('Generated HTML source') : tx('Extracted plain text')}
+                  className="jk-input text-xs leading-relaxed"
                 />
               )}
             </div>

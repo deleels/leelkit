@@ -9,6 +9,8 @@ import {
   triggerDownloadBytes,
   useSingleImageState
 } from './m8-1-shared';
+import { useOfferResult } from '../../state/tool-result';
+import { tx } from '../../i18n/ui';
 
 export type ConvertPreset =
   | 'any'
@@ -64,6 +66,7 @@ export function ImageConvertTool({
     filename: string;
   } | null>(null);
   const [busy, setBusy] = useState(false);
+  useOfferResult(result?.bytes, result?.filename ?? '', result?.mime ?? '');
 
   useEffect(() => {
     setTargetFormat(defaultTargetFormat(preset));
@@ -95,7 +98,7 @@ export function ImageConvertTool({
         };
       });
       setStatusText(
-        `Converted ${image.file.name} → ${filename} (${formatSavingsLabel(image.bytes.length, encoded.bytes.length)})`
+        tx('Converted {name} → {filename} ({v3})', { name: image.file.name, filename, v3: formatSavingsLabel(image.bytes.length, encoded.bytes.length) })
       );
     } finally {
       setBusy(false);
@@ -107,7 +110,7 @@ export function ImageConvertTool({
   }, [runConvert]);
 
   return (
-    <div className="max-w-6xl mx-auto space-y-4">
+    <div className="space-y-4">
       <ImageDropBar
         onFiles={(files) => {
           if (files[0]) void loadFile(files[0]);
@@ -121,27 +124,27 @@ export function ImageConvertTool({
       />
 
       <div className="p-4 jk-surface flex flex-wrap items-center gap-4">
-        <label className="inline-flex items-center gap-2 text-xs font-bold">
-          <span>Output Format:</span>
+        <label className="inline-flex items-center gap-2 text-xs font-medium">
+          <span>{tx('Output Format:')}</span>
           <select
-            aria-label="Output format"
+            aria-label={tx('Output format')}
             value={targetFormat}
             onChange={(e) => setTargetFormat(e.target.value as typeof targetFormat)}
             className="jk-select text-xs"
           >
-            <option value="png">PNG (Lossless)</option>
-            <option value="jpg">JPG (JPEG)</option>
-            <option value="webp">WebP</option>
-            <option value="avif">AVIF</option>
+            <option value="png">{tx('PNG (Lossless)')}</option>
+            <option value="jpg">{tx('JPG (JPEG)')}</option>
+            <option value="webp">{tx('WebP')}</option>
+            <option value="avif">{tx('AVIF')}</option>
           </select>
         </label>
 
         {targetFormat !== 'png' && (
-          <label className="inline-flex items-center gap-2 text-xs font-bold">
-            <span>Quality: {Math.round(quality * 100)}%</span>
+          <label className="inline-flex items-center gap-2 text-xs font-medium">
+            <span>{tx('Quality:')} {Math.round(quality * 100)}%</span>
             <input
               type="range"
-              aria-label="Output quality"
+              aria-label={tx('Output quality')}
               min={0.1}
               max={1}
               step={0.05}
@@ -152,11 +155,11 @@ export function ImageConvertTool({
         )}
 
         {targetFormat === 'jpg' && (
-          <label className="inline-flex items-center gap-2 text-xs font-bold">
-            <span>Transparency Fill:</span>
+          <label className="inline-flex items-center gap-2 text-xs font-medium">
+            <span>{tx('Transparency Fill:')}</span>
             <input
               type="color"
-              aria-label="Background fill color"
+              aria-label={tx('Background fill color')}
               value={bgColor}
               onChange={(e) => setBgColor(e.target.value)}
               className="w-8 h-7 border border-[var(--line)] rounded cursor-pointer"
@@ -168,37 +171,37 @@ export function ImageConvertTool({
           type="button"
           disabled={!image || busy || loading}
           onClick={() => void runConvert()}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-white/75 text-[#111111] jk-tactile-sm cursor-pointer disabled:opacity-45"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-[0.8125rem] font-semibold bg-white text-[var(--ink)] jk-tactile-sm cursor-pointer disabled:opacity-45"
           style={{ borderRadius: 'var(--radius-sm)' }}
         >
           <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
-          <span>{busy ? 'Converting...' : 'Convert'}</span>
+          <span>{busy ? tx('Converting...') : tx('Convert')}</span>
         </button>
 
         {result && (
           <button
             type="button"
             onClick={() => triggerDownloadBytes(result.bytes, result.filename, result.mime)}
-            className="ms-auto inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-extrabold bg-[var(--ink)] text-white jk-tactile-sm cursor-pointer"
+            className="ms-auto inline-flex items-center gap-1.5 px-3.5 py-1.5 text-[0.8125rem] font-semibold bg-[var(--accent)] text-white jk-tactile-sm cursor-pointer"
             style={{ borderRadius: 'var(--radius-sm)' }}
           >
             <Download className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>Download {result.actualFormat.toUpperCase()}</span>
+            <span>{tx('Download')} {result.actualFormat.toUpperCase()}</span>
           </button>
         )}
       </div>
 
       {error && (
-        <div className="p-3 bg-[var(--accent-danger)] text-[#111111] font-bold text-xs rounded border border-[var(--line-strong)]">
+        <div role="alert" className="p-3 bg-[var(--accent-danger)] text-[var(--ink)] font-medium text-xs rounded border border-[var(--line-strong)]">
           {error}
         </div>
       )}
 
       <div data-testid="convert-result" className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div className="jk-surface p-4 space-y-2">
-          <div className="flex items-center justify-between font-mono-jk text-xs font-bold">
-            <span>Original</span>
-            <span>{image ? `${image.header.format} · ${formatBytes(image.bytes.length)}` : 'Waiting for image'}</span>
+          <div className="flex items-center justify-between text-xs font-medium">
+            <span>{tx('Original')}</span>
+            <span>{image ? `${image.header.format} · ${formatBytes(image.bytes.length)}` : tx('Waiting for image')}</span>
           </div>
           <div
             className="min-h-[220px] flex items-center justify-center rounded border border-[var(--line-strong)] overflow-hidden p-2"
@@ -207,20 +210,20 @@ export function ImageConvertTool({
             {image ? (
               <img
                 src={image.previewUrl}
-                alt="Original input preview"
+                alt={tx('Original input preview')}
                 className="max-h-64 max-w-full object-contain"
               />
             ) : (
-              <span className="text-xs font-semibold text-[#4a4740]">
-                Choose an image or click Load Sample Image
+              <span className="text-xs font-semibold text-[var(--ink-muted)]">
+                {tx('Choose an image or click Load Sample Image')}
               </span>
             )}
           </div>
         </div>
 
         <div className="jk-surface p-4 space-y-2">
-          <div className="flex items-center justify-between font-mono-jk text-xs font-bold">
-            <span>Converted output</span>
+          <div className="flex items-center justify-between text-xs font-medium">
+            <span>{tx('Converted output')}</span>
             <span>
               {result && image
                 ? `${result.filename} · ${formatSavingsLabel(image.bytes.length, result.bytes.length)}`
@@ -234,11 +237,11 @@ export function ImageConvertTool({
             {result ? (
               <img
                 src={result.previewUrl}
-                alt="Converted output preview"
+                alt={tx('Converted output preview')}
                 className="max-h-64 max-w-full object-contain"
               />
             ) : (
-              <span className="text-xs font-semibold text-[#4a4740]">Output preview appears here</span>
+              <span className="text-xs font-semibold text-[var(--ink-muted)]">{tx('Output preview appears here')}</span>
             )}
           </div>
         </div>

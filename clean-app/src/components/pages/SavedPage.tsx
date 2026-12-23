@@ -1,4 +1,5 @@
 import type { ToolDefinition } from '../../types/tool';
+import { Scene } from '../layout/Scene';
 import { useT } from '../../i18n';
 import { clearFavorites, clearRecents, useFavorites, useRecents } from '../../state/favorites-recents';
 import { getToolBySlug } from '../../tools/registry';
@@ -36,37 +37,37 @@ export function SavedPage({ onNavigate }: SavedPageProps) {
   ];
 
   return (
-    <div className="px-[var(--edge)] pt-8 sm:pt-12 pb-28 lg:pb-12 space-y-10">
-      <h1 className="text-[clamp(1.8rem,4.4vw,3rem)] font-extrabold tracking-[-0.035em] leading-[1.05]">
-        {t('pages.saved.title')}
-      </h1>
-      {lists.map((list) => (
-        <section key={list.id} aria-labelledby={`saved-${list.id}`} className="space-y-4">
-          <div className="flex items-center justify-between gap-4">
-            <h2 id={`saved-${list.id}`} className="text-xl font-bold tracking-[-0.02em]">
-              {list.title}
-            </h2>
-            {list.tools.length > 0 && (
-              <button
-                type="button"
-                onClick={() => list.clear()}
-                className="jk-link text-sm text-[var(--ink-muted)] cursor-pointer"
-              >
-                {list.clearLabel}
-              </button>
-            )}
-          </div>
-          {list.tools.length === 0 ? (
-            <p className="text-sm text-[var(--ink-muted)]">{list.empty}</p>
-          ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3 sm:gap-4">
-              {list.tools.map((tool) => (
-                <ToolCard key={tool.slug} tool={tool} onNavigate={onNavigate} showIcon />
-              ))}
+    <>
+      <Scene name="dawn" title={t('pages.saved.title')} />
+      <div className="jk-content space-y-8">
+        {lists.map((list) => (
+          <section key={list.id} aria-labelledby={`saved-${list.id}`} className="space-y-2">
+            <div className="flex items-center justify-between gap-4">
+              <h2 id={`saved-${list.id}`} className="jk-heading">
+                {list.title}
+              </h2>
+              {list.tools.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => list.clear()}
+                  className="jk-link text-sm text-[var(--ink-muted)] cursor-pointer"
+                >
+                  {list.clearLabel}
+                </button>
+              )}
             </div>
-          )}
-        </section>
-      ))}
-    </div>
+            {list.tools.length === 0 ? (
+              <p className="text-sm text-[var(--ink-muted)]">{list.empty}</p>
+            ) : (
+              <div className="jk-tool-list">
+                {list.tools.map((tool) => (
+                  <ToolCard key={tool.slug} tool={tool} onNavigate={onNavigate} />
+                ))}
+              </div>
+            )}
+          </section>
+        ))}
+      </div>
+    </>
   );
 }

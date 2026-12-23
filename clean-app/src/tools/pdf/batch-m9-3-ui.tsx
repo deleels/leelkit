@@ -29,7 +29,7 @@ export default function BatchM93Ui({
       return <PdfUnlockTool {...props} />;
     default:
       return (
-        <div className="p-6 jk-surface text-xs font-bold">
+        <div className="p-6 jk-surface text-xs font-medium">
           Unknown M9.3 tool slug: {tool.slug}
         </div>
       );

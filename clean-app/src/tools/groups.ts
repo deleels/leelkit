@@ -111,14 +111,6 @@ export const TOOL_GROUPS: readonly ToolGroupSpec[] = [
     sections: {
       metadata: ['image-metadata', 'remove-metadata']
     }
-  },
-  // LaTeX
-  {
-    slug: 'latex-editor',
-    category: 'text',
-    sections: {
-      latex: ['latex-editor']
-    }
   }
 ];
 

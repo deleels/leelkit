@@ -1,4 +1,5 @@
 import exifr from 'exifr';
+import { setToolResult } from '../state/tool-result';
 
 export type ImageExportFormat = 'image/png' | 'image/jpeg' | 'image/webp';
 
@@ -186,6 +187,7 @@ export function downloadBlob(blob: Blob, filename: string): void {
   const anchor = document.createElement('a');
   anchor.href = url;
   anchor.download = filename;
+  if (blob.type.startsWith('image/')) setToolResult({ name: filename, bytes: blob, mime: blob.type });
   document.body.appendChild(anchor);
   anchor.click();
   anchor.remove();

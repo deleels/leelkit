@@ -1,6 +1,0 @@
-{
-  "latex-editor": {
-    "name": "LaTeX Editor",
-    "shortDesc": "Write and compile LaTeX projects to PDF 100% locally with BusyTeX WebAssembly."
-  }
-}

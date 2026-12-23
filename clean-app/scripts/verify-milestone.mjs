@@ -47,8 +47,6 @@ run('npm', ['run', 'build:web'], 'Build web bundle + prerender shells');
 // 4. Static artifact & size assertions
 console.log(`\n[verify-milestone:${targetId}] >>> Static artifact & size assertions`);
 const distWeb = path.join(rootDir, 'dist-web');
-const publicTex = path.join(rootDir, 'public', 'tex');
-const MAX_TEX_FILE = 100 * 1024 * 1024;
 const MAX_DIST_WEB = 1024 * 1024 * 1024;
 
 for (const reqFile of ['.nojekyll', '404.html', 'sw.js', 'pdfjs/pdf.worker.min.mjs', 'tex/tex-worker.js']) {
@@ -64,25 +62,6 @@ for (const m of indexHtml.matchAll(/<script\b([^>]*)>/gi)) {
   }
 }
 
-function auditTexDir(dir) {
-  if (!fs.existsSync(dir)) return;
-  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-    const full = path.join(dir, entry.name);
-    if (entry.isDirectory()) {
-      auditTexDir(full);
-    } else {
-      if (entry.name.endsWith('.raw')) {
-        throw new Error(`Forbidden .raw duplicate in public/tex/: ${full}`);
-      }
-      const size = fs.statSync(full).size;
-      if (size >= MAX_TEX_FILE) {
-        throw new Error(`File in public/tex/ exceeds 100 MB limit: ${full} (${size} bytes)`);
-      }
-    }
-  }
-}
-auditTexDir(publicTex);
-
 let distWebBytes = 0;
 function auditDistWeb(dir) {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -96,7 +75,7 @@ function auditDistWeb(dir) {
         if (/\.(js|mjs)$/.test(entry.name) && /new Worker\(\s*URL\.createObjectURL|importScripts\(\s*URL\.createObjectURL/.test(code)) {
           throw new Error(`Forbidden blob: worker instantiation in ${full}`);
         }
-        if (/packages\.siglum\.org|fonts\.googleapis\.com/.test(code)) {
+        if (/fonts\.googleapis\.com/.test(code)) {
           throw new Error(`Forbidden CDN string in ${full}`);
         }
       }

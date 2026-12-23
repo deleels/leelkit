@@ -14,6 +14,7 @@ import {
   ImageUploadBar,
   useImageInput
 } from './m8-3-shared';
+import { tx } from '../../i18n/ui';
 
 export function ImageMetadataTool({
   initialFile,
@@ -30,7 +31,7 @@ export function ImageMetadataTool({
     if (!imgState.bytes) return;
     void parseImageMetadata(imgState.bytes, imgState.fileName, imgState.mimeType).then((res) => {
       setMeta(res);
-      setStatusText(`${res.format} · ${res.width ?? '?'}×${res.height ?? '?'} · ${res.byteSize} bytes`);
+      setStatusText(tx('{format} · {v2}×{v3} · {byteSize} bytes', { format: res.format, v2: res.width ?? '?', v3: res.height ?? '?', byteSize: res.byteSize }));
     });
   }, [imgState.bytes, imgState.fileName, imgState.mimeType, setStatusText]);
 
@@ -38,7 +39,6 @@ export function ImageMetadataTool({
     <div className="space-y-4">
       <ImageUploadBar
         onPickFile={imgState.loadFromFile}
-        onLoadSample={() => imgState.loadSample('photo')}
         hasImage={Boolean(meta)}
         dimensionsLabel={meta?.width && meta?.height ? `${meta.width}×${meta.height}` : undefined}
         extraActions={
@@ -46,10 +46,10 @@ export function ImageMetadataTool({
             <button
               type="button"
               onClick={() => downloadTextFile(JSON.stringify(meta, null, 2), `${meta.fileName}-metadata.json`, 'application/json')}
-              className="px-3 py-1.5 text-xs font-extrabold bg-[var(--ink)] text-white jk-tactile-sm cursor-pointer"
+              className="px-3 py-1.5 text-[0.8125rem] font-semibold bg-[var(--accent)] text-white jk-tactile-sm cursor-pointer"
               style={{ borderRadius: 'var(--radius-sm)' }}
             >
-              Export JSON
+              {tx('Export JSON')}
             </button>
           )
         }
@@ -59,24 +59,23 @@ export function ImageMetadataTool({
         <EmptyImageDropPrompt
           onPickFile={imgState.loadFromFile}
           onLoadSample={() => imgState.loadSample('photo')}
-          title="Drop a JPEG, PNG, WebP, or TIFF photo to inspect EXIF, GPS, and dimensions"
         />
       ) : (
         <div data-testid="metadata-report" className="grid grid-cols-1 lg:grid-cols-[300px_1fr] gap-4">
           <div className="p-4 bg-[var(--surface)] jk-surface space-y-3">
-            <img src={imgState.dataUrl} alt="Inspected preview" className="w-full max-h-56 object-contain border border-[var(--line-strong)]" />
+            <img src={imgState.dataUrl} alt={tx('Inspected preview')} className="w-full max-h-56 object-contain border border-[var(--line-strong)]" />
             <div className="font-mono-jk text-xs space-y-1">
-              <div><strong>Format:</strong> {meta.format}</div>
-              <div><strong>Dimensions:</strong> {meta.width ?? '—'} × {meta.height ?? '—'}</div>
-              <div><strong>Aspect:</strong> {meta.aspectRatio ?? '—'}</div>
-              <div><strong>Size:</strong> {(meta.byteSize / 1024).toFixed(1)} KB</div>
+              <div><strong>{tx('Format:')}</strong> {meta.format}</div>
+              <div><strong>{tx('Dimensions:')}</strong> {meta.width ?? '—'} × {meta.height ?? '—'}</div>
+              <div><strong>{tx('Aspect:')}</strong> {meta.aspectRatio ?? '—'}</div>
+              <div><strong>{tx('Size:')}</strong> {(meta.byteSize / 1024).toFixed(1)} {tx('KB')}</div>
             </div>
           </div>
 
           <div className="p-4 bg-[var(--surface)] jk-surface space-y-4">
             {meta.sections.length === 0 ? (
               <p className="text-sm text-[var(--ink-muted)] font-mono-jk">
-                No embedded EXIF/XMP/IPTC tags found in this image.
+                {tx('No embedded EXIF/XMP/IPTC tags found in this image.')}
               </p>
             ) : (
               meta.sections.map((sec) => (
@@ -89,7 +88,7 @@ export function ImageMetadataTool({
                         className="p-2 bg-[var(--bg-subtle)] font-mono-jk flex justify-between gap-2"
                         style={{ border: 'var(--border)', borderRadius: 'var(--radius-sm)' }}
                       >
-                        <span className="font-bold truncate">{entry.key}</span>
+                        <span className="font-medium truncate">{entry.key}</span>
                         <span className="text-[var(--ink-muted)] truncate">{entry.value}</span>
                       </div>
                     ))}
@@ -120,7 +119,7 @@ export function RemoveMetadataTool({
     const res = stripBinaryMetadata(imgState.bytes);
     setStripResult(res);
     setStatusText(
-      `Cleaned ${res.format.toUpperCase()} · removed ${res.removedChunks.length} metadata chunk(s)`
+      tx('Cleaned {v1} · removed {length} metadata chunk(s)', { v1: res.format.toUpperCase(), length: res.removedChunks.length })
     );
   }, [imgState.bytes, setStatusText]);
 
@@ -146,43 +145,41 @@ export function RemoveMetadataTool({
     <div className="space-y-4">
       <ImageUploadBar
         onPickFile={imgState.loadFromFile}
-        onLoadSample={() => imgState.loadSample('photo')}
         hasImage={Boolean(stripResult)}
         dimensionsLabel={imgState.img ? `${imgState.width}×${imgState.height}` : undefined}
         onDownload={handleDownloadClean}
-        downloadLabel="Download Clean Image"
+        downloadLabel={tx('Download Clean Image')}
       />
 
       {!stripResult ? (
         <EmptyImageDropPrompt
           onPickFile={imgState.loadFromFile}
           onLoadSample={() => imgState.loadSample('photo')}
-          title="Strip EXIF, GPS, camera serial numbers, and text chunks locally"
         />
       ) : (
         <div data-testid="remove-metadata-report" className="p-5 bg-[var(--surface)] jk-surface space-y-3">
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 font-mono-jk text-xs">
             <div className="p-3 bg-[var(--bg-subtle)]" style={{ border: 'var(--border)', borderRadius: 'var(--radius-sm)' }}>
-              <div className="text-[var(--ink-muted)]">Format</div>
+              <div className="text-[var(--ink-muted)]">{tx('Format')}</div>
               <div className="text-sm font-semibold">{stripResult.format}</div>
             </div>
             <div className="p-3 bg-[var(--bg-subtle)]" style={{ border: 'var(--border)', borderRadius: 'var(--radius-sm)' }}>
-              <div className="text-[var(--ink-muted)]">Original</div>
-              <div className="text-sm font-extrabold">{stripResult.originalBytes} B</div>
+              <div className="text-[var(--ink-muted)]">{tx('Original')}</div>
+              <div className="text-sm font-semibold">{stripResult.originalBytes} B</div>
             </div>
             <div className="p-3 bg-[var(--bg-subtle)]" style={{ border: 'var(--border)', borderRadius: 'var(--radius-sm)' }}>
-              <div className="text-[var(--ink-muted)]">Cleaned</div>
-              <div className="text-sm font-extrabold">{stripResult.cleanedBytes} B</div>
+              <div className="text-[var(--ink-muted)]">{tx('Cleaned')}</div>
+              <div className="text-sm font-semibold">{stripResult.cleanedBytes} B</div>
             </div>
-            <div className="p-3 bg-[var(--accent-success)] text-[#111111]" style={{ border: 'var(--border)', borderRadius: 'var(--radius-sm)' }}>
-              <div>Stripped chunks</div>
-              <div className="text-sm font-extrabold">{stripResult.removedChunks.length}</div>
+            <div className="p-3 bg-[var(--accent-success)] text-[var(--ink)]" style={{ border: 'var(--border)', borderRadius: 'var(--radius-sm)' }}>
+              <div>{tx('Stripped chunks')}</div>
+              <div className="text-sm font-semibold">{stripResult.removedChunks.length}</div>
             </div>
           </div>
           <p className="text-xs font-mono-jk text-[var(--ink-muted)]">
             {stripResult.removedChunks.length > 0
-              ? `Removed chunks: ${stripResult.removedChunks.join(', ')}`
-              : 'Image already clean — ready to download verified zero-metadata copy.'}
+              ? tx('Removed chunks: {v1}', { v1: stripResult.removedChunks.join(', ') })
+              : tx('Image already clean — ready to download verified zero-metadata copy.')}
           </p>
         </div>
       )}

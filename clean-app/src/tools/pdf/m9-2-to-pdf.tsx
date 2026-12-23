@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ArrowDown, ArrowUp, FilePlus2, Play, RefreshCw, Trash2 } from 'lucide-react';
+import { ArrowDown, ArrowUp, FilePlus2, RefreshCw, Trash2 } from 'lucide-react';
 import {
   convertImagesToPdf,
   createSolidSamplePngBytes,
@@ -10,12 +10,13 @@ import { useToolShell } from '../../components/shell/ToolShell';
 import { readFileBytes } from './m9-1-shared';
 import {
   buildPreviewFromPdfBytes,
-  EmptyDropPrompt,
   ErrorAlertBanner,
   PdfOutputSection,
   revokeThumbs,
   type BuiltPdfPreview
 } from './m9-2-shared';
+import { FileDrop } from '../../components/shell/FileDrop';
+import { tx } from '../../i18n/ui';
 
 
 interface QueuedImage {
@@ -73,9 +74,9 @@ export function ImagesToPdfTool({
           if (prev) revokeThumbs(prev.thumbs);
           return nextPreview;
         });
-        setStatusText(`Built ${res.pageCount}-page PDF (${formatFileBytes(res.pdfBytes.byteLength)})`);
+        setStatusText(tx('Built {pageCount}-page PDF ({v2})', { pageCount: res.pageCount, v2: formatFileBytes(res.pdfBytes.byteLength) }));
       } catch (err) {
-        setError(err instanceof Error ? err.message : 'Failed to convert images to PDF.');
+        setError(err instanceof Error ? err.message : tx('Failed to convert images to PDF.'));
       } finally {
         setBusy(false);
       }
@@ -150,13 +151,13 @@ export function ImagesToPdfTool({
   };
 
   return (
-    <div className="max-w-5xl mx-auto space-y-4">
+    <div className="space-y-4">
       <input
         ref={inputRef}
         type="file"
         multiple
         accept=".png,.jpg,.jpeg,.webp,.gif,.bmp,image/*"
-        aria-label="Choose image files"
+        aria-label={tx('Choose image files')}
         className="sr-only"
         onChange={(e) => {
           const list = Array.from(e.target.files ?? []);
@@ -165,27 +166,30 @@ export function ImagesToPdfTool({
         }}
       />
 
+      {items.length === 0 && (
+        <FileDrop
+          title={tx('Drop images here')}
+          chooseLabel={tx('Add Images')}
+          inputLabel={tx('Choose image files')}
+          accept=".png,.jpg,.jpeg,.webp,.gif,.bmp,image/*"
+          multiple
+          disabled={busy}
+          onFiles={(files) => void addFiles(files)}
+          samples={[{ label: tx('Load Sample Images'), onClick: () => void loadSampleImages() }]}
+        />
+      )}
+
+      {items.length > 0 && (
       <div className="p-4 jk-surface flex flex-wrap items-center gap-2.5">
         <button
           type="button"
           onClick={() => inputRef.current?.click()}
           disabled={busy}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-[var(--ink)] text-white jk-tactile-sm cursor-pointer"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-[0.8125rem] font-semibold bg-white text-[var(--ink)] jk-tactile-sm cursor-pointer"
           style={{ borderRadius: 'var(--radius-sm)' }}
         >
           <FilePlus2 className="w-3.5 h-3.5" aria-hidden="true" />
-          <span>Add Images</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => void loadSampleImages()}
-          disabled={busy}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-white/75 text-[#111111] jk-tactile-sm cursor-pointer"
-          style={{ borderRadius: 'var(--radius-sm)' }}
-        >
-          <Play className="w-3.5 h-3.5" aria-hidden="true" />
-          <span>Load Sample Images</span>
+          <span>{tx('Add Images')}</span>
         </button>
 
         {items.length > 0 && (
@@ -193,48 +197,49 @@ export function ImagesToPdfTool({
             type="button"
             onClick={() => void buildPdf(items, opts)}
             disabled={busy}
-            className="ms-auto inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-extrabold bg-[var(--accent-danger)] text-[#111111] jk-tactile-sm cursor-pointer"
+            className="ms-auto inline-flex items-center gap-1.5 px-3.5 py-1.5 text-[0.8125rem] font-semibold bg-[var(--accent)] text-white jk-tactile-sm cursor-pointer"
             style={{ borderRadius: 'var(--radius-sm)' }}
           >
             <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>Build PDF ({items.length})</span>
+            <span>{tx('Build PDF (')}{items.length})</span>
           </button>
         )}
       </div>
+      )}
 
       <ErrorAlertBanner error={error} />
 
       <div className="p-4 jk-surface flex flex-wrap items-end gap-3">
-        <label className="space-y-1 text-xs font-bold">
-          <span className="block text-xs text-[var(--ink-muted)]">Page Size</span>
+        <label className="space-y-1 text-xs font-medium">
+          <span className="block text-xs text-[var(--ink-muted)]">{tx('Page Size')}</span>
           <select
             value={opts.pageSize}
             onChange={(e) => setOpts((p) => ({ ...p, pageSize: e.target.value as ImagesToPdfOptions['pageSize'] }))}
             className="jk-select"
           >
             <option value="a4">A4</option>
-            <option value="letter">US Letter</option>
-            <option value="fit">Fit to Image</option>
+            <option value="letter">{tx('US Letter')}</option>
+            <option value="fit">{tx('Fit to Image')}</option>
           </select>
         </label>
 
-        <label className="space-y-1 text-xs font-bold">
-          <span className="block text-xs text-[var(--ink-muted)]">Orientation</span>
+        <label className="space-y-1 text-xs font-medium">
+          <span className="block text-xs text-[var(--ink-muted)]">{tx('Orientation')}</span>
           <select
             value={opts.orientation}
             onChange={(e) => setOpts((p) => ({ ...p, orientation: e.target.value as ImagesToPdfOptions['orientation'] }))}
             disabled={opts.pageSize === 'fit'}
             className="jk-select disabled:opacity-60"
           >
-            <option value="auto">Auto per Image</option>
-            <option value="portrait">Portrait</option>
-            <option value="landscape">Landscape</option>
+            <option value="auto">{tx('Auto per Image')}</option>
+            <option value="portrait">{tx('Portrait')}</option>
+            <option value="landscape">{tx('Landscape')}</option>
           </select>
         </label>
 
-        <label className="space-y-1 text-xs font-bold min-w-[140px]">
+        <label className="space-y-1 text-xs font-medium min-w-[140px]">
           <span className="block text-xs text-[var(--ink-muted)]">
-            Margin ({opts.marginPt} pt)
+            {tx('Margin (')}{opts.marginPt} {tx('pt)')}
           </span>
           <input
             type="range"
@@ -243,37 +248,30 @@ export function ImagesToPdfTool({
             step={6}
             value={opts.marginPt}
             onChange={(e) => setOpts((p) => ({ ...p, marginPt: Number(e.target.value) }))}
-            className="w-full accent-[#111111]"
+            className="w-full accent-[var(--accent)]"
           />
         </label>
       </div>
 
-      {items.length === 0 ? (
-        <EmptyDropPrompt
-          title="Add PNG, JPG, WebP, GIF, or BMP images to combine into a PDF"
-          subtitle="All image decoding and PDF embedding runs locally in your browser."
-          sampleLabel="Load Sample Images"
-          onLoadSample={() => void loadSampleImages()}
-        />
-      ) : (
+      {items.length > 0 && (
         <div className="p-4 jk-surface space-y-2">
           <div className="text-xs font-semibold text-[var(--ink-muted)]">
-            Image Queue ({items.length})
+            {tx('Image Queue (')}{items.length})
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
             {items.map((it, idx) => (
               <div key={it.id} className="p-2.5 bg-[var(--bg-subtle)] border border-[var(--line-strong)] rounded flex items-center gap-2.5">
                 <img src={it.previewUrl} alt={it.name} className="w-12 h-12 object-cover border border-[var(--line-strong)] bg-white shrink-0" />
                 <div className="min-w-0 flex-1">
-                  <div className="text-xs font-bold truncate">{it.name}</div>
-                  <div className="font-mono-jk text-[11px] text-[var(--ink-muted)]">
+                  <div className="text-xs font-medium truncate">{it.name}</div>
+                  <div className="text-[11px] text-[var(--ink-muted)]">
                     #{idx + 1} · {formatFileBytes(it.bytes.byteLength)}
                   </div>
                 </div>
                 <div className="flex items-center gap-1">
                   <button
                     type="button"
-                    aria-label={`Move ${it.name} up`}
+                    aria-label={tx('Move {name} up', { name: it.name })}
                     onClick={() => moveItem(idx, -1)}
                     disabled={idx === 0}
                     className="p-1 bg-white border border-[var(--line-strong)] rounded disabled:opacity-40 cursor-pointer"
@@ -282,7 +280,7 @@ export function ImagesToPdfTool({
                   </button>
                   <button
                     type="button"
-                    aria-label={`Move ${it.name} down`}
+                    aria-label={tx('Move {name} down', { name: it.name })}
                     onClick={() => moveItem(idx, 1)}
                     disabled={idx === items.length - 1}
                     className="p-1 bg-white border border-[var(--line-strong)] rounded disabled:opacity-40 cursor-pointer"
@@ -291,7 +289,7 @@ export function ImagesToPdfTool({
                   </button>
                   <button
                     type="button"
-                    aria-label={`Remove ${it.name}`}
+                    aria-label={tx('Remove {name}', { name: it.name })}
                     onClick={() => removeItem(idx)}
                     className="p-1 bg-[var(--accent-danger)] border border-[var(--line-strong)] rounded cursor-pointer"
                   >

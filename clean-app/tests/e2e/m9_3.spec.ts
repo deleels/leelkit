@@ -64,7 +64,7 @@ test('M9.3 serves all 6 pdf compress and protect routes HTTP 200 and runs intera
   await page.getByRole('button', { name: 'Load Sample PDF', exact: true }).first().click();
   await page.getByRole('button', { name: 'Lossless', exact: true }).click();
   await page.getByRole('button', { name: 'Compress PDF', exact: true }).click();
-  await expect(page.getByText('Size Delta', { exact: true })).toBeVisible();
+  await expect(page.getByTestId('size-chart')).toBeVisible();
 
   // 6. Remove Metadata
   await page.goto('/tools/pdf-remove-metadata/');

@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
-import { Download, FileUp, Lock, Sparkles } from 'lucide-react';
+import { Download, FileUp } from 'lucide-react';
 import {
   createSampleEncryptedPdf,
   createSamplePdf,
   formatBytes
 } from '../../engines/pdf-inspect-crypto';
+import { FileDrop } from '../../components/shell/FileDrop';
+import { tx } from '../../i18n/ui';
 
 export interface LoadedPdfState {
   bytes: Uint8Array | null;
@@ -32,7 +34,7 @@ export function usePdfInput(
       setBytes(buf);
       setFileName(file.name || 'document.pdf');
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unable to read PDF file.');
+      setError(err instanceof Error ? err.message : tx('Unable to read PDF file.'));
     } finally {
       setIsLoading(false);
     }
@@ -47,7 +49,7 @@ export function usePdfInput(
         setBytes(sampleBytes);
         setFileName(`sample-${variant}.pdf`);
       } catch (err) {
-        setError(err instanceof Error ? err.message : 'Failed to build sample PDF.');
+        setError(err instanceof Error ? err.message : tx('Failed to build sample PDF.'));
       } finally {
         setIsLoading(false);
       }
@@ -63,7 +65,7 @@ export function usePdfInput(
       setBytes(encBytes);
       setFileName('sample-protected.pdf');
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to build encrypted sample PDF.');
+      setError(err instanceof Error ? err.message : tx('Failed to build encrypted sample PDF.'));
     } finally {
       setIsLoading(false);
     }
@@ -91,10 +93,6 @@ export function usePdfInput(
 
 export interface PdfToolbarProps {
   onPickFile: (file: File) => void;
-  onLoadSample: () => void;
-  sampleLabel?: string;
-  onLoadSampleEncrypted?: () => void;
-  encryptedSampleLabel?: string;
   hasPdf: boolean;
   fileName?: string;
   sizeBytes?: number;
@@ -105,10 +103,6 @@ export interface PdfToolbarProps {
 
 export function PdfUploadBar({
   onPickFile,
-  onLoadSample,
-  sampleLabel = 'Load Sample PDF',
-  onLoadSampleEncrypted,
-  encryptedSampleLabel = 'Load Sample Encrypted PDF',
   hasPdf,
   fileName,
   sizeBytes,
@@ -117,6 +111,9 @@ export function PdfUploadBar({
   extraActions
 }: PdfToolbarProps) {
   const inputRef = useRef<HTMLInputElement>(null);
+
+  // Without a file the drop area below does this job.
+  if (!hasPdf) return null;
 
   return (
     <div className="flex flex-wrap items-center justify-between gap-2 p-3 bg-[var(--surface)] jk-surface">
@@ -135,37 +132,15 @@ export function PdfUploadBar({
         <button
           type="button"
           onClick={() => inputRef.current?.click()}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-white/75 text-[#111111] jk-tactile-sm cursor-pointer"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-[0.8125rem] font-semibold bg-white text-[var(--ink)] jk-tactile-sm cursor-pointer"
           style={{ borderRadius: 'var(--radius-sm)' }}
         >
           <FileUp className="w-4 h-4" aria-hidden="true" />
-          <span>Choose PDF</span>
+          <span>{tx('Choose PDF')}</span>
         </button>
-
-        <button
-          type="button"
-          onClick={onLoadSample}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold bg-[var(--bg-subtle)] text-[var(--ink)] jk-tactile-sm cursor-pointer"
-          style={{ borderRadius: 'var(--radius-sm)' }}
-        >
-          <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
-          <span>{sampleLabel}</span>
-        </button>
-
-        {onLoadSampleEncrypted && (
-          <button
-            type="button"
-            onClick={onLoadSampleEncrypted}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold bg-[var(--accent-danger)] text-[#111111] jk-tactile-sm cursor-pointer"
-            style={{ borderRadius: 'var(--radius-sm)' }}
-          >
-            <Lock className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>{encryptedSampleLabel}</span>
-          </button>
-        )}
 
         {hasPdf && fileName && (
-          <span className="jk-pill bg-[var(--bg-subtle)] font-mono-jk text-[11px]">
+          <span className="jk-pill bg-[var(--bg-subtle)] text-[11px]">
             {fileName} {sizeBytes ? `· ${formatBytes(sizeBytes)}` : ''}
           </span>
         )}
@@ -178,11 +153,11 @@ export function PdfUploadBar({
             type="button"
             disabled={!hasPdf}
             onClick={onDownload}
-            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-extrabold bg-[var(--ink)] text-white jk-tactile-sm cursor-pointer disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-[0.8125rem] font-semibold bg-[var(--accent)] text-white jk-tactile-sm cursor-pointer disabled:opacity-50"
             style={{ borderRadius: 'var(--radius-sm)' }}
           >
             <Download className="w-4 h-4" aria-hidden="true" />
-            <span>{downloadLabel}</span>
+            <span>{tx(downloadLabel)}</span>
           </button>
         )}
       </div>
@@ -194,76 +169,25 @@ export function EmptyPdfDropPrompt({
   onPickFile,
   onLoadSample,
   onLoadSampleEncrypted,
-  title = 'Drop a PDF file here or load a sample PDF to begin',
   sampleLabel = 'Load Sample PDF',
   encryptedSampleLabel = 'Load Sample Encrypted PDF'
 }: {
   onPickFile: (file: File) => void;
   onLoadSample: () => void;
   onLoadSampleEncrypted?: () => void;
-  title?: string;
   sampleLabel?: string;
   encryptedSampleLabel?: string;
 }) {
-  const inputRef = useRef<HTMLInputElement>(null);
-  const [dragOver, setDragOver] = useState(false);
-
   return (
-    <div
-      data-drag-over={dragOver ? 'true' : 'false'}
-      onDragOver={(e) => {
-        e.preventDefault();
-        setDragOver(true);
-      }}
-      onDragLeave={() => setDragOver(false)}
-      onDrop={(e) => {
-        e.preventDefault();
-        setDragOver(false);
-        const file = e.dataTransfer.files?.[0];
-        if (file) onPickFile(file);
-      }}
-      className="p-8 text-center bg-[var(--bg-subtle)] jk-surface space-y-4"
-    >
-      <input
-        ref={inputRef}
-        type="file"
-        accept="application/pdf,.pdf"
-        className="hidden"
-        onChange={(e) => {
-          const file = e.target.files?.[0];
-          if (file) onPickFile(file);
-          e.target.value = '';
-        }}
-      />
-      <p className="text-sm font-extrabold">{title}</p>
-      <div className="flex flex-wrap items-center justify-center gap-3">
-        <button
-          type="button"
-          onClick={() => inputRef.current?.click()}
-          className="px-4 py-2 text-xs font-extrabold bg-white/75 text-[#111111] jk-tactile-sm cursor-pointer"
-          style={{ borderRadius: 'var(--radius-sm)' }}
-        >
-          Choose PDF File
-        </button>
-        <button
-          type="button"
-          onClick={onLoadSample}
-          className="px-4 py-2 text-xs font-bold bg-[var(--surface)] text-[var(--ink)] jk-tactile-sm cursor-pointer"
-          style={{ borderRadius: 'var(--radius-sm)' }}
-        >
-          {sampleLabel}
-        </button>
-        {onLoadSampleEncrypted && (
-          <button
-            type="button"
-            onClick={onLoadSampleEncrypted}
-            className="px-4 py-2 text-xs font-bold bg-[var(--accent-danger)] text-[#111111] jk-tactile-sm cursor-pointer"
-            style={{ borderRadius: 'var(--radius-sm)' }}
-          >
-            {encryptedSampleLabel}
-          </button>
-        )}
-      </div>
-    </div>
+    <FileDrop
+      title={tx('Drop a PDF here')}
+      chooseLabel={tx('Choose PDF')}
+      accept="application/pdf,.pdf"
+      onFiles={([file]) => onPickFile(file)}
+      samples={[
+        { label: tx(sampleLabel), onClick: onLoadSample },
+        ...(onLoadSampleEncrypted ? [{ label: tx(encryptedSampleLabel), onClick: onLoadSampleEncrypted }] : [])
+      ]}
+    />
   );
 }

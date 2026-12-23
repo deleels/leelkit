@@ -14,6 +14,7 @@ import {
   ImageUploadBar,
   useImageInput
 } from './m8-3-shared';
+import { tx } from '../../i18n/ui';
 
 export function ImageRedactTool({
   initialFile,
@@ -41,7 +42,7 @@ export function ImageRedactTool({
     canvas.height = rendered.height;
     const ctx = canvas.getContext('2d');
     ctx?.drawImage(rendered, 0, 0);
-    setStatusText(`Image Redact: ${boxes.length} permanent redaction zone(s) ready for PNG export`);
+    setStatusText(tx('Image Redact: {length} permanent redaction zone(s) ready for PNG export', { length: boxes.length }));
   }, [imgState.img, boxes, dragBox, setStatusText]);
 
   const toNorm = (e: React.PointerEvent<HTMLCanvasElement>) => {
@@ -103,18 +104,16 @@ export function ImageRedactTool({
     <div className="space-y-4">
       <ImageUploadBar
         onPickFile={imgState.loadFromFile}
-        onLoadSample={() => imgState.loadSample('dashboard')}
         hasImage={Boolean(imgState.img)}
         dimensionsLabel={imgState.img ? `${imgState.width}×${imgState.height}` : undefined}
         onDownload={handleExportPng}
-        downloadLabel="Export Redacted PNG"
+        downloadLabel={tx('Export Redacted PNG')}
       />
 
       {!imgState.img ? (
         <EmptyImageDropPrompt
           onPickFile={imgState.loadFromFile}
           onLoadSample={() => imgState.loadSample('dashboard')}
-          title="Load a screenshot or photo to permanently redact sensitive areas"
         />
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-[1fr_300px] gap-4">
@@ -131,30 +130,30 @@ export function ImageRedactTool({
 
           <aside className="p-4 bg-[var(--surface)] jk-surface space-y-4">
             <div className="space-y-2">
-              <div className="text-xs font-bold">Redaction Style</div>
+              <div className="text-xs font-medium">{tx('Redaction Style')}</div>
               <div className="grid grid-cols-3 gap-1.5">
                 {(['solid', 'blur', 'pixelate'] as const).map((m) => (
                   <button
                     key={m}
                     type="button"
                     onClick={() => setRedactMode(m)}
-                    className={` py-1.5 text-xs font-semibold cursor-pointer ${ redactMode === m ? 'bg-[var(--ink)] text-white' : 'bg-[var(--bg-subtle)]' }`}
+                    className={` py-1.5 text-xs font-semibold cursor-pointer ${ redactMode === m ? 'bg-[var(--accent-soft)] text-[var(--accent-hover)] border-[var(--accent)]' : 'bg-[var(--bg-subtle)]' }`}
                     style={{ border: 'var(--border)', borderRadius: 'var(--radius-sm)' }}
                   >
-                    {m}
+                    {tx(m as string)}
                   </button>
                 ))}
               </div>
             </div>
 
             {redactMode === 'solid' ? (
-              <label className="flex items-center justify-between text-xs font-bold">
-                <span>Fill Color</span>
+              <label className="flex items-center justify-between text-xs font-medium">
+                <span>{tx('Fill Color')}</span>
                 <input type="color" value={solidColor} onChange={(e) => setSolidColor(e.target.value)} />
               </label>
             ) : (
               <label className="block space-y-1 text-xs">
-                <span className="font-bold">Strength ({strength})</span>
+                <span className="font-medium">{tx('Strength (')}{strength})</span>
                 <input
                   type="range"
                   min={4}
@@ -183,24 +182,24 @@ export function ImageRedactTool({
                   }
                 ])
               }
-              className="w-full py-2 text-xs font-bold bg-white/75 text-[#111111] jk-tactile-sm cursor-pointer"
+              className="w-full py-2 text-[0.8125rem] font-medium bg-white text-[var(--ink)] jk-tactile-sm cursor-pointer"
               style={{ borderRadius: 'var(--radius-sm)' }}
             >
-              Add Sample Redaction Box
+              {tx('Add Sample Redaction Box')}
             </button>
 
             <div className="space-y-2">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-bold">
-                  Boxes ({boxes.length})
+                <span className="text-xs font-medium">
+                  {tx('Boxes (')}{boxes.length})
                 </span>
                 {boxes.length > 0 && (
                   <button
                     type="button"
                     onClick={() => setBoxes([])}
-                    className="text-xs font-bold text-[var(--danger-text)] cursor-pointer"
+                    className="text-xs font-medium text-[var(--danger-text)] cursor-pointer"
                   >
-                    Clear All
+                    {tx('Clear All')}
                   </button>
                 )}
               </div>
@@ -211,12 +210,12 @@ export function ImageRedactTool({
                     className="flex items-center justify-between px-2.5 py-1.5 text-xs bg-[var(--bg-subtle)]"
                     style={{ border: 'var(--border)', borderRadius: 'var(--radius-sm)' }}
                   >
-                    <span className="font-mono-jk font-bold">
+                    <span className="font-medium">
                       #{idx + 1} {b.mode} ({Math.round(b.width * 100)}%×{Math.round(b.height * 100)}%)
                     </span>
                     <button
                       type="button"
-                      aria-label={`Remove box ${idx + 1}`}
+                      aria-label={tx('Remove box {v1}', { v1: idx + 1 })}
                       onClick={() => setBoxes((prev) => prev.filter((it) => it.id !== b.id))}
                       className="p-1 cursor-pointer"
                     >

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
-import { Download, ImagePlus, Sparkles } from 'lucide-react';
+import { Download, ImagePlus } from 'lucide-react';
 import {
   canvasToBlob,
   createSampleSvgDataUrl,
@@ -8,6 +8,8 @@ import {
   loadImageElement,
   type ImageExportFormat
 } from '../../engines/image-studio';
+import { FileDrop } from '../../components/shell/FileDrop';
+import { tx } from '../../i18n/ui';
 
 export interface LoadedImageState {
   img: HTMLImageElement | null;
@@ -51,7 +53,7 @@ export function useImageInput(
         height: img.naturalHeight || img.height
       });
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unable to load image file.');
+      setError(err instanceof Error ? err.message : tx('Unable to load image file.'));
     }
   }, []);
 
@@ -81,7 +83,7 @@ export function useImageInput(
           height: pngImg.naturalHeight || c.height
         });
       } catch (err) {
-        setError(err instanceof Error ? err.message : 'Failed to generate sample image.');
+        setError(err instanceof Error ? err.message : tx('Failed to generate sample image.'));
       }
     },
     [sampleVariant]
@@ -116,8 +118,6 @@ export async function exportCanvasDownload(
 
 export interface ImageToolbarProps {
   onPickFile: (file: File) => void;
-  onLoadSample: () => void;
-  sampleLabel?: string;
   hasImage: boolean;
   dimensionsLabel?: string;
   format?: ImageExportFormat;
@@ -129,8 +129,6 @@ export interface ImageToolbarProps {
 
 export function ImageUploadBar({
   onPickFile,
-  onLoadSample,
-  sampleLabel = 'Load Sample',
   hasImage,
   dimensionsLabel,
   format,
@@ -140,6 +138,9 @@ export function ImageUploadBar({
   extraActions
 }: ImageToolbarProps) {
   const inputRef = useRef<HTMLInputElement>(null);
+
+  // Without a file the drop area below does this job.
+  if (!hasImage) return null;
 
   return (
     <div className="flex flex-wrap items-center justify-between gap-2 p-3 bg-[var(--surface)] jk-surface">
@@ -158,21 +159,11 @@ export function ImageUploadBar({
         <button
           type="button"
           onClick={() => inputRef.current?.click()}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-white/75 text-[#111111] jk-tactile-sm cursor-pointer"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-[0.8125rem] font-semibold bg-white text-[var(--ink)] jk-tactile-sm cursor-pointer"
           style={{ borderRadius: 'var(--radius-sm)' }}
         >
           <ImagePlus className="w-4 h-4" aria-hidden="true" />
-          <span>Choose Image</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={onLoadSample}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold bg-[var(--bg-subtle)] text-[var(--ink)] jk-tactile-sm cursor-pointer"
-          style={{ borderRadius: 'var(--radius-sm)' }}
-        >
-          <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
-          <span>{sampleLabel}</span>
+          <span>{tx('Choose Image')}</span>
         </button>
 
         {dimensionsLabel && (
@@ -184,14 +175,14 @@ export function ImageUploadBar({
         {extraActions}
         {format && onFormatChange && (
           <select
-            aria-label="Export format"
+            aria-label={tx('Export format')}
             value={format}
             onChange={(e) => onFormatChange(e.target.value as ImageExportFormat)}
             className="jk-select text-xs"
           >
-            <option value="image/png">PNG</option>
-            <option value="image/jpeg">JPG</option>
-            <option value="image/webp">WebP</option>
+            <option value="image/png">{tx('PNG')}</option>
+            <option value="image/jpeg">{tx('JPG')}</option>
+            <option value="image/webp">{tx('WebP')}</option>
           </select>
         )}
         {onDownload && (
@@ -199,11 +190,11 @@ export function ImageUploadBar({
             type="button"
             disabled={!hasImage}
             onClick={onDownload}
-            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-extrabold bg-[var(--ink)] text-white jk-tactile-sm cursor-pointer disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-[0.8125rem] font-semibold bg-[var(--accent)] text-white jk-tactile-sm cursor-pointer disabled:opacity-50"
             style={{ borderRadius: 'var(--radius-sm)' }}
           >
             <Download className="w-4 h-4" aria-hidden="true" />
-            <span>{downloadLabel}</span>
+            <span>{tx(downloadLabel)}</span>
           </button>
         )}
       </div>
@@ -214,63 +205,19 @@ export function ImageUploadBar({
 export function EmptyImageDropPrompt({
   onPickFile,
   onLoadSample,
-  title = 'Drop an image here or load a sample to begin',
   sampleLabel = 'Load Sample Image'
 }: {
   onPickFile: (file: File) => void;
   onLoadSample: () => void;
-  title?: string;
   sampleLabel?: string;
 }) {
-  const inputRef = useRef<HTMLInputElement>(null);
-  const [dragOver, setDragOver] = useState(false);
-
   return (
-    <div
-      data-drag-over={dragOver ? 'true' : 'false'}
-      onDragOver={(e) => {
-        e.preventDefault();
-        setDragOver(true);
-      }}
-      onDragLeave={() => setDragOver(false)}
-      onDrop={(e) => {
-        e.preventDefault();
-        setDragOver(false);
-        const file = e.dataTransfer.files?.[0];
-        if (file) onPickFile(file);
-      }}
-      className="p-8 text-center bg-[var(--bg-subtle)] jk-surface space-y-4"
-    >
-      <input
-        ref={inputRef}
-        type="file"
-        accept="image/*"
-        className="hidden"
-        onChange={(e) => {
-          const file = e.target.files?.[0];
-          if (file) onPickFile(file);
-          e.target.value = '';
-        }}
-      />
-      <p className="text-sm font-extrabold">{title}</p>
-      <div className="flex flex-wrap items-center justify-center gap-3">
-        <button
-          type="button"
-          onClick={() => inputRef.current?.click()}
-          className="px-4 py-2 text-xs font-extrabold bg-white/75 text-[#111111] jk-tactile-sm cursor-pointer"
-          style={{ borderRadius: 'var(--radius-sm)' }}
-        >
-          Choose Image File
-        </button>
-        <button
-          type="button"
-          onClick={onLoadSample}
-          className="px-4 py-2 text-xs font-bold bg-[var(--surface)] text-[var(--ink)] jk-tactile-sm cursor-pointer"
-          style={{ borderRadius: 'var(--radius-sm)' }}
-        >
-          {sampleLabel}
-        </button>
-      </div>
-    </div>
+    <FileDrop
+      title={tx('Drop an image here')}
+      chooseLabel={tx('Choose Image')}
+      accept="image/*"
+      onFiles={([file]) => onPickFile(file)}
+      samples={[{ label: tx(sampleLabel), onClick: onLoadSample }]}
+    />
   );
 }

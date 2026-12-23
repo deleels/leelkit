@@ -310,8 +310,7 @@ const FALLBACK_RECOMMENDATIONS: Partial<
     { slug: 'avif-to-png', category: 'images', reason: 'Convert AVIF to PNG' },
     { slug: 'avif-to-jpg', category: 'images', reason: 'Convert AVIF to JPG' }
   ],
-  bmp: [{ slug: 'bmp-to-png', category: 'images', reason: 'Convert BMP to PNG' }],
-  latex: [{ slug: 'latex-editor', category: 'text', reason: 'Compile in LaTeX Editor' }]
+  bmp: [{ slug: 'bmp-to-png', category: 'images', reason: 'Convert BMP to PNG' }]
 };
 
 export function matchToolsForFile(

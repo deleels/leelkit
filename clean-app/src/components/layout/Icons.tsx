@@ -1,27 +1,24 @@
+import { FileImage, FileLock2, FileMinus2, FileOutput, FilePen, Files, Image, Images, ImageUpscale,
+  Info, type LucideIcon
+} from 'lucide-react';
 import type { CategoryId } from '../../types/tool';
-import { resolveAssetUrl } from '../../utils/assets';
 
-/** Full-colour glass icon for a category, from public/assets/glass/icons. */
-export function CategoryIcon({
-  category,
-  className = 'w-4 h-4'
-}: {
-  category: CategoryId;
-  className?: string;
-}) {
-  return (
-    <img
-      src={resolveAssetUrl(`assets/glass/icons/${category}.webp`)}
-      alt=""
-      aria-hidden="true"
-      draggable={false}
-      loading="lazy"
-      decoding="async"
-      className={`jk-glass-icon ${className}`}
-    />
-  );
-}
+const TOOL_ICONS: Record<string, LucideIcon> = {
+  'pdf-compress': FileMinus2,
+  'pdf-organizer': Files,
+  'pdf-editor': FilePen,
+  'images-to-pdf': FileImage,
+  'pdf-to-images': FileOutput,
+  'pdf-protect': FileLock2,
+  'image-convert': Image,
+  'image-transform': ImageUpscale,
+  'image-combine': Images,
+  'image-metadata': Info
+};
 
-export function glassAsset(path: string): string {
-  return resolveAssetUrl(`assets/glass/${path}`);
+const CATEGORY_ICONS: Partial<Record<CategoryId, LucideIcon>> = { pdf: Files, images: Image };
+
+export function ToolIcon({ slug, category, className = 'w-5 h-5' }: { slug?: string; category: CategoryId; className?: string }) {
+  const Glyph = (slug && TOOL_ICONS[slug]) || CATEGORY_ICONS[category] || Files;
+  return <Glyph className={`shrink-0 ${className}`} strokeWidth={1.75} aria-hidden="true" />;
 }

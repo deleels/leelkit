@@ -93,7 +93,7 @@ export function ToolNav({ tool, activeMode, onNavigate }: ToolNavProps) {
   if (sections.length < 2 && modes.length < 2) return null;
 
   return (
-    <div className="mb-5 sm:mb-6 space-y-4">
+    <div className="mb-5 space-y-3.5">
       {sections.length > 1 && (
         <NavLinks
           label={toolMeta(tool.slug).name}
@@ -103,12 +103,12 @@ export function ToolNav({ tool, activeMode, onNavigate }: ToolNavProps) {
             active: id === currentId
           }))}
           className="jk-tabs"
-          linkClassName="jk-tab inline-block"
+          linkClassName="jk-tab"
           onNavigate={onNavigate}
         />
       )}
       {modes.length > MAX_MODE_BUTTONS ? (
-        <label className="flex items-center gap-3 text-sm font-semibold">
+        <label className="flex items-center gap-3 text-[0.8125rem] font-medium">
           {t('toolShell.optionLabel')}
           <select
             value={listedMode}

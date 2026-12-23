@@ -4,20 +4,20 @@
     "homeDescription": "Kompres, gabungkan, edit dan lindungi PDF serta gambar di browser Anda. File tidak pernah diunggah."
   },
   "nav": {
+    "toolsLabel": "Alat",
     "brand": "LeelKit",
     "searchPlaceholder": "Cari apa saja",
-    "home": "Beranda",
     "saved": "Alat Anda",
     "privacy": "Privasi",
     "settings": "Pengaturan",
-    "collapseSidebar": "Ciutkan bilah sisi",
-    "expandSidebar": "Bentangkan bilah sisi"
+    "mainLabel": "Navigasi utama",
+    "footerLabel": "Semua alat",
+    "home": "Beranda"
   },
   "topBar": {
-    "dashboard": "Beranda",
-    "searchHint": "Cari",
     "languageLabel": "Pilih bahasa",
-    "openMenu": "Buka menu navigasi"
+    "openMenu": "Buka menu navigasi",
+    "openFile": "Buka file"
   },
   "categories": {
     "images": {
@@ -27,22 +27,14 @@
     "pdf": {
       "name": "PDF",
       "description": "Kompres, atur, edit, tanda tangani, konversi dan lindungi file PDF."
-    },
-    "text": {
-      "name": "LaTeX",
-      "description": "Tulis LaTeX dan kompilasi menjadi PDF tanpa koneksi internet."
     }
   },
   "home": {
-    "headlinePart1": "Semua urusan PDF dan gambar,",
-    "headlinePart2": "langsung di",
-    "headlineHighlight": "browser Anda.",
-    "subcopy": "Pilih file, lepas di mana saja pada halaman ini, atau tempel. File Anda tidak pernah meninggalkan perangkat ini.",
-    "dropTitle": "Lepas file",
+    "headline": "File Anda tetap di sini.",
+    "subcopy": "Kompres, gabungkan, tanda tangani dan konversi PDF serta gambar di browser Anda. Tidak ada yang diunggah.",
+    "dropTitle": "Lepas file di mana saja",
     "dropSubtitle": "LeelKit mengenali jenisnya dan membuka alat yang tepat.",
-    "chooseFile": "Pilih file",
-    "searchBtn": "Cari alat",
-    "categoriesHeading": "Apa yang ingin Anda lakukan?"
+    "chooseFile": "Pilih file"
   },
   "pages": {
     "saved": {
@@ -58,26 +50,24 @@
       "title": "Kebijakan Privasi",
       "subtitle": "File Anda tetap di perangkat ini. Tanpa unggahan, analitik, atau pelacakan.",
       "promiseTitle": "File Anda tidak pernah meninggalkan perangkat ini",
-      "promiseBody": "LeelKit memproses gambar, PDF dan dokumen LaTeX di dalam tab browser Anda dengan Web API dan WebAssembly.",
+      "promiseBody": "LeelKit memproses gambar dan PDF di dalam tab browser Anda dengan Web API dan WebAssembly.",
       "storageTitle": "Apa yang disimpan secara lokal di perangkat Anda",
       "storageItems": [
         "tb_theme, tb_locale, dan tb_sidebar_collapsed di localStorage untuk preferensi antarmuka.",
         "tb_favorites dan tb_recents (hingga 50 slug terbaru) di localStorage untuk navigasi cepat.",
-        "leelkit-local-db di IndexedDB untuk proyek LaTeX multi-file opsional, status file terbaru, dan bundel TeX Live WASM lokal yang di-cache."
+        "leelkit-local-db di IndexedDB, yang dipakai versi lama untuk proyek LaTeX. Hapus semua data lokal di Pengaturan akan menghapusnya."
       ],
       "manageBtn": "Kelola atau hapus data lokal di Pengaturan"
     },
     "settings": {
       "title": "Pengaturan",
-      "subtitle": "Pilih bahasa dan tata letak, dan kelola penyimpanan browser lokal.",
+      "subtitle": "Pilih bahasa dan kelola data yang tersimpan di browser ini.",
       "appearanceTitle": "Tampilan",
       "themeLight": "Terang",
       "themeDark": "Gelap",
       "themeSystem": "Sistem",
       "languageTitle": "Bahasa",
       "languageHint": "Antarmuka tersedia dalam bahasa Inggris dan bahasa Indonesia.",
-      "workspaceTitle": "Preferensi ruang kerja",
-      "sidebarLabel": "Bilah sisi ringkas yang diciutkan di desktop",
       "dataTitle": "Data browser lokal",
       "dataDesc": "Menghapus semua kunci localStorage tb_* dan menghapus basis data IndexedDB leelkit-local-db.",
       "clearDataBtn": "Hapus semua data lokal",
@@ -104,7 +94,9 @@
     "loadingTool": "Memuat…",
     "toolUnavailableTitle": "Alat ini gagal dimuat",
     "favoriteAdd": "Tambahkan ke favorit",
-    "favoriteRemove": "Hapus dari favorit"
+    "favoriteRemove": "Hapus dari favorit",
+    "continueTitle": "Lanjutkan dengan file ini:",
+    "moreTools": "Alat lain untuk jenis file ini"
   },
   "dialogs": {
     "commandPalette": {
@@ -118,14 +110,10 @@
       "chooseAnother": "Pilih file lain",
       "suggestedTools": "Alat untuk file ini",
       "dropPrompt": "Lepas file apa saja di sini atau pilih dari disk.",
-      "noTools": "Tidak ada alat LeelKit untuk jenis file ini. Coba PDF, gambar, atau file .tex."
+      "noTools": "Tidak ada alat LeelKit untuk jenis file ini. Coba PDF atau gambar."
     }
   },
   "tools": {
-    "latex-editor": {
-      "name": "Editor LaTeX",
-      "shortDesc": "Tulis dan kompilasi proyek LaTeX ke PDF 100% secara lokal dengan BusyTeX WebAssembly."
-    },
     "avif-to-jpg": {
       "name": "Konverter AVIF ke JPG",
       "shortDesc": "Konversi gambar AVIF menjadi file JPG yang kompatibel secara luas dengan kualitas dan warna isi latar belakang yang dapat disesuaikan."

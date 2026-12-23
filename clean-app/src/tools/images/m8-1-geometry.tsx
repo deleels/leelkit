@@ -21,6 +21,8 @@ import {
   triggerDownloadBytes,
   useSingleImageState
 } from './m8-1-shared';
+import { useOfferResult } from '../../state/tool-result';
+import { tx } from '../../i18n/ui';
 
 export type GeometryMode =
   | 'resize'
@@ -180,7 +182,7 @@ export function ImageGeometryTool({
         };
       });
       setStatusText(
-        `Output: ${outCanvas.width}×${outCanvas.height} · ${formatBytes(encoded.bytes.length)} (${encoded.actualFormat.toUpperCase()})`
+        tx('Output: {width}×{height} · {v3} ({v4})', { width: outCanvas.width, height: outCanvas.height, v3: formatBytes(encoded.bytes.length), v4: encoded.actualFormat.toUpperCase() })
       );
     });
 
@@ -209,8 +211,13 @@ export function ImageGeometryTool({
     setStatusText
   ]);
 
+  const outName = image && rendered
+    ? replaceFileExtension(`${image.file.name.replace(/\.[^.]+$/, '')}-${mode}`, rendered.actualFormat)
+    : '';
+  useOfferResult(rendered?.bytes, outName, rendered?.mime ?? '');
+
   return (
-    <div className="max-w-6xl mx-auto space-y-4">
+    <div className="space-y-4">
       <ImageDropBar
         onFiles={(files) => {
           if (files[0]) void loadFile(files[0]);
@@ -226,68 +233,68 @@ export function ImageGeometryTool({
       <div className="p-4 jk-surface flex flex-wrap items-center gap-3">
         {(mode === 'resize' || mode === 'transform') && (
           <>
-            <label className="inline-flex items-center gap-1.5 text-xs font-bold">
-              <span>Resize:</span>
+            <label className="inline-flex items-center gap-1.5 text-xs font-medium">
+              <span>{tx('Resize:')}</span>
               <select
-                aria-label="Resize mode"
+                aria-label={tx('Resize mode')}
                 value={resizeMode}
                 onChange={(e) => setResizeMode(e.target.value as typeof resizeMode)}
                 className="jk-select py-1 text-xs"
               >
-                <option value="width">By Width</option>
-                <option value="height">By Height</option>
-                <option value="percent">Percentage %</option>
-                <option value="exact">Exact px</option>
+                <option value="width">{tx('By Width')}</option>
+                <option value="height">{tx('By Height')}</option>
+                <option value="percent">{tx('Percentage %')}</option>
+                <option value="exact">{tx('Exact px')}</option>
               </select>
             </label>
             {(resizeMode === 'width' || resizeMode === 'exact') && (
-              <label className="inline-flex items-center gap-1 text-xs font-bold">
+              <label className="inline-flex items-center gap-1 text-xs font-medium">
                 <span>W:</span>
                 <input
                   type="number"
-                  aria-label="Target width"
+                  aria-label={tx('Target width')}
                   min={1}
                   value={targetW}
                   onChange={(e) => setTargetW(Math.max(1, Number(e.target.value) || 1))}
-                  className="jk-input py-1 px-2 text-xs w-20 font-mono-jk"
+                  className="jk-input py-1 px-2 text-xs w-20"
                 />
               </label>
             )}
             {(resizeMode === 'height' || (resizeMode === 'exact' && !keepAspect)) && (
-              <label className="inline-flex items-center gap-1 text-xs font-bold">
+              <label className="inline-flex items-center gap-1 text-xs font-medium">
                 <span>H:</span>
                 <input
                   type="number"
-                  aria-label="Target height"
+                  aria-label={tx('Target height')}
                   min={1}
                   value={targetH}
                   onChange={(e) => setTargetH(Math.max(1, Number(e.target.value) || 1))}
-                  className="jk-input py-1 px-2 text-xs w-20 font-mono-jk"
+                  className="jk-input py-1 px-2 text-xs w-20"
                 />
               </label>
             )}
             {resizeMode === 'percent' && (
-              <label className="inline-flex items-center gap-1 text-xs font-bold">
-                <span>Scale %:</span>
+              <label className="inline-flex items-center gap-1 text-xs font-medium">
+                <span>{tx('Scale %:')}</span>
                 <input
                   type="number"
-                  aria-label="Scale percentage"
+                  aria-label={tx('Scale percentage')}
                   min={1}
                   max={400}
                   value={scalePct}
                   onChange={(e) => setScalePct(Math.max(1, Number(e.target.value) || 50))}
-                  className="jk-input py-1 px-2 text-xs w-20 font-mono-jk"
+                  className="jk-input py-1 px-2 text-xs w-20"
                 />
               </label>
             )}
             {resizeMode === 'exact' && (
-              <label className="inline-flex items-center gap-1 text-xs font-bold cursor-pointer">
+              <label className="inline-flex items-center gap-1 text-xs font-medium cursor-pointer">
                 <input
                   type="checkbox"
                   checked={keepAspect}
                   onChange={(e) => setKeepAspect(e.target.checked)}
                 />
-                <span>Keep aspect</span>
+                <span>{tx('Keep aspect')}</span>
               </label>
             )}
           </>
@@ -295,65 +302,65 @@ export function ImageGeometryTool({
 
         {(mode === 'crop' || mode === 'circle' || mode === 'transform') && (
           <>
-            <span className="inline-flex items-center gap-1 text-xs font-extrabold">
+            <span className="inline-flex items-center gap-1 text-xs font-semibold">
               <Crop className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>Crop:</span>
+              <span>{tx('Crop:')}</span>
             </span>
             {mode !== 'circle' && (
               <select
-                aria-label="Crop aspect preset"
+                aria-label={tx('Crop aspect preset')}
                 value={cropPreset}
                 onChange={(e) => applyAspectPreset(e.target.value as typeof cropPreset)}
                 className="jk-select py-1 text-xs"
               >
-                <option value="custom">Custom</option>
-                <option value="1:1">1:1 Square</option>
+                <option value="custom">{tx('Custom')}</option>
+                <option value="1:1">{tx('1:1 Square')}</option>
                 <option value="4:3">4:3</option>
                 <option value="16:9">16:9</option>
               </select>
             )}
-            <label className="inline-flex items-center gap-1 text-xs font-bold">
+            <label className="inline-flex items-center gap-1 text-xs font-medium">
               <span>X</span>
               <input
                 type="number"
-                aria-label="Crop X"
+                aria-label={tx('Crop X')}
                 min={0}
                 value={cropX}
                 onChange={(e) => setCropX(Math.max(0, Number(e.target.value) || 0))}
-                className="jk-input py-1 px-1.5 text-xs w-16 font-mono-jk"
+                className="jk-input py-1 px-1.5 text-xs w-16"
               />
             </label>
-            <label className="inline-flex items-center gap-1 text-xs font-bold">
+            <label className="inline-flex items-center gap-1 text-xs font-medium">
               <span>Y</span>
               <input
                 type="number"
-                aria-label="Crop Y"
+                aria-label={tx('Crop Y')}
                 min={0}
                 value={cropY}
                 onChange={(e) => setCropY(Math.max(0, Number(e.target.value) || 0))}
-                className="jk-input py-1 px-1.5 text-xs w-16 font-mono-jk"
+                className="jk-input py-1 px-1.5 text-xs w-16"
               />
             </label>
-            <label className="inline-flex items-center gap-1 text-xs font-bold">
+            <label className="inline-flex items-center gap-1 text-xs font-medium">
               <span>W</span>
               <input
                 type="number"
-                aria-label="Crop width"
+                aria-label={tx('Crop width')}
                 min={1}
                 value={cropW}
                 onChange={(e) => setCropW(Math.max(1, Number(e.target.value) || 1))}
-                className="jk-input py-1 px-1.5 text-xs w-16 font-mono-jk"
+                className="jk-input py-1 px-1.5 text-xs w-16"
               />
             </label>
-            <label className="inline-flex items-center gap-1 text-xs font-bold">
+            <label className="inline-flex items-center gap-1 text-xs font-medium">
               <span>H</span>
               <input
                 type="number"
-                aria-label="Crop height"
+                aria-label={tx('Crop height')}
                 min={1}
                 value={cropH}
                 onChange={(e) => setCropH(Math.max(1, Number(e.target.value) || 1))}
-                className="jk-input py-1 px-1.5 text-xs w-16 font-mono-jk"
+                className="jk-input py-1 px-1.5 text-xs w-16"
               />
             </label>
           </>
@@ -364,7 +371,7 @@ export function ImageGeometryTool({
             <button
               type="button"
               onClick={() => setRotateDeg((d) => (d - 90 + 360) % 360)}
-              className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold bg-[var(--surface)] jk-tactile-sm cursor-pointer"
+              className="inline-flex items-center gap-1 px-2.5 py-1 text-[0.8125rem] font-medium bg-[var(--surface)] jk-tactile-sm cursor-pointer"
               style={{ borderRadius: 'var(--radius-sm)' }}
             >
               <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
@@ -373,17 +380,17 @@ export function ImageGeometryTool({
             <button
               type="button"
               onClick={() => setRotateDeg((d) => (d + 90) % 360)}
-              className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold bg-[var(--surface)] jk-tactile-sm cursor-pointer"
+              className="inline-flex items-center gap-1 px-2.5 py-1 text-[0.8125rem] font-medium bg-[var(--surface)] jk-tactile-sm cursor-pointer"
               style={{ borderRadius: 'var(--radius-sm)' }}
             >
               <RotateCw className="w-3.5 h-3.5" aria-hidden="true" />
               <span>+90°</span>
             </button>
-            <label className="inline-flex items-center gap-1.5 text-xs font-bold">
-              <span>Angle: {rotateDeg}°</span>
+            <label className="inline-flex items-center gap-1.5 text-xs font-medium">
+              <span>{tx('Angle:')} {rotateDeg}°</span>
               <input
                 type="range"
-                aria-label="Rotation angle"
+                aria-label={tx('Rotation angle')}
                 min={-180}
                 max={180}
                 value={rotateDeg > 180 ? rotateDeg - 360 : rotateDeg}
@@ -399,31 +406,31 @@ export function ImageGeometryTool({
               type="button"
               onClick={() => setFlipH((v) => !v)}
               aria-pressed={flipH}
-              className={`inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold jk-tactile-sm cursor-pointer ${ flipH ? 'bg-[var(--ink)] text-white' : 'bg-[var(--surface)]' }`}
+              className={`inline-flex items-center gap-1 px-2.5 py-1 text-[0.8125rem] font-medium jk-tactile-sm cursor-pointer ${ flipH ? 'bg-[var(--accent-soft)] text-[var(--accent-hover)] border-[var(--accent)]' : 'bg-[var(--surface)]' }`}
               style={{ borderRadius: 'var(--radius-sm)' }}
             >
               <FlipHorizontal className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>Flip Horizontal</span>
+              <span>{tx('Flip Horizontal')}</span>
             </button>
             <button
               type="button"
               onClick={() => setFlipV((v) => !v)}
               aria-pressed={flipV}
-              className={`inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold jk-tactile-sm cursor-pointer ${ flipV ? 'bg-[var(--ink)] text-white' : 'bg-[var(--surface)]' }`}
+              className={`inline-flex items-center gap-1 px-2.5 py-1 text-[0.8125rem] font-medium jk-tactile-sm cursor-pointer ${ flipV ? 'bg-[var(--accent-soft)] text-[var(--accent-hover)] border-[var(--accent)]' : 'bg-[var(--surface)]' }`}
               style={{ borderRadius: 'var(--radius-sm)' }}
             >
               <FlipVertical className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>Flip Vertical</span>
+              <span>{tx('Flip Vertical')}</span>
             </button>
           </>
         )}
 
         {mode === 'rounded' && (
-          <label className="inline-flex items-center gap-2 text-xs font-bold">
-            <span>Corner Radius: {cornerRadius}px</span>
+          <label className="inline-flex items-center gap-2 text-xs font-medium">
+            <span>{tx('Corner Radius:')} {cornerRadius}{tx('px')}</span>
             <input
               type="range"
-              aria-label="Corner radius"
+              aria-label={tx('Corner radius')}
               min={0}
               max={160}
               value={cornerRadius}
@@ -434,18 +441,18 @@ export function ImageGeometryTool({
 
         {(mode === 'circle' || mode === 'rounded') && (
           <>
-            <label className="inline-flex items-center gap-1 text-xs font-bold cursor-pointer">
+            <label className="inline-flex items-center gap-1 text-xs font-medium cursor-pointer">
               <input
                 type="checkbox"
                 checked={transparentBg}
                 onChange={(e) => setTransparentBg(e.target.checked)}
               />
-              <span>Transparent corners</span>
+              <span>{tx('Transparent corners')}</span>
             </label>
             {!transparentBg && (
               <input
                 type="color"
-                aria-label="Corner background color"
+                aria-label={tx('Corner background color')}
                 value={bgColor}
                 onChange={(e) => setBgColor(e.target.value)}
                 className="w-8 h-7 border border-[var(--line)] rounded cursor-pointer"
@@ -454,17 +461,17 @@ export function ImageGeometryTool({
           </>
         )}
 
-        <label className="inline-flex items-center gap-1.5 text-xs font-bold">
-          <span>Format:</span>
+        <label className="inline-flex items-center gap-1.5 text-xs font-medium">
+          <span>{tx('Format:')}</span>
           <select
-            aria-label="Export format"
+            aria-label={tx('Export format')}
             value={outFormat}
             onChange={(e) => setOutFormat(e.target.value as typeof outFormat)}
             className="jk-select py-1 text-xs"
           >
-            <option value="png">PNG</option>
-            <option value="webp">WebP</option>
-            <option value="jpg">JPG</option>
+            <option value="png">{tx('PNG')}</option>
+            <option value="webp">{tx('WebP')}</option>
+            <option value="jpg">{tx('JPG')}</option>
           </select>
         </label>
 
@@ -472,34 +479,30 @@ export function ImageGeometryTool({
           <button
             type="button"
             onClick={() =>
-              triggerDownloadBytes(
-                rendered.bytes,
-                replaceFileExtension(`${image.file.name.replace(/\.[^.]+$/, '')}-${mode}`, rendered.actualFormat),
-                rendered.mime
-              )
+              triggerDownloadBytes(rendered.bytes, outName, rendered.mime)
             }
-            className="ms-auto inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-extrabold bg-[var(--ink)] text-white jk-tactile-sm cursor-pointer"
+            className="ms-auto inline-flex items-center gap-1.5 px-3.5 py-1.5 text-[0.8125rem] font-semibold bg-[var(--accent)] text-white jk-tactile-sm cursor-pointer"
             style={{ borderRadius: 'var(--radius-sm)' }}
           >
             <Download className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>Download ({rendered.width}×{rendered.height})</span>
+            <span>{tx('Download (')}{rendered.width}×{rendered.height})</span>
           </button>
         )}
       </div>
 
       {error && (
-        <div className="p-3 bg-[var(--accent-danger)] text-[#111111] font-bold text-xs rounded border border-[var(--line-strong)]">
+        <div role="alert" className="p-3 bg-[var(--accent-danger)] text-[var(--ink)] font-medium text-xs rounded border border-[var(--line-strong)]">
           {error}
         </div>
       )}
 
       <div data-testid="geometry-preview" className="jk-surface p-4 space-y-2">
-        <div className="flex items-center justify-between font-mono-jk text-xs font-bold">
-          <span>Live transform preview</span>
+        <div className="flex items-center justify-between text-xs font-medium">
+          <span>{tx('Live transform preview')}</span>
           <span>
             {rendered
               ? `${rendered.width}×${rendered.height} · ${formatBytes(rendered.bytes.length)}`
-              : 'Waiting for image'}
+              : tx('Waiting for image')}
           </span>
         </div>
         <div
@@ -509,12 +512,12 @@ export function ImageGeometryTool({
           {rendered ? (
             <img
               src={rendered.previewUrl}
-              alt="Transformed output preview"
+              alt={tx('Transformed output preview')}
               className="max-h-80 max-w-full object-contain"
             />
           ) : (
-            <span className="text-xs font-semibold text-[#4a4740]">
-              Upload an image or click Load Sample Image to preview &amp; export
+            <span className="text-xs font-semibold text-[var(--ink-muted)]">
+              {tx('Upload an image or click Load Sample Image to preview & export')}
             </span>
           )}
         </div>

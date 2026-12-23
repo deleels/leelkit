@@ -3,7 +3,7 @@ import { FileText, Search, X } from 'lucide-react';
 import type { CategoryId } from '../../types/tool';
 import { useT } from '../../i18n';
 import { CATEGORY_METAS, searchToolHits } from '../../tools/registry';
-import { CategoryIcon } from '../layout/Icons';
+import { ToolIcon } from '../layout/Icons';
 
 export interface CommandPaletteDialogProps {
   open: boolean;
@@ -127,7 +127,7 @@ export function CommandPaletteDialog({
     >
       <div className="flex flex-col max-h-[80vh]">
         <div
-          className="flex items-center gap-2.5 px-4 py-3 bg-[var(--bg-subtle)]"
+          className="flex items-center gap-2.5 px-4 py-3 "
           style={{ borderBlockEnd: 'var(--border)' }}
         >
           <Search className="w-4 h-4 shrink-0" aria-hidden="true" />
@@ -155,19 +155,19 @@ export function CommandPaletteDialog({
             }}
             placeholder={t('dialogs.commandPalette.placeholder')}
             aria-label={t('dialogs.commandPalette.title')}
-            className="flex-1 bg-transparent text-sm font-semibold focus:outline-none"
+            className="flex-1 bg-transparent text-base focus:outline-none"
           />
           <button
             type="button"
             onClick={onClose}
             aria-label="Close search"
-            className="p-1 rounded hover:bg-[var(--surface)] cursor-pointer"
+            className="jk-icon-btn"
           >
             <X className="w-4 h-4" aria-hidden="true" />
           </button>
         </div>
 
-        <div className="overflow-y-auto jk-scroll-area p-2 space-y-1">
+        <div className="overflow-y-auto jk-scroll-area p-2 ">
           {items.length === 0 ? (
             <div className="px-4 py-8 text-center text-sm text-[var(--ink-muted)]">
               {t('dialogs.commandPalette.empty')}
@@ -181,28 +181,18 @@ export function CommandPaletteDialog({
                   type="button"
                   onMouseEnter={() => setActiveIndex(idx)}
                   onClick={() => handleSelect(item)}
-                  className="w-full flex items-center justify-between gap-3 px-3 py-2.5 text-start cursor-pointer transition-colors"
-                  style={{
-                    borderRadius: 'var(--radius-sm)',
-                    backgroundColor: selected ? 'var(--accent-primary)' : 'transparent',
-                    color: 'var(--ink)'
-                  }}
+                  className="jk-dialog-row"
+                  data-selected={selected}
                 >
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    <span className="w-7 h-7 shrink-0 inline-flex items-center justify-center">
-                      {item.category ? (
-                        <CategoryIcon category={item.category} className="w-7 h-7" />
-                      ) : (
-                        <FileText className="w-4 h-4" aria-hidden="true" />
-                      )}
-                    </span>
-                    <div className="min-w-0">
-                      <div className="text-sm font-bold truncate">{item.title}</div>
-                      {item.subtitle && (
-                        <div className="text-xs truncate text-[var(--ink-muted)]">{item.subtitle}</div>
-                      )}
-                    </div>
-                  </div>
+                  {item.category ? (
+                    <ToolIcon slug={item.kind === 'tool' ? item.id.slice(5) : undefined} category={item.category} />
+                  ) : (
+                    <FileText className="w-5 h-5 shrink-0 text-[var(--ink-muted)]" strokeWidth={1.5} aria-hidden="true" />
+                  )}
+                  <span className="min-w-0 truncate text-sm font-medium">{item.title}</span>
+                  {item.kind === 'tool' && (
+                    <span className="ms-auto shrink-0 text-xs text-[var(--ink-muted)]">{item.subtitle}</span>
+                  )}
                 </button>
               );
             })

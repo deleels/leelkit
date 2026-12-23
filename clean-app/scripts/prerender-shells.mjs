@@ -187,7 +187,7 @@ const coreUrls = [
   '/logo.png',
   ...new Set(entryAssets)
 ];
-// PDF tools need the PDF.js worker, fonts and WASM. CJK cmaps and TeX bundles stay on demand.
+// PDF tools need the PDF.js worker, fonts and WASM. CJK cmaps stay on demand.
 function listPublicFiles(rel) {
   const dir = path.join(distDir, rel);
   if (!fs.existsSync(dir)) return [];
@@ -205,7 +205,7 @@ const fullRequestUrls = fullUrls.map(withBase);
 const swBody = `const BASE = ${JSON.stringify(BASE)};
 const CORE_URLS = ${JSON.stringify(coreRequestUrls)};
 const FULL_URLS = ${JSON.stringify(fullRequestUrls)};
-const CACHEABLE_PREFIXES = ['assets/', 'pdfjs/', 'tex/', 'icons/'].map((p) => BASE + p);
+const CACHEABLE_PREFIXES = ['assets/', 'pdfjs/', 'icons/'].map((p) => BASE + p);
 const CACHEABLE_FILES = ['icon.svg', 'favicon.ico', 'manifest.webmanifest', 'logo.png'].map((p) => BASE + p);
 
 self.addEventListener('install', (event) => {

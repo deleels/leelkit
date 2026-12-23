@@ -25,6 +25,7 @@ import {
   useSinglePdfLoader,
   type PdfOutputState
 } from './m9-1-shared';
+import { tx } from '../../i18n/ui';
 
 export function PdfRotateTool({
   initialFile,
@@ -44,7 +45,7 @@ export function PdfRotateTool({
     onLoaded: (loaded) => {
       setDeltas({});
       setOutput(null);
-      setStatusText(`Loaded ${loaded.fileName} (${loaded.meta.pageCount} pages)`);
+      setStatusText(tx('Loaded {fileName} ({pageCount} pages)', { fileName: loaded.fileName, pageCount: loaded.meta.pageCount }));
     }
   });
 
@@ -79,18 +80,18 @@ export function PdfRotateTool({
         fileName: deriveOutputName(session.fileName, 'rotated'),
         bytes,
         pageCount: meta.pageCount,
-        summary: 'Applied page rotations'
+        summary: tx('Applied page rotations')
       });
-      setStatusText(`Saved rotated PDF (${meta.pageCount} pages)`);
+      setStatusText(tx('Saved rotated PDF ({pageCount} pages)', { pageCount: meta.pageCount }));
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Rotation failed.');
+      setError(err instanceof Error ? err.message : tx('Rotation failed.'));
     } finally {
       setBusy(false);
     }
   };
 
   return (
-    <div className="max-w-6xl mx-auto space-y-4">
+    <div className="space-y-4">
       <PdfSourceToolbar
         session={session}
         loading={loading || busy}
@@ -103,11 +104,11 @@ export function PdfRotateTool({
               type="button"
               onClick={() => void applyRotation()}
               disabled={busy}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-extrabold bg-[var(--accent-danger)] text-[#111111] jk-tactile-sm cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-[0.8125rem] font-semibold bg-[var(--accent)] text-white jk-tactile-sm cursor-pointer"
               style={{ borderRadius: 'var(--radius-sm)' }}
             >
               <Save className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>Save Rotated PDF</span>
+              <span>{tx('Save Rotated PDF')}</span>
             </button>
           )
         }
@@ -119,28 +120,28 @@ export function PdfRotateTool({
             <button
               type="button"
               onClick={() => rotateAll(-90)}
-              className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-extrabold bg-[var(--surface)] jk-tactile-sm cursor-pointer"
+              className="inline-flex items-center gap-1 px-3 py-1.5 text-[0.8125rem] font-semibold bg-[var(--surface)] jk-tactile-sm cursor-pointer"
               style={{ borderRadius: 'var(--radius-sm)' }}
             >
               <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>Rotate All -90°</span>
+              <span>{tx('Rotate All -90°')}</span>
             </button>
             <button
               type="button"
               onClick={() => rotateAll(90)}
-              className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-extrabold bg-white/75 text-[#111111] jk-tactile-sm cursor-pointer"
+              className="inline-flex items-center gap-1 px-3 py-1.5 text-[0.8125rem] font-semibold bg-white text-[var(--ink)] jk-tactile-sm cursor-pointer"
               style={{ borderRadius: 'var(--radius-sm)' }}
             >
               <RotateCw className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>Rotate All +90°</span>
+              <span>{tx('Rotate All +90°')}</span>
             </button>
             <button
               type="button"
               onClick={() => rotateAll(180)}
-              className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-extrabold bg-[var(--surface)] jk-tactile-sm cursor-pointer"
+              className="inline-flex items-center gap-1 px-3 py-1.5 text-[0.8125rem] font-semibold bg-[var(--surface)] jk-tactile-sm cursor-pointer"
               style={{ borderRadius: 'var(--radius-sm)' }}
             >
-              <span>Rotate All 180°</span>
+              <span>{tx('Rotate All 180°')}</span>
             </button>
             <button
               type="button"
@@ -148,10 +149,10 @@ export function PdfRotateTool({
                 setDeltas({});
                 setOutput(null);
               }}
-              className="px-3 py-1.5 text-xs font-bold bg-[var(--bg-subtle)] jk-tactile-sm cursor-pointer"
+              className="px-3 py-1.5 text-[0.8125rem] font-medium bg-white jk-tactile-sm cursor-pointer"
               style={{ borderRadius: 'var(--radius-sm)' }}
             >
-              Reset
+              {tx('Reset')}
             </button>
           </div>
 
@@ -171,11 +172,11 @@ export function PdfRotateTool({
                     badge={delta !== 0 ? `+${delta}°` : undefined}
                   />
                   <div className="flex items-center justify-between gap-1">
-                    <span className="font-mono-jk text-xs font-bold">Page {p.pageNumber}</span>
+                    <span className="text-xs font-medium">{tx('Page')} {p.pageNumber}</span>
                     <div className="flex items-center gap-1">
                       <button
                         type="button"
-                        aria-label={`Rotate page ${p.pageNumber} left`}
+                        aria-label={tx('Rotate page {pageNumber} left', { pageNumber: p.pageNumber })}
                         onClick={() => rotateOne(p.index, -90)}
                         className="p-1 bg-[var(--surface)] jk-tactile-sm cursor-pointer"
                         style={{ borderRadius: 'var(--radius-sm)' }}
@@ -184,7 +185,7 @@ export function PdfRotateTool({
                       </button>
                       <button
                         type="button"
-                        aria-label={`Rotate page ${p.pageNumber} right`}
+                        aria-label={tx('Rotate page {pageNumber} right', { pageNumber: p.pageNumber })}
                         onClick={() => rotateOne(p.index, 90)}
                         className="p-1 bg-[var(--surface)] jk-tactile-sm cursor-pointer"
                         style={{ borderRadius: 'var(--radius-sm)' }}
@@ -224,7 +225,7 @@ export function PdfReorderTool({
     onLoaded: (loaded) => {
       setOrder(loaded.meta.pages.map((p) => p.index));
       setOutput(null);
-      setStatusText(`Loaded ${loaded.meta.pageCount} pages ready to reorder`);
+      setStatusText(tx('Loaded {pageCount} pages ready to reorder', { pageCount: loaded.meta.pageCount }));
     }
   });
 
@@ -250,18 +251,18 @@ export function PdfReorderTool({
         fileName: deriveOutputName(session.fileName, 'reordered'),
         bytes,
         pageCount: meta.pageCount,
-        summary: `Reordered sequence: [${order.map((i) => i + 1).join(', ')}]`
+        summary: tx('Reordered sequence: [{v1}]', { v1: order.map((i) => i + 1).join(', ') })
       });
-      setStatusText(`Saved reordered PDF (${meta.pageCount} pages)`);
+      setStatusText(tx('Saved reordered PDF ({pageCount} pages)', { pageCount: meta.pageCount }));
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Reorder failed.');
+      setError(err instanceof Error ? err.message : tx('Reorder failed.'));
     } finally {
       setBusy(false);
     }
   };
 
   return (
-    <div className="max-w-6xl mx-auto space-y-4">
+    <div className="space-y-4">
       <PdfSourceToolbar
         session={session}
         loading={loading || busy}
@@ -274,11 +275,11 @@ export function PdfReorderTool({
               type="button"
               onClick={() => void applyReorder()}
               disabled={busy}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-extrabold bg-[var(--accent-danger)] text-[#111111] jk-tactile-sm cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-[0.8125rem] font-semibold bg-[var(--accent)] text-white jk-tactile-sm cursor-pointer"
               style={{ borderRadius: 'var(--radius-sm)' }}
             >
               <Save className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>Save Reordered PDF</span>
+              <span>{tx('Save Reordered PDF')}</span>
             </button>
           )
         }
@@ -290,21 +291,21 @@ export function PdfReorderTool({
             <button
               type="button"
               onClick={() => setOrder((prev) => [...prev].reverse())}
-              className="px-3 py-1.5 text-xs font-extrabold bg-white/75 text-[#111111] jk-tactile-sm cursor-pointer"
+              className="px-3 py-1.5 text-[0.8125rem] font-semibold bg-white text-[var(--ink)] jk-tactile-sm cursor-pointer"
               style={{ borderRadius: 'var(--radius-sm)' }}
             >
-              Reverse All
+              {tx('Reverse All')}
             </button>
             <button
               type="button"
               onClick={() => setOrder(session.meta.pages.map((p) => p.index))}
-              className="px-3 py-1.5 text-xs font-bold bg-[var(--surface)] jk-tactile-sm cursor-pointer"
+              className="px-3 py-1.5 text-[0.8125rem] font-medium bg-[var(--surface)] jk-tactile-sm cursor-pointer"
               style={{ borderRadius: 'var(--radius-sm)' }}
             >
-              Reset Order
+              {tx('Reset Order')}
             </button>
-            <span className="font-mono-jk text-xs text-[var(--ink-muted)] ms-auto">
-              Sequence: {order.map((i) => i + 1).join(' → ')}
+            <span className="text-xs text-[var(--ink-muted)] ms-auto">
+              {tx('Sequence:')} {order.map((i) => i + 1).join(' → ')}
             </span>
           </div>
 
@@ -335,11 +336,11 @@ export function PdfReorderTool({
                   badge={`#${pos + 1}`}
                 />
                 <div className="flex items-center justify-between gap-1">
-                  <span className="font-mono-jk text-xs font-bold">Orig p.{srcIdx + 1}</span>
+                  <span className="text-xs font-medium">{tx('Orig p.')}{srcIdx + 1}</span>
                   <div className="flex items-center gap-1">
                     <button
                       type="button"
-                      aria-label={`Move position ${pos + 1} earlier`}
+                      aria-label={tx('Move position {v1} earlier', { v1: pos + 1 })}
                       onClick={() => move(pos, -1)}
                       disabled={pos === 0}
                       className="p-1 bg-[var(--surface)] jk-tactile-sm cursor-pointer disabled:opacity-40"
@@ -349,7 +350,7 @@ export function PdfReorderTool({
                     </button>
                     <button
                       type="button"
-                      aria-label={`Move position ${pos + 1} later`}
+                      aria-label={tx('Move position {v1} later', { v1: pos + 1 })}
                       onClick={() => move(pos, 1)}
                       disabled={pos === order.length - 1}
                       className="p-1 bg-[var(--surface)] jk-tactile-sm cursor-pointer disabled:opacity-40"
@@ -401,7 +402,7 @@ export function PdfOrganizerTool({
         }))
       );
       setOutput(null);
-      setStatusText(`Loaded ${loaded.meta.pageCount} pages into visual organizer`);
+      setStatusText(tx('Loaded {pageCount} pages into visual organizer', { pageCount: loaded.meta.pageCount }));
     }
   });
 
@@ -470,18 +471,18 @@ export function PdfOrganizerTool({
         fileName: deriveOutputName(session.fileName, 'organized'),
         bytes,
         pageCount: meta.pageCount,
-        summary: `Organized ${cards.length} page(s)`
+        summary: tx('Organized {length} page(s)', { length: cards.length })
       });
-      setStatusText(`Saved organized PDF (${meta.pageCount} pages)`);
+      setStatusText(tx('Saved organized PDF ({pageCount} pages)', { pageCount: meta.pageCount }));
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to save organized PDF.');
+      setError(err instanceof Error ? err.message : tx('Failed to save organized PDF.'));
     } finally {
       setBusy(false);
     }
   };
 
   return (
-    <div className="max-w-6xl mx-auto space-y-4">
+    <div className="space-y-4">
       <PdfSourceToolbar
         session={session}
         loading={loading || busy}
@@ -494,11 +495,11 @@ export function PdfOrganizerTool({
               type="button"
               onClick={() => void saveOrganized()}
               disabled={busy || cards.length === 0}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-extrabold bg-[var(--accent-danger)] text-[#111111] jk-tactile-sm cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-[0.8125rem] font-semibold bg-[var(--accent)] text-white jk-tactile-sm cursor-pointer"
               style={{ borderRadius: 'var(--radius-sm)' }}
             >
               <Layers className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>Export Organized PDF ({cards.length})</span>
+              <span>{tx('Export Organized PDF (')}{cards.length})</span>
             </button>
           )
         }
@@ -535,17 +536,17 @@ export function PdfOrganizerTool({
                 />
               ) : (
                 <div
-                  className="aspect-[3/4] w-full bg-white border-2 border-dashed border-[var(--line-strong)] flex items-center justify-center font-mono-jk text-xs font-bold text-[#4a4740]"
+                  className="aspect-[3/4] w-full bg-white border-2 border-dashed border-[var(--line-strong)] flex items-center justify-center text-xs font-medium text-[var(--ink-muted)]"
                   style={{ borderRadius: 'var(--radius-sm)' }}
                 >
-                  BLANK #{pos + 1}
+                  {tx('BLANK #')}{pos + 1}
                 </div>
               )}
 
               <div className="flex flex-wrap items-center justify-between gap-1">
                 <button
                   type="button"
-                  aria-label={`Move card ${pos + 1} left`}
+                  aria-label={tx('Move card {v1} left', { v1: pos + 1 })}
                   onClick={() => moveCard(pos, -1)}
                   disabled={pos === 0}
                   className="p-1 bg-[var(--surface)] jk-tactile-sm cursor-pointer disabled:opacity-40"
@@ -555,7 +556,7 @@ export function PdfOrganizerTool({
                 </button>
                 <button
                   type="button"
-                  aria-label={`Move card ${pos + 1} right`}
+                  aria-label={tx('Move card {v1} right', { v1: pos + 1 })}
                   onClick={() => moveCard(pos, 1)}
                   disabled={pos === cards.length - 1}
                   className="p-1 bg-[var(--surface)] jk-tactile-sm cursor-pointer disabled:opacity-40"
@@ -565,7 +566,7 @@ export function PdfOrganizerTool({
                 </button>
                 <button
                   type="button"
-                  aria-label={`Rotate card ${pos + 1} right`}
+                  aria-label={tx('Rotate card {v1} right', { v1: pos + 1 })}
                   onClick={() => rotateCard(card.uid, 90)}
                   className="p-1 bg-[var(--surface)] jk-tactile-sm cursor-pointer"
                   style={{ borderRadius: 'var(--radius-sm)' }}
@@ -574,7 +575,7 @@ export function PdfOrganizerTool({
                 </button>
                 <button
                   type="button"
-                  aria-label={`Duplicate card ${pos + 1}`}
+                  aria-label={tx('Duplicate card {v1}', { v1: pos + 1 })}
                   onClick={() => duplicateCard(pos)}
                   className="p-1 bg-[var(--surface)] jk-tactile-sm cursor-pointer"
                   style={{ borderRadius: 'var(--radius-sm)' }}
@@ -583,7 +584,7 @@ export function PdfOrganizerTool({
                 </button>
                 <button
                   type="button"
-                  aria-label={`Insert blank after card ${pos + 1}`}
+                  aria-label={tx('Insert blank after card {v1}', { v1: pos + 1 })}
                   onClick={() => insertBlankAfter(pos)}
                   className="p-1 bg-[var(--surface)] jk-tactile-sm cursor-pointer"
                   style={{ borderRadius: 'var(--radius-sm)' }}
@@ -592,10 +593,10 @@ export function PdfOrganizerTool({
                 </button>
                 <button
                   type="button"
-                  aria-label={`Delete card ${pos + 1}`}
+                  aria-label={tx('Delete card {v1}', { v1: pos + 1 })}
                   onClick={() => removeCard(card.uid)}
                   disabled={cards.length <= 1}
-                  className="p-1 bg-[var(--accent-danger)] text-[#111111] jk-tactile-sm cursor-pointer disabled:opacity-40"
+                  className="p-1 bg-[var(--surface)] text-[var(--danger-text)] jk-tactile-sm cursor-pointer disabled:opacity-40"
                   style={{ borderRadius: 'var(--radius-sm)' }}
                 >
                   <Trash2 className="w-3 h-3" aria-hidden="true" />

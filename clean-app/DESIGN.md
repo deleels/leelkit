@@ -1,288 +1,73 @@
 ---
 name: LeelKit
-description: Private browser tools for files, set in a Glass Garden of clear glass on a spring meadow.
+description: Private file tools on a sheet of paper that lies on a painting.
 colors:
-  sky-high: "#8ec9ee"
-  sky-mid: "#bfe1f6"
-  sky-haze: "#eef7fc"
-  meadow-haze: "#f4faf2"
-  meadow-light: "#dff0cf"
-  grass: "#8fcf5a"
-  grass-deep: "#2f7d34"
-  daisy: "#f6d24a"
-  ink: "#0d2b3e"
-  ink-muted: "#3d5a6c"
-  ink-accent: "#1f6d8f"
-  ok-text: "#1f5a22"
-  danger-text: "#b42318"
-  glass: "rgb(255 255 255 / 0.72)"
-  glass-raised: "rgb(255 255 255 / 0.9)"
-  glass-shell: "rgb(255 255 255 / 0.42)"
-  line: "rgb(13 43 62 / 0.1)"
-  line-strong: "rgb(13 43 62 / 0.2)"
-  film-cyan: "#9fe6ff"
-  film-mint: "#c8f7dc"
-  film-butter: "#fff1b8"
-  film-peach: "#ffd2b8"
-  film-pink: "#ffc2d8"
-  accent-primary: "#a9e4fb"
-  accent-success: "#c8f2c4"
-  accent-danger: "#ffc9c2"
-  accent-info: "#d6f1fd"
-  accent-peach: "#ffd9c2"
-  accent-orange: "#ffd79a"
-  accent-lime: "#def5a8"
-  accent-pink: "#ffcfe0"
-  star-gold: "#f6c431"
+  ground: "#fbefe2"
+  ground-pdf: "#f6d8cb"
+  ground-images: "#d3e4e3"
+  sheet: "#fdf6ea"
+  surface: "#fffdf9"
+  ink: "#301f2d"
+  ink-muted: "#604e5b"
+  accent: "#301f2d"
+  accent-soft: "#fbd075"
+  sun: "#fbb829"
+  moss: "#1f5245"
+  danger-text: "#a52a17"
 typography:
-  display:
-    fontFamily: "Plus Jakarta Sans Variable, Noto Sans Variable, system-ui, sans-serif"
-    fontSize: "clamp(2.1rem, 4.6vw, 3.8rem)"
+  hero:
+    fontFamily: "Schibsted Grotesk Variable"
+    fontSize: "clamp(3.1rem, 8.6vw, 7.75rem)"
     fontWeight: 800
-    lineHeight: 0.98
-    letterSpacing: "-0.035em"
   title:
-    fontFamily: "Plus Jakarta Sans Variable, Noto Sans Variable, system-ui, sans-serif"
-    fontSize: "clamp(1.6rem, 3.2vw, 2.4rem)"
+    fontSize: "clamp(2.25rem, 4.8vw, 4rem)"
     fontWeight: 800
-    lineHeight: 1.02
-    letterSpacing: "-0.035em"
-  section:
-    fontFamily: "Plus Jakarta Sans Variable, Noto Sans Variable, system-ui, sans-serif"
-    fontSize: "clamp(1.6rem, 3vw, 2.3rem)"
-    fontWeight: 800
-    lineHeight: 1.15
-    letterSpacing: "-0.035em"
-  card-title:
-    fontFamily: "Plus Jakarta Sans Variable, Noto Sans Variable, system-ui, sans-serif"
-    fontSize: "1rem"
-    fontWeight: 600
-    lineHeight: 1.35
+  heading:
+    fontSize: "1.375rem"
+    fontWeight: 750
   body:
-    fontFamily: "Plus Jakarta Sans Variable, Noto Sans Variable, system-ui, sans-serif"
-    fontSize: "0.875rem"
+    fontSize: "0.9375rem"
     fontWeight: 400
-    lineHeight: 1.6
-  label:
-    fontFamily: "Plus Jakarta Sans Variable, Noto Sans Variable, system-ui, sans-serif"
-    fontSize: "0.75rem"
-    fontWeight: 600
-    lineHeight: 1.2
-    letterSpacing: "0.08em"
-  data:
-    fontFamily: "JetBrains Mono Variable, ui-monospace, monospace"
-    fontSize: "0.75rem"
-    fontWeight: 500
-    lineHeight: 1.5
 rounded:
-  sm: "12px"
-  md: "18px"
-  lg: "24px"
-  pill: "999px"
-spacing:
-  xs: "4px"
+  sheet: "4px"
   sm: "8px"
-  md: "12px"
-  lg: "20px"
-  xl: "32px"
-  edge: "clamp(16px, 4vw, 56px)"
-components:
-  button-ink:
-    backgroundColor: "{colors.ink}"
-    textColor: "#ffffff"
-    rounded: "{rounded.pill}"
-    padding: "13px 22px"
-  button-glass:
-    backgroundColor: "rgb(255 255 255 / 0.6)"
-    textColor: "{colors.ink}"
-    rounded: "{rounded.pill}"
-    padding: "13px 22px"
-  button-tool:
-    backgroundColor: "{colors.accent-primary}"
-    textColor: "{colors.ink}"
-    rounded: "{rounded.sm}"
-    padding: "8px 16px"
-  mode-tab:
-    backgroundColor: "transparent"
-    textColor: "{colors.ink-muted}"
-    rounded: "0"
-    padding: "4px 0 13px"
-  panel:
-    backgroundColor: "{colors.glass}"
-    textColor: "{colors.ink}"
-    rounded: "{rounded.md}"
-    padding: "16px"
-  panel-film:
-    backgroundColor: "rgb(255 255 255 / 0.4)"
-    textColor: "{colors.ink}"
-    rounded: "{rounded.lg}"
-    padding: "24px"
-  input:
-    backgroundColor: "rgb(255 255 255 / 0.78)"
-    textColor: "{colors.ink}"
-    rounded: "14px"
-    padding: "10px 14px"
-  nav-row-active:
-    backgroundColor: "rgb(255 255 255 / 0.85)"
-    textColor: "{colors.ink}"
-    rounded: "{rounded.sm}"
-    padding: "6px 8px"
+  lg: "10px"
+  control: "999px"
 ---
 
-# Design System: LeelKit
+# Design
 
-## Overview
-
-**Creative North Star: "Glass Garden"**
-
-LeelKit is a pale spring sky over a meadow. Work areas are clear glass panes. Large panes carry a thin-film rim, the soft rainbow a soap film shows at its edge. Photographs and renders of clear glass objects resting on grass carry the pictures: spheres, droplets, and one crystal sculpture per category. Ink is a deep teal-navy, and the only interface face is Plus Jakarta Sans.
-
-The tool page is a working screen first. Tabs, inputs and buttons stay standard web controls. The world reaches them through palette, type, the glass panes and the film rim.
-
-The overhaul replaced a neo-brutalist look (black 2px borders, hard offset shadows, uppercase monospace labels) and then a rejected Neo Frutiger Aero pass (saturated sky, glossy gel buttons, drifting bubbles). Neither returns. The system also refuses a grey SaaS dashboard, an ad-heavy converter site and a dense developer-tool look.
-
-**Key Characteristics:**
-- A fixed ground gradient: pale sky at the top, meadow haze at the bottom.
-- Clear glass panes with a white rim; large panes add the thin-film rim.
-- One ink pill for the main action on a screen; glass pills beside it.
-- Underline section tabs whose line draws in from the left.
-- Full-colour glass icons for categories and the app, and clear crystal sculptures on category cards and headers.
-- Light theme only.
-
-## Colors
-
-### Primary
-- **Ink** (#0d2b3e): all primary text, the ink pill button, the active tab underline and the focus ring's base.
-- **Ink Accent** (#1f6d8f): the coloured word in the home headline, text links and focus rings.
-
-### Thin film
-- **Film** (#9fe6ff, #c8f7dc, #fff1b8, #ffd2b8, #ffc2d8): a conic gradient on the 1px rim of large panes and the phone bottom bar. It drops the violet band a real soap film has.
-
-### Accent fills
-- **Primary, Success, Danger, Info, Peach, Orange, Lime, Pink** (#a9e4fb, #c8f2c4, #ffc9c2, #d6f1fd, #ffd9c2, #ffd79a, #def5a8, #ffcfe0): buttons and chips inside tools. All are light enough for Ink text at more than 7:1.
-- **Category tints** (`--cat-*`): one light tint per category, matched to its glass icon. Used only as the soft glow behind that category's crystal.
-- **Star Gold** (#f6c431, stroke #9a6b00): a favourited tool's star.
-
-### Neutral
-- **Sky** (#bfe1f6 to #eef7fc) and **Meadow haze** (#f4faf2 to #dff0cf): the ground gradient.
-- **Ink Muted** (#3d5a6c): secondary text.
-- **Glass** (white at 72% over a white diagonal fill), **Glass Raised** (white at 90%), **Glass Shell** (white at 42% with blur): panels, raised controls, the sidebar and top bar.
-- **Line** (ink at 10%) and **Line Strong** (ink at 20%).
-
-### Named Rules
-**The No Violet Rule.** The page's own design uses no violet or lavender: no accent, ground, gradient, effect or tint. Colour presets that users pick for their own output (gradients, chart palettes, document accents) are content and keep their options.
-
-**The Light Fill Rule.** Every accent fill takes Ink text. White text sits only on the ink pill.
-
-## Typography
-
-**Interface font:** Plus Jakarta Sans Variable (200 to 800), falling back to Noto Sans Variable and the system sans. It covers English and Indonesian.
-**Data font:** JetBrains Mono Variable, for code, file sizes, hashes, paths and measurements only.
-**Tool font:** Space Grotesk Variable stays loaded because the image and social tools offer it as a choice for user output. The interface never uses it.
-
-### Hierarchy
-- **Display** (800, clamp 2.1rem to 3.8rem, tracking -0.035em): the home headline.
-- **Title** (800, clamp 1.6rem to 2.4rem on tools, 1.8rem to 3rem on other pages): the tool name at the top of the tool page, and page titles.
-- **Section** (800, clamp 1.6rem to 2.3rem): home and tool-page section headings, in sentence case.
-- **Card title** (600, 1rem): tool and category names on cards.
-- **Body** (400, 0.875rem to 1rem, line-height 1.6): descriptions and help text.
-- **Label** (600, 0.75rem, tracking 0.08em, uppercase allowed): sidebar group label and small field labels. An element that still carries `font-mono-jk uppercase` renders in the sans.
-- **Data** (JetBrains Mono, 0.75rem): code and measured values.
-
-### Named Rules
-**The Mono Means Data Rule.** Monospace is for code, data and measurements. Labels, headings and navigation use Plus Jakarta Sans.
-
-**The Sentence Case Rule.** Headings, buttons and navigation are in sentence case. No eyebrow labels above headings.
+A painting fills the top of every page. One sheet of paper lies over its lower part and holds the work. All values are in `src/styles/tokens.css`.
 
 ## Layout
 
-- The app shell is a 256px glass sidebar (76px collapsed) and a main column with a 60px sticky glass top bar.
-- Every page uses the same horizontal edge, `--edge` (clamp 16px to 56px), on both sides. Content edges match left and right.
-- Below 1024px the sidebar hides, a menu button opens it as a drawer, and a floating glass bottom bar appears.
-- The home page has two parts: a hero with the file button and search, at most 27rem tall, and the 8 category cards. Nothing else goes on it.
-- Tool page: title and description, section tabs, the mode picker, the tool's panes, then one status line. The tabs scroll sideways when they do not fit.
-- The layout must work at Chrome extension popup width, about 400px.
+- **Header.** A full-width strip of paper with a torn lower edge. It stays at the top of the window. The painting ends in the same kind of torn edge. Below 900 px the links move into a menu.
+- **Home.** The headline is centred on the sun. The sheet below it takes a dropped file. After it, each file type has its painting with its tools listed under it. PDF takes the wide column because it has the most tools.
+- **Tool.** The title is centred on the sun. Tabs, options and results are all inside the sheet. Links to the other tools for the same file type come after it.
 
-## Elevation & Depth
+## Art
 
-Ground, then glass. Shadows are soft and tinted toward the sky (rgb 30 80 110), with a white inset line on top.
+`node scripts/paint-scenes.mjs` paints every image in `src/assets/art`. The horizon in the PDF and image scenes is low, so the title and its description sit on light sky. Keep dark shapes out of the middle of a scene.
 
-- **Small** (`0 1px 2px rgb(30 80 110 / 0.08), 0 4px 12px rgb(30 80 110 / 0.06)`): panels, buttons at rest.
-- **Medium** (`inset 0 1px 0 white 90%, 0 10px 28px rgb(30 80 110 / 0.1)`): raised panes.
-- **Large** (`inset 0 1px 0 white 90%, 0 18px 40px rgb(30 80 110 / 0.12)`): film panes and dialogs.
-- **Card hover** (`0 18px 36px rgb(30 80 110 / 0.14)`): linked cards lifted 2px.
+`node scripts/paint-logo.mjs` paints the logo, a sheet of paper in long grass at night with a crescent moon, in every size. Its indigo sky keeps it apart from the dawn painting. Add `autumn`, `winter` or `spring` to the command to repaint it in those colours. It also makes the link preview image.
 
-### Named Rules
-**The No Offset Rule.** Hard offset shadows belong to the old look and are never used.
+## Charts
 
-**The Blur Budget Rule.** Backdrop blur is on the sidebar, top bar, film panes, dialogs, glass pills and the drop overlay only. Ordinary panels use a translucent fill without blur, because hundreds can be on screen.
+A chart uses painted strokes. `SizeChart` shows file size before and after compression. Stroke length is in proportion to the real size, both strokes start at the same line, and each has its number beside it. Purple is the original and orange is the result.
 
-## Shapes
+## Colour
 
-- 12px for tool buttons and nav rows; 14px for inputs and selects; 18px for panels; 24px for film panes, dialogs, the drop area and photo frames; full pill for the ink and glass buttons, chips, the search field and the bottom bar.
-- Glass uses a white rim plus an inset Line. Film panes swap the rim for the 1px conic film.
-- The drop area uses a 1.5px dashed rim in Ink Accent at 35%, 60% on hover.
+Plum is for text and the main action. Yellow marks the current choice: a highlighter under the open page or tab, and a filled button for a selected option. Red is for removing things and for errors. The page behind the sheet is pink for PDF and blue for images.
+
+## Type
+
+Schibsted Grotesk is the interface face. JetBrains Mono is for code and raw metadata only. Labels are sentence case.
 
 ## Components
 
-### Buttons
-- **Ink pill** (`.jk-btn-ink`): the one strong action on a screen. Ink fill, white text, 600 weight.
-- **Glass pill** (`.jk-btn-glass`): the secondary action beside it. White at 60% with a white inset rim and blur.
-- **Tool buttons** (`.jk-tactile-sm`): actions inside tools. The main action is Ink with white text, other actions are white at 75%, and a destructive action keeps the Danger fill.
-- **Toggle groups**: the selected option is Ink with white text. The others sit on the surface fill.
-- **States:** hover steps up 2px; press moves 1px down and scales to 98%; disabled drops to 55% opacity; focus shows a 3px Ink Accent ring.
-
-### Section tabs and mode picker
-- Underline tabs (`.jk-tabs`, `.jk-tab`), one link per section.
-- Up to 4 modes in a section are pills (`.jk-choice`), and the current one is Ink with white text. More than 4 go in a select.
-- The underline draws from the left: 35% on hover, full width on the current section, which also turns Ink and bold.
-
-### Glass panes
-- `.jk-surface`: the everyday pane. Glass fill, white rim, inset Line, Small shadow, 18px.
-- `.jk-surface-lg` and `.jk-film`: the large pane with the thin-film rim, blur and the Large shadow, 24px.
-
-### Inputs and selects
-- White at 78%, an inset Line Strong ring, 14px. On focus the fill turns white with a 1.5px Ink Accent ring and a 4px cyan glow.
-
-### Navigation
-- **Sidebar rows:** quiet by default, white at 50% on hover. The current row is white at 85% with a soft shadow and 600 weight.
-- **Category rows:** lead with the category's 28px glass icon.
-- **Top bar:** on tool pages, the category's glass icon and name (a link) then the tool name and the favourite star; then language.
-
-### Cards
-- `.jk-card-link`: lifts 2px on hover with a deeper shadow. A `.jk-zoom` picture inside scales to 1.03 within its frame.
-- **Category cards (home):** name, description, and the category's crystal sculpture in the bottom right.
-- **Tool cards** (`ToolCard`): name, star, description, and the section names.
-
-### Labels
-- Field and panel labels are sentence case, 12px, 600 weight, in Plus Jakarta Sans. Mono is for code, values and keyboard keys only.
-
-### Imagery
-- Assets live in `public/assets/glass/`. All are WebP or PNG, resized from the user's renders.
-- **Glass icons** (`icons/`): one full-colour icon per category plus the app icon. `CategoryIcon` renders them.
-- **Crystal sculptures** (`crystal/`): one per category for home cards and category headers. `CategoryCrystal` renders them. The swatch fan's two lilac panes were recoloured to pink.
-- **Photographs**: the home hero uses glass spheres on a meadow (`hero-spheres`), and phones get a meadow without the rainbow (`meadow-tall`, cropped below the arc).
-- **App icon**: the glass blocks tile. `public/icons/`, `logo.png`, `favicon.ico` and `icon.svg` come from it, and `og.png` sets it on the hero photo.
-- **Objects**: spheres and a bowl on the 404 page.
-- No caption or description sits under any image.
-
-### Motion
-- Each hero enters once on load (`data-enter`, 1s, staggered 110ms): blur 8px and 16px rise to rest.
-- Hover: cards lift 2px, card pictures zoom to 1.03, buttons step, tab and link underlines draw.
-- Reduced motion turns off the entrance animation.
-
-## Do's and Don'ts
-
-### Do:
-- **Do** use one ink pill per screen for the main action.
-- **Do** put large containers on `.jk-surface-lg` so they carry the film rim.
-- **Do** use real glass assets for icons and pictures, never a drawn stand-in.
-- **Do** keep the same `--edge` on both sides of every page.
-- **Do** check every screen at 400px wide for the extension popup.
-
-### Don't:
-- **Don't** use violet or lavender in the page's own design.
-- **Don't** use black 2px borders, hard offset shadows, gloss gel or uppercase monospace labels.
-- **Don't** fade in cards or sections on scroll, use parallax on text, or add carousels or timed tabs.
-- **Don't** put captions under images.
-- **Don't** add a dark theme; the design is light only.
+- `Scene` draws the painting and the page title.
+- `jk-content` is the sheet of paper.
+- `FileDrop` starts every tool that needs a file. While it shows, the options after it are hidden.
+- `jk-surface` is a panel with a 1 px line and no shadow. Do not put one inside another.
+- `jk-btn-ink` is the main button and `jk-btn-glass` is the secondary one. Inside tool screens, `jk-tactile-sm` does both jobs with a background class.
+- `ToolCard` is one line in a list of tools.

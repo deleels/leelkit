@@ -19,15 +19,6 @@
       "status": "done",
       "verifiedAt": "2026-12-06T20:40:27.586Z"
     },
-    "M3.3": {
-      "title": "Line Operations, Diff, Markdown & LaTeX Suite",
-      "category": "text",
-      "slugs": [
-        "latex-editor"
-      ],
-      "status": "done",
-      "verifiedAt": "2026-12-07T00:25:52.730Z"
-    },
     "M8.1": {
       "title": "Image Format Converters, Resize/Crop/Compress & Batch Pipeline",
       "category": "images",
@@ -170,11 +161,6 @@
     }
   },
   "tools": {
-    "latex-editor": {
-      "category": "text",
-      "milestone": "M3.3",
-      "status": "done"
-    },
     "avif-to-jpg": {
       "category": "images",
       "milestone": "M8.1",

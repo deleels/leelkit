@@ -4,20 +4,20 @@
     "homeDescription": "Compress, merge, edit and protect PDFs and images in your browser. Files are never uploaded."
   },
   "nav": {
+    "toolsLabel": "Tools",
     "brand": "LeelKit",
     "searchPlaceholder": "Search everything",
-    "home": "Home",
     "saved": "Your tools",
     "privacy": "Privacy",
     "settings": "Settings",
-    "collapseSidebar": "Collapse sidebar",
-    "expandSidebar": "Expand sidebar"
+    "mainLabel": "Main navigation",
+    "footerLabel": "All tools",
+    "home": "Home"
   },
   "topBar": {
-    "dashboard": "Home",
-    "searchHint": "Search",
     "languageLabel": "Select language",
-    "openMenu": "Open navigation menu"
+    "openMenu": "Open navigation menu",
+    "openFile": "Open file"
   },
   "categories": {
     "images": {
@@ -27,22 +27,14 @@
     "pdf": {
       "name": "PDF",
       "description": "Compress, organize, edit, sign, convert and protect PDF files."
-    },
-    "text": {
-      "name": "LaTeX",
-      "description": "Write LaTeX and compile it to PDF without an internet connection."
     }
   },
   "home": {
-    "headlinePart1": "Every PDF and image job,",
-    "headlinePart2": "right in your",
-    "headlineHighlight": "browser.",
-    "subcopy": "Choose a file, drop it anywhere on this page, or paste it. Your files never leave this device.",
-    "dropTitle": "Drop a file",
+    "headline": "Your files stay put.",
+    "subcopy": "Compress, merge, sign and convert PDFs and images in your browser. Nothing is uploaded.",
+    "dropTitle": "Drop a file anywhere",
     "dropSubtitle": "LeelKit reads its type and opens the right tool.",
-    "chooseFile": "Choose file",
-    "searchBtn": "Search tools",
-    "categoriesHeading": "What do you want to do?"
+    "chooseFile": "Choose file"
   },
   "pages": {
     "saved": {
@@ -58,26 +50,24 @@
       "title": "Privacy Policy",
       "subtitle": "Your files stay on this device. No uploads, no analytics, no tracking.",
       "promiseTitle": "Your files never leave this device",
-      "promiseBody": "LeelKit processes images, PDFs and LaTeX documents inside your browser tab with Web APIs and WebAssembly.",
+      "promiseBody": "LeelKit processes images and PDFs inside your browser tab with Web APIs and WebAssembly.",
       "storageTitle": "What is stored locally on your device",
       "storageItems": [
         "tb_theme, tb_locale, and tb_sidebar_collapsed in localStorage for UI preferences.",
         "tb_favorites and tb_recents (up to 50 recent slugs) in localStorage for quick navigation.",
-        "leelkit-local-db in IndexedDB for optional multi-file LaTeX projects, recent file state, and cached local TeX Live WASM bundles."
+        "leelkit-local-db in IndexedDB, which older versions used for LaTeX projects. Clear all local data in Settings deletes it."
       ],
       "manageBtn": "Manage or clear local data in Settings"
     },
     "settings": {
       "title": "Settings",
-      "subtitle": "Choose your language and layout, and manage local browser storage.",
+      "subtitle": "Choose your language and manage the data saved in this browser.",
       "appearanceTitle": "Appearance",
       "themeLight": "Light",
       "themeDark": "Dark",
       "themeSystem": "System",
       "languageTitle": "Language",
       "languageHint": "The interface is available in English and Indonesian.",
-      "workspaceTitle": "Workspace Preferences",
-      "sidebarLabel": "Compact collapsed sidebar on desktop",
       "dataTitle": "Local browser data",
       "dataDesc": "Wipes all tb_* localStorage keys and deletes the leelkit-local-db IndexedDB database.",
       "clearDataBtn": "Clear all local data",
@@ -104,7 +94,9 @@
     "loadingTool": "Loading…",
     "toolUnavailableTitle": "This tool did not load",
     "favoriteAdd": "Add to favorites",
-    "favoriteRemove": "Remove from favorites"
+    "favoriteRemove": "Remove from favorites",
+    "continueTitle": "Continue with this file:",
+    "moreTools": "More tools for this file type"
   },
   "dialogs": {
     "commandPalette": {
@@ -118,7 +110,7 @@
       "chooseAnother": "Choose another file",
       "suggestedTools": "Tools for this file",
       "dropPrompt": "Drop any file here or pick one from disk.",
-      "noTools": "No tool in LeelKit opens this file type. Try a PDF, an image or a .tex file."
+      "noTools": "No tool in LeelKit opens this file type. Try a PDF or an image."
     }
   },
   "tools": {},

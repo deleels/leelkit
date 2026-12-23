@@ -5,7 +5,7 @@ import { chromium, expect, test, type BrowserContext } from '@playwright/test';
 
 const DIST_EXT_DIR = path.resolve(process.cwd(), 'dist-ext');
 
-test('M13.1 MV3 Chrome extension loads unpacked, cold-start compiles LaTeX offline, and runs core tools', async () => {
+test('M13.1 MV3 Chrome extension loads unpacked, and runs core tools offline', async () => {
   test.setTimeout(150_000);
 
   expect(fs.existsSync(path.join(DIST_EXT_DIR, 'manifest.json'))).toBe(true);
@@ -67,24 +67,8 @@ test('M13.1 MV3 Chrome extension loads unpacked, cold-start compiles LaTeX offli
     await expect(page.locator('h1')).toBeVisible();
     await expect(page.getByText(/LeelKit/).first()).toBeVisible();
 
-    // 2. Switch offline before LaTeX cold-start compile and verify zero blob: workers
+    // 2. Go offline before any tool has loaded
     await context.setOffline(true);
-
-    await page.goto(`${extOrigin}/index.html#/tools/latex-editor/`);
-    await expect(page.getByLabel('LaTeX source editor')).toBeVisible();
-    await page.getByRole('button', { name: 'Compile', exact: true }).click();
-    const latexCanvas = page.getByTestId('latex-pdf-page-1');
-    await expect(latexCanvas).toBeVisible({ timeout: 60_000 });
-    const latexBox = await latexCanvas.boundingBox();
-    expect(latexBox?.width ?? 0).toBeGreaterThan(100);
-    expect(latexBox?.height ?? 0).toBeGreaterThan(100);
-    await expect(page.getByText(/0 errors/)).toBeVisible();
-
-    const workerUrls = await page.evaluate(
-      () => (window as unknown as { __jkWorkerUrls?: string[] }).__jkWorkerUrls ?? []
-    );
-    expect(workerUrls.length).toBeGreaterThan(0);
-    expect(workerUrls.every((u) => !u.startsWith('blob:'))).toBe(true);
 
     // 3. Core tools process sample inputs cleanly offline inside MV3 extension
     // 3a. PDF Merge
@@ -98,6 +82,16 @@ test('M13.1 MV3 Chrome extension loads unpacked, cold-start compiles LaTeX offli
     await page.goto(`${extOrigin}/index.html#/tools/image-convert/`);
     await page.getByRole('button', { name: 'Load Sample Image' }).click();
     await expect(page.getByTestId('convert-result')).toContainText('sample.webp');
+
+    // 3c. Image compress runs in a worker, which must not load from a blob: URL
+    await page.goto(`${extOrigin}/index.html#/tools/image-compress/`);
+    await page.getByRole('button', { name: 'Load Sample Image' }).click();
+    await expect(page.getByTestId('size-chart')).toBeVisible();
+    const workerUrls = await page.evaluate(
+      () => (window as unknown as { __jkWorkerUrls?: string[] }).__jkWorkerUrls ?? []
+    );
+    expect(workerUrls.length).toBeGreaterThan(0);
+    expect(workerUrls.every((u) => !u.startsWith('blob:'))).toBe(true);
 
     expect(consoleErrors).toEqual([]);
     expect(pageErrors).toEqual([]);

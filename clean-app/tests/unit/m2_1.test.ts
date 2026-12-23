@@ -140,12 +140,11 @@ describe('M2.1 Preferences, Favorites & Recents State', () => {
 });
 
 describe('M2.1 Router, Registry & i18n', () => {
-  it('parses all 8 non-tool routes, localized routes, and tool routes', () => {
+  it('parses all 7 non-tool routes, localized routes, and tool routes', () => {
     const nonToolRoutes = [
       '/',
       '/images/',
       '/pdf/',
-      '/text/',
       '/recent/',
       '/favorites/',
       '/privacy/',
@@ -173,7 +172,7 @@ describe('M2.1 Router, Registry & i18n', () => {
       {
         slug: 'unit-test-json-helper',
         category: 'pdf',
-        secondaryCategories: ['text'],
+        secondaryCategories: ['images'],
         milestone: 'M6.1',
         keywords: ['json', 'prettify'],
         accepts: { extensions: ['.json'], kinds: ['json'] },
@@ -183,7 +182,7 @@ describe('M2.1 Router, Registry & i18n', () => {
     ]);
 
     expect(getToolsByCategory('pdf').some((t) => t.slug === 'unit-test-json-helper')).toBe(true);
-    expect(getToolsByCategory('text').some((t) => t.slug === 'unit-test-json-helper')).toBe(
+    expect(getToolsByCategory('images').some((t) => t.slug === 'unit-test-json-helper')).toBe(
       true
     );
     expect(searchTools('.json', 100).some((t) => t.slug === 'unit-test-json-helper')).toBe(true);

@@ -12,8 +12,7 @@ import { PRESETS, TOOL_GROUPS, groupSlugOf, modesOf } from './groups';
 
 export const CATEGORY_METAS: readonly CategoryMeta[] = [
   { id: 'pdf', accent: '#ffa3a3', accentVar: 'var(--cat-pdf)', order: 1 },
-  { id: 'images', accent: '#8fd3ff', accentVar: 'var(--cat-images)', order: 2 },
-  { id: 'text', accent: '#ffc36e', accentVar: 'var(--cat-text)', order: 3 }
+  { id: 'images', accent: '#8fd3ff', accentVar: 'var(--cat-images)', order: 2 }
 ] as const;
 
 const CATEGORY_MAP = new Map<CategoryId, CategoryMeta>(

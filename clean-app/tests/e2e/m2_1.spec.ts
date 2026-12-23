@@ -4,14 +4,13 @@ const NON_TOOL_ROUTES = [
   '/',
   '/images/',
   '/pdf/',
-  '/text/',
   '/recent/',
   '/favorites/',
   '/privacy/',
   '/settings/'
 ];
 
-test('M2.1 verifies all 8 non-tool routes, Cmd+K search, theme persistence, RTL & zero network/console errors', async ({
+test('M2.1 verifies all 7 non-tool routes, Cmd+K search, theme persistence, RTL & zero network/console errors', async ({
   page,
   context
 }) => {
@@ -34,7 +33,7 @@ test('M2.1 verifies all 8 non-tool routes, Cmd+K search, theme persistence, RTL 
     }
   });
 
-  // 1. Verify all 8 non-tool routes return HTTP 200
+  // 1. Verify all 7 non-tool routes return HTTP 200
   for (const route of NON_TOOL_ROUTES) {
     const res = await page.goto(route);
     expect(res?.status()).toBe(200);
@@ -43,9 +42,9 @@ test('M2.1 verifies all 8 non-tool routes, Cmd+K search, theme persistence, RTL 
 
   // 2. Verify Home dashboard parity elements
   await page.goto('/');
-  await expect(page.getByRole('heading', { name: /every pdf and image job/i })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /your files stay put/i })).toBeVisible();
   await expect(page.getByRole('main').getByText('Choose file')).toBeVisible();
-  await expect(page.locator('main section[aria-labelledby="categories-heading"] .jk-card-link')).toHaveCount(11);
+  await expect(page.locator('main .jk-card-link')).toHaveCount(10);
 
   // 3. Verify Command Palette (Ctrl+K / Cmd+K) opens, filters, and navigates
   await page.keyboard.press('Control+k');
@@ -58,7 +57,7 @@ test('M2.1 verifies all 8 non-tool routes, Cmd+K search, theme persistence, RTL 
 
   // 4. Verify Universal Dropzone file detection modal
   await page.goto('/');
-  const fileInput = page.locator('input[type="file"][aria-label="Choose file"]');
+  const fileInput = page.locator('main input[type="file"][aria-label="Choose file"]');
   await fileInput.setInputFiles({
     name: 'sample.pdf',
     mimeType: 'application/pdf',

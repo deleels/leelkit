@@ -43,17 +43,17 @@ test('M8.3 serves all 8 images tool routes HTTP 200 and processes metadata, stit
 
   // 2. Image Redact: Load Sample -> add sample redaction box -> verify box list
   await page.goto('/tools/image-redact/');
-  await page.getByRole('button', { name: 'Load Sample', exact: true }).first().click();
+  await page.getByRole('button', { name: 'Load Sample Image', exact: true }).first().click();
   await page.getByRole('button', { name: 'Add Sample Redaction Box', exact: true }).click();
   await expect(page.getByTestId('redact-box-list')).toContainText('#1 solid');
 
   // 3. Metadata & Remove Metadata
   await page.goto('/tools/image-metadata/');
-  await page.getByRole('button', { name: 'Load Sample', exact: true }).first().click();
+  await page.getByRole('button', { name: 'Load Sample Image', exact: true }).first().click();
   await expect(page.getByTestId('metadata-report')).toContainText('PNG');
 
   await page.goto('/tools/remove-metadata/');
-  await page.getByRole('button', { name: 'Load Sample', exact: true }).first().click();
+  await page.getByRole('button', { name: 'Load Sample Image', exact: true }).first().click();
   await expect(page.getByTestId('remove-metadata-report')).toContainText('Stripped chunks');
 
   // 4. Contact Sheet

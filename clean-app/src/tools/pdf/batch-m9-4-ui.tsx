@@ -102,7 +102,7 @@ export default function BatchM94Ui({
       );
     default:
       return (
-        <div className="p-6 jk-surface text-xs font-bold">
+        <div className="p-6 jk-surface text-xs font-medium">
           Unknown PDF tool: {tool.slug}
         </div>
       );

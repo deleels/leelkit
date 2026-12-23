@@ -1,6 +1,6 @@
 # LeelKit
 
-LeelKit is a set of 11 browser tools for PDFs, images and LaTeX. Every tool runs inside the browser tab. Files never leave the device, and the app has no accounts, ads or analytics.
+LeelKit is a set of 10 browser tools for PDFs and images. Every tool runs inside the browser tab. Files never leave the device, and the app has no accounts, ads or analytics.
 
 LeelKit builds two targets from one codebase in `clean-app/`:
 
@@ -13,7 +13,6 @@ LeelKit builds two targets from one codebase in `clean-app/`:
 |---|---|
 | PDF | Compress PDF, Organize PDF, Edit and Sign PDF, Images to PDF, Convert from PDF, Protect PDF |
 | Images | Convert and Compress Images, Edit Image, Combine Images, Image Metadata |
-| LaTeX | LaTeX Editor |
 
 A tool belongs here only if it handles a private file and does the job at least as well as the free app people already have. Calculators, developer utilities, audio and video editing, and Office conversion were removed for that reason.
 
@@ -21,7 +20,7 @@ The interface is in English and Indonesian.
 
 ## How tools and modes are organized
 
-Each slug in a batch file under `clean-app/src/tools/<category>/batch-m*.ts` is a mode. `clean-app/src/tools/groups.ts` joins the 72 modes into 11 tools in 3 categories.
+Each slug in a batch file under `clean-app/src/tools/<category>/batch-m*.ts` is a mode. `clean-app/src/tools/groups.ts` joins the 71 modes into 10 tools in 2 categories.
 
 - The sidebar, home page, category pages and search list tools, not modes.
 - A tool splits its modes into sections. The tool page shows a tab for each section, and a picker for the modes in the open section.
@@ -30,6 +29,8 @@ Each slug in a batch file under `clean-app/src/tools/<category>/batch-m*.ts` is 
 - Favorites and recent tools saved under a mode slug move to the tool that holds the mode.
 - To add a mode, register the slug in a batch file, then add it to a section in `groups.ts`, or to `PRESETS` if another mode already does its job.
 - Tool names are under `toolGroups` in `en.json` and `id.json`. Section names are under `toolSections`.
+- Text inside a tool screen goes through `tx('English text')`. Its Indonesian translation is in `src/i18n/ui/id.json`, with the English text as the key. A unit test fails when a translation is missing.
+- A tool offers its result to other tools with `useOfferResult`. `ContinueBar.tsx` lists the tools a result can go to.
 
 ## Build and run
 
@@ -61,7 +62,7 @@ Build and package the Chrome extension into `clean-app/leelkit-ext.zip`:
 npm run package:ext
 ```
 
-The build downloads PDF.js files from npm and TeX Live bundles from `packages.siglum.org`. The TeX download checks each file against a SHA-256 hash from that host's `runtime.json`.
+The build downloads PDF.js files from npm.
 
 ## Checks and tests
 
@@ -81,7 +82,7 @@ npm run test:unit
 npm run test:e2e
 ```
 
-`check:progress` confirms every slug in `specs/routes.json` is registered, and that `groups.ts` lists every slug exactly once. `check:i18n` confirms the Indonesian locale file has the same keys and placeholders as English. The unit test for the TeX worker needs `npm run build:web` or `npm run stage:tex` first.
+`check:progress` confirms every slug in `specs/routes.json` is registered, and that `groups.ts` lists every slug exactly once. `check:i18n` confirms the Indonesian locale file has the same keys and placeholders as English. The unit test for the PDF.js worker needs `npm run build:web` or `npm run stage:pdfjs` first.
 
 ## Deploy to GitHub Pages
 
@@ -95,17 +96,17 @@ The service worker caches the app shell on the first visit, about 0.4 MB. Each t
 
 ## Privacy and security
 
-- The tools make no network requests, except the LaTeX editor, which downloads missing packages only when the user allows it.
+- The tools make no network requests.
 - A Content-Security-Policy in `index.html` allows scripts only from the site itself and blocks `eval`.
 - HTML taken from user files passes through DOMPurify before display.
-- The app keeps preferences in `localStorage` under `tb_*` keys and optional LaTeX project data in the `leelkit-local-db` IndexedDB database. Settings has a button that deletes both.
+- The app keeps preferences in `localStorage` under `tb_*` keys. Settings has a button that deletes them.
 
 ## Project layout
 
 ```text
 clean-app/
 ├── ext/        Chrome extension manifest and background worker
-├── public/     Icons, web app manifest; the build stages pdfjs/ and tex/ here
+├── public/     Icons, web app manifest; the build stages pdfjs/ here
 ├── scripts/    Asset staging, prerender and service worker generation, catalog and i18n checks, extension packaging
 ├── specs/      Route list, locale codes, tool catalog
 ├── src/        React app: components, engines, i18n, state, tools, utils
