@@ -28,6 +28,11 @@ function remember(name: string, painted: boolean) {
   }
 }
 
+/** Runs `work` when the page has nothing better to do, and within two seconds. */
+function whenCalm(work: () => void): number {
+  return 'requestIdleCallback' in window ? window.requestIdleCallback(work, { timeout: 2000 }) : (globalThis as unknown as Window).setTimeout(work, 300);
+}
+
 export interface PaintingProps {
   name: SceneName;
   /** Which part shows when the picture is taller than its box: 0 is the top, 1 the bottom. */
@@ -54,6 +59,9 @@ export function Painting({ name, focusY = 0, living = false, planes = false, dur
   // The picture on the wall. A repaint keeps the old one until the new one is finished.
   const [shown, setShown] = useState(name);
   const [covered, setCovered] = useState(false);
+  // The picture asked for last. The graphics may start later than that.
+  const wanted = useRef(name);
+  wanted.current = name;
   const repaints = repaint?.count ?? 0;
   const handled = useRef(repaints);
 
@@ -131,9 +139,8 @@ export function Painting({ name, focusY = 0, living = false, planes = false, dur
     if ((!living && !planes) || prefersStill()) return;
     const box = boxRef.current!;
     const canvas = liveRef.current;
-    const live = living && canvas ? createLiving(canvas) : null;
+    let live: Living | null = null;
     const flock = planes && planesRef.current ? createPlanes(planesRef.current) : null;
-    engine.current = live;
     let frame = 0;
     let visible = false;
     let rect = box.getBoundingClientRect();
@@ -144,15 +151,33 @@ export function Painting({ name, focusY = 0, living = false, planes = false, dur
     };
     size();
     let gone = false;
-    const scene = SCENES[name];
-    if (live) {
-      void Promise.all([loadImage(scene.art), loadImage(scene.regions)]).then(([art, regions]) => {
+    let waiting = 0;
+    // Starting the graphics blocks the page for a moment, so it waits until the painting is on screen and the page is calm.
+    const wake = () => {
+      if (!living || !canvas || waiting) return;
+      waiting = whenCalm(() => {
         if (gone) return;
+        live = createLiving(canvas);
+        if (!live) return;
+        engine.current = live;
+        size();
+        void fill(live);
+      });
+    };
+    const fill = async (live: Living) => {
+      const picture = wanted.current;
+      const scene = SCENES[picture];
+      try {
+        const [art, regions] = await Promise.all([loadImage(scene.art), loadImage(scene.regions)]);
+        if (gone) return;
+        if (picture !== wanted.current) return void fill(live);
         live.setPicture(art, regions, scene);
         live.draw(performance.now());
         canvas!.style.opacity = '1';
-      }).catch(() => undefined);
-    }
+      } catch {
+        // The still picture stays.
+      }
+    };
     const tick = (now: number) => {
       live?.draw(now);
       flock?.draw(now);
@@ -162,7 +187,7 @@ export function Painting({ name, focusY = 0, living = false, planes = false, dur
       cancelAnimationFrame(frame);
       if (visible && !document.hidden) frame = requestAnimationFrame(tick);
     };
-    const watch = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; run(); });
+    const watch = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; if (visible) wake(); run(); });
     const resized = new ResizeObserver(size);
     const move = (e: PointerEvent) => {
       if (!visible) return;

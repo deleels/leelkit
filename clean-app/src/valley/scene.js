@@ -358,6 +358,7 @@ export async function createValley({ canvas, stage, url, tall, covered, onSlow, 
   const closeup = createCloseup({ renderer, camera, edges });
   stills.cards.add(closeup.card);
   scene.traverse((o) => o.isLight && o.layers.enableAll());
+  let taking = false;
   let stale = true; // the pictures no longer fit the page
   let calmAt = 0; // when to take them
   const showing = { stills: null };
@@ -384,7 +385,16 @@ export async function createValley({ canvas, stage, url, tall, covered, onSlow, 
     renderer.setRenderTarget(null);
   }
 
-  function takePictures() {
+  async function takePictures() {
+    let from = performance.now();
+    const pause = async () => {
+      if (performance.now() - from < 8) return;
+      await breathe();
+      signal.throwIfAborted();
+      from = performance.now();
+    };
+    taking = true;
+    stale = false; // A change of size while this runs makes them stale again.
     show(false);
     for (const c of clouds) c.g.position.x = c.x;
     for (const q of trees) {
@@ -401,6 +411,7 @@ export async function createValley({ canvas, stage, url, tall, covered, onSlow, 
     build.value = 9;
     press.depth.value = brush.force.value = 0;
     scene.updateMatrixWorld();
+    await pause();
     const box = new THREE.Box3();
     for (const m of herd) box.expandByObject(m);
     stills.lightAnimals(box);
@@ -413,15 +424,18 @@ export async function createValley({ canvas, stage, url, tall, covered, onSlow, 
       turn('wr', -wing);
       buffalo.updateMatrixWorld();
       for (const m of herd) reached.expandByObject(m);
+      await pause();
     }
     closeup.fit(reached.expandByScalar(0.2), [reach, 0.6]);
     // One plain frame puts every shadow except the animals' in the shadow map.
     sun.shadow.needsUpdate = true;
+    const shot = { view: { ...view }, sway: [reach, 0.6, FOCUS], pixels: (box0.width / 2 / view.side) * ratio, pause };
     drawReal();
-    stills.take({ view, sway: [reach, 0.6, FOCUS], pixels: (box0.width / 2 / view.side) * ratio });
+    await pause();
+    await stills.take(shot);
     for (const m of casting) m.castShadow = true;
     showing.stills = null;
-    stale = false;
+    taking = false;
     before = clock(); // The pause was for the pictures, not a slow frame.
     sample = { frames: 0, time: 0, slow: 0 };
   }
@@ -527,6 +541,7 @@ export async function createValley({ canvas, stage, url, tall, covered, onSlow, 
   };
 
   function draw() {
+    if (taking) return;
     const now = clock();
     const gap = now - before;
     const dt = Math.min(0.05, gap);
@@ -577,7 +592,13 @@ export async function createValley({ canvas, stage, url, tall, covered, onSlow, 
     const settled = 0.012 * press.size.value; // too little to see
     if (pressed && !dent.to && Math.abs(dent.x) < settled && Math.abs(dent.v) < settled * 8) pressed = false;
     const real = forced ?? (pressed || now - worked < 7.2);
-    if (!real && stale && now > calmAt) takePictures();
+    if (!real && stale && now > calmAt) {
+      // The last frame stays up while the pictures are taken. Leaving the page stops it.
+      takePictures().catch((error) => {
+        if (!signal.aborted) throw error;
+      });
+      return;
+    }
     show(!real && !stale);
     if (showing.stills) {
       for (const l of layers) {
@@ -618,6 +639,10 @@ export async function createValley({ canvas, stage, url, tall, covered, onSlow, 
   renderer.setRenderTarget(closeup.whole());
   await renderer.compileAsync(scene, camera);
   renderer.setRenderTarget(null);
+  await breathe();
+  await takePictures();
+  show(true);
+  await renderer.compileAsync(scene, camera);
   await breathe();
 
   if (import.meta.env.DEV) {

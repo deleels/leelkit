@@ -291,7 +291,7 @@ export function createStills({ renderer, scene, materials, layers, land, everyth
   }
 
   /** Pictures many layers on one sheet, so that all their cards are drawn in one go. */
-  function sheet(list, solid, sway) {
+  async function sheet(list, solid, sway, pause) {
     if (!list.length) return;
     const [width, height] = arrange(list);
     const target = album(width, height);
@@ -299,7 +299,8 @@ export function createStills({ renderer, scene, materials, layers, land, everyth
     const values = { position: [], uv: [], pin: [], grown: [] };
     const index = { under: [], over: [], behind: [], before: [] };
     const loose = []; // trees, flowers and leaves, to be sorted by distance
-    list.forEach((q, i) => {
+    for (const [i, q] of list.entries()) {
+      await pause();
       const { layer, f } = q;
       const cut = layer.behind ?? [];
       const stand = (m) => {
@@ -327,7 +328,7 @@ export function createStills({ renderer, scene, materials, layers, land, everyth
         if (solid) loose.push({ d, list });
         else to.push(...list);
       });
-    });
+    }
     for (const { d, list } of loose.sort((a, b) => b.d - a.d)) (d > herdAt ? index.behind : index.before).push(...list);
     const m = new THREE.MeshBasicNodeMaterial({ ...over, depthTest: false, depthWrite: false });
     m.colorNode = premultiplied(texture(target.texture, uv()));
@@ -357,8 +358,13 @@ export function createStills({ renderer, scene, materials, layers, land, everyth
     }
   }
 
-  /** @param pixels  screen pixels for one unit of view, sharpness included */
-  function take({ view, sway, pixels }) {
+  /**
+   * Takes every picture. Nothing else may draw until it is done.
+   *
+   * @param pixels  screen pixels for one unit of view, sharpness included
+   * @param pause   lets the page answer clicks between two pictures
+   */
+  async function take({ view, sway, pixels, pause }) {
     dispose();
     cards.visible = false;
     const clear = renderer.getClearColor(new THREE.Color());
@@ -368,15 +374,20 @@ export function createStills({ renderer, scene, materials, layers, land, everyth
     renderer.setClearColor(0x000000, 0);
     materials.uniforms.shimmer.value = 0;
 
-    for (const layer of layers) if (layer.hiddenBy) layer.skyline ??= skyline(layer.meshes);
+    for (const layer of layers) {
+      if (!layer.hiddenBy || layer.skyline) continue;
+      layer.skyline = skyline(layer.meshes);
+      await pause();
+    }
     const wanted = layers.map((layer) => {
       const f = frame(layer, view, sway);
       layer.move = null;
       return { layer, f, w: (f.r - f.l) * pixels, h: (f.t - f.b) * pixels };
     }).filter(({ f }) => f.r - f.l > 0.002 && f.t - f.b > 0.002);
     // Everything is painted from far to near.
-    sheet(wanted.filter((q) => q.layer.solid), true, sway);
-    sheet(wanted.filter((q) => !q.layer.solid), false, sway);
+    await sheet(wanted.filter((q) => q.layer.solid), true, sway, pause);
+    await sheet(wanted.filter((q) => !q.layer.solid), false, sway, pause);
+    await pause();
 
     // The fields
     const near = sway[0] * 0.075 + 0.012;
@@ -384,12 +395,15 @@ export function createStills({ renderer, scene, materials, layers, land, everyth
     const [w, h] = [(f.r - f.l) * pixels, (f.t - f.b) * pixels];
     const colour = album(w, h);
     paste(land, f, null, colour, { x: 0, y: 0, width: colour.width, height: colour.height });
+    await pause();
     const plain = { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter };
     const depth = store(...MEASURED, { ...plain, type: THREE.HalfFloatType });
     const fabric = land.filter((m) => m.geometry.attributes.aM);
     photograph(depth, fabric, f, () => measure);
+    await pause();
     const sparkle = store(w, h, plain);
     photograph(sparkle, land.filter((m) => !m.geometry.attributes.hP), f, (m) => (m.geometry.attributes.sP ? materials.sparkle : black));
+    await pause();
 
     const [nx, ny] = GRID;
     const g = new THREE.PlaneGeometry(1, 1, nx - 1, ny - 1);
