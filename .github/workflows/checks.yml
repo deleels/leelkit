@@ -31,8 +31,9 @@ jobs:
       - run: npx tsc --noEmit
       - run: npm run check:progress
       - run: npm run check:i18n
-      - run: npm run test:unit
+      # The builds also put the PDF.js files in place, which a unit test looks for.
       - run: npm run build:ext
       - run: npm run build:web
+      - run: npm run test:unit
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e
