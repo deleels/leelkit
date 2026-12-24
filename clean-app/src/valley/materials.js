@@ -1,10 +1,11 @@
 // The three materials of the valley: the fabric, the raised stitches on it, and the loose fibres.
 import * as THREE from 'three/webgpu';
 import {
-  abs, attribute, clamp, cross, dFdx, dFdy, dot, float, floor, fog, fract, int, ivec2, length, max, mix, mod, normalView,
+  abs, attribute, cameraViewMatrix, clamp, cross, dFdx, dFdy, dot, float, floor, fog, fract, int, ivec2, length, max, mix, mod, normalView,
   normalize, positionView, positionViewDirection, pow, select, sin, smoothstep, step, texture, textureLoad,
   transformNormalToView, uniformArray, varying, vec2, vec3, vec4
 } from 'three/tsl';
+import { dyeBath } from './dyes.js';
 import { DRIFT, GLOW, GROUND, HAZE, HEATHER, STRIPE, TINTS, WATER, YARN, ZIGZAG } from './colours.js';
 
 const DARK = [0.26, 0.2, 0.32];
@@ -16,9 +17,10 @@ const DARK = [0.26, 0.2, 0.32];
  * @param ranges   lowest and highest point of every part, in mm
  * @param sun      [x, y, z, radius] in mm
  * @param spread   half the width of the view, as a share of the distance
+ * @param worn     the parts that are drawn, if not all. The shaders leave out the patterns of the others.
  * @param yarn     pixels of the stitch relief: slope in red and green, height in blue
  */
-export function createMaterials({ ids, heights, rows, ranges, sun, yarn, spread }) {
+export function createMaterials({ ids, heights, rows, ranges, sun, yarn, spread, worn = ids }) {
   const side = Math.sqrt(yarn.length / 4);
   const stitches = new THREE.DataTexture(yarn, side, side);
   Object.assign(stitches, {
@@ -33,6 +35,7 @@ export function createMaterials({ ids, heights, rows, ranges, sun, yarn, spread 
   });
   const rowCounts = new THREE.DataTexture(rowPixels, 128, rows.length / 128);
   rowCounts.needsUpdate = true;
+  const patterns = new Set(worn.map((name) => YARN[name][0]));
   const rowHeights = uniformArray(heights, 'float');
   const smoothParts = uniformArray(ids.map((n) => (n.includes('window') ? 1 : 0)), 'float');
 
@@ -121,13 +124,19 @@ export function createMaterials({ ids, heights, rows, ranges, sun, yarn, spread 
     const calm = select(mirror.lessThan(0.5), mix(a, b, mirror.mul(2)), mix(b, c, mirror.sub(0.5).mul(2)));
     const water = select(cell.greaterThan(0.9), vec3(1, 0.93, 0.74), calm);
 
+    const last = patterns.has(DRIFT) ? select(is(DRIFT), drift, a) : a;
     return [[WATER, water], [HEATHER, heather], [STRIPE, stripe], [ZIGZAG, zigzag], [GLOW, glow], [TINTS, tints], [GROUND, ground]]
-      .reduceRight((rest, [kind, colour]) => select(is(kind), colour, rest), select(is(DRIFT), drift, a));
+      .filter(([kind]) => patterns.has(kind)).reduceRight((rest, [kind, colour]) => select(is(kind), colour, rest), last);
   }
 
   const edgeGlow = (N, power) => pow(float(1).sub(max(dot(N, positionViewDirection), 0)), power);
 
-  function fabricMaterial(only) {
+  const asIs = { point: (p) => p, turn: (d) => d };
+  /** Without joints, the page itself moves a mesh. */
+  const still = { place: (p) => p, face: transformNormalToView };
+
+  /** `bent` moves points and directions, for cloth that changes its shape. Its colours keep to the shape it had. */
+  function fabricMaterial(only, bent = null, pose = null) {
     const isSky = only === 'sky';
     const m = isSky ? new THREE.MeshBasicNodeMaterial({ fog: false }) : new THREE.MeshLambertNodeMaterial();
     const M = attribute('aM', 'vec4');
@@ -152,7 +161,7 @@ export function createMaterials({ ids, heights, rows, ranges, sun, yarn, spread 
     const knit = colour
       .mul(mix(vec3(0.36, 0.3, 0.36), vec3(1.12, 1.1, 1.07), smoothstep(0, 0.95, relief.b)))
       .mul(cell.sub(0.5).mul(0.13).add(1));
-    m.positionNode = p;
+    m.positionNode = pose ? pose.place(p) : bent ? bent.point(p) : p;
     if (isSky) {
       // Soft enough to read a headline on
       m.colorNode = colour.mul(mix(0.9, 1.03, smoothstep(0, 0.95, relief.b))).mul(cell.sub(0.5).mul(0.05).add(1));
@@ -160,7 +169,7 @@ export function createMaterials({ ids, heights, rows, ranges, sun, yarn, spread 
     }
     m.colorNode = mix(colour, knit, knitted).mul(shaded(M.x)).mul(mix(float(1), float(0.62), knitted));
     // The slope comes from the picture itself, so the stitches light correctly however a piece turns.
-    const N = normalView;
+    const N = pose ? normalize(varying(pose.face(normal))) : bent ? normalize(varying(transformNormalToView(bent.turn(normal, p)))) : normalView;
     const a = cross(dFdy(positionView), N);
     const b = cross(N, dFdx(positionView));
     const T = a.mul(gx.x).add(b.mul(gy.x));
@@ -172,23 +181,33 @@ export function createMaterials({ ids, heights, rows, ranges, sun, yarn, spread 
     return m;
   }
 
-  function stitchMaterial() {
+  const baths = [];
+  /** The colour comes from a picture that `dip` paints once. */
+  function dipped(material, paint) {
+    const { read, bath, empty } = dyeBath();
+    baths.push(empty);
+    material.userData = { paint, bath };
+    return read;
+  }
+
+  function stitchMaterial(bent = asIs, pose = still, dips = bent !== asIs) {
     const m = new THREE.MeshLambertNodeMaterial();
     const g = attribute('position', 'vec3');
     const place = attribute('sP', 'vec4');
-    const across = attribute('sU', 'vec4');
-    const along = attribute('sS', 'vec4');
-    const normal = attribute('sN', 'vec4');
+    const [across, along, normal] = ['sU', 'sS', 'sN'].map((name) => {
+      const v = attribute(name, 'vec4');
+      return bent === asIs ? v : vec4(bent.turn(v.xyz, place.xyz), v.w);
+    });
     // Water is worked tight and flat
     const isWater = float(1).sub(step(0.5, abs(place.w.sub(ids.indexOf('water')))));
     const thick = across.xyz.length().mul(float(0.36).sub(isWater.mul(0.2)));
-    m.positionNode = place.xyz
+    m.positionNode = pose.place(bent.point(place.xyz)
       .add(across.xyz.mul(g.x))
       .add(along.xyz.mul(g.y))
-      .add(normal.xyz.mul(g.z.mul(thick)));
+      .add(normal.xyz.mul(g.z.mul(thick))));
     const seed = random(place.xyz);
-    const colour = varying(dyed(place.xyz, place.w, float(0.5), seed, along.w, normal.z)
-      .mul(seed.sub(0.5).mul(0.16).add(1)).mul(shaded(normal.w)));
+    const paint = dyed(place.xyz, place.w, float(0.5), seed, along.w, normal.z).mul(seed.sub(0.5).mul(0.16).add(1)).mul(shaded(normal.w));
+    const colour = dips ? dipped(m, paint) : varying(paint);
     const tile = varying(vec2(
       g.x.add(0.5).add(floor(seed.mul(8))),
       float(0.5).sub(g.y).add(floor(fract(seed.mul(57)).mul(8)))
@@ -196,9 +215,9 @@ export function createMaterials({ ids, heights, rows, ranges, sun, yarn, spread 
     const relief = texture(stitches, tile);
     const knit = colour.mul(mix(vec3(0.4, 0.34, 0.4), vec3(1.12, 1.1, 1.07), smoothstep(0, 0.9, relief.b)));
     m.colorNode = knit;
-    const N = normalize(varying(transformNormalToView(normal.xyz)));
-    const T = normalize(varying(transformNormalToView(normalize(across.xyz))));
-    const S = normalize(varying(transformNormalToView(normalize(along.xyz))));
+    const N = normalize(varying(pose.face(normal.xyz)));
+    const T = normalize(varying(pose.face(normalize(across.xyz))));
+    const S = normalize(varying(pose.face(normalize(along.xyz))));
     const d = relief.rg.sub(0.5).mul(1.75);
     m.normalNode = normalize(N.sub(T.mul(d.x)).add(S.mul(d.y)));
     m.emissiveNode = colour.mul(edgeGlow(N, 1.9)).mul(0.32).add(knit.mul(varying(isSun(place.w))))
@@ -215,12 +234,12 @@ export function createMaterials({ ids, heights, rows, ranges, sun, yarn, spread 
     return m;
   }
 
-  function fibreMaterial() {
+  function fibreMaterial(bent = asIs, pose = still, dips = bent !== asIs) {
     const m = new THREE.MeshLambertNodeMaterial({ side: THREE.DoubleSide });
     const root = attribute('hP', 'vec4');
     const o = root.xyz;
-    const normal = attribute('hN', 'vec3');
-    const d = attribute('hD', 'vec3');
+    const normal = bent.turn(attribute('hN', 'vec3'), o);
+    const d = bent.turn(attribute('hD', 'vec3'), o);
     const extra = attribute('hC', 'vec4');
     const g = attribute('position', 'vec3');
     const t = g.y;
@@ -228,14 +247,15 @@ export function createMaterials({ ids, heights, rows, ranges, sun, yarn, spread 
     const dir = d.div(size);
     const side = normalize(cross(normal, dir));
     const L = size;
-    const colour = varying(dyed(o, root.w, float(0.3), random(o), extra.z, normal.z).mul(extra.x));
-    m.positionNode = o
+    const paint = dyed(o, root.w, float(0.3), random(o), extra.z, normal.z).mul(extra.x);
+    const colour = dips ? dipped(m, paint) : varying(paint);
+    m.positionNode = pose.place(bent.point(o)
       .add(normal.mul(t.mul(1.25).sub(t.mul(t).mul(0.62)).mul(L).mul(0.8)))
       .add(dir.mul(t.mul(t).mul(L).mul(0.85)))
       .add(side.mul(sin(t.mul(3.4).add(size.mul(40))).mul(L).mul(0.16)))
-      .add(side.mul(g.x).mul(L.mul(0.01).add(0.085)).mul(float(1).sub(t.mul(0.75))));
+      .add(side.mul(g.x).mul(L.mul(0.01).add(0.085)).mul(float(1).sub(t.mul(0.75)))));
     m.colorNode = colour.mul(t.mul(0.6).add(0.86)).mul(mix(vec3(0.3, 0.2, 0.36), vec3(1), varying(extra.y)));
-    m.normalNode = transformNormalToView(normal);
+    m.normalNode = pose === still ? transformNormalToView(normal) : varying(pose.face(normal));
     m.emissiveNode = colour.mul(t.mul(0.22).add(varying(isSun(root.w))));
     return m;
   }
@@ -264,8 +284,25 @@ export function createMaterials({ ids, heights, rows, ranges, sun, yarn, spread 
     stitch,
     sparkle: sparkleMaterial(),
     fibre: fibreMaterial(),
+    /** The same yarn on cloth that is bent on the graphics card */
+    bent: (how) => ({ fabric: fabricMaterial(undefined, how), stitch: stitchMaterial(how), fibre: fibreMaterial(how) }),
+    /** The same yarn on pieces that share one mesh. `matrices` and `turns` hold the place and the slope of every piece, and `of` is the number of the piece. Every mesh of stitches or hairs has a material of its own, as it has colours of its own. */
+    posed({ matrices, turns, of }) {
+      const mine = int(of.add(0.5));
+      const pose = {
+        place: (p) => matrices.element(mine).mul(vec4(p, 1)).xyz,
+        face: (n) => turns.element(mine).mul(vec4(n, 0)).xyz.transformNormalByViewMatrix(cameraViewMatrix)
+      };
+      const bead = new THREE.MeshLambertNodeMaterial();
+      bead.positionNode = pose.place(attribute('position', 'vec3'));
+      bead.normalNode = normalize(varying(pose.face(attribute('normal', 'vec3'))));
+      bead.colorNode = varying(attribute('tone', 'vec4').rgb);
+      bead.emissiveNode = varying(attribute('tone', 'vec4').rgb.mul(attribute('tone', 'vec4').w));
+      return { fabric: fabricMaterial(undefined, null, pose), stitch: () => stitchMaterial(asIs, pose, true), fibre: () => fibreMaterial(asIs, pose, true), bead };
+    },
     dispose() {
       stitches.dispose();
+      for (const empty of baths) empty.dispose();
       rowCounts.dispose();
     }
   };

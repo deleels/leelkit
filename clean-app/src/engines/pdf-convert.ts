@@ -75,60 +75,6 @@ export function parsePageRangeSpec(spec: string, totalPages: number): number[] {
 }
 
 // ---------------------------------------------------------------------------
-// 2. WinAnsi Normalization & Text Wrapping for pdf-lib StandardFonts
-// ---------------------------------------------------------------------------
-
-const WIN_ANSI_EXTENDED = new Set<number>([
-  0x20ac, 0x201a, 0x0192, 0x201e, 0x2026, 0x2020, 0x2021, 0x02c6, 0x2030, 0x0160,
-  0x2039, 0x0152, 0x017d, 0x2018, 0x2019, 0x201c, 0x201d, 0x2022, 0x2013, 0x2014,
-  0x02dc, 0x2122, 0x0161, 0x203a, 0x0153, 0x017e, 0x0178
-]);
-
-export function normalizeWinAnsiText(input: string): string {
-  const mapped = input
-    .replace(/\r\n?/g, '\n')
-    .replace(/\t/g, '    ')
-    .replace(/[\u200B-\u200D\uFEFF\u2060]/g, '')
-    .replace(/[\u00A0\u2000-\u200A\u202F\u205F\u3000]/g, ' ')
-    .replace(/[\u2018\u2019\u201A]/g, "'")
-    .replace(/[\u201C\u201D\u201E]/g, '"')
-    .replace(/\u2013|\u2212/g, '-')
-    .replace(/\u2014/g, '--')
-    .replace(/\u2026/g, '...')
-    .replace(/\u2192/g, '->')
-    .replace(/\u2190/g, '<-')
-    .replace(/\u2194/g, '<->')
-    .replace(/\u2264/g, '<=')
-    .replace(/\u2265/g, '>=')
-    .replace(/\u2260/g, '!=')
-    .replace(/\u2248/g, '~=')
-    .replace(/\u00D7/g, 'x')
-    .replace(/\u00F7/g, '/')
-    .replace(/[\u2713\u2714]/g, '[x]')
-    .replace(/\u2022/g, '*');
-
-  let out = '';
-  for (let i = 0; i < mapped.length; i++) {
-    const code = mapped.charCodeAt(i);
-    if (
-      code === 0x0a ||
-      (code >= 0x20 && code <= 0x7e) ||
-      (code >= 0xa0 && code <= 0xff) ||
-      WIN_ANSI_EXTENDED.has(code)
-    ) {
-      out += mapped[i];
-    } else if (code >= 0xd800 && code <= 0xdbff) {
-      // Surrogate pair (emoji/supplemental plane) -> replace once & skip low surrogate
-      i++;
-      out += '?';
-    } else {
-      out += '?';
-    }
-  }
-  return out;
-}
-
-// ---------------------------------------------------------------------------
 // 3. PDF -> Images / PNG / JPG / WebP / Screenshot
 // ---------------------------------------------------------------------------
 

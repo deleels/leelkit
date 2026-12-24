@@ -12,7 +12,6 @@ import {
   clearRecents,
   getFavorites,
   getRecents,
-  isFavorite,
   MAX_RECENT_TOOLS,
   recordRecentTool,
   toggleFavorite
@@ -21,11 +20,7 @@ import {
   applyLocaleToDom,
   clearAllLocalData,
   getSavedLocale,
-  getSidebarCollapsed,
-  getTheme,
-  setSavedLocale,
-  setSidebarCollapsed,
-  setTheme
+  setSavedLocale
 } from '../../src/state/preferences';
 import { getToolMeta, translate } from '../../src/i18n';
 import {
@@ -33,7 +28,7 @@ import {
   getAllTools,
   getToolsByCategory,
   registerToolBatch,
-  searchTools
+  searchToolHits
 } from '../../src/tools/registry';
 import { buildHref, buildRoutePath, parseRoutePath } from '../../src/utils/router';
 
@@ -100,11 +95,8 @@ describe('M2.1 Preferences, Favorites & Recents State', () => {
     clearRecents();
   });
 
-  it('persists theme, locale and sidebar collapse', async () => {
-    // The saved choice persists, but the app renders light only.
-    setTheme('dark');
-    expect(getTheme()).toBe('dark');
-    expect(document.documentElement.dataset.theme).toBe('light');
+  it('persists the locale and clears what older versions saved', async () => {
+    localStorage.setItem('tb_theme', 'dark');
 
     setSavedLocale('id');
     expect(getSavedLocale()).toBe('id');
@@ -114,16 +106,13 @@ describe('M2.1 Preferences, Favorites & Recents State', () => {
     applyLocaleToDom('en');
     expect(document.documentElement.dir).toBe('ltr');
 
-    setSidebarCollapsed(true);
-    expect(getSidebarCollapsed()).toBe(true);
-
     await clearAllLocalData();
     expect(localStorage.getItem('tb_theme')).toBeNull();
+    expect(document.documentElement.dataset.theme).toBe('light');
   });
 
   it('manages favorites and caps recent tools at 50 entries', () => {
     expect(toggleFavorite('pdf-merge')).toBe(true);
-    expect(isFavorite('pdf-merge')).toBe(true);
     // pdf-merge is a mode of Organize PDF, so the favorite is stored under the tool.
     expect(getFavorites()).toEqual(['pdf-organizer']);
     expect(toggleFavorite('pdf-merge')).toBe(false);
@@ -185,9 +174,9 @@ describe('M2.1 Router, Registry & i18n', () => {
     expect(getToolsByCategory('images').some((t) => t.slug === 'unit-test-json-helper')).toBe(
       true
     );
-    expect(searchTools('.json', 100).some((t) => t.slug === 'unit-test-json-helper')).toBe(true);
+    expect(searchToolHits('.json', 100).some((hit) => hit.tool.slug === 'unit-test-json-helper')).toBe(true);
     expect(
-      searchTools('unit-test-json-helper').some((t) => t.slug === 'unit-test-json-helper')
+      searchToolHits('unit-test-json-helper').some((hit) => hit.tool.slug === 'unit-test-json-helper')
     ).toBe(true);
     expect(translate('en', 'nav.brand')).toBe('LeelKit');
     expect(getToolMeta('unit-test-json-helper').name).toBe('Unit Test JSON Helper');

@@ -184,10 +184,8 @@ const coreUrls = [
   '/',
   '/index.html',
   '/404.html',
-  '/icon.svg',
   '/favicon.ico',
   '/manifest.webmanifest',
-  '/logo.png',
   ...new Set(entryAssets)
 ];
 // PDF tools need the PDF.js worker, fonts and WASM. CJK cmaps stay on demand.
@@ -209,7 +207,7 @@ const swBody = `const BASE = ${JSON.stringify(BASE)};
 const CORE_URLS = ${JSON.stringify(coreRequestUrls)};
 const FULL_URLS = ${JSON.stringify(fullRequestUrls)};
 const CACHEABLE_PREFIXES = ['assets/', 'pdfjs/', 'icons/'].map((p) => BASE + p);
-const CACHEABLE_FILES = ['icon.svg', 'favicon.ico', 'manifest.webmanifest', 'logo.png'].map((p) => BASE + p);
+const CACHEABLE_FILES = ['favicon.ico', 'manifest.webmanifest', 'logo.png'].map((p) => BASE + p);
 
 self.addEventListener('install', (event) => {
   event.waitUntil(

@@ -1,8 +1,5 @@
 @import "tailwindcss";
 
-/* The app has a light theme only. The dark: variant matches nothing. */
-@custom-variant dark (&:where([data-theme="never"], [data-theme="never"] *));
-
 /*
   A sheet of paper lying on a painting. DESIGN.md records the system. Dark plum is for type
   and the main action, sun yellow marks the current choice, and each category has its own paper
@@ -12,7 +9,6 @@
   color-scheme: light;
 
   --plum: #301f2d;
-  --plum-deep: #1f1420;
   --sun: #fbb829;
   --moss: #1f5245;
   --cream: #fcf1e4;
@@ -44,8 +40,6 @@
   --accent-primary: var(--accent-soft);
   --accent-success: #cfe0c0;
   --accent-danger: #f5c9ba;
-  --accent-info: #cfe0e2;
-  --accent-orange: #fbd075;
 
   --paper: url('../assets/art/paper.webp');
   --torn: url('../assets/art/torn-a.svg');
@@ -201,21 +195,16 @@
     background: linear-gradient(177deg, transparent 52%, var(--sun) 53% 84%, transparent 85%) 50% / calc(100% - 14px) 100% no-repeat;
   }
 
+  /* Both ends take the same room, so the links stand in the middle of the page. */
+  .jk-header-row > :is(.jk-brand, .jk-header-end) {
+    flex: 1 0 0;
+  }
+
   .jk-header-end {
     display: flex;
     align-items: center;
+    justify-content: flex-end;
     gap: 8px;
-  }
-
-  .jk-lang {
-    field-sizing: content;
-    height: 38px;
-    padding-inline: 8px;
-    border-radius: 999px;
-    background: transparent;
-    font-size: 0.875rem;
-    font-weight: 550;
-    cursor: pointer;
   }
 
   .jk-icon-btn {
@@ -228,14 +217,41 @@
     cursor: pointer;
   }
 
-  .jk-icon-btn:hover,
-  .jk-lang:hover {
+  .jk-icon-btn:hover {
     background-color: rgb(48 31 45 / 0.09);
   }
 
   .jk-icon-btn svg {
     width: 19px;
     height: 19px;
+  }
+
+  /* The language list lies over its icon, so a press opens the list of the browser. */
+  .jk-lang > * {
+    grid-area: 1 / 1;
+  }
+
+  .jk-lang select {
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  .jk-lang:focus-within {
+    outline: 2px solid var(--ink);
+    outline-offset: 2px;
+  }
+
+  .jk-open {
+    width: 42px;
+    height: 42px;
+    background-color: var(--accent);
+    color: var(--sheet);
+  }
+
+  .jk-open:hover {
+    background-color: #4a3346;
   }
 
   .jk-menu-btn {
@@ -280,20 +296,8 @@
   }
 
   @media (max-width: 639px) {
-    .jk-header .jk-btn-ink {
-      padding-inline: 14px;
-    }
-
-    .jk-header .jk-btn-ink svg {
-      display: none;
-    }
-
     .jk-header-end {
       gap: 2px;
-    }
-
-    .jk-header .jk-lang {
-      display: none;
     }
   }
 
@@ -481,6 +485,11 @@
     box-shadow: 0 3px 10px rgb(48 31 45 / 0.28);
   }
 
+  .jk-play,
+  .jk-play-bar button {
+    padding: 12px;
+  }
+
   .jk-play {
     position: absolute;
     inset-block-end: calc(100% + 10px);
@@ -570,22 +579,27 @@
 
   .jk-palette button {
     display: grid;
-    justify-items: center;
-    gap: 5px;
+    place-items: center;
     padding: 4px;
-    font-size: 0.875rem;
-    font-weight: 650;
     cursor: pointer;
   }
 
-  /* The label sits on a scrap of paper, so it reads on every season. */
-  .jk-palette button > span {
-    padding: 1px 8px 2px;
-    border-radius: 2px;
-    background-color: var(--sheet);
+  .jk-palette button > *,
+  .jk-palette button::before {
+    grid-area: 1 / 1;
+  }
+
+  .jk-palette svg {
+    position: relative;
+    width: 24px;
+    height: 24px;
     color: var(--ink);
-    line-height: 1.3;
-    transform: rotate(-1.5deg);
+    filter: drop-shadow(0 0 3px rgb(253 246 234 / 0.75));
+  }
+
+  .jk-palette [data-season="night"] svg {
+    color: var(--sheet);
+    filter: none;
   }
 
   .jk-palette button::before {
@@ -653,6 +667,27 @@
     max-width: 48rem;
     margin-block-start: 14px;
     font-size: 1.125rem;
+  }
+
+  /* When the loading screen goes, the page comes in after the sky. Only opacity changes, because the valley measures where these are. */
+  [data-arriving] .jk-scene :is(.jk-title, .jk-lede, .jk-drop-sheet, .jk-palette, .jk-play) {
+    animation: jk-arrive 700ms 350ms ease-out both;
+  }
+
+  [data-arriving] .jk-scene .jk-lede {
+    animation-delay: 500ms;
+  }
+
+  [data-arriving] .jk-scene .jk-drop-sheet {
+    animation-delay: 750ms;
+  }
+
+  [data-arriving] .jk-scene :is(.jk-palette, .jk-play) {
+    animation-delay: 1100ms;
+  }
+
+  @keyframes jk-arrive {
+    from { opacity: 0; }
   }
 
   /* The sheet you drop a file on: two loose sheets of paper behind level text. */
@@ -835,6 +870,14 @@
     cursor: pointer;
   }
 
+  .jk-card-link[data-brief] {
+    padding-block: 10px;
+  }
+
+  .jk-card-link[data-brief] .jk-card-name {
+    grid-row: span 2;
+  }
+
   .jk-card-name::after {
     content: "";
     position: absolute;
@@ -897,7 +940,7 @@
   }
 
   .jk-footer {
-    margin-block-start: 180px;
+    margin-block-start: 230px;
     padding-block: 26px 48px;
     position: relative;
     background-color: #143a3f;
@@ -913,7 +956,7 @@
     inset-inline: 0;
     inset-block-end: calc(100% - 1px);
     width: 100%;
-    height: 130px;
+    height: 190px;
     pointer-events: none;
   }
 
@@ -1153,15 +1196,6 @@
     font-weight: 600;
   }
 
-  .jk-link {
-    text-decoration: underline;
-    text-decoration-color: var(--line-strong);
-  }
-
-  .jk-link:hover {
-    text-decoration-color: currentColor;
-  }
-
   .jk-pill {
     display: inline-flex;
     align-items: center;
@@ -1177,11 +1211,6 @@
   .jk-pill-mint {
     background-color: var(--accent-success);
     color: var(--moss);
-  }
-
-  .jk-pill-yellow {
-    background-color: var(--accent-orange);
-    color: #6b4a00;
   }
 
   .jk-input,

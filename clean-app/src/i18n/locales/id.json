@@ -31,9 +31,8 @@
   },
   "home": {
     "headline": "File Anda tetap di sini.",
-    "subcopy": "Kompres, gabungkan, tanda tangani dan konversi PDF serta gambar di browser Anda. Tidak ada yang diunggah.",
+    "subcopy": "Alat PDF dan gambar di browser Anda. Tidak ada yang diunggah.",
     "dropTitle": "Lepas file di mana saja",
-    "dropSubtitle": "LeelKit mengenali jenisnya dan membuka alat yang tepat.",
     "chooseFile": "Pilih file",
     "loading": "Memuat lembah. Tekan di mana saja untuk melewati.",
     "play": "Main dengan lembahnya",
@@ -73,13 +72,7 @@
     },
     "settings": {
       "title": "Pengaturan",
-      "subtitle": "Pilih bahasa dan kelola data yang tersimpan di browser ini.",
-      "appearanceTitle": "Tampilan",
-      "themeLight": "Terang",
-      "themeDark": "Gelap",
-      "themeSystem": "Sistem",
       "languageTitle": "Bahasa",
-      "languageHint": "Antarmuka tersedia dalam bahasa Inggris dan bahasa Indonesia.",
       "dataTitle": "Data browser lokal",
       "dataDesc": "Menghapus semua kunci localStorage tb_* dan menghapus basis data IndexedDB leelkit-local-db.",
       "clearDataBtn": "Hapus semua data lokal",
@@ -93,7 +86,6 @@
     },
     "notFound": {
       "title": "Halaman tidak ditemukan",
-      "desc": "Rute yang diminta tidak terdaftar di ruang kerja ini.",
       "backHome": "Kembali ke beranda",
       "openSearch": "Cari alat (⌘K)"
     }
@@ -102,7 +94,6 @@
     "optionLabel": "Mode",
     "opensLabel": "Membuka",
     "statusFooter": "Berjalan di browser ini · tidak ada yang diunggah",
-    "statusReady": "Siap",
     "loadingTool": "Memuat…",
     "toolUnavailableTitle": "Alat ini gagal dimuat",
     "favoriteAdd": "Tambahkan ke favorit",
@@ -111,9 +102,10 @@
     "moreTools": "Alat lain untuk jenis file ini"
   },
   "dialogs": {
+    "close": "Tutup",
     "commandPalette": {
       "title": "Cari alat & halaman",
-      "placeholder": "Cari berdasarkan nama alat, slug, kata kunci, atau ekstensi (.pdf, .json, .png)...",
+      "placeholder": "Cari nama alat atau jenis file",
       "empty": "Tidak ada alat atau halaman yang cocok."
     },
     "universalFile": {

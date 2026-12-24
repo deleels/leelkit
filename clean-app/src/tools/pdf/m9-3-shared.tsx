@@ -8,14 +8,6 @@ import {
 import { FileDrop } from '../../components/shell/FileDrop';
 import { tx } from '../../i18n/ui';
 
-export interface LoadedPdfState {
-  bytes: Uint8Array | null;
-  fileName: string;
-  sizeBytes: number;
-  isLoading: boolean;
-  error: string | null;
-}
-
 export function usePdfInput(
   initialFile?: File | null,
   onClearInitialFile?: () => void
@@ -130,13 +122,14 @@ export function PdfUploadBar({
           }}
         />
         <button
+          aria-label={tx('Choose PDF')}
+          title={tx('Choose PDF')}
           type="button"
           onClick={() => inputRef.current?.click()}
           className="inline-flex items-center gap-1.5 px-3 py-1.5 text-[0.8125rem] font-semibold bg-white text-[var(--ink)] jk-tactile-sm cursor-pointer"
           style={{ borderRadius: 'var(--radius-sm)' }}
         >
           <FileUp className="w-4 h-4" aria-hidden="true" />
-          <span>{tx('Choose PDF')}</span>
         </button>
 
         {hasPdf && fileName && (
@@ -150,6 +143,8 @@ export function PdfUploadBar({
         {extraActions}
         {onDownload && (
           <button
+            aria-label={tx(downloadLabel)}
+            title={tx(downloadLabel)}
             type="button"
             disabled={!hasPdf}
             onClick={onDownload}
@@ -157,7 +152,6 @@ export function PdfUploadBar({
             style={{ borderRadius: 'var(--radius-sm)' }}
           >
             <Download className="w-4 h-4" aria-hidden="true" />
-            <span>{tx(downloadLabel)}</span>
           </button>
         )}
       </div>

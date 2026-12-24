@@ -17,7 +17,7 @@ export function NotFoundPage({
 
   return (
     <>
-      <Scene name="home" title={t('pages.notFound.title')} lede={t('pages.notFound.desc')} />
+      <Scene name="home" title={t('pages.notFound.title')} />
       <div className="jk-content" data-narrow>
         <div className="space-y-4">
           {missingPath && (
@@ -29,18 +29,20 @@ export function NotFoundPage({
             <button
               type="button"
               onClick={() => onNavigate('/')}
+              aria-label={t('pages.notFound.backHome')}
+              title={t('pages.notFound.backHome')}
               className="jk-btn-ink"
             >
-              <Home className="w-4 h-4" aria-hidden="true" />
-              <span>{t('pages.notFound.backHome')}</span>
+              <Home className="w-5 h-5" aria-hidden="true" />
             </button>
             <button
               type="button"
               onClick={onOpenSearch}
+              aria-label={t('pages.notFound.openSearch')}
+              title={t('pages.notFound.openSearch')}
               className="jk-btn-glass"
             >
-              <Search className="w-4 h-4" aria-hidden="true" />
-              <span>{t('pages.notFound.openSearch')}</span>
+              <Search className="w-5 h-5" aria-hidden="true" />
             </button>
           </div>
         </div>

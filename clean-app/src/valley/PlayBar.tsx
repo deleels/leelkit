@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { X } from 'lucide-react';
+import { Hand, MoveHorizontal, X } from 'lucide-react';
 import { useT } from '../i18n';
 
 const HINT = 6000; // ms
@@ -47,12 +47,13 @@ export function PlayBar({ open, onClose }: { open: boolean; onClose: () => void 
 
   return (
     <div className="jk-play-bar" data-open={open || undefined}>
-      <button ref={back} type="button" onClick={onClose}>
-        <X className="w-4 h-4" aria-hidden="true" />
-        {t('home.playClose')}
+      <button ref={back} type="button" onClick={onClose} aria-label={t('home.playClose')} title={t('home.playClose')}>
+        <X className="w-5 h-5" aria-hidden="true" />
       </button>
       <p data-shown={hint || undefined}>
-        {t(window.matchMedia('(pointer: coarse)').matches ? 'home.playHint' : 'home.playHintDesk')}
+        <Hand className="w-6 h-6" aria-hidden="true" />
+        <MoveHorizontal className="w-6 h-6" aria-hidden="true" />
+        <span className="sr-only">{t(window.matchMedia('(pointer: coarse)').matches ? 'home.playHint' : 'home.playHintDesk')}</span>
       </p>
     </div>
   );

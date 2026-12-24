@@ -149,12 +149,13 @@ export function PdfUploadBar({
         />
         <button
           type="button"
+          aria-label={tx('Choose PDF')}
+          title={tx('Choose PDF')}
           onClick={() => inputRef.current?.click()}
           className="inline-flex items-center gap-1.5 px-3 py-1.5 text-[0.8125rem] font-semibold bg-white text-[var(--ink)] jk-tactile-sm cursor-pointer"
           style={{ borderRadius: 'var(--radius-sm)' }}
         >
           <FileUp className="w-4 h-4" aria-hidden="true" />
-          <span>{tx('Choose PDF')}</span>
         </button>
 
         {hasPdf && fileName && (
@@ -197,13 +198,14 @@ export function PdfUploadBar({
         {onDownload && (
           <button
             type="button"
+            aria-label={tx(downloadLabel)}
+            title={tx(downloadLabel)}
             disabled={!hasPdf || downloadDisabled}
             onClick={onDownload}
             className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-[0.8125rem] font-semibold bg-[var(--accent)] text-white jk-tactile-sm cursor-pointer disabled:opacity-50"
             style={{ borderRadius: 'var(--radius-sm)' }}
           >
             <Download className="w-4 h-4" aria-hidden="true" />
-            <span>{tx(downloadLabel)}</span>
           </button>
         )}
       </div>

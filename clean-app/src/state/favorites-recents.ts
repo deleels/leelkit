@@ -80,10 +80,6 @@ export function getFavorites(): string[] {
   return favoritesCache;
 }
 
-export function isFavorite(slug: string): boolean {
-  return favoritesCache.includes(groupSlugOf(slug));
-}
-
 export function toggleFavorite(slug: string): boolean {
   const current = loadFavorites();
   const key = groupSlugOf(slug);

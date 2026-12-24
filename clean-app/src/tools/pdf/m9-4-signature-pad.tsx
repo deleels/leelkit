@@ -171,13 +171,14 @@ export function SignaturePadPanel({
           />
           <div className="flex gap-2">
             <button
+              aria-label={tx('Clear')}
+              title={tx('Clear')}
               type="button"
               onClick={clearPad}
               className="inline-flex items-center gap-1 px-2.5 py-1 text-[0.8125rem] font-medium bg-[var(--surface)] jk-tactile-sm cursor-pointer"
               style={{ borderRadius: 'var(--radius-sm)' }}
             >
-              <Eraser className="w-3 h-3" />
-              <span>{tx('Clear')}</span>
+              <Eraser className="w-4 h-4" />
             </button>
             <button
               type="button"

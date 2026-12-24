@@ -177,13 +177,14 @@ export function FromPdfToolbar({
       <div className="p-4 jk-surface flex flex-wrap items-center gap-2.5">
         <button
           type="button"
+          aria-label={tx('Choose PDF')}
+          title={tx('Choose PDF')}
           onClick={() => inputRef.current?.click()}
           disabled={loading}
           className="inline-flex items-center gap-1.5 px-3 py-1.5 text-[0.8125rem] font-semibold bg-white text-[var(--ink)] jk-tactile-sm cursor-pointer disabled:opacity-60"
           style={{ borderRadius: 'var(--radius-sm)' }}
         >
-          <FileUp className="w-3.5 h-3.5" aria-hidden="true" />
-          <span>{tx('Choose PDF')}</span>
+          <FileUp className="w-4 h-4" aria-hidden="true" />
         </button>
 
         <span
@@ -222,12 +223,13 @@ export function PdfOutputSection({ preview }: { preview: BuiltPdfPreview | null 
         </div>
         <button
           type="button"
+          aria-label={tx('Download PDF')}
+          title={tx('Download PDF')}
           onClick={() => downloadPdfBytes(preview.fileName, preview.bytes, 'application/pdf')}
           className="inline-flex items-center gap-1.5 px-3.5 py-2 text-[0.8125rem] font-semibold bg-[var(--accent)] text-white jk-tactile-sm cursor-pointer"
           style={{ borderRadius: 'var(--radius-sm)' }}
         >
-          <Download className="w-3.5 h-3.5" aria-hidden="true" />
-          <span>{tx('Download PDF')}</span>
+          <Download className="w-4 h-4" aria-hidden="true" />
         </button>
       </div>
 

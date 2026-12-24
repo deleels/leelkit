@@ -108,9 +108,10 @@ export function ToolNav({ tool, activeMode, onNavigate }: ToolNavProps) {
         />
       )}
       {modes.length > MAX_MODE_BUTTONS ? (
-        <label className="flex items-center gap-3 text-[0.8125rem] font-medium">
-          {t('toolShell.optionLabel')}
+        <label className="block text-[0.8125rem] font-medium">
+          <span className="sr-only">{t('toolShell.optionLabel')}</span>
           <select
+            title={t('toolShell.optionLabel')}
             value={listedMode}
             onChange={(event) => onNavigate(`/tools/${event.target.value}/`)}
             className="jk-select min-w-0 max-w-full"

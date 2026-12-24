@@ -118,22 +118,24 @@ export function PdfRotateTool({
         <div className="p-4 jk-surface space-y-4">
           <div className="flex flex-wrap items-center gap-2">
             <button
+              aria-label={tx('Rotate All -90°')}
+              title={tx('Rotate All -90°')}
               type="button"
               onClick={() => rotateAll(-90)}
               className="inline-flex items-center gap-1 px-3 py-1.5 text-[0.8125rem] font-semibold bg-[var(--surface)] jk-tactile-sm cursor-pointer"
               style={{ borderRadius: 'var(--radius-sm)' }}
             >
-              <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>{tx('Rotate All -90°')}</span>
+              <RotateCcw className="w-4 h-4" aria-hidden="true" />
             </button>
             <button
+              aria-label={tx('Rotate All +90°')}
+              title={tx('Rotate All +90°')}
               type="button"
               onClick={() => rotateAll(90)}
               className="inline-flex items-center gap-1 px-3 py-1.5 text-[0.8125rem] font-semibold bg-white text-[var(--ink)] jk-tactile-sm cursor-pointer"
               style={{ borderRadius: 'var(--radius-sm)' }}
             >
-              <RotateCw className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>{tx('Rotate All +90°')}</span>
+              <RotateCw className="w-4 h-4" aria-hidden="true" />
             </button>
             <button
               type="button"

@@ -51,7 +51,7 @@ describe('M1.1 Clean-Room Workspace & Harness', () => {
   });
 
   it('resolves asset URLs cleanly via BASE_URL', () => {
-    expect(resolveAssetUrl('/icon.svg')).toBe('/icon.svg');
+    expect(resolveAssetUrl('/logo.png')).toBe('/logo.png');
     expect(resolveAssetUrl('pdfjs/pdf.worker.min.mjs')).toBe('/pdfjs/pdf.worker.min.mjs');
   });
 });

@@ -14,9 +14,12 @@ export interface Valley {
 export function createValley(options: {
   canvas: HTMLCanvasElement;
   stage: HTMLElement;
-  url: string;
+  card: Promise<unknown>;
+  stitches: Promise<unknown>;
+  pictures: Promise<Record<string, ImageBitmap>>;
   tall: boolean;
   covered: () => { top: number; bottom: number };
   onSlow: () => void;
+  onVisit?: (here: boolean) => void;
   signal: AbortSignal;
 }): Promise<Valley>;

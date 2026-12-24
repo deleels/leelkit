@@ -4,8 +4,6 @@ export type CategoryId = 'images' | 'pdf';
 
 export type LocaleCode = 'en' | 'id';
 
-export type ThemeMode = 'light' | 'dark' | 'system';
-
 export type DetectedFileKind =
   | 'pdf'
   | 'png'
@@ -70,9 +68,6 @@ export interface ToolDefinition {
 
 export interface CategoryMeta {
   id: CategoryId;
-  accent: string;
-  accentVar: string;
-  order: number;
 }
 
 export interface RecentToolEntry {

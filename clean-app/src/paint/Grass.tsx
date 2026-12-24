@@ -1,17 +1,67 @@
 import { useEffect, useRef } from 'react';
-import { prefersStill } from './scenes';
+import sheet from '../assets/valley/flowers.webp';
+import { loadImage, prefersStill } from './scenes';
 
-interface Blade { x: number; h: number; w: number; lean: number; bend: number; speed: number; color: string; flower: string | null }
+interface Plant { x: number; h: number; row: number; kind: number; turned: number; lean: number; bend: number; speed: number }
 
-// Back to front. The last colour is the footer's own colour, so the grass grows out of it.
+// The sheet has six pictures in a row: eight flowers, then a tuft, a reed, a fern and a dock. Each stands on the lower edge of its cell.
+const CELL = { columns: 6, rows: 2, aspect: 212 / 308 };
+const FLOWERS = [0, 1, 2, 3, 4, 5, 6, 7];
+const TALLEST = 172;
+const SOIL = '#143a3f';
+// Back to front. `gap` is the room between two plants in pixels. `shade` is how much of the footer's colour the top and the foot of a plant have, so the meadow grows out of it.
 const ROWS = [
-  { colors: ['#7fae9b', '#95bba0', '#6fa294'], height: 1, gap: 9 },
-  { colors: ['#3f7f74', '#4c8c78', '#2f6d67'], height: 0.78, gap: 6 },
-  { colors: ['#173f43', '#1d4a4a', '#143a3f'], height: 0.52, gap: 4.5 }
+  { kinds: [9, 10, 9, 8], tall: [96, 150], gap: 46, shade: [0.16, 0.9] },
+  { kinds: FLOWERS, tall: [104, 168], gap: 62, shade: [0, 0.85] },
+  { kinds: [8, 9, 8, 11, 8, 10], tall: [66, 112], gap: 29, shade: [0.1, 1] },
+  { kinds: FLOWERS, tall: [70, 104], gap: 170, shade: [0, 1] },
+  { kinds: [8, 8, 11, 8], tall: [44, 78], gap: 19, shade: [0.46, 1.25] }
 ];
-const FLOWERS = ['#fbb829', '#fcf1e4', '#f08a5d'];
 
-/** Painted grass that sways in the wind and bends away from the pointer. */
+/** The sheet at the size it is drawn, once for every row, with the foot of each plant in the shade. */
+function shaded(image: HTMLImageElement, height: number) {
+  const width = Math.round(height * CELL.aspect);
+  return ROWS.map(({ shade: [top, foot] }) => {
+    const canvas = document.createElement('canvas');
+    [canvas.width, canvas.height] = [width * CELL.columns, height * CELL.rows];
+    const ctx = canvas.getContext('2d')!;
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
+    ctx.globalCompositeOperation = 'source-atop';
+    for (let row = 0; row < CELL.rows; row++) {
+      const soil = ctx.createLinearGradient(0, row * height, 0, (row + 1) * height);
+      const mix = (share: number) => `${SOIL}${Math.round(Math.min(1, share) * 255).toString(16).padStart(2, '0')}`;
+      soil.addColorStop(0, mix(top));
+      soil.addColorStop(0.55, mix(top));
+      soil.addColorStop(1, mix(foot));
+      ctx.fillStyle = soil;
+      ctx.fillRect(0, row * height, canvas.width, height);
+    }
+    return canvas;
+  });
+}
+
+function planted(width: number, height: number): Plant[] {
+  const small = Math.min(1, 0.74 + width / 4600) * (height / 190);
+  const plants: Plant[] = [];
+  ROWS.forEach(({ kinds, tall: [low, high], gap }, row) => {
+    for (let i = 0; i <= width / (gap * small); i++) {
+      const x = (i + (Math.random() - 0.5) * 1.1) * gap * small;
+      // Two flowers of one kind never stand beside each other.
+      const near = new Set(plants.filter((p) => FLOWERS.includes(p.kind) && Math.abs(p.x - x) < 130 * small).map((p) => p.kind));
+      const free = kinds.filter((kind) => !near.has(kind));
+      const kind = free[Math.floor(Math.random() * free.length)];
+      const hill = 0.8 + 0.16 * Math.sin(x / 170 + row * 1.7) + 0.06 * Math.sin(x / 53);
+      plants.push({
+        x, row, kind, h: (low + (high - low) * Math.random()) * hill * small,
+        turned: Math.random() < 0.5 ? -1 : 1, lean: (Math.random() - 0.5) * 0.2, bend: 0, speed: 0
+      });
+    }
+  });
+  return plants;
+}
+
+/** Crocheted flowers and grass that sway in the wind and bend away from the pointer. */
 export function Grass() {
   const ref = useRef<HTMLCanvasElement>(null);
 
@@ -19,7 +69,10 @@ export function Grass() {
     const canvas = ref.current!;
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
-    let blades: Blade[] = [];
+    let image: HTMLImageElement | null = null;
+    let sheets: HTMLCanvasElement[] = [];
+    let plants: Plant[] = [];
+    let density = 1;
     let W = 0;
     let H = 0;
     let frame = 0;
@@ -27,41 +80,27 @@ export function Grass() {
     let pointer: { x: number; y: number; vx: number } | null = null;
 
     const draw = (now: number) => {
-      ctx.clearRect(0, 0, W, H);
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
       const t = now / 1000;
-      for (const b of blades) {
+      for (const p of plants) {
         let push = 0;
         if (pointer) {
-          const d = b.x - pointer.x;
+          const d = p.x - pointer.x;
           const near = Math.exp(-(d * d) / 5200) * Math.max(0, Math.min(1, (pointer.y + 40) / 70));
-          push = near * ((d < 0 ? -1 : 1) * 40 + pointer.vx * 1.6);
+          push = near * ((d < 0 ? -1 : 1) * 0.36 + pointer.vx * 0.014);
         }
-        b.speed = (b.speed + (push - b.bend) * 0.07) * 0.84;
-        b.bend += b.speed;
-        // One gust travels across the row, and each blade also trembles a little.
-        const wind = Math.sin(t * 0.9 - b.x * 0.006) * 9 + Math.sin(t * 2.3 + b.x * 0.11) * 2.2;
-        const tip = b.x + b.lean + wind * (b.h / 90) + b.bend;
-        const top = H - b.h + Math.min(b.h * 0.5, Math.abs(b.bend + wind) * 0.28);
-        const mid = b.x + (tip - b.x) * 0.28;
-        const half = H - b.h * 0.55;
-        ctx.fillStyle = b.color;
-        ctx.beginPath();
-        ctx.moveTo(b.x - b.w, H + 1);
-        ctx.quadraticCurveTo(mid - b.w * 0.8, half, tip, top);
-        ctx.quadraticCurveTo(mid + b.w * 0.8, half, b.x + b.w, H + 1);
-        ctx.fill();
-        if (b.flower) {
-          ctx.fillStyle = b.flower;
-          for (let i = 0; i < 5; i++) {
-            ctx.beginPath();
-            ctx.ellipse(tip + Math.cos(i * 1.257) * 3.4, top + Math.sin(i * 1.257) * 3.4, 3, 2.2, i * 1.257, 0, 7);
-            ctx.fill();
-          }
-          ctx.fillStyle = '#8a4a2a';
-          ctx.beginPath();
-          ctx.arc(tip, top, 1.8, 0, 7);
-          ctx.fill();
-        }
+        p.speed = (p.speed + (push - p.bend) * 0.07) * 0.84;
+        p.bend += p.speed;
+        // One gust travels across the row, and each plant also trembles a little.
+        const wind = Math.sin(t * 0.9 - p.x * 0.006) * 0.05 + Math.sin(t * 2.3 + p.x * 0.11) * 0.012;
+        const turn = p.lean + wind * (0.5 + p.h / TALLEST) + p.bend;
+        const [c, s] = [Math.cos(turn) * density, Math.sin(turn) * density];
+        const picture = sheets[p.row];
+        const [cw, ch] = [picture.width / CELL.columns, picture.height / CELL.rows];
+        const w = p.h * CELL.aspect;
+        ctx.setTransform(c * p.turned, s * p.turned, -s, c, p.x * density, (H + 5) * density);
+        ctx.drawImage(picture, (p.kind % CELL.columns) * cw, Math.floor(p.kind / CELL.columns) * ch, cw, ch, -w / 2, -p.h, w, p.h);
       }
       if (pointer) pointer.vx *= 0.9;
     };
@@ -71,31 +110,17 @@ export function Grass() {
     };
     const run = () => {
       cancelAnimationFrame(frame);
-      if (visible && !document.hidden && !prefersStill()) frame = requestAnimationFrame(tick);
+      if (image && visible && !document.hidden && !prefersStill()) frame = requestAnimationFrame(tick);
     };
     const size = () => {
-      if (canvas.clientWidth === W) return;
+      if (!image || canvas.clientWidth === W) return;
       W = canvas.clientWidth;
       H = canvas.clientHeight;
-      const density = Math.min(2, window.devicePixelRatio || 1);
+      density = Math.min(2, window.devicePixelRatio || 1);
       canvas.width = W * density;
       canvas.height = H * density;
-      ctx.scale(density, density);
-      blades = ROWS.flatMap((row, r) => Array.from({ length: Math.ceil(W / row.gap) }, (_, i) => {
-        const x = (i + Math.random()) * row.gap;
-        const hill = 0.72 + 0.2 * Math.sin(x / 150 + r * 2) + 0.08 * Math.sin(x / 47);
-        const flower = r > 0 && Math.random() < 0.028;
-        return {
-          x,
-          h: H * 0.86 * row.height * hill * (flower ? 1.12 : 0.55 + Math.random() * 0.45),
-          w: flower ? 1.2 : 2 + Math.random() * 2.6,
-          lean: (Math.random() - 0.5) * 26,
-          bend: 0,
-          speed: 0,
-          color: row.colors[i % 3],
-          flower: flower ? FLOWERS[i % 3] : null
-        };
-      }));
+      sheets = shaded(image, Math.round(TALLEST * density));
+      plants = planted(W, H);
       draw(0);
     };
     const move = (e: PointerEvent) => {
@@ -108,13 +133,20 @@ export function Grass() {
     const leave = () => { pointer = null; };
     const watch = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; run(); });
     const resized = new ResizeObserver(size);
-    size();
+    let left = false;
+    void loadImage(sheet).then((loaded) => {
+      if (left) return;
+      image = loaded;
+      size();
+      run();
+    }, () => undefined);
     watch.observe(canvas);
     resized.observe(canvas);
     window.addEventListener('pointermove', move, { passive: true });
     document.documentElement.addEventListener('pointerleave', leave);
     document.addEventListener('visibilitychange', run);
     return () => {
+      left = true;
       cancelAnimationFrame(frame);
       watch.disconnect();
       resized.disconnect();

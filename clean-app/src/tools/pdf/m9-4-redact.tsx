@@ -390,23 +390,25 @@ export function PdfRedactTool({
               </button>
               <button
                 type="button"
+                aria-label={tx('Undo')}
+                title={tx('Undo')}
                 disabled={rects.length === 0}
                 onClick={() => setRects((prev) => prev.slice(0, -1))}
                 className="inline-flex items-center gap-1 px-2.5 py-1.5 text-[0.8125rem] font-medium bg-white jk-tactile-sm cursor-pointer disabled:opacity-40"
                 style={{ borderRadius: 'var(--radius-sm)' }}
               >
-                <Undo2 className="w-3.5 h-3.5" />
-                <span>{tx('Undo')}</span>
+                <Undo2 className="w-4 h-4" />
               </button>
               <button
                 type="button"
+                aria-label={tx('Clear All')}
+                title={tx('Clear All')}
                 disabled={rects.length === 0}
                 onClick={() => setRects([])}
                 className="inline-flex items-center gap-1 px-2.5 py-1.5 text-[0.8125rem] font-medium bg-white jk-tactile-sm cursor-pointer disabled:opacity-40"
                 style={{ borderRadius: 'var(--radius-sm)' }}
               >
-                <Eraser className="w-3.5 h-3.5" />
-                <span>{tx('Clear All')}</span>
+                <Eraser className="w-4 h-4" />
               </button>
             </div>
 

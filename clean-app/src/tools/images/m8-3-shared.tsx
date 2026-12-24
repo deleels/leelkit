@@ -157,13 +157,14 @@ export function ImageUploadBar({
           }}
         />
         <button
+          aria-label={tx('Choose Image')}
+          title={tx('Choose Image')}
           type="button"
           onClick={() => inputRef.current?.click()}
           className="inline-flex items-center gap-1.5 px-3 py-1.5 text-[0.8125rem] font-semibold bg-white text-[var(--ink)] jk-tactile-sm cursor-pointer"
           style={{ borderRadius: 'var(--radius-sm)' }}
         >
           <ImagePlus className="w-4 h-4" aria-hidden="true" />
-          <span>{tx('Choose Image')}</span>
         </button>
 
         {dimensionsLabel && (
@@ -187,6 +188,8 @@ export function ImageUploadBar({
         )}
         {onDownload && (
           <button
+            aria-label={tx(downloadLabel)}
+            title={tx(downloadLabel)}
             type="button"
             disabled={!hasImage}
             onClick={onDownload}
@@ -194,7 +197,6 @@ export function ImageUploadBar({
             style={{ borderRadius: 'var(--radius-sm)' }}
           >
             <Download className="w-4 h-4" aria-hidden="true" />
-            <span>{tx(downloadLabel)}</span>
           </button>
         )}
       </div>

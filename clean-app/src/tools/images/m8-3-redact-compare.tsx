@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Trash2 } from 'lucide-react';
+import { Eraser, Trash2 } from 'lucide-react';
 import {
   canvasToBlob,
   clamp,
@@ -196,10 +196,12 @@ export function ImageRedactTool({
                 {boxes.length > 0 && (
                   <button
                     type="button"
+                    aria-label={tx('Clear All')}
+                    title={tx('Clear All')}
                     onClick={() => setBoxes([])}
                     className="text-xs font-medium text-[var(--danger-text)] cursor-pointer"
                   >
-                    {tx('Clear All')}
+                    <Eraser className="w-4 h-4" aria-hidden="true" />
                   </button>
                 )}
               </div>

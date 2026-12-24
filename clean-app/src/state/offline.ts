@@ -19,10 +19,6 @@ async function getActiveWorker(): Promise<ServiceWorker | null> {
   return registration?.active ?? null;
 }
 
-export async function isOfflineCacheAvailable(): Promise<boolean> {
-  return (await getActiveWorker()) !== null;
-}
-
 export async function getOfflineStatus(): Promise<{ cached: number; total: number } | null> {
   const worker = await getActiveWorker();
   if (!worker) return null;

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowRight, X } from 'lucide-react';
+import { ArrowRight, FileUp, X } from 'lucide-react';
 import type { FileDetectionResult } from '../../types/tool';
 import { useT } from '../../i18n';
 import {
@@ -115,7 +115,8 @@ export function UniversalFileDialog({
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close file router"
+            aria-label={t('dialogs.close')}
+            title={t('dialogs.close')}
             className="jk-icon-btn"
           >
             <X className="w-4 h-4" aria-hidden="true" />
@@ -168,9 +169,11 @@ export function UniversalFileDialog({
                 <button
                   type="button"
                   onClick={() => inputRef.current?.click()}
+                  aria-label={t('dialogs.universalFile.chooseAnother')}
+                  title={t('dialogs.universalFile.chooseAnother')}
                   className="jk-btn-glass"
                 >
-                  {t('dialogs.universalFile.chooseAnother')}
+                  <FileUp className="w-5 h-5" aria-hidden="true" />
                 </button>
               </div>
 

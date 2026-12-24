@@ -1,21 +1,13 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import tallData from '../assets/valley/tall.bin?url';
 import tallPoster from '../assets/valley/tall.webp';
-import wideData from '../assets/valley/wide.bin?url';
 import widePoster from '../assets/valley/wide.webp';
 import { useT } from '../i18n';
-import { prefersStill } from '../paint/scenes';
+import { isTall, keepStill, take } from './fetch';
 import { angle, arrived, dismiss, explain, follow, isLoading, settle, TURNING } from './loader';
 import type { Valley as Engine } from './scene';
 import { sunPlace } from './view';
 
 const OPENING = { duration: 520, easing: 'cubic-bezier(0.32, 0.72, 0, 1)', fill: 'both' } as const;
-
-/** True when the 3D scene would be too much to ask of this device or connection. */
-function keepStill(): boolean {
-  const nav = navigator as Navigator & { deviceMemory?: number; connection?: { saveData?: boolean } };
-  return prefersStill() || nav.connection?.saveData === true || (nav.deviceMemory ?? 8) < 4;
-}
 
 interface Part {
   left: number;
@@ -51,14 +43,17 @@ const fit = (box: Part, part: Part) =>
  * scene loads after the page is ready and fades in over the picture. Upright screens get a taller
  * valley of their own.
  */
-export function Valley({ hidden = false, remakes = 0, explore = false }: { hidden?: boolean; remakes?: number; explore?: boolean }) {
+export function Valley({ hidden = false, remakes = 0, explore: playing = false }: { hidden?: boolean; remakes?: number; explore?: boolean }) {
   const { t } = useT();
   const boxRef = useRef<HTMLDivElement>(null);
   const engine = useRef<Engine | null>(null);
+  // The buffalo comes to the window by itself and needs all of it, as when the visitor plays.
+  const [visited, setVisited] = useState(false);
+  const explore = playing || visited;
   const exploring = useRef(explore);
   const away = useRef(hidden);
   const update = useRef<() => void>(() => undefined);
-  const [tall, setTall] = useState(() => window.innerWidth < 700 && window.innerHeight > window.innerWidth);
+  const [tall, setTall] = useState(isTall);
 
   useEffect(() => {
     const box = boxRef.current!;
@@ -111,10 +106,11 @@ export function Valley({ hidden = false, remakes = 0, explore = false }: { hidde
     const begin = async () => {
       try {
         if (isLoading()) settle(sun());
-        const { createValley } = await import('./scene.js');
+        const { engine: made, card, stitches, pictures } = take(tall, leaving.signal);
+        const { createValley } = await made;
         if (leaving.signal.aborted) return;
         valley = await createValley({
-          canvas, stage, tall, covered, onSlow: giveUp, signal: leaving.signal, url: tall ? tallData : wideData
+          canvas, stage, tall, covered, onSlow: giveUp, onVisit: setVisited, signal: leaving.signal, card, stitches, pictures
         });
         if (leaving.signal.aborted) return valley.destroy();
         engine.current = valley;
@@ -135,9 +131,11 @@ export function Valley({ hidden = false, remakes = 0, explore = false }: { hidde
           canvas.style.opacity = '1';
           // The canvas shows the same sky and the same sun, so the loading screen can go without being missed.
           valley.arrive({ angle: angle(), speed: TURNING, top: box.getBoundingClientRect().top, whole: window.innerHeight, follow });
+          document.documentElement.dataset.arriving = '';
+          window.setTimeout(() => delete document.documentElement.dataset.arriving, 2200);
           // The view stays still until the other sun is gone.
           const own = valley;
-          void dismiss(320).then(() => own.hold(false));
+          void dismiss(480).then(() => own.hold(false));
         } else valley.hold(false);
         ready = true;
         stage.dataset.live = '';
@@ -175,7 +173,7 @@ export function Valley({ hidden = false, remakes = 0, explore = false }: { hidde
 
   // Turning a phone changes which valley fits.
   useEffect(() => {
-    const check = () => setTall(window.innerWidth < 700 && window.innerHeight > window.innerWidth);
+    const check = () => setTall(isTall());
     window.addEventListener('resize', check);
     return () => window.removeEventListener('resize', check);
   }, []);
@@ -225,6 +223,7 @@ export function Valley({ hidden = false, remakes = 0, explore = false }: { hidde
 
   useEffect(() => {
     away.current = hidden;
+    if (hidden) setVisited(false);
     update.current();
   }, [hidden]);
 
@@ -236,7 +235,7 @@ export function Valley({ hidden = false, remakes = 0, explore = false }: { hidde
 
   return (
     <div ref={boxRef} className="jk-painting jk-valley" aria-hidden="true" style={hidden ? { visibility: 'hidden' } : undefined}>
-      <img src={tall ? tallPoster : widePoster} alt="" />
+      <img src={tall ? tallPoster : widePoster} alt="" fetchPriority="low" />
     </div>
   );
 }

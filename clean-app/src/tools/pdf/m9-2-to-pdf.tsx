@@ -183,13 +183,14 @@ export function ImagesToPdfTool({
       <div className="p-4 jk-surface flex flex-wrap items-center gap-2.5">
         <button
           type="button"
+          aria-label={tx('Add Images')}
+          title={tx('Add Images')}
           onClick={() => inputRef.current?.click()}
           disabled={busy}
           className="inline-flex items-center gap-1.5 px-3 py-1.5 text-[0.8125rem] font-semibold bg-white text-[var(--ink)] jk-tactile-sm cursor-pointer"
           style={{ borderRadius: 'var(--radius-sm)' }}
         >
-          <FilePlus2 className="w-3.5 h-3.5" aria-hidden="true" />
-          <span>{tx('Add Images')}</span>
+          <FilePlus2 className="w-4 h-4" aria-hidden="true" />
         </button>
 
         {items.length > 0 && (

@@ -1,5 +1,5 @@
 import { useRef, useState, type MouseEvent } from 'react';
-import { FileUp, Maximize2 } from 'lucide-react';
+import { FileUp, Leaf, Maximize2, MoonStar, Snowflake, Sunrise } from 'lucide-react';
 import { useT } from '../../i18n';
 import { CATEGORY_METAS, getToolsByCategory } from '../../tools/registry';
 import { Painting } from '../../paint/Painting';
@@ -14,6 +14,7 @@ export interface HomePageProps {
   onFilePicked: (file: File, source: 'drop' | 'pick' | 'paste') => void;
 }
 
+const SEASON_ICONS = { dawn: Sunrise, night: MoonStar, autumn: Leaf, winter: Snowflake };
 const QUICK = ['pdf-compress', 'pdf-merge', 'pdf-sign', 'image-compress'];
 
 export function HomePage({ onNavigate, onFilePicked }: HomePageProps) {
@@ -53,9 +54,8 @@ export function HomePage({ onNavigate, onFilePicked }: HomePageProps) {
         />
         <div className="jk-drop-sheet">
           {season === 'dawn' && (
-            <button type="button" className="jk-play" onClick={() => setPlaying(true)}>
-              <Maximize2 className="w-4 h-4" aria-hidden="true" />
-              {t('home.play')}
+            <button type="button" className="jk-play" aria-label={t('home.play')} title={t('home.play')} onClick={() => setPlaying(true)}>
+              <Maximize2 className="w-5 h-5" aria-hidden="true" />
             </button>
           )}
           <div className="jk-drop-main">
@@ -74,11 +74,15 @@ export function HomePage({ onNavigate, onFilePicked }: HomePageProps) {
           </div>
         </div>
         <div className="jk-palette" role="group" aria-label={t('home.paintLabel')}>
-          {SEASONS.map((s) => (
-            <button key={s} type="button" data-season={s} aria-pressed={s === season} onClick={(e) => paint(s, e)}>
-              <span>{t(`home.seasons.${s}`)}</span>
-            </button>
-          ))}
+          {SEASONS.map((s) => {
+            const Icon = SEASON_ICONS[s];
+            const name = t(`home.seasons.${s}`);
+            return (
+              <button key={s} type="button" data-season={s} aria-pressed={s === season} aria-label={name} title={name} onClick={(e) => paint(s, e)}>
+                <Icon aria-hidden="true" />
+              </button>
+            );
+          })}
         </div>
       </Scene>
       <PlayBar open={playing} onClose={() => setPlaying(false)} />
@@ -90,7 +94,7 @@ export function HomePage({ onNavigate, onFilePicked }: HomePageProps) {
             <h2 id={`tools-${meta.id}`} className="jk-display">{t(`categories.${meta.id}.name`)}</h2>
             <div className="jk-tool-list">
               {getToolsByCategory(meta.id).map((tool) => (
-                <ToolCard key={tool.slug} tool={tool} onNavigate={onNavigate} />
+                <ToolCard key={tool.slug} tool={tool} onNavigate={onNavigate} brief />
               ))}
             </div>
           </section>

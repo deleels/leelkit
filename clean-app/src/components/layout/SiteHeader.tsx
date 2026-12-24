@@ -1,5 +1,5 @@
 import { useEffect, useState, type MouseEvent } from 'react';
-import { FolderOpen, Menu, Search, X } from 'lucide-react';
+import { FolderOpen, Globe, Menu, Search, X } from 'lucide-react';
 import type { LocaleCode, ParsedRoute } from '../../types/tool';
 import { SUPPORTED_LOCALES, useT } from '../../i18n';
 import { CATEGORY_METAS, getToolBySlug, getToolsByCategory } from '../../tools/registry';
@@ -39,19 +39,6 @@ export function SiteHeader({ route, onNavigate, onChangeLocale, onOpenSearch, on
     }
   });
 
-  const language = (className: string) => (
-    <select
-      aria-label={t('topBar.languageLabel')}
-      value={locale}
-      onChange={(e) => onChangeLocale(e.target.value as LocaleCode)}
-      className={className}
-    >
-      {SUPPORTED_LOCALES.map((loc) => (
-        <option key={loc.code} value={loc.code}>{loc.nativeName}</option>
-      ))}
-    </select>
-  );
-
   return (
     <header className="jk-header">
       <div className="jk-wrap jk-header-row">
@@ -70,19 +57,31 @@ export function SiteHeader({ route, onNavigate, onChangeLocale, onOpenSearch, on
         </nav>
 
         <div className="jk-header-end">
-          {language('jk-lang')}
-          <button type="button" onClick={onOpenSearch} aria-label={t('nav.searchPlaceholder')} title="Ctrl K" className="jk-icon-btn">
+          <span className="jk-icon-btn jk-lang">
+            <Globe aria-hidden="true" />
+            <select
+              aria-label={t('topBar.languageLabel')}
+              title={t('topBar.languageLabel')}
+              value={locale}
+              onChange={(e) => onChangeLocale(e.target.value as LocaleCode)}
+            >
+              {SUPPORTED_LOCALES.map((loc) => (
+                <option key={loc.code} value={loc.code}>{loc.nativeName}</option>
+              ))}
+            </select>
+          </span>
+          <button type="button" onClick={onOpenSearch} aria-label={t('nav.searchPlaceholder')} title={`${t('nav.searchPlaceholder')} (Ctrl K)`} className="jk-icon-btn">
             <Search aria-hidden="true" />
           </button>
-          <button type="button" onClick={onOpenFile} title="Ctrl O" className="jk-btn-ink">
-            <FolderOpen className="w-4 h-4" aria-hidden="true" />
-            {t('topBar.openFile')}
+          <button type="button" onClick={onOpenFile} aria-label={t('topBar.openFile')} title={`${t('topBar.openFile')} (Ctrl O)`} className="jk-icon-btn jk-open">
+            <FolderOpen aria-hidden="true" />
           </button>
           <button
             type="button"
             onClick={() => setMenuOpen((open) => !open)}
             aria-expanded={menuOpen}
             aria-label={t('topBar.openMenu')}
+            title={t('topBar.openMenu')}
             className="jk-icon-btn jk-menu-btn"
           >
             {menuOpen ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}

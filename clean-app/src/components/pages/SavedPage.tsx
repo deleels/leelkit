@@ -1,3 +1,4 @@
+import { History, Star, Trash2 } from 'lucide-react';
 import type { ToolDefinition } from '../../types/tool';
 import { Scene } from '../layout/Scene';
 import { useT } from '../../i18n';
@@ -21,6 +22,7 @@ export function SavedPage({ onNavigate }: SavedPageProps) {
     {
       id: 'favorites',
       title: t('pages.saved.favorites'),
+      Icon: Star,
       empty: t('pages.saved.emptyFavorites'),
       clearLabel: t('pages.saved.clearFavorites'),
       clear: clearFavorites,
@@ -29,6 +31,7 @@ export function SavedPage({ onNavigate }: SavedPageProps) {
     {
       id: 'recent',
       title: t('pages.saved.recent'),
+      Icon: History,
       empty: t('pages.saved.emptyRecent'),
       clearLabel: t('pages.saved.clearRecent'),
       clear: clearRecents,
@@ -50,14 +53,19 @@ export function SavedPage({ onNavigate }: SavedPageProps) {
                 <button
                   type="button"
                   onClick={() => list.clear()}
-                  className="jk-link text-sm text-[var(--ink-muted)] cursor-pointer"
+                  aria-label={list.clearLabel}
+                  title={list.clearLabel}
+                  className="jk-icon-btn text-[var(--ink-muted)]"
                 >
-                  {list.clearLabel}
+                  <Trash2 aria-hidden="true" />
                 </button>
               )}
             </div>
             {list.tools.length === 0 ? (
-              <p className="text-sm text-[var(--ink-muted)]">{list.empty}</p>
+              <p title={list.empty} className="py-4 text-[var(--ink-muted)]">
+                <list.Icon className="w-9 h-9 opacity-50" strokeWidth={1.5} aria-hidden="true" />
+                <span className="sr-only">{list.empty}</span>
+              </p>
             ) : (
               <div className="jk-tool-list">
                 {list.tools.map((tool) => (

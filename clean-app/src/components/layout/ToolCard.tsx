@@ -8,17 +8,19 @@ import { ToolIcon } from './Icons';
 export interface ToolCardProps {
   tool: ToolDefinition;
   onNavigate: (canonicalPath: string) => void;
+  /** Leaves out the description. It stays as a tooltip. */
+  brief?: boolean;
 }
 
 /** One line in a list of tools. The whole line opens the tool. */
-export function ToolCard({ tool, onNavigate }: ToolCardProps) {
+export function ToolCard({ tool, onNavigate, brief = false }: ToolCardProps) {
   const { t, toolMeta } = useT();
   const starred = useFavorites().includes(tool.slug);
   const meta = toolMeta(tool.slug);
   const starLabel = starred ? t('toolShell.favoriteRemove') : t('toolShell.favoriteAdd');
 
   return (
-    <div className="jk-card-link">
+    <div className="jk-card-link" data-brief={brief || undefined}>
       <span className="jk-dab" data-category={tool.category}>
         <ToolIcon slug={tool.slug} category={tool.category} className="w-6 h-6" />
       </span>
@@ -27,11 +29,12 @@ export function ToolCard({ tool, onNavigate }: ToolCardProps) {
         onMouseEnter={() => prefetchTool(tool.slug)}
         onFocus={() => prefetchTool(tool.slug)}
         onClick={() => onNavigate(`/tools/${tool.slug}/`)}
+        title={brief ? meta.shortDesc : undefined}
         className="jk-card-name"
       >
         <span>{meta.name}</span>
       </button>
-      <p>{meta.shortDesc}</p>
+      {!brief && <p>{meta.shortDesc}</p>}
       <button
         type="button"
         onClick={() => toggleFavorite(tool.slug)}

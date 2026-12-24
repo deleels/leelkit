@@ -11,6 +11,7 @@ import {
   type ErrorInfo,
   type ReactNode
 } from 'react';
+import { LoaderCircle } from 'lucide-react';
 import type { ToolComponentProps, ToolDefinition } from '../../types/tool';
 
 type ToolComponentType = React.ComponentType<ToolComponentProps>;
@@ -42,6 +43,13 @@ const ToolShellContext = createContext<ToolShellContextValue>({
 export function useToolShell(): ToolShellContextValue {
   return useContext(ToolShellContext);
 }
+
+const Waiting = ({ label }: { label: string }) => (
+  <div className="p-8 jk-surface text-[var(--ink-muted)]">
+    <LoaderCircle className="w-6 h-6 animate-spin" aria-hidden="true" />
+    <span className="sr-only">{label}</span>
+  </div>
+);
 
 class ToolErrorBoundary extends Component<
   { children: ReactNode; slug: string },
@@ -249,9 +257,7 @@ export function ToolShell({
             ) : ToolComponent ? (
               <Suspense
                 fallback={
-                  <div className="p-8 jk-surface text-sm text-[var(--ink-muted)]">
-                    {t('toolShell.loadingTool')}
-                  </div>
+                  <Waiting label={t('toolShell.loadingTool')} />
                 }
               >
                 <ToolComponent
@@ -262,9 +268,7 @@ export function ToolShell({
                 />
               </Suspense>
             ) : (
-              <div className="p-8 jk-surface text-sm text-[var(--ink-muted)]">
-                {t('toolShell.loadingTool')}
-              </div>
+              <Waiting label={t('toolShell.loadingTool')} />
             )}
           </ToolErrorBoundary>
           <ContinueBar activeMode={modeSlug} onContinue={(result, slug) => void continueWith(result, slug)} />
@@ -272,7 +276,7 @@ export function ToolShell({
 
         {/* Status of the tool, then the files it opens */}
         <div className="mt-6 text-xs flex flex-wrap items-center justify-between gap-x-6 gap-y-1 text-[var(--ink-muted)]">
-          <span role="status">{statusText || t('toolShell.statusReady')}</span>
+          <span role="status">{statusText}</span>
           <span>
             {acceptedTypes.length > 0 && `${t('toolShell.opensLabel')} ${acceptedTypes.join(', ')} · `}
             {t('toolShell.statusFooter')}

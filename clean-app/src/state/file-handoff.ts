@@ -1,4 +1,3 @@
-import { useSyncExternalStore } from 'react';
 import type {
   DetectedFileKind,
   FileDetectionResult,
@@ -399,19 +398,8 @@ export function matchToolsForFile(
 
 // Pending handoff store
 let pendingHandoff: FileHandoffPayload | null = null;
-const handoffListeners = new Set<() => void>();
-
-function notifyHandoff(): void {
-  for (const l of handoffListeners) l();
-}
-
 export function setPendingHandoff(payload: FileHandoffPayload): void {
   pendingHandoff = payload;
-  notifyHandoff();
-}
-
-export function getPendingHandoff(): FileHandoffPayload | null {
-  return pendingHandoff;
 }
 
 export function consumePendingHandoff(slug?: string): FileHandoffPayload | null {
@@ -421,20 +409,5 @@ export function consumePendingHandoff(slug?: string): FileHandoffPayload | null 
   }
   const taken = pendingHandoff;
   pendingHandoff = null;
-  notifyHandoff();
   return taken;
-}
-
-export function clearPendingHandoff(): void {
-  pendingHandoff = null;
-  notifyHandoff();
-}
-
-function subscribeHandoff(listener: () => void): () => void {
-  handoffListeners.add(listener);
-  return () => handoffListeners.delete(listener);
-}
-
-export function usePendingHandoff(): FileHandoffPayload | null {
-  return useSyncExternalStore(subscribeHandoff, getPendingHandoff, getPendingHandoff);
 }

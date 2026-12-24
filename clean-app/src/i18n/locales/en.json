@@ -31,9 +31,8 @@
   },
   "home": {
     "headline": "Your files stay put.",
-    "subcopy": "Compress, merge, sign and convert PDFs and images in your browser. Nothing is uploaded.",
+    "subcopy": "PDF and image tools in your browser. Nothing is uploaded.",
     "dropTitle": "Drop a file anywhere",
-    "dropSubtitle": "LeelKit reads its type and opens the right tool.",
     "chooseFile": "Choose file",
     "loading": "Loading the valley. Press anywhere to skip.",
     "play": "Play with the valley",
@@ -73,13 +72,7 @@
     },
     "settings": {
       "title": "Settings",
-      "subtitle": "Choose your language and manage the data saved in this browser.",
-      "appearanceTitle": "Appearance",
-      "themeLight": "Light",
-      "themeDark": "Dark",
-      "themeSystem": "System",
       "languageTitle": "Language",
-      "languageHint": "The interface is available in English and Indonesian.",
       "dataTitle": "Local browser data",
       "dataDesc": "Wipes all tb_* localStorage keys and deletes the leelkit-local-db IndexedDB database.",
       "clearDataBtn": "Clear all local data",
@@ -93,7 +86,6 @@
     },
     "notFound": {
       "title": "Page not found",
-      "desc": "The requested route is not registered in this workspace.",
       "backHome": "Back to home",
       "openSearch": "Search tools (⌘K)"
     }
@@ -102,7 +94,6 @@
     "optionLabel": "Mode",
     "opensLabel": "Opens",
     "statusFooter": "Runs in this browser · nothing uploaded",
-    "statusReady": "Ready",
     "loadingTool": "Loading…",
     "toolUnavailableTitle": "This tool did not load",
     "favoriteAdd": "Add to favorites",
@@ -111,9 +102,10 @@
     "moreTools": "More tools for this file type"
   },
   "dialogs": {
+    "close": "Close",
     "commandPalette": {
       "title": "Search tools & pages",
-      "placeholder": "Search by tool name, slug, keyword, or extension (.pdf, .json, .png)...",
+      "placeholder": "Search by tool name or file type",
       "empty": "No matching tools or pages found."
     },
     "universalFile": {

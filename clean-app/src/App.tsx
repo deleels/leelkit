@@ -9,10 +9,7 @@ import {
   setSavedLocale,
   usePreferences
 } from './state/preferences';
-import {
-  ensureAllBatchesRegistered,
-  getToolBySlug
-} from './tools/registry';
+import { getToolBySlug } from './tools/registry';
 import { isExtensionRuntime } from './utils/assets';
 import { buildHref, buildRoutePath, parseRoutePath, stripBasePath, withBasePath } from './utils/router';
 import { AppLayout } from './components/layout/AppLayout';
@@ -63,13 +60,6 @@ export default function App() {
     // Draw again once the strings have loaded.
     void loadLocaleBundle(route.locale).then(() => setCatalogVersion((v) => v + 1));
   }, [route.locale, savedLocale]);
-
-  // Register lazy tool batches
-  useEffect(() => {
-    void ensureAllBatchesRegistered().then(() => {
-      setCatalogVersion((v) => v + 1);
-    });
-  }, []);
 
   // Navigation listener
   useEffect(() => {
@@ -357,7 +347,6 @@ export default function App() {
         <div className="jk-global-drop-overlay">
           <div className="text-center space-y-1">
             <div className="jk-display">{t('home.dropTitle')}</div>
-            <div className="text-lg">{t('home.dropSubtitle')}</div>
           </div>
         </div>
       )}

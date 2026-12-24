@@ -99,11 +99,10 @@ function logoInPage({ size, bold, P }) {
 const browser = await chromium.launch({ channel: 'chrome' });
 const page = await browser.newPage({ viewport: { width: 1200, height: 630 } });
 const png = {};
-for (const size of [16, 32, 48, 96, 128, 192, 512]) png[size] = Buffer.from(await page.evaluate(logoInPage, { size, bold: size <= 96, P: season }), 'base64');
+for (const size of [16, 32, 48, 96, 128, 512]) png[size] = Buffer.from(await page.evaluate(logoInPage, { size, bold: size <= 96, P: season }), 'base64');
 for (const size of [16, 32, 48, 128]) writeFileSync(`${root}public/icons/${size}.png`, png[size]);
 writeFileSync(`${root}src/assets/art/logo.png`, png[96]);
 writeFileSync(`${root}public/logo.png`, png[512]);
-writeFileSync(`${root}public/icon.svg`, `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><image width="192" height="192" href="data:image/png;base64,${png[192].toString('base64')}"/></svg>\n`);
 
 // favicon.ico: a directory of PNG images.
 const sizes = [16, 32, 48], head = Buffer.alloc(6 + 16 * sizes.length);
