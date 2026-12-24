@@ -64,6 +64,7 @@ export function Valley({ hidden = false, remakes = 0, explore: playing = false }
     box.append(canvas);
     const leaving = new AbortController();
     let valley: Engine | null = null;
+    let turnOff = () => {};
     let visible = true;
     let ready = false;
 
@@ -106,13 +107,14 @@ export function Valley({ hidden = false, remakes = 0, explore: playing = false }
     const begin = async () => {
       try {
         if (isLoading()) settle(sun());
-        const { engine: made, card, stitches, pictures } = take(tall, leaving.signal);
-        const { createValley } = await made;
+        const { engine: made, parts, release } = take(tall, leaving.signal);
+        const making = made.then(({ createValley }) => createValley({
+          canvas, stage, tall, covered, onSlow: giveUp, onVisit: setVisited, signal: leaving.signal, ...parts
+        }));
+        // three.js does not turn off a device that it was given. The renderer needs it until the valley is gone.
+        turnOff = () => void making.then((own) => own.destroy(), () => undefined).finally(release);
+        valley = await making;
         if (leaving.signal.aborted) return;
-        valley = await createValley({
-          canvas, stage, tall, covered, onSlow: giveUp, onVisit: setVisited, signal: leaving.signal, card, stitches, pictures
-        });
-        if (leaving.signal.aborted) return valley.destroy();
         engine.current = valley;
         valley.explore(exploring.current);
         const before = sun();
@@ -151,6 +153,7 @@ export function Valley({ hidden = false, remakes = 0, explore: playing = false }
         if (import.meta.env.DEV && !leaving.signal.aborted) console.error(error);
         // No graphics card, no connection, or the visitor left. The picture stays.
         giveUp();
+        turnOff();
       }
     };
     // Let the page settle first, so the buttons work before the scene starts to load.
@@ -163,7 +166,7 @@ export function Valley({ hidden = false, remakes = 0, explore: playing = false }
       resized.disconnect();
       engine.current = null;
       delete stage.dataset.live;
-      valley?.destroy();
+      turnOff();
       canvas.remove();
     };
   }, [tall]);

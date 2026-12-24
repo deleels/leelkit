@@ -53,20 +53,26 @@ export async function createValley(options) {
   }
 }
 
-/** `later` takes the steps that give everything back. They run when the visitor leaves, also if that is during the work. */
+/** `later` takes the steps that give everything back. They run when the visitor leaves, also if that is during the work: `until` stops waiting for it then. */
 async function makeValley({ canvas, stage, card, stitches: preparing, pictures: picturing, tall, covered, onSlow, onVisit = () => {}, signal }, later) {
+  const left = new Promise((_, reject) => { signal.addEventListener('abort', () => reject(signal.reason), { once: true }); });
+  left.catch(() => {});
+  const until = async (work) => {
+    signal.throwIfAborted();
+    const result = await Promise.race([work, left]);
+    signal.throwIfAborted();
+    return result;
+  };
   const host = canvas.parentElement;
   const sunny = new THREE.TextureLoader().loadAsync(sunPicture);
   sunny.catch(() => {});
-  const renderer = new ValleyRenderer({ canvas, antialias: false, depth: false, device: await card });
-  signal.throwIfAborted();
+  const renderer = new ValleyRenderer({ canvas, antialias: false, depth: false, device: await until(card) });
   later(() => renderer.dispose());
   // What reaches the canvas is in screen colours already. That saves a full-size copy of every frame.
   renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
   renderer.setClearColor(new THREE.Color().setRGB(0.98, 0.76, 0.64, THREE.LinearSRGBColorSpace), 1); // only seen while the valley is crocheted again
   // The graphics card starts up while the worker unpacks the stitches.
-  const [{ nets, ...data }, pictures] = await Promise.all([preparing, picturing, renderer.init()]);
-  signal.throwIfAborted();
+  const [{ nets, ...data }, pictures] = await until(Promise.all([preparing, picturing, renderer.init()]));
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
 
@@ -848,8 +854,7 @@ async function makeValley({ canvas, stage, card, stitches: preparing, pictures: 
   }
 
   // The sun turns by itself all day. When the loading screen goes, it is at the same angle as the sun there.
-  const face = await sunny;
-  signal.throwIfAborted();
+  const face = await until(sunny);
   const SUN = nets.sun.radius * 2.66; // its width with all its rays
   const sunThing = jelly.thing('sun', { foot: [disc.x, disc.y - SUN / 2, disc.z], tall: SUN, stiff: 1.6, speed: 4 });
   const sunTurn = uniform(0);
@@ -907,33 +912,31 @@ async function makeValley({ canvas, stage, card, stitches: preparing, pictures: 
     renderer.setAnimationLoop(null);
   }
   // The page gets ready in small steps, so nothing on the loading screen stops: one picture at a time, and the shaders away from the page.
-  await breathe();
+  await until(breathe());
   resize();
   for (const map of stills.maps) {
     renderer.initTexture(map);
-    await frame();
-    signal.throwIfAborted();
+    await until(frame());
   }
   for (const m of everything) {
     if (!m.material.userData.paint) continue;
-    later(await dip(renderer, m));
-    await frame();
-    signal.throwIfAborted();
+    later(await until(dip(renderer, m)));
+    await until(frame());
   }
   camera.updateProjectionMatrix();
   scene.updateMatrixWorld();
   const proof = new THREE.RenderTarget(8, 8, { samples: 4, type: THREE.HalfFloatType });
   renderer.setRenderTarget(proof);
   for (const m of everything) m.visible = m !== banks;
-  await renderer.compileAsync(scene, camera);
+  await until(renderer.compileAsync(scene, camera));
   renderer.setRenderTarget(null);
   proof.dispose();
   standOn();
   stretchNeck(0);
   scene.updateMatrixWorld();
   shootLive();
-  await frame();
-  await renderer.compileAsync(stills.cards, camera);
+  await until(frame());
+  await until(renderer.compileAsync(stills.cards, camera));
   drawing = true;
 
   if (import.meta.env.DEV) {
