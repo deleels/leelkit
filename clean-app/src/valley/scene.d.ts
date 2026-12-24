@@ -4,6 +4,10 @@ export interface Valley {
   stop(): void;
   resize(): void;
   remake(): void;
+  hold(on: boolean): void;
+  settled(): Promise<void>;
+  arrive(from: { angle: number; speed: number; top: number; whole: number; follow(degrees: number): void }): void;
+  explore(on: boolean): void;
   destroy(): void;
 }
 

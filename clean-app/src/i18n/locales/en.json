@@ -35,6 +35,11 @@
     "dropTitle": "Drop a file anywhere",
     "dropSubtitle": "LeelKit reads its type and opens the right tool.",
     "chooseFile": "Choose file",
+    "loading": "Loading the valley. Press anywhere to skip.",
+    "play": "Play with the valley",
+    "playHint": "Pull anything. Drag the sky or tilt your phone to look around.",
+    "playHintDesk": "Pull anything. Drag the sky to look around.",
+    "playClose": "Back to the tools",
     "paintLabel": "Repaint the scene",
     "seasons": {
       "dawn": "Dawn",

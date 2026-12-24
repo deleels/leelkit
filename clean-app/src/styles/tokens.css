@@ -429,8 +429,130 @@
     transition: opacity 700ms ease;
   }
 
+  .jk-valley > canvas {
+    object-position: 50% 0;
+  }
+
   .jk-scene :is(.jk-title, .jk-lede) {
     transition: color 700ms ease 500ms;
+  }
+
+  /* The valley over the whole window, with nothing on it */
+  .jk-scene > .jk-wrap {
+    transition: opacity 320ms ease;
+  }
+
+  .jk-scene[data-explore] > .jk-wrap {
+    opacity: 0;
+    transition-duration: 0ms;
+  }
+
+  .jk-scene[data-explore] > .jk-painting {
+    position: fixed;
+    inset: 0;
+    z-index: 90;
+    touch-action: none;
+    user-select: none;
+    -webkit-mask: none;
+    mask: none;
+  }
+
+  .jk-scene[data-explore] > .jk-valley > img {
+    visibility: hidden;
+  }
+
+  html:has(.jk-scene[data-explore="open"]) {
+    overflow: hidden;
+  }
+
+  .jk-play,
+  .jk-play-bar > * {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 8px 18px;
+    border-radius: 999px;
+    background-color: var(--sheet);
+    color: var(--ink);
+    font-size: 0.9375rem;
+    font-weight: 650;
+    line-height: 1.3;
+    box-shadow: 0 3px 10px rgb(48 31 45 / 0.28);
+  }
+
+  .jk-play {
+    position: absolute;
+    inset-block-end: calc(100% + 10px);
+    inset-inline-end: 8px;
+    cursor: pointer;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 320ms ease, transform 160ms ease, visibility 0ms 320ms;
+  }
+
+  /* There is nothing to play with until the 3D valley runs. */
+  .jk-scene[data-live] .jk-play {
+    opacity: 1;
+    visibility: visible;
+    transition-delay: 0ms;
+  }
+
+  .jk-play:active,
+  .jk-play-bar button:active {
+    transform: scale(0.96);
+  }
+
+  /* Transitions, not keyframes, so closing halfway through opening turns around from where it is. */
+  .jk-play-bar {
+    position: fixed;
+    inset: 0;
+    z-index: 91;
+    pointer-events: none;
+    visibility: hidden;
+    transition: visibility 0ms 260ms;
+  }
+
+  .jk-play-bar[data-open] {
+    visibility: visible;
+    transition-delay: 0ms;
+  }
+
+  .jk-play-bar > * {
+    position: absolute;
+    opacity: 0;
+    transition: opacity 260ms ease, transform 260ms cubic-bezier(0.32, 0.72, 0, 1);
+  }
+
+  .jk-play-bar button {
+    inset-block-start: max(16px, env(safe-area-inset-top));
+    inset-inline-end: max(16px, env(safe-area-inset-right));
+    cursor: pointer;
+    pointer-events: auto;
+    transform: translateY(-12px);
+  }
+
+  .jk-play-bar p {
+    inset-block-end: max(24px, env(safe-area-inset-bottom));
+    inset-inline: 16px;
+    width: fit-content;
+    max-width: calc(100% - 32px);
+    margin-inline: auto;
+    text-align: center;
+    text-wrap: balance;
+    border-radius: 22px;
+    transform: translateY(12px);
+  }
+
+  .jk-play-bar[data-open] > :is(button, p[data-shown]) {
+    opacity: 1;
+    transform: none;
+    transition-delay: 240ms;
+  }
+
+  .jk-play-bar[data-open] > button:active {
+    transform: scale(0.96);
+    transition-delay: 0ms;
   }
 
   .jk-scene[data-scene="night"] :is(.jk-title, .jk-lede) {

@@ -35,6 +35,11 @@
     "dropTitle": "Lepas file di mana saja",
     "dropSubtitle": "LeelKit mengenali jenisnya dan membuka alat yang tepat.",
     "chooseFile": "Pilih file",
+    "loading": "Memuat lembah. Tekan di mana saja untuk melewati.",
+    "play": "Main dengan lembahnya",
+    "playHint": "Tarik apa saja. Geser langit atau miringkan ponsel untuk melihat sekeliling.",
+    "playHintDesk": "Tarik apa saja. Geser langit untuk melihat sekeliling.",
+    "playClose": "Kembali ke alat",
     "paintLabel": "Lukis ulang pemandangan",
     "seasons": {
       "dawn": "Fajar",

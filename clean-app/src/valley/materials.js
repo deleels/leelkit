@@ -1,11 +1,11 @@
 // The three materials of the valley: the fabric, the raised stitches on it, and the loose fibres.
 import * as THREE from 'three/webgpu';
 import {
-  abs, attribute, clamp, cross, dFdx, dFdy, dot, exp, float, floor, Fn, fog, fract, int, ivec2, length, max, mix, mod,
-  modelWorldMatrix, modelWorldMatrixInverse, normalLocal, normalView, normalize, positionView, positionViewDirection, pow, select,
-  screenUV, sin, smoothstep, step, texture, textureLoad, transformNormalToView, uniform, uniformArray, varying, vec2, vec3, vec4
+  abs, attribute, clamp, cross, dFdx, dFdy, dot, float, floor, fog, fract, int, ivec2, length, max, mix, mod, normalView,
+  normalize, positionView, positionViewDirection, pow, select, sin, smoothstep, step, texture, textureLoad,
+  transformNormalToView, uniformArray, varying, vec2, vec3, vec4
 } from 'three/tsl';
-import { DRIFT, GLOW, GROUND, HEATHER, STRIPE, TINTS, WATER, YARN, ZIGZAG } from './colours.js';
+import { DRIFT, GLOW, GROUND, HAZE, HEATHER, STRIPE, TINTS, WATER, YARN, ZIGZAG } from './colours.js';
 
 const DARK = [0.26, 0.2, 0.32];
 
@@ -16,10 +16,9 @@ const DARK = [0.26, 0.2, 0.32];
  * @param ranges   lowest and highest point of every part, in mm
  * @param sun      [x, y, z, radius] in mm
  * @param spread   half the width of the view, as a share of the distance
- * @param joints   how many moving pieces the animals have
  * @param yarn     pixels of the stitch relief: slope in red and green, height in blue
  */
-export function createMaterials({ ids, heights, rows, ranges, sun, yarn, spread, joints }) {
+export function createMaterials({ ids, heights, rows, ranges, sun, yarn, spread }) {
   const side = Math.sqrt(yarn.length / 4);
   const stitches = new THREE.DataTexture(yarn, side, side);
   Object.assign(stitches, {
@@ -48,68 +47,12 @@ export function createMaterials({ ids, heights, rows, ranges, sun, yarn, spread,
     ];
   }), 'vec4');
 
-  const uniforms = {
-    /** Seconds of work done. Everything worked later than this is hidden. */
-    build: uniform(9),
-    time: uniform(0),
-    /** 0 stops the water from sparkling while its picture is taken. */
-    shimmer: uniform(1),
-    /** Where every moving piece of the animals is. All pieces share one mesh, so they are drawn in one go. */
-    joints: uniformArray(Array.from({ length: joints }, () => new THREE.Matrix4()), 'mat4'),
-    press: { at: uniform(new THREE.Vector3(0, -99, 0)), normal: uniform(new THREE.Vector3(0, 1, 0)), depth: uniform(0), size: uniform(1) },
-    brush: { at: uniform(new THREE.Vector3(0, -99, 0)), force: uniform(0) }
-  };
-  const { build, time, press, brush } = uniforms;
-
   const random = (v) => fract(sin(v.x.mul(12.9898).add(v.y.mul(78.233)).add(v.z.mul(37.719))).mul(43758.5453));
   const noise = (p) => sin(p.x.mul(0.061).add(sin(p.y.mul(0.083)).mul(1.7)))
     .add(sin(p.y.mul(0.071).add(sin(p.z.mul(0.059)).mul(1.9))))
     .add(sin(p.z.mul(0.067).add(sin(p.x.mul(0.077)).mul(1.6)))).div(3);
   const shaded = (light) => mix(vec3(...DARK), vec3(1), light);
   const isSun = (id) => step(abs(id.sub(ids.indexOf('sun') + 0.5)), 0.75).mul(0.62);
-
-  /** How far wind and the pointer push the tip of a leaf at a place. */
-  function lean(world) {
-    const away = world.sub(brush.at).mul(vec3(1, 0, 1));
-    const swept = exp(away.dot(away).div(-0.5)).mul(brush.force);
-    const wind = sin(time.mul(1.9).add(world.x.mul(1.1)).add(world.z.mul(0.7))).mul(0.09)
-      .add(sin(time.mul(4.3).add(world.x.mul(5))).mul(0.018));
-    return vec3(wind, 0, wind.mul(0.4)).add(away.div(away.length().add(0.06)).mul(swept.mul(0.5)));
-  }
-
-  const joint = () => uniforms.joints.element(int(attribute('aJ', 'float').add(0.5)));
-  /** A direction in the piece, turned as the piece is turned. */
-  const turned = (v, only) => (only === 'live' ? joint().mul(vec4(v, 0)).xyz : v);
-
-  /** How far a press pushes a place: in at the middle, and out at the sides. */
-  function dented(world) {
-    const q = world.sub(press.at);
-    const near = exp(q.dot(q).div(press.size.mul(press.size).mul(-0.13))).mul(press.depth);
-    const sideways = q.sub(press.normal.mul(q.dot(press.normal)));
-    return press.normal.mul(near.mul(-1)).add(sideways.mul(near.mul(1.5)));
-  }
-
-  /** Puts a point in its place. `root` is where its stitch or fibre is fixed. Grass bends in the wind and away from the pointer. */
-  function placed(point, root, tint, only) {
-    if (only === 'live') {
-      const at = joint();
-      return at.mul(vec4(point, 1)).xyz.add(dented(at.mul(vec4(root, 1)).xyz));
-    }
-    const world = modelWorldMatrix.mul(vec4(root, 1)).xyz;
-    const height = fract(tint.add(0.02)).sub(0.02).max(0).div(0.45);
-    const move = dented(world).add(lean(world).mul(height.mul(height)));
-    return point.add(modelWorldMatrixInverse.mul(vec4(move, 0)).xyz);
-  }
-
-  /** How a dent tilts the surface, so the light shows it. */
-  function tilted(normal, p, only) {
-    const world = only === 'live' ? joint().mul(vec4(p, 1)).xyz : modelWorldMatrix.mul(vec4(p, 1)).xyz;
-    const q = world.sub(press.at);
-    const near = exp(q.dot(q).div(press.size.mul(press.size).mul(-0.13))).mul(press.depth);
-    const slope = q.sub(press.normal.mul(q.dot(press.normal))).mul(near.mul(-15)).div(press.size.mul(press.size));
-    if (only === 'live') return normalize(turned(normal, only)).add(slope);
-    return normal.add(modelWorldMatrixInverse.mul(vec4(slope, 0)).xyz.mul(0.01));
-  }
 
   /**
    * Yarn colour at a point. `across` runs 0 to 1 over a stitch so a colour change follows its V.
@@ -142,9 +85,6 @@ export function createMaterials({ ids, heights, rows, ranges, sun, yarn, spread,
       c,
       smoothstep(0.2, 0.45, n.y.add(jitter.mul(0.3)))
     );
-
-    // Animals have no other pattern, so they skip the rest.
-    if (only === 'live') return heather;
 
     const wave = n.z.mul(0.5);
     const z = p.z.add(across.mul(0.7)).add(wave);
@@ -212,13 +152,7 @@ export function createMaterials({ ids, heights, rows, ranges, sun, yarn, spread,
     const knit = colour
       .mul(mix(vec3(0.36, 0.3, 0.36), vec3(1.12, 1.1, 1.07), smoothstep(0, 0.95, relief.b)))
       .mul(cell.sub(0.5).mul(0.13).add(1));
-    m.positionNode = only === 'live'
-      ? Fn(() => {
-        normalLocal.assign(normalize(turned(normal, only)));
-        return placed(p, p, K.y, only);
-      })()
-      : placed(p, p, K.y, only);
-    m.maskNode = K.z.lessThanEqual(build);
+    m.positionNode = p;
     if (isSky) {
       // Soft enough to read a headline on
       m.colorNode = colour.mul(mix(0.9, 1.03, smoothstep(0, 0.95, relief.b))).mul(cell.sub(0.5).mul(0.05).add(1));
@@ -238,23 +172,22 @@ export function createMaterials({ ids, heights, rows, ranges, sun, yarn, spread,
     return m;
   }
 
-  function stitchMaterial(only) {
+  function stitchMaterial() {
     const m = new THREE.MeshLambertNodeMaterial();
     const g = attribute('position', 'vec3');
     const place = attribute('sP', 'vec4');
     const across = attribute('sU', 'vec4');
     const along = attribute('sS', 'vec4');
     const normal = attribute('sN', 'vec4');
-    const grow = smoothstep(0, 0.012, build.sub(attribute('sO', 'float')));
     // Water is worked tight and flat
     const isWater = float(1).sub(step(0.5, abs(place.w.sub(ids.indexOf('water')))));
     const thick = across.xyz.length().mul(float(0.36).sub(isWater.mul(0.2)));
-    m.positionNode = placed(place.xyz
+    m.positionNode = place.xyz
       .add(across.xyz.mul(g.x))
-      .add(along.xyz.mul(g.y.mul(grow)))
-      .add(normal.xyz.mul(g.z.mul(thick).mul(grow).sub(float(1).sub(grow).mul(0.6)))), place.xyz, along.w, only);
+      .add(along.xyz.mul(g.y))
+      .add(normal.xyz.mul(g.z.mul(thick)));
     const seed = random(place.xyz);
-    const colour = varying(dyed(place.xyz, place.w, float(0.5), seed, along.w, normal.z, only)
+    const colour = varying(dyed(place.xyz, place.w, float(0.5), seed, along.w, normal.z)
       .mul(seed.sub(0.5).mul(0.16).add(1)).mul(shaded(normal.w)));
     const tile = varying(vec2(
       g.x.add(0.5).add(floor(seed.mul(8))),
@@ -263,13 +196,13 @@ export function createMaterials({ ids, heights, rows, ranges, sun, yarn, spread,
     const relief = texture(stitches, tile);
     const knit = colour.mul(mix(vec3(0.4, 0.34, 0.4), vec3(1.12, 1.1, 1.07), smoothstep(0, 0.9, relief.b)));
     m.colorNode = knit;
-    const N = normalize(varying(transformNormalToView(tilted(normal.xyz, place.xyz, only))));
-    const T = normalize(varying(transformNormalToView(normalize(turned(across.xyz, only)))));
-    const S = normalize(varying(transformNormalToView(normalize(turned(along.xyz, only)))));
+    const N = normalize(varying(transformNormalToView(normal.xyz)));
+    const T = normalize(varying(transformNormalToView(normalize(across.xyz))));
+    const S = normalize(varying(transformNormalToView(normalize(along.xyz))));
     const d = relief.rg.sub(0.5).mul(1.75);
     m.normalNode = normalize(N.sub(T.mul(d.x)).add(S.mul(d.y)));
     m.emissiveNode = colour.mul(edgeGlow(N, 1.9)).mul(0.32).add(knit.mul(varying(isSun(place.w))))
-      .add(colour.mul(varying(isWater.mul(sin(time.mul(0.9).add(seed.mul(40))).mul(0.5).add(0.5).pow(6).mul(0.35).mul(uniforms.shimmer).add(0.16)))));
+      .add(colour.mul(varying(isWater.mul(0.16))));
     return m;
   }
 
@@ -282,7 +215,7 @@ export function createMaterials({ ids, heights, rows, ranges, sun, yarn, spread,
     return m;
   }
 
-  function fibreMaterial(only) {
+  function fibreMaterial() {
     const m = new THREE.MeshLambertNodeMaterial({ side: THREE.DoubleSide });
     const root = attribute('hP', 'vec4');
     const o = root.xyz;
@@ -294,59 +227,43 @@ export function createMaterials({ ids, heights, rows, ranges, sun, yarn, spread,
     const size = d.length();
     const dir = d.div(size);
     const side = normalize(cross(normal, dir));
-    const worked = step(extra.w, build);
-    const L = size.mul(worked);
-    const colour = varying(dyed(o, root.w, float(0.3), random(o), extra.z, normal.z, only).mul(extra.x));
-    m.positionNode = placed(o
+    const L = size;
+    const colour = varying(dyed(o, root.w, float(0.3), random(o), extra.z, normal.z).mul(extra.x));
+    m.positionNode = o
       .add(normal.mul(t.mul(1.25).sub(t.mul(t).mul(0.62)).mul(L).mul(0.8)))
       .add(dir.mul(t.mul(t).mul(L).mul(0.85)))
       .add(side.mul(sin(t.mul(3.4).add(size.mul(40))).mul(L).mul(0.16)))
-      .add(side.mul(g.x).mul(L.mul(0.012).add(0.13)).mul(worked).mul(float(1).sub(t.mul(0.75)))), o, extra.z, only);
+      .add(side.mul(g.x).mul(L.mul(0.01).add(0.085)).mul(float(1).sub(t.mul(0.75))));
     m.colorNode = colour.mul(t.mul(0.6).add(0.86)).mul(mix(vec3(0.3, 0.2, 0.36), vec3(1), varying(extra.y)));
-    m.normalNode = transformNormalToView(turned(normal, only));
+    m.normalNode = transformNormalToView(normal);
     m.emissiveNode = colour.mul(t.mul(0.22).add(varying(isSun(root.w))));
     return m;
   }
 
-  /** Button eyes move with the dent, so they stay on the face. */
-  function beadMaterial() {
-    const m = new THREE.MeshLambertNodeMaterial();
-    const middle = attribute('middle', 'vec4');
-    const colour = attribute('colour', 'vec4');
-    m.positionNode = Fn(() => {
-      normalLocal.assign(normalize(turned(attribute('normal', 'vec3'), 'live')));
-      return placed(attribute('position', 'vec3'), middle.xyz, float(0), 'live');
-    })();
-    m.maskNode = middle.w.lessThan(build);
-    m.colorNode = colour.xyz;
-    m.emissiveNode = colour.xyz.mul(colour.w);
-    return m;
-  }
-
-  /** Dawn sky behind the crocheted one, and mist that makes far hills paler. The sun shines through it. */
-  function sky(scene) {
+  /**
+   * Haze between the viewer and the hills. It is gold beside the sun, coral around that and violet at the sides, and it
+   * lies thickest in the dip where the hills meet the fields. `middle` is where the sun is, as shares of the distance.
+   */
+  function haze(scene, middle) {
     const colour = (hex) => { const c = new THREE.Color(hex); return vec3(c.r, c.g, c.b); };
-    const y = screenUV.y;
-    scene.backgroundNode = mix(
-      mix(colour('#ee9aa8'), colour('#fabd9d'), smoothstep(0, 0.34, y)),
-      colour('#ffe3b0'),
-      smoothstep(0.25, 0.62, y)
-    );
     const away = positionView.z.negate();
-    scene.fogNode = fog(colour('#fbcfb8'), smoothstep(13, 85, away).mul(0.5).sub(smoothstep(86, 93, away).mul(0.5)));
+    const at = positionView.xy.div(away);
+    const aside = length(at.sub(vec2(...middle)).mul(vec2(1, 1.25))).div(spread);
+    const tint = mix(mix(colour(HAZE[0]), colour(HAZE[1]), smoothstep(0.15, 0.62, aside)), colour(HAZE[2]), smoothstep(0.5, 1.25, aside));
+    const thick = smoothstep(15, 85, away).mul(0.58);
+    const low = smoothstep(30, 48, away).mul(smoothstep(-0.085, 0, at.y).oneMinus()).mul(0.42);
+    // The sun shines through.
+    scene.fogNode = fog(tint, thick.add(low).mul(float(1).sub(smoothstep(86, 93, away))));
   }
 
   const stitch = stitchMaterial();
   return {
-    uniforms,
-    sky,
+    haze,
     fabric: fabricMaterial(),
     air: fabricMaterial('sky'),
     stitch,
     sparkle: sparkleMaterial(),
-    live: { fabric: fabricMaterial('live'), stitch: stitchMaterial('live'), fibre: fibreMaterial('live'), bead: beadMaterial() },
     fibre: fibreMaterial(),
-    lean,
     dispose() {
       stitches.dispose();
       rowCounts.dispose();

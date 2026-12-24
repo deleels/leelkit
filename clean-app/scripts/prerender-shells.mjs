@@ -121,6 +121,8 @@ function buildHreflangs(route) {
   return links.join('\n    ');
 }
 
+const withoutLoader = (html) => html.replace(/\s*<!-- loader:[\s\S]*?<!-- \/loader -->/, '');
+
 function renderShellHtml(route, locale) {
   const dir = 'ltr';
   const localizedPath = locale === 'en' ? route : `/${locale}${route}`;
@@ -128,7 +130,8 @@ function renderShellHtml(route, locale) {
   const { title, description } = getMetaForRoute(route, locale);
   const hreflangs = buildHreflangs(route);
 
-  let html = template;
+  // Only the home page has the valley, so only it has the loading screen.
+  let html = route === '/' ? template : withoutLoader(template);
   html = html.replace(/<html[^>]*>/i, `<html lang="${locale}" dir="${dir}">`);
   html = html.replace(/<title>[\s\S]*?<\/title>/i, `<title>${escapeHtml(title)}</title>`);
 
@@ -163,7 +166,7 @@ for (const locale of allLocales) {
 }
 
 // SPA 404 fallback + .nojekyll for GitHub Pages
-fs.copyFileSync(path.join(distDir, 'index.html'), path.join(distDir, '404.html'));
+fs.writeFileSync(path.join(distDir, '404.html'), withoutLoader(fs.readFileSync(path.join(distDir, 'index.html'), 'utf8')), 'utf8');
 fs.writeFileSync(path.join(distDir, '.nojekyll'), '', 'utf8');
 
 // Service worker.

@@ -1,6 +1,9 @@
 // Yarn for each part: pattern, three colours, and the size of the pattern in mm.
 export const HEATHER = 0, STRIPE = 1, ZIGZAG = 2, GLOW = 3, TINTS = 4, GROUND = 5, DRIFT = 6, WATER = 7, SKY = 8;
 
+/** The haze over the hills: beside the sun, around it, and at the sides */
+export const HAZE = ['#ffb54a', '#ff7a66', '#8a4fc4'];
+
 export const YARN = {
   land: [GROUND, '#5c9f3d', '#9cc544', '#33824a', 0.3],
   edge: [HEATHER, '#6fae42', '#a3c94c', '#4b9447', 0.4],
@@ -23,8 +26,8 @@ export const YARN = {
   range_far: [HEATHER, '#c3a2dc', '#d3b0de', '#b698d8', 0.5],
   volcano_dark: [HEATHER, '#5a4392', '#664d9e', '#4e3a84', 1],
   volcano: [HEATHER, '#8259ac', '#9365b4', '#7450a2', 1],
-  volcano_lit: [HEATHER, '#d47ea6', '#e091a8', '#c270a8', 1],
-  volcano_glow: [HEATHER, '#ffb283', '#ffc28f', '#f89a80', 1],
+  volcano_lit: [HEATHER, '#b06aa8', '#bd78ac', '#a060a4', 1],
+  volcano_glow: [HEATHER, '#ff8a2a', '#ffb53a', '#ff5a22', 1],
   grove_dark: [TINTS, '#2c7a5e', '#3c9264', '#246660', 1],
   grove_light: [TINTS, '#7db04a', '#b6c850', '#569a52', 1],
   sun: [GLOW, '#ffb51f', '#ff7f45', '#ffe07a', 9],

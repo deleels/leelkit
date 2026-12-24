@@ -10,10 +10,13 @@
     "build:web": "node scripts/stage-pdfjs-assets.mjs && BUILD_TARGET=web vite build && node scripts/prerender-shells.mjs",
     "build:ext": "node scripts/stage-pdfjs-assets.mjs && BUILD_TARGET=ext vite build",
     "package:ext": "npm run build:ext && node scripts/build-ext-zip.mjs",
+    "phone": "node scripts/phone/serve.mjs",
+    "phone:report": "node scripts/phone/report.mjs",
     "check:progress": "node scripts/check-progress.mjs",
     "check:i18n": "node scripts/generate-i18n-check.mjs",
     "verify:milestone": "node scripts/verify-milestone.mjs",
     "test:unit": "vitest run",
+    "test:valley": "playwright test -c playwright.valley.config.ts",
     "test:e2e": "HTTP_PROXY= HTTPS_PROXY= http_proxy= https_proxy= NO_PROXY=127.0.0.1,localhost playwright test"
   },
   "dependencies": {

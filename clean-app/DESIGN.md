@@ -62,6 +62,7 @@ The code is in `src/paint`.
 - **Tool pages.** The picture paints itself once and stops, so nothing moves while someone works on a file.
 - **Seasons.** The four dabs on the home page change the landscape to dawn, night, autumn or winter. The browser keeps the choice. Night uses cream text.
 - **Grass.** The grass above the footer sways and bends away from the pointer.
+- **Loading screen.** Only the home page has it. A crocheted sun turns on a dawn sky, and moves to where the valley's own sun will be while the rest loads. The valley then starts with that same sky and sun, so nothing jumps when the loading screen goes. The hills and fields appear stitch by stitch around the turning sun, the plants grow, the buffalo comes up and the egret flies in. Any press, key or scroll skips it. After 12 seconds it goes away, and the valley fades in over the still picture when it is ready. It does not show with reduced motion.
 - **Reduced motion.** Every picture is still.
 
 Each picture has a small `-regions` image that says what is sky, sun, field and still land. `scenes.json` holds the centre of the sun and of the crater. A new picture must match both.
@@ -72,12 +73,19 @@ The code is in `src/valley`. It uses three.js, with WebGPU where the browser has
 
 - **Two valleys.** `wide.bin` is for wide screens and `tall.bin` is for upright phones. A visitor downloads only the one that fits.
 - **Still picture first.** `wide.webp` and `tall.webp` show at once. The 3D scene loads after the page is ready and fades in over them. The picture stays with reduced motion, data saver, under 4 GB of memory, no graphics card, or fewer than 18 frames per second.
-- **Touch.** A press dents the yarn and it springs back. Trees rock, grass bends away from the pointer, the buffalo grazes and the egret flaps.
-- **Dawn dab.** Pressing Dawn again crochets the valley from the start.
-- **Clouds.** They hang at the sides, clear of the headline.
+- **Touch.** Only the sky is out of reach, and dragging it looks around. Every tree, bush, flower, plant, cloud, hill and hut, the volcano, the smoke, the sun, the buffalo and the egret are things of their own. A press dents only what is under the pointer. A pull bends that thing from its foot, turns it and changes its light. The buffalo's head, legs and tail also turn in their joints. A hill is stretched cloth, so a pull lifts only the place that is held. A press on the ground sends a shake outwards, and each thing swings when it arrives. Whatever stands on the ground moves with it, so nothing floats. The rim of the fields is sewn down, so a hard pull shows nothing behind.
+- **Tilt.** Turning a phone moves the view like a box behind glass. How the phone is held at the start is the middle, and 20 degrees reaches the side. This needs a secure address. An iPhone asks for permission after the first tap on the picture.
+- **Light and haze.** The sun is low and behind the hills, so shadows are long and fall towards the viewer. The middle is lit and the sides fall into violet shade. The haze is gold beside the sun, coral around it and violet at the sides. It is thickest where the hills meet the fields.
+- **Fuzz.** Each picture gets a short halo of fine hairs once, dense at the edge and lit where the sun shines through. It costs nothing after that.
+- **Dawn dab.** Pressing Dawn again crochets the valley from the start, stitch by stitch.
+- **Full screen.** "Play with the valley" opens the picture from its place on the page to the whole window, with only a way back and a hint on it. Escape or the button closes it. The button shows only while the 3D valley runs. Its parts move with CSS transitions, so closing halfway turns around from there.
+- **Grazing.** The buffalo puts its nose in a tuft of grass and takes three bites. Each bite removes blades. The blades then grow back out of the ground over 5 seconds.
+- **Volcano.** Lava is wherever the volcano's own yarn is orange. It glows slowly from dark red to yellow, stitch by stitch, and lights the yarn beside it. Small wool embers jump out of the crater.
+- **Sun.** It is one picture that turns 3 degrees a second. The loading screen uses the same picture at the same angle, so there is never a second sun.
+- **Clouds.** Each one hangs from a string that runs out of the top of the picture. They keep clear of the smoke.
 - **Depth.** The viewer stands in the fields and the land runs off every side. Behind the fields come a line of bushes, green foothills, two purple ranges, the volcano and the sun. Stitches get smaller on screen with distance, mist makes far hills paler, and near things slide past far ones when the pointer moves.
 - **Seams.** Field banks are stuffed cords, whip stitched to the flat water. Grass mounds end in a chain stitch edging. Trees, bushes, flowers, stones and the hut have a ring of whip stitches where they meet the ground.
-- **Speed.** Everything that keeps still is worked out stitch by stitch once, then shown as pictures at their own distances. Only the buffalo and the egret are drawn stitch by stitch in every frame. Real stitches come back while a still thing is pressed and while Dawn is crocheted again. A change to the scene must look the same both ways.
+- **Speed.** Everything, the animals included, is worked out stitch by stitch once and kept as pictures at their own distances. Round things lie on a net with their own depth. One frame is 6 draws with no shadows to work out, and a press only moves corners of the nets. The real stitches never come back on the page, so nothing switches. A late frame lowers the sharpness of the canvas, not of the pictures.
 - **Scale.** Everything looks like it was made with the same thick yarn. Small things are a few stuffed shapes, never fine detail.
 
 ## Charts

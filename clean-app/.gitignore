@@ -6,3 +6,4 @@ public/pdfjs
 *.zip
 test-results
 playwright-report
+.phone

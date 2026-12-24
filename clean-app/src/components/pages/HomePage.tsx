@@ -1,5 +1,5 @@
 import { useRef, useState, type MouseEvent } from 'react';
-import { FileUp } from 'lucide-react';
+import { FileUp, Maximize2 } from 'lucide-react';
 import { useT } from '../../i18n';
 import { CATEGORY_METAS, getToolsByCategory } from '../../tools/registry';
 import { Painting } from '../../paint/Painting';
@@ -7,6 +7,7 @@ import { SEASONS, type Season } from '../../paint/scenes';
 import { setSeason, useSeason } from '../../paint/season';
 import { Scene } from '../layout/Scene';
 import { ToolCard } from '../layout/ToolCard';
+import { PlayBar } from '../../valley/PlayBar';
 
 export interface HomePageProps {
   onNavigate: (canonicalPath: string) => void;
@@ -19,6 +20,7 @@ export function HomePage({ onNavigate, onFilePicked }: HomePageProps) {
   const { t, modeMeta } = useT();
   const inputRef = useRef<HTMLInputElement>(null);
   const season = useSeason();
+  const [playing, setPlaying] = useState(false);
   const [repaint, setRepaint] = useState<{ count: number; from?: [number, number] }>({ count: 0 });
 
   // The new paint spreads from the dab that was pressed.
@@ -36,7 +38,7 @@ export function HomePage({ onNavigate, onFilePicked }: HomePageProps) {
   return (
     <>
       {/* App takes a file dropped or pasted anywhere, so the hero only needs the file button. */}
-      <Scene name="home" hero repaint={repaint} title={t('home.headline')} lede={t('home.subcopy')}>
+      <Scene name="home" hero repaint={repaint} explore={playing} title={t('home.headline')} lede={t('home.subcopy')}>
         <input
           ref={inputRef}
           type="file"
@@ -50,6 +52,12 @@ export function HomePage({ onNavigate, onFilePicked }: HomePageProps) {
           }}
         />
         <div className="jk-drop-sheet">
+          {season === 'dawn' && (
+            <button type="button" className="jk-play" onClick={() => setPlaying(true)}>
+              <Maximize2 className="w-4 h-4" aria-hidden="true" />
+              {t('home.play')}
+            </button>
+          )}
           <div className="jk-drop-main">
             <p className="jk-drop-title">{t('home.dropTitle')}</p>
             <button type="button" onClick={() => inputRef.current?.click()} className="jk-btn-ink">
@@ -73,8 +81,9 @@ export function HomePage({ onNavigate, onFilePicked }: HomePageProps) {
           ))}
         </div>
       </Scene>
+      <PlayBar open={playing} onClose={() => setPlaying(false)} />
 
-      <div className="jk-wrap jk-gallery">
+      <div className="jk-wrap jk-gallery" inert={playing}>
         {CATEGORY_METAS.map((meta) => (
           <section key={meta.id} aria-labelledby={`tools-${meta.id}`} data-category={meta.id}>
             <Painting name={meta.id} focusY={0.5} living duration={2400} />

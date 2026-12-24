@@ -3,8 +3,8 @@ import { yarnPixels } from './yarn.js';
 
 // Fuzz per yarn: strand length in mm, and strands per square mm. The first match counts.
 const FUZZ = [
-  [/window|sky|egret_dark|egret_orange|buffalo_dark/, 0, 0], [/roof/, 6.5, 1.6], [/cloud/, 10, 0.2], [/smoke/, 8, 0.6], [/egret/, 3.6, 0.9],
-  [/buffalo/, 5.4, 0.75], [/_leaves|grove/, 6.4, 0.42], [/volcano|foothill|range/, 6, 0.2], [/sun/, 5, 0.3], [/land|rice|bank/, 4.6, 0.1],
+  [/window|sky|egret_dark|egret_orange|buffalo_dark/, 0, 0], [/roof/, 5, 1.6], [/cloud/, 7, 0.3], [/smoke/, 6, 0.6], [/egret/, 1.7, 2],
+  [/buffalo/, 2.3, 1.9], [/_leaves|grove/, 3.6, 0.6], [/volcano|foothill|range/, 4, 0.2], [/sun/, 4, 0.3], [/land|rice|bank/, 3.2, 0.12],
   [/trunk/, 3.6, 0.16], [/hut|pebble/, 2.8, 0.16], [/leaf|flowers|lily/, 2.2, 0.1],
   [/water/, 2.6, 0.02], [/./, 0, 0]
 ];
@@ -118,7 +118,7 @@ function fibreArrays({ position: p, normal: n, M, K, index }, fuzz, fixed, thick
       const lean = [Math.random() - 0.5, Math.random() - 0.5, Math.random() - 0.5];
       const up = lean[0] * normal[0] + lean[1] * normal[1] + lean[2] * normal[2];
       const flat = lean.map((x, q) => x - up * normal[q]);
-      const scale = (thick * length * (0.4 + Math.random() ** 2 * 1.3)) / (Math.hypot(...flat) || 1);
+      const scale = (thick * length * (0.55 + Math.random() ** 3 * 0.9)) / (Math.hypot(...flat) || 1);
       for (let q = 0; q < 3; q++) {
         P.push(at(p, 3, q) - normal[q] * 0.1);
         N.push(normal[q]);
@@ -136,12 +136,12 @@ function fibreArrays({ position: p, normal: n, M, K, index }, fuzz, fixed, thick
 }
 
 /** Splits a piece by what each part of it is: the ground, 'plants' that bend, or 'flowers'. */
-function divide(piece, kinds) {
+function divide(piece, kinds, kindAt = (i) => kinds[piece.K[i * 4]]) {
   return [...new Set(kinds)].map((kind) => {
     const renumber = new Map();
     const index = [];
     for (let t = 0; t < piece.index.length; t += 3) {
-      if (kinds[piece.K[piece.index[t] * 4]] !== kind) continue;
+      if (kindAt(piece.index[t]) !== kind) continue;
       for (let c = t; c < t + 3; c++) {
         const i = piece.index[c];
         if (!renumber.has(i)) renumber.set(i, renumber.size);
@@ -161,20 +161,40 @@ function divide(piece, kinds) {
 }
 
 /** The same for stitches. The part number is the fourth value of each place. */
-function divideStitches(group, kinds) {
+function divideStitches(group, kinds, kindAt = (part) => kinds[part]) {
   const place = group.arrays[0][1];
+  const at = Array.from({ length: place.length / 4 }, (_, i) => kindAt(place[i * 4 + 3], place[i * 4 + 1]));
   return [...new Set(kinds)].map((kind) => ({
     ...group, kind,
     arrays: group.arrays.map(([name, values, size]) =>
-      [name, values.filter((_, i) => kinds[place[Math.floor(i / size) * 4 + 3]] === kind), size])
+      [name, values.filter((_, i) => at[Math.floor(i / size)] === kind), size])
   })).filter((g) => g.arrays[0][1].length);
 }
 
+/** Which balls of the grove make up one bush: a ball on top goes with the one under it, and close ones go together. */
+function gatherBushes(balls) {
+  const lead = balls.map((_, i) => i);
+  const find = (i) => (lead[i] === i ? i : find(lead[i]));
+  const shared = (a, b) => (Math.min(a.r, b.r) - Math.max(a.l, b.l)) / Math.min(a.r - a.l, b.r - b.l);
+  const low = Math.min(...balls.map((q) => q.foot)) + 45;
+  balls.forEach((q, i) => {
+    let [best, under] = [0, -1];
+    balls.forEach((o, j) => {
+      if (i === j || Math.abs(o.d - q.d) > 130) return;
+      const share = shared(q, o) - Math.abs(o.d - q.d) / 400;
+      if (q.foot > low && o.foot <= low && share > best) [best, under] = [share, j];
+      if (q.foot <= low && o.foot <= low && shared(q, o) > 0.55 && Math.abs(o.d - q.d) < 60) lead[find(i)] = find(j);
+    });
+    if (under >= 0) lead[find(i)] = find(under);
+  });
+  return balls.map((_, i) => find(i));
+}
+
 /**
- * Sorts the blades of grass into sheets, so that no two blades on a sheet overlap for a viewer in the middle.
- * Then each blade can be pictured alone. Returns the sheets of cloth, and a way to find the sheet of a stitch.
+ * Sorts blades of grass or bushes into sheets, so that no two on a sheet overlap for a viewer in the middle.
+ * Then each one can be pictured alone. Returns the sheets of cloth, and a way to find the sheet of a stitch.
  */
-function sortBlades(piece, matrix) {
+function sortApart(piece, matrix, kind, pad, gather) {
   const { position: p, index } = piece;
   const count = p.length / 3;
   // Blades are separate tubes. Corners in the same place belong together.
@@ -192,12 +212,17 @@ function sortBlades(piece, matrix) {
   for (let t = 0; t < index.length; t += 3) for (const k of [1, 2]) lead[find(index[t])] = find(index[t + k]);
   const blades = new Map();
   const [ox, oy, oz] = [matrix[12], matrix[13], matrix[14]];
+  const size = matrix[0];
   for (let i = 0; i < count; i++) {
-    const [x, y, z] = [p[i * 3] + ox, p[i * 3 + 1] + oy, p[i * 3 + 2] + oz];
+    const [x, y, z] = [p[i * 3] * size + ox, p[i * 3 + 1] * size + oy, p[i * 3 + 2] * size + oz];
     const k = find(i);
-    if (!blades.has(k)) blades.set(k, { l: 9, r: -9, t: -9, b: 9, d: 0, n: 0, foot: 1e9, x: 0, y: 0 });
+    if (!blades.has(k)) blades.set(k, { l: 9, r: -9, t: -9, b: 9, d: 0, n: 0, foot: 1e9, x: 0, y: 0, part: piece.K[i * 4], low: [1e9, 1e9, 1e9], high: [-1e9, -1e9, -1e9] });
     const q = blades.get(k);
     const [a, b] = [x / y, (z - VIEWER_HEIGHT) / y];
+    [x, y, z].forEach((v, k) => {
+      q.low[k] = Math.min(q.low[k], v);
+      q.high[k] = Math.max(q.high[k], v);
+    });
     Object.assign(q, {
       l: Math.min(q.l, a), r: Math.max(q.r, a), t: Math.max(q.t, b), b: Math.min(q.b, b),
       d: q.d + y, n: q.n + 1, foot: Math.min(q.foot, z), x: q.x + x, y: q.y + z
@@ -209,12 +234,26 @@ function sortBlades(piece, matrix) {
     q.d /= q.n;
     q.y /= q.n;
   }
-  const pad = 0.0045;
+  const balls = [...list];
+  let whole = list;
+  if (gather) {
+    const bush = gather(list);
+    whole = [...new Set(bush)].map((k) => {
+      const own = list.filter((_, i) => bush[i] === k);
+      const all = (get, pick) => pick(...own.map(get));
+      const one = {
+        own, l: all((q) => q.l, Math.min), r: all((q) => q.r, Math.max), t: all((q) => q.t, Math.max), b: all((q) => q.b, Math.min),
+        foot: all((q) => q.foot, Math.min), d: all((q) => q.d, Math.min)
+      };
+      return Object.assign(one, { x: ((one.l + one.r) / 2) * one.d });
+    });
+  }
   const sheets = [];
-  for (const q of list.sort((a, b) => b.d - a.d)) {
+  for (const q of whole.sort((a, b) => b.d - a.d)) {
     let s = sheets.findIndex((sheet) => sheet.every((o) => q.l > o.r + pad || o.l > q.r + pad || q.b > o.t + pad || o.b > q.t + pad));
     if (s < 0) s = sheets.push([]) - 1;
     q.sheet = s;
+    q.own?.forEach((o) => { o.sheet = s; });
     sheets[s].push(q);
   }
   const sheetOf = Array.from({ length: count }, (_, i) => blades.get(find(i)).sheet);
@@ -232,19 +271,60 @@ function sortBlades(piece, matrix) {
       return out;
     };
     return {
-      node: piece.node, kind: 'plants', sheet: s, index: new Uint32Array(kept), blades: sheets[s],
+      node: piece.node, kind, sheet: s, index: new Uint32Array(kept), blades: sheets[s].map(({ own, low, high, part, ...q }) => q),
       position: pick(p, 3), normal: pick(piece.normal, 3), M: pick(piece.M, 4), K: pick(piece.K, 4)
     };
   });
-  const sheetAt = (x, y, z) => {
-    let [best, sheet] = [1e9, 0];
-    for (const q of list) {
-      const far = Math.abs(q.x - x - ox) + Math.abs(q.d - y - oy) + 0.3 * Math.abs(q.y - z - oz);
-      if (far < best) [best, sheet] = [far, q.sheet];
+  const ballAt = (x, y, z) => {
+    let [best, ball] = [1e9, balls[0]];
+    for (const q of balls) {
+      const at = [x * size + ox, y * size + oy, z * size + oz];
+      // A stitch belongs to the ball whose skin it lies on, not to the one with the nearest middle.
+      const far = gather
+        ? Math.abs(Math.hypot(...at.map((v, k) => (v * 2 - q.low[k] - q.high[k]) / (q.high[k] - q.low[k] || 1))) - 1) * (q.high[0] - q.low[0])
+        : Math.abs(q.x - at[0]) + Math.abs(q.d - at[1]) + 0.3 * Math.abs(q.y - at[2]);
+      if (far < best) [best, ball] = [far, q];
     }
-    return sheet;
+    return ball;
   };
-  return { cloth, sheetAt };
+  return { cloth, balls, ballAt, size, origin: [ox, oy, oz], sheetAt: (x, y, z) => ballAt(x, y, z).sheet };
+}
+
+/**
+ * The pattern has no stitches where one bush hid another. Bushes can be pulled aside, so those places are filled in
+ * with stitches from the same side of a bush of about the same size.
+ */
+function fillBushes(group, { balls, ballAt, size, origin }) {
+  const place = group.arrays[0][1];
+  const own = new Map(balls.map((q) => [q, []]));
+  for (let i = 0; i < place.length / 4; i++) {
+    const spot = [0, 1, 2].map((k) => place[i * 4 + k]);
+    const q = ballAt(...spot);
+    own.get(q).push({ i, at: spot.map((v, k) => ((v * size + origin[k]) * 2 - q.low[k] - q.high[k]) / (q.high[k] - q.low[k])) });
+  }
+  const wide = (q) => q.high[0] - q.low[0];
+  const full = balls.map((q) => ({ q, dense: own.get(q).length / wide(q) ** 2 })).sort((a, b) => b.dense - a.dense).slice(0, 40).map(({ q }) => q);
+  const added = [];
+  for (const q of balls) {
+    const taken = own.get(q).map(({ at }) => at);
+    const apart = 34 / wide(q);
+    for (const donor of [...full].sort((a, b) => Math.abs(Math.log(wide(a) / wide(q))) - Math.abs(Math.log(wide(b) / wide(q))))) {
+      if (donor === q) continue;
+      for (const { i, at } of own.get(donor)) {
+        if (at[1] > 0.45 || taken.some((o) => Math.hypot(o[0] - at[0], o[1] - at[1], o[2] - at[2]) < apart)) continue;
+        taken.push(at);
+        const out = Math.max(1, 1.07 / Math.hypot(...at)); // clear of the cloth
+        added.push({ i, sheet: q.sheet, part: q.part, at: at.map((v, k) => ((v * out * (q.high[k] - q.low[k]) + q.low[k] + q.high[k]) / 2 - origin[k]) / size) });
+      }
+    }
+  }
+  const sheets = [...Array.from({ length: place.length / 4 }, (_, i) => ballAt(place[i * 4], place[i * 4 + 1], place[i * 4 + 2]).sheet), ...added.map(({ sheet }) => sheet)];
+  return { ...group, sheets, arrays: group.arrays.map(([name, values, n]) => {
+    const all = new Float32Array(values.length + added.length * n);
+    all.set(values);
+    added.forEach(({ i, at, part }, j) => all.set(name === 'sP' ? [...at, part] : values.slice(i * n, i * n + n), values.length + j * n));
+    return [name, all, n];
+  }) };
 }
 
 /** Everything the scene needs, as plain arrays. */
@@ -254,8 +334,11 @@ async function prepare(url) {
   const fuzz = data.ids.map((name) => FUZZ.find(([test]) => test.test(name)).slice(1));
   let from = 0;
   let last = 0;
-  let sorted = null;
+  const sorted = {};
   const kinds = data.ids.map((id) => (id === 'leaf' ? 'plants' : /^(flowers|flower_eye|lily)$/.test(id) ? 'flowers' : 'land'));
+  // The back of the head is sewn to the neck, and the near horn lies in front of it, so that horn is pictured apart.
+  const heads = data.ids.map((id) => (/^buffalo_(cream|tan|dark)$/.test(id) ? 'horns' : 'head'));
+  const headAt = (part, y) => (heads[part] === 'horns' && y < 0 ? 'horns' : 'head');
   const pieces = data.groups.flatMap(({ node, start, count }) => {
     const index = new Uint32Array(count);
     let to = from;
@@ -268,10 +351,11 @@ async function prepare(url) {
     const piece = { node, index, position: cut(position, 3), normal: cut(normal, 3), M: cut(M, 4), K: cut(K, 4) };
     from = to;
     // Leaves bend in the wind, so they are kept apart from the ground they grow on.
-    const parts = node !== 'land' ? [piece] : divide(piece, kinds).flatMap((part) => {
+    if (node === 'grove') sorted.grove = sortApart(piece, data.nodes.grove, 'grove', 0.012, gatherBushes);
+    const parts = node === 'grove' ? sorted.grove.cloth : node === 'head' ? divide(piece, heads, (i) => headAt(piece.K[i * 4], piece.position[i * 3 + 1])) : node !== 'land' ? [piece] : divide(piece, kinds).flatMap((part) => {
       if (part.kind !== 'plants') return [part];
-      sorted = sortBlades(part, data.nodes.land);
-      return sorted.cloth;
+      sorted.plants = sortApart(part, data.nodes.land, 'plants', 0.0045);
+      return sorted.plants.cloth;
     });
     for (const p of parts) p.fibres = fibreArrays(
       p, fuzz, node in data.nodes || /tree|cloud/.test(node),
@@ -285,12 +369,14 @@ async function prepare(url) {
     ids, charts, rows, sun, clouds, trees, face, joints, base, smoke, nodes, ranges, pieces,
     stitches: data.sg.flatMap((g) => {
       const group = { node: g.node, far: g.far, arrays: stitchArrays(g, data) };
-      if (g.node !== 'land') return [group];
-      return divideStitches(group, kinds).flatMap((part) => {
-        if (part.kind !== 'plants') return [part];
+      if (g.node === 'head') return divideStitches(group, heads, headAt);
+      if (g.node !== 'land' && g.node !== 'grove') return [group];
+      return (g.node === 'grove' ? [{ ...fillBushes(group, sorted.grove), kind: 'grove' }] : divideStitches(group, kinds)).flatMap((part) => {
+        const apart = sorted[part.kind];
+        if (!apart) return [part];
         const place = part.arrays[0][1];
-        const at = Array.from({ length: place.length / 4 }, (_, i) => sorted.sheetAt(place[i * 4], place[i * 4 + 1], place[i * 4 + 2]));
-        return sorted.cloth.map(({ sheet }) => ({
+        const at = part.sheets ?? Array.from({ length: place.length / 4 }, (_, i) => apart.sheetAt(place[i * 4], place[i * 4 + 1], place[i * 4 + 2]));
+        return apart.cloth.map(({ sheet }) => ({
           ...part, sheet,
           arrays: part.arrays.map(([name, values, size]) => [name, values.filter((_, i) => at[Math.floor(i / size)] === sheet), size])
         })).filter((q) => q.arrays[0][1].length);
