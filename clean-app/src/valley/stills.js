@@ -418,8 +418,14 @@ export function createStills({ renderer, studio, jelly, nets, pictures, everythi
       mesh, print,
       /** Makes room for photographs of these sizes, small ones first, in pixels of the page. */
       fit(sizes) {
-        rooms.forEach(free);
-        rooms = sizes.map(([w, h]) => ({ w: Math.ceil(w), h: Math.ceil(h), idle: 0 }));
+        const old = rooms;
+        // A room that is large enough, and not much too large, is kept. Making one takes long enough to see.
+        rooms = sizes.map(([w, h], i) => {
+          const was = old[i];
+          if (was?.shot && was.w >= w && was.h >= h && was.w * was.h < w * h * 1.6) return was;
+          return { w: Math.ceil(w), h: Math.ceil(h), idle: 0 };
+        });
+        for (const was of old) if (!rooms.includes(was)) free(was);
       },
       /** Makes the largest room before it is needed. */
       open: () => rooms.length && open(rooms[rooms.length - 1]),
