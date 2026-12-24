@@ -118,6 +118,13 @@ describe('pdf-inspect-crypto engine', () => {
     expect(reunlocked.pageCount).toBe(2);
   });
 
+  it('refuses to change to an owner password alone, which would leave the file open to anyone', async () => {
+    const sample = await createSampleEncryptedPdf('leelkit', 'leelkit-owner');
+    await expect(changePdfPassword(sample, {
+      oldPassword: 'leelkit', newUserPassword: '', newOwnerPassword: 'owner-only', rasterizer: mockRasterizer
+    })).rejects.toThrow('new user password');
+  });
+
   it('compresses PDFs in lossless and rasterized preset modes', async () => {
     const sample = await createSamplePdf('report');
 

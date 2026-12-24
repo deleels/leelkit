@@ -358,7 +358,7 @@ export function PdfChangePasswordTool({ initialFile, onClearInitialFile }: PdfTo
           <PermissionGrid perms={perms} onChange={setPerms} />
           <ActionRow
             busy={busy}
-            disabled={!newUserPw && !newOwnerPw}
+            disabled={!newUserPw}
             busyLabel={tx('Re-encrypting...')}
             label={tx('Change Password')}
             icon={<KeyRound className="w-3.5 h-3.5" />}

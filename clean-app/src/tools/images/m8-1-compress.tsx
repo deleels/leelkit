@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useState } from 'react';
 import { Download } from 'lucide-react';
 import {
   computeResizeDimensions,
@@ -56,9 +56,14 @@ export function ImageCompressTool({
     height: number;
   } | null>(null);
 
+  // The output belongs to one image. Without this, the last one could be saved under the next one's name.
+  useLayoutEffect(() => {
+    setOutput(null);
+  }, [image]);
+
   useEffect(() => {
     if (!image) {
-      setOutput(null);
+      setBusy(false);
       return;
     }
     let active = true;
@@ -177,10 +182,11 @@ export function ImageCompressTool({
         {output && image && (
           <button
             type="button"
+            disabled={busy}
             onClick={() =>
               triggerDownloadBytes(output.bytes, outName, output.mime)
             }
-            className="ms-auto inline-flex items-center gap-1.5 px-3.5 py-1.5 text-[0.8125rem] font-semibold bg-[var(--accent)] text-white jk-tactile-sm cursor-pointer"
+            className="ms-auto inline-flex items-center gap-1.5 px-3.5 py-1.5 text-[0.8125rem] font-semibold bg-[var(--accent)] text-white jk-tactile-sm cursor-pointer disabled:opacity-45"
             style={{ borderRadius: 'var(--radius-sm)' }}
           >
             <Download className="w-3.5 h-3.5" aria-hidden="true" />

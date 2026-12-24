@@ -538,8 +538,9 @@ export async function changePdfPassword(
     rasterizer?: PageRasterizer;
   }
 ): Promise<{ bytes: Uint8Array; wasEncrypted: boolean; pageCount: number }> {
-  if (!options.newUserPassword && !options.newOwnerPassword) {
-    throw new Error('Provide a new user password or owner password.');
+  // With an owner password alone, the new file would open without any password.
+  if (!options.newUserPassword) {
+    throw new Error('Provide a new user password.');
   }
   const unlocked = await unlockPdf(pdfBytes, options.oldPassword ?? '', {
     scale: 2,

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Download, Play, RefreshCw } from 'lucide-react';
 import {
   computeResizeDimensions,
@@ -56,9 +56,13 @@ export function BatchImagePipelineTool({
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
 
+  const latest = useRef(0);
+
   const runBatch = useCallback(async () => {
+    const run = ++latest.current;
     if (items.length === 0) {
       setResults([]);
+      setBusy(false);
       return;
     }
     setBusy(true);
@@ -120,6 +124,8 @@ export function BatchImagePipelineTool({
           };
         }
 
+        // A newer run, or an empty list, makes this one useless.
+        if (run !== latest.current) return;
         out.push({
           id: item.id,
           inputName: item.file.name,
@@ -134,9 +140,10 @@ export function BatchImagePipelineTool({
       setResults(out);
       setStatusText(tx('Batch {mode}: processed {length} image(s)', { mode, length: out.length }));
     } catch (err) {
+      if (run !== latest.current) return;
       setFailure(err instanceof Error ? err.message : tx('The images could not be processed.'));
     } finally {
-      setBusy(false);
+      if (run === latest.current) setBusy(false);
     }
   }, [items, mode, format, quality, level, resizeMode, targetW, targetH, scalePct, cropRatio, rotateDeg, flipH, setStatusText]);
 
