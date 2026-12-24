@@ -1,7 +1,7 @@
 // The neck of the buffalo when its head is pulled far away. It is a tube of the same cloth as the body. Its first row
 // is the row of the body behind the front legs, so the rows of the body run on into the neck.
 import * as THREE from 'three/webgpu';
-import { attribute, cross, float, int, mix, uniformArray, vec3 } from 'three/tsl';
+import { attribute, cross, float, int, mix, smoothstep, uniform, uniformArray, varying, vec3 } from 'three/tsl';
 
 /** Where the neck begins, in mm of the body: how far forwards, how high the middle is, how wide, and how far along its rows */
 export const SHOULDER = { x: 14, z: 41.5, wide: 25.4, along: 61.8 };
@@ -23,6 +23,7 @@ export function neckRows(rows, chart, high) {
 function widthAt(s, slim = 15.5, full = 1.2) {
   return SHOULDER.wide + (slim - SHOULDER.wide) * smooth(s / 74) ** full;
 }
+const SKULL = 18.4; // half the width of a long neck where it goes into the head, which is wider
 const HEAD = 18.6; // a little less than half the width of the back of the head, so a short neck runs into it without a step
 
 /**
@@ -51,6 +52,14 @@ export function createNeck({ materials, chart, part, strands, shapes, high }) {
     return cross(side.xyz, up.xyz).mul(d.x).add(up.xyz.mul(d.z)).add(side.xyz.mul(d.y)).normalize().mul(d.length().max(float(0.0001)));
   };
   const own = materials.bent({ point, turn });
+  // The lower side of the head is dark. A long neck gets as dark on its way there, so no line shows where they meet.
+  const dusk = uniform(0);
+  for (const [material, name] of [[own.fabric, 'position'], [own.stitch, 'sP'], [own.fibre, 'hP']]) {
+    const p = attribute(name, name === 'position' ? 'vec3' : 'vec4');
+    const near = smoothstep(46, 12, reach.element(0).sub(p.x.mul(reach.element(1))));
+    const under = p.z.div(THROAT).mul(-0.5).add(0.5).clamp(0, 1);
+    material.colorNode = material.colorNode.mul(varying(mix(vec3(1), vec3(0.86, 0.84, 0.9), near.mul(under.mul(0.75).add(0.25)).mul(dusk))));
+  }
 
   // The coat is dark at the belly and light on the back, in patches with ragged edges, as on the body.
   const COAT = ['p1', 'p1', 'p2', 'p2', 'p3', 'p3', 'p4', 'p4'].map((n) => part(`buffalo_${n}`));
@@ -144,6 +153,7 @@ export function createNeck({ materials, chart, part, strands, shapes, high }) {
   for (const m of [skin, raised, wool]) m.frustumCulled = false;
 
   const [a, b] = [new THREE.Vector3(), new THREE.Vector3()];
+  let apart = 0;
   let tight = 1e9;
   let roll = 0;
   const flank = new THREE.Vector3();
@@ -155,6 +165,8 @@ export function createNeck({ materials, chart, part, strands, shapes, high }) {
     meshes: [skin, raised, wool], spine,
     /** The radius of its tightest bend, in mm */
     tightest: () => tight,
+    /** How far the head is from the body, from 0 to 1 */
+    apart: () => apart,
     roll: () => roll,
     /** How long it is, and how many mm of cloth are in it */
     size: () => ({ long: reach.array[0], cloth: reach.array[0] / reach.array[1] }),
@@ -186,13 +198,15 @@ export function createNeck({ materials, chart, part, strands, shapes, high }) {
         const bent = a.subVectors(spine[i + 2], spine[i]).angleTo(b.subVectors(spine[i], spine[i - 2]));
         tight = Math.min(tight, (long / BONES) * 2 / Math.max(bent, 1e-6));
       }
+      const grown = smooth((long - 34) / 70);
+      dusk.value = grown;
       // The rings follow the bend without turning round the neck, from the shoulder on. So no way of bending makes them jump.
       flank.set(0, 1, 0);
       for (let i = 0; i <= BONES; i++) {
         const run = (i / BONES) * long;
         // The first ring lies in the body, so it faces forwards. Further on, the rings face along the neck.
         a.subVectors(spine[Math.min(BONES, i + 1)], spine[Math.max(0, i - 1)]).normalize();
-        a.lerp(b.set(1, 0, 0), 1 - smooth(run / Math.min(60, long * 0.6))).normalize();
+        a.lerp(b.set(1, 0, 0), 1 - smooth(run / Math.min(60 - 26 * grown, long * 0.6))).normalize();
         flank.addScaledVector(a, -a.dot(flank)).normalize();
         ways[i].copy(a);
         sides[i].copy(flank);
@@ -208,11 +222,12 @@ export function createNeck({ materials, chart, part, strands, shapes, high }) {
         const step = (goal - roll) * Math.min(1, open * 1.5) * (1 - Math.exp(-dt * 14));
         roll += Math.max(-18 * dt, Math.min(18 * dt, step));
       }
-      const grown = smooth((long - 34) / 70);
       for (let i = 0; i <= BONES; i++) {
         const run = (i / BONES) * long;
-        const slim = HEAD + (15.5 - HEAD) * grown - 2.6 * hard * Math.sin((Math.PI * run) / long) ** 2;
-        const wide = widthAt(run * Math.max(1, 74 / Math.max(20, long * 0.9)), slim, 1.6 - 0.4 * grown);
+        const slim = HEAD + (12.4 - HEAD) * grown - 2.6 * hard * Math.sin((Math.PI * run) / long) ** 2;
+        const left = long - run;
+        const thin = widthAt(run * Math.max(1, 74 / Math.max(20, long * 0.9)), slim, 1.6 - 0.4 * grown);
+        const wide = thin + Math.max(0, SKULL - thin) * smooth((30 - left) / 20) * smooth((left + 6) / 14) * grown;
         bones.array[i * 3].set(...spine[i].toArray(), wide / THROAT);
         const side = sides[i];
         const up = ways[i].clone().cross(side);
@@ -225,6 +240,7 @@ export function createNeck({ materials, chart, part, strands, shapes, high }) {
         bones.array[i * 3 + 1].set(up.x, up.y, up.z, 0);
       }
       reach.array[0] = long;
+      apart = grown;
       reach.array[1] = loose;
       const share = Math.min(1, long / loose / LONGEST);
       fuzz.instanceCount = Math.ceil(total * share);

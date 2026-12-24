@@ -39,7 +39,8 @@ export function createHerd({ scene, everything, materials }) {
   }
   const matrices = uniformArray(movers.map(() => new THREE.Matrix4()), 'mat4');
   const turns = uniformArray(movers.map(() => new THREE.Matrix4()), 'mat4');
-  const own = materials.posed({ matrices, turns, of: attribute('joint', 'float') });
+  const free = uniformArray(movers.map(() => 0), 'float');
+  const own = materials.posed({ matrices, turns, free, of: attribute('joint', 'float') });
 
   const meshes = [];
   const add = (geometry, material, like) => {
@@ -94,6 +95,8 @@ export function createHerd({ scene, everything, materials }) {
   const steep = new THREE.Matrix3();
   return {
     meshes,
+    /** Takes the shadow of the body off the lower back of a piece. `much` runs from 0 to 1. */
+    free(node, much) { free.array[movers.indexOf(node)] = much; },
     /** Takes the places of all pieces from the scene. `shown` says whether a node can be seen. */
     follow(shown) {
       movers.forEach((node, i) => {

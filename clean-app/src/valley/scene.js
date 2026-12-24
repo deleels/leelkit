@@ -873,12 +873,15 @@ async function makeValley({ canvas, stage, card, stitches: preparing, pictures: 
     to.set(3, 0, -2).applyQuaternion(g.quaternion).add(g.position);
     // It bends like a hose: it leaves the body forwards and comes into the head from behind and below.
     const long = from.distanceTo(to);
-    out.subVectors(to, from).normalize().multiplyScalar(0.55);
-    out.x += 0.7 + 0.6 * back + 0.5 * dips;
-    out.multiplyScalar(Math.min(long * 0.4, 46) * (1 + 0.9 * back)).add(from);
+    // A long neck comes forwards out of the chest before it turns up, so its rows do not fold.
+    const swan = ease((long - 50) / 60) * (1 - back);
+    out.subVectors(to, from).normalize().multiplyScalar(0.55 - 0.4 * swan);
+    out.x += 0.7 + 0.6 * back + 0.5 * dips + 0.3 * swan;
+    out.multiplyScalar(Math.min(long * 0.4, 46 + 8 * swan) * (1 + 0.9 * back)).add(from);
     out.y -= 34 * back;
     into.set(-1, 0, -0.7 + 0.6 * back).normalize().applyQuaternion(g.quaternion).multiplyScalar(Math.min(long * 0.4, 62) * (1 + 0.5 * back)).add(to);
     neck.lay(ends, { hard: ease((far - 90) / 170), crown: spotted.set(0, 0, 1).applyQuaternion(g.quaternion), dt });
+    herd.free(g, neck.apart());
   }
   function grow(age) {
     for (const one of jelly.things.values()) {
