@@ -3,7 +3,6 @@ import { FileUp } from 'lucide-react';
 
 export interface FileDropProps {
   title: string;
-  hint?: string;
   chooseLabel: string;
   inputLabel?: string;
   accept?: string;
@@ -18,7 +17,7 @@ export interface FileDropProps {
  * The start of every tool that needs a file. While it shows, tokens.css hides the options that
  * follow it, because they do nothing without a file.
  */
-export function FileDrop({ title, hint, chooseLabel, inputLabel, accept, multiple = false, disabled, onFiles, samples = [] }: FileDropProps) {
+export function FileDrop({ title, chooseLabel, inputLabel, accept, multiple = false, disabled, onFiles, samples = [] }: FileDropProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [dragOver, setDragOver] = useState(false);
   const take = (list: FileList | null) => {
@@ -55,10 +54,7 @@ export function FileDrop({ title, hint, chooseLabel, inputLabel, accept, multipl
         }}
       />
       <FileUp className="w-9 h-9" strokeWidth={1.5} aria-hidden="true" />
-      <div className="space-y-1">
-        <p className="jk-drop-title">{title}</p>
-        {hint && <p className="text-[0.8125rem] text-[var(--ink-muted)]">{hint}</p>}
-      </div>
+      <p className="jk-drop-title">{title}</p>
       <div className="flex flex-wrap items-center justify-center gap-2">
         <button type="button" disabled={disabled} onClick={() => inputRef.current?.click()} className="jk-btn-ink">
           {chooseLabel}

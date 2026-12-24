@@ -2,7 +2,7 @@
 // fixed at its foot, and it can lean, twist and stretch. A press dents only what was pressed, and a pull turns it in
 // depth. A press on the ground sends a shake outwards, and each thing swings when the shake reaches it.
 import * as THREE from 'three/webgpu';
-import { cos, exp, float, int, sin, smoothstep, step, uniform, uniformArray, vec2, vec3 } from 'three/tsl';
+import { cos, exp, float, int, mix, sin, smoothstep, step, uniform, uniformArray, vec2, vec3 } from 'three/tsl';
 
 /** A weight on a spring. `speed` is how fast it swings, `damping` how soon it settles. */
 export function spring(speed, damping) {
@@ -61,15 +61,17 @@ export function createJelly({ eyeHeight }) {
    * Leans, twists and stretches a point of thing `id`. `foot` is where it is fixed, with 1 / its height in w, and
    * `slope` is the way its surface faces. Returns the new place and how much brighter the turn makes it.
    */
-  function shape(point, id, foot, slope) {
+  function shape(point, id, foot, slope, turns = float(1)) {
     const s = soft.element(int(id.max(0).add(0.5)));
     const q = point.sub(foot.xyz);
     const h = q.y.mul(foot.w).clamp(0, 1.25);
-    const turned = s.z.mul(h);
+    const turned = s.z.mul(h).mul(turns);
     const [c, k] = [cos(turned), sin(turned)];
     const tall = s.w.add(1);
     // What gets longer gets thinner. Something that is still growing is small all round.
-    const wide = float(1).div(tall.max(0.5).sqrt()).min(tall.mul(2.4)).max(0);
+    // Its foot keeps its place and its size, so it never comes off the ground.
+    const thin = float(1).div(tall.max(0.5).sqrt());
+    const wide = mix(mix(float(1), thin, h.mul(3).clamp(0, 1)), thin.min(tall.mul(2.4)).max(0), step(s.w, -0.5));
     const bend = h.mul(h);
     // It bends like a rod. Each slice stays square to the rod, so a round crown stays round when it leans.
     const slant = s.xy.mul(h.mul(2).mul(foot.w));
@@ -85,7 +87,7 @@ export function createJelly({ eyeHeight }) {
     const tip = h.mul(2).mul(foot.w.abs());
     const facing = vec3(slope.x.mul(c).add(slope.z.mul(k)), slope.y.sub(s.x.mul(tip).mul(slope.x)), slope.z.mul(c).sub(slope.x.mul(k)));
     const light = facing.sub(slope).dot(vec3(-0.5, 0.75, 0.42)).mul(0.6);
-    return { place, light };
+    return { place, light, small: s.w.mul(-1).sub(0.5).mul(2).clamp(0, 1) };
   }
 
   /** What every press does to one place on thing `id`. `loose` is 0 where the cloth is sewn down. */
@@ -104,7 +106,9 @@ export function createJelly({ eyeHeight }) {
       // Light comes from above and behind, so the upper side of a dent is dark and the far side of a lifted fold is lit.
       const shade = step(0.5, id).mul(-0.4).add(1);
       light = light.sub(near.mul(shade).mul(q.y.sub(q.z.mul(p.y)).mul(4.6).sub(q.x.mul(1.4)).add(0.75)))
-        .sub(lift.mul(d.y).div(a.w).mul(q.z.mul(3.4).add(q.x.mul(1.4))));
+        .sub(lift.mul(d.y).div(a.w).mul(q.z.mul(3.4).add(q.x.mul(1.4))).mul(step(id, 0.5)))
+        // A hill that is pulled swells towards the viewer, so its upper left side catches the light and the other side is dark.
+        .add(lift.mul(d.z).div(a.w).mul(q.y.mul(2.2).sub(q.x.mul(3.2)).sub(0.4)).mul(step(0.5, id)));
     }
     return { move, light };
   }
@@ -118,15 +122,15 @@ export function createJelly({ eyeHeight }) {
   /** How far the ground has moved at a place. Whatever stands there goes with it. */
   const ride = (world) => bend(world, float(GROUND), rim(world)).move;
   /** The same, worked out here and not on the graphics card */
-  function rideOf(x, y, z) {
+  function rideOf(x, y, z, id = GROUND) {
     const soft01 = (a, b, v) => { const k = Math.max(0, Math.min(1, (v - a) / (b - a))); return k * k * (3 - 2 * k); };
     const f = field.value;
     const [u, v] = [(x / -z - f.x) / (f.y - f.x), (f.z - (y - eyeHeight) / -z) / (f.z - f.w)];
-    const loose = soft01(0.02, 0.16, v) * soft01(1, 0.9, v) * soft01(0, 0.05, u) * soft01(1, 0.95, u);
+    const loose = id !== GROUND ? 1 : soft01(0.02, 0.16, v) * soft01(1, 0.9, v) * soft01(0, 0.05, u) * soft01(1, 0.95, u);
     const out = [0, 0, 0];
     for (let i = 0; i < PRESSES; i++) {
       const [a, d] = [at.array[i], pull.array[i]];
-      if (d.w !== GROUND) continue;
+      if (d.w !== id) continue;
       const q = [(x - a.x) / a.w, (y - a.y) / a.w, (z - a.z) / a.w];
       const far = q[0] ** 2 + q[1] ** 2 + q[2] ** 2;
       const near = Math.exp(-7.7 * far) * push.array[i].w * a.w * loose;
@@ -141,7 +145,7 @@ export function createJelly({ eyeHeight }) {
   const tinted = (light) => light.clamp(0.35, 1.5).pow(vec3(0.75, 1.15, 0.95));
 
   /** Finds a thing by name, or makes it. `tall` is negative for something that hangs. `stiff` things swing less. `cloth` is stretched out, so a pull lifts only the place that is held. */
-  function thing(name, { foot, tall, stiff = 1, speed = 6, cloth = false }) {
+  function thing(name, { foot, tall, stiff = 1, speed = 6, cloth = false, give = 1, turns = 1, leans = false }) {
     let one = things.get(name);
     if (!one) {
       const id = things.size + 1;
@@ -150,15 +154,17 @@ export function createJelly({ eyeHeight }) {
       one = { id, name, x: spring(speed * vary, 0.1), z: spring(speed * vary * 1.1, 0.1), twist: spring(speed * 1.25 * vary, 0.12), long: spring(speed * 1.9 * vary, tall < 0 ? 0.7 : 0.2) };
       things.set(name, one);
     }
-    return Object.assign(one, { foot, tall, stiff, cloth });
+    return Object.assign(one, { foot, tall, stiff, cloth, give, turns, leans });
   }
 
   const kick = (one, x, z, down) => {
-    const size = Math.abs(one.tall) / one.stiff;
+    // Presses in quick succession do not add up.
+    const calm = 1 / (1 + (Math.hypot(one.x.v, one.z.v) / Math.abs(one.tall)) ** 2 * 0.4);
+    const size = (Math.abs(one.tall) / one.stiff) * calm;
     one.x.v += x * size;
     one.z.v += z * size;
-    one.twist.v += x * 1.1 / one.stiff;
-    one.long.v -= down / one.stiff;
+    one.twist.v += (x * 1.1 * calm) / one.stiff;
+    one.long.v -= (down * calm) / one.stiff;
   };
 
   return {
@@ -193,18 +199,35 @@ export function createJelly({ eyeHeight }) {
         const [dx, dy] = [(x - hand.x) / tall, (y - hand.y) / tall];
         // Cloth that is pulled is not pushed in any more.
         slot.deep.to = 0.3 * Math.exp(-(dx * dx + dy * dy) * 30);
-        one.x.to = Math.tanh(dx / high) * 0.3 * tall / one.stiff;
+        one.x.to = Math.tanh(dx / high) * 0.3 * tall * one.give / one.stiff;
         // A pull to the side also turns the thing, so its other side comes round. A pull down brings it nearer.
-        one.twist.to = Math.tanh(dx * 1.6) * 0.42 / Math.sqrt(one.stiff);
+        one.twist.to = Math.tanh(dx * 1.6) * 0.42 * one.turns / Math.sqrt(one.stiff);
         one.z.to = Math.tanh(-dy) * 0.26 * tall / one.stiff;
-        one.long.to = Math.tanh(dy * Math.sign(one.tall) * 1.2) * 0.24 / Math.sqrt(one.stiff);
+        one.long.to = Math.tanh(dy * Math.sign(one.tall) * 1.2) * 0.24 * one.give / Math.sqrt(one.stiff);
         return;
       }
       const [dx, dy] = [(x - hand.x) / size, (y - hand.y) / size];
       slot.x.to = Math.tanh(dx) * 0.3 * size;
       slot.y.to = Math.max(0, Math.tanh(dy)) * 0.34 * size;
       slot.z.to = Math.max(0, Math.tanh(-dy)) * 0.3 * size;
-      if (one) return;
+      if (one) {
+        const far = Math.tanh(Math.hypot(dx, dy) * 0.8) * size;
+        Object.assign(slot.x, { to: Math.tanh(dx) * 0.42 * size });
+        Object.assign(slot.y, { to: Math.tanh(dy) * (dy > 0 ? 0.45 : 0.2) * size });
+        slot.z.to = far * 0.85;
+        slot.deep.to = 0.3 * Math.exp(-(dx * dx + dy * dy) * 8);
+        // The mountain is one stiff cone. It leans and turns as a whole.
+        if (one.leans) {
+          const [over, up] = [(x - hand.x) / one.tall, (y - hand.y) / one.tall];
+          one.x.to = Math.tanh(over) * 0.24 * one.tall;
+          one.z.to = Math.tanh(-up) * 0.2 * one.tall;
+          one.twist.to = Math.tanh(over * 1.4) * 0.6;
+          slot.x.to *= 0.3;
+          slot.y.to *= 0.5;
+          slot.z.to *= 0.35;
+        }
+        return;
+      }
       // Things on the lifted cloth lean away from the fold.
       for (const o of things.values()) {
         if (o.tall < 0 || o.cloth) continue;
@@ -213,6 +236,8 @@ export function createJelly({ eyeHeight }) {
       }
     },
     held: () => hand,
+    /** How far a thing is twisted now, in radians */
+    turned: (one) => (one ? soft.array[one.id].z : 0),
     release() {
       if (!hand) return;
       const { one, slot } = hand;
@@ -249,7 +274,7 @@ export function createJelly({ eyeHeight }) {
         const wind = o.stiff > 2 ? 0 : Math.sin(clock * 0.9 + o.id * 1.7) * 0.012 * Math.abs(o.tall);
         const most = Math.abs(o.tall) * 0.6;
         const grip = hand?.one === o ? 0.35 : 0;
-        soft.array[o.id].set(limit(o.x.step(dt, grip), most) + wind, limit(o.z.step(dt, grip), most), limit(o.twist.step(dt, grip), 0.5), limit(o.long.step(dt, grip), 0.45 + (o.long.x < 0 ? 0.55 : 0)));
+        soft.array[o.id].set(limit(o.x.step(dt, grip), most) + wind, limit(o.z.step(dt, grip), most), limit(o.twist.step(dt, grip), 0.75), limit(o.long.step(dt, grip), 0.45 + (o.long.x < 0 ? 0.55 : 0)));
       }
     }
   };

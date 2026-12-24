@@ -2,8 +2,6 @@ import type { CategoryId, LocaleCode, ParsedRoute } from '../types/tool';
 
 export const NON_EN_LOCALES: readonly LocaleCode[] = ['id'] as const;
 
-export const ALL_LOCALE_CODES: readonly LocaleCode[] = ['en', ...NON_EN_LOCALES] as const;
-
 export const CATEGORY_IDS: readonly CategoryId[] = ['pdf', 'images'] as const;
 
 const CATEGORY_SET = new Set<string>(CATEGORY_IDS);

@@ -319,22 +319,24 @@ export function PdfRenderImagesTool({
                   <div className="flex items-center gap-2 mt-auto pt-1">
                     <button
                       type="button"
+                      aria-label={tx('Download')}
+                      title={tx('Download')}
                       onClick={() => downloadPdfBytes(p.fileName, p.bytes, p.mime)}
                       className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-[0.8125rem] font-semibold bg-[var(--accent)] text-white jk-tactile-sm cursor-pointer"
                       style={{ borderRadius: 'var(--radius-sm)' }}
                     >
-                      <Download className="w-3.5 h-3.5" />
-                      <span>{tx('Download')}</span>
+                      <Download className="w-4 h-4" />
                     </button>
                     {mode === 'screenshot' && (
                       <button
                         type="button"
+                        aria-label={copiedPage === p.pageNumber ? tx('Copied') : tx('Copy')}
+                        title={copiedPage === p.pageNumber ? tx('Copied') : tx('Copy')}
                         onClick={() => void handleCopyImage(p)}
                         className="inline-flex items-center gap-1.5 px-3 py-1.5 text-[0.8125rem] font-semibold bg-[var(--surface-raised)] jk-tactile-sm cursor-pointer"
                         style={{ borderRadius: 'var(--radius-sm)' }}
                       >
-                        {copiedPage === p.pageNumber ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
-                        <span>{copiedPage === p.pageNumber ? tx('Copied') : tx('Copy')}</span>
+                        {copiedPage === p.pageNumber ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
                       </button>
                     )}
                   </div>
@@ -490,12 +492,13 @@ export function PdfExtractImagesTool({
                   </div>
                   <button
                     type="button"
+                    aria-label={tx('Download PNG')}
+                    title={tx('Download PNG')}
                     onClick={() => downloadPdfBytes(img.fileName, img.bytes, 'image/png')}
                     className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-[0.8125rem] font-semibold bg-[var(--accent)] text-white jk-tactile-sm cursor-pointer mt-auto"
                     style={{ borderRadius: 'var(--radius-sm)' }}
                   >
-                    <Download className="w-3.5 h-3.5" />
-                    <span>{tx('Download PNG')}</span>
+                    <Download className="w-4 h-4" />
                   </button>
                 </div>
               ))}

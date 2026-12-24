@@ -15,5 +15,5 @@ Private PDF and image tools that run in the browser. React, Vite, TypeScript, pl
 - Speed on a phone is judged by `phone:report`, not by this laptop.
 - All text on the page is in `src/i18n/locales`, English and Indonesian.
 - Nothing may be sent off the device. The end to end tests fail on any outside request.
-- `src/assets/valley/*.bin` holds the crochet patterns. After a visible change to the valley, take `wide.webp`, `tall.webp` and `sun.webp` again.
+- `studio/valley/*.bin` holds the crochet patterns. After a change to the scenery, the light or `materials.js`, run `node scripts/bake-valley.mjs`. It takes the pictures in `src/assets/valley` again. After any visible change to the valley at rest, also take `wide.webp`, `tall.webp` and `sun.webp` again.
 - The folder `../PDF fo you to test` is the owner's own files. Never commit it.

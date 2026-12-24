@@ -4,6 +4,7 @@ import {
   ArrowRight,
   ArrowUpRight,
   Circle,
+  Eraser,
   Highlighter,
   PenTool,
   Redo2,
@@ -437,12 +438,12 @@ export function PdfOverlayStudioTool({
                 <div className="flex items-center gap-1">
                   <button
                     type="button"
+                    aria-label={tx('Rotate')}
                     title={tx('Rotate page 90° CW')}
                     onClick={rotateCurrentPage}
                     className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium bg-[var(--bg-subtle)] border border-[var(--line-strong)] rounded cursor-pointer"
                   >
-                    <RotateCw className="w-3.5 h-3.5" />
-                    <span>{tx('Rotate')}</span>
+                    <RotateCw className="w-4 h-4" />
                   </button>
                   <button
                     type="button"
@@ -789,10 +790,12 @@ export function PdfOverlayStudioTool({
                 {items.length > 0 && (
                   <button
                     type="button"
+                    aria-label={tx('Clear All')}
+                    title={tx('Clear All')}
                     onClick={() => commitState([])}
                     className="text-[11px] font-medium underline cursor-pointer"
                   >
-                    {tx('Clear All')}
+                    <Eraser className="w-4 h-4" aria-hidden="true" />
                   </button>
                 )}
               </div>

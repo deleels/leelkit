@@ -370,21 +370,23 @@ export function ImageGeometryTool({
           <>
             <button
               type="button"
+              aria-label="-90°"
+              title="-90°"
               onClick={() => setRotateDeg((d) => (d - 90 + 360) % 360)}
               className="inline-flex items-center gap-1 px-2.5 py-1 text-[0.8125rem] font-medium bg-[var(--surface)] jk-tactile-sm cursor-pointer"
               style={{ borderRadius: 'var(--radius-sm)' }}
             >
-              <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>-90°</span>
+              <RotateCcw className="w-4 h-4" aria-hidden="true" />
             </button>
             <button
               type="button"
+              aria-label="+90°"
+              title="+90°"
               onClick={() => setRotateDeg((d) => (d + 90) % 360)}
               className="inline-flex items-center gap-1 px-2.5 py-1 text-[0.8125rem] font-medium bg-[var(--surface)] jk-tactile-sm cursor-pointer"
               style={{ borderRadius: 'var(--radius-sm)' }}
             >
-              <RotateCw className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>+90°</span>
+              <RotateCw className="w-4 h-4" aria-hidden="true" />
             </button>
             <label className="inline-flex items-center gap-1.5 text-xs font-medium">
               <span>{tx('Angle:')} {rotateDeg}°</span>
@@ -404,23 +406,25 @@ export function ImageGeometryTool({
           <>
             <button
               type="button"
+              aria-label={tx('Flip Horizontal')}
+              title={tx('Flip Horizontal')}
               onClick={() => setFlipH((v) => !v)}
               aria-pressed={flipH}
               className={`inline-flex items-center gap-1 px-2.5 py-1 text-[0.8125rem] font-medium jk-tactile-sm cursor-pointer ${ flipH ? 'bg-[var(--accent-soft)] text-[var(--accent-hover)] border-[var(--accent)]' : 'bg-[var(--surface)]' }`}
               style={{ borderRadius: 'var(--radius-sm)' }}
             >
-              <FlipHorizontal className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>{tx('Flip Horizontal')}</span>
+              <FlipHorizontal className="w-4 h-4" aria-hidden="true" />
             </button>
             <button
               type="button"
+              aria-label={tx('Flip Vertical')}
+              title={tx('Flip Vertical')}
               onClick={() => setFlipV((v) => !v)}
               aria-pressed={flipV}
               className={`inline-flex items-center gap-1 px-2.5 py-1 text-[0.8125rem] font-medium jk-tactile-sm cursor-pointer ${ flipV ? 'bg-[var(--accent-soft)] text-[var(--accent-hover)] border-[var(--accent)]' : 'bg-[var(--surface)]' }`}
               style={{ borderRadius: 'var(--radius-sm)' }}
             >
-              <FlipVertical className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>{tx('Flip Vertical')}</span>
+              <FlipVertical className="w-4 h-4" aria-hidden="true" />
             </button>
           </>
         )}

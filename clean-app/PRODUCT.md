@@ -37,7 +37,7 @@ Files never leave the device. The app has no accounts, ads or analytics, works o
 
 ## Brand Commitments
 
-- Name in use: LeelKit. The extension is listed as "LeelKit Offline". Logo files: `public/logo.png`, `public/icon.svg`.
+- Name in use: LeelKit. The extension is listed as "LeelKit Offline". Logo files: `public/logo.png`, `public/icons`.
 - The overhaul replaces the current neo-brutalist look. The old look is evidence of what to move away from, not a base to polish.
 
 ## Evidence on Hand

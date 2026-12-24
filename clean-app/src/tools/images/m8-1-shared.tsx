@@ -306,13 +306,14 @@ export function ImageDropBar({
       />
 
       <button
+        aria-label={tx(uploadLabel) || (multiple ? tx('Add Images') : tx('Choose Image'))}
+        title={tx(uploadLabel) || (multiple ? tx('Add Images') : tx('Choose Image'))}
         type="button"
         onClick={() => inputRef.current?.click()}
         className="inline-flex items-center gap-1.5 px-3 py-1.5 text-[0.8125rem] font-semibold bg-white text-[var(--ink)] jk-tactile-sm cursor-pointer"
         style={{ borderRadius: 'var(--radius-sm)' }}
       >
-        <Upload className="w-3.5 h-3.5" aria-hidden="true" />
-        <span>{tx(uploadLabel) || (multiple ? tx('Add Images') : tx('Choose Image'))}</span>
+        <Upload className="w-4 h-4" aria-hidden="true" />
       </button>
 
       {fileSummary && (

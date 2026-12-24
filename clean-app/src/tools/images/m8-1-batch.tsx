@@ -291,11 +291,13 @@ export function BatchImagePipelineTool({
                 <span>{r.srcDims} → {r.outDims} · {formatSavingsLabel(r.origSize, r.bytes.length)}</span>
                 <button
                   type="button"
+                  aria-label={tx('Download')}
+                  title={tx('Download')}
                   onClick={() => triggerDownloadBytes(r.bytes, r.outputName, r.mime)}
                   className="px-2.5 py-1 bg-[var(--surface)] jk-tactile-sm cursor-pointer font-medium"
                   style={{ borderRadius: 'var(--radius-sm)' }}
                 >
-                  {tx('Download')}
+                  <Download className="w-4 h-4" aria-hidden="true" />
                 </button>
               </div>
             ))}

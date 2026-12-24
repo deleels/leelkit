@@ -57,14 +57,13 @@ export function SettingsPage({
 
   return (
     <>
-      <Scene name="home" title={t('pages.settings.title')} lede={t('pages.settings.subtitle')} />
+      <Scene name="home" title={t('pages.settings.title')} />
       <div className="jk-content" data-narrow>
         {/* Language */}
         <section className="jk-section space-y-3">
           <h2 className="jk-heading">
             {t('pages.settings.languageTitle')}
           </h2>
-          <p className="text-[0.8125rem] text-[var(--ink-muted)]">{t('pages.settings.languageHint')}</p>
           <select
             aria-label={t('pages.settings.languageTitle')}
             value={locale}
@@ -91,10 +90,11 @@ export function SettingsPage({
                 type="button"
                 onClick={() => void handleCacheAll()}
                 disabled={offline.state === 'working'}
+                aria-label={t('pages.settings.offlineBtn')}
+                title={t('pages.settings.offlineBtn')}
                 className="jk-btn-ink"
               >
-                <Download className="w-4 h-4" aria-hidden="true" />
-                <span>{t('pages.settings.offlineBtn')}</span>
+                <Download className="w-5 h-5" aria-hidden="true" />
               </button>
               <span role="status" aria-live="polite" className="text-[0.8125rem]">
                 {offline.state === 'working' && offline.total > 0 &&

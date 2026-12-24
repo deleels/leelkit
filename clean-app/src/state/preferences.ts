@@ -1,26 +1,18 @@
 import { useSyncExternalStore } from 'react';
-import type { LocaleCode, ThemeMode } from '../types/tool';
+import type { LocaleCode } from '../types/tool';
 import { isValidLocale, parseRoutePath } from '../utils/router';
 
 export const STORAGE_KEYS = {
-  theme: 'tb_theme',
   locale: 'tb_locale',
-  sidebarCollapsed: 'tb_sidebar_collapsed',
   favorites: 'tb_favorites',
   recents: 'tb_recents'
 } as const;
 
-export const LOCAL_DB_NAME = 'leelkit-local-db';
-export const LOCAL_DB_VERSION = 1;
-// latexProjects and texCache belong to the removed LaTeX editor. They stay listed so that
-// "Clear all local data" also deletes what older versions saved.
-export const LOCAL_DB_STORES = ['recentFiles', 'latexProjects', 'texCache'] as const;
+// Older versions kept LaTeX projects and recent files here. "Clear all local data" deletes it.
+const LOCAL_DB_NAME = 'leelkit-local-db';
 
 export interface PreferencesSnapshot {
-  theme: ThemeMode;
-  resolvedTheme: 'light' | 'dark';
   locale: LocaleCode;
-  sidebarCollapsed: boolean;
 }
 
 const listeners = new Set<() => void>();
@@ -43,27 +35,6 @@ function safeStorageSet(key: string, value: string): void {
   }
 }
 
-export function getSystemPrefersDark(): boolean {
-  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
-    return false;
-  }
-  return window.matchMedia('(prefers-color-scheme: dark)').matches;
-}
-
-// The design has a light theme only. A saved 'dark' or 'system' choice from an
-// earlier version still resolves to light.
-export function resolveTheme(_mode: ThemeMode): 'light' | 'dark' {
-  return 'light';
-}
-
-export function getTheme(): ThemeMode {
-  const saved = safeStorageGet(STORAGE_KEYS.theme);
-  if (saved === 'light' || saved === 'dark' || saved === 'system') {
-    return saved;
-  }
-  return 'light';
-}
-
 export function getSavedLocale(): LocaleCode {
   const saved = safeStorageGet(STORAGE_KEYS.locale);
   if (isValidLocale(saved)) {
@@ -76,18 +47,8 @@ export function getSavedLocale(): LocaleCode {
   return 'en';
 }
 
-export function getSidebarCollapsed(): boolean {
-  return safeStorageGet(STORAGE_KEYS.sidebarCollapsed) === '1';
-}
-
 function buildSnapshot(): PreferencesSnapshot {
-  const theme = getTheme();
-  return {
-    theme,
-    resolvedTheme: resolveTheme(theme),
-    locale: getSavedLocale(),
-    sidebarCollapsed: getSidebarCollapsed()
-  };
+  return { locale: getSavedLocale() };
 }
 
 let cachedSnapshot: PreferencesSnapshot = buildSnapshot();
@@ -99,12 +60,11 @@ function notifyListeners(): void {
   }
 }
 
-export function applyThemeToDom(mode: ThemeMode): 'light' | 'dark' {
-  const resolved = resolveTheme(mode);
+// The design has a light theme only.
+function applyThemeToDom(): void {
   if (typeof document !== 'undefined') {
-    document.documentElement.dataset.theme = resolved;
+    document.documentElement.dataset.theme = 'light';
   }
-  return resolved;
 }
 
 export function applyLocaleToDom(locale: LocaleCode): void {
@@ -114,35 +74,14 @@ export function applyLocaleToDom(locale: LocaleCode): void {
   }
 }
 
-export function setTheme(mode: ThemeMode): void {
-  safeStorageSet(STORAGE_KEYS.theme, mode);
-  applyThemeToDom(mode);
-  notifyListeners();
-}
-
-export function toggleLightDarkTheme(): ThemeMode {
-  const currentResolved = resolveTheme(getTheme());
-  const next: ThemeMode = currentResolved === 'dark' ? 'light' : 'dark';
-  setTheme(next);
-  return next;
-}
-
 export function setSavedLocale(locale: LocaleCode): void {
   safeStorageSet(STORAGE_KEYS.locale, locale);
   applyLocaleToDom(locale);
   notifyListeners();
 }
 
-export function setSidebarCollapsed(collapsed: boolean): void {
-  safeStorageSet(STORAGE_KEYS.sidebarCollapsed, collapsed ? '1' : '0');
-  notifyListeners();
-}
-
-let mediaBound = false;
-
 export function bootPreferences(): PreferencesSnapshot {
-  const theme = getTheme();
-  applyThemeToDom(theme);
+  applyThemeToDom();
 
   let initialLocale = getSavedLocale();
   if (typeof window !== 'undefined') {
@@ -157,17 +96,6 @@ export function bootPreferences(): PreferencesSnapshot {
     }
   }
   applyLocaleToDom(initialLocale);
-
-  if (!mediaBound && typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
-    mediaBound = true;
-    const mq = window.matchMedia('(prefers-color-scheme: dark)');
-    mq.addEventListener?.('change', () => {
-      if (getTheme() === 'system') {
-        applyThemeToDom('system');
-        notifyListeners();
-      }
-    });
-  }
 
   cachedSnapshot = buildSnapshot();
   return cachedSnapshot;
@@ -184,25 +112,6 @@ export function getPreferencesSnapshot(): PreferencesSnapshot {
 
 export function usePreferences(): PreferencesSnapshot {
   return useSyncExternalStore(subscribePreferences, getPreferencesSnapshot, getPreferencesSnapshot);
-}
-
-export function openLocalDb(): Promise<IDBDatabase | null> {
-  if (typeof indexedDB === 'undefined') {
-    return Promise.resolve(null);
-  }
-  return new Promise((resolve, reject) => {
-    const req = indexedDB.open(LOCAL_DB_NAME, LOCAL_DB_VERSION);
-    req.onupgradeneeded = () => {
-      const db = req.result;
-      for (const store of LOCAL_DB_STORES) {
-        if (!db.objectStoreNames.contains(store)) {
-          db.createObjectStore(store, { keyPath: 'id' });
-        }
-      }
-    };
-    req.onsuccess = () => resolve(req.result);
-    req.onerror = () => reject(req.error);
-  });
 }
 
 export async function clearAllLocalData(): Promise<void> {
@@ -236,7 +145,7 @@ export async function clearAllLocalData(): Promise<void> {
     });
   }
 
-  applyThemeToDom('light');
+  applyThemeToDom();
   applyLocaleToDom('en');
   notifyListeners();
   if (typeof window !== 'undefined') {

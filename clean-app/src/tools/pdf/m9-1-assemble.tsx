@@ -179,14 +179,15 @@ export function PdfMergeTool({
       {items.length > 0 && (
       <div className="p-4 jk-surface flex flex-wrap items-center gap-2.5">
         <button
+          aria-label={tx('Add PDFs')}
+          title={tx('Add PDFs')}
           type="button"
           onClick={() => inputRef.current?.click()}
           disabled={busy}
           className="inline-flex items-center gap-1.5 px-3 py-1.5 text-[0.8125rem] font-semibold bg-white text-[var(--ink)] jk-tactile-sm cursor-pointer"
           style={{ borderRadius: 'var(--radius-sm)' }}
         >
-          <FilePlus2 className="w-3.5 h-3.5" aria-hidden="true" />
-          <span>{tx('Add PDFs')}</span>
+          <FilePlus2 className="w-4 h-4" aria-hidden="true" />
         </button>
 
         {items.length > 0 && (
@@ -402,13 +403,14 @@ export function PdfSplitTool({
                   {tx('Generated')} {outputs.length} {tx('PDF files')}
                 </span>
                 <button
+                  aria-label={tx('Download All as ZIP')}
+                  title={tx('Download All as ZIP')}
                   type="button"
                   onClick={downloadZip}
                   className="inline-flex items-center gap-1.5 px-3 py-1.5 text-[0.8125rem] font-semibold bg-white text-[var(--ink)] jk-tactile-sm cursor-pointer"
                   style={{ borderRadius: 'var(--radius-sm)' }}
                 >
-                  <Archive className="w-3.5 h-3.5" aria-hidden="true" />
-                  <span>{tx('Download All as ZIP')}</span>
+                  <Archive className="w-4 h-4" aria-hidden="true" />
                 </button>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">

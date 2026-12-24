@@ -44,6 +44,8 @@ function copyExtFilesPlugin(): Plugin {
       fs.mkdirSync(outDir, { recursive: true });
       fs.copyFileSync(path.join(extDir, 'manifest.json'), path.join(outDir, 'manifest.json'));
       fs.copyFileSync(path.join(extDir, 'background.js'), path.join(outDir, 'background.js'));
+      // The picture for shared links is only for the website.
+      fs.rmSync(path.join(outDir, 'og.png'), { force: true });
     }
   };
 }
@@ -53,6 +55,13 @@ export default defineConfig({
   plugins: [cleanOutDirPlugin(), react(), tailwindcss(), copyExtFilesPlugin()],
   define: {
     __BUILD_TARGET__: JSON.stringify(buildTarget)
+  },
+  resolve: {
+    // The ready-made files of three.js are one block each. Its sources leave out what nothing uses.
+    alias: [
+      { find: /^three\/webgpu$/, replacement: 'three/src/Three.WebGPU.js' },
+      { find: /^three\/tsl$/, replacement: 'three/src/Three.TSL.js' }
+    ]
   },
   worker: {
     format: 'es'

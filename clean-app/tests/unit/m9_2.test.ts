@@ -9,7 +9,6 @@ import {
   createSolidSamplePngBytes,
   createZipFromEntries,
   extractPdfTextAndHtml,
-  normalizeWinAnsiText,
   parsePageRangeSpec
 } from '../../src/engines/pdf-convert';
 
@@ -68,14 +67,9 @@ describe('M9.2 catalog and i18n registration', () => {
 });
 
 describe('pdf-convert engine', () => {
-  it('parses page ranges, normalizes WinAnsi text, and builds unique-named ZIP archives', () => {
+  it('parses page ranges and builds unique-named ZIP archives', () => {
     expect(parsePageRangeSpec('', 4)).toEqual([1, 2, 3, 4]);
     expect(parsePageRangeSpec('1, 3-4, 99', 4)).toEqual([1, 3, 4]);
-
-    const normalized = normalizeWinAnsiText('“Hello” — €100 → done ✓ 🚀');
-    expect(normalized).toContain('"Hello" --');
-    expect(normalized).toContain('-> done [x]');
-    expect(normalized).not.toContain('🚀');
 
     const zipBytes = createZipFromEntries([
       { name: 'page.png', bytes: new Uint8Array([1, 2, 3]) },

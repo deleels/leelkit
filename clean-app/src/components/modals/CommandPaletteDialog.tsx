@@ -160,7 +160,8 @@ export function CommandPaletteDialog({
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close search"
+            aria-label={t('dialogs.close')}
+            title={t('dialogs.close')}
             className="jk-icon-btn"
           >
             <X className="w-4 h-4" aria-hidden="true" />

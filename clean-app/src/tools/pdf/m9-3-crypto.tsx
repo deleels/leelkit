@@ -60,6 +60,8 @@ function CopyTextButton({ text, label = 'Copy Summary' }: { text: string; label?
   return (
     <button
       type="button"
+      aria-label={copied ? tx('Copied') : tx(label)}
+      title={copied ? tx('Copied') : tx(label)}
       onClick={() => {
         void navigator.clipboard?.writeText(text).then(() => {
           setCopied(true);
@@ -69,8 +71,7 @@ function CopyTextButton({ text, label = 'Copy Summary' }: { text: string; label?
       className="inline-flex items-center gap-1.5 px-3 py-1.5 text-[0.8125rem] font-medium bg-white text-[var(--ink)] jk-tactile-sm cursor-pointer"
       style={SM}
     >
-      {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
-      <span>{copied ? tx('Copied') : tx(label)}</span>
+      {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
     </button>
   );
 }

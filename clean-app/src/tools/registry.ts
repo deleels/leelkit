@@ -11,13 +11,9 @@ import { getModeMeta, getToolMeta } from '../i18n';
 import { PRESETS, TOOL_GROUPS, groupSlugOf, modesOf } from './groups';
 
 export const CATEGORY_METAS: readonly CategoryMeta[] = [
-  { id: 'pdf', accent: '#ffa3a3', accentVar: 'var(--cat-pdf)', order: 1 },
-  { id: 'images', accent: '#8fd3ff', accentVar: 'var(--cat-images)', order: 2 }
+  { id: 'pdf' },
+  { id: 'images' }
 ] as const;
-
-const CATEGORY_MAP = new Map<CategoryId, CategoryMeta>(
-  CATEGORY_METAS.map((meta) => [meta.id, meta])
-);
 
 // Every registered slug, grouped or not. A grouped slug is a "mode" of the tool that holds it.
 const modeMap = new Map<string, ToolDefinition>();
@@ -30,10 +26,6 @@ interface Catalog {
 }
 
 let catalogCache: Catalog | null = null;
-
-export function getCategoryMeta(id: CategoryId): CategoryMeta {
-  return CATEGORY_MAP.get(id) ?? CATEGORY_METAS[0];
-}
 
 export function registerToolBatch(tools: readonly ToolDefinition[]): void {
   for (const tool of tools) {
@@ -280,23 +272,4 @@ export function searchToolHits(query: string, limit = 40): ToolSearchHit[] {
 
   scored.sort((a, b) => b.score - a.score || a.tool.slug.localeCompare(b.tool.slug));
   return scored.slice(0, limit).map(({ tool, mode }) => ({ tool, mode }));
-}
-
-export function searchTools(query: string, limit = 40): ToolDefinition[] {
-  return searchToolHits(query, limit).map((hit) => hit.tool);
-}
-
-// Tool batch loaders (M3.1–M10.2 register into this registry via registerToolBatch)
-export type BatchLoader = () => Promise<void>;
-const batchLoaders: BatchLoader[] = [];
-
-export function registerLazyBatchLoader(loader: BatchLoader): void {
-  batchLoaders.push(loader);
-}
-
-let batchesLoaded = false;
-export async function ensureAllBatchesRegistered(): Promise<void> {
-  if (batchesLoaded) return;
-  batchesLoaded = true;
-  await Promise.all(batchLoaders.map((load) => load().catch(() => undefined)));
 }

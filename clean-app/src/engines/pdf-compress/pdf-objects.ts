@@ -91,7 +91,6 @@ export function hasPredictor(dict: PDFDict, doc: PDFDocument): boolean {
 // Serializer
 // ---------------------------------------------------------------------------
 
-const enc = new TextEncoder();
 
 /** Formats a number with the fewest characters that parse to the same value. */
 export function formatNumber(value: number): string {
@@ -150,8 +149,6 @@ export function toBytes(s: string): Uint8Array {
   for (let i = 0; i < s.length; i++) out[i] = s.charCodeAt(i) & 0xff;
   return out;
 }
-
-export { enc as utf8Encoder };
 
 /** Returns the encoded stream bytes of any pdf-lib stream object. */
 export function streamData(stream: PDFStream): Uint8Array {

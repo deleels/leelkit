@@ -98,22 +98,24 @@ function PdfTextHtmlTool({
           result && (
             <>
               <button
+                aria-label={copied ? tx('Copied') : mode === 'html' ? tx('Copy HTML') : tx('Copy Text')}
+                title={copied ? tx('Copied') : mode === 'html' ? tx('Copy HTML') : tx('Copy Text')}
                 type="button"
                 onClick={() => void handleCopy()}
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 text-[0.8125rem] font-semibold bg-white text-[var(--ink)] jk-tactile-sm cursor-pointer"
                 style={{ borderRadius: 'var(--radius-sm)' }}
               >
-                {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
-                <span>{copied ? tx('Copied') : mode === 'html' ? tx('Copy HTML') : tx('Copy Text')}</span>
+                {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
               </button>
               <button
+                aria-label={mode === 'html' ? tx('Download .html') : tx('Download .txt')}
+                title={mode === 'html' ? tx('Download .html') : tx('Download .txt')}
                 type="button"
                 onClick={handleDownload}
                 className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-[0.8125rem] font-semibold bg-[var(--accent)] text-white jk-tactile-sm cursor-pointer"
                 style={{ borderRadius: 'var(--radius-sm)' }}
               >
-                <Download className="w-3.5 h-3.5" />
-                <span>{mode === 'html' ? tx('Download .html') : tx('Download .txt')}</span>
+                <Download className="w-4 h-4" />
               </button>
             </>
           )
