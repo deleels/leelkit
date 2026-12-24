@@ -15,9 +15,11 @@ export function keepStill(): boolean {
   return prefersStill() || nav.connection?.saveData === true || (nav.deviceMemory ?? 8) < 4;
 }
 
-/** Loads the scene, and beside it all it is made of. */
+/** Loads the scene, and beside it all it is made of. `release` turns the graphics device off, also if it is still on its way. */
 export const take = (tall: boolean, signal: AbortSignal) => {
-  const engine = import('./scene.js');
+  const left = new Promise<never>((_, reject) => signal.addEventListener('abort', () => reject(signal.reason), { once: true }));
+  const engine = Promise.race([import('./scene.js'), left]);
   engine.catch(() => undefined);
-  return { engine, ...gather(filesOf(tall ? 'tall' : 'wide'), signal) };
+  const parts = gather(filesOf(tall ? 'tall' : 'wide'), signal);
+  return { engine, parts, release: () => parts.card.then((device) => device?.destroy()) };
 };
