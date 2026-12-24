@@ -5,7 +5,7 @@ import { useT } from '../i18n';
 import { isTall, keepStill, take } from './fetch';
 import { angle, arrived, dismiss, explain, follow, isLoading, settle, TURNING } from './loader';
 import type { Valley as Engine } from './scene';
-import { sunPlace } from './view';
+import { arrival } from './view';
 
 /** Where the page starts on the screen. Going to full screen moves it. A page that is zoomed in does not know. */
 function pageOnScreen(): [number, number] {
@@ -99,17 +99,19 @@ export function Valley({ hidden = false, remakes = 0, explore: playing = false }
       valley?.resize([before.left - after.left, before.top - after.top]);
     };
 
-    // Where the sun of the valley is in the window
+    // Where the sun of the valley is in the window when the loading screen goes
     const sun = () => {
       const picture = box.getBoundingClientRect();
       const { left, top, width, height } = picture;
-      const place = sunPlace({ width, height, ...covered(picture), tall });
+      const { sun: place } = arrival({ width, height, ...covered(picture), tall });
       return { x: left + place.x, y: top + place.y, size: place.size };
     };
 
     const begin = async () => {
       try {
-        if (isLoading()) settle(sun());
+        // Where the sun of the loading screen was sent. The text above the valley can still change its height.
+        let sent = sun();
+        if (isLoading()) settle(sent);
         const { engine: made, parts, release } = take(tall, leaving.signal);
         const making = made.then(({ createValley }) => createValley({
           canvas, stage, tall, aimAt, onMove, onSlow: giveUp, onVisit: setVisited, signal: leaving.signal, ...parts
@@ -120,18 +122,20 @@ export function Valley({ hidden = false, remakes = 0, explore: playing = false }
         if (leaving.signal.aborted) return;
         engine.current = valley;
         valley.explore(exploring.current);
-        const before = sun();
         // The first frames are drawn out of sight, until they come on time.
         valley.hold(true);
         await valley.settled();
         await arrived();
         if (leaving.signal.aborted) return;
-        if (isLoading()) {
+        for (let i = 0; i < 4 && isLoading(); i++) {
           const now = sun();
-          if (Math.hypot(now.x - before.x, now.y - before.y) > 1) {
-            settle(now);
-            await arrived();
-          }
+          if (Math.hypot(now.x - sent.x, now.y - sent.y, now.size - sent.size) < 0.5) break;
+          sent = now;
+          settle(now);
+          await arrived();
+        }
+        if (leaving.signal.aborted) return;
+        if (isLoading()) {
           canvas.style.transition = 'none';
           canvas.style.opacity = '1';
           // The canvas shows the same sky and the same sun, so the loading screen can go without being missed.

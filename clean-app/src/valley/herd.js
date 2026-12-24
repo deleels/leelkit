@@ -4,6 +4,21 @@ import * as THREE from 'three/webgpu';
 import { attribute, uniformArray } from 'three/tsl';
 
 const NOTHING = new THREE.Matrix4().makeScale(0, 0, 0);
+/** Mixes the order, so the first part of the hairs is a thinner coat all over. Always the same way. */
+function shuffle(geometry, names, count) {
+  let seed = 7;
+  const order = Uint32Array.from({ length: count }, (_, i) => i);
+  for (let i = count - 1; i > 0; i--) {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+    const j = seed % (i + 1);
+    [order[i], order[j]] = [order[j], order[i]];
+  }
+  for (const name of names) {
+    const { array, itemSize } = geometry.attributes[name];
+    const was = array.slice();
+    order.forEach((from, to) => { for (let k = 0; k < itemSize; k++) array[to * itemSize + k] = was[from * itemSize + k]; });
+  }
+}
 const copyOf = (list, size) => {
   const all = new Float32Array(list.reduce((n, { array }) => n + array.length, 0));
   let at = 0;
@@ -19,8 +34,9 @@ const copyOf = (list, size) => {
  * @param scene       where the new meshes go
  * @param everything  the meshes of the animals. The new ones take their place in it.
  * @param materials   gives the materials for pieces that share a mesh
+ * @param simple      if given, [detailed, simple]: the shape of a stitch, and the one to draw in its place
  */
-export function createHerd({ scene, everything, materials }) {
+export function createHerd({ scene, everything, materials, simple = [] }) {
   const movers = []; // the node that carries each piece
   const numberOf = (node) => {
     const at = movers.indexOf(node);
@@ -31,7 +47,7 @@ export function createHerd({ scene, everything, materials }) {
   for (const mesh of everything) {
     const { attributes, isInstancedBufferGeometry } = mesh.geometry;
     if (isInstancedBufferGeometry) {
-      const shape = attributes.position;
+      const shape = attributes.position === simple[0]?.position ? simple[1].position : attributes.position;
       if (!groups.has(shape)) groups.set(shape, []);
       groups.get(shape).push({ mesh, piece: numberOf(mesh.parent) });
     } else if (attributes.aM) kinds.fabric.push({ mesh, piece: numberOf(mesh.parent) });
@@ -43,6 +59,7 @@ export function createHerd({ scene, everything, materials }) {
   const own = materials.posed({ matrices, turns, free, of: attribute('joint', 'float') });
 
   const meshes = [];
+  let coat = null;
   const add = (geometry, material, like) => {
     const mesh = new THREE.Mesh(geometry, material);
     Object.assign(mesh, { frustumCulled: false, castShadow: like.castShadow, receiveShadow: like.receiveShadow, renderOrder: like.renderOrder });
@@ -74,7 +91,7 @@ export function createHerd({ scene, everything, materials }) {
     const [{ mesh: first }] = list;
     const g = new THREE.InstancedBufferGeometry();
     g.setAttribute('position', shape);
-    g.setIndex(first.geometry.index);
+    g.setIndex(shape === simple[1]?.position ? simple[1].index : first.geometry.index);
     for (const [name, { itemSize }] of Object.entries(first.geometry.attributes)) {
       if (name !== 'position') g.setAttribute(name, new THREE.InstancedBufferAttribute(copyOf(list.map(({ mesh }) => mesh.geometry.attributes[name]), itemSize), itemSize));
     }
@@ -83,6 +100,10 @@ export function createHerd({ scene, everything, materials }) {
     let from = 0;
     for (const { mesh, piece } of list) joint.fill(piece, from, (from += mesh.geometry.instanceCount));
     g.setAttribute('joint', new THREE.InstancedBufferAttribute(joint, 1));
+    if (g.attributes.hP) {
+      shuffle(g, Object.keys(g.attributes).filter((name) => name !== 'position'), g.instanceCount);
+      coat = { g, all: g.instanceCount };
+    }
     add(g, g.attributes.sP ? own.stitch() : own.fibre(), first);
   }
   const beads = joined(kinds.bead, ['position', 'normal']);
@@ -95,6 +116,8 @@ export function createHerd({ scene, everything, materials }) {
   const steep = new THREE.Matrix3();
   return {
     meshes,
+    /** Draws a part of the hairs, from 0 to 1. */
+    thin(share) { coat.g.instanceCount = Math.round(coat.all * share); },
     /** Takes the shadow of the body off the lower back of a piece. `much` runs from 0 to 1. */
     free(node, much) { free.array[movers.indexOf(node)] = much; },
     /** Takes the places of all pieces from the scene. `shown` says whether a node can be seen. */

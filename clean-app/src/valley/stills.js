@@ -8,7 +8,7 @@ import {
 } from 'three/tsl';
 import { createBalls, SPLASHED, SPLATS, STREAMS } from './balls.js';
 import { COLUMNS, coneOf } from './cone.js';
-import { createDarkroom } from './darkroom.js';
+import { createDarkroom, LIVE_FILM } from './darkroom.js';
 import { GROUND } from './jelly.js';
 import { createSlobber } from './slobber.js';
 
@@ -402,6 +402,7 @@ export function createStills({ renderer, studio, jelly, nets, pictures, everythi
     Object.assign(mesh, { frustumCulled: false, renderOrder: ORDER.herd, name: 'live', visible: false });
     cards.add(mesh);
     let rooms = [];
+    let most = 2;
     const free = (room) => {
       room.shot?.dispose();
       room.to?.dispose();
@@ -410,12 +411,17 @@ export function createStills({ renderer, studio, jelly, nets, pictures, everythi
     const open = (room) => {
       if (room.shot) return;
       // The largest photograph is less than twice as sharp as the page, to save memory.
-      const more = Math.max(1, Math.min(2, Math.sqrt(LIVE / (room.w * room.h))));
+      const more = Math.max(1, Math.min(most, Math.sqrt(LIVE / (room.w * room.h))));
       room.to = album(room.w, room.h);
-      room.shot = store(room.w * more, room.h * more, { samples: 4, type: THREE.HalfFloatType });
+      room.shot = store(room.w * more, room.h * more, LIVE_FILM);
     };
     return {
       mesh, print,
+      /** Photographs are up to `times` as sharp as the page. */
+      sharpen(times) {
+        most = times;
+        rooms.forEach(free);
+      },
       /** Makes room for photographs of these sizes, small ones first, in pixels of the page. */
       fit(sizes) {
         const old = rooms;

@@ -18,10 +18,17 @@ export function fitView({ width, height, top, bottom, tall }) {
   return { side: width / 2 / zoom, top: horizon / zoom - HILL_LINE, bottom: (height - horizon) / zoom + HILL_LINE };
 }
 
-/** The middle of the sun and the width of a square picture of it, in pixels of the picture on the page. */
-export function sunPlace(page) {
+/**
+ * How the valley is seen when the loading screen goes: its sun is in the middle of the page. In the tall valley the sun is
+ * beside the middle, so the view starts a little to the side, and close enough that no edge of the pictures shows. All in
+ * pixels of the picture on the page: the size of one unit of the view, the middle, the eye level, and the sun.
+ */
+export function arrival(page) {
+  const { width, tall } = page;
   const view = fitView(page);
-  const { x, y, size } = SUN[page.tall ? 'tall' : 'wide'];
-  const zoom = page.width / 2 / view.side;
-  return { x: (x + view.side) * zoom, y: (view.top - y) * zoom, size: size * zoom };
+  const { x, y, size } = SUN[tall ? 'tall' : 'wide'];
+  const rest = width / 2 / view.side;
+  const pixels = Math.max(rest, width / 2 / (widest(tall) - Math.abs(x)));
+  const sun = { x: width / 2, y: (view.top - y) * rest, size: size * pixels };
+  return { pixels, x: width / 2 - x * pixels, y: sun.y + y * pixels, sun };
 }

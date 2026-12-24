@@ -32,9 +32,10 @@ const HEAD = 18.6; // a little less than half the width of the back of the head,
  * @param part       (name) => the number of a yarn
  * @param high       the height of a row of the body, in mm
  * @param shapes     { stitch, fibre } the shape of one stitch and of one hair
+ * @param woolly     the share of the hairs to draw, from 0 to 1
  * @param strands    { long: [], bright: [] } how long the fuzz on the body is, and its brightness
  */
-export function createNeck({ materials, chart, part, strands, shapes, high }) {
+export function createNeck({ materials, chart, part, strands, shapes, high, woolly = 1 }) {
   const bones = uniformArray(Array.from({ length: (BONES + 1) * 3 }, () => new THREE.Vector4(0, 0, 0, 1)), 'vec4');
   const reach = uniformArray([1, 1], 'float'); // how long it is, and how much longer its stitches are
   const at = (s) => {
@@ -130,7 +131,7 @@ export function createNeck({ materials, chart, part, strands, shapes, high }) {
   // As much fuzz as on the body, on the side that can be seen. It is sorted, so a short neck draws only its own.
   const hair = [[], [], [], []];
   const dense = 2.2 * THROAT * Math.PI * 1.24;
-  const total = Math.round(LONGEST * dense);
+  const total = Math.round(LONGEST * dense * woolly);
   for (let k = 0; k < total; k++) {
     const s = ((k + Math.random()) / total) * LONGEST;
     const m = 0.44 + Math.random() * 0.62;

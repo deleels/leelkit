@@ -10,9 +10,10 @@ import { BITES, createMouthful, GROWS, mealAt } from './meal.js';
 import { createNeck, neckRows, SHOULDER } from './neck.js';
 import { ValleyRenderer } from './renderer.js';
 import { createLight, createStitches, EYE_HEIGHT, FIBRE } from './stitches.js';
+import { LIVE_FILM } from './darkroom.js';
 import { createStills, MAKING } from './stills.js';
 import { createTilt } from './tilt.js';
-import { fitView, widest } from './view.js';
+import { arrival, fitView, widest } from './view.js';
 import sunPicture from '../assets/valley/sun.webp';
 
 /** The width of one point of the shadows, in units of 100 mm */
@@ -115,10 +116,12 @@ async function makeValley({ canvas, stage, card, stitches: preparing, pictures: 
     return { long: some.map((i) => Math.hypot(hD.getX(i), hD.getY(i), hD.getZ(i))), bright: some.map((i) => hC.getX(i)) };
   })();
   const headChart = parts.head.find((m) => m.geometry.attributes.aM).geometry.attributes.aM.getW(0);
-  const herd = createHerd({ scene, everything, materials });
+  // A stitch is a few pixels wide on a phone, so a simple one looks the same there and is drawn faster.
+  const handheld = matchMedia('(pointer: coarse)').matches;
+  const herd = createHerd({ scene, everything, materials, simple: handheld ? [shapes.near, shapes.far] : [] });
   const inBird = new Set();
   joints.egret.g.traverse((node) => inBird.add(node));
-  const neck = createNeck({ materials, chart: neckChart, part, strands, shapes: { stitch: shapes.near, fibre: FIBRE }, high: data.charts[bodyChart] });
+  const neck = createNeck({ materials, chart: neckChart, part, strands, shapes: { stitch: handheld ? shapes.far : shapes.near, fibre: FIBRE }, woolly: handheld ? 0.5 : 1, high: data.charts[bodyChart] });
   for (const m of neck.meshes) {
     joints.body.g.add(m);
     everything.push(m);
@@ -230,6 +233,7 @@ async function makeValley({ canvas, stage, card, stitches: preparing, pictures: 
   const lie = Object.fromEntries(['zoom', 'x', 'y', 'cut'].map((k) => [k, glider()]));
   /** The window that the saliva lies on. It keeps its size when the valley gets smaller again. */
   const glass = { wide: 1, high: 1, x: glider(), y: glider(), zoom: glider(1) };
+  let coming = false; // whether the loading screen is about to go, and the sun has to be in the middle
   let moving = false;
   function frameView() {
     const most = widest(tall);
@@ -265,6 +269,10 @@ async function makeValley({ canvas, stage, card, stitches: preparing, pictures: 
     const fitting = fitView({ width: goal.width, height: goal.height, top: goal.over.top, bottom: goal.over.bottom, tall });
     const pixels = goal.width / 2 / fitting.side;
     const want = { zoom: Math.log(pixels), x: goal.left + goal.width / 2, y: goal.top + fitting.top * pixels, cut: goal.cut };
+    if (coming) {
+      const first = arrival({ width: goal.width, height: goal.height, ...goal.over, tall });
+      Object.assign(want, { zoom: Math.log(first.pixels), x: goal.left + first.x, y: goal.top + first.y });
+    }
     const now = [width, height, ratio, dx, dy, ...Object.values(want).map((v) => v.toFixed(2)), goal.whole].join();
     if (now === fitted) return;
     fitted = now;
@@ -272,7 +280,7 @@ async function makeValley({ canvas, stage, card, stitches: preparing, pictures: 
       moving = true;
       for (const [one, by] of [[lie.x, dx], [lie.y, dy], [lie.cut, dy], [glass.x, dx], [glass.y, dy]]) one.shift(by);
       for (const k in want) lie[k].to = want[k];
-      if (!goal.glides) for (const k in want) lie[k].put(want[k]);
+      if (coming || !goal.glides) for (const k in want) lie[k].put(want[k]);
       const least = Math.max(goal.width / glass.wide, goal.whole ? goal.height / glass.high : 0);
       if (goal.whole || glass.zoom.to < least) {
         glass.zoom.to = goal.whole ? least : Math.max(glass.zoom.to, least);
@@ -435,7 +443,7 @@ async function makeValley({ canvas, stage, card, stitches: preparing, pictures: 
     later(() => visit.face.dispose());
     everything.push(...visit.face.meshes);
     for (const m of everything) m.visible = visit.face.meshes.includes(m);
-    const like = new THREE.RenderTarget(8, 8, { samples: 4, type: THREE.HalfFloatType });
+    const like = new THREE.RenderTarget(8, 8, LIVE_FILM);
     renderer.setRenderTarget(like);
     renderer.compileAsync(scene, camera).finally(() => like.dispose());
     renderer.setRenderTarget(null);
@@ -508,6 +516,7 @@ async function makeValley({ canvas, stage, card, stitches: preparing, pictures: 
   const FASTEST = 110; // degrees a second
 
   /** Lowers the sharpness when frames are late, and gives up if that is not enough. */
+  let blurred = null; // how fast it was before the canvas lost sharpness, and whether that is over
   let watchSpeed = (dt) => {
     sample.frames++;
     sample.time += dt;
@@ -516,12 +525,17 @@ async function makeValley({ canvas, stage, card, stitches: preparing, pictures: 
     sample = { frames: 0, time: 0, slow: rate < 48 ? sample.slow + 1 : 0 };
     if (sample.slow < 2) return;
     if (!halved) {
-      halved = true;
+      spare();
       sample.slow = 0;
-    } else if (ratio > 0.75) {
+    } else if (blurred && !blurred.done && rate < blurred.rate * 1.1) {
+      // Fewer pixels did not help, so the page gets its sharpness back.
+      ratio = sharp;
+      blurred.done = true;
+      resize();
+    } else if (ratio > 0.75 && !blurred?.done) {
+      blurred = { rate };
       ratio = Math.max(0.75, ratio - 0.25);
       resize();
-      sample.slow = 0;
     } else if (rate < 18 && sample.slow >= 4) {
       stop();
       onSlow();
@@ -763,6 +777,12 @@ async function makeValley({ canvas, stage, card, stitches: preparing, pictures: 
   /** Lets things come up out of the ground when their turn comes, far ones first. The animals are last. */
   let shaded = 99; // pictures since the shadows were found
   let halved = false;
+  /** Draws the animals with less work: photographs as sharp as the page, half the hairs, and fewer pictures at rest. */
+  function spare() {
+    halved = true;
+    stills.live.sharpen(1);
+    herd.thin(0.5);
+  }
   let flight = null; // where the egret is on its way to the back of the buffalo, in mm from its place there
   let landed = -9;
   let hops = -9; // when the egret last hopped round
@@ -998,12 +1018,13 @@ async function makeValley({ canvas, stage, card, stitches: preparing, pictures: 
   }
   camera.updateProjectionMatrix();
   scene.updateMatrixWorld();
-  const proof = new THREE.RenderTarget(8, 8, { samples: 4, type: THREE.HalfFloatType });
+  const proof = new THREE.RenderTarget(8, 8, LIVE_FILM);
   renderer.setRenderTarget(proof);
   for (const m of everything) m.visible = m !== banks;
   await until(renderer.compileAsync(scene, camera));
   renderer.setRenderTarget(null);
   proof.dispose();
+  if (handheld) spare();
   standOn();
   stretchNeck(0);
   scene.updateMatrixWorld();
@@ -1014,7 +1035,7 @@ async function makeValley({ canvas, stage, card, stitches: preparing, pictures: 
 
   if (import.meta.env.DEV) {
     window.__valley = {
-      draw,
+      draw, herd,
       renderer, stop, start, stills, jelly, eye, joints,
       visit, startVisit, prepareVisit, meal, spin, heading, pulled, played, clouds, hold(on) { held = on; },
       heightAt: heightOf, isWater, view, neck: () => ({ shown: Math.hypot(pulled.x.x, pulled.z.x) > 3 || Math.abs(pulled.look.x) > 3, eats: Math.hypot(meal.at.x, meal.at.z) > 0.05, tightest: neck.tightest(), roll: neck.roll(), ...neck.size() }),
@@ -1061,6 +1082,8 @@ async function makeValley({ canvas, stage, card, stitches: preparing, pictures: 
      */
     arrive({ angle, speed, top, whole, follow }) {
       const { page: paper } = stills;
+      coming = true;
+      resize();
       paper.top.value = top;
       paper.height.value = box.height;
       paper.whole.value = whole;
@@ -1090,6 +1113,10 @@ async function makeValley({ canvas, stage, card, stitches: preparing, pictures: 
       // The sun gives a small jump once the sun of the loading screen is gone.
       if (!on && spin.follow) sunThing.long.v = 0.7;
       if (!on) spin.follow = null;
+      if (!on && coming) {
+        coming = false;
+        resize();
+      }
     },
     /** Takes everything away and crochets it again, stitch by stitch. */
     remake() { begin(); }
