@@ -643,7 +643,7 @@
   "Text": "Teks",
   "Text Box Content": "Isi teks",
   "Text search failed.": "Pencarian teks gagal.",
-  "The images could not be processed.": "Gambar tidak dapat diproses.",
+  "Could not process: {names}.": "Tidak dapat diproses: {names}.",
   "This image could not be compressed.": "Gambar ini tidak dapat dikompres.",
   "Tile Gap (": "Jarak ulangan (",
   "Tile Spacing (": "Jarak ulangan (",

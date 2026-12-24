@@ -1,7 +1,8 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
-import { nodeKernel } from '../../scripts/bench/node-codecs';
+import { nodeKernel, nodeKernelModule } from '../../scripts/bench/node-codecs';
 import { compressRgb } from '../../src/engines/image-compress';
+import { Kernel } from '../../src/engines/pdf-compress/native/kernel';
 import { decodePngWithUpng } from '../../src/engines/image-convert';
 import { nextModes } from '../../src/components/shell/ContinueBar';
 import { getModeDefinition } from '../../src/tools/registry';
@@ -47,6 +48,33 @@ describe('image compression', () => {
     expect(png.format).toBe('png');
     expect(psnr(rgbOf(png.bytes), photo)).toBeGreaterThanOrEqual(39.9);
     expect(compressRgb(k, chart, W, H, 'lossless', 'jpg').format).toBe('jpg');
+  });
+});
+
+describe('a picture of many flat rectangles', () => {
+  const w = 320, h = 220;
+  const rectangles = (seed: number) => {
+    let s = seed * 7919;
+    const random = () => (s = (s * 16807) % 2147483647) / 2147483647;
+    const px = new Uint8Array(w * h * 3);
+    for (let i = 0; i < 3000; i++) {
+      const color = [80 + random() * 160, 90 + random() * 165, random() * 170];
+      const x0 = Math.floor(random() * w), y0 = Math.floor(random() * h);
+      for (let y = y0; y < Math.min(h, y0 + 15); y++) for (let x = x0; x < Math.min(w, x0 + 21); x++) px.set(color, (y * w + x) * 3);
+    }
+    return px;
+  };
+
+  it('compresses as the first job of a new kernel', () => {
+    for (const seed of [1, 2, 5, 6, 7]) for (const level of ['recommended', 'strong'] as const) {
+      const out = compressRgb(new Kernel(nodeKernelModule()), rectangles(seed), w, h, level, 'auto');
+      expect(out.bytes.length, `${seed} ${level}`).toBeGreaterThan(1000);
+    }
+  });
+
+  it('runs without asking the system for environment variables', () => {
+    const calls = WebAssembly.Module.imports(nodeKernelModule()).map((i) => i.name);
+    expect(calls.filter((name) => name.startsWith('environ'))).toEqual([]);
   });
 });
 

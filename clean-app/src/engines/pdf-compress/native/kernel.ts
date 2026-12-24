@@ -51,8 +51,11 @@ export class Kernel {
   constructor(private readonly module: WebAssembly.Module) { this.start(); }
 
   private start(): void {
-    // mozjpeg and the C library name a few system calls. None of them is reached.
-    const wasi = new Proxy({}, { get: () => () => 0 });
+    // A system call that returns 0 without writing its results leaves the C code with random values.
+    const calls: Record<string, (...args: number[]) => number> = {
+      random_get: (ptr, n) => { crypto.getRandomValues(new Uint8Array(this.x.memory.buffer, ptr, n)); return 0; }
+    };
+    const wasi = new Proxy(calls, { get: (own, name: string) => own[name] ?? (() => { throw new Error(`The kernel made the system call ${name}.`); }) });
     this.x = new WebAssembly.Instance(this.module, { wasi_snapshot_preview1: wasi }).exports as unknown as Exports;
     this.x._initialize();
     this.info = this.x.alloc(32) >>> 0;

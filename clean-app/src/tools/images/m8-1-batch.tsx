@@ -62,14 +62,17 @@ export function BatchImagePipelineTool({
     const run = ++latest.current;
     if (items.length === 0) {
       setResults([]);
+      setFailure(null);
       setBusy(false);
       return;
     }
     setBusy(true);
     setFailure(null);
     const out: BatchResultRow[] = [];
-    try {
-      for (const item of items) {
+    const failed: string[] = [];
+    const reasons = new Set<string>();
+    for (const item of items) {
+      try {
         let cropSpec: { x: number; y: number; width: number; height: number } | null = null;
         if (mode === 'crop') {
           if (cropRatio === 'trim10') {
@@ -136,15 +139,16 @@ export function BatchImagePipelineTool({
           bytes: encoded.bytes,
           mime: encoded.mime
         });
+      } catch (err) {
+        if (run !== latest.current) return;
+        failed.push(item.file.name);
+        if (err instanceof Error) reasons.add(err.message);
       }
-      setResults(out);
-      setStatusText(tx('Batch {mode}: processed {length} image(s)', { mode, length: out.length }));
-    } catch (err) {
-      if (run !== latest.current) return;
-      setFailure(err instanceof Error ? err.message : tx('The images could not be processed.'));
-    } finally {
-      if (run === latest.current) setBusy(false);
     }
+    setResults(out);
+    if (failed.length > 0) setFailure([tx('Could not process: {names}.', { names: failed.join(', ') }), ...reasons].join(' '));
+    setStatusText(tx('Batch {mode}: processed {length} image(s)', { mode, length: out.length }));
+    setBusy(false);
   }, [items, mode, format, quality, level, resizeMode, targetW, targetH, scalePct, cropRatio, rotateDeg, flipH, setStatusText]);
 
   useEffect(() => {

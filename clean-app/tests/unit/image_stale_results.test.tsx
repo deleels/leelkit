@@ -2,15 +2,16 @@ import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
-interface Job { name: string; finish: () => Promise<void> }
+interface Job { name: string; finish: () => Promise<void>; fail: () => Promise<void> }
 const jobs: Job[] = [];
 const state = vi.hoisted(() => ({ image: null as unknown, items: [] as unknown[] }));
 
 vi.mock('../../src/engines/image-compress-client', () => ({
-  compressCanvas: (canvas: { name: string }) => new Promise((resolve) => {
+  compressCanvas: (canvas: { name: string }) => new Promise((resolve, reject) => {
     jobs.push({
       name: canvas.name,
-      finish: () => act(async () => resolve({ bytes: new TextEncoder().encode(canvas.name), mime: 'image/webp', actualFormat: 'webp' }))
+      finish: () => act(async () => resolve({ bytes: new TextEncoder().encode(canvas.name), mime: 'image/webp', actualFormat: 'webp' })),
+      fail: () => act(async () => reject(new Error('This image could not be compressed.')))
     });
   })
 }));
@@ -77,4 +78,25 @@ it('ignores an older batch that ends after a newer one, or after Clear', async (
   await show([]);
   await jobs[2].finish();
   expect(box.textContent).not.toContain('late.webp');
+});
+
+it('names each picture that fails in a batch and keeps the other results', async () => {
+  const { BatchImagePipelineTool } = await import('../../src/tools/images/m8-1-batch');
+  const show = (items: unknown[]) => {
+    state.items = items;
+    return act(async () => root.render(<BatchImagePipelineTool mode="compress" />));
+  };
+  await show([picture('one'), picture('bad'), picture('two'), picture('worse')]);
+  await jobs[0].finish();
+  await jobs[1].fail();
+  await jobs[2].finish();
+  await jobs[3].fail();
+  const results = box.querySelector('[data-testid="batch-results"]')?.textContent;
+  expect(results).toContain('one.webp');
+  expect(results).toContain('two.webp');
+  expect(box.querySelector('[role="alert"]')?.textContent).toBe('Could not process: bad.png, worse.png. This image could not be compressed.');
+  expect(box.textContent).toContain('Download ZIP (2)');
+
+  await show([]);
+  expect(box.querySelector('[role="alert"]')).toBeNull();
 });
