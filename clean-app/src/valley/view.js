@@ -5,13 +5,16 @@ export const HILL_LINE = 0.06;
 /** Where the sun is, and its width with all its rays, as shares of the distance */
 const SUN = { wide: { x: 0, y: 0.022, size: 0.3405 }, tall: { x: 0.035, y: 0.04, size: 0.3325 } };
 
+/** How far the pictures reach to each side of the middle, as a share of the distance */
+export const widest = (tall) => 0.5 / (tall ? 1.9 : 0.86);
+
 /** The edges of the view, as shares of the distance. `top` and `bottom` are pixels that other things cover. */
 export function fitView({ width, height, top, bottom, tall }) {
   // The foot of the hills sits between the text and the drop sheet, with most of that space given to the fields.
   const free = Math.max(height * 0.3, height - top - bottom);
   const horizon = top + free * (tall ? 0.33 : 0.42);
   // Wide enough to fill the page, and never so wide that the near end of the fields shows.
-  const zoom = Math.max((tall ? 1.9 : 0.86) * width, 1.5 * free, (height - horizon) / (tall ? 0.75 : 0.62));
+  const zoom = Math.max(width / 2 / widest(tall), 1.5 * free, (height - horizon) / (tall ? 0.75 : 0.62));
   return { side: width / 2 / zoom, top: horizon / zoom - HILL_LINE, bottom: (height - horizon) / zoom + HILL_LINE };
 }
 

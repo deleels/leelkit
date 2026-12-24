@@ -12,11 +12,15 @@ import { ValleyRenderer } from './renderer.js';
 import { createLight, createStitches, EYE_HEIGHT, FIBRE } from './stitches.js';
 import { createStills, MAKING } from './stills.js';
 import { createTilt } from './tilt.js';
-import { fitView } from './view.js';
+import { fitView, widest } from './view.js';
 import sunPicture from '../assets/valley/sun.webp';
 
 /** The width of one point of the shadows, in units of 100 mm */
 const TEXEL = 0.0186;
+/** How fast a change of size goes */
+const GLIDE = 7.5;
+/** When the egret comes flying, in seconds after the start, and how long it takes to the back of the buffalo */
+const FLIGHT = { from: 3.6, long: 2.8 };
 const ease = (x) => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x));
 const pulse = (t, up, hold, down) => ease(t / up) * (1 - ease((t - up - hold) / down));
 
@@ -37,7 +41,10 @@ const frame = () => new Promise((resolve) => {
  * @param stitches  a promise of the stitches of the animals and the nets of the pictures
  * @param pictures  a promise of the pictures the studio made
  * @param tall      true for the upright valley made for phones
- * @param covered   how many pixels at the top and bottom of the canvas other things cover
+ * @param aimAt     gives the place for the picture inside the box of the canvas: `left`, `top`, `width`, `height`, how many
+ *                  pixels at its top and bottom other things cover, its lower edge, whether it `glides` there, and whether
+ *                  it is the `whole` window
+ * @param onMove    called for every frame in which the picture moves to another place
  * @param onSlow    called once if this device cannot keep up
  * @param onVisit   called with true when the buffalo comes to the window and needs all of it, and with false when it leaves
  */
@@ -54,7 +61,7 @@ export async function createValley(options) {
 }
 
 /** `later` takes the steps that give everything back. They run when the visitor leaves, also if that is during the work: `until` stops waiting for it then. */
-async function makeValley({ canvas, stage, card, stitches: preparing, pictures: picturing, tall, covered, onSlow, onVisit = () => {}, signal }, later) {
+async function makeValley({ canvas, stage, card, stitches: preparing, pictures: picturing, tall, aimAt, onMove = () => {}, onSlow, onVisit = () => {}, signal }, later) {
   const left = new Promise((_, reject) => { signal.addEventListener('abort', () => reject(signal.reason), { once: true }); });
   left.catch(() => {});
   const until = async (work) => {
@@ -134,10 +141,10 @@ async function makeValley({ canvas, stage, card, stitches: preparing, pictures: 
   const eye = { x: 0, y: 0 };
   let held = false; // keeps the eye in the middle
   // The edges of the view, as shares of the distance. The horizon is 0.
-  const view = { side: 0.58, top: 0.36, bottom: 0.27 };
+  const view = { side: 0.58, mid: 0, top: 0.36, bottom: 0.27 };
   const edges = () => {
     const [x, y] = [eye.x / FOCUS, eye.y / FOCUS];
-    return { l: -view.side - x, r: view.side - x, t: view.top - y, b: -view.bottom - y };
+    return { l: view.mid - view.side - x, r: view.mid + view.side - x, t: view.top - y, b: -view.bottom - y };
   };
   const camera = new THREE.PerspectiveCamera();
   camera.updateProjectionMatrix = function () {
@@ -200,46 +207,91 @@ async function makeValley({ canvas, stage, card, stitches: preparing, pictures: 
   const sharp = Math.min(window.devicePixelRatio || 1, 1.5); // of the pictures
   let ratio = sharp; // of the canvas, which drops if frames are late
   let box = host.getBoundingClientRect();
-  let page = null; // { width, height, view } what the canvas shows
-  let fitted = '';
-  const glide = { from: null, at: 0 };
-  const SIDES = ['side', 'top', 'bottom'];
-  /** The part of the view that the canvas shows at its next size. It is cut to fill, from the top. */
-  function shownNow(next) {
-    const grow = Math.max(next.width / page.width, next.height / page.height);
-    const [w, h] = [next.width / grow / page.width, next.height / grow / page.height];
-    return { side: view.side * w, top: view.top, bottom: (view.top + view.bottom) * h - view.top };
+  let page = null; // { width, height, pixels } its size, and the size of one unit of the view when it is at rest
+  let [fitted, sized] = ['', ''];
+  /** Moves to `to` in about 1.3 seconds, with a soft start and a soft stop, also when `to` changes on the way. */
+  function glider(x = 0) {
+    const [lead, own] = [spring(GLIDE, 1), spring(GLIDE, 1)];
+    lead.x = lead.to = own.x = own.to = x;
+    return {
+      get x() { return own.x; },
+      get to() { return lead.to; },
+      set to(v) { lead.to = v; },
+      put(v) { for (const one of [lead, own]) Object.assign(one, { x: v, to: v, v: 0 }); },
+      shift(by) { for (const one of [lead, own]) { one.x += by; one.to += by; } },
+      step(dt) { own.to = lead.step(dt); own.step(dt); },
+      rests: (close) => Math.abs(lead.to - own.x) < close && Math.abs(own.v) < close * 10,
+    };
+  }
+  /**
+   * Where the picture lies in the canvas, in pixels of the page: the size of one unit of the view, as a logarithm, the
+   * middle, the horizon, and the lower edge of what shows. Every change of size or place moves these, so nothing jumps.
+   */
+  const lie = Object.fromEntries(['zoom', 'x', 'y', 'cut'].map((k) => [k, glider()]));
+  /** The window that the saliva lies on. It keeps its size when the valley gets smaller again. */
+  const glass = { wide: 1, high: 1, x: glider(), y: glider(), zoom: glider(1) };
+  let moving = false;
+  function frameView() {
+    const most = widest(tall);
+    const k = Math.max(Math.exp(lie.zoom.x), box.width / 2 / most);
+    const x = Math.max(box.width - most * k, Math.min(most * k, lie.x.x));
+    Object.assign(view, { side: box.width / 2 / k, mid: (box.width / 2 - x) / k, top: lie.y.x / k, bottom: (box.height - lie.y.x) / k });
+  }
+  function moveOn(dt) {
+    if (!moving) return;
+    const all = [...Object.values(lie), glass.x, glass.y, glass.zoom];
+    for (const one of all) one.step(dt);
+    if (all.every((one) => one.rests(one === lie.zoom || one === glass.zoom ? 0.0002 : 0.2))) {
+      for (const one of all) one.put(one.to);
+      moving = false;
+    }
+    frameView();
+    onMove({ cut: lie.cut.x, aside: lie.x.x - box.width / 2, moving });
   }
   let drawing = false; // whether the page is drawn already
   // The buffalo comes to lick the window after three pops by tapping.
   const visit = { on: false, from: 0, pops: 0, last: -99, wet: 0, face: null };
   let sample = { frames: 0, time: 0, slow: 0 };
-  /** The pictures reach every edge that a page can show, so a page of another size only looks at another part of them. */
-  function resize() {
+  /**
+   * The pictures reach every edge that a page can show, so a page of another size only looks at another part of them.
+   * `shift` is how far the canvas has moved on the screen. The picture stays where it was, and then moves to its new place.
+   */
+  function resize([dx, dy] = [0, 0]) {
+    const was = box;
     box = host.getBoundingClientRect();
     const { width, height } = box;
-    if (!width || !height) return;
-    if (page && renderer.getPixelRatio() !== ratio) {
-      renderer.setPixelRatio(ratio);
-      renderer.setSize(page.width, page.height, false);
-    }
-    const cover = covered();
-    // The view stays as it is while the buffalo comes to the window.
-    if (visit.on) return;
-    const now = [width, height, cover.top, cover.bottom].map((v) => Math.round(v)).join();
+    if (!width || !height) return void (box = was);
+    const goal = aimAt(box);
+    const fitting = fitView({ width: goal.width, height: goal.height, top: goal.over.top, bottom: goal.over.bottom, tall });
+    const pixels = goal.width / 2 / fitting.side;
+    const want = { zoom: Math.log(pixels), x: goal.left + goal.width / 2, y: goal.top + fitting.top * pixels, cut: goal.cut };
+    const now = [width, height, ratio, dx, dy, ...Object.values(want).map((v) => v.toFixed(2)), goal.whole].join();
     if (now === fitted) return;
     fitted = now;
-    const next = { width, height, view: fitView({ width, height, ...cover, tall }) };
-    if (page) Object.assign(glide, { from: shownNow(next), at: performance.now() / 1000 });
-    else Object.assign(view, next.view);
+    if (page) {
+      moving = true;
+      for (const [one, by] of [[lie.x, dx], [lie.y, dy], [lie.cut, dy], [glass.x, dx], [glass.y, dy]]) one.shift(by);
+      for (const k in want) lie[k].to = want[k];
+      if (!goal.glides) for (const k in want) lie[k].put(want[k]);
+      const least = Math.max(goal.width / glass.wide, goal.whole ? goal.height / glass.high : 0);
+      if (goal.whole || glass.zoom.to < least) {
+        glass.zoom.to = goal.whole ? least : Math.max(glass.zoom.to, least);
+        [glass.x.to, glass.y.to] = [goal.left + (goal.width - glass.wide * glass.zoom.to) / 2, goal.whole ? 0 : glass.y.to];
+      }
+    } else for (const k in want) lie[k].put(want[k]);
+    frameView();
+    const side = goal.width / 2 / pixels;
     for (const c of clouds) {
-      c.goal = hangAt(c, next.view.side) * c.distance;
+      c.goal = hangAt(c, side) * c.distance;
       if (!page) c.x = c.goal;
     }
-    page = next;
-    renderer.setPixelRatio(ratio);
-    renderer.setSize(width, height, false);
-    const dots = (width / 2 / next.view.side) * sharp;
+    page = { width, height, pixels };
+    if (sized !== [width, height, ratio].join()) {
+      sized = [width, height, ratio].join();
+      renderer.setPixelRatio(ratio);
+      renderer.setSize(width, height, false);
+    }
+    const dots = pixels * sharp;
     stills.sharpen(dots);
     const least = (mm) => (mm * scale * dots) / herdAway;
     const [w, h] = [Math.min(width * sharp, least(2 * REACH + 150)), Math.min(height * sharp, least(REACH + 190))];
@@ -388,7 +440,7 @@ async function makeValley({ canvas, stage, card, stitches: preparing, pictures: 
     renderer.compileAsync(scene, camera).finally(() => like.dispose());
     renderer.setRenderTarget(null);
     const { mesh, prepare } = stills.slobber();
-    coverGlass(windowPart());
+    coverGlass();
     prepare();
     mesh.visible = true;
     renderer.compileAsync(stills.cards, camera);
@@ -489,12 +541,8 @@ async function makeValley({ canvas, stage, card, stitches: preparing, pictures: 
     const age = now - worked;
     stills.build.value = age < MAKING ? age : 99;
     stills.backdrop.visible = age < MAKING;
-    if (age < MAKING + 1) grow(age);
-    if (glide.from) {
-      const k = ease((now - glide.at) / 0.7);
-      for (const side of ['side', 'top', 'bottom']) view[side] = glide.from[side] + (page.view[side] - glide.from[side]) * k;
-      if (k === 1) glide.from = null;
-    }
+    if (age < FLIGHT.from + FLIGHT.long + 0.5) grow(age);
+    moveOn(dt);
 
     const idle = now - pointer.at > 4;
     if (visit.on) for (const k of ['x', 'y']) eye[k] *= Math.exp(-dt * 3);
@@ -547,11 +595,12 @@ async function makeValley({ canvas, stage, card, stitches: preparing, pictures: 
     turn('tail', Math.sin(t * 2.1) * 24 * (0.55 + 0.45 * Math.sin(t * 0.4)) + limbs.tail.x);
     // Egret: flaps now and then, or when pressed. It stands on the buffalo, so it goes where that goes.
     const poked = now - played.flap;
-    const flap = Math.max(pulse(poked, 0.35, 1.1, 0.6), pulse((t % 23) - 17, 0.35, 1, 0.6), flying);
+    const flap = Math.max(pulse(poked, 0.35, 1.1, 0.6), pulse((t % 23) - 17, 0.35, 1, 0.6), flight ? 1 : 1 - ease((now - landed) / 0.7));
     const wing = flap * (96 + 44 * Math.sin(t * 13));
     turn('wl', wing);
     turn('wr', -wing);
     turn('ehead', Math.sin(t * 1.3) * 5 - 16 * pulse((t % 7) - 5, 0.25, 0.1, 0.3) + limbs.ehead.x);
+    if (flight) heading.next = t + 2.5;
     if (t > heading.next) {
       heading.next = t + 2.2 + Math.random() * 3.5;
       const step = 35 + Math.random() * 110;
@@ -567,9 +616,9 @@ async function makeValley({ canvas, stage, card, stitches: preparing, pictures: 
     const { g: egg } = joints.egret;
     egg.matrixAutoUpdate = false;
     egg.matrix.makeTranslation(
-      ex - flying * 90, ey,
-      ez + flap * 1.5 + pulse(poked, 0.16, 0.1, 0.4) * 9 + pulse(now - hops, 0.12, 0.02, 0.2) * 4 + flying * 60
-    ).multiply(leaning.set(thin, 0, own.x.x / tallest, 0, 0, thin, -own.z.x / tallest, 0, 0, 0, stretched, 0, 0, 0, 0, 1))
+      ex + (flight?.x ?? 0), ey + (flight?.y ?? 0),
+      ez + (flight?.z ?? 0) + flap * 1.5 + pulse(poked, 0.16, 0.1, 0.4) * 9 + pulse(now - hops, 0.12, 0.02, 0.2) * 4
+    ).multiply(tipped.makeRotationY(flight?.tip ?? 0)).multiply(leaning.set(thin, 0, own.x.x / tallest, 0, 0, thin, -own.z.x / tallest, 0, 0, 0, stretched, 0, 0, 0, 0, 1))
       .multiply(turning.makeRotationZ(((joints.egret.rest.r + looks) * Math.PI) / 180 + own.twist.x));
 
     stills.balls.step(dt, jelly.things.get('volcano'));
@@ -596,7 +645,7 @@ async function makeValley({ canvas, stage, card, stitches: preparing, pictures: 
   }
 
   const rolled = new THREE.Quaternion();
-  const [leaning, turning] = [new THREE.Matrix4(), new THREE.Matrix4()];
+  const [leaning, turning, tipped] = [new THREE.Matrix4(), new THREE.Matrix4(), new THREE.Matrix4()];
   const [planted, hip, straight, bow, twirl] = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3(), new THREE.Quaternion(), new THREE.Quaternion()];
   const home = buffalo.position.clone();
   const LEGS = ['fl', 'fr', 'hl', 'hr'];
@@ -685,8 +734,8 @@ async function makeValley({ canvas, stage, card, stitches: preparing, pictures: 
     if (!grazes && !stands) return void stills.live.rest();
     const chews = mouthful.meshes.filter((blade) => blade.scale.x > 0.01);
     // A slow device gets fewer pictures of an animal at rest, before the page loses any sharpness.
-    const busy = visit.on || limb || pulled.until || Math.hypot(pulled.x.v, pulled.z.v, meal.at.x, meal.at.z) > 0.5 || clock() - worked < MAKING + 2;
-    const dots = (page.width / 2 / page.view.side) * sharp;
+    const busy = visit.on || limb || pulled.until || Math.hypot(pulled.x.v, pulled.z.v, meal.at.x, meal.at.z) > 0.5 || clock() - worked < FLIGHT.from + FLIGHT.long + 1;
+    const dots = page.pixels * sharp;
     if (!moved(dots, [grazes, stands, chews.length].join(), visit.on || chews.length, halved && !busy ? 1.2 : LEAST)) return;
     herd.follow((node) => (inBird.has(node) ? stands : grazes));
     const shown = [...herd.meshes, ...(grazes ? [...neck.meshes, ...chews] : []), ...(visit.on ? visit.face.meshes : [])];
@@ -714,17 +763,15 @@ async function makeValley({ canvas, stage, card, stitches: preparing, pictures: 
   /** Lets things come up out of the ground when their turn comes, far ones first. The animals are last. */
   let shaded = 99; // pictures since the shadows were found
   let halved = false;
-  let flying = 0; // 1 while the egret is still on its way
+  let flight = null; // where the egret is on its way to the back of the buffalo, in mm from its place there
+  let landed = -9;
   let hops = -9; // when the egret last hopped round
   const ends = [0, 1, 2, 3].map(() => new THREE.Vector3());
   const [there, facing, tilted, inBody] = [new THREE.Vector3(), new THREE.Quaternion(), new THREE.Quaternion(), new THREE.Matrix4()];
-  /** The part of the picture that the window shows: its middle, as shares of the distance from the eye, and half its height and width */
+  /** The part of the picture that the canvas shows: its middle, as shares of the distance from the eye, and half its height and width */
   function windowPart() {
     const all = edges();
-    const [w, h] = [box.width / page.width, box.height / page.height];
-    const grow = Math.max(w, h);
-    const [wide, high] = [((all.r - all.l) * w) / grow, ((all.t - all.b) * h) / grow];
-    return { x: (all.l + all.r) / 2, y: all.t - high / 2, wide: wide / 2, high: high / 2 };
+    return { x: (all.l + all.r) / 2, y: (all.t + all.b) / 2, wide: (all.r - all.l) / 2, high: (all.t - all.b) / 2 };
   }
   /** Takes the head from its long neck to the window, step by step as the story goes. */
   function comeCloser() {
@@ -766,7 +813,7 @@ async function makeValley({ canvas, stage, card, stitches: preparing, pictures: 
     const lap = visit.face.show(t, { eye, eyeHeight: EYE_HEIGHT, glass: Math.min(wall, nearest - 0.95), middle: shown, half: shown.high });
     if (visit.open) {
       const slobber = stills.slobber();
-      if (!slobber.mesh.visible) coverGlass(shown);
+      if (!slobber.mesh.visible) coverGlass();
       slobber.drool(lap.drool, lap.string);
       if (now.near > 0.98 && lap.pressed) {
         visit.wet = visit.wet || clock();
@@ -775,20 +822,24 @@ async function makeValley({ canvas, stage, card, stitches: preparing, pictures: 
     }
     if (t > LICK.ends) endVisit();
   }
-  /** The saliva lies on the part of the canvas that the window shows. */
-  function coverGlass(shown) {
-    const all = edges();
-    stills.slobber().over({
-      middle: [(shown.x - all.l) / (all.r - all.l), (all.t - shown.y) / (all.t - all.b)], half: shown.high / (all.t - all.b),
-      aspect: shown.wide / shown.high, canvas: (all.r - all.l) / (all.t - all.b)
-    });
+  /** The saliva lies on the window, as large as it was at the first lick. */
+  function coverGlass() {
+    const slobber = stills.slobber();
+    if (!slobber.mesh.visible) {
+      Object.assign(glass, { wide: box.width, high: box.height });
+      glass.x.put(0);
+      glass.y.put(0);
+      glass.zoom.put(1);
+    }
+    const [w, h] = [glass.wide * glass.zoom.x, glass.high * glass.zoom.x];
+    slobber.over({ middle: [(glass.x.x + w / 2) / box.width, (glass.y.x + h / 2) / box.height], half: h / 2 / box.height, aspect: glass.wide / glass.high, canvas: box.width / box.height });
   }
   /** It stays long after the buffalo has gone home, and sticks to the pointer. */
   function creep(dt) {
     if (!visit.face) return;
     const slobber = stills.slobber();
     if (!slobber.mesh.visible) return void (visit.wet = 0);
-    coverGlass(windowPart());
+    coverGlass();
     slobber.step(dt, !visit.on);
   }
   /** Moves the head to where it is pulled, and lays the neck between it and the body. */
@@ -840,12 +891,31 @@ async function makeValley({ canvas, stage, card, stitches: preparing, pictures: 
       if (one.name === BUFFALO) jelly.shake(one.foot[0], one.foot[2], 0.5);
     }
     const bird = jelly.things.get(EGRET);
-    flying = made.has(bird) && age > 4.5 ? 0 : 1 - ease((age - 3.3) / 1.1);
-    if (age > 3.3 && !made.has(bird)) {
+    const way = (age - FLIGHT.from) / FLIGHT.long;
+    if (way < 0) return;
+    if (!made.has(bird)) {
       made.add(bird);
-      jelly.grow(bird);
+      Object.assign(bird.long, { x: 0, to: 0, v: 0 });
+      Object.assign(heading, { x: 0, to: 0, v: 0 });
     }
-    if (age > MAKING) flying = 0;
+    if (way < 1) flight = flyIn(way);
+    else if (flight) {
+      flight = null;
+      landed = clock();
+      bird.long.v -= 2.6;
+      jelly.things.get(BUFFALO).long.v -= 0.45;
+    }
+  }
+  /** It comes over the left edge of the picture, glides down in a curve, and stands up on its wings before it lands. */
+  function flyIn(way) {
+    const start = Math.min(-150, ((view.mid - view.side - eye.x / herdAway) * herdAway - perch.x) / scale - 50);
+    const s = 1 - (1 - way) ** 1.7;
+    const [a, b, c] = [(1 - s) ** 3, 3 * (1 - s) ** 2 * s, 3 * (1 - s) * s * s];
+    const bob = Math.sin(clock() * 13 - 1.2) * 4 * (1 - s);
+    return {
+      x: a * start + b * start * 0.45 + c * -34, y: a * 30 + b * -24 + c * -8, z: a * 105 + b * 120 + c * 40 + bob,
+      tip: 0.75 * (1 - ease((way - 0.45) / 0.3)) - 0.34 * ease((way - 0.5) / 0.25) * (1 - ease((way - 0.84) / 0.16))
+    };
   }
   function begin() {
     worked = clock();
@@ -961,7 +1031,7 @@ async function makeValley({ canvas, stage, card, stitches: preparing, pictures: 
         Object.assign(pointer, was);
         return hit ? hit.one.name : grass ? 'ground' : 'sky';
       },
-      eating: () => clock() - meal.from < 0.4, arriving: () => clock() - worked < MAKING + 1, api: () => api, clock,
+      eating: () => clock() - meal.from < 0.4, arriving: () => clock() - worked < FLIGHT.from + FLIGHT.long + 1, lies: () => ({ zoom: Math.exp(lie.zoom.x), x: lie.x.x, y: lie.y.x, moving, glass: [glass.x.x, glass.y.x, glass.wide * glass.zoom.x, glass.high * glass.zoom.x] }), api: () => api, clock,
       sharpness(r) { ratio = r; watchSpeed = () => {}; resize(); },
       /** Milliseconds for one frame, with the graphics card emptied before and after. */
       async cost(n = 40) {

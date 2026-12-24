@@ -446,9 +446,29 @@
     transition: opacity 320ms ease;
   }
 
+  /* The text lies over the valley while that grows, and fades there. */
   .jk-scene[data-explore] > .jk-wrap {
+    z-index: 91;
     opacity: 0;
-    transition-duration: 0ms;
+    pointer-events: none;
+    transition-duration: 320ms;
+  }
+
+  .jk-scene[data-explore="closing"] > .jk-wrap {
+    opacity: 1;
+    transition: opacity 500ms ease 420ms;
+  }
+
+  .jk-header {
+    transition: transform 800ms cubic-bezier(0.45, 0, 0.15, 1);
+  }
+
+  html:has(.jk-scene[data-explore]) .jk-header {
+    z-index: 92;
+  }
+
+  html:has(.jk-scene[data-explore="open"]) .jk-header {
+    transform: translateY(-140%);
   }
 
   .jk-scene[data-explore] > .jk-painting {
@@ -461,12 +481,19 @@
     mask: none;
   }
 
+  /* The torn lower edge of the page goes along until it is out of the window. */
+  .jk-scene[data-explore][data-moving] > .jk-painting {
+    -webkit-mask: linear-gradient(#000 0 0) 0 0 / 100% calc(var(--cut) - 28px) no-repeat, var(--torn-wide) calc(50% + var(--aside)) calc(var(--cut) - 30px) / 1200px 30px repeat-x;
+    mask: linear-gradient(#000 0 0) 0 0 / 100% calc(var(--cut) - 28px) no-repeat, var(--torn-wide) calc(50% + var(--aside)) calc(var(--cut) - 30px) / 1200px 30px repeat-x;
+  }
+
   .jk-scene[data-explore] > .jk-valley > img {
     visibility: hidden;
   }
 
   html:has(.jk-scene[data-explore="open"]) {
     overflow: hidden;
+    padding-inline-end: var(--bar, 0);
   }
 
   .jk-play,
