@@ -75,30 +75,30 @@ describe('M11.1 i18n runtime and locale completeness', () => {
   });
 
   it('parses and builds localized routes', () => {
-    expect(parseRoutePath('/id/tools/json-formatter/')).toEqual({
+    expect(parseRoutePath('/id/tools/pdf-merge/')).toEqual({
       kind: 'tool',
-      slug: 'json-formatter',
+      slug: 'pdf-merge',
       locale: 'id'
     });
     expect(parseRoutePath('/id/')).toEqual({ kind: 'home', locale: 'id' });
     expect(parseRoutePath('/id/pdf/')).toEqual({ kind: 'category', category: 'pdf', locale: 'id' });
     // Removed locales are no longer prefixes.
     expect(parseRoutePath('/es/').kind).toBe('not-found');
-    expect(buildRoutePath('/tools/json-formatter/', 'id')).toBe('/id/tools/json-formatter/');
-    expect(buildRoutePath('/id/tools/word-counter/', 'en')).toBe('/tools/word-counter/');
+    expect(buildRoutePath('/tools/pdf-merge/', 'id')).toBe('/id/tools/pdf-merge/');
+    expect(buildRoutePath('/id/tools/image-compress/', 'en')).toBe('/tools/image-compress/');
   });
 
   it('loads the Indonesian bundle and resolves translate() and getToolMeta()', async () => {
     const targetLocales: readonly LocaleCode[] = ['id'];
     const enHome = translate('en', 'nav.home');
-    const enJsonTool = getToolMeta('json-formatter', 'en');
+    const enJsonTool = getToolMeta('pdf-merge', 'en');
 
     for (const loc of targetLocales) {
       await loadLocaleBundle(loc);
       const translatedHome = translate(loc, 'nav.home');
       const countText = translate(loc, 'pages.settings.offlineProgress', { done: 42, total: 50 });
-      const jsonMeta = getToolMeta('json-formatter', loc);
-      const wordMeta = getToolMeta('word-counter', loc);
+      const jsonMeta = getToolMeta('pdf-merge', loc);
+      const wordMeta = getToolMeta('image-compress', loc);
 
       expect(translatedHome.trim().length).toBeGreaterThan(0);
       expect(countText).toContain('42');

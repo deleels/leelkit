@@ -9,7 +9,8 @@ const require = createRequire(import.meta.url);
 const compile = (path: string) => new WebAssembly.Module(readFileSync(path));
 
 let kernel: Kernel | null = null;
-export const nodeKernel = (): Kernel => (kernel ??= new Kernel(compile(`${import.meta.dirname}/../../src/engines/pdf-compress/native/kernel.wasm`)));
+export const nodeKernelModule = () => compile(`${import.meta.dirname}/../../src/engines/pdf-compress/native/kernel.wasm`);
+export const nodeKernel = (): Kernel => (kernel ??= new Kernel(nodeKernelModule()));
 
 export function installNodeCodecs(): void {
   setCodecLoader(async () => ({

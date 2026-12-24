@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowRight, FileUp, Sparkles, X } from 'lucide-react';
+import { ArrowRight, X } from 'lucide-react';
 import type { FileDetectionResult } from '../../types/tool';
 import { useT } from '../../i18n';
 import {
@@ -9,7 +9,8 @@ import {
 } from '../../state/file-handoff';
 import { getAllModeDefinitions, getToolBySlug } from '../../tools/registry';
 import { modeOf } from '../../tools/groups';
-import { CategoryIcon } from '../layout/Icons';
+import { ToolIcon } from '../layout/Icons';
+import { FileDrop } from '../shell/FileDrop';
 
 export interface UniversalFileDialogProps {
   open: boolean;
@@ -100,21 +101,13 @@ export function UniversalFileDialog({
       }}
     >
       <div className="flex flex-col max-h-[82vh]">
-        <div
-          className="flex items-center justify-between gap-3 px-5 py-3.5"
-          style={{
-            backgroundColor: 'var(--accent-primary)',
-            color: '#111111',
-            borderBlockEnd: '1px solid var(--line-strong)'
-          }}
-        >
-          <div className="flex items-center gap-2.5 min-w-0">
-            <Sparkles className="w-5 h-5 shrink-0" aria-hidden="true" />
+        <div className="flex items-start justify-between gap-3 px-5 pt-4">
+          <div className="min-w-0">
             <div className="min-w-0">
-              <h2 className="text-base font-bold tracking-[-0.01em] truncate">
+              <h2 className="text-base font-semibold">
                 {t('dialogs.universalFile.title')}
               </h2>
-              <p className="text-xs font-medium opacity-85 truncate">
+              <p className="text-[0.8125rem] text-[var(--ink-muted)]">
                 {t('dialogs.universalFile.subtitle')}
               </p>
             </div>
@@ -123,7 +116,7 @@ export function UniversalFileDialog({
             type="button"
             onClick={onClose}
             aria-label="Close file router"
-            className="p-1.5 bg-white text-[#111111] border border-[var(--line-strong)] rounded cursor-pointer"
+            className="jk-icon-btn"
           >
             <X className="w-4 h-4" aria-hidden="true" />
           </button>
@@ -151,25 +144,11 @@ export function UniversalFileDialog({
           />
 
           {!file || !detected ? (
-            <div
-              onDragOver={(e) => e.preventDefault()}
-              onDrop={(e) => {
-                e.preventDefault();
-                const dropped = e.dataTransfer.files?.[0];
-                if (dropped) onSelectFile(dropped, 'drop');
-              }}
-              className="p-6 text-center space-y-3 jk-dropzone-striped"
-            >
-              <FileUp className="w-8 h-8 mx-auto" aria-hidden="true" />
-              <p className="text-sm font-bold">{t('dialogs.universalFile.dropPrompt')}</p>
-              <button
-                type="button"
-                onClick={() => inputRef.current?.click()}
-                className="px-4 py-2 text-xs font-extrabold bg-[var(--accent-primary)] text-[#111111] rounded cursor-pointer jk-tactile-sm"
-              >
-                {t('home.chooseFile')}
-              </button>
-            </div>
+            <FileDrop
+              title={t('dialogs.universalFile.dropPrompt')}
+              chooseLabel={t('home.chooseFile')}
+              onFiles={([picked]) => onSelectFile(picked, 'pick')}
+            />
           ) : (
             <>
               <div
@@ -177,9 +156,9 @@ export function UniversalFileDialog({
                 style={{ border: 'var(--border)', borderRadius: 'var(--radius-md)' }}
               >
                 <div className="min-w-0 space-y-1">
-                  <div className="font-bold text-sm truncate">{file.name}</div>
-                  <div className="flex flex-wrap items-center gap-2 font-mono-jk text-xs text-[var(--ink-muted)]">
-                    <span className="jk-pill jk-pill-yellow">
+                  <div className="font-semibold text-sm truncate">{file.name}</div>
+                  <div className="flex flex-wrap items-center gap-2 text-xs text-[var(--ink-muted)]">
+                    <span>
                       {detected.kind.toUpperCase()} · {detected.confidence}
                     </span>
                     <span>{formatBytes(file.size)}</span>
@@ -189,8 +168,7 @@ export function UniversalFileDialog({
                 <button
                   type="button"
                   onClick={() => inputRef.current?.click()}
-                  className="px-3 py-1.5 text-xs font-bold bg-[var(--surface)] jk-tactile-sm cursor-pointer"
-                  style={{ borderRadius: 'var(--radius-sm)' }}
+                  className="jk-btn-glass"
                 >
                   {t('dialogs.universalFile.chooseAnother')}
                 </button>
@@ -198,9 +176,9 @@ export function UniversalFileDialog({
 
               <div className="space-y-2">
                 <div className="text-xs font-semibold text-[var(--ink-muted)]">
-                  {t('dialogs.universalFile.suggestedTools')}
+                  {t(suggestions.length > 0 ? 'dialogs.universalFile.suggestedTools' : 'dialogs.universalFile.noTools')}
                 </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div className="-mx-2.5">
                   {suggestions.map((slug) => {
                     const tool = getToolBySlug(slug);
                     return (
@@ -208,14 +186,11 @@ export function UniversalFileDialog({
                         key={slug}
                         type="button"
                         onClick={() => handleOpenInTool(slug)}
-                        className="flex items-center justify-between gap-2 p-3 text-start bg-[var(--surface)] jk-tactile-sm cursor-pointer"
-                        style={{ borderRadius: 'var(--radius-sm)' }}
+                        className="jk-dialog-row"
                       >
-                        <span className="flex items-center gap-2.5 min-w-0">
-                          {tool && <CategoryIcon category={tool.category} className="w-7 h-7 shrink-0" />}
-                          <span className="text-sm font-semibold">{modeMeta(slug).name}</span>
-                        </span>
-                        <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
+                        {tool && <ToolIcon slug={tool.slug} category={tool.category} />}
+                        <span className="text-sm font-medium">{modeMeta(slug).name}</span>
+                        <ArrowRight className="ms-auto w-4 h-4 shrink-0 text-[var(--ink-muted)]" aria-hidden="true" />
                       </button>
                     );
                   })}

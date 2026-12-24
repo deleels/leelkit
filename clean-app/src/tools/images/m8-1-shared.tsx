@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type DragEvent } from 'react';
-import { Image as ImageIcon, Play, Trash2, Upload } from 'lucide-react';
+import { Image as ImageIcon, Trash2, Upload } from 'lucide-react';
 import {
   decodeImageFileToCanvas,
   formatBytes,
@@ -9,6 +9,8 @@ import {
   readBlobBytes,
   type ImageHeaderInfo
 } from '../../engines/image-convert';
+import { FileDrop } from '../../components/shell/FileDrop';
+import { tx } from '../../i18n/ui';
 
 export const CHECKERBOARD_STYLE: CSSProperties = {
   backgroundColor: '#f4f9fc',
@@ -100,7 +102,7 @@ export function useSingleImageState(
         previewUrl: nextUrl
       });
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to decode image');
+      setError(err instanceof Error ? err.message : tx('Failed to decode image'));
     } finally {
       setLoading(false);
     }
@@ -166,7 +168,7 @@ export function useMultiImageState(
           previewUrl: decoded.canvas.toDataURL('image/png')
         });
       } catch (err) {
-        setError(err instanceof Error ? err.message : `Failed to load ${file.name}`);
+        setError(err instanceof Error ? err.message : tx('Failed to load {name}', { name: file.name }));
       }
     }
     setItems((prev) => [...prev, ...added]);
@@ -262,6 +264,20 @@ export function ImageDropBar({
     }
   };
 
+  if (!fileSummary) {
+    return (
+      <FileDrop
+        title={multiple ? tx('Drop images here') : tx('Drop an image here')}
+        chooseLabel={tx(uploadLabel) || (multiple ? tx('Add Images') : tx('Choose Image'))}
+        inputLabel={tx(uploadLabel) || (multiple ? tx('Choose image files') : tx('Choose image file'))}
+        accept={accept}
+        multiple={multiple}
+        onFiles={onFiles}
+        samples={[{ label: tx(sampleLabel), onClick: onLoadSample }]}
+      />
+    );
+  }
+
   return (
     <div
       onDragOver={(e) => {
@@ -279,7 +295,7 @@ export function ImageDropBar({
         type="file"
         multiple={multiple}
         accept={accept}
-        aria-label={uploadLabel || (multiple ? 'Choose image files' : 'Choose image file')}
+        aria-label={tx(uploadLabel) || (multiple ? tx('Choose image files') : tx('Choose image file'))}
         className="sr-only"
         onChange={(e) => {
           if (e.target.files?.length) {
@@ -292,29 +308,15 @@ export function ImageDropBar({
       <button
         type="button"
         onClick={() => inputRef.current?.click()}
-        className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-[var(--ink)] text-white jk-tactile-sm cursor-pointer"
+        className="inline-flex items-center gap-1.5 px-3 py-1.5 text-[0.8125rem] font-semibold bg-white text-[var(--ink)] jk-tactile-sm cursor-pointer"
         style={{ borderRadius: 'var(--radius-sm)' }}
       >
         <Upload className="w-3.5 h-3.5" aria-hidden="true" />
-        <span>{uploadLabel || (multiple ? 'Add Images' : 'Choose Image')}</span>
+        <span>{tx(uploadLabel) || (multiple ? tx('Add Images') : tx('Choose Image'))}</span>
       </button>
-
-      <button
-        type="button"
-        onClick={onLoadSample}
-        className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-white/75 text-[#111111] jk-tactile-sm cursor-pointer"
-        style={{ borderRadius: 'var(--radius-sm)' }}
-      >
-        <Play className="w-3.5 h-3.5" aria-hidden="true" />
-        <span>{sampleLabel}</span>
-      </button>
-
-      <span className="text-xs text-[var(--ink-muted)] hidden sm:inline">
-        Drag &amp; drop image{multiple ? 's' : ''} here
-      </span>
 
       {fileSummary && (
-        <span className="ms-auto inline-flex items-center gap-2 font-mono-jk text-xs font-bold px-2.5 py-1 bg-[var(--bg-subtle)] rounded border border-[var(--line)]">
+        <span className="ms-auto inline-flex items-center gap-2 text-xs font-medium px-2.5 py-1 bg-[var(--bg-subtle)] rounded border border-[var(--line)]">
           <ImageIcon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
           <span className="truncate max-w-[260px]">{fileSummary}</span>
         </span>
@@ -324,8 +326,8 @@ export function ImageDropBar({
         <button
           type="button"
           onClick={onClear}
-          title="Clear image"
-          aria-label="Clear image"
+          title={tx('Clear image')}
+          aria-label={tx('Clear image')}
           className="p-1.5 bg-[var(--surface)] jk-tactile-sm cursor-pointer"
           style={{ borderRadius: 'var(--radius-sm)' }}
         >

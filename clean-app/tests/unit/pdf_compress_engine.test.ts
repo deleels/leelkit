@@ -1,6 +1,5 @@
 // @vitest-environment node
 import { readFileSync } from 'node:fs';
-import { createRequire } from 'node:module';
 import { describe, expect, it } from 'vitest';
 import { PDFArray, PDFDocument, PDFName, PDFRawStream, PDFRef, PDFString } from 'pdf-lib';
 import * as pdfjs from 'pdfjs-dist/legacy/build/pdf.mjs';
@@ -14,7 +13,6 @@ import { glyphBytes, readSfnt } from '../../src/engines/pdf-compress/truetype';
 import { extractPdfPagesText } from '../../src/engines/pdf-inspect-crypto';
 
 installNodeCodecs();
-const require = createRequire(import.meta.url);
 const N = PDFName.of;
 
 /** Decodes every image drawn on page 1 with pdf.js, as one gray (or first-channel) byte per pixel. */
@@ -137,7 +135,7 @@ describe('pdf-compress engine', () => {
   });
 
   it('subsets an embedded TrueType font and keeps used glyphs and text exact', async () => {
-    const ttf = new Uint8Array(readFileSync(require.resolve('katex/dist/fonts/KaTeX_Main-Regular.ttf')));
+    const ttf = new Uint8Array(readFileSync('tests/fixtures/KaTeX_Main-Regular.ttf'));
     const doc = await PDFDocument.create();
     const page = doc.addPage([400, 200]);
     const file = doc.context.register(doc.context.flateStream(ttf, { Length1: ttf.length }));

@@ -1,9 +1,11 @@
 import { useCallback } from 'react';
 import enDict from './locales/en.json';
-import spreadsheetPdf from './spreadsheet-pdf.json';
 import type { LocaleCode } from '../types/tool';
 import { setSavedLocale, usePreferences } from '../state/preferences';
-import { isValidLocale } from '../utils/router';
+import { getLocale } from './locale';
+import { loadUiText } from './ui';
+
+export { getLocale };
 
 export interface LocaleInfo {
   code: LocaleCode;
@@ -48,20 +50,13 @@ export async function loadLocaleBundle(locale: LocaleCode): Promise<void> {
   const importer = localeImporters[`./locales/${locale}.json`];
   if (!importer) return;
   try {
-    const mod = await importer();
+    const [mod] = await Promise.all([importer(), loadUiText(locale)]);
     if (mod?.default) {
       loadedLocales.set(locale, mod.default);
     }
   } catch {
     // Fallback gracefully to English
   }
-}
-
-export function getLocale(): LocaleCode {
-  if (typeof document !== 'undefined' && isValidLocale(document.documentElement.lang)) {
-    return document.documentElement.lang;
-  }
-  return 'en';
 }
 
 export async function setLocale(locale: LocaleCode): Promise<void> {
@@ -118,7 +113,6 @@ export function getModeMeta(
   slug: string,
   locale: LocaleCode = getLocale()
 ): { name: string; shortDesc: string } {
-  if (slug === 'xlsx-to-pdf') return spreadsheetPdf[locale] ?? spreadsheetPdf.en;
   const activeDict = loadedLocales.get(locale) as LocaleDict | undefined;
   const localizedEntry = locale === 'en' ? undefined : activeDict?.tools?.[slug];
   const fallbackEntry = mergedEnglishTools[slug];

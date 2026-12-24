@@ -72,31 +72,6 @@ const TOOLS: readonly ToolDefinition[] = [
     load: loadUi
   },
   {
-    slug: 'circle-crop',
-    category: 'images',
-    milestone: 'M8.1',
-    accepts: { extensions: IMG_ALL_EXTS, kinds: [...IMG_ALL_KINDS], mimes: ['image/*'] },
-    keywords: ['circle', 'crop', 'avatar', 'round', 'transparent', 'png'],
-    load: loadUi
-  },
-  {
-    slug: 'gif-maker',
-    category: 'images',
-    milestone: 'M8.1',
-    accepts: { extensions: ['.png', '.jpg', '.jpeg', '.webp', '.bmp'], kinds: ['png', 'jpeg', 'webp', 'bmp'], mimes: ['image/*'], multiple: true },
-    keywords: ['gif', 'maker', 'animate', 'frames', 'delay', 'loop'],
-    featured: true,
-    load: loadUi
-  },
-  {
-    slug: 'gif-to-png',
-    category: 'images',
-    milestone: 'M8.1',
-    accepts: { extensions: ['.gif'], kinds: ['gif'], mimes: ['image/gif'] },
-    keywords: ['gif', 'png', 'frames', 'extract', 'split', 'zip'],
-    load: loadUi
-  },
-  {
     slug: 'image-compress',
     category: 'images',
     milestone: 'M8.1',
@@ -121,14 +96,6 @@ const TOOLS: readonly ToolDefinition[] = [
     accepts: { extensions: IMG_ALL_EXTS, kinds: [...IMG_ALL_KINDS], mimes: ['image/*'] },
     keywords: ['crop', 'trim', 'cut', 'aspect ratio', 'selection'],
     featured: true,
-    load: loadUi
-  },
-  {
-    slug: 'image-dimensions',
-    category: 'images',
-    milestone: 'M8.1',
-    accepts: { extensions: IMG_ALL_EXTS, kinds: [...IMG_ALL_KINDS], mimes: ['image/*'] },
-    keywords: ['dimensions', 'width', 'height', 'aspect ratio', 'megapixels', 'depth'],
     load: loadUi
   },
   {
@@ -165,45 +132,11 @@ const TOOLS: readonly ToolDefinition[] = [
     load: loadUi
   },
   {
-    slug: 'image-split',
-    category: 'images',
-    milestone: 'M8.1',
-    accepts: { extensions: IMG_ALL_EXTS, kinds: [...IMG_ALL_KINDS], mimes: ['image/*'] },
-    keywords: ['split', 'grid', 'slice', 'tiles', 'instagram', 'zip'],
-    load: loadUi
-  },
-  {
-    slug: 'image-to-base64',
-    category: 'images',
-    milestone: 'M8.1',
-    accepts: { extensions: IMG_ALL_EXTS, kinds: [...IMG_ALL_KINDS], mimes: ['image/*'] },
-    keywords: ['base64', 'data url', 'css', 'img tag', 'encode'],
-    load: loadUi
-  },
-  {
-    slug: 'image-to-ico',
-    category: 'images',
-    milestone: 'M8.1',
-    accepts: { extensions: IMG_ALL_EXTS, kinds: [...IMG_ALL_KINDS], mimes: ['image/*'] },
-    keywords: ['ico', 'favicon', 'icon', '16x16', '32x32', '256x256'],
-    featured: true,
-    load: loadUi
-  },
-  {
     slug: 'image-transform',
     category: 'images',
     milestone: 'M8.1',
     accepts: { extensions: IMG_ALL_EXTS, kinds: [...IMG_ALL_KINDS], mimes: ['image/*'] },
     keywords: ['transform', 'resize', 'crop', 'rotate', 'flip', 'studio'],
-    load: loadUi
-  },
-  {
-    slug: 'image-viewer',
-    category: 'images',
-    milestone: 'M8.1',
-    accepts: { extensions: IMG_ALL_EXTS, kinds: [...IMG_ALL_KINDS], mimes: ['image/*'] },
-    keywords: ['viewer', 'zoom', 'pan', 'transparency', 'checkerboard', 'inspect'],
-    featured: true,
     load: loadUi
   },
   {
@@ -236,22 +169,6 @@ const TOOLS: readonly ToolDefinition[] = [
     milestone: 'M8.1',
     accepts: { extensions: ['.png'], kinds: ['png'], mimes: ['image/png'] },
     keywords: ['png', 'webp', 'convert', 'transparency', 'optimize'],
-    load: loadUi
-  },
-  {
-    slug: 'rounded-corners',
-    category: 'images',
-    milestone: 'M8.1',
-    accepts: { extensions: IMG_ALL_EXTS, kinds: [...IMG_ALL_KINDS], mimes: ['image/*'] },
-    keywords: ['rounded', 'corners', 'border radius', 'transparent', 'png'],
-    load: loadUi
-  },
-  {
-    slug: 'sprite-sheet-generator',
-    category: 'images',
-    milestone: 'M8.1',
-    accepts: { extensions: IMG_ALL_EXTS, kinds: [...IMG_ALL_KINDS], mimes: ['image/*'], multiple: true },
-    keywords: ['sprite', 'sheet', 'css', 'json', 'tiles', 'game', 'pack'],
     load: loadUi
   },
   {

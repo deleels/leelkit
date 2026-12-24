@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { Eraser, PenTool, Type, Upload } from 'lucide-react';
 import { renderTypedSignatureToPngBytes } from '../../engines/pdf-editor-studio';
+import { tx } from '../../i18n/ui';
 
 export interface SignatureAsset {
   pngBytes: Uint8Array;
@@ -80,13 +81,13 @@ export function SignaturePadPanel({
     if (!blob) return;
     const pngBytes = new Uint8Array(await blob.arrayBuffer());
     const dataUrl = canvas.toDataURL('image/png');
-    onCreateSignature({ pngBytes, dataUrl, label: 'Drawn Signature' });
+    onCreateSignature({ pngBytes, dataUrl, label: tx('Drawn Signature') });
   };
 
   const saveTypedSignature = async () => {
     if (!typedName.trim()) return;
     const res = await renderTypedSignatureToPngBytes(typedName, typedStyle, penColor);
-    onCreateSignature({ ...res, label: `Signed: ${typedName.trim()}` });
+    onCreateSignature({ ...res, label: tx('Signed: {v1}', { v1: typedName.trim() }) });
   };
 
   const handleUploadImage = async (file: File) => {
@@ -95,7 +96,7 @@ export function SignaturePadPanel({
       const img = await new Promise<HTMLImageElement>((resolve, reject) => {
         const el = new Image();
         el.onload = () => resolve(el);
-        el.onerror = () => reject(new Error('Could not decode signature image.'));
+        el.onerror = () => reject(new Error(tx('Could not decode signature image.')));
         el.src = url;
       });
       const c = document.createElement('canvas');
@@ -109,7 +110,7 @@ export function SignaturePadPanel({
       onCreateSignature({
         pngBytes,
         dataUrl: c.toDataURL('image/png'),
-        label: file.name || 'Uploaded Signature'
+        label: file.name || tx('Uploaded Signature')
       });
     } finally {
       URL.revokeObjectURL(url);
@@ -119,10 +120,10 @@ export function SignaturePadPanel({
   return (
     <div className="p-3 bg-[var(--bg-subtle)] border border-[var(--line-strong)] rounded space-y-3">
       <div className="flex items-center justify-between gap-2">
-        <span className="text-xs font-semibold">Signature Pad</span>
+        <span className="text-xs font-semibold">{tx('Signature Pad')}</span>
         <input
           type="color"
-          aria-label="Signature ink color"
+          aria-label={tx('Signature ink color')}
           value={penColor}
           onChange={(e) => setPenColor(e.target.value)}
           className="w-7 h-7 border border-[var(--line)] rounded cursor-pointer bg-transparent"
@@ -133,26 +134,26 @@ export function SignaturePadPanel({
         <button
           type="button"
           onClick={() => setTab('draw')}
-          className={`inline-flex items-center justify-center gap-1 py-1.5 text-[11px] font-bold border border-[var(--line-strong)] rounded cursor-pointer ${ tab === 'draw' ? 'bg-[var(--ink)] text-white' : 'bg-[var(--surface)]' }`}
+          className={`inline-flex items-center justify-center gap-1 py-1.5 text-[11px] font-medium border border-[var(--line-strong)] rounded cursor-pointer ${ tab === 'draw' ? 'bg-[var(--accent-soft)] text-[var(--accent-hover)] border-[var(--accent)]' : 'bg-[var(--surface)]' }`}
         >
           <PenTool className="w-3 h-3" />
-          <span>Draw</span>
+          <span>{tx('Draw')}</span>
         </button>
         <button
           type="button"
           onClick={() => setTab('type')}
-          className={`inline-flex items-center justify-center gap-1 py-1.5 text-[11px] font-bold border border-[var(--line-strong)] rounded cursor-pointer ${ tab === 'type' ? 'bg-[var(--ink)] text-white' : 'bg-[var(--surface)]' }`}
+          className={`inline-flex items-center justify-center gap-1 py-1.5 text-[11px] font-medium border border-[var(--line-strong)] rounded cursor-pointer ${ tab === 'type' ? 'bg-[var(--accent-soft)] text-[var(--accent-hover)] border-[var(--accent)]' : 'bg-[var(--surface)]' }`}
         >
           <Type className="w-3 h-3" />
-          <span>Type</span>
+          <span>{tx('Type')}</span>
         </button>
         <button
           type="button"
           onClick={() => setTab('upload')}
-          className={`inline-flex items-center justify-center gap-1 py-1.5 text-[11px] font-bold border border-[var(--line-strong)] rounded cursor-pointer ${ tab === 'upload' ? 'bg-[var(--ink)] text-white' : 'bg-[var(--surface)]' }`}
+          className={`inline-flex items-center justify-center gap-1 py-1.5 text-[11px] font-medium border border-[var(--line-strong)] rounded cursor-pointer ${ tab === 'upload' ? 'bg-[var(--accent-soft)] text-[var(--accent-hover)] border-[var(--accent)]' : 'bg-[var(--surface)]' }`}
         >
           <Upload className="w-3 h-3" />
-          <span>PNG</span>
+          <span>{tx('PNG')}</span>
         </button>
       </div>
 
@@ -172,20 +173,20 @@ export function SignaturePadPanel({
             <button
               type="button"
               onClick={clearPad}
-              className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold bg-[var(--surface)] jk-tactile-sm cursor-pointer"
+              className="inline-flex items-center gap-1 px-2.5 py-1 text-[0.8125rem] font-medium bg-[var(--surface)] jk-tactile-sm cursor-pointer"
               style={{ borderRadius: 'var(--radius-sm)' }}
             >
               <Eraser className="w-3 h-3" />
-              <span>Clear</span>
+              <span>{tx('Clear')}</span>
             </button>
             <button
               type="button"
               disabled={!hasInk}
               onClick={() => void saveDrawnSignature()}
-              className="flex-1 py-1 text-xs font-extrabold bg-[var(--ink)] text-white jk-tactile-sm cursor-pointer disabled:opacity-50"
+              className="flex-1 py-1 text-[0.8125rem] font-semibold bg-[var(--accent)] text-white jk-tactile-sm cursor-pointer disabled:opacity-50"
               style={{ borderRadius: 'var(--radius-sm)' }}
             >
-              Use Drawn Signature
+              {tx('Use Drawn Signature')}
             </button>
           </div>
         </div>
@@ -195,30 +196,30 @@ export function SignaturePadPanel({
         <div className="space-y-2">
           <input
             type="text"
-            aria-label="Typed signature name"
+            aria-label={tx('Typed signature name')}
             value={typedName}
             onChange={(e) => setTypedName(e.target.value)}
-            placeholder="Full name"
+            placeholder={tx('Full name')}
             className="jk-input text-xs py-1.5"
           />
           <select
-            aria-label="Typed signature style"
+            aria-label={tx('Typed signature style')}
             value={typedStyle}
             onChange={(e) => setTypedStyle(e.target.value as 'script' | 'serif' | 'mono')}
             className="jk-select w-full text-xs"
           >
-            <option value="script">Italic Script</option>
-            <option value="serif">Formal Serif</option>
-            <option value="mono">Monospace Stamp</option>
+            <option value="script">{tx('Italic Script')}</option>
+            <option value="serif">{tx('Formal Serif')}</option>
+            <option value="mono">{tx('Monospace Stamp')}</option>
           </select>
           <button
             type="button"
             disabled={!typedName.trim()}
             onClick={() => void saveTypedSignature()}
-            className="w-full py-1.5 text-xs font-extrabold bg-[var(--ink)] text-white jk-tactile-sm cursor-pointer disabled:opacity-50"
+            className="w-full py-1.5 text-[0.8125rem] font-semibold bg-[var(--accent)] text-white jk-tactile-sm cursor-pointer disabled:opacity-50"
             style={{ borderRadius: 'var(--radius-sm)' }}
           >
-            Generate &amp; Use Signature
+            {tx('Generate & Use Signature')}
           </button>
         </div>
       )}
@@ -239,22 +240,22 @@ export function SignaturePadPanel({
           <button
             type="button"
             onClick={() => uploadInputRef.current?.click()}
-            className="w-full py-2 text-xs font-extrabold bg-[var(--surface)] jk-tactile-sm cursor-pointer"
+            className="w-full py-2 text-[0.8125rem] font-semibold bg-[var(--surface)] jk-tactile-sm cursor-pointer"
             style={{ borderRadius: 'var(--radius-sm)' }}
           >
-            Choose Signature PNG / Image
+            {tx('Choose Signature PNG / Image')}
           </button>
         </div>
       )}
 
       {activeSignature && (
         <div className="p-2 bg-white border border-[var(--line-strong)] rounded space-y-1">
-          <div className="text-xs font-bold text-[#111111]">
-            Active: {activeSignature.label}
+          <div className="text-xs font-medium text-[var(--ink)]">
+            {tx('Active:')} {tx(activeSignature.label)}
           </div>
           <img
             src={activeSignature.dataUrl}
-            alt="Active signature preview"
+            alt={tx('Active signature preview')}
             className="h-12 w-auto object-contain mx-auto"
           />
         </div>

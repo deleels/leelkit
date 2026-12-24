@@ -4,26 +4,13 @@ import { PDFDocument } from 'pdf-lib';
 import TOOLS from '../../src/tools/pdf/batch-m9-2';
 import m92Locale from '../../src/i18n/tools/m9_2.json';
 import {
-  convertDocxToPdf,
-  convertHtmlToPdf,
   convertImagesToPdf,
-  convertMarkdownToPdf,
-  convertPptxToPdf,
-  convertTextToPdf,
-  createSampleDocxBytes,
   createSamplePdfBytes,
-  createSamplePptxBytes,
   createSolidSamplePngBytes,
   createZipFromEntries,
   extractPdfTextAndHtml,
-  M92_DEFAULT_SAMPLES,
   normalizeWinAnsiText,
-  parseHtmlToBlocks,
-  parseMarkdownToBlocks,
-  parsePageRangeSpec,
-  parsePlainTextToBlocks,
-  parsePptxSlides,
-  sanitizeHtmlForPdf
+  parsePageRangeSpec
 } from '../../src/engines/pdf-convert';
 
 // Node 20 compatibility for pdfjs-dist v4.10.38 Promise.withResolvers usage
@@ -47,20 +34,13 @@ if (typeof promiseCtor.withResolvers !== 'function') {
 }
 
 const EXPECTED_SLUGS = [
-  'docx-to-pdf',
-  'html-to-pdf',
   'images-to-pdf',
-  'markdown-to-pdf',
   'pdf-images',
-  'pdf-screenshot',
-  'pdf-to-html',
   'pdf-to-images',
   'pdf-to-jpg',
   'pdf-to-png',
   'pdf-to-text',
-  'pdf-to-webp',
-  'pptx-to-pdf',
-  'text-to-pdf'
+  'pdf-to-webp'
 ] as const;
 
 beforeAll(async () => {
@@ -70,8 +50,8 @@ beforeAll(async () => {
 });
 
 describe('M9.2 catalog and i18n registration', () => {
-  it('registers all 14 exact M9.2 pdf slugs with locale metadata', () => {
-    expect(TOOLS).toHaveLength(14);
+  it('registers all 7 exact M9.2 pdf slugs with locale metadata', () => {
+    expect(TOOLS).toHaveLength(7);
     const slugs = TOOLS.map((t) => t.slug).sort();
     expect(slugs).toEqual([...EXPECTED_SLUGS].sort());
 
@@ -128,78 +108,6 @@ describe('pdf-convert engine', () => {
     const a4Doc = await PDFDocument.load(a4Out.pdfBytes);
     const size = a4Doc.getPage(0).getSize();
     expect(size.width).toBeGreaterThan(size.height); // auto landscape for wide image
-  });
-
-  it('converts plain text and Markdown into paginated PDFs', async () => {
-    const txtBlocks = parsePlainTextToBlocks(M92_DEFAULT_SAMPLES.text);
-    expect(txtBlocks.length).toBeGreaterThan(3);
-
-    const txtRes = await convertTextToPdf(M92_DEFAULT_SAMPLES.text, {
-      pageSize: 'letter',
-      fontFamily: 'courier',
-      fontSize: 11,
-      showPageNumbers: true
-    });
-    expect(txtRes.pageCount).toBeGreaterThanOrEqual(1);
-    const txtDoc = await PDFDocument.load(txtRes.pdfBytes);
-    expect(txtDoc.getPageCount()).toBe(txtRes.pageCount);
-
-    const mdBlocks = parseMarkdownToBlocks(M92_DEFAULT_SAMPLES.markdown);
-    expect(mdBlocks.some((b) => b.type === 'heading' && b.level === 1)).toBe(true);
-    expect(mdBlocks.some((b) => b.type === 'code')).toBe(true);
-    expect(mdBlocks.some((b) => b.type === 'list-item')).toBe(true);
-
-    const mdRes = await convertMarkdownToPdf(M92_DEFAULT_SAMPLES.markdown, {
-      pageSize: 'a4',
-      fontFamily: 'helvetica',
-      title: 'Markdown Demo'
-    });
-    expect(mdRes.html).toContain('<h1>');
-    expect(mdRes.blockCount).toBe(mdBlocks.length);
-    const mdDoc = await PDFDocument.load(mdRes.pdfBytes);
-    expect(mdDoc.getTitle()).toBe('Markdown Demo');
-  });
-
-  it('sanitizes dirty HTML with DOMPurify and converts HTML to PDF', async () => {
-    const dirty = '<h1>Title</h1><script>alert(1)</script><p onclick="hack()">Safe <strong>text</strong></p>';
-    const clean = sanitizeHtmlForPdf(dirty);
-    expect(clean).not.toContain('<script');
-    expect(clean).not.toContain('onclick');
-    expect(clean).toContain('<strong>text</strong>');
-
-    const blocks = parseHtmlToBlocks(M92_DEFAULT_SAMPLES.html);
-    expect(blocks.some((b) => b.type === 'heading')).toBe(true);
-    expect(blocks.some((b) => b.type === 'list-item')).toBe(true);
-
-    const htmlRes = await convertHtmlToPdf(dirty, { pageSize: 'a4', fontFamily: 'times' });
-    expect(htmlRes.cleanHtml).not.toContain('script');
-    expect(htmlRes.pageCount).toBeGreaterThanOrEqual(1);
-    const htmlDoc = await PDFDocument.load(htmlRes.pdfBytes);
-    expect(htmlDoc.getPageCount()).toBe(htmlRes.pageCount);
-  });
-
-  it('converts sample DOCX and PPTX archives to PDFs cleanly', async () => {
-    const docxBytes = createSampleDocxBytes();
-    const docxRes = await convertDocxToPdf(docxBytes, { pageSize: 'a4', fontFamily: 'helvetica' });
-    expect(docxRes.html).toContain('LeelKit Quarterly Architecture Brief');
-    expect(docxRes.pageCount).toBeGreaterThanOrEqual(1);
-    const docxDoc = await PDFDocument.load(docxRes.pdfBytes);
-    expect(docxDoc.getPageCount()).toBe(docxRes.pageCount);
-
-    const pptxBytes = createSamplePptxBytes();
-    const parsedSlides = parsePptxSlides(pptxBytes);
-    expect(parsedSlides).toHaveLength(3);
-    expect(parsedSlides[0].title).toBe('Local Browser Deck Conversion');
-    expect(parsedSlides[0].notes).toContain('PPTX-to-PDF');
-
-    const pptxRes = await convertPptxToPdf(pptxBytes, {
-      slideTheme: 'dark',
-      accentHex: '#6ee7b7',
-      includeNotes: true
-    });
-    expect(pptxRes.pageCount).toBe(3);
-    const pptxDoc = await PDFDocument.load(pptxRes.pdfBytes);
-    expect(pptxDoc.getPage(0).getSize()).toEqual({ width: 960, height: 540 });
   });
 
   it('builds a valid two-page sample PDF and extracts text & sanitized HTML from PDF', async () => {

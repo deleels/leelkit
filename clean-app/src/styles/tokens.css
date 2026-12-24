@@ -1,99 +1,64 @@
 @import "tailwindcss";
 
-/* The app has a light theme only. The dark: variant matches nothing, so old dark: utilities
-   in tool files stay inert. */
+/* The app has a light theme only. The dark: variant matches nothing. */
 @custom-variant dark (&:where([data-theme="never"], [data-theme="never"] *));
 
 /*
-  Visual world: Glass Garden. A pale spring sky over a meadow, with work areas as clear glass
-  panes. Large panes carry a thin-film rim, the soft rainbow seen on a soap film. Ink is a
-  deep teal-navy. Plus Jakarta Sans is the only interface face. DESIGN.md records the system.
-  The page's own design uses no violet or lavender.
-
-  Accent fills are light, so ink text sits on every one of them at more than 7:1.
+  A sheet of paper lying on a painting. DESIGN.md records the system. Dark plum is for type
+  and the main action, sun yellow marks the current choice, and each category has its own paper
+  colour. DESIGN.md also says where the art in src/assets/art comes from.
 */
-:root,
-[data-theme="light"],
-[data-theme="dark"] {
+:root {
   color-scheme: light;
 
-  /* Sky and meadow. */
-  --sky-high: #8ec9ee;
-  --sky-mid: #bfe1f6;
-  --sky-haze: #eef7fc;
-  --meadow-haze: #f4faf2;
-  --meadow-light: #dff0cf;
-  --grass: #8fcf5a;
-  --grass-deep: #2f7d34;
-  --daisy: #f6d24a;
+  --plum: #301f2d;
+  --plum-deep: #1f1420;
+  --sun: #fbb829;
+  --moss: #1f5245;
+  --cream: #fcf1e4;
+  --sheet: #fdf6ea;
+  --ground: #fbefe2;
 
-  --bg: #eef7fc;
-  --bg-subtle: rgb(255 255 255 / 0.5);
-  --surface: rgb(255 255 255 / 0.72);
-  --surface-raised: rgb(255 255 255 / 0.9);
-  --glass-shell: rgb(255 255 255 / 0.42);
-  --ink: #0d2b3e;
-  --ink-muted: #3d5a6c;
-  --ink-on-sky: #0d2b3e;
-  --ink-on-accent: #0d2b3e;
-  --ink-accent: #1f6d8f;
-  --danger-text: #b42318;
-  --ok-text: #1f5a22;
+  --bg: var(--ground);
+  --bg-subtle: #f6ebdc;
+  --surface: #fffdf9;
+  --surface-raised: #fffdf9;
+  --ink: var(--plum);
+  --ink-muted: #604e5b;
+  --accent: var(--plum);
+  --accent-hover: var(--plum);
+  --accent-soft: #fbd075;
+  --danger-text: #a52a17;
+  --ok-text: var(--moss);
 
-  --line: rgb(13 43 62 / 0.1);
-  --line-strong: rgb(13 43 62 / 0.2);
-  --highlight-edge: rgb(255 255 255 / 0.85);
-  --border-width: 1px;
+  --line: rgb(48 31 45 / 0.16);
+  --line-strong: rgb(48 31 45 / 0.42);
   --border: 1px solid var(--line);
-  --border-on-accent: 1px solid rgb(13 43 62 / 0.14);
+  --border-on-accent: 1px solid var(--line-strong);
 
-  --radius-sm: 12px;
-  --radius-md: 18px;
-  --radius-lg: 24px;
-  --radius-pill: 999px;
+  --radius-sm: 8px;
+  --radius-md: 10px;
+  --radius-lg: 10px;
+  --shadow-lg: 0 4px 10px rgb(48 31 45 / 0.12), 0 24px 50px rgb(48 31 45 / 0.28);
 
-  --shadow-sm: 0 1px 2px rgb(30 80 110 / 0.08), 0 4px 12px rgb(30 80 110 / 0.06);
-  --shadow-md: 0 1px 0 rgb(255 255 255 / 0.9) inset, 0 10px 28px rgb(30 80 110 / 0.1);
-  --shadow-lg: 0 1px 0 rgb(255 255 255 / 0.9) inset, 0 18px 40px rgb(30 80 110 / 0.12);
+  --accent-primary: var(--accent-soft);
+  --accent-success: #cfe0c0;
+  --accent-danger: #f5c9ba;
+  --accent-info: #cfe0e2;
+  --accent-orange: #fbd075;
 
-  /* Thin-film rim: the soft rainbow on a soap film, without its violet band. */
-  --film: conic-gradient(from 200deg, #9fe6ff, #c8f7dc, #fff1b8, #ffd2b8, #ffc2d8, #9fe6ff);
-  --glass-fill: linear-gradient(160deg, rgb(255 255 255 / 0.74), rgb(255 255 255 / 0.46));
-  --gloss: linear-gradient(to bottom, rgb(255 255 255 / 0.5), rgb(255 255 255 / 0) 70%);
-  --gloss-soft: linear-gradient(to bottom, rgb(255 255 255 / 0.4), rgb(255 255 255 / 0) 60%);
+  --paper: url('../assets/art/paper.webp');
+  --torn: url('../assets/art/torn-a.svg');
+  --torn-wide: url('../assets/art/torn-b.svg');
 
-  /* Accent fills, named by job. Taken from the thin-film colours. */
-  --accent-primary: #a9e4fb;
-  --accent-success: #c8f2c4;
-  --accent-danger: #ffc9c2;
-  --accent-info: #d6f1fd;
-  --accent-peach: #ffd9c2;
-  --accent-orange: #ffd79a;
-  --accent-lime: #def5a8;
-  --accent-pink: #ffcfe0;
-  --accent-blue: #1f6d8f;
-  --accent-star: #f6c431;
-
-  /* One tint per category, matched to its glass icon. */
-  --cat-images: #bfe9ff;
-  --cat-pdf: #ffd0c8;
-  --cat-data: #cdf0bf;
-  --cat-developer: #b9eee4;
-  --cat-text: #ffe3a6;
-  --cat-design: #ffd3e4;
-  --cat-files: #bdf0ea;
-  --cat-utilities: #fff0a8;
-  --cat-media: #c4dcff;
-  --cat-business: #d3f3d0;
-  --cat-security: #c6efff;
-  --cat-social: #ffdcc4;
-
-  --edge: clamp(16px, 4vw, 56px);
-  --ease: cubic-bezier(0.16, 1, 0.3, 1);
-
-  --font-sans: 'Plus Jakarta Sans Variable', 'Noto Sans Variable', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  --font-mono: 'JetBrains Mono Variable', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --edge: clamp(18px, 3.4vw, 48px);
+  --gap-edge: clamp(10px, 2vw, 28px);
+  --font-sans: 'Schibsted Grotesk Variable', 'Noto Sans Variable', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
+
+[data-tone="pdf"] { --ground: #f6d8cb; --bg: var(--ground); }
+[data-tone="images"] { --ground: #d3e4e3; --bg: var(--ground); }
 
 @layer base {
   *,
@@ -102,23 +67,13 @@
     box-sizing: border-box;
   }
 
-  html {
-    background-color: var(--bg);
-    color: var(--ink);
-    font-family: var(--font-sans);
-    -webkit-font-smoothing: antialiased;
-    overflow-x: hidden;
-  }
-
   body {
     margin: 0;
-    min-height: 100vh;
     background-color: var(--bg);
     color: var(--ink);
     font-family: var(--font-sans);
-    font-variant-numeric: tabular-nums;
-    text-align: start;
-    overflow-x: hidden;
+    font-size: 0.9375rem;
+    -webkit-font-smoothing: antialiased;
   }
 
   a {
@@ -133,557 +88,1208 @@
     font-family: inherit;
   }
 
+  input[type="checkbox"],
+  input[type="radio"],
+  input[type="range"] {
+    accent-color: var(--accent);
+  }
+
   ::selection {
-    background-color: var(--accent-primary);
+    background-color: #fbd075;
     color: var(--ink);
   }
 
   input,
   textarea {
-    caret-color: var(--accent-blue);
+    caret-color: var(--accent);
   }
 
   :focus-visible {
-    outline: 3px solid var(--accent-blue);
+    outline: 2px solid var(--accent);
     outline-offset: 2px;
   }
 }
 
 @layer components {
-  .font-mono-jk {
-    font-family: var(--font-mono);
+  /* ---------- Site frame ---------- */
+
+  .jk-wrap {
+    width: 100%;
+    max-width: 84rem;
+    margin-inline: auto;
+    padding-inline: var(--edge);
   }
 
-  /* Uppercase mono was the old label voice. Labels use the interface face; mono stays for
-     code, data and measurements. */
-  .font-mono-jk.uppercase {
-    font-family: var(--font-sans);
-    font-weight: 600;
-    letter-spacing: 0.08em;
+  .jk-paper {
+    background-color: var(--ground);
+    background-image: var(--paper);
+    background-size: 720px;
+    background-blend-mode: multiply;
   }
 
-  /* Page ground: sky at the top, meadow haze at the bottom. Fixed behind the app. */
-  .jk-sky {
+  .jk-site {
+    display: flex;
+    flex-direction: column;
+    min-height: 100dvh;
+  }
+
+  .jk-site > main {
+    flex: 1;
+  }
+
+  .jk-header {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 30;
+    background-color: var(--cream);
+  }
+
+  /* The torn lower edge of the header, over whatever scrolls below it. */
+  .jk-header::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    inset-block-start: calc(100% - 1px);
+    height: 12px;
+    background-color: var(--cream);
+    -webkit-mask: var(--torn) 0 0 / 1200px 100% repeat-x;
+    mask: var(--torn) 0 0 / 1200px 100% repeat-x;
+    pointer-events: none;
+  }
+
+  .jk-header-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    height: 62px;
+  }
+
+  .jk-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 1.25rem;
+    font-weight: 750;
+    letter-spacing: -0.02em;
+    text-decoration: none;
+  }
+
+  .jk-nav {
+    display: flex;
+    gap: 2px;
+  }
+
+  .jk-nav a {
+    padding: 7px 12px;
+    font-size: 0.9375rem;
+    font-weight: 550;
+    text-decoration: none;
+  }
+
+  /* The current page or tab is marked with a highlighter. */
+  :is(.jk-nav a, .jk-tab)[aria-current="page"] {
+    color: var(--ink);
+  }
+
+  .jk-nav a:hover {
+    text-decoration: underline;
+    text-underline-offset: 5px;
+  }
+
+  :is(.jk-nav a, .jk-tab)[aria-current="page"] {
+    background: linear-gradient(177deg, transparent 52%, var(--sun) 53% 84%, transparent 85%) 50% / calc(100% - 14px) 100% no-repeat;
+  }
+
+  .jk-header-end {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .jk-lang {
+    field-sizing: content;
+    height: 38px;
+    padding-inline: 8px;
+    border-radius: 999px;
+    background: transparent;
+    font-size: 0.875rem;
+    font-weight: 550;
+    cursor: pointer;
+  }
+
+  .jk-icon-btn {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 38px;
+    height: 38px;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+
+  .jk-icon-btn:hover,
+  .jk-lang:hover {
+    background-color: rgb(48 31 45 / 0.09);
+  }
+
+  .jk-icon-btn svg {
+    width: 19px;
+    height: 19px;
+  }
+
+  .jk-menu-btn {
+    display: none;
+  }
+
+  .jk-menu {
+    position: absolute;
+    inset-inline: 0;
+    inset-block-start: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 22px 18px;
+    max-height: calc(100dvh - 62px);
+    padding: 24px var(--edge) 28px;
+    overflow-y: auto;
+    background-color: var(--cream);
+    box-shadow: 0 24px 40px rgb(48 31 45 / 0.25);
+  }
+
+  .jk-menu a {
+    display: block;
+    padding-block: 8px;
+    font-weight: 500;
+    text-decoration: none;
+  }
+
+  .jk-menu .jk-menu-title {
+    font-size: 1.375rem;
+    font-weight: 750;
+    letter-spacing: -0.02em;
+  }
+
+  @media (max-width: 899px) {
+    .jk-nav {
+      display: none;
+    }
+
+    .jk-menu-btn {
+      display: grid;
+    }
+  }
+
+  @media (max-width: 639px) {
+    .jk-header .jk-btn-ink {
+      padding-inline: 14px;
+    }
+
+    .jk-header .jk-btn-ink svg {
+      display: none;
+    }
+
+    .jk-header-end {
+      gap: 2px;
+    }
+
+    .jk-header .jk-lang {
+      display: none;
+    }
+  }
+
+  /* ---------- Painted scenes ---------- */
+
+  /* The painting starts under the torn edge of the header. */
+  .jk-scene {
+    position: relative;
+    padding-block: 52px 148px;
+    text-align: center;
+  }
+
+  .jk-painting {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .jk-painting > :is(img, canvas) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* Until the strokes cover it, there is only paper. */
+  .jk-painting[data-covered] {
+    background-color: #fbefe2;
+  }
+
+  .jk-scene[data-scene="night"] .jk-painting[data-covered] {
+    background-color: #262a4a;
+  }
+
+  .jk-painting[data-covered] > :is(img, canvas:not(:last-of-type)) {
+    visibility: hidden;
+  }
+
+  .jk-planes {
+    position: absolute;
+    inset: 0;
+    perspective: 600px;
+    pointer-events: none;
+  }
+
+  .jk-planes > span {
+    position: absolute;
+    inset-block-start: 0;
+    will-change: transform;
+  }
+
+  /* Darker planes at night, so the cream headline stands out when one flies behind it. */
+  .jk-scene[data-scene="night"] .jk-planes {
+    filter: brightness(0.6);
+  }
+
+  @media (max-width: 639px) {
+    .jk-planes > :first-child {
+      display: none;
+    }
+  }
+
+  .jk-planes svg {
+    display: block;
+    width: 100%;
+    filter: drop-shadow(0 9px 5px rgb(48 31 45 / 0.22));
+  }
+
+  .jk-scene > .jk-painting {
+    position: absolute;
+    inset: 0;
+    -webkit-mask: linear-gradient(#000 0 0) 0 0 / 100% calc(100% - 28px) no-repeat, var(--torn-wide) 50% 100% / 1200px 30px repeat-x;
+    mask: linear-gradient(#000 0 0) 0 0 / 100% calc(100% - 28px) no-repeat, var(--torn-wide) 50% 100% / 1200px 30px repeat-x;
+  }
+
+  .jk-scene > .jk-wrap {
+    position: relative;
+  }
+
+  .jk-title,
+  .jk-display {
+    font-weight: 800;
+    line-height: 0.98;
+    letter-spacing: -0.035em;
+    text-wrap: balance;
+  }
+
+  .jk-title {
+    font-size: clamp(2.25rem, 4.8vw, 4rem);
+  }
+
+  .jk-display {
+    font-size: clamp(2rem, 3.4vw, 2.75rem);
+  }
+
+  .jk-lede {
+    max-width: 44ch;
+    margin: 12px auto 0;
+    font-size: 1.0625rem;
+    font-weight: 550;
+    line-height: 1.45;
+    text-wrap: balance;
+  }
+
+  /* The title is in the sky and the drop sheet at the foot, so nothing covers the landscape between them. */
+  .jk-scene[data-hero] {
+    padding-block: clamp(30px, 5vh, 56px) 0;
+    margin-block-end: 72px;
+  }
+
+  .jk-scene[data-hero] > .jk-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-height: clamp(680px, calc(100svh - 150px), 940px);
+    pointer-events: none;
+  }
+
+  .jk-scene[data-hero] > .jk-wrap > * {
+    pointer-events: auto;
+  }
+
+  .jk-scene[data-hero] > .jk-painting {
+    inset-block-end: 84px;
+  }
+
+  .jk-valley {
+    background-color: #fabd9d;
+  }
+
+  .jk-valley > :is(img, canvas) {
+    object-position: 50% 100%;
+    transition: opacity 700ms ease;
+  }
+
+  .jk-valley > canvas {
+    object-position: 50% 0;
+  }
+
+  .jk-scene :is(.jk-title, .jk-lede) {
+    transition: color 700ms ease 500ms;
+  }
+
+  /* The valley over the whole window, with nothing on it */
+  .jk-scene > .jk-wrap {
+    transition: opacity 320ms ease;
+  }
+
+  .jk-scene[data-explore] > .jk-wrap {
+    opacity: 0;
+    transition-duration: 0ms;
+  }
+
+  .jk-scene[data-explore] > .jk-painting {
     position: fixed;
     inset: 0;
-    z-index: 0;
+    z-index: 90;
+    touch-action: none;
+    user-select: none;
+    -webkit-mask: none;
+    mask: none;
+  }
+
+  .jk-scene[data-explore] > .jk-valley > img {
+    visibility: hidden;
+  }
+
+  html:has(.jk-scene[data-explore="open"]) {
     overflow: hidden;
-    pointer-events: none;
-    background:
-      radial-gradient(60% 50% at 85% 0%, rgb(255 255 255 / 0.9), transparent 70%),
-      linear-gradient(to bottom, var(--sky-mid), var(--sky-haze) 58%, var(--meadow-haze) 86%, var(--meadow-light));
   }
 
-  /* Glass: clear pane with a white rim. */
-  .jk-surface {
-    background-color: var(--surface);
-    background-image: var(--glass-fill);
+  .jk-play,
+  .jk-play-bar > * {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 8px 18px;
+    border-radius: 999px;
+    background-color: var(--sheet);
     color: var(--ink);
-    border: 1px solid var(--highlight-edge);
-    border-radius: var(--radius-md);
-    box-shadow: inset 0 0 0 1px var(--line), var(--shadow-sm);
+    font-size: 0.9375rem;
+    font-weight: 650;
+    line-height: 1.3;
+    box-shadow: 0 3px 10px rgb(48 31 45 / 0.28);
   }
 
-  /* Large glass pane with the thin-film rim. */
-  .jk-surface-lg,
-  .jk-film {
+  .jk-play {
+    position: absolute;
+    inset-block-end: calc(100% + 10px);
+    inset-inline-end: 8px;
+    cursor: pointer;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 320ms ease, transform 160ms ease, visibility 0ms 320ms;
+  }
+
+  /* There is nothing to play with until the 3D valley runs. */
+  .jk-scene[data-live] .jk-play {
+    opacity: 1;
+    visibility: visible;
+    transition-delay: 0ms;
+  }
+
+  .jk-play:active,
+  .jk-play-bar button:active {
+    transform: scale(0.96);
+  }
+
+  /* Transitions, not keyframes, so closing halfway through opening turns around from where it is. */
+  .jk-play-bar {
+    position: fixed;
+    inset: 0;
+    z-index: 91;
+    pointer-events: none;
+    visibility: hidden;
+    transition: visibility 0ms 260ms;
+  }
+
+  .jk-play-bar[data-open] {
+    visibility: visible;
+    transition-delay: 0ms;
+  }
+
+  .jk-play-bar > * {
+    position: absolute;
+    opacity: 0;
+    transition: opacity 260ms ease, transform 260ms cubic-bezier(0.32, 0.72, 0, 1);
+  }
+
+  .jk-play-bar button {
+    inset-block-start: max(16px, env(safe-area-inset-top));
+    inset-inline-end: max(16px, env(safe-area-inset-right));
+    cursor: pointer;
+    pointer-events: auto;
+    transform: translateY(-12px);
+  }
+
+  .jk-play-bar p {
+    inset-block-end: max(24px, env(safe-area-inset-bottom));
+    inset-inline: 16px;
+    width: fit-content;
+    max-width: calc(100% - 32px);
+    margin-inline: auto;
+    text-align: center;
+    text-wrap: balance;
+    border-radius: 22px;
+    transform: translateY(12px);
+  }
+
+  .jk-play-bar[data-open] > :is(button, p[data-shown]) {
+    opacity: 1;
+    transform: none;
+    transition-delay: 240ms;
+  }
+
+  .jk-play-bar[data-open] > button:active {
+    transform: scale(0.96);
+    transition-delay: 0ms;
+  }
+
+  .jk-scene[data-scene="night"] :is(.jk-title, .jk-lede) {
+    color: var(--cream);
+  }
+
+  /* Dabs of paint, one for each season. */
+  .jk-palette {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px 14px;
+    margin-block-start: 34px;
+  }
+
+  .jk-palette button {
+    display: grid;
+    justify-items: center;
+    gap: 5px;
+    padding: 4px;
+    font-size: 0.875rem;
+    font-weight: 650;
+    cursor: pointer;
+  }
+
+  /* The label sits on a scrap of paper, so it reads on every season. */
+  .jk-palette button > span {
+    padding: 1px 8px 2px;
+    border-radius: 2px;
+    background-color: var(--sheet);
+    color: var(--ink);
+    line-height: 1.3;
+    transform: rotate(-1.5deg);
+  }
+
+  .jk-palette button::before {
+    content: "";
+    width: 50px;
+    height: 44px;
+    border-radius: 58% 42% 47% 53% / 46% 57% 43% 54%;
+    background: linear-gradient(168deg, var(--dab-a) 34%, var(--dab-b) 36% 62%, var(--dab-c) 64%);
+    box-shadow: 0 0 0 3px var(--sheet), 0 3px 8px 3px rgb(48 31 45 / 0.3);
+    transition: transform 220ms cubic-bezier(0.2, 0.7, 0.2, 1), border-radius 400ms ease;
+  }
+
+  .jk-palette button:nth-child(even)::before {
+    border-radius: 44% 56% 58% 42% / 56% 44% 56% 44%;
+  }
+
+  .jk-palette button:hover::before {
+    border-radius: 50%;
+    transform: scale(1.1) rotate(-8deg);
+  }
+
+  .jk-palette button[aria-pressed="true"]::before {
+    box-shadow: 0 0 0 3px var(--sheet), 0 0 0 6px var(--plum), 0 3px 8px 6px rgb(48 31 45 / 0.25);
+  }
+
+  [data-season="dawn"] { --dab-a: #f7c06a; --dab-b: #ee9c86; --dab-c: #5f9a8f; }
+  [data-season="night"] { --dab-a: #2c3a6e; --dab-b: #55619a; --dab-c: #173f43; }
+  [data-season="autumn"] { --dab-a: #f3c77c; --dab-b: #d9703a; --dab-c: #8f3f2b; }
+  [data-season="winter"] { --dab-a: #b9d2e2; --dab-b: #f3f3f0; --dab-c: #7d9db4; }
+
+  @media (min-width: 1180px) {
+    .jk-palette {
+      position: absolute;
+      inset-inline-end: var(--edge);
+      inset-block-end: 128px;
+      flex-direction: column;
+      gap: 10px;
+      margin: 0;
+    }
+
+    .jk-palette button {
+      padding: 6px 8px;
+      border-radius: 10px;
+    }
+  }
+
+  /* On phones the tall valley needs its own height between the title and the sheet. */
+  @media (max-width: 699px) and (orientation: portrait) {
+    .jk-scene[data-hero] > .jk-wrap {
+      min-height: 0;
+    }
+
+    .jk-scene[data-hero] .jk-drop-sheet {
+      margin-block-start: clamp(400px, 125vw, 680px);
+    }
+  }
+
+  .jk-scene[data-hero] .jk-title {
+    font-size: clamp(3rem, 6.6vw, 6rem);
+    line-height: 0.92;
+    letter-spacing: -0.045em;
+  }
+
+  .jk-scene[data-hero] .jk-lede {
+    max-width: 48rem;
+    margin-block-start: 14px;
+    font-size: 1.125rem;
+  }
+
+  /* The sheet you drop a file on: two loose sheets of paper behind level text. */
+  .jk-drop-sheet {
     position: relative;
     isolation: isolate;
-    color: var(--ink);
-    border-radius: var(--radius-lg);
-    background-color: rgb(255 255 255 / 0.4);
-    background-image: var(--glass-fill);
-    box-shadow: var(--shadow-lg);
-    -webkit-backdrop-filter: blur(20px) saturate(1.3);
-    backdrop-filter: blur(20px) saturate(1.3);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    max-width: 47rem;
+    margin: auto auto 0;
+    padding: 24px clamp(18px, 4vw, 40px) 18px;
   }
 
-  .jk-surface-lg::before,
-  .jk-film::before {
+  .jk-drop-main {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 14px 30px;
+  }
+
+  .jk-drop-sheet::before,
+  .jk-drop-sheet::after {
     content: "";
     position: absolute;
     inset: 0;
     z-index: -1;
-    border-radius: inherit;
-    padding: 1px;
-    background: var(--film);
-    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-    -webkit-mask-composite: xor;
-    mask-composite: exclude;
+    border-radius: 3px;
+    background-color: var(--sheet);
+    box-shadow: 0 2px 3px rgb(48 31 45 / 0.14), 0 18px 44px rgb(48 31 45 / 0.24);
+    transform: rotate(-0.8deg);
+  }
+
+  .jk-drop-sheet::before {
+    background-color: #f3e2cd;
+    transform: rotate(2.1deg);
+  }
+
+  .jk-drop-sheet .jk-drop-title {
+    font-size: clamp(1.625rem, 3vw, 2.125rem);
+  }
+
+  .jk-drop-sheet .jk-btn-ink {
+    min-height: 54px;
+    padding-inline: 30px;
+    font-size: 1.125rem;
+  }
+
+  .jk-quick {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 4px 26px;
+    width: 100%;
+    margin-block-start: 16px;
+    padding-block-start: 12px;
+    border-block-start: 1px solid var(--line);
+  }
+
+  .jk-quick button {
+    padding-block: 5px;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-color: var(--line-strong);
+    text-underline-offset: 4px;
+    cursor: pointer;
+  }
+
+  .jk-quick button:hover {
+    text-decoration-color: currentColor;
+  }
+
+  /* ---------- Page content ---------- */
+
+  /* Every page below the painting is one sheet of paper that lies over its lower part. */
+  .jk-content {
+    position: relative;
+    width: min(100% - 2 * var(--gap-edge), 72rem);
+    margin: -112px auto 0;
+    padding: clamp(16px, 2.6vw, 36px);
+    border-radius: 4px;
+    background-color: var(--sheet);
+    box-shadow: 0 2px 3px rgb(48 31 45 / 0.12), 0 18px 44px rgb(48 31 45 / 0.16);
+  }
+
+  .jk-content[data-narrow] {
+    max-width: 50rem;
+  }
+
+  .jk-heading {
+    font-size: 1.375rem;
+    font-weight: 750;
+    letter-spacing: -0.02em;
+  }
+
+  /* Home: each file type is a painting with its tools listed under it. PDF has the most tools,
+     so it takes the wide column. */
+  .jk-gallery {
+    display: grid;
+    gap: 64px clamp(32px, 5vw, 76px);
+    max-width: 76rem;
+    padding-block-end: 40px;
+  }
+
+  .jk-gallery .jk-painting {
+    height: 190px;
+    border-radius: 4px;
+  }
+
+  .jk-gallery h2 {
+    margin-block: 20px 8px;
+  }
+
+  @media (min-width: 900px) {
+    .jk-gallery {
+      grid-template-columns: 1.25fr 1fr;
+    }
+
+    .jk-gallery .jk-painting {
+      height: 320px;
+    }
+  }
+
+  .jk-content .jk-tool-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+    column-gap: 44px;
+  }
+
+  .jk-card-link {
+    position: relative;
+    display: grid;
+    grid-template-columns: 50px minmax(0, 1fr) 38px;
+    gap: 1px 16px;
+    align-items: center;
+    align-content: center;
+    padding-block: 15px;
+    border-block-end: 1px solid var(--line);
+  }
+
+  /* The icon sits on a dab of paint. */
+  .jk-dab {
+    grid-row: span 2;
+    display: grid;
+    place-items: center;
+    width: 50px;
+    height: 46px;
+    border-radius: 58% 42% 47% 53% / 46% 57% 43% 54%;
+    background-color: #f3b49b;
+    transition: border-radius 400ms ease, transform 220ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  .jk-dab[data-category="images"] {
+    background-color: #a3cbc9;
+  }
+
+  .jk-card-link:nth-child(even) .jk-dab {
+    border-radius: 44% 56% 58% 42% / 56% 44% 56% 44%;
+  }
+
+  .jk-card-link:hover .jk-dab {
+    border-radius: 50%;
+    transform: rotate(-8deg) scale(1.06);
+  }
+
+  .jk-card-link p {
+    grid-column: 2;
+    line-height: 1.4;
+    color: var(--ink-muted);
+  }
+
+  .jk-card-name {
+    font-size: 1.1875rem;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    text-align: start;
+    cursor: pointer;
+  }
+
+  .jk-card-name::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+
+  /* A brush of yellow runs under the name. */
+  .jk-card-name > span {
+    background: linear-gradient(178deg, transparent 54%, var(--sun) 56% 88%, transparent 90%) 0 0 / 0 100% no-repeat;
+    transition: background-size 320ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  .jk-card-link:is(:hover, :focus-within) .jk-card-name > span {
+    background-size: 100% 100%;
+  }
+
+  .jk-card-star {
+    position: relative;
+    grid-area: 1 / 3 / span 2;
+  }
+
+  .jk-section {
+    padding-block: 26px;
+    border-block-start: 1px solid var(--line-strong);
+  }
+
+  .jk-section:first-child {
+    border: 0;
+  }
+
+  .jk-more {
+    margin-block-start: 56px;
+  }
+
+  .jk-more.jk-wrap {
+    max-width: 72rem;
+  }
+
+  .jk-more > div {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 30px;
+    margin-block-start: 8px;
+  }
+
+  .jk-more button {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding-block: 9px;
+    font-size: 1rem;
+    font-weight: 600;
+    text-align: start;
+    cursor: pointer;
+  }
+
+  .jk-more button:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .jk-footer {
+    margin-block-start: 180px;
+    padding-block: 26px 48px;
+    position: relative;
+    background-color: #143a3f;
+    color: var(--cream);
+  }
+
+  .jk-footer :focus-visible {
+    outline-color: var(--sun);
+  }
+
+  .jk-grass {
+    position: absolute;
+    inset-inline: 0;
+    inset-block-end: calc(100% - 1px);
+    width: 100%;
+    height: 130px;
     pointer-events: none;
   }
 
-  /* Buttons. Background colour comes from the element. They step up on hover and press on click. */
-  .jk-tactile,
-  .jk-tactile-sm {
-    border: var(--border-on-accent);
-    border-radius: var(--radius-sm);
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.7), var(--shadow-sm);
-    transition:
-      transform 220ms var(--ease),
-      box-shadow 220ms var(--ease),
-      background-color 200ms ease,
-      filter 200ms ease;
+  .jk-footer .jk-wrap {
+    max-width: 76rem;
   }
 
-  .jk-tactile:hover:not(:disabled),
-  .jk-tactile-sm:hover:not(:disabled) {
-    transform: translateY(-2px);
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.8), 0 10px 22px rgb(30 80 110 / 0.14);
+  .jk-footer-links {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+    gap: 28px;
   }
 
-  .jk-tactile:active:not(:disabled),
-  .jk-tactile-sm:active:not(:disabled) {
-    transform: translateY(1px) scale(0.98);
-    box-shadow: inset 0 1px 3px rgb(13 43 62 / 0.12);
+  .jk-footer h2 {
+    margin-block-end: 6px;
+    font-weight: 750;
   }
 
-  .jk-tactile:disabled,
-  .jk-tactile-sm:disabled {
-    cursor: not-allowed;
-    opacity: 0.55;
+  .jk-footer a {
+    display: block;
+    padding-block: 5px;
+    text-decoration: none;
   }
 
-  /* The one strong action on a screen: an ink pill. */
-  .jk-btn-ink {
-    display: inline-flex;
+  .jk-footer a:hover {
+    text-decoration: underline;
+  }
+
+  /* ---------- Tool screens ---------- */
+
+  .jk-file-drop {
+    display: flex;
+    flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 0.6rem;
-    padding: 0.8rem 1.35rem;
-    border: 0;
-    border-radius: var(--radius-pill);
-    background-color: var(--ink);
-    color: #ffffff;
+    gap: 16px;
+    min-height: 280px;
+    padding: 36px 20px;
+    border: 2px dashed var(--line-strong);
+    border-radius: var(--radius-lg);
+    text-align: center;
+  }
+
+  .jk-file-drop[data-drag-over="true"] {
+    background-color: var(--accent-soft);
+  }
+
+  .jk-drop-title {
+    font-size: clamp(1.5rem, 2.6vw, 2.125rem);
+    font-weight: 750;
+    line-height: 1.1;
+    letter-spacing: -0.028em;
+    text-wrap: balance;
+  }
+
+  /* File size before and after, as two painted strokes. */
+  .jk-size-chart {
+    display: grid;
+    gap: 22px 48px;
+    align-items: center;
+    padding: 22px 4px 26px;
+  }
+
+  .jk-size-chart figcaption {
+    font-size: clamp(2.25rem, 4.6vw, 3.75rem);
+    font-weight: 800;
+    line-height: 0.95;
+    letter-spacing: -0.035em;
+  }
+
+  .jk-size-chart dl {
+    display: grid;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .jk-size-chart dl > div {
+    display: grid;
+    grid-template-columns: 4.6rem minmax(0, 1fr);
+    align-items: center;
+  }
+
+  .jk-size-chart dt {
     font-weight: 600;
-    letter-spacing: 0.01em;
-    box-shadow: 0 10px 24px rgb(13 43 62 / 0.25);
-    cursor: pointer;
-    transition: transform 220ms var(--ease), box-shadow 220ms var(--ease);
   }
 
-  .jk-btn-ink:hover:not(:disabled) {
-    transform: translateY(-2px);
-    box-shadow: 0 14px 30px rgb(13 43 62 / 0.3);
+  .jk-size-chart dd {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 1.0625rem;
+    font-weight: 700;
+    white-space: nowrap;
   }
 
-  .jk-btn-ink:active:not(:disabled) {
-    transform: translateY(1px) scale(0.98);
+  .jk-stroke {
+    flex: none;
+    min-width: 5px;
+    height: 58px;
+    background-position: 100% 50%;
+    background-size: auto 100%;
+    background-repeat: no-repeat;
+    animation: jk-paint 700ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
   }
 
+  @keyframes jk-paint {
+    from {
+      clip-path: inset(0 100% 0 0);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .jk-stroke {
+      animation: none;
+    }
+  }
+
+  @media (min-width: 900px) {
+    .jk-size-chart {
+      grid-template-columns: minmax(0, 17rem) minmax(0, 1fr);
+    }
+  }
+
+  .jk-surface {
+    background-color: var(--surface);
+    color: var(--ink);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-lg);
+  }
+
+  .jk-tactile-sm {
+    border: 1px solid var(--line-strong);
+    border-radius: 999px !important;
+    transition: background-color 120ms ease, filter 120ms ease;
+  }
+
+  .jk-tactile-sm:hover:not(:disabled) {
+    filter: brightness(0.95);
+  }
+
+  .jk-tactile-sm:active:not(:disabled) {
+    filter: brightness(0.9);
+  }
+
+  .jk-tactile-sm:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+
+  .jk-btn-ink,
   .jk-btn-glass {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 0.6rem;
-    padding: 0.8rem 1.35rem;
-    border: 0;
-    border-radius: var(--radius-pill);
-    background-color: rgb(255 255 255 / 0.6);
+    gap: 8px;
+    min-height: 40px;
+    padding: 7px 20px;
+    border: 1px solid var(--accent);
+    border-radius: 999px;
+    background-color: var(--accent);
+    color: var(--cream);
+    font-size: 0.9375rem;
+    font-weight: 650;
+    cursor: pointer;
+    transition: background-color 120ms ease;
+  }
+
+  .jk-btn-ink:hover:not(:disabled) {
+    background-color: #4a3346;
+  }
+
+  .jk-btn-glass {
+    border-color: var(--line-strong);
+    background-color: var(--surface);
     color: var(--ink);
     font-weight: 500;
-    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.9), 0 6px 18px rgb(30 80 110 / 0.1);
-    -webkit-backdrop-filter: blur(12px);
-    backdrop-filter: blur(12px);
-    cursor: pointer;
-    transition: transform 220ms var(--ease), box-shadow 220ms var(--ease), background-color 200ms ease;
   }
 
-  .jk-btn-glass:hover {
-    transform: translateY(-2px);
-    background-color: rgb(255 255 255 / 0.78);
+  .jk-btn-glass:hover:not(:disabled) {
+    background-color: #ffffff;
   }
 
-  .jk-btn-glass:active {
-    transform: translateY(1px) scale(0.98);
+  .jk-btn-ink:disabled,
+  .jk-btn-glass:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
   }
 
-  /* Underline tabs: the line draws in from the left. */
   .jk-tabs {
     display: flex;
-    gap: 1.6rem;
-    border-block-end: 1px solid var(--line);
+    gap: 4px;
+    margin-inline: -12px;
     overflow-x: auto;
     scrollbar-width: none;
   }
 
   .jk-tab {
     position: relative;
-    flex-shrink: 0;
-    padding: 0.25rem 0 0.8rem;
-    background: none;
-    border: 0;
+    display: block;
+    padding: 6px 12px 10px;
+    font-size: 1.125rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
     color: var(--ink-muted);
-    font-size: 0.95rem;
-    font-weight: 500;
+    text-decoration: none;
     white-space: nowrap;
-    cursor: pointer;
   }
 
-  .jk-tab::after {
-    content: "";
-    position: absolute;
-    inset-inline: 0;
-    inset-block-end: -1px;
-    height: 2px;
-    border-radius: 2px;
-    background-color: var(--ink);
-    transform: scaleX(0);
-    transform-origin: left;
-    transition: transform 320ms var(--ease);
-  }
-
-  .jk-tab:hover::after {
-    transform: scaleX(0.35);
-  }
-
-  .jk-tab[aria-selected="true"],
+  .jk-tab:hover,
   .jk-tab[aria-current="page"] {
     color: var(--ink);
-    font-weight: 700;
   }
 
-  .jk-tab[aria-selected="true"]::after,
-  .jk-tab[aria-current="page"]::after {
-    transform: scaleX(1);
-  }
-
-  /* Small pills that pick a mode inside a tool section. */
   .jk-choice {
-    display: inline-block;
-    padding: 0.45rem 0.95rem;
-    border-radius: var(--radius-pill);
-    background-color: rgb(255 255 255 / 0.6);
-    box-shadow: inset 0 0 0 1px var(--line);
-    font-size: 0.85rem;
-    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 32px;
+    padding: 4px 12px;
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    background-color: var(--sheet);
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-decoration: none;
     white-space: nowrap;
   }
 
   .jk-choice:hover {
-    background-color: rgb(255 255 255 / 0.9);
+    background-color: var(--bg-subtle);
   }
 
   .jk-choice[aria-current="page"] {
-    background-color: var(--ink);
-    color: #ffffff;
+    border-color: var(--accent);
+    background-color: var(--accent-soft);
+    color: var(--accent-hover);
     font-weight: 600;
   }
 
-  /* Text link with a drawn underline. */
   .jk-link {
-    color: inherit;
-    text-decoration: none;
-    background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
-    padding-block-end: 2px;
-    transition: background-size 320ms var(--ease);
+    text-decoration: underline;
+    text-decoration-color: var(--line-strong);
   }
 
   .jk-link:hover {
-    background-size: 100% 1px;
-  }
-
-  /* Linked card: lifts 2px; a picture inside zooms a little within its frame. */
-  .jk-card-link {
-    transition: transform 260ms var(--ease), box-shadow 260ms var(--ease);
-  }
-
-  .jk-card-link:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 1px 0 rgb(255 255 255 / 0.9) inset, 0 18px 36px rgb(30 80 110 / 0.14);
-  }
-
-  .jk-card-link .jk-zoom {
-    transition: transform 500ms var(--ease);
-  }
-
-  .jk-card-link:hover .jk-zoom {
-    transform: scale(1.03);
-  }
-
-  /* Glass icon image for a category. */
-  .jk-glass-icon {
-    display: block;
-    flex-shrink: 0;
-    object-fit: contain;
-    filter: drop-shadow(0 2px 3px rgb(30 80 110 / 0.16));
-  }
-
-  .jk-keycap {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 1.4rem;
-    height: 1.4rem;
-    padding-inline: 0.35rem;
-    font-family: var(--font-sans);
-    font-size: 0.7rem;
-    font-weight: 600;
-    line-height: 1;
-    color: var(--ink-muted);
-    background-color: rgb(13 43 62 / 0.07);
-    border: 0;
-    border-radius: 6px;
+    text-decoration-color: currentColor;
   }
 
   .jk-pill {
     display: inline-flex;
     align-items: center;
-    gap: 0.4rem;
-    padding-block: 0.3rem;
-    padding-inline: 0.75rem;
-    border: 0;
-    border-radius: var(--radius-pill);
+    gap: 6px;
+    padding: 3px 9px;
+    border-radius: 6px;
+    background-color: var(--bg-subtle);
     font-size: 0.75rem;
-    font-weight: 600;
-    line-height: 1.2;
-    background-color: rgb(255 255 255 / 0.6);
-    box-shadow: inset 0 0 0 1px var(--line);
+    font-weight: 500;
+    line-height: 1.35;
   }
 
   .jk-pill-mint {
-    background-color: #e3f6d6;
-    color: var(--ok-text);
+    background-color: var(--accent-success);
+    color: var(--moss);
   }
 
   .jk-pill-yellow {
-    background-color: #fff1c9;
+    background-color: var(--accent-orange);
     color: #6b4a00;
   }
 
-  /* Drop area: a clear pool with a dashed rim. */
-  .jk-dropzone-striped {
-    position: relative;
-    background-color: rgb(255 255 255 / 0.42);
-    background-image: radial-gradient(90% 70% at 50% 0%, rgb(255 255 255 / 0.8), rgb(255 255 255 / 0) 65%);
+  .jk-input,
+  .jk-select {
+    min-height: 32px;
+    padding: 5px 10px;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-sm);
+    background-color: var(--surface);
     color: var(--ink);
-    border: 1.5px dashed rgb(31 109 143 / 0.35);
-    border-radius: var(--radius-lg);
-    box-shadow: var(--shadow-sm);
-    transition:
-      transform 220ms var(--ease),
-      box-shadow 220ms var(--ease),
-      border-color 200ms ease,
-      background-color 200ms ease;
+    font-size: 0.8125rem;
   }
 
-  .jk-dropzone-striped:hover {
-    border-color: rgb(31 109 143 / 0.6);
-    background-color: rgb(255 255 255 / 0.55);
+  .jk-input {
+    width: 100%;
   }
 
-  .jk-dropzone-striped[data-drag-over="true"] {
-    transform: scale(1.01);
-    border-color: var(--accent-blue);
-    box-shadow: 0 0 0 4px rgb(159 230 255 / 0.55), var(--shadow-md);
+  .jk-select {
+    cursor: pointer;
   }
 
-  .jk-browser-highlight {
-    display: inline-block;
-    background-color: var(--accent-primary);
-    color: var(--ink);
-    border-radius: 8px;
-    padding-block: 0.02em;
-    padding-inline: 0.32em;
+  .jk-input:focus,
+  .jk-select:focus {
+    border-color: var(--accent);
+    outline: 2px solid rgb(251 184 41 / 0.7);
+    outline-offset: 0;
   }
 
-  /* Native <dialog> modal styles */
+  .jk-input::placeholder {
+    color: #74636f;
+  }
+
+  .font-mono-jk {
+    font-family: var(--font-mono);
+  }
+
+  .jk-scroll-area {
+    scrollbar-width: thin;
+    scrollbar-color: rgb(48 31 45 / 0.3) transparent;
+  }
+
+  /* ---------- Layers above the page ---------- */
+
+  /* Anchored near the top, so search results do not move the box as you type. */
   dialog.jk-dialog {
-    margin: auto;
+    margin: 12vh auto auto;
     padding: 0;
-    border: 1px solid var(--highlight-edge);
-    border-radius: var(--radius-lg);
-    background-color: rgb(250 253 255 / 0.96);
+    border: 1px solid var(--line-strong);
+    border-radius: 14px;
+    background-color: var(--sheet);
     color: var(--ink);
     box-shadow: var(--shadow-lg);
-    width: min(92vw, 40rem);
-    max-width: min(92vw, 40rem);
-    max-height: min(86vh, 46rem);
+    width: min(92vw, 38rem);
+    max-width: none;
+    max-height: min(76vh, 44rem);
     overflow: hidden;
     overscroll-behavior: contain;
   }
 
   dialog.jk-dialog::backdrop {
-    background-color: rgb(13 43 62 / 0.22);
-    -webkit-backdrop-filter: blur(8px);
-    backdrop-filter: blur(8px);
+    background-color: rgb(31 20 32 / 0.5);
   }
 
   dialog.jk-dialog:not([open]) {
     display: none;
   }
 
-  .jk-app-shell {
-    position: relative;
-    display: flex;
-    min-height: 100vh;
-    width: 100%;
+  .jk-dialog input[type="search"]::-webkit-search-cancel-button {
+    display: none;
   }
 
-  .jk-app-shell > :not(.jk-sky) {
-    position: relative;
-    z-index: 1;
-  }
-
-  .jk-sidebar {
-    width: 256px;
-    flex-shrink: 0;
-    background-color: var(--glass-shell);
-    border-inline-end: 1px solid var(--highlight-edge);
-    -webkit-backdrop-filter: blur(24px) saturate(1.3);
-    backdrop-filter: blur(24px) saturate(1.3);
-    display: flex;
-    flex-direction: column;
-    height: 100vh;
-    position: sticky;
-    inset-block-start: 0;
-    z-index: 20;
-    transition: width 220ms var(--ease);
-  }
-
-  .jk-sidebar[data-collapsed="true"] {
-    width: 76px;
-  }
-
-  .jk-topbar {
-    min-height: 60px;
-    background-color: rgb(255 255 255 / 0.35);
-    border-block-end: 1px solid rgb(255 255 255 / 0.7);
-    -webkit-backdrop-filter: blur(20px) saturate(1.3);
-    backdrop-filter: blur(20px) saturate(1.3);
-    padding-inline: var(--edge);
-    padding-block: 0.6rem;
+  .jk-dialog-row {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 0.75rem;
-    position: sticky;
-    inset-block-start: 0;
-    z-index: 15;
-  }
-
-  .jk-main-column {
-    flex: 1 1 auto;
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
-    min-height: 100vh;
-  }
-
-  /* Navigation rows: quiet until hovered; the current one is a white glass row. */
-  .jk-nav-row {
-    border: 0;
-    border-radius: var(--radius-sm);
-    color: var(--ink);
-    transition: background-color 200ms ease, box-shadow 200ms ease;
-  }
-
-  .jk-nav-row:hover {
-    background-color: rgb(255 255 255 / 0.5);
-  }
-
-  .jk-nav-row[data-active="true"] {
-    background-color: rgb(255 255 255 / 0.85);
-    box-shadow: 0 4px 14px rgb(30 80 110 / 0.08);
-    font-weight: 600;
-  }
-
-  .jk-scroll-area {
-    scrollbar-width: thin;
-    scrollbar-color: rgb(13 43 62 / 0.2) transparent;
-  }
-
-  .jk-input {
+    gap: 11px;
     width: 100%;
-    background-color: rgb(255 255 255 / 0.78);
-    color: var(--ink);
-    border: 0;
-    border-radius: 14px;
-    box-shadow: inset 0 0 0 1px var(--line-strong);
-    padding-block: 0.65rem;
-    padding-inline: 0.9rem;
-    font-size: 0.95rem;
-    transition: box-shadow 200ms ease, background-color 200ms ease;
-  }
-
-  .jk-input:focus {
-    background-color: #ffffff;
-    box-shadow: inset 0 0 0 1.5px var(--accent-blue), 0 0 0 4px rgb(159 230 255 / 0.45);
-    outline: none;
-  }
-
-  .jk-input::placeholder {
-    color: var(--ink-muted);
-  }
-
-  .jk-select {
-    background-color: rgb(255 255 255 / 0.78);
-    color: var(--ink);
-    border: 0;
-    border-radius: 14px;
-    box-shadow: inset 0 0 0 1px var(--line-strong);
-    padding-block: 0.5rem;
-    padding-inline: 0.8rem;
-    font-size: 0.875rem;
-    font-weight: 500;
+    padding: 8px 10px;
+    border-radius: var(--radius-sm);
+    text-align: start;
     cursor: pointer;
+  }
+
+  .jk-dialog-row:hover,
+  .jk-dialog-row[data-selected="true"] {
+    background-color: var(--accent-soft);
   }
 
   .jk-global-drop-overlay {
     position: fixed;
     inset: 0;
     z-index: 60;
-    background-color: rgb(238 247 252 / 0.7);
-    -webkit-backdrop-filter: blur(12px);
-    backdrop-filter: blur(12px);
-    color: var(--ink);
-    border: 2px dashed rgb(31 109 143 / 0.5);
-    margin: 0.75rem;
-    border-radius: var(--radius-lg);
     display: grid;
     place-items: center;
+    background-color: rgb(251 208 117 / 0.95);
     pointer-events: none;
   }
+}
 
-  /* Each hero enters once on load. */
-  [data-enter] {
-    animation: jk-enter 1000ms var(--ease) both;
-  }
+/* Options and previews do nothing until there is a file, so they wait for one. This rule is
+   outside the layers so that it wins over display utilities such as flex and grid. */
+:is(.jk-file-drop, [data-awaiting-file]) ~ :not([role="alert"]) {
+  display: none;
+}
 
-  [data-enter="2"] {
-    animation-delay: 110ms;
-  }
-
-  [data-enter="3"] {
-    animation-delay: 220ms;
-  }
-
-  [data-enter="4"] {
-    animation-delay: 330ms;
-  }
-
-  @keyframes jk-enter {
-    from {
-      opacity: 0;
-      transform: translateY(16px);
-      filter: blur(8px);
-    }
-    to {
-      opacity: 1;
-      transform: none;
-      filter: none;
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    [data-enter] {
-      animation: none;
-    }
-  }
-
-  @media (max-width: 1023px) {
-    .jk-sidebar {
-      display: none;
-    }
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
   }
 }

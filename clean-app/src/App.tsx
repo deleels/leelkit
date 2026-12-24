@@ -1,5 +1,4 @@
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { useMediaQuery } from './utils/use-media-query';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { LocaleCode, ParsedRoute } from './types/tool';
 import { loadLocaleBundle, setLocale, useT } from './i18n';
 import {
@@ -25,7 +24,7 @@ import { NotFoundPage } from './components/pages/NotFoundPage';
 import { PrivacyPage } from './components/pages/PrivacyPage';
 import { SavedPage } from './components/pages/SavedPage';
 import { SettingsPage } from './components/pages/SettingsPage';
-import { ToolShell, ToolTopBarHeader } from './components/shell/ToolShell';
+import { ToolShell } from './components/shell/ToolShell';
 
 function useHashMode(): boolean {
   return (
@@ -122,9 +121,6 @@ export default function App() {
   const [routedSource, setRoutedSource] = useState<'drop' | 'pick' | 'paste'>('pick');
   const [fileNotice, setFileNotice] = useState<string | null>(null);
   const [globalDragOver, setGlobalDragOver] = useState(false);
-  const [toolHeaderActions, setToolHeaderActions] = useState<ReactNode>(null);
-  // Phones have no room in the top bar for a tool's own buttons, so they go above the tool.
-  const isWideScreen = useMediaQuery('(min-width: 640px)');
 
   const openFileInRouter = useCallback(
     (file: File, source: 'drop' | 'pick' | 'paste') => {
@@ -211,9 +207,12 @@ export default function App() {
 
     const onDrop = (e: DragEvent) => {
       if (!hasFiles(e.dataTransfer)) return;
+      // A drop area on the page already took the file.
+      const taken = e.defaultPrevented;
       e.preventDefault();
       dragCounter = 0;
       setGlobalDragOver(false);
+      if (taken) return;
       const dropped = e.dataTransfer?.files?.[0];
       if (dropped) {
         openFileInRouter(dropped, 'drop');
@@ -247,31 +246,10 @@ export default function App() {
       setHandoffFile(payload ? payload.file : null);
     } else {
       setHandoffFile(null);
-      setToolHeaderActions(null);
     }
   }, [route]);
 
-  // View label & document.title. catalogVersion changes when the strings for the language load.
-  const viewLabel = useMemo(() => {
-    void catalogVersion;
-    switch (route.kind) {
-      case 'home':
-        return t('topBar.dashboard');
-      case 'category':
-        return t(`categories.${route.category}.name`);
-      case 'saved':
-        return t('nav.saved');
-      case 'privacy':
-        return t('nav.privacy');
-      case 'settings':
-        return t('nav.settings');
-      case 'tool':
-        return toolMeta(activeTool?.slug ?? route.slug).name;
-      case 'not-found':
-        return '404';
-    }
-  }, [route, t, toolMeta, activeTool, catalogVersion]);
-
+  // document.title. catalogVersion changes when the strings for the language load.
   useEffect(() => {
     void catalogVersion;
     if (route.kind === 'home') {
@@ -299,7 +277,6 @@ export default function App() {
           <HomePage
             onNavigate={navigate}
             onFilePicked={openFileInRouter}
-            onOpenSearch={() => setCommandOpen(true)}
           />
         );
       case 'category':
@@ -317,21 +294,13 @@ export default function App() {
       case 'tool':
         if (activeTool) {
           return (
-            <>
-              {!isWideScreen && toolHeaderActions ? (
-                <div className="mb-3 flex overflow-x-auto pb-1" data-testid="tool-actions-mobile">
-                  {toolHeaderActions}
-                </div>
-              ) : null}
-              <ToolShell
-                tool={activeTool}
-                activeMode={route.slug}
-                initialFile={handoffFile}
-                onClearInitialFile={() => setHandoffFile(null)}
-                onNavigate={navigate}
-                onHeaderActionsChange={setToolHeaderActions}
-              />
-            </>
+            <ToolShell
+              tool={activeTool}
+              activeMode={route.slug}
+              initialFile={handoffFile}
+              onClearInitialFile={() => setHandoffFile(null)}
+              onNavigate={navigate}
+            />
           );
         }
         return (
@@ -356,18 +325,14 @@ export default function App() {
     <>
       <AppLayout
         route={route}
-        viewLabel={viewLabel}
-        toolHeaderSlot={
-          route.kind === 'tool' && activeTool ? (
-            <ToolTopBarHeader tool={activeTool} onNavigate={navigate} />
-          ) : undefined
-        }
-        toolActionsSlot={
-          route.kind === 'tool' && activeTool && isWideScreen ? toolHeaderActions : undefined
-        }
         onNavigate={navigate}
         onChangeLocale={(loc) => void handleChangeLocale(loc)}
-        onOpenCommandPalette={() => setCommandOpen(true)}
+        onOpenSearch={() => setCommandOpen(true)}
+        onOpenFile={() => {
+          setRoutedFile(null);
+          setFileNotice(null);
+          setFileDialogOpen(true);
+        }}
       >
         {renderPage()}
       </AppLayout>
@@ -390,9 +355,9 @@ export default function App() {
 
       {globalDragOver && (
         <div className="jk-global-drop-overlay">
-          <div className="text-center space-y-2 p-6 bg-white border border-[var(--line-strong)] rounded-xl [box-shadow:var(--shadow-lg)]">
-            <div className="text-2xl font-extrabold">{t('home.dropTitle')}</div>
-            <div className="text-sm font-bold">{t('home.dropSubtitle')}</div>
+          <div className="text-center space-y-1">
+            <div className="jk-display">{t('home.dropTitle')}</div>
+            <div className="text-lg">{t('home.dropSubtitle')}</div>
           </div>
         </div>
       )}

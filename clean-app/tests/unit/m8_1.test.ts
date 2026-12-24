@@ -1,6 +1,3 @@
-import { act, createElement } from 'react';
-import { createRoot } from 'react-dom/client';
-import { unzipSync } from 'fflate';
 import { describe, expect, it, vi } from 'vitest';
 import m81Tools from '../../src/tools/images/batch-m8-1';
 import m81I18n from '../../src/i18n/tools/m8_1.json';
@@ -12,27 +9,15 @@ vi.mock('../../src/components/shell/ToolShell', () => ({
     setHeaderActions: vi.fn()
   })
 }));
-
-import BatchM81Ui from '../../src/tools/images/batch-m8-1-ui';
 import {
-  base64ToUint8,
-  buildBase64Outputs,
   computeAspectRatioLabel,
   computeMegapixels,
   computeResizeDimensions,
-  computeSplitGrid,
-  computeSpriteSheetLayout,
-  createImagesZip,
   decodeBmpToRgba,
-  decodeGifFrames,
   decodePngWithUpng,
-  encodeAnimatedGif,
   encodeBmpRgba,
-  encodeIcoFromPngEntries,
   encodePngWithUpng,
-  inspectImageHeader,
-  parseIcoHeader,
-  uint8ToBase64
+  inspectImageHeader
 } from '../../src/engines/image-convert';
 
 const EXPECTED_M81_SLUGS = [
@@ -44,28 +29,18 @@ const EXPECTED_M81_SLUGS = [
   'batch-resize',
   'batch-rotate',
   'bmp-to-png',
-  'circle-crop',
-  'gif-maker',
-  'gif-to-png',
   'image-compress',
   'image-convert',
   'image-crop',
-  'image-dimensions',
   'image-flip',
   'image-optimizer',
   'image-resize',
   'image-rotate',
-  'image-split',
-  'image-to-base64',
-  'image-to-ico',
   'image-transform',
-  'image-viewer',
   'jpg-to-png',
   'jpg-to-webp',
   'png-to-jpg',
   'png-to-webp',
-  'rounded-corners',
-  'sprite-sheet-generator',
   'webp-to-jpg',
   'webp-to-png'
 ] as const;
@@ -83,8 +58,8 @@ function makeRgbaPattern(w: number, h: number, r: number, g: number, b: number, 
 }
 
 describe('M8.1 Batch Manifest & i18n Coverage', () => {
-  it('registers all 32 M8.1 images tools with unique slugs, lazy UI loader, and English i18n copy', () => {
-    expect(m81Tools).toHaveLength(32);
+  it('registers all 22 M8.1 images tools with unique slugs, lazy UI loader, and English i18n copy', () => {
+    expect(m81Tools).toHaveLength(22);
     const slugs = m81Tools.map((t) => t.slug).sort();
     expect(slugs).toEqual([...EXPECTED_M81_SLUGS].sort());
 
@@ -128,69 +103,9 @@ describe('M8.1 UPNG PNG Quantization, GIF Encoding/Extraction & ZIP', () => {
     expect(decoded.height).toBe(h);
     expect(decoded.rgba.length).toBe(w * h * 4);
   });
-
-  it('encodes multi-frame animated GIF with gifenc and extracts frames with omggif GifReader', () => {
-    const f1 = makeRgbaPattern(12, 10, 250, 200, 40);
-    const f2 = makeRgbaPattern(12, 10, 80, 220, 160);
-    const f3 = makeRgbaPattern(12, 10, 90, 120, 250);
-
-    const gifBytes = encodeAnimatedGif(
-      [
-        { rgba: f1, width: 12, height: 10, delayMs: 120 },
-        { rgba: f2, width: 12, height: 10, delayMs: 240 },
-        { rgba: f3, width: 12, height: 10, delayMs: 360 }
-      ],
-      { repeat: 0, maxColors: 64 }
-    );
-
-    expect(String.fromCharCode(...gifBytes.subarray(0, 6))).toBe('GIF89a');
-
-    const extracted = decodeGifFrames(gifBytes);
-    expect(extracted.width).toBe(12);
-    expect(extracted.height).toBe(10);
-    expect(extracted.frames).toHaveLength(3);
-    expect(extracted.frames[0].delayMs).toBe(120);
-    expect(extracted.frames[1].delayMs).toBe(240);
-    expect(extracted.frames[2].delayMs).toBe(360);
-    expect(extracted.frames[0].rgba[0]).toBeGreaterThan(200);
-    expect(extracted.frames[2].rgba[2]).toBeGreaterThan(200);
-
-    const pngEntries = extracted.frames.map((frame) => ({
-      path: `frame-${frame.index + 1}.png`,
-      data: encodePngWithUpng(frame.rgba, frame.width, frame.height, 0)
-    }));
-    const zipBytes = createImagesZip(pngEntries);
-    const unzipped = unzipSync(zipBytes);
-    expect(Object.keys(unzipped).sort()).toEqual(['frame-1.png', 'frame-2.png', 'frame-3.png']);
-    expect(unzipped['frame-1.png'][0]).toBe(0x89);
-  });
 });
 
 describe('M8.1 Pure-TS ICO, BMP, Header Inspector & Base64', () => {
-  it('encodes multi-size ICO (16, 32, 48, 256 px) with valid ICONDIR and PNG entries', () => {
-    const sizes = [16, 32, 48, 256];
-    const entries = sizes.map((sz) => {
-      const rgba = makeRgbaPattern(sz, sz, 91, 124, 250);
-      return {
-        width: sz,
-        height: sz,
-        pngBytes: encodePngWithUpng(rgba, sz, sz, 16)
-      };
-    });
-
-    const icoBytes = encodeIcoFromPngEntries(entries);
-    const parsed = parseIcoHeader(icoBytes);
-    expect(parsed).toHaveLength(4);
-    expect(parsed.map((e) => e.width)).toEqual([16, 32, 48, 256]);
-    expect(parsed.every((e) => e.isPngPayload && e.bpp === 32)).toBe(true);
-
-    const header = inspectImageHeader(icoBytes, 'favicon.ico', 'image/x-icon');
-    expect(header.format).toBe('ICO');
-    expect(header.width).toBe(256);
-    expect(header.height).toBe(256);
-    expect(header.frameCount).toBe(4);
-  });
-
   it('round-trips BMP RGBA encoding/decoding and inspects PNG/JPEG/WebP/SVG headers', () => {
     const rgba = makeRgbaPattern(8, 6, 200, 100, 50, 255);
     const bmp = encodeBmpRgba(rgba, 8, 6);
@@ -231,20 +146,10 @@ describe('M8.1 Pure-TS ICO, BMP, Header Inspector & Base64', () => {
     expect(svgInfo.width).toBe(120);
     expect(svgInfo.height).toBe(60);
   });
-
-  it('builds Raw Base64, Data URL, CSS url(), and HTML img snippets accurately', () => {
-    const sample = new Uint8Array([0x89, 0x50, 0x4e, 0x47]);
-    const res = buildBase64Outputs(sample, 'image/png', 'Icon "Test"');
-    expect(res.rawBase64).toBe(uint8ToBase64(sample));
-    expect(base64ToUint8(res.rawBase64)).toEqual(sample);
-    expect(res.dataUrl).toBe(`data:image/png;base64,${res.rawBase64}`);
-    expect(res.cssUrl).toBe(`background-image: url("${res.dataUrl}");`);
-    expect(res.htmlImg).toBe(`<img src="${res.dataUrl}" alt="Icon &quot;Test&quot;" />`);
-  });
 });
 
 describe('M8.1 Resize, Split Grid & Sprite Sheet Layout Math', () => {
-  it('computes resize dimensions, split grids, and sprite sheet CSS/JSON maps', () => {
+  it('computes resize dimensions', () => {
     expect(computeAspectRatioLabel(1920, 1080)).toBe('16:9 (1.78:1)');
     expect(computeMegapixels(4000, 3000)).toBe('12.00 MP');
 
@@ -252,76 +157,5 @@ describe('M8.1 Resize, Split Grid & Sprite Sheet Layout Math', () => {
     expect(computeResizeDimensions(1000, 500, { mode: 'percent', percent: 50 })).toEqual({ width: 500, height: 250 });
     expect(computeResizeDimensions(1000, 500, { mode: 'fit', width: 400, height: 400 })).toEqual({ width: 400, height: 200 });
 
-    const grid = computeSplitGrid(100, 80, 2, 2, 'hero', 'png');
-    expect(grid).toHaveLength(4);
-    expect(grid[0]).toMatchObject({ row: 1, col: 1, x: 0, y: 0, width: 50, height: 40, filename: 'hero_r1_c1.png' });
-    expect(grid[3]).toMatchObject({ row: 2, col: 2, x: 50, y: 40, width: 50, height: 40, filename: 'hero_r2_c2.png' });
-
-    const sprites = computeSpriteSheetLayout(
-      [
-        { name: 'btn.png', width: 32, height: 32 },
-        { name: 'icon.png', width: 16, height: 16 }
-      ],
-      { mode: 'horizontal', padding: 4 }
-    );
-    expect(sprites.width).toBe(4 + 32 + 4 + 16 + 4);
-    expect(sprites.height).toBe(40);
-    expect(sprites.cssText).toContain('.sprite-btn');
-    expect(sprites.cssText).toContain('background-position: -4px -4px;');
-    expect(JSON.parse(sprites.jsonText).frames).toHaveLength(2);
-  });
-});
-
-describe('M8.1 UI Components & initialFile Handoff', () => {
-  it('mounts BatchM81Ui for image-to-base64 and consumes initialFile', async () => {
-    (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
-    const container = document.createElement('div');
-    document.body.appendChild(container);
-    const root = createRoot(container);
-    const base64Tool = m81Tools.find((t) => t.slug === 'image-to-base64')!;
-    const pngBytes = encodePngWithUpng(makeRgbaPattern(4, 4, 255, 216, 77), 4, 4, 0);
-    const pngCopy = new Uint8Array(pngBytes.byteLength);
-    pngCopy.set(pngBytes);
-    const file = new File([pngCopy.buffer], 'swatch.png', { type: 'image/png' });
-    let cleared = false;
-
-    const origCreateObjUrl = URL.createObjectURL;
-    const origRevokeObjUrl = URL.revokeObjectURL;
-    URL.createObjectURL = vi.fn(() => 'data:image/png;base64,iVBORw0KGgo=');
-    URL.revokeObjectURL = vi.fn();
-
-    try {
-      await act(async () => {
-        root.render(
-          createElement(BatchM81Ui, {
-            tool: base64Tool,
-            initialFile: file,
-            onClearInitialFile: () => {
-              cleared = true;
-            }
-          })
-        );
-      });
-
-      await vi.waitFor(async () => {
-        await act(async () => {
-          await new Promise((r) => setTimeout(r, 20));
-        });
-        expect(cleared).toBe(true);
-        const text = container.querySelector('[data-testid="base64-outputs"]')?.textContent ?? '';
-        const textareas = Array.from(container.querySelectorAll('textarea')).map((ta) => ta.value);
-        expect(text.length).toBeGreaterThan(0);
-        expect(textareas.some((v) => v.startsWith('data:image/png;base64,'))).toBe(true);
-        expect(textareas.some((v) => v.includes('background-image: url('))).toBe(true);
-        expect(textareas.some((v) => v.includes('<img src="data:image/png;base64,'))).toBe(true);
-      });
-    } finally {
-      URL.createObjectURL = origCreateObjUrl;
-      URL.revokeObjectURL = origRevokeObjUrl;
-      await act(async () => {
-        root.unmount();
-      });
-      container.remove();
-    }
   });
 });

@@ -4,7 +4,6 @@ import {
   createSampleSvgDataUrl,
   fileToDataUrl,
   loadImageElement,
-  renderBorderToCanvas,
   renderStitchToCanvas,
   renderWatermarkToCanvas,
   type ImageExportFormat
@@ -16,115 +15,8 @@ import {
   ImageUploadBar,
   useImageInput
 } from './m8-3-shared';
-
-export function ImageBorderTool({
-  initialFile,
-  onClearInitialFile
-}: {
-  initialFile?: File | null;
-  onClearInitialFile?: () => void;
-}) {
-  const { setStatusText } = useToolShell();
-  const imgState = useImageInput(initialFile, onClearInitialFile, 'photo');
-  const [borderWidth, setBorderWidth] = useState(24);
-  const [borderColor, setBorderColor] = useState('#ffffff');
-  const [radius, setRadius] = useState(12);
-  const [outerPad, setOuterPad] = useState(24);
-  const [outerBg, setOuterBg] = useState('#ffd84d');
-  const [polaroidBottom, setPolaroidBottom] = useState(64);
-  const [caption, setCaption] = useState('Summer 2026');
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-
-  useEffect(() => {
-    const c = canvasRef.current;
-    if (!c || !imgState.img) return;
-    const out = renderBorderToCanvas(imgState.img, {
-      borderWidth,
-      borderColor,
-      radius,
-      outerPad,
-      outerBg,
-      polaroidBottom,
-      caption
-    });
-    c.width = out.width;
-    c.height = out.height;
-    c.getContext('2d')?.drawImage(out, 0, 0);
-    setStatusText(`Framed image: ${out.width} × ${out.height}px`);
-  }, [imgState.img, borderWidth, borderColor, radius, outerPad, outerBg, polaroidBottom, caption, setStatusText]);
-
-  const handleDownload = async () => {
-    if (!imgState.img) return;
-    const out = renderBorderToCanvas(imgState.img, {
-      borderWidth,
-      borderColor,
-      radius,
-      outerPad,
-      outerBg,
-      polaroidBottom,
-      caption
-    });
-    await exportCanvasDownload(out, `${imgState.fileName}-framed`, 'image/png');
-  };
-
-  return (
-    <div className="space-y-4">
-      <ImageUploadBar
-        onPickFile={imgState.loadFromFile}
-        onLoadSample={() => imgState.loadSample('photo')}
-        hasImage={Boolean(imgState.img)}
-        onDownload={handleDownload}
-        downloadLabel="Download Framed PNG"
-      />
-      {!imgState.img ? (
-        <EmptyImageDropPrompt
-          onPickFile={imgState.loadFromFile}
-          onLoadSample={() => imgState.loadSample('photo')}
-        />
-      ) : (
-        <div className="grid grid-cols-1 lg:grid-cols-[1fr_300px] gap-4">
-          <div className="p-4 bg-[var(--bg-subtle)] jk-surface flex items-center justify-center">
-            <canvas ref={canvasRef} data-testid="border-canvas" className="max-w-full max-h-[520px] border border-[var(--line-strong)]" />
-          </div>
-          <aside className="p-4 bg-[var(--surface)] jk-surface space-y-3 text-xs">
-            <label className="block space-y-1">
-              <span className="font-bold">Frame Thickness ({borderWidth}px)</span>
-              <input type="range" min={0} max={80} value={borderWidth} onChange={(e) => setBorderWidth(Number(e.target.value))} className="w-full" />
-            </label>
-            <label className="block space-y-1">
-              <span className="font-bold">Outer Padding ({outerPad}px)</span>
-              <input type="range" min={0} max={80} value={outerPad} onChange={(e) => setOuterPad(Number(e.target.value))} className="w-full" />
-            </label>
-            <label className="block space-y-1">
-              <span className="font-bold">Corner Radius ({radius}px)</span>
-              <input type="range" min={0} max={48} value={radius} onChange={(e) => setRadius(Number(e.target.value))} className="w-full" />
-            </label>
-            <label className="block space-y-1">
-              <span className="font-bold">Polaroid Bottom ({polaroidBottom}px)</span>
-              <input type="range" min={0} max={120} value={polaroidBottom} onChange={(e) => setPolaroidBottom(Number(e.target.value))} className="w-full" />
-            </label>
-            {polaroidBottom >= 30 && (
-              <label className="block space-y-1">
-                <span className="font-bold">Frame Note</span>
-                <input type="text" value={caption} onChange={(e) => setCaption(e.target.value)} className="jk-input text-xs" />
-              </label>
-            )}
-            <div className="grid grid-cols-2 gap-2">
-              <label className="flex items-center justify-between font-bold">
-                <span>Frame</span>
-                <input type="color" value={borderColor} onChange={(e) => setBorderColor(e.target.value)} />
-              </label>
-              <label className="flex items-center justify-between font-bold">
-                <span>Matte</span>
-                <input type="color" value={outerBg} onChange={(e) => setOuterBg(e.target.value)} />
-              </label>
-            </div>
-          </aside>
-        </div>
-      )}
-    </div>
-  );
-}
+import { FileDrop } from '../../components/shell/FileDrop';
+import { tx } from '../../i18n/ui';
 
 export function ImageWatermarkTool({
   initialFile,
@@ -135,7 +27,7 @@ export function ImageWatermarkTool({
 }) {
   const { setStatusText } = useToolShell();
   const imgState = useImageInput(initialFile, onClearInitialFile, 'photo');
-  const [text, setText] = useState('© LEELKIT LOCAL');
+  const [text, setText] = useState(tx('© LEELKIT LOCAL'));
   const [mode, setMode] = useState<'tiled' | 'corner' | 'center'>('tiled');
   const [corner, setCorner] = useState<'br' | 'bl' | 'tr' | 'tl'>('br');
   const [opacity, setOpacity] = useState(0.32);
@@ -161,7 +53,7 @@ export function ImageWatermarkTool({
     c.width = out.width;
     c.height = out.height;
     c.getContext('2d')?.drawImage(out, 0, 0);
-    setStatusText(`Watermark (${mode}, ${Math.round(opacity * 100)}% opacity)`);
+    setStatusText(tx('Watermark ({mode}, {v2}% opacity)', { mode, v2: Math.round(opacity * 100) }));
   }, [imgState.img, text, mode, corner, opacity, fontSize, color, angle, spacing, setStatusText]);
 
   const handleDownload = async () => {
@@ -183,10 +75,9 @@ export function ImageWatermarkTool({
     <div className="space-y-4">
       <ImageUploadBar
         onPickFile={imgState.loadFromFile}
-        onLoadSample={() => imgState.loadSample('photo')}
         hasImage={Boolean(imgState.img)}
         onDownload={handleDownload}
-        downloadLabel="Download Watermarked PNG"
+        downloadLabel={tx('Download Watermarked PNG')}
       />
       {!imgState.img ? (
         <EmptyImageDropPrompt
@@ -200,8 +91,8 @@ export function ImageWatermarkTool({
           </div>
           <aside className="p-4 bg-[var(--surface)] jk-surface space-y-3 text-xs">
             <label className="block space-y-1">
-              <span className="font-bold">Watermark Text</span>
-              <input aria-label="Watermark text" type="text" value={text} onChange={(e) => setText(e.target.value)} className="jk-input text-xs" />
+              <span className="font-medium">{tx('Watermark Text')}</span>
+              <input aria-label={tx('Watermark text')} type="text" value={text} onChange={(e) => setText(e.target.value)} className="jk-input text-xs" />
             </label>
             <div className="grid grid-cols-3 gap-1.5">
               {(['tiled', 'corner', 'center'] as const).map((m) => (
@@ -209,41 +100,41 @@ export function ImageWatermarkTool({
                   key={m}
                   type="button"
                   onClick={() => setMode(m)}
-                  className={` py-1.5 font-bold cursor-pointer ${ mode === m ? 'bg-[var(--ink)] text-white' : 'bg-[var(--bg-subtle)]' }`}
+                  className={` py-1.5 font-medium cursor-pointer ${ mode === m ? 'bg-[var(--accent-soft)] text-[var(--accent-hover)] border-[var(--accent)]' : 'bg-[var(--bg-subtle)]' }`}
                   style={{ border: 'var(--border)', borderRadius: 'var(--radius-sm)' }}
                 >
-                  {m}
+                  {tx(m as string)}
                 </button>
               ))}
             </div>
             {mode === 'corner' && (
               <select value={corner} onChange={(e) => setCorner(e.target.value as typeof corner)} className="jk-select w-full text-xs">
-                <option value="br">Bottom Right</option>
-                <option value="bl">Bottom Left</option>
-                <option value="tr">Top Right</option>
-                <option value="tl">Top Left</option>
+                <option value="br">{tx('Bottom Right')}</option>
+                <option value="bl">{tx('Bottom Left')}</option>
+                <option value="tr">{tx('Top Right')}</option>
+                <option value="tl">{tx('Top Left')}</option>
               </select>
             )}
             <label className="block space-y-1">
-              <span className="font-bold">Opacity ({Math.round(opacity * 100)}%)</span>
+              <span className="font-medium">{tx('Opacity (')}{Math.round(opacity * 100)}%)</span>
               <input type="range" min={5} max={100} value={Math.round(opacity * 100)} onChange={(e) => setOpacity(Number(e.target.value) / 100)} className="w-full" />
             </label>
             <label className="block space-y-1">
-              <span className="font-bold">Size ({fontSize}px)</span>
+              <span className="font-medium">{tx('Size (')}{fontSize}{tx('px)')}</span>
               <input type="range" min={14} max={72} value={fontSize} onChange={(e) => setFontSize(Number(e.target.value))} className="w-full" />
             </label>
             {mode === 'tiled' && (
               <label className="block space-y-1">
-                <span className="font-bold">Tile Spacing ({spacing}px)</span>
+                <span className="font-medium">{tx('Tile Spacing (')}{spacing}{tx('px)')}</span>
                 <input type="range" min={90} max={360} value={spacing} onChange={(e) => setSpacing(Number(e.target.value))} className="w-full" />
               </label>
             )}
             <label className="block space-y-1">
-              <span className="font-bold">Rotation ({angle}°)</span>
+              <span className="font-medium">{tx('Rotation (')}{angle}°)</span>
               <input type="range" min={-60} max={60} value={angle} onChange={(e) => setAngle(Number(e.target.value))} className="w-full" />
             </label>
-            <label className="flex items-center justify-between font-bold">
-              <span>Color</span>
+            <label className="flex items-center justify-between font-medium">
+              <span>{tx('Color')}</span>
               <input type="color" value={color} onChange={(e) => setColor(e.target.value)} />
             </label>
           </aside>
@@ -333,7 +224,7 @@ export function MultiImageStitchTool({
     c.width = out.width;
     c.height = out.height;
     c.getContext('2d')?.drawImage(out, 0, 0);
-    setStatusText(`Stitched ${items.length} images (${out.width} × ${out.height}px)`);
+    setStatusText(tx('Stitched {length} images ({width} × {height}px)', { length: items.length, width: out.width, height: out.height }));
   }, [items, direction, columns, gap, padding, matchScale, showLabels, bgColor, setStatusText]);
 
   const handleDownload = async () => {
@@ -362,10 +253,11 @@ export function MultiImageStitchTool({
 
   return (
     <div className="space-y-4">
+      {items.length > 0 && (
       <div className="flex flex-wrap items-center justify-between gap-2 p-3 bg-[var(--surface)] jk-surface">
         <div className="flex flex-wrap items-center gap-2">
-          <label className="px-3 py-1.5 text-xs font-extrabold bg-white/75 text-[#111111] jk-tactile-sm cursor-pointer" style={{ borderRadius: 'var(--radius-sm)' }}>
-            Add Images
+          <label className="px-3 py-1.5 text-[0.8125rem] font-semibold bg-white text-[var(--ink)] jk-tactile-sm cursor-pointer" style={{ borderRadius: 'var(--radius-sm)' }}>
+            {tx('Add Images')}
             <input
               type="file"
               accept="image/*"
@@ -374,51 +266,41 @@ export function MultiImageStitchTool({
               onChange={(e) => e.target.files && void addFiles(e.target.files)}
             />
           </label>
-          <button
-            type="button"
-            onClick={() => void loadSampleSet()}
-            className="px-3 py-1.5 text-xs font-bold bg-[var(--bg-subtle)] jk-tactile-sm cursor-pointer"
-            style={{ borderRadius: 'var(--radius-sm)' }}
-          >
-            Load Sample Images
-          </button>
         </div>
 
         <div className="flex items-center gap-2">
           <select
-            aria-label="Export format"
+            aria-label={tx('Export format')}
             value={format}
             onChange={(e) => setFormat(e.target.value as ImageExportFormat)}
             className="jk-select text-xs"
           >
-            <option value="image/png">PNG</option>
-            <option value="image/jpeg">JPG</option>
-            <option value="image/webp">WebP</option>
+            <option value="image/png">{tx('PNG')}</option>
+            <option value="image/jpeg">{tx('JPG')}</option>
+            <option value="image/webp">{tx('WebP')}</option>
           </select>
           <button
             type="button"
             disabled={items.length === 0}
             onClick={handleDownload}
-            className="px-3.5 py-1.5 text-xs font-extrabold bg-[var(--ink)] text-white jk-tactile-sm cursor-pointer disabled:opacity-50"
+            className="px-3.5 py-1.5 text-[0.8125rem] font-semibold bg-[var(--accent)] text-white jk-tactile-sm cursor-pointer disabled:opacity-50"
             style={{ borderRadius: 'var(--radius-sm)' }}
           >
-            Export Composite
+            {tx('Export Composite')}
           </button>
         </div>
       </div>
+      )}
 
       {items.length === 0 ? (
-        <div className="p-8 text-center bg-[var(--bg-subtle)] jk-surface space-y-3">
-          <p className="text-sm font-extrabold">Add 2 or more screenshots/images or load a sample set</p>
-          <button
-            type="button"
-            onClick={() => void loadSampleSet()}
-            className="px-4 py-2 text-xs font-extrabold bg-white/75 text-[#111111] jk-tactile-sm cursor-pointer"
-            style={{ borderRadius: 'var(--radius-sm)' }}
-          >
-            Load Sample Images
-          </button>
-        </div>
+        <FileDrop
+          title={tx('Drop two or more images here')}
+          chooseLabel={tx('Add Images')}
+          accept="image/*"
+          multiple
+          onFiles={(files) => void addFiles(files)}
+          samples={[{ label: tx('Load Sample Images'), onClick: () => void loadSampleSet() }]}
+        />
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-[1fr_320px] gap-4">
           <div className="p-4 bg-[var(--bg-subtle)] jk-surface flex items-center justify-center">
@@ -432,10 +314,10 @@ export function MultiImageStitchTool({
                   key={dir}
                   type="button"
                   onClick={() => setDirection(dir)}
-                  className={` py-1.5 font-bold cursor-pointer ${ direction === dir ? 'bg-[var(--ink)] text-white' : 'bg-[var(--bg-subtle)]' }`}
+                  className={` py-1.5 font-medium cursor-pointer ${ direction === dir ? 'bg-[var(--accent-soft)] text-[var(--accent-hover)] border-[var(--accent)]' : 'bg-[var(--bg-subtle)]' }`}
                   style={{ border: 'var(--border)', borderRadius: 'var(--radius-sm)' }}
                 >
-                  {dir}
+                  {tx(dir as string)}
                 </button>
               ))}
             </div>
@@ -443,55 +325,55 @@ export function MultiImageStitchTool({
             {direction === 'grid' && (
               <>
                 <label className="block space-y-1">
-                  <span className="font-bold">Columns ({columns})</span>
+                  <span className="font-medium">{tx('Columns (')}{columns})</span>
                   <input type="range" min={1} max={6} value={columns} onChange={(e) => setColumns(Number(e.target.value))} className="w-full" />
                 </label>
-                <label className="flex items-center gap-2 font-bold cursor-pointer">
+                <label className="flex items-center gap-2 font-medium cursor-pointer">
                   <input type="checkbox" checked={showLabels} onChange={(e) => setShowLabels(e.target.checked)} />
-                  <span>Show Filename Labels</span>
+                  <span>{tx('Show Filename Labels')}</span>
                 </label>
               </>
             )}
 
             <label className="block space-y-1">
-              <span className="font-bold">Gap ({gap}px)</span>
+              <span className="font-medium">{tx('Gap (')}{gap}{tx('px)')}</span>
               <input type="range" min={0} max={64} value={gap} onChange={(e) => setGap(Number(e.target.value))} className="w-full" />
             </label>
             <label className="block space-y-1">
-              <span className="font-bold">Padding ({padding}px)</span>
+              <span className="font-medium">{tx('Padding (')}{padding}{tx('px)')}</span>
               <input type="range" min={0} max={64} value={padding} onChange={(e) => setPadding(Number(e.target.value))} className="w-full" />
             </label>
-            <label className="flex items-center justify-between font-bold">
-              <span>Background</span>
+            <label className="flex items-center justify-between font-medium">
+              <span>{tx('Background')}</span>
               <input type="color" value={bgColor} onChange={(e) => setBgColor(e.target.value)} />
             </label>
             {direction !== 'grid' && (
-              <label className="flex items-center gap-2 font-bold cursor-pointer">
+              <label className="flex items-center gap-2 font-medium cursor-pointer">
                 <input type="checkbox" checked={matchScale} onChange={(e) => setMatchScale(e.target.checked)} />
-                <span>Match Scale Across Images</span>
+                <span>{tx('Match Scale Across Images')}</span>
               </label>
             )}
 
             <div className="space-y-1.5 pt-2">
-              <div className="font-bold">Order ({items.length})</div>
+              <div className="font-medium">{tx('Order (')}{items.length})</div>
               {items.map((item, idx) => (
                 <div
                   key={item.id}
                   className="flex items-center justify-between px-2 py-1 bg-[var(--bg-subtle)]"
                   style={{ border: 'var(--border)', borderRadius: 'var(--radius-sm)' }}
                 >
-                  <span className="truncate font-mono-jk">{idx + 1}. {item.name}</span>
+                  <span className="truncate">{idx + 1}. {item.name}</span>
                   <div className="flex items-center gap-1 shrink-0">
-                    <button type="button" onClick={() => moveItem(idx, -1)} aria-label="Move up" className="p-0.5 cursor-pointer">
+                    <button type="button" onClick={() => moveItem(idx, -1)} aria-label={tx('Move up')} className="p-0.5 cursor-pointer">
                       <ArrowUp className="w-3.5 h-3.5" aria-hidden="true" />
                     </button>
-                    <button type="button" onClick={() => moveItem(idx, 1)} aria-label="Move down" className="p-0.5 cursor-pointer">
+                    <button type="button" onClick={() => moveItem(idx, 1)} aria-label={tx('Move down')} className="p-0.5 cursor-pointer">
                       <ArrowDown className="w-3.5 h-3.5" aria-hidden="true" />
                     </button>
                     <button
                       type="button"
                       onClick={() => setItems((prev) => prev.filter((it) => it.id !== item.id))}
-                      aria-label="Remove image"
+                      aria-label={tx('Remove image')}
                       className="p-0.5 cursor-pointer"
                     >
                       <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />

@@ -3,22 +3,39 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>LeelKit, free browser tools that work offline</title>
+    <title>LeelKit, private PDF and image tools</title>
     <meta
       name="description"
-      content="Images, PDFs, data, code, files, and LaTeX processed 100% locally in your browser. Zero uploads, zero tracking."
+      content="Compress, merge, edit and protect PDFs and images in your browser. Files are never uploaded."
     />
     <meta
       http-equiv="Content-Security-Policy"
       content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https: http: data: blob:; worker-src 'self'; frame-src 'self' blob: data:; object-src 'none'; base-uri 'self'; form-action 'none'; manifest-src 'self'"
     />
     <meta name="referrer" content="strict-origin-when-cross-origin" />
-    <meta name="theme-color" content="#eef7fc" />
+    <meta name="theme-color" content="#fcf1e4" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="icon" href="/favicon.ico" />
     <link rel="icon" type="image/svg+xml" href="/icon.svg" />
   </head>
   <body>
+    <!-- loader: the home page only. scripts/prerender-shells.mjs leaves it out of the other pages. -->
+    <div id="jk-loader">
+      <style>
+        #jk-loader { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; overflow: hidden; animation: jk-loader-away 0s 20s forwards; }
+        #jk-loader > .jk-loader-sky { position: absolute; inset: 0; background: linear-gradient(#ee9aa8, #fabd9d 34%, #ffe3b0 70%, #ffedc9); }
+        #jk-loader > .jk-loader-mover { position: relative; width: min(46vmin, 400px); aspect-ratio: 1; will-change: transform, opacity; }
+        #jk-loader img { display: block; width: 100%; height: 100%; will-change: transform; animation: jk-loader-turn 9s linear infinite; }
+        #jk-loader > p { position: absolute; inset-inline: 0; bottom: max(8vh, 40px); margin: 0; text-align: center; color: #301f2d; font: 600 1rem/1.4 "Schibsted Grotesk Variable", system-ui, sans-serif; }
+        @keyframes jk-loader-turn { to { transform: rotate(360deg); } }
+        @keyframes jk-loader-away { to { visibility: hidden; } }
+        @media (prefers-reduced-motion: reduce) { #jk-loader { display: none; } }
+      </style>
+      <div class="jk-loader-sky"></div>
+      <div class="jk-loader-mover"><img src="/src/assets/valley/sun.webp" alt="" fetchpriority="high" /></div>
+      <p role="status"></p>
+    </div>
+    <!-- /loader -->
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

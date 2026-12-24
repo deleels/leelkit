@@ -9,6 +9,7 @@ import {
 import * as pdfjsLib from 'pdfjs-dist';
 import type { PDFDocumentProxy } from 'pdfjs-dist';
 import { resolveAssetUrl } from '../utils/assets';
+import { setToolResult } from '../state/tool-result';
 
 // ---------------------------------------------------------------------------
 // 1. PDF.js Offline Configuration & Document Loader
@@ -148,6 +149,7 @@ export function downloadPdfBytes(bytes: Uint8Array, filename: string): void {
   const a = document.createElement('a');
   a.href = url;
   a.download = safeName;
+  setToolResult({ name: safeName, bytes, mime: 'application/pdf' });
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }

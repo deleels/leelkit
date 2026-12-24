@@ -1,23 +1,16 @@
 import { expect, test } from '@playwright/test';
 
 const M92_SLUGS = [
-  'docx-to-pdf',
-  'html-to-pdf',
   'images-to-pdf',
-  'markdown-to-pdf',
   'pdf-images',
-  'pdf-screenshot',
-  'pdf-to-html',
   'pdf-to-images',
   'pdf-to-jpg',
   'pdf-to-png',
   'pdf-to-text',
-  'pdf-to-webp',
-  'pptx-to-pdf',
-  'text-to-pdf'
+  'pdf-to-webp'
 ] as const;
 
-test('M9.2 serves all 14 pdf conversion routes HTTP 200 and processes PDF/images/markup/office flows offline', async ({
+test('M9.2 serves all 7 pdf conversion routes HTTP 200 and processes PDF and image flows offline', async ({
   page,
   context
 }) => {
@@ -42,7 +35,7 @@ test('M9.2 serves all 14 pdf conversion routes HTTP 200 and processes PDF/images
     }
   });
 
-  // 1. All 14 routes return HTTP 200 and render cleanly
+  // 1. All 7 routes return HTTP 200 and render cleanly
   for (const slug of M92_SLUGS) {
     const res = await page.goto(`/tools/${slug}/`);
     expect(res?.status()).toBe(200);
@@ -63,48 +56,26 @@ test('M9.2 serves all 14 pdf conversion routes HTTP 200 and processes PDF/images
     'LeelKit Local PDF Sample'
   );
 
-  // 4. PDF to HTML
-  await page.goto('/tools/pdf-to-html/');
-  await page.getByRole('button', { name: 'Load Sample PDF', exact: true }).first().click();
-  await expect(page.getByTestId('pdf-html-preview')).toContainText('LeelKit Local PDF Sample');
-
-  // 5. Extract Embedded PDF Images
+  // 4. Extract Embedded PDF Images
   await page.goto('/tools/pdf-images/');
   await page.getByRole('button', { name: 'Load Sample PDF', exact: true }).first().click();
   await expect(page.getByTestId('extracted-images-summary')).toContainText('Found');
 
-  // 6. Images to PDF
+  // 5. Images to PDF
   await page.goto('/tools/images-to-pdf/');
   await page.getByRole('button', { name: 'Load Sample Images', exact: true }).first().click();
   await expect(page.getByTestId('pdf-result-summary')).toContainText('3 pages');
 
-  // 7. Markdown to PDF
-  await page.goto('/tools/markdown-to-pdf/');
-  await expect(page.getByTestId('markup-html-preview')).toContainText('LeelKit Markdown to PDF');
-  await expect(page.getByTestId('pdf-result-summary')).toBeVisible();
-
-  // 8. DOCX to PDF & PPTX to PDF
-  await page.goto('/tools/docx-to-pdf/');
-  await page.getByRole('button', { name: 'Load Sample DOCX', exact: true }).first().click();
-  await expect(page.getByTestId('docx-html-preview')).toContainText(
-    'LeelKit Quarterly Architecture Brief'
-  );
-  await expect(page.getByTestId('pdf-result-summary')).toBeVisible();
-
-  await page.goto('/tools/pptx-to-pdf/');
-  await page.getByRole('button', { name: 'Load Sample PPTX', exact: true }).first().click();
-  await expect(page.getByTestId('pdf-result-summary')).toContainText('3 pages');
-
-  // 9. Offline verification after Service Worker activation
+  // 6. Offline verification after Service Worker activation
   await page.evaluate(async () => {
     if ('serviceWorker' in navigator) {
       await navigator.serviceWorker.ready;
     }
   });
   await context.setOffline(true);
-  const offlineRes = await page.goto('/tools/html-to-pdf/');
+  const offlineRes = await page.goto('/tools/images-to-pdf/');
   expect(offlineRes?.status()).toBe(200);
-  await expect(page.getByTestId('markup-html-preview')).toContainText('HTML to PDF Local Typesetter');
+  await page.getByRole('button', { name: 'Load Sample Images', exact: true }).first().click();
   await expect(page.getByTestId('pdf-result-summary')).toBeVisible();
 
   expect(consoleErrors).toEqual([]);

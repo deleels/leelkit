@@ -15,6 +15,7 @@ import {
 } from '../../engines/pdf-editor-studio';
 import { useToolShell } from '../../components/shell/ToolShell';
 import { EmptyPdfDropPrompt, PdfPageCanvas, PdfUploadBar, usePdfInput } from './m9-4-shared';
+import { tx } from '../../i18n/ui';
 
 export type StampToolVariant = 'watermark' | 'page-numbers' | 'header-footer' | 'bates' | 'add-date';
 
@@ -26,13 +27,13 @@ export interface StampToolProps {
 
 const VARIANT_META: Record<
   StampToolVariant,
-  { title: string; emptyTitle: string; suffix: string; defaultPos: StampPosition; defaultSize: number; defaultColor: string; icon: typeof Stamp }
+  { title: string; suffix: string; defaultPos: StampPosition; defaultSize: number; defaultColor: string; icon: typeof Stamp }
 > = {
-  watermark: { title: 'Watermark Stamp', emptyTitle: 'Drop a PDF to apply a diagonal, centered, or tiled watermark', suffix: 'watermarked', defaultPos: 'bottom-center', defaultSize: 44, defaultColor: '#cc2222', icon: Stamp },
-  'page-numbers': { title: 'Page Numbering', emptyTitle: 'Drop a PDF to stamp Arabic or Roman page numbers across pages', suffix: 'numbered', defaultPos: 'bottom-center', defaultSize: 11, defaultColor: '#111111', icon: ListOrdered },
-  'header-footer': { title: 'Header & Footer', emptyTitle: 'Drop a PDF to add dynamic headers, footers, dates, and dividers', suffix: 'header-footer', defaultPos: 'top-center', defaultSize: 10, defaultColor: '#222222', icon: PanelTop },
-  bates: { title: 'Bates Numbering', emptyTitle: 'Drop a PDF to stamp sequential Bates exhibit numbers', suffix: 'bates', defaultPos: 'bottom-right', defaultSize: 11, defaultColor: '#111111', icon: Hash },
-  'add-date': { title: 'Date Stamp', emptyTitle: 'Drop a PDF to add a formatted date or filing stamp', suffix: 'dated', defaultPos: 'top-right', defaultSize: 11, defaultColor: '#111111', icon: Calendar }
+  watermark: { title: 'Watermark Stamp', suffix: 'watermarked', defaultPos: 'bottom-center', defaultSize: 44, defaultColor: '#cc2222', icon: Stamp },
+  'page-numbers': { title: 'Page Numbering', suffix: 'numbered', defaultPos: 'bottom-center', defaultSize: 11, defaultColor: '#111111', icon: ListOrdered },
+  'header-footer': { title: 'Header & Footer', suffix: 'header-footer', defaultPos: 'top-center', defaultSize: 10, defaultColor: '#222222', icon: PanelTop },
+  bates: { title: 'Bates Numbering', suffix: 'bates', defaultPos: 'bottom-right', defaultSize: 11, defaultColor: '#111111', icon: Hash },
+  'add-date': { title: 'Date Stamp', suffix: 'dated', defaultPos: 'top-right', defaultSize: 11, defaultColor: '#111111', icon: Calendar }
 };
 
 const POSITIONS: Array<{ id: StampPosition; label: string }> = [
@@ -43,17 +44,17 @@ const POSITIONS: Array<{ id: StampPosition; label: string }> = [
 function PositionGrid({ value, onChange }: { value: StampPosition; onChange: (pos: StampPosition) => void }) {
   return (
     <div>
-      <span className="block text-[11px] font-bold mb-1">Stamp Position</span>
-      <div className="grid grid-cols-3 gap-1" role="group" aria-label="Stamp position">
+      <span className="block text-[11px] font-medium mb-1">{tx('Stamp Position')}</span>
+      <div className="grid grid-cols-3 gap-1" role="group" aria-label={tx('Stamp position')}>
         {POSITIONS.map((p) => (
           <button
             key={p.id}
             type="button"
             aria-pressed={value === p.id}
             onClick={() => onChange(p.id)}
-            className={`py-1.5 text-[11px] font-bold border border-[var(--line-strong)] rounded cursor-pointer ${ value === p.id ? 'bg-[var(--ink)] text-white' : 'bg-[var(--bg-subtle)]' }`}
+            className={`py-1.5 text-[11px] font-medium border border-[var(--line-strong)] rounded cursor-pointer ${ value === p.id ? 'bg-[var(--accent-soft)] text-[var(--accent-hover)] border-[var(--accent)]' : 'bg-[var(--bg-subtle)]' }`}
           >
-            {p.label}
+            {tx(p.label)}
           </button>
         ))}
       </div>
@@ -143,7 +144,7 @@ export function PdfStampTool({ variant, initialFile, onClearInitialFile }: Stamp
           tileGap: wmTileGap,
           pageRange
         });
-        return { bytes, summary: `Watermark "${wmText.trim() || 'CONFIDENTIAL'}" (${wmLayout})` };
+        return { bytes, summary: tx('Watermark "{v1}" ({wmLayout})', { v1: wmText.trim() || 'CONFIDENTIAL', wmLayout }) };
       }
       if (variant === 'page-numbers') {
         const bytes = await applyPageNumbersToPdf(sourceBytes, {
@@ -158,7 +159,7 @@ export function PdfStampTool({ variant, initialFile, onClearInitialFile }: Stamp
           fontSize,
           color
         });
-        return { bytes, summary: `Page numbers (${pnStyle}, ${position})` };
+        return { bytes, summary: tx('Page numbers ({pnStyle}, {position})', { pnStyle, position }) };
       }
       if (variant === 'header-footer') {
         const bytes = await applyHeaderFooterToPdf(sourceBytes, {
@@ -172,7 +173,7 @@ export function PdfStampTool({ variant, initialFile, onClearInitialFile }: Stamp
           skipFirstPage,
           dividerLine: hfDivider
         });
-        return { bytes, summary: 'Headers & footers applied' };
+        return { bytes, summary: tx('Headers & footers applied') };
       }
       if (variant === 'bates') {
         const res = await applyBatesNumberingToPdf(sourceBytes, {
@@ -187,7 +188,7 @@ export function PdfStampTool({ variant, initialFile, onClearInitialFile }: Stamp
           marginY,
           pageRange
         });
-        return { bytes: res.bytes, summary: `Bates ${res.firstCode}..${res.lastCode} (${res.stampedPages} page(s))` };
+        return { bytes: res.bytes, summary: tx('Bates {firstCode}..{lastCode} ({stampedPages} page(s))', { firstCode: res.firstCode, lastCode: res.lastCode, stampedPages: res.stampedPages }) };
       }
       const res = await applyDateStampToPdf(sourceBytes, {
         dateValue,
@@ -202,7 +203,7 @@ export function PdfStampTool({ variant, initialFile, onClearInitialFile }: Stamp
         pageRange,
         boxBorder: dateBoxBorder
       });
-      return { bytes: res.bytes, summary: `Date stamp "${res.stampText}" (${res.stampedPages} page(s))` };
+      return { bytes: res.bytes, summary: tx('Date stamp "{stampText}" ({stampedPages} page(s))', { stampText: res.stampText, stampedPages: res.stampedPages }) };
     };
   }, [
     variant, wmText, wmLayout, wmOpacity, color, fontSize, wmAngle, wmTileGap, pageRange,
@@ -233,10 +234,10 @@ export function PdfStampTool({ variant, initialFile, onClearInitialFile }: Stamp
 
   useEffect(() => {
     if (!pdf.bytes) {
-      setStatusText(`${meta.title} ready — upload a PDF or load the sample document`);
+      setStatusText(tx('{title} ready — upload a PDF or load the sample document', { title: meta.title }));
       return;
     }
-    setStatusText(`${meta.title}: ${pdf.numPages} page(s) · viewing page ${pdf.pageIndex + 1} · live preview active`);
+    setStatusText(tx('{title}: {numPages} page(s) · viewing page {v3} · live preview active', { title: meta.title, numPages: pdf.numPages, v3: pdf.pageIndex + 1 }));
   }, [pdf.bytes, pdf.numPages, pdf.pageIndex, meta.title, setStatusText]);
 
   const handleDownload = async () => {
@@ -249,7 +250,7 @@ export function PdfStampTool({ variant, initialFile, onClearInitialFile }: Stamp
       downloadPdfBytes(res.bytes, `${base}-${meta.suffix}.pdf`);
       setExportMsg(`${res.summary} · ${res.bytes.byteLength.toLocaleString()} B downloaded.`);
     } catch (err) {
-      setExportMsg(err instanceof Error ? err.message : 'PDF export failed.');
+      setExportMsg(err instanceof Error ? err.message : tx('PDF export failed.'));
     } finally {
       setBusy(false);
     }
@@ -259,33 +260,31 @@ export function PdfStampTool({ variant, initialFile, onClearInitialFile }: Stamp
     <div className="space-y-4">
       <PdfUploadBar
         onPickFile={pdf.loadFromFile}
-        onLoadSample={() => void pdf.loadSample('general')}
-        sampleLabel="Load Sample PDF"
         hasPdf={Boolean(pdf.bytes)}
         fileName={pdf.fileName}
         pageIndex={pdf.pageIndex}
         numPages={pdf.numPages}
         onPageChange={pdf.setPageIndex}
         onDownload={() => void handleDownload()}
-        downloadLabel={busy ? 'Stamping…' : 'Download PDF'}
+        downloadLabel={busy ? tx('Stamping…') : tx('Download PDF')}
         downloadDisabled={busy}
       />
 
       {pdf.error && (
-        <div className="p-3 bg-[var(--accent-danger)] text-[#111111] jk-surface text-xs font-bold">{pdf.error}</div>
+        <div role="alert" className="p-3 bg-[var(--accent-danger)] text-[var(--ink)] jk-surface text-xs font-medium">{pdf.error}</div>
       )}
 
       {!pdf.bytes ? (
-        <EmptyPdfDropPrompt onPickFile={pdf.loadFromFile} onLoadSample={() => void pdf.loadSample('general')} title={meta.emptyTitle} />
+        <EmptyPdfDropPrompt onPickFile={pdf.loadFromFile} onLoadSample={() => void pdf.loadSample('general')} />
       ) : (
-        <div className="grid grid-cols-1 lg:grid-cols-[1fr_340px] gap-4 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_340px] gap-4 items-start">
           <div className="space-y-2">
             <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 bg-[var(--surface)] jk-surface text-xs">
-              <span className="font-semibold">Live Preview · Page {pdf.pageIndex + 1} / {pdf.numPages}</span>
-              <span className="jk-pill bg-[var(--bg-subtle)]">{previewBusy ? 'Rendering…' : 'Synced to PDF bytes'}</span>
+              <span className="font-semibold">{tx('Live Preview · Page')} {pdf.pageIndex + 1} / {pdf.numPages}</span>
+              <span className="jk-pill bg-[var(--bg-subtle)]">{previewBusy ? tx('Rendering…') : tx('Synced to PDF bytes')}</span>
             </div>
             <div className="p-4 bg-[var(--bg-subtle)] jk-surface overflow-auto flex justify-center">
-              <div data-testid="pdf-stamp-stage" className="relative inline-block border border-[var(--line-strong)] [box-shadow:var(--shadow-md)]">
+              <div data-testid="pdf-stamp-stage" className="relative inline-block max-w-full border border-[var(--line-strong)] [box-shadow:var(--shadow-md)]">
                 <PdfPageCanvas pdfBytes={previewBytes ?? pdf.bytes} pageNumber={pdf.pageIndex + 1} scale={1.15} testId="pdf-stamp-canvas" />
               </div>
             </div>
@@ -294,24 +293,24 @@ export function PdfStampTool({ variant, initialFile, onClearInitialFile }: Stamp
           <aside className="p-4 bg-[var(--surface)] jk-surface space-y-3.5">
             <div className="flex items-center gap-2 text-xs font-semibold">
               <Icon className="w-4 h-4" aria-hidden="true" />
-              <span>{meta.title}</span>
+              <span>{tx(meta.title)}</span>
             </div>
 
             {variant === 'watermark' && (
               <div className="space-y-3">
                 <div>
-                  <label htmlFor="wm-text" className="block text-[11px] font-bold mb-1">Watermark Text</label>
-                  <input id="wm-text" type="text" value={wmText} onChange={(e) => setWmText(e.target.value)} placeholder="CONFIDENTIAL" className="jk-input text-xs py-1.5" />
+                  <label htmlFor="wm-text" className="block text-[11px] font-medium mb-1">{tx('Watermark Text')}</label>
+                  <input id="wm-text" type="text" value={wmText} onChange={(e) => setWmText(e.target.value)} placeholder={tx('CONFIDENTIAL')} className="jk-input text-xs py-1.5" />
                   <div className="flex flex-wrap gap-1 mt-1.5">
-                    {['CONFIDENTIAL', 'DRAFT', 'DO NOT COPY', 'SAMPLE'].map((preset) => (
-                      <button key={preset} type="button" onClick={() => setWmText(preset)} className="px-2 py-0.5 text-[10px] font-bold bg-[var(--bg-subtle)] border border-[var(--line)] rounded cursor-pointer">
-                        {preset}
+                    {['CONFIDENTIAL', 'DRAFT', tx('DO NOT COPY'), 'SAMPLE'].map((preset) => (
+                      <button key={preset} type="button" onClick={() => setWmText(preset)} className="px-2 py-0.5 text-[10px] font-medium bg-[var(--bg-subtle)] border border-[var(--line)] rounded cursor-pointer">
+                        {tx(preset as string)}
                       </button>
                     ))}
                   </div>
                 </div>
                 <div>
-                  <span className="block text-[11px] font-bold mb-1">Layout</span>
+                  <span className="block text-[11px] font-medium mb-1">{tx('Layout')}</span>
                   <div className="grid grid-cols-3 gap-1">
                     {(['diagonal', 'center', 'tiled'] as const).map((mode) => (
                       <button
@@ -319,26 +318,26 @@ export function PdfStampTool({ variant, initialFile, onClearInitialFile }: Stamp
                         type="button"
                         aria-pressed={wmLayout === mode}
                         onClick={() => { setWmLayout(mode); setWmAngle(mode === 'diagonal' ? 45 : mode === 'tiled' ? 35 : 0); }}
-                        className={`py-1.5 text-xs font-bold capitalize border border-[var(--line-strong)] rounded cursor-pointer ${wmLayout === mode ? 'bg-[var(--ink)] text-white' : 'bg-[var(--bg-subtle)]'}`}
+                        className={`py-1.5 text-xs font-medium capitalize border border-[var(--line-strong)] rounded cursor-pointer ${wmLayout === mode ? 'bg-[var(--accent-soft)] text-[var(--accent-hover)] border-[var(--accent)]' : 'bg-[var(--bg-subtle)]'}`}
                       >
-                        {mode}
+                        {tx(mode as string)}
                       </button>
                     ))}
                   </div>
                 </div>
                 <div className="grid grid-cols-2 gap-2">
                   <div>
-                    <label htmlFor="wm-opacity" className="block text-[11px] font-bold mb-1">Opacity ({Math.round(wmOpacity * 100)}%)</label>
+                    <label htmlFor="wm-opacity" className="block text-[11px] font-medium mb-1">{tx('Opacity (')}{Math.round(wmOpacity * 100)}%)</label>
                     <input id="wm-opacity" type="range" min={0.05} max={1} step={0.05} value={wmOpacity} onChange={(e) => setWmOpacity(Number(e.target.value))} className="w-full" />
                   </div>
                   <div>
-                    <label htmlFor="wm-angle" className="block text-[11px] font-bold mb-1">Angle ({wmAngle}°)</label>
+                    <label htmlFor="wm-angle" className="block text-[11px] font-medium mb-1">{tx('Angle (')}{wmAngle}°)</label>
                     <input id="wm-angle" type="range" min={-90} max={90} step={5} value={wmAngle} onChange={(e) => setWmAngle(Number(e.target.value))} className="w-full" />
                   </div>
                 </div>
                 {wmLayout === 'tiled' && (
                   <div>
-                    <label htmlFor="wm-gap" className="block text-[11px] font-bold mb-1">Tile Gap ({wmTileGap}pt)</label>
+                    <label htmlFor="wm-gap" className="block text-[11px] font-medium mb-1">{tx('Tile Gap (')}{wmTileGap}{tx('pt)')}</label>
                     <input id="wm-gap" type="range" min={60} max={400} step={10} value={wmTileGap} onChange={(e) => setWmTileGap(Number(e.target.value))} className="w-full" />
                   </div>
                 )}
@@ -349,31 +348,31 @@ export function PdfStampTool({ variant, initialFile, onClearInitialFile }: Stamp
               <div className="space-y-3">
                 <div className="grid grid-cols-2 gap-2">
                   <div>
-                    <label htmlFor="pn-format" className="block text-[11px] font-bold mb-1">Format</label>
+                    <label htmlFor="pn-format" className="block text-[11px] font-medium mb-1">{tx('Format')}</label>
                     <select id="pn-format" value={pnFormat} onChange={(e) => setPnFormat(e.target.value as typeof pnFormat)} className="jk-select w-full text-xs">
-                      <option value="page-of-total">Page N of Total</option>
-                      <option value="n-only">Number Only</option>
-                      <option value="n-slash-total">N / Total</option>
-                      <option value="custom">Custom Template</option>
+                      <option value="page-of-total">{tx('Page N of Total')}</option>
+                      <option value="n-only">{tx('Number Only')}</option>
+                      <option value="n-slash-total">{tx('N / Total')}</option>
+                      <option value="custom">{tx('Custom Template')}</option>
                     </select>
                   </div>
                   <div>
-                    <label htmlFor="pn-style" className="block text-[11px] font-bold mb-1">Number Style</label>
+                    <label htmlFor="pn-style" className="block text-[11px] font-medium mb-1">{tx('Number Style')}</label>
                     <select id="pn-style" value={pnStyle} onChange={(e) => setPnStyle(e.target.value as typeof pnStyle)} className="jk-select w-full text-xs">
-                      <option value="arabic">Arabic (1, 2, 3)</option>
-                      <option value="roman-upper">Roman (I, II, III)</option>
-                      <option value="roman-lower">Roman (i, ii, iii)</option>
+                      <option value="arabic">{tx('Arabic (1, 2, 3)')}</option>
+                      <option value="roman-upper">{tx('Roman (I, II, III)')}</option>
+                      <option value="roman-lower">{tx('Roman (i, ii, iii)')}</option>
                     </select>
                   </div>
                 </div>
                 {pnFormat === 'custom' && (
                   <div>
-                    <label htmlFor="pn-custom" className="block text-[11px] font-bold mb-1">Custom Template ({'{n}'}, {'{total}'})</label>
+                    <label htmlFor="pn-custom" className="block text-[11px] font-medium mb-1">{tx('Custom Template (')}{'{n}'}, {tx('{total}')})</label>
                     <input id="pn-custom" type="text" value={pnCustom} onChange={(e) => setPnCustom(e.target.value)} className="jk-input text-xs py-1.5" />
                   </div>
                 )}
                 <div>
-                  <label htmlFor="pn-start" className="block text-[11px] font-bold mb-1">Start Number</label>
+                  <label htmlFor="pn-start" className="block text-[11px] font-medium mb-1">{tx('Start Number')}</label>
                   <input id="pn-start" type="number" min={1} value={pnStart} onChange={(e) => setPnStart(Math.max(1, Number(e.target.value) || 1))} className="jk-input text-xs py-1" />
                 </div>
                 <PositionGrid value={position} onChange={setPosition} />
@@ -382,12 +381,12 @@ export function PdfStampTool({ variant, initialFile, onClearInitialFile }: Stamp
 
             {variant === 'header-footer' && (
               <div className="space-y-2.5">
-                <div className="text-[11px] font-mono-jk px-2 py-1 bg-[var(--bg-subtle)] border border-[var(--line)] rounded">
-                  Tokens: {'{page}'} {'{total}'} {'{date}'} {'{title}'}
+                <div className="text-[11px] px-2 py-1 bg-[var(--bg-subtle)] border border-[var(--line)] rounded">
+                  {tx('Tokens:')} {tx('{page}')} {tx('{total}')} {tx('{date}')} {tx('{title}')}
                 </div>
                 {(['header', 'footer'] as const).map((band) => (
                   <div key={band}>
-                    <span className="block text-[11px] font-bold mb-1 capitalize">{band} (Left / Center / Right)</span>
+                    <span className="block text-[11px] font-medium mb-1 capitalize">{band} {tx('(Left / Center / Right)')}</span>
                     <div className="grid grid-cols-3 gap-1">
                       {(['Left', 'Center', 'Right'] as const).map((side) => {
                         const key = `${band}${side}` as keyof typeof hfSlots;
@@ -407,17 +406,17 @@ export function PdfStampTool({ variant, initialFile, onClearInitialFile }: Stamp
                 ))}
                 <div className="grid grid-cols-2 gap-2">
                   <div>
-                    <label htmlFor="hf-title" className="block text-[11px] font-bold mb-1">{'{title}'} Value</label>
+                    <label htmlFor="hf-title" className="block text-[11px] font-medium mb-1">{tx('{title}')} {tx('Value')}</label>
                     <input id="hf-title" value={hfTitle} onChange={(e) => setHfTitle(e.target.value)} className="jk-input text-xs py-1" />
                   </div>
                   <div>
-                    <label htmlFor="hf-date" className="block text-[11px] font-bold mb-1">{'{date}'} Value</label>
+                    <label htmlFor="hf-date" className="block text-[11px] font-medium mb-1">{tx('{date}')} {tx('Value')}</label>
                     <input id="hf-date" value={hfDate} onChange={(e) => setHfDate(e.target.value)} className="jk-input text-xs py-1" />
                   </div>
                 </div>
                 <label className="flex items-center gap-2 text-xs cursor-pointer">
                   <input type="checkbox" checked={hfDivider} onChange={(e) => setHfDivider(e.target.checked)} />
-                  <span>Draw header &amp; footer divider lines</span>
+                  <span>{tx('Draw header & footer divider lines')}</span>
                 </label>
               </div>
             )}
@@ -426,26 +425,26 @@ export function PdfStampTool({ variant, initialFile, onClearInitialFile }: Stamp
               <div className="space-y-3">
                 <div className="grid grid-cols-2 gap-2">
                   <div>
-                    <label htmlFor="bates-prefix" className="block text-[11px] font-bold mb-1">Prefix</label>
+                    <label htmlFor="bates-prefix" className="block text-[11px] font-medium mb-1">{tx('Prefix')}</label>
                     <input id="bates-prefix" value={batesPrefix} onChange={(e) => setBatesPrefix(e.target.value)} className="jk-input text-xs py-1" />
                   </div>
                   <div>
-                    <label htmlFor="bates-suffix" className="block text-[11px] font-bold mb-1">Suffix</label>
+                    <label htmlFor="bates-suffix" className="block text-[11px] font-medium mb-1">{tx('Suffix')}</label>
                     <input id="bates-suffix" value={batesSuffix} onChange={(e) => setBatesSuffix(e.target.value)} className="jk-input text-xs py-1" />
                   </div>
                 </div>
                 <div className="grid grid-cols-2 gap-2">
                   <div>
-                    <label htmlFor="bates-digits" className="block text-[11px] font-bold mb-1">Digits</label>
+                    <label htmlFor="bates-digits" className="block text-[11px] font-medium mb-1">{tx('Digits')}</label>
                     <input id="bates-digits" type="number" min={1} max={10} value={batesDigits} onChange={(e) => setBatesDigits(Math.max(1, Math.min(10, Number(e.target.value) || 4)))} className="jk-input text-xs py-1" />
                   </div>
                   <div>
-                    <label htmlFor="bates-start" className="block text-[11px] font-bold mb-1">Start Number</label>
+                    <label htmlFor="bates-start" className="block text-[11px] font-medium mb-1">{tx('Start Number')}</label>
                     <input id="bates-start" type="number" min={0} value={batesStart} onChange={(e) => setBatesStart(Math.max(0, Number(e.target.value) || 0))} className="jk-input text-xs py-1" />
                   </div>
                 </div>
-                <div data-testid="bates-preview" className="p-2 bg-[var(--bg-subtle)] border border-[var(--line-strong)] rounded font-mono-jk text-xs">
-                  Sequence: <strong>{batesRange.first}</strong> → <strong>{batesRange.last}</strong> ({batesRange.count} pages)
+                <div data-testid="bates-preview" className="p-2 bg-[var(--bg-subtle)] border border-[var(--line-strong)] rounded text-xs">
+                  {tx('Sequence:')} <strong>{batesRange.first}</strong> → <strong>{batesRange.last}</strong> ({batesRange.count} {tx('pages)')}
                 </div>
                 <PositionGrid value={position} onChange={setPosition} />
               </div>
@@ -455,49 +454,49 @@ export function PdfStampTool({ variant, initialFile, onClearInitialFile }: Stamp
               <div className="space-y-3">
                 <div className="grid grid-cols-2 gap-2">
                   <div>
-                    <label htmlFor="date-val" className="block text-[11px] font-bold mb-1">Date</label>
+                    <label htmlFor="date-val" className="block text-[11px] font-medium mb-1">{tx('Date')}</label>
                     <input id="date-val" type="date" value={dateValue} onChange={(e) => setDateValue(e.target.value)} className="jk-input text-xs py-1" />
                   </div>
                   <div>
-                    <label htmlFor="date-fmt" className="block text-[11px] font-bold mb-1">Format</label>
+                    <label htmlFor="date-fmt" className="block text-[11px] font-medium mb-1">{tx('Format')}</label>
                     <select id="date-fmt" value={dateFormat} onChange={(e) => setDateFormat(e.target.value as DateStampFormat)} className="jk-select w-full text-xs">
-                      <option value="YYYY-MM-DD">YYYY-MM-DD</option>
-                      <option value="MM/DD/YYYY">MM/DD/YYYY</option>
-                      <option value="DD/MM/YYYY">DD/MM/YYYY</option>
-                      <option value="MMM D, YYYY">MMM D, YYYY</option>
-                      <option value="ISO">ISO UTC</option>
-                      <option value="custom">Custom Text</option>
+                      <option value="YYYY-MM-DD">{tx('YYYY-MM-DD')}</option>
+                      <option value="MM/DD/YYYY">{tx('MM/DD/YYYY')}</option>
+                      <option value="DD/MM/YYYY">{tx('DD/MM/YYYY')}</option>
+                      <option value="MMM D, YYYY">{tx('MMM D, YYYY')}</option>
+                      <option value="ISO">{tx('ISO UTC')}</option>
+                      <option value="custom">{tx('Custom Text')}</option>
                     </select>
                   </div>
                 </div>
                 {dateFormat === 'custom' && (
                   <div>
-                    <label htmlFor="date-custom" className="block text-[11px] font-bold mb-1">Custom Date Text</label>
-                    <input id="date-custom" value={dateCustom} onChange={(e) => setDateCustom(e.target.value)} placeholder="December 2026" className="jk-input text-xs py-1" />
+                    <label htmlFor="date-custom" className="block text-[11px] font-medium mb-1">{tx('Custom Date Text')}</label>
+                    <input id="date-custom" value={dateCustom} onChange={(e) => setDateCustom(e.target.value)} placeholder={tx('December 2026')} className="jk-input text-xs py-1" />
                   </div>
                 )}
                 <div>
-                  <label htmlFor="date-prefix" className="block text-[11px] font-bold mb-1">Prefix Label</label>
-                  <input id="date-prefix" value={datePrefix} onChange={(e) => setDatePrefix(e.target.value)} placeholder="Signed: " className="jk-input text-xs py-1" />
+                  <label htmlFor="date-prefix" className="block text-[11px] font-medium mb-1">{tx('Prefix Label')}</label>
+                  <input id="date-prefix" value={datePrefix} onChange={(e) => setDatePrefix(e.target.value)} placeholder={tx('Signed: ')} className="jk-input text-xs py-1" />
                 </div>
-                <div data-testid="date-preview" className="p-2 bg-[var(--bg-subtle)] border border-[var(--line-strong)] rounded font-mono-jk text-xs">
-                  Stamp: <strong>{dateStampPreview || '—'}</strong>
+                <div data-testid="date-preview" className="p-2 bg-[var(--bg-subtle)] border border-[var(--line-strong)] rounded text-xs">
+                  {tx('Stamp:')} <strong>{dateStampPreview || '—'}</strong>
                 </div>
                 <PositionGrid value={position} onChange={setPosition} />
                 <label className="flex items-center gap-2 text-xs cursor-pointer">
                   <input type="checkbox" checked={dateBoxBorder} onChange={(e) => setDateBoxBorder(e.target.checked)} />
-                  <span>Draw border box around date stamp</span>
+                  <span>{tx('Draw border box around date stamp')}</span>
                 </label>
               </div>
             )}
 
             <div className="grid grid-cols-2 gap-2 pt-2 border-t border-[var(--line)]/20">
               <div>
-                <label htmlFor="stamp-size" className="block text-[11px] font-bold mb-1">Font Size ({fontSize}pt)</label>
+                <label htmlFor="stamp-size" className="block text-[11px] font-medium mb-1">{tx('Font Size (')}{fontSize}{tx('pt)')}</label>
                 <input id="stamp-size" type="number" min={variant === 'watermark' ? 10 : 7} max={variant === 'watermark' ? 140 : 36} value={fontSize} onChange={(e) => setFontSize(Number(e.target.value) || meta.defaultSize)} className="jk-input text-xs py-1" />
               </div>
               <div>
-                <label htmlFor="stamp-color" className="block text-[11px] font-bold mb-1">Color</label>
+                <label htmlFor="stamp-color" className="block text-[11px] font-medium mb-1">{tx('Color')}</label>
                 <input id="stamp-color" type="color" value={color} onChange={(e) => setColor(e.target.value)} className="w-full h-8 border border-[var(--line-strong)] rounded cursor-pointer bg-transparent" />
               </div>
             </div>
@@ -505,11 +504,11 @@ export function PdfStampTool({ variant, initialFile, onClearInitialFile }: Stamp
             {variant !== 'watermark' && (
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <label htmlFor="stamp-mx" className="block text-[11px] font-bold mb-1">Margin X ({marginX}pt)</label>
+                  <label htmlFor="stamp-mx" className="block text-[11px] font-medium mb-1">{tx('Margin X (')}{marginX}{tx('pt)')}</label>
                   <input id="stamp-mx" type="number" min={8} max={160} value={marginX} onChange={(e) => setMarginX(Number(e.target.value) || 32)} className="jk-input text-xs py-1" />
                 </div>
                 <div>
-                  <label htmlFor="stamp-my" className="block text-[11px] font-bold mb-1">Margin Y ({marginY}pt)</label>
+                  <label htmlFor="stamp-my" className="block text-[11px] font-medium mb-1">{tx('Margin Y (')}{marginY}{tx('pt)')}</label>
                   <input id="stamp-my" type="number" min={8} max={160} value={marginY} onChange={(e) => setMarginY(Number(e.target.value) || 24)} className="jk-input text-xs py-1" />
                 </div>
               </div>
@@ -517,15 +516,15 @@ export function PdfStampTool({ variant, initialFile, onClearInitialFile }: Stamp
 
             {(variant === 'watermark' || variant === 'bates' || variant === 'add-date') && (
               <div>
-                <label htmlFor="stamp-range" className="block text-[11px] font-bold mb-1">Page Range (e.g. all, 1, 1-2)</label>
-                <input id="stamp-range" type="text" value={pageRange} onChange={(e) => setPageRange(e.target.value)} placeholder="all" className="jk-input text-xs py-1" />
+                <label htmlFor="stamp-range" className="block text-[11px] font-medium mb-1">{tx('Page Range (e.g. all, 1, 1-2)')}</label>
+                <input id="stamp-range" type="text" value={pageRange} onChange={(e) => setPageRange(e.target.value)} placeholder={tx('all')} className="jk-input text-xs py-1" />
               </div>
             )}
 
             {(variant === 'page-numbers' || variant === 'header-footer') && (
               <label className="flex items-center gap-2 text-xs cursor-pointer">
                 <input type="checkbox" checked={skipFirstPage} onChange={(e) => setSkipFirstPage(e.target.checked)} />
-                <span>Skip first page (cover sheet)</span>
+                <span>{tx('Skip first page (cover sheet)')}</span>
               </label>
             )}
 
@@ -533,14 +532,14 @@ export function PdfStampTool({ variant, initialFile, onClearInitialFile }: Stamp
               type="button"
               disabled={busy}
               onClick={() => void handleDownload()}
-              className="w-full py-2.5 text-xs font-extrabold bg-[var(--ink)] text-white jk-tactile-sm cursor-pointer disabled:opacity-50"
+              className="w-full py-2.5 text-[0.8125rem] font-semibold bg-[var(--accent)] text-white jk-tactile-sm cursor-pointer disabled:opacity-50"
               style={{ borderRadius: 'var(--radius-sm)' }}
             >
-              {busy ? 'Applying Stamp…' : 'Download PDF'}
+              {busy ? tx('Applying Stamp…') : tx('Download PDF')}
             </button>
 
             {exportMsg && (
-              <div data-testid="pdf-stamp-status" className="p-2.5 bg-[var(--accent-primary)] text-[#111111] border border-[var(--line-strong)] rounded text-xs font-bold">
+              <div data-testid="pdf-stamp-status" className="p-2.5 bg-[var(--accent-primary)] text-[var(--ink)] border border-[var(--line-strong)] rounded text-xs font-medium">
                 {exportMsg}
               </div>
             )}
@@ -550,9 +549,3 @@ export function PdfStampTool({ variant, initialFile, onClearInitialFile }: Stamp
     </div>
   );
 }
-
-export const PdfWatermarkTool = (p: Omit<StampToolProps, 'variant'>) => <PdfStampTool variant="watermark" {...p} />;
-export const PdfPageNumbersTool = (p: Omit<StampToolProps, 'variant'>) => <PdfStampTool variant="page-numbers" {...p} />;
-export const PdfHeaderFooterTool = (p: Omit<StampToolProps, 'variant'>) => <PdfStampTool variant="header-footer" {...p} />;
-export const PdfBatesTool = (p: Omit<StampToolProps, 'variant'>) => <PdfStampTool variant="bates" {...p} />;
-export const PdfAddDateTool = (p: Omit<StampToolProps, 'variant'>) => <PdfStampTool variant="add-date" {...p} />;

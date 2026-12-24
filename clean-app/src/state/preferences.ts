@@ -12,6 +12,8 @@ export const STORAGE_KEYS = {
 
 export const LOCAL_DB_NAME = 'leelkit-local-db';
 export const LOCAL_DB_VERSION = 1;
+// latexProjects and texCache belong to the removed LaTeX editor. They stay listed so that
+// "Clear all local data" also deletes what older versions saved.
 export const LOCAL_DB_STORES = ['recentFiles', 'latexProjects', 'texCache'] as const;
 
 export interface PreferencesSnapshot {
@@ -48,7 +50,7 @@ export function getSystemPrefersDark(): boolean {
   return window.matchMedia('(prefers-color-scheme: dark)').matches;
 }
 
-// The Glass Garden design has a light theme only. A saved 'dark' or 'system' choice from an
+// The design has a light theme only. A saved 'dark' or 'system' choice from an
 // earlier version still resolves to light.
 export function resolveTheme(_mode: ThemeMode): 'light' | 'dark' {
   return 'light';

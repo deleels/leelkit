@@ -1,50 +1,23 @@
 import { describe, expect, it } from 'vitest';
-import { unzipSync } from 'fflate';
 import TOOLS from '../../src/tools/images/batch-m8-3';
 import m83Locale from '../../src/i18n/tools/m8_3.json';
 import {
-  applyPixelAdjustments,
   applyRedactionsToPixels,
-  buildCssFilterString,
-  buildFaviconHtmlSnippets,
-  buildIcoFromPngs,
-  buildWebManifestJson,
-  bundleZipWithFflate,
   computeStitchLayout,
   detectImageDimensionsFromBytes,
   parseImageMetadata,
-  renderPlaceholderSvg,
-  renderTextFaviconSvg,
-  rgbaToAscii,
   stripBinaryMetadata
 } from '../../src/engines/image-studio';
 
 const EXPECTED_SLUGS = [
-  'add-caption',
-  'add-text-to-image',
-  'app-icon-generator',
-  'browser-mockup',
   'contact-sheet',
-  'favicon-generator',
-  'image-border',
   'image-combine',
-  'image-compare',
   'image-metadata',
   'image-redact',
-  'image-to-ascii',
   'image-watermark',
-  'laptop-mockup',
-  'macos-window-frame',
-  'meme-generator',
-  'phone-mockup',
-  'photo-editor',
-  'placeholder-image',
   'remove-metadata',
   'screenshot-stitch-horizontal',
-  'screenshot-stitch-vertical',
-  'screenshot-studio',
-  'text-favicon',
-  'windows-window-frame'
+  'screenshot-stitch-vertical'
 ] as const;
 
 function buildMinimalPngWithTextChunk(): Uint8Array {
@@ -95,8 +68,8 @@ function buildMinimalJpegWithApp1(): Uint8Array {
 }
 
 describe('M8.3 catalog and i18n registration', () => {
-  it('registers all 25 exact M8.3 images slugs with locale metadata', () => {
-    expect(TOOLS).toHaveLength(25);
+  it('registers all 8 exact M8.3 images slugs with locale metadata', () => {
+    expect(TOOLS).toHaveLength(8);
     const slugs = TOOLS.map((t) => t.slug).sort();
     expect(slugs).toEqual([...EXPECTED_SLUGS].sort());
 
@@ -113,24 +86,6 @@ describe('M8.3 catalog and i18n registration', () => {
 });
 
 describe('image-studio engine', () => {
-  it('builds CSS filter strings and applies pixel-level adjustments', () => {
-    expect(buildCssFilterString({ brightness: 100, contrast: 100, saturation: 100, blur: 0 })).toBe('none');
-    expect(buildCssFilterString({ brightness: 120, contrast: 110, saturation: 80, blur: 2 })).toBe(
-      'brightness(120%) contrast(110%) saturate(80%) blur(2px)'
-    );
-
-    const rgba = new Uint8ClampedArray([100, 100, 100, 255, 200, 50, 50, 255]);
-    const bright = applyPixelAdjustments(rgba, 2, 1, {
-      brightness: 150,
-      contrast: 100,
-      saturation: 100,
-      blur: 0
-    });
-    expect(bright[0]).toBe(150);
-    expect(bright[4]).toBe(255);
-    expect(bright[3]).toBe(255);
-  });
-
   it('bakes solid, pixelate, and blur redaction boxes into pixel buffer', () => {
     const w = 10;
     const h = 10;
@@ -162,61 +117,6 @@ describe('image-studio engine', () => {
     ]);
     // Pixels in same 5x5 block must match
     expect(outPix[0]).toBe(outPix[(2 * w + 2) * 4]);
-  });
-
-  it('builds valid ICO binary, manifest.webmanifest, HTML snippets, and ZIP archive via fflate', () => {
-    const fakePng16 = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 1, 2, 3, 4]);
-    const fakePng32 = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 5, 6, 7, 8, 9, 10]);
-    const ico = buildIcoFromPngs([
-      { size: 16, pngBytes: fakePng16 },
-      { size: 32, pngBytes: fakePng32 }
-    ]);
-    const dv = new DataView(ico.buffer);
-    expect(dv.getUint16(0, true)).toBe(0);
-    expect(dv.getUint16(2, true)).toBe(1);
-    expect(dv.getUint16(4, true)).toBe(2);
-    expect(ico[6]).toBe(16);
-    expect(ico[22]).toBe(32);
-
-    const manifest = JSON.parse(buildWebManifestJson('Demo', 'Demo', '#ffd84d', '#ffffff', [192, 512]));
-    expect(manifest.name).toBe('Demo');
-    expect(manifest.icons).toHaveLength(2);
-
-    const html = buildFaviconHtmlSnippets('#ffd84d');
-    expect(html).toContain('favicon.ico');
-    expect(html).toContain('manifest.webmanifest');
-
-    const zipBytes = bundleZipWithFflate({
-      'favicon.ico': ico,
-      'manifest.webmanifest': JSON.stringify(manifest),
-      'head-tags.html': html
-    });
-    const unzipped = unzipSync(zipBytes);
-    expect(Object.keys(unzipped).sort()).toEqual(['favicon.ico', 'head-tags.html', 'manifest.webmanifest']);
-    expect(unzipped['favicon.ico']).toEqual(ico);
-  });
-
-  it('renders SVG text favicons and placeholder graphics cleanly', () => {
-    const favSvg = renderTextFaviconSvg({
-      text: 'JK&',
-      bgColor: '#ffd84d',
-      textColor: '#111111',
-      shape: 'rounded',
-      fontSizeRatio: 0.55
-    });
-    expect(favSvg).toContain('<svg');
-    expect(favSvg).toContain('JK&amp;');
-
-    const placeholder = renderPlaceholderSvg({
-      width: 640,
-      height: 360,
-      bgColor: '#ffffff',
-      textColor: '#111111',
-      pattern: 'grid'
-    });
-    expect(placeholder).toContain('width="640" height="360"');
-    expect(placeholder).toContain('640 × 360');
-    expect(placeholder).toContain('p-grid');
   });
 
   it('inspects dimensions & metadata and strips PNG/JPEG binary metadata chunks', async () => {
@@ -253,23 +153,7 @@ describe('image-studio engine', () => {
     });
   });
 
-  it('converts RGBA pixels to ASCII art and computes stitch layouts', () => {
-    const w = 8;
-    const h = 4;
-    const rgba = new Uint8ClampedArray(w * h * 4);
-    for (let i = 0; i < w * h; i++) {
-      const dark = i % w < 4;
-      rgba[i * 4] = dark ? 10 : 245;
-      rgba[i * 4 + 1] = dark ? 10 : 245;
-      rgba[i * 4 + 2] = dark ? 10 : 245;
-      rgba[i * 4 + 3] = 255;
-    }
-    const ascii = rgbaToAscii(rgba, w, h, { cols: 16, invert: false });
-    expect(ascii.cols).toBe(16);
-    expect(ascii.lines.length).toBeGreaterThanOrEqual(2);
-    expect(ascii.lines[0].slice(0, 4)).toBe('@@@@');
-    expect(ascii.lines[0].slice(-4)).toBe('    ');
-
+  it('computes stitch layouts', () => {
     const hLayout = computeStitchLayout(
       [
         { width: 200, height: 100 },

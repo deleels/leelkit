@@ -1,18 +1,6 @@
 import type { ComponentType } from 'react';
 
-export type CategoryId =
-  | 'images'
-  | 'pdf'
-  | 'data'
-  | 'developer'
-  | 'text'
-  | 'design'
-  | 'files'
-  | 'utilities'
-  | 'media'
-  | 'business'
-  | 'security'
-  | 'social';
+export type CategoryId = 'images' | 'pdf';
 
 export type LocaleCode = 'en' | 'id';
 

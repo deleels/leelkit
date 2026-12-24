@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
-import { AlertTriangle, CheckCircle2, Download, FileUp, Play } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, Download, FileUp } from 'lucide-react';
 import {
   createSamplePdfBytes,
   formatFileBytes,
@@ -7,6 +7,9 @@ import {
   type RenderedPdfPageImage
 } from '../../engines/pdf-convert';
 import { downloadPdfBytes, readFileBytes } from './m9-1-shared';
+import { useOfferResult } from '../../state/tool-result';
+import { FileDrop } from '../../components/shell/FileDrop';
+import { tx } from '../../i18n/ui';
 
 export interface LoadedPdfDoc {
   fileName: string;
@@ -68,7 +71,7 @@ export function usePdfBytesSource(options: {
     try {
       await onLoadedRef.current(next);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to process PDF document.');
+      setError(err instanceof Error ? err.message : tx('Failed to process PDF document.'));
     } finally {
       setLoading(false);
     }
@@ -80,7 +83,7 @@ export function usePdfBytesSource(options: {
         const bytes = await readFileBytes(file);
         await loadBytes(bytes, file.name || 'document.pdf');
       } catch (err) {
-        setError(err instanceof Error ? err.message : 'Unable to read PDF file.');
+        setError(err instanceof Error ? err.message : tx('Unable to read PDF file.'));
       }
     },
     [loadBytes]
@@ -93,7 +96,7 @@ export function usePdfBytesSource(options: {
       const bytes = await createSamplePdfBytes();
       await loadBytes(bytes, 'leelkit-sample.pdf');
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unable to generate sample PDF.');
+      setError(err instanceof Error ? err.message : tx('Unable to generate sample PDF.'));
       setLoading(false);
     }
   }, [loadBytes]);
@@ -113,7 +116,7 @@ export function ErrorAlertBanner({ error }: { error: string | null }) {
   return (
     <div
       role="alert"
-      className="p-3 bg-[var(--accent-danger)] text-[#111111] font-mono-jk text-xs font-bold flex items-center gap-2"
+      className="p-3 bg-[var(--accent-danger)] text-[var(--ink)] text-xs font-medium flex items-center gap-2"
       style={{ border: 'var(--border-on-accent)', borderRadius: 'var(--radius-sm)' }}
     >
       <AlertTriangle className="w-4 h-4 shrink-0" aria-hidden="true" />
@@ -139,13 +142,30 @@ export function FromPdfToolbar({
 }) {
   const inputRef = useRef<HTMLInputElement>(null);
 
+  if (!doc) {
+    return (
+      <div className="space-y-3" data-awaiting-file>
+        <FileDrop
+          title={tx('Drop a PDF here')}
+          chooseLabel={tx('Choose PDF')}
+          inputLabel={tx('Choose PDF file')}
+          accept=".pdf,application/pdf"
+          disabled={loading}
+          onFiles={([file]) => onPickFile(file)}
+          samples={[{ label: tx('Load Sample PDF'), onClick: onLoadSample }]}
+        />
+        <ErrorAlertBanner error={error} />
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-3">
       <input
         ref={inputRef}
         type="file"
         accept=".pdf,application/pdf"
-        aria-label="Choose PDF file"
+        aria-label={tx('Choose PDF file')}
         className="sr-only"
         onChange={(e) => {
           const file = e.target.files?.[0];
@@ -159,32 +179,19 @@ export function FromPdfToolbar({
           type="button"
           onClick={() => inputRef.current?.click()}
           disabled={loading}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-[var(--ink)] text-white jk-tactile-sm cursor-pointer disabled:opacity-60"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-[0.8125rem] font-semibold bg-white text-[var(--ink)] jk-tactile-sm cursor-pointer disabled:opacity-60"
           style={{ borderRadius: 'var(--radius-sm)' }}
         >
           <FileUp className="w-3.5 h-3.5" aria-hidden="true" />
-          <span>Choose PDF</span>
+          <span>{tx('Choose PDF')}</span>
         </button>
 
-        <button
-          type="button"
-          onClick={onLoadSample}
-          disabled={loading}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-white/75 text-[#111111] jk-tactile-sm cursor-pointer disabled:opacity-60"
-          style={{ borderRadius: 'var(--radius-sm)' }}
+        <span
+          data-testid="pdf-source-meta"
+          className="jk-pill bg-[var(--bg-subtle)] text-[var(--ink)]"
         >
-          <Play className="w-3.5 h-3.5" aria-hidden="true" />
-          <span>Load Sample PDF</span>
-        </button>
-
-        {doc && (
-          <span
-            data-testid="pdf-source-meta"
-            className="jk-pill bg-[var(--bg-subtle)] text-[var(--ink)]"
-          >
-            {doc.fileName} · {formatFileBytes(doc.bytes.byteLength)}
-          </span>
-        )}
+          {doc.fileName} · {formatFileBytes(doc.bytes.byteLength)}
+        </span>
 
         {extraActions && <div className="ms-auto flex flex-wrap items-center gap-2">{extraActions}</div>}
       </div>
@@ -194,55 +201,8 @@ export function FromPdfToolbar({
   );
 }
 
-export function EmptyDropPrompt({
-  title,
-  subtitle,
-  sampleLabel,
-  onPickFile,
-  onLoadSample
-}: {
-  title: string;
-  subtitle: string;
-  sampleLabel: string;
-  onPickFile?: (file: File) => void;
-  onLoadSample: () => void;
-}) {
-  const [dragOver, setDragOver] = useState(false);
-
-  return (
-    <div
-      data-drag-over={dragOver}
-      onDragOver={(e) => {
-        if (!onPickFile) return;
-        e.preventDefault();
-        setDragOver(true);
-      }}
-      onDragLeave={() => setDragOver(false)}
-      onDrop={(e) => {
-        if (!onPickFile) return;
-        e.preventDefault();
-        setDragOver(false);
-        const file = e.dataTransfer.files?.[0];
-        if (file) onPickFile(file);
-      }}
-      className="p-8 jk-dropzone-striped text-center space-y-3"
-    >
-      <p className="text-base font-extrabold">{title}</p>
-      <p className="font-mono-jk text-xs">{subtitle}</p>
-      <button
-        type="button"
-        onClick={onLoadSample}
-        className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-extrabold bg-white text-[#111111] jk-tactile-sm cursor-pointer"
-        style={{ borderRadius: 'var(--radius-sm)' }}
-      >
-        <Play className="w-3.5 h-3.5" aria-hidden="true" />
-        <span>{sampleLabel}</span>
-      </button>
-    </div>
-  );
-}
-
 export function PdfOutputSection({ preview }: { preview: BuiltPdfPreview | null }) {
+  useOfferResult(preview?.bytes, preview?.fileName ?? '', 'application/pdf');
   if (!preview) return null;
   return (
     <div className="space-y-3">
@@ -251,11 +211,11 @@ export function PdfOutputSection({ preview }: { preview: BuiltPdfPreview | null 
         className="p-4 jk-surface bg-[var(--surface-raised)] flex flex-wrap items-center justify-between gap-3"
       >
         <div className="flex items-start gap-2.5">
-          <CheckCircle2 className="w-5 h-5 shrink-0 text-[#047857] mt-0.5" aria-hidden="true" />
+          <CheckCircle2 className="w-5 h-5 shrink-0 text-[var(--ok-text)] mt-0.5" aria-hidden="true" />
           <div className="space-y-0.5">
-            <div className="text-sm font-extrabold">{preview.fileName}</div>
-            <div className="font-mono-jk text-xs text-[var(--ink-muted)]">
-              {preview.summary} · {preview.pageCount} {preview.pageCount === 1 ? 'page' : 'pages'} ·{' '}
+            <div className="text-sm font-semibold">{preview.fileName}</div>
+            <div className="text-xs text-[var(--ink-muted)]">
+              {preview.summary} · {preview.pageCount} {preview.pageCount === 1 ? tx('page') : tx('pages')} ·{' '}
               {formatFileBytes(preview.bytes.byteLength)}
             </div>
           </div>
@@ -263,11 +223,11 @@ export function PdfOutputSection({ preview }: { preview: BuiltPdfPreview | null 
         <button
           type="button"
           onClick={() => downloadPdfBytes(preview.fileName, preview.bytes, 'application/pdf')}
-          className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-extrabold bg-[var(--ink)] text-white jk-tactile-sm cursor-pointer"
+          className="inline-flex items-center gap-1.5 px-3.5 py-2 text-[0.8125rem] font-semibold bg-[var(--accent)] text-white jk-tactile-sm cursor-pointer"
           style={{ borderRadius: 'var(--radius-sm)' }}
         >
           <Download className="w-3.5 h-3.5" aria-hidden="true" />
-          <span>Download PDF</span>
+          <span>{tx('Download PDF')}</span>
         </button>
       </div>
 
@@ -278,8 +238,8 @@ export function PdfOutputSection({ preview }: { preview: BuiltPdfPreview | null 
         >
           {preview.thumbs.map((t) => (
             <div key={t.pageNumber} className="p-2.5 jk-surface space-y-1.5">
-              <div className="flex items-center justify-between font-mono-jk text-[11px] font-bold">
-                <span>Page {t.pageNumber}</span>
+              <div className="flex items-center justify-between text-[11px] font-medium">
+                <span>{tx('Page')} {t.pageNumber}</span>
                 <span className="text-[var(--ink-muted)]">
                   {t.width}×{t.height}
                 </span>
@@ -287,7 +247,7 @@ export function PdfOutputSection({ preview }: { preview: BuiltPdfPreview | null 
               <div className="bg-[var(--bg-subtle)] border border-[var(--line-strong)] rounded p-1.5 flex items-center justify-center">
                 <img
                   src={t.previewUrl}
-                  alt={`PDF preview page ${t.pageNumber}`}
+                  alt={tx('PDF preview page {pageNumber}', { pageNumber: t.pageNumber })}
                   className="max-h-64 w-auto object-contain"
                 />
               </div>

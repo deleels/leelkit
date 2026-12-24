@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
-import { ChevronLeft, ChevronRight, Download, FileUp, Sparkles } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Download, FileUp } from 'lucide-react';
 import type { PDFDocumentProxy } from 'pdfjs-dist';
 import {
   generateSamplePdfBytes,
   loadPdfJsDocument
 } from '../../engines/pdf-editor-studio';
+import { FileDrop } from '../../components/shell/FileDrop';
+import { tx } from '../../i18n/ui';
 
 export interface LoadedPdfState {
   bytes: Uint8Array | null;
@@ -47,7 +49,7 @@ export function usePdfInput(
       setState((prev) => ({
         ...prev,
         loading: false,
-        error: err instanceof Error ? err.message : 'Unable to parse PDF file.'
+        error: err instanceof Error ? err.message : tx('Unable to parse PDF file.')
       }));
     } finally {
       if (doc) await doc.destroy();
@@ -63,7 +65,7 @@ export function usePdfInput(
         setState((prev) => ({
           ...prev,
           loading: false,
-          error: err instanceof Error ? err.message : 'Unable to read PDF file.'
+          error: err instanceof Error ? err.message : tx('Unable to read PDF file.')
         }));
       }
     },
@@ -79,7 +81,7 @@ export function usePdfInput(
         setState((prev) => ({
           ...prev,
           loading: false,
-          error: err instanceof Error ? err.message : 'Unable to generate sample PDF.'
+          error: err instanceof Error ? err.message : tx('Unable to generate sample PDF.')
         }));
       }
     },
@@ -105,8 +107,6 @@ export function usePdfInput(
 
 export function PdfUploadBar({
   onPickFile,
-  onLoadSample,
-  sampleLabel = 'Load Sample PDF',
   hasPdf,
   fileName,
   pageIndex,
@@ -118,8 +118,6 @@ export function PdfUploadBar({
   extraActions
 }: {
   onPickFile: (file: File) => void;
-  onLoadSample: () => void;
-  sampleLabel?: string;
   hasPdf: boolean;
   fileName?: string;
   pageIndex?: number;
@@ -131,6 +129,9 @@ export function PdfUploadBar({
   extraActions?: ReactNode;
 }) {
   const inputRef = useRef<HTMLInputElement>(null);
+
+  // Without a file the drop area below does this job.
+  if (!hasPdf) return null;
 
   return (
     <div className="flex flex-wrap items-center justify-between gap-2 p-3 bg-[var(--surface)] jk-surface">
@@ -149,21 +150,11 @@ export function PdfUploadBar({
         <button
           type="button"
           onClick={() => inputRef.current?.click()}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-white/75 text-[#111111] jk-tactile-sm cursor-pointer"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-[0.8125rem] font-semibold bg-white text-[var(--ink)] jk-tactile-sm cursor-pointer"
           style={{ borderRadius: 'var(--radius-sm)' }}
         >
           <FileUp className="w-4 h-4" aria-hidden="true" />
-          <span>Choose PDF</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={onLoadSample}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold bg-[var(--bg-subtle)] text-[var(--ink)] jk-tactile-sm cursor-pointer"
-          style={{ borderRadius: 'var(--radius-sm)' }}
-        >
-          <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
-          <span>{sampleLabel}</span>
+          <span>{tx('Choose PDF')}</span>
         </button>
 
         {hasPdf && fileName && (
@@ -176,7 +167,7 @@ export function PdfUploadBar({
           <div className="inline-flex items-center gap-1">
             <button
               type="button"
-              aria-label="Previous page"
+              aria-label={tx('Previous page')}
               disabled={pageIndex <= 0}
               onClick={() => onPageChange(Math.max(0, pageIndex - 1))}
               className="p-1 bg-[var(--surface)] jk-tactile-sm cursor-pointer disabled:opacity-40"
@@ -185,11 +176,11 @@ export function PdfUploadBar({
               <ChevronLeft className="w-3.5 h-3.5" />
             </button>
             <span className="jk-pill bg-[var(--bg-subtle)]" data-testid="pdf-page-indicator">
-              Page {pageIndex + 1} / {numPages}
+              {tx('Page')} {pageIndex + 1} / {numPages}
             </span>
             <button
               type="button"
-              aria-label="Next page"
+              aria-label={tx('Next page')}
               disabled={pageIndex >= numPages - 1}
               onClick={() => onPageChange(Math.min(numPages - 1, pageIndex + 1))}
               className="p-1 bg-[var(--surface)] jk-tactile-sm cursor-pointer disabled:opacity-40"
@@ -208,11 +199,11 @@ export function PdfUploadBar({
             type="button"
             disabled={!hasPdf || downloadDisabled}
             onClick={onDownload}
-            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-extrabold bg-[var(--ink)] text-white jk-tactile-sm cursor-pointer disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-[0.8125rem] font-semibold bg-[var(--accent)] text-white jk-tactile-sm cursor-pointer disabled:opacity-50"
             style={{ borderRadius: 'var(--radius-sm)' }}
           >
             <Download className="w-4 h-4" aria-hidden="true" />
-            <span>{downloadLabel}</span>
+            <span>{tx(downloadLabel)}</span>
           </button>
         )}
       </div>
@@ -223,64 +214,20 @@ export function PdfUploadBar({
 export function EmptyPdfDropPrompt({
   onPickFile,
   onLoadSample,
-  title = 'Drop a PDF document here or load a sample PDF to begin',
   sampleLabel = 'Load Sample PDF'
 }: {
   onPickFile: (file: File) => void;
   onLoadSample: () => void;
-  title?: string;
   sampleLabel?: string;
 }) {
-  const inputRef = useRef<HTMLInputElement>(null);
-  const [dragOver, setDragOver] = useState(false);
-
   return (
-    <div
-      data-drag-over={dragOver ? 'true' : 'false'}
-      onDragOver={(e) => {
-        e.preventDefault();
-        setDragOver(true);
-      }}
-      onDragLeave={() => setDragOver(false)}
-      onDrop={(e) => {
-        e.preventDefault();
-        setDragOver(false);
-        const file = e.dataTransfer.files?.[0];
-        if (file) onPickFile(file);
-      }}
-      className="p-8 text-center bg-[var(--bg-subtle)] jk-surface space-y-4"
-    >
-      <input
-        ref={inputRef}
-        type="file"
-        accept=".pdf,application/pdf"
-        className="hidden"
-        onChange={(e) => {
-          const file = e.target.files?.[0];
-          if (file) onPickFile(file);
-          e.target.value = '';
-        }}
-      />
-      <p className="text-sm font-extrabold">{title}</p>
-      <div className="flex flex-wrap items-center justify-center gap-3">
-        <button
-          type="button"
-          onClick={() => inputRef.current?.click()}
-          className="px-4 py-2 text-xs font-extrabold bg-white/75 text-[#111111] jk-tactile-sm cursor-pointer"
-          style={{ borderRadius: 'var(--radius-sm)' }}
-        >
-          Choose PDF File
-        </button>
-        <button
-          type="button"
-          onClick={onLoadSample}
-          className="px-4 py-2 text-xs font-bold bg-[var(--surface)] text-[var(--ink)] jk-tactile-sm cursor-pointer"
-          style={{ borderRadius: 'var(--radius-sm)' }}
-        >
-          {sampleLabel}
-        </button>
-      </div>
-    </div>
+    <FileDrop
+      title={tx('Drop a PDF here')}
+      chooseLabel={tx('Choose PDF')}
+      accept=".pdf,application/pdf"
+      onFiles={([file]) => onPickFile(file)}
+      samples={[{ label: tx(sampleLabel), onClick: onLoadSample }]}
+    />
   );
 }
 
@@ -318,23 +265,28 @@ export function PdfPageCanvas({
       const viewport = page.getViewport({ scale, rotation: totalRot });
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
 
-      canvas.width = Math.max(1, Math.floor(viewport.width * dpr));
-      canvas.height = Math.max(1, Math.floor(viewport.height * dpr));
       const cssW = Math.max(1, Math.floor(viewport.width));
       const cssH = Math.max(1, Math.floor(viewport.height));
-      canvas.style.width = `${cssW}px`;
-      canvas.style.height = `${cssH}px`;
-
-      const ctx = canvas.getContext('2d');
+      // Draw off screen, then copy. pdf.js refuses to start on a canvas that an earlier,
+      // cancelled render still uses, which left the page blank.
+      const buffer = document.createElement('canvas');
+      buffer.width = Math.max(1, Math.floor(viewport.width * dpr));
+      buffer.height = Math.max(1, Math.floor(viewport.height * dpr));
+      const ctx = buffer.getContext('2d');
       if (!ctx) return;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.fillStyle = '#ffffff';
       ctx.fillRect(0, 0, cssW, cssH);
 
       await page.render({ canvasContext: ctx, viewport }).promise;
-      if (!cancelled) {
-        onDimensions?.({ width: cssW, height: cssH });
-      }
+      if (cancelled) return;
+      canvas.width = buffer.width;
+      canvas.height = buffer.height;
+      canvas.style.width = `${cssW}px`;
+      canvas.style.maxWidth = '100%';
+      canvas.style.height = 'auto';
+      canvas.getContext('2d')?.drawImage(buffer, 0, 0);
+      onDimensions?.({ width: cssW, height: cssH });
     }
 
     void render().catch(() => undefined);

@@ -1,4 +1,5 @@
-import { Lock, Settings, ShieldCheck } from 'lucide-react';
+import { Lock, Settings } from 'lucide-react';
+import { Scene } from '../layout/Scene';
 import { translate, useT } from '../../i18n';
 
 export interface PrivacyPageProps {
@@ -13,53 +14,43 @@ export function PrivacyPage({ onNavigate }: PrivacyPageProps) {
     : [
         'tb_theme, tb_locale, and tb_sidebar_collapsed in localStorage for UI preferences.',
         'tb_favorites and tb_recents (up to 50 recent slugs) in localStorage for quick navigation.',
-        'leelkit-local-db in IndexedDB for optional multi-file LaTeX projects, recent file state, and cached local TeX Live WASM bundles.'
+        'leelkit-local-db in IndexedDB, which older versions used for LaTeX projects. Clear all local data in Settings deletes it.'
       ];
 
   return (
-    <div className="px-[var(--edge)] py-8 sm:py-12 space-y-7">
-      <header className="space-y-2">
-        <span className="jk-pill jk-pill-mint">
-          <ShieldCheck className="w-3.5 h-3.5" aria-hidden="true" />
-          <span>Zero uploads · zero telemetry</span>
-        </span>
-        <h1 className="text-[clamp(2rem,4.6vw,3.2rem)] font-extrabold tracking-[-0.04em] leading-[1.05]">
-          {t('pages.privacy.title')}
-        </h1>
-        <p className="text-sm sm:text-base text-[var(--ink-muted)]">
-          {t('pages.privacy.subtitle')}
-        </p>
-      </header>
+    <>
+      <Scene name="home" title={t('pages.privacy.title')} lede={t('pages.privacy.subtitle')} />
+      <div className="jk-content" data-narrow>
+        <section className="jk-section space-y-3">
+          <div className="flex items-center gap-2">
+            <Lock className="w-4 h-4" aria-hidden="true" />
+            <h2 className="jk-heading">{t('pages.privacy.promiseTitle')}</h2>
+          </div>
+          <p className="text-sm text-[var(--ink-muted)] leading-relaxed">
+            {t('pages.privacy.promiseBody')}
+          </p>
+        </section>
 
-      <section className="p-6 sm:p-8 jk-surface-lg space-y-3">
-        <div className="flex items-center gap-2">
-          <Lock className="w-5 h-5" aria-hidden="true" />
-          <h2 className="text-xl font-bold tracking-[-0.02em]">{t('pages.privacy.promiseTitle')}</h2>
-        </div>
-        <p className="text-sm text-[var(--ink-muted)] leading-relaxed">
-          {t('pages.privacy.promiseBody')}
-        </p>
-      </section>
+        <section className="jk-section space-y-3">
+          <h2 className="jk-heading">{t('pages.privacy.storageTitle')}</h2>
+          <ul className="list-disc ps-5 space-y-2 text-sm text-[var(--ink-muted)]">
+            {storageItems.map((item) => (
+              <li key={item}>{item}</li>
+            ))}
+          </ul>
 
-      <section className="p-6 sm:p-8 jk-surface-lg space-y-3">
-        <h2 className="text-xl font-bold tracking-[-0.02em]">{t('pages.privacy.storageTitle')}</h2>
-        <ul className="list-disc ps-5 space-y-2 text-sm text-[var(--ink-muted)]">
-          {storageItems.map((item) => (
-            <li key={item}>{item}</li>
-          ))}
-        </ul>
-
-        <div className="pt-2 flex flex-wrap items-center gap-3">
-          <button
-            type="button"
-            onClick={() => onNavigate('/settings/')}
-            className="jk-btn-ink text-sm"
-          >
-            <Settings className="w-4 h-4" aria-hidden="true" />
-            <span>{t('pages.privacy.manageBtn')}</span>
-          </button>
-        </div>
-      </section>
-    </div>
+          <div className="pt-2 flex flex-wrap items-center gap-3">
+            <button
+              type="button"
+              onClick={() => onNavigate('/settings/')}
+              className="jk-btn-glass"
+            >
+              <Settings className="w-4 h-4" aria-hidden="true" />
+              <span>{t('pages.privacy.manageBtn')}</span>
+            </button>
+          </div>
+        </section>
+      </div>
+    </>
   );
 }

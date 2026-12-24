@@ -1,202 +1,18 @@
-import { useCallback, useEffect, useState } from 'react';
-import { Check, Copy, Download, Layers, Play, RefreshCw } from 'lucide-react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Download, Play, RefreshCw } from 'lucide-react';
 import {
   computeResizeDimensions,
-  computeSpriteSheetLayout,
   createImagesZip,
   encodeCanvasToFormat,
   renderTransformedCanvas,
   replaceFileExtension
 } from '../../engines/image-convert';
+import { compressCanvas, type CompressFormat } from '../../engines/image-compress-client';
+import type { ImageLevel } from '../../engines/image-compress';
 import { useToolShell } from '../../components/shell/ToolShell';
-import {
-  CHECKERBOARD_STYLE,
-  formatSavingsLabel,
-  ImageDropBar,
-  triggerDownloadBytes,
-  useMultiImageState
-} from './m8-1-shared';
-
-export function SpriteSheetTool({
-  initialFile,
-  onClearInitialFile
-}: {
-  initialFile?: File | null;
-  onClearInitialFile?: () => void;
-}) {
-  const { setStatusText } = useToolShell();
-  const { items, error, addFiles, loadSampleSet, clear } = useMultiImageState(
-    initialFile,
-    onClearInitialFile
-  );
-  const [layoutMode, setLayoutMode] = useState<'grid' | 'horizontal' | 'vertical'>('grid');
-  const [columns, setColumns] = useState(3);
-  const [padding, setPadding] = useState(4);
-  const [copiedCss, setCopiedCss] = useState(false);
-  const [sheet, setSheet] = useState<{
-    bytes: Uint8Array;
-    previewUrl: string;
-    width: number;
-    height: number;
-    cssText: string;
-    jsonText: string;
-  } | null>(null);
-
-  useEffect(() => {
-    if (items.length === 0) {
-      setSheet(null);
-      return;
-    }
-    let active = true;
-    const layout = computeSpriteSheetLayout(
-      items.map((it) => ({ name: it.file.name, width: it.width, height: it.height })),
-      { mode: layoutMode, columns, padding }
-    );
-    const canvas = document.createElement('canvas');
-    canvas.width = layout.width;
-    canvas.height = layout.height;
-    const ctx = canvas.getContext('2d');
-    if (ctx) {
-      for (const p of layout.placements) {
-        const src = items[p.index];
-        if (src) ctx.drawImage(src.canvas, p.x, p.y);
-      }
-    }
-    canvas.toBlob(async (blob) => {
-      if (!active || !blob) return;
-      const bytes = new Uint8Array(await blob.arrayBuffer());
-      setSheet({
-        bytes,
-        previewUrl: canvas.toDataURL('image/png'),
-        width: layout.width,
-        height: layout.height,
-        cssText: layout.cssText,
-        jsonText: layout.jsonText
-      });
-      setStatusText(`Sprite sheet: ${layout.width}×${layout.height} (${items.length} sprites)`);
-    }, 'image/png');
-
-    return () => {
-      active = false;
-    };
-  }, [items, layoutMode, columns, padding, setStatusText]);
-
-  return (
-    <div className="max-w-6xl mx-auto space-y-4">
-      <ImageDropBar
-        multiple
-        onFiles={(files) => void addFiles(files)}
-        onLoadSample={() => void loadSampleSet(4)}
-        sampleLabel="Load Sample Image"
-        uploadLabel={`Add Sprites (${items.length})`}
-        fileSummary={sheet ? `${sheet.width}×${sheet.height} · ${items.length} sprites` : null}
-        onClear={() => {
-          clear();
-          setSheet(null);
-        }}
-      />
-
-      <div className="p-4 jk-surface flex flex-wrap items-center gap-4">
-        <label className="inline-flex items-center gap-1.5 text-xs font-bold">
-          <Layers className="w-3.5 h-3.5" aria-hidden="true" />
-          <span>Layout:</span>
-          <select
-            aria-label="Sprite layout mode"
-            value={layoutMode}
-            onChange={(e) => setLayoutMode(e.target.value as typeof layoutMode)}
-            className="jk-select py-1 text-xs"
-          >
-            <option value="grid">Grid</option>
-            <option value="horizontal">Horizontal Strip</option>
-            <option value="vertical">Vertical Strip</option>
-          </select>
-        </label>
-
-        {layoutMode === 'grid' && (
-          <label className="inline-flex items-center gap-1.5 text-xs font-bold">
-            <span>Columns:</span>
-            <input
-              type="number"
-              aria-label="Grid columns"
-              min={1}
-              max={16}
-              value={columns}
-              onChange={(e) => setColumns(Math.max(1, Number(e.target.value) || 2))}
-              className="jk-input py-1 px-2 text-xs w-16 font-mono-jk"
-            />
-          </label>
-        )}
-
-        <label className="inline-flex items-center gap-1.5 text-xs font-bold">
-          <span>Padding (px):</span>
-          <input
-            type="number"
-            aria-label="Sprite padding"
-            min={0}
-            max={64}
-            value={padding}
-            onChange={(e) => setPadding(Math.max(0, Number(e.target.value) || 0))}
-            className="jk-input py-1 px-2 text-xs w-16 font-mono-jk"
-          />
-        </label>
-
-        {sheet && (
-          <button
-            type="button"
-            onClick={() => triggerDownloadBytes(sheet.bytes, 'sprite-sheet.png', 'image/png')}
-            className="ms-auto inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-extrabold bg-[var(--ink)] text-white jk-tactile-sm cursor-pointer"
-            style={{ borderRadius: 'var(--radius-sm)' }}
-          >
-            <Download className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>Download Sprite PNG</span>
-          </button>
-        )}
-      </div>
-
-      {error && (
-        <div className="p-3 bg-[var(--accent-danger)] text-[#111111] font-bold text-xs rounded border border-[var(--line-strong)]">
-          {error}
-        </div>
-      )}
-
-      <div data-testid="sprite-sheet-result" className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <div className="jk-surface p-4 space-y-2">
-          <div className="text-xs font-bold">Packed Sprite Sheet</div>
-          <div className="min-h-[220px] flex items-center justify-center rounded border border-[var(--line-strong)] p-2" style={CHECKERBOARD_STYLE}>
-            {sheet ? (
-              <img src={sheet.previewUrl} alt="Generated sprite sheet" className="max-h-72 max-w-full object-contain" />
-            ) : (
-              <span className="text-xs text-[#4a4740]">Add sprites or click Load Sample Image</span>
-            )}
-          </div>
-        </div>
-
-        <div className="jk-surface p-4 space-y-3">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold">Generated CSS &amp; Frame Map</span>
-            {sheet && (
-              <button
-                type="button"
-                onClick={async () => {
-                  await navigator.clipboard?.writeText(sheet.cssText);
-                  setCopiedCss(true);
-                  setTimeout(() => setCopiedCss(false), 1500);
-                }}
-                className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold bg-white/75 text-[#111111] jk-tactile-sm cursor-pointer"
-                style={{ borderRadius: 'var(--radius-sm)' }}
-              >
-                {copiedCss ? <Check className="w-3 h-3" aria-hidden="true" /> : <Copy className="w-3 h-3" aria-hidden="true" />}
-                <span>{copiedCss ? 'Copied CSS' : 'Copy CSS'}</span>
-              </button>
-            )}
-          </div>
-          <textarea readOnly rows={6} aria-label="Generated sprite CSS" value={sheet?.cssText ?? ''} className="jk-input font-mono-jk text-[11px]" />
-          <textarea readOnly rows={5} aria-label="Generated sprite JSON" value={sheet?.jsonText ?? ''} className="jk-input font-mono-jk text-[11px]" />
-        </div>
-      </div>
-    </div>
-  );
-}
+import { formatSavingsLabel, ImageDropBar, triggerDownloadBytes, useMultiImageState } from './m8-1-shared';
+import { IMAGE_LEVEL_LABELS } from './m8-1-compress';
+import { tx } from '../../i18n/ui';
 
 export type BatchPipelineMode = 'convert' | 'compress' | 'resize' | 'crop' | 'rotate';
 
@@ -226,9 +42,9 @@ export function BatchImagePipelineTool({
     onClearInitialFile
   );
 
-  const [format, setFormat] = useState<'png' | 'jpg' | 'webp'>('webp');
-  const [quality, setQuality] = useState(mode === 'compress' ? 0.7 : 0.88);
-  const [pngColors, setPngColors] = useState(128);
+  const [format, setFormat] = useState<CompressFormat>(mode === 'compress' ? 'auto' : 'webp');
+  const [quality, setQuality] = useState(0.88);
+  const [level, setLevel] = useState<ImageLevel>('recommended');
   const [resizeMode, setResizeMode] = useState<'width' | 'height' | 'percent' | 'exact'>('width');
   const [targetW, setTargetW] = useState(800);
   const [targetH, setTargetH] = useState(600);
@@ -238,16 +54,25 @@ export function BatchImagePipelineTool({
   const [flipH, setFlipH] = useState(false);
   const [results, setResults] = useState<BatchResultRow[]>([]);
   const [busy, setBusy] = useState(false);
+  const [failure, setFailure] = useState<string | null>(null);
+
+  const latest = useRef(0);
 
   const runBatch = useCallback(async () => {
+    const run = ++latest.current;
     if (items.length === 0) {
       setResults([]);
+      setFailure(null);
+      setBusy(false);
       return;
     }
     setBusy(true);
+    setFailure(null);
     const out: BatchResultRow[] = [];
-    try {
-      for (const item of items) {
+    const failed: string[] = [];
+    const reasons = new Set<string>();
+    for (const item of items) {
+      try {
         let cropSpec: { x: number; y: number; width: number; height: number } | null = null;
         if (mode === 'crop') {
           if (cropRatio === 'trim10') {
@@ -289,12 +114,21 @@ export function BatchImagePipelineTool({
           flipH: mode === 'rotate' ? flipH : false
         });
 
-        const encoded = await encodeCanvasToFormat(transformed, {
-          format,
-          quality,
-          pngQuantizeColors: mode === 'compress' && format === 'png' ? pngColors : 0
-        });
+        let encoded =
+          mode === 'compress' || format === 'auto'
+            ? await compressCanvas(transformed, level, format)
+            : await encodeCanvasToFormat(transformed, { format, quality });
+        // Keep an original that compression cannot beat.
+        if (mode === 'compress' && format === 'auto' && encoded.bytes.length >= item.bytes.length) {
+          encoded = {
+            bytes: item.bytes,
+            mime: item.file.type,
+            actualFormat: item.file.name.split('.').pop()?.toLowerCase() || encoded.actualFormat
+          };
+        }
 
+        // A newer run, or an empty list, makes this one useless.
+        if (run !== latest.current) return;
         out.push({
           id: item.id,
           inputName: item.file.name,
@@ -305,26 +139,30 @@ export function BatchImagePipelineTool({
           bytes: encoded.bytes,
           mime: encoded.mime
         });
+      } catch (err) {
+        if (run !== latest.current) return;
+        failed.push(item.file.name);
+        if (err instanceof Error) reasons.add(err.message);
       }
-      setResults(out);
-      setStatusText(`Batch ${mode}: processed ${out.length} image(s)`);
-    } finally {
-      setBusy(false);
     }
-  }, [items, mode, format, quality, pngColors, resizeMode, targetW, targetH, scalePct, cropRatio, rotateDeg, flipH, setStatusText]);
+    setResults(out);
+    if (failed.length > 0) setFailure([tx('Could not process: {names}.', { names: failed.join(', ') }), ...reasons].join(' '));
+    setStatusText(tx('Batch {mode}: processed {length} image(s)', { mode, length: out.length }));
+    setBusy(false);
+  }, [items, mode, format, quality, level, resizeMode, targetW, targetH, scalePct, cropRatio, rotateDeg, flipH, setStatusText]);
 
   useEffect(() => {
     void runBatch();
   }, [runBatch]);
 
   return (
-    <div className="max-w-6xl mx-auto space-y-4">
+    <div className="space-y-4">
       <ImageDropBar
         multiple
         onFiles={(files) => void addFiles(files)}
         onLoadSample={() => void loadSampleSet(2)}
-        sampleLabel="Load Sample Image"
-        uploadLabel={`Add Images (${items.length})`}
+        sampleLabel={tx('Load Sample Image')}
+        uploadLabel={tx('Add Images ({length})', { length: items.length })}
         fileSummary={items.length > 0 ? `${items.length} queued` : null}
         onClear={() => {
           clear();
@@ -335,75 +173,76 @@ export function BatchImagePipelineTool({
       <div className="p-4 jk-surface flex flex-wrap items-center gap-3">
         {mode === 'resize' && (
           <>
-            <select aria-label="Batch resize mode" value={resizeMode} onChange={(e) => setResizeMode(e.target.value as typeof resizeMode)} className="jk-select py-1 text-xs">
-              <option value="width">Max Width</option>
-              <option value="height">Max Height</option>
-              <option value="percent">Scale %</option>
-              <option value="exact">Exact px</option>
+            <select aria-label={tx('Batch resize mode')} value={resizeMode} onChange={(e) => setResizeMode(e.target.value as typeof resizeMode)} className="jk-select py-1 text-xs">
+              <option value="width">{tx('Max Width')}</option>
+              <option value="height">{tx('Max Height')}</option>
+              <option value="percent">{tx('Scale %')}</option>
+              <option value="exact">{tx('Exact px')}</option>
             </select>
             {(resizeMode === 'width' || resizeMode === 'exact') && (
-              <input type="number" aria-label="Target width" min={1} value={targetW} onChange={(e) => setTargetW(Math.max(1, Number(e.target.value) || 100))} className="jk-input py-1 px-2 text-xs w-20 font-mono-jk" />
+              <input type="number" aria-label={tx('Target width')} min={1} value={targetW} onChange={(e) => setTargetW(Math.max(1, Number(e.target.value) || 100))} className="jk-input py-1 px-2 text-xs w-20" />
             )}
             {(resizeMode === 'height' || resizeMode === 'exact') && (
-              <input type="number" aria-label="Target height" min={1} value={targetH} onChange={(e) => setTargetH(Math.max(1, Number(e.target.value) || 100))} className="jk-input py-1 px-2 text-xs w-20 font-mono-jk" />
+              <input type="number" aria-label={tx('Target height')} min={1} value={targetH} onChange={(e) => setTargetH(Math.max(1, Number(e.target.value) || 100))} className="jk-input py-1 px-2 text-xs w-20" />
             )}
             {resizeMode === 'percent' && (
-              <input type="number" aria-label="Scale percent" min={1} max={400} value={scalePct} onChange={(e) => setScalePct(Math.max(1, Number(e.target.value) || 50))} className="jk-input py-1 px-2 text-xs w-20 font-mono-jk" />
+              <input type="number" aria-label={tx('Scale percent')} min={1} max={400} value={scalePct} onChange={(e) => setScalePct(Math.max(1, Number(e.target.value) || 50))} className="jk-input py-1 px-2 text-xs w-20" />
             )}
           </>
         )}
 
         {mode === 'crop' && (
-          <label className="inline-flex items-center gap-1.5 text-xs font-bold">
-            <span>Crop Preset:</span>
-            <select aria-label="Batch crop preset" value={cropRatio} onChange={(e) => setCropRatio(e.target.value as typeof cropRatio)} className="jk-select py-1 text-xs">
-              <option value="1:1">Center 1:1 Square</option>
-              <option value="4:3">Center 4:3</option>
-              <option value="16:9">Center 16:9</option>
-              <option value="trim10">Trim 10% Margins</option>
+          <label className="inline-flex items-center gap-1.5 text-xs font-medium">
+            <span>{tx('Crop Preset:')}</span>
+            <select aria-label={tx('Batch crop preset')} value={cropRatio} onChange={(e) => setCropRatio(e.target.value as typeof cropRatio)} className="jk-select py-1 text-xs">
+              <option value="1:1">{tx('Center 1:1 Square')}</option>
+              <option value="4:3">{tx('Center 4:3')}</option>
+              <option value="16:9">{tx('Center 16:9')}</option>
+              <option value="trim10">{tx('Trim 10% Margins')}</option>
             </select>
           </label>
         )}
 
         {mode === 'rotate' && (
           <>
-            <label className="inline-flex items-center gap-1.5 text-xs font-bold">
-              <span>Angle:</span>
-              <select aria-label="Batch rotation angle" value={rotateDeg} onChange={(e) => setRotateDeg(Number(e.target.value))} className="jk-select py-1 text-xs">
-                <option value={90}>90° CW</option>
+            <label className="inline-flex items-center gap-1.5 text-xs font-medium">
+              <span>{tx('Angle:')}</span>
+              <select aria-label={tx('Batch rotation angle')} value={rotateDeg} onChange={(e) => setRotateDeg(Number(e.target.value))} className="jk-select py-1 text-xs">
+                <option value={90}>{tx('90° CW')}</option>
                 <option value={180}>180°</option>
-                <option value={270}>270° (90° CCW)</option>
+                <option value={270}>{tx('270° (90° CCW)')}</option>
               </select>
             </label>
-            <label className="inline-flex items-center gap-1 text-xs font-bold cursor-pointer">
+            <label className="inline-flex items-center gap-1 text-xs font-medium cursor-pointer">
               <input type="checkbox" checked={flipH} onChange={(e) => setFlipH(e.target.checked)} />
-              <span>Flip H</span>
+              <span>{tx('Flip H')}</span>
             </label>
           </>
         )}
 
-        <label className="inline-flex items-center gap-1.5 text-xs font-bold">
-          <span>Output:</span>
-          <select aria-label="Batch output format" value={format} onChange={(e) => setFormat(e.target.value as typeof format)} className="jk-select py-1 text-xs">
-            <option value="webp">WebP</option>
-            <option value="png">PNG</option>
-            <option value="jpg">JPG</option>
+        <label className="inline-flex items-center gap-1.5 text-xs font-medium">
+          <span>{tx('Output:')}</span>
+          <select aria-label={tx('Batch output format')} value={format} onChange={(e) => setFormat(e.target.value as typeof format)} className="jk-select py-1 text-xs">
+            {mode === 'compress' && <option value="auto">{tx('Automatic (smallest)')}</option>}
+            <option value="webp">{tx('WebP')}</option>
+            <option value="png">{tx('PNG')}</option>
+            <option value="jpg">{tx('JPG')}</option>
           </select>
         </label>
 
-        {mode === 'compress' && format === 'png' ? (
-          <label className="inline-flex items-center gap-1.5 text-xs font-bold">
-            <span>Colors:</span>
-            <select aria-label="PNG palette colors" value={pngColors} onChange={(e) => setPngColors(Number(e.target.value))} className="jk-select py-1 text-xs">
-              <option value={256}>256</option>
-              <option value={128}>128</option>
-              <option value={64}>64</option>
+        {mode === 'compress' ? (
+          <label className="inline-flex items-center gap-1.5 text-xs font-medium">
+            <span>{tx('Level:')}</span>
+            <select aria-label={tx('Compression level')} value={level} onChange={(e) => setLevel(e.target.value as ImageLevel)} className="jk-select py-1 text-xs">
+              {IMAGE_LEVEL_LABELS.map(([id, label]) => (
+                <option key={id} value={id}>{tx(label)}</option>
+              ))}
             </select>
           </label>
         ) : (
-          <label className="inline-flex items-center gap-1.5 text-xs font-bold">
-            <span>Quality: {Math.round(quality * 100)}%</span>
-            <input type="range" aria-label="Batch quality" min={0.1} max={1} step={0.05} value={quality} onChange={(e) => setQuality(Number(e.target.value))} />
+          <label className="inline-flex items-center gap-1.5 text-xs font-medium">
+            <span>{tx('Quality:')} {Math.round(quality * 100)}%</span>
+            <input type="range" aria-label={tx('Batch quality')} min={0.1} max={1} step={0.05} value={quality} onChange={(e) => setQuality(Number(e.target.value))} />
           </label>
         )}
 
@@ -411,11 +250,11 @@ export function BatchImagePipelineTool({
           type="button"
           disabled={items.length === 0 || busy}
           onClick={() => void runBatch()}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold bg-white/75 text-[#111111] jk-tactile-sm cursor-pointer disabled:opacity-45"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-[0.8125rem] font-semibold bg-white text-[var(--ink)] jk-tactile-sm cursor-pointer disabled:opacity-45"
           style={{ borderRadius: 'var(--radius-sm)' }}
         >
           {busy ? <RefreshCw className="w-3.5 h-3.5 animate-spin" aria-hidden="true" /> : <Play className="w-3.5 h-3.5" aria-hidden="true" />}
-          <span>{busy ? 'Processing...' : 'Process Batch'}</span>
+          <span>{busy ? tx('Processing...') : tx('Process Batch')}</span>
         </button>
 
         {results.length > 0 && (
@@ -428,18 +267,18 @@ export function BatchImagePipelineTool({
                 'application/zip'
               )
             }
-            className="ms-auto inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-extrabold bg-[var(--ink)] text-white jk-tactile-sm cursor-pointer"
+            className="ms-auto inline-flex items-center gap-1.5 px-3.5 py-1.5 text-[0.8125rem] font-semibold bg-[var(--accent)] text-white jk-tactile-sm cursor-pointer"
             style={{ borderRadius: 'var(--radius-sm)' }}
           >
             <Download className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>Download ZIP ({results.length})</span>
+            <span>{tx('Download ZIP (')}{results.length})</span>
           </button>
         )}
       </div>
 
-      {error && (
-        <div className="p-3 bg-[var(--accent-danger)] text-[#111111] font-bold text-xs rounded border border-[var(--line-strong)]">
-          {error}
+      {(error || failure) && (
+        <div role="alert" className="p-3 bg-[var(--accent-danger)] text-[var(--ink)] font-medium text-xs rounded border border-[var(--line-strong)]">
+          {error || failure}
         </div>
       )}
 
@@ -447,23 +286,23 @@ export function BatchImagePipelineTool({
         {results.length > 0 ? (
           <div className="space-y-2">
             {results.map((r) => (
-              <div key={r.id} className="flex flex-wrap items-center justify-between gap-2 p-2.5 bg-[var(--bg-subtle)] rounded border border-[var(--line)] font-mono-jk text-xs">
-                <span className="font-bold">{r.inputName} → {r.outputName}</span>
+              <div key={r.id} className="flex flex-wrap items-center justify-between gap-2 p-2.5 bg-[var(--bg-subtle)] rounded border border-[var(--line)] text-xs">
+                <span className="font-medium">{r.inputName} → {r.outputName}</span>
                 <span>{r.srcDims} → {r.outDims} · {formatSavingsLabel(r.origSize, r.bytes.length)}</span>
                 <button
                   type="button"
                   onClick={() => triggerDownloadBytes(r.bytes, r.outputName, r.mime)}
-                  className="px-2.5 py-1 bg-[var(--surface)] jk-tactile-sm cursor-pointer font-bold"
+                  className="px-2.5 py-1 bg-[var(--surface)] jk-tactile-sm cursor-pointer font-medium"
                   style={{ borderRadius: 'var(--radius-sm)' }}
                 >
-                  Download
+                  {tx('Download')}
                 </button>
               </div>
             ))}
           </div>
         ) : (
           <div className="p-6 text-center text-xs text-[var(--ink-muted)]">
-            Add images or click Load Sample Image to run the local batch pipeline and export a ZIP archive.
+            {tx('Add images or click Load Sample Image to run the local batch pipeline and export a ZIP archive.')}
           </div>
         )}
       </div>

@@ -11,30 +11,32 @@ import {
   type ErrorInfo,
   type ReactNode
 } from 'react';
-import { Star } from 'lucide-react';
 import type { ToolComponentProps, ToolDefinition } from '../../types/tool';
 
 type ToolComponentType = React.ComponentType<ToolComponentProps>;
 import { useT } from '../../i18n';
-import { recordRecentTool, toggleFavorite, useFavorites } from '../../state/favorites-recents';
+import { recordRecentTool } from '../../state/favorites-recents';
 import {
   fileMatchesTool,
   getModeDefinition,
+  getToolsByCategory,
   loadToolComponent,
   peekToolComponent,
   prefetchTool
 } from '../../tools/registry';
-import { CategoryIcon } from '../layout/Icons';
+import { ToolIcon } from '../layout/Icons';
+import { Scene } from '../layout/Scene';
 import { ToolNav } from './ToolNav';
+import { ContinueBar } from './ContinueBar';
+import { detectFileType, setPendingHandoff } from '../../state/file-handoff';
+import { setToolResult, toFile, type ToolResult } from '../../state/tool-result';
 
 export interface ToolShellContextValue {
   setStatusText: (text: string) => void;
-  setHeaderActions: (actions: ReactNode) => void;
 }
 
 const ToolShellContext = createContext<ToolShellContextValue>({
   setStatusText: () => undefined,
-  setHeaderActions: () => undefined
 });
 
 export function useToolShell(): ToolShellContextValue {
@@ -65,12 +67,12 @@ class ToolErrorBoundary extends Component<
     if (this.state.error) {
       return (
         <div className="p-6 jk-surface space-y-2">
-          <h2 className="text-base font-bold">Local execution error</h2>
+          <h2 className="text-base font-semibold">Local execution error</h2>
           <p className="text-sm text-[var(--ink-muted)]">{this.state.error.message}</p>
           <button
             type="button"
             onClick={() => this.setState({ error: null })}
-            className="jk-btn-ink !py-2 !px-4 text-sm"
+            className="jk-btn-ink"
           >
             Reset workspace
           </button>
@@ -81,49 +83,6 @@ class ToolErrorBoundary extends Component<
   }
 }
 
-export interface ToolHeaderBarProps {
-  tool: ToolDefinition;
-  onNavigate: (canonicalPath: string) => void;
-}
-
-export function ToolTopBarHeader({ tool, onNavigate }: ToolHeaderBarProps) {
-  const { t, toolMeta } = useT();
-  const favorites = useFavorites();
-  const starred = favorites.includes(tool.slug);
-  const meta = toolMeta(tool.slug);
-
-  return (
-    <div className="flex items-center gap-2 min-w-0">
-      <button
-        type="button"
-        onClick={() => onNavigate(`/${tool.category}/`)}
-        className="flex items-center gap-2 min-w-0 text-sm text-[var(--ink-muted)] cursor-pointer"
-      >
-        <CategoryIcon category={tool.category} className="w-7 h-7" />
-        <span className="jk-link truncate">{t(`categories.${tool.category}.name`)}</span>
-      </button>
-      <span className="text-sm text-[var(--ink-muted)] max-sm:hidden" aria-hidden="true">/</span>
-      <span className="text-sm font-semibold truncate max-sm:hidden">{meta.name}</span>
-
-      <button
-        type="button"
-        onClick={() => toggleFavorite(tool.slug)}
-        aria-label={starred ? t('toolShell.favoriteRemove') : t('toolShell.favoriteAdd')}
-        aria-pressed={starred}
-        title={starred ? t('toolShell.favoriteRemove') : t('toolShell.favoriteAdd')}
-        className="p-2 rounded-full hover:bg-white/60 transition-colors cursor-pointer shrink-0"
-      >
-        <Star
-          className="w-4 h-4"
-          fill={starred ? 'var(--accent-star)' : 'none'}
-          stroke={starred ? '#9a6b00' : 'currentColor'}
-          aria-hidden="true"
-        />
-      </button>
-    </div>
-  );
-}
-
 export interface ToolShellProps {
   tool: ToolDefinition;
   /** The slug in the URL: the tool's own slug or one of its modes. */
@@ -131,7 +90,6 @@ export interface ToolShellProps {
   initialFile?: File | null;
   onClearInitialFile?: () => void;
   onNavigate: (canonicalPath: string) => void;
-  onHeaderActionsChange?: (actions: ReactNode) => void;
 }
 
 export function ToolShell({
@@ -139,8 +97,7 @@ export function ToolShell({
   activeMode,
   initialFile,
   onClearInitialFile,
-  onNavigate,
-  onHeaderActionsChange
+  onNavigate
 }: ToolShellProps) {
   const { t, toolMeta, modeMeta } = useT();
   const [statusText, setStatusText] = useState<string>('');
@@ -195,6 +152,20 @@ export function ToolShell({
     if (file) lastFileRef.current = file;
   }, []);
 
+  // A result does not outlive the mode that made it.
+  useEffect(() => () => setToolResult(null), [modeTool.slug]);
+
+  const continueWith = useCallback(async (result: ToolResult, slug: string) => {
+    const file = toFile(result);
+    if (tool.modes?.includes(slug)) {
+      // A tab of the same tool receives it as the carried file.
+      lastFileRef.current = file;
+    } else {
+      setPendingHandoff({ file, source: 'pick', detected: await detectFileType(file), targetSlug: slug });
+    }
+    onNavigate(`/tools/${slug}/`);
+  }, [tool, onNavigate]);
+
   const clearInitialFile = useCallback(() => {
     setCarriedFile(null);
     onClearInitialFile?.();
@@ -206,8 +177,7 @@ export function ToolShell({
 
   useEffect(() => {
     setStatusText('');
-    onHeaderActionsChange?.(null);
-  }, [modeTool.slug, onHeaderActionsChange]);
+  }, [modeTool.slug]);
 
   useEffect(() => {
     let mounted = true;
@@ -248,41 +218,32 @@ export function ToolShell({
   }, [tool]);
 
   const contextValue = useMemo<ToolShellContextValue>(
-    () => ({
-      setStatusText,
-      setHeaderActions: (actions) => onHeaderActionsChange?.(actions)
-    }),
-    [onHeaderActionsChange]
+    () => ({ setStatusText }),
+    []
   );
 
   const meta = toolMeta(tool.slug);
+  const siblings = getToolsByCategory(tool.category).filter((other) => other.slug !== tool.slug);
 
   return (
     <ToolShellContext.Provider value={contextValue}>
-      <div className="flex flex-col min-h-[calc(100vh-60px)]">
-        {/* Interactive Workspace */}
+      <Scene
+        still
+        name={tool.category}
+        title={meta.name}
+        lede={modeTool.slug !== tool.slug ? modeMeta(modeTool.slug).shortDesc : meta.shortDesc}
+      />
+      <div className="jk-content">
         <section
           aria-label={meta.name}
-          className="flex-1 px-[var(--edge)] pt-6 sm:pt-9 pb-5"
           onChangeCapture={rememberInputFile}
           onDropCapture={rememberDroppedFile}
         >
-          <header className="mb-5 sm:mb-7 max-w-3xl">
-            <h1
-              data-enter
-              className="text-[clamp(1.6rem,3.2vw,2.4rem)] font-extrabold leading-[1.05] tracking-[-0.035em] text-balance"
-            >
-              {meta.name}
-            </h1>
-            <p data-enter="2" className="mt-2 text-[0.95rem] leading-relaxed text-[var(--ink-muted)] max-w-2xl">
-              {modeTool.slug !== tool.slug ? modeMeta(modeTool.slug).shortDesc : meta.shortDesc}
-            </p>
-          </header>
           <ToolNav tool={tool} activeMode={modeSlug} onNavigate={onNavigate} />
           <ToolErrorBoundary slug={modeTool.slug}>
             {loadError ? (
               <div className="p-6 jk-surface space-y-2">
-                <h2 className="text-base font-bold">{t('toolShell.toolUnavailableTitle')}</h2>
+                <h2 className="text-base font-semibold">{t('toolShell.toolUnavailableTitle')}</h2>
                 <p className="text-sm text-[var(--ink-muted)]">{loadError}</p>
               </div>
             ) : ToolComponent ? (
@@ -306,20 +267,32 @@ export function ToolShell({
               </div>
             )}
           </ToolErrorBoundary>
+          <ContinueBar activeMode={modeSlug} onContinue={(result, slug) => void continueWith(result, slug)} />
         </section>
 
         {/* Status of the tool, then the files it opens */}
-        <div className="px-[var(--edge)] pb-28 lg:pb-8 text-[0.8rem] flex flex-wrap items-center justify-between gap-x-6 gap-y-1 text-[var(--ink-muted)]">
-          <span className="flex items-center gap-2 font-semibold text-[var(--ok-text)]">
-            <span className="w-2 h-2 rounded-full bg-[#2f9e44] inline-block" aria-hidden="true" />
-            <span>{statusText || t('toolShell.statusReady')}</span>
-          </span>
+        <div className="mt-6 text-xs flex flex-wrap items-center justify-between gap-x-6 gap-y-1 text-[var(--ink-muted)]">
+          <span role="status">{statusText || t('toolShell.statusReady')}</span>
           <span>
             {acceptedTypes.length > 0 && `${t('toolShell.opensLabel')} ${acceptedTypes.join(', ')} · `}
             {t('toolShell.statusFooter')}
           </span>
         </div>
       </div>
+
+        {siblings.length > 0 && (
+          <nav aria-label={t('toolShell.moreTools')} className="jk-more jk-wrap">
+            <h2 className="jk-heading">{t('toolShell.moreTools')}</h2>
+            <div>
+              {siblings.map((other) => (
+                <button key={other.slug} type="button" onClick={() => onNavigate(`/tools/${other.slug}/`)}>
+                  <ToolIcon slug={other.slug} category={other.category} />
+                  {toolMeta(other.slug).name}
+                </button>
+              ))}
+            </div>
+          </nav>
+        )}
     </ToolShellContext.Provider>
   );
 }

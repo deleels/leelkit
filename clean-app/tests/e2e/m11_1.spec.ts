@@ -1,10 +1,10 @@
 import { expect, test } from '@playwright/test';
 
 const TEST_ROUTES = [
-  { path: '/id/tools/json-formatter/', lang: 'id', dir: 'ltr' },
+  { path: '/id/tools/pdf-merge/', lang: 'id', dir: 'ltr' },
   { path: '/id/', lang: 'id', dir: 'ltr' },
   { path: '/id/pdf/', lang: 'id', dir: 'ltr' },
-  { path: '/id/tools/word-counter/', lang: 'id', dir: 'ltr' }
+  { path: '/id/tools/image-compress/', lang: 'id', dir: 'ltr' }
 ] as const;
 
 test('M11.1 serves localized routes HTTP 200 offline, switches languages, and avoids overflow', async ({
@@ -60,19 +60,19 @@ test('M11.1 serves localized routes HTTP 200 offline, switches languages, and av
   }
 
   // 3. Language switcher works offline across LTR <-> RTL locales
-  await page.goto('/tools/json-formatter/');
+  await page.goto('/tools/pdf-merge/');
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
 
   const langSelect = page.locator('header select');
   await expect(langSelect).toBeVisible();
 
   await langSelect.selectOption('id');
-  await expect(page).toHaveURL(/\/id\/tools\/json-formatter\/$/);
+  await expect(page).toHaveURL(/\/id\/tools\/pdf-merge\/$/);
   await expect(page.locator('html')).toHaveAttribute('lang', 'id');
   await expect(page.locator('html')).toHaveAttribute('dir', 'ltr');
 
   await langSelect.selectOption('en');
-  await expect(page).toHaveURL(/\/tools\/json-formatter\/$/);
+  await expect(page).toHaveURL(/\/tools\/pdf-merge\/$/);
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
   await expect(page.locator('html')).toHaveAttribute('dir', 'ltr');
 

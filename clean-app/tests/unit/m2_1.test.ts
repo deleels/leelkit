@@ -81,11 +81,15 @@ describe('M2.1 File Handoff & Magic-Byte Detector', () => {
     expect(consumed?.file.name).toBe('pasted.json');
     expect(consumePendingHandoff('json-formatter')).toBeNull();
 
-    const suggestions = matchToolsForFile(fileDetected, getAllModeDefinitions());
-    expect(suggestions.some((s) => s.slug === 'json-formatter')).toBe(true);
-    // Given the grouped catalog, the suggestion names the tool that holds the JSON modes.
-    const toolSuggestions = matchToolsForFile(fileDetected, getAllTools());
-    expect(toolSuggestions.some((s) => s.slug === 'json-studio')).toBe(true);
+    // No tool opens JSON, so nothing is suggested.
+    expect(matchToolsForFile(fileDetected, getAllModeDefinitions())).toEqual([]);
+
+    const pdf = await detectFileType(new File(['%PDF-1.7'], 'a.pdf', { type: 'application/pdf' }));
+    const modes = matchToolsForFile(pdf, getAllModeDefinitions());
+    expect(modes[0].slug).toBe('pdf-compress');
+    expect(modes.every((s) => s.registered)).toBe(true);
+    // Given the grouped catalog, the suggestion names the tool that holds the PDF modes.
+    expect(matchToolsForFile(pdf, getAllTools()).some((s) => s.slug === 'pdf-organizer')).toBe(true);
   });
 });
 
@@ -118,11 +122,11 @@ describe('M2.1 Preferences, Favorites & Recents State', () => {
   });
 
   it('manages favorites and caps recent tools at 50 entries', () => {
-    expect(toggleFavorite('json-formatter')).toBe(true);
-    expect(isFavorite('json-formatter')).toBe(true);
-    // json-formatter is a mode of JSON Studio, so the favorite is stored under the tool.
-    expect(getFavorites()).toEqual(['json-studio']);
-    expect(toggleFavorite('json-formatter')).toBe(false);
+    expect(toggleFavorite('pdf-merge')).toBe(true);
+    expect(isFavorite('pdf-merge')).toBe(true);
+    // pdf-merge is a mode of Organize PDF, so the favorite is stored under the tool.
+    expect(getFavorites()).toEqual(['pdf-organizer']);
+    expect(toggleFavorite('pdf-merge')).toBe(false);
     expect(getFavorites()).toEqual([]);
 
     for (let i = 1; i <= 60; i++) {
@@ -136,21 +140,11 @@ describe('M2.1 Preferences, Favorites & Recents State', () => {
 });
 
 describe('M2.1 Router, Registry & i18n', () => {
-  it('parses all 17 non-tool routes, localized routes, and tool routes', () => {
+  it('parses all 7 non-tool routes, localized routes, and tool routes', () => {
     const nonToolRoutes = [
       '/',
       '/images/',
       '/pdf/',
-      '/data/',
-      '/developer/',
-      '/text/',
-      '/design/',
-      '/files/',
-      '/utilities/',
-      '/media/',
-      '/business/',
-      '/security/',
-      '/social/',
       '/recent/',
       '/favorites/',
       '/privacy/',
@@ -163,9 +157,9 @@ describe('M2.1 Router, Registry & i18n', () => {
     }
 
     expect(parseRoutePath('/id/settings/')).toEqual({ kind: 'settings', locale: 'id' });
-    expect(parseRoutePath('/id/tools/json-formatter/')).toEqual({
+    expect(parseRoutePath('/id/tools/pdf-merge/')).toEqual({
       kind: 'tool',
-      slug: 'json-formatter',
+      slug: 'pdf-merge',
       locale: 'id'
     });
     expect(buildRoutePath('/settings/', 'id')).toBe('/id/settings/');
@@ -177,8 +171,8 @@ describe('M2.1 Router, Registry & i18n', () => {
     registerToolBatch([
       {
         slug: 'unit-test-json-helper',
-        category: 'data',
-        secondaryCategories: ['developer'],
+        category: 'pdf',
+        secondaryCategories: ['images'],
         milestone: 'M6.1',
         keywords: ['json', 'prettify'],
         accepts: { extensions: ['.json'], kinds: ['json'] },
@@ -187,8 +181,8 @@ describe('M2.1 Router, Registry & i18n', () => {
       }
     ]);
 
-    expect(getToolsByCategory('data').some((t) => t.slug === 'unit-test-json-helper')).toBe(true);
-    expect(getToolsByCategory('developer').some((t) => t.slug === 'unit-test-json-helper')).toBe(
+    expect(getToolsByCategory('pdf').some((t) => t.slug === 'unit-test-json-helper')).toBe(true);
+    expect(getToolsByCategory('images').some((t) => t.slug === 'unit-test-json-helper')).toBe(
       true
     );
     expect(searchTools('.json', 100).some((t) => t.slug === 'unit-test-json-helper')).toBe(true);

@@ -1,20 +1,10 @@
 import type { CategoryId, LocaleCode, ParsedRoute } from '../types/tool';
-import { MERGED_CATEGORIES } from './categories';
 
 export const NON_EN_LOCALES: readonly LocaleCode[] = ['id'] as const;
 
 export const ALL_LOCALE_CODES: readonly LocaleCode[] = ['en', ...NON_EN_LOCALES] as const;
 
-export const CATEGORY_IDS: readonly CategoryId[] = [
-  'images',
-  'pdf',
-  'media',
-  'text',
-  'utilities',
-  'files',
-  'developer',
-  'design'
-] as const;
+export const CATEGORY_IDS: readonly CategoryId[] = ['pdf', 'images'] as const;
 
 const CATEGORY_SET = new Set<string>(CATEGORY_IDS);
 const NON_EN_SET = new Set<string>(NON_EN_LOCALES);
@@ -49,7 +39,7 @@ export function parseRoutePath(rawPath: string, fallbackLocale: LocaleCode = 'en
   }
 
   if (rest.length === 1) {
-    const seg = MERGED_CATEGORIES[rest[0]] ?? rest[0];
+    const seg = rest[0];
     if (CATEGORY_SET.has(seg)) {
       return { kind: 'category', category: seg as CategoryId, locale };
     }

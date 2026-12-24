@@ -41,7 +41,7 @@ describe('tool groups', () => {
     const tool = getToolBySlug('png-to-jpg');
     expect(Object.values(tool?.sections ?? {}).flat()).not.toContain('png-to-jpg');
     expect(modeOf('png-to-jpg')).toBe('image-convert');
-    expect(modeOf('image-to-ico')).toBe('image-to-ico');
+    expect(modeOf('image-redact')).toBe('image-redact');
     for (const [mode, presets] of Object.entries(PRESETS)) {
       for (const preset of presets) expect(groupSlugOf(preset), preset).toBe(groupSlugOf(mode));
     }
@@ -55,9 +55,9 @@ describe('tool groups', () => {
     }
   });
 
-  it('opens merged category and list pages from their old URLs', () => {
-    expect(parseRoutePath('/data/')).toEqual({ kind: 'category', category: 'text', locale: 'en' });
-    expect(parseRoutePath('/social/')).toEqual({ kind: 'category', category: 'images', locale: 'en' });
+  it('shows not found for removed categories, and opens merged list pages', () => {
+    expect(parseRoutePath('/data/').kind).toBe('not-found');
+    expect(parseRoutePath('/media/').kind).toBe('not-found');
     expect(parseRoutePath('/recent/')).toEqual(parseRoutePath('/favorites/'));
   });
 
@@ -68,14 +68,6 @@ describe('tool groups', () => {
     expect(getModeDefinition('png-to-jpg')?.slug).toBe('png-to-jpg');
     expect(groupSlugOf('png-to-jpg')).toBe('image-convert');
     expect(groupSlugOf('not-registered')).toBe('not-registered');
-  });
-
-  it('puts cross-category duplicates in one place', () => {
-    expect(getToolBySlug('jwt-inspect')?.slug).toBe('jwt-decoder');
-    expect(getToolBySlug('exif-remover')?.slug).toBe('image-metadata');
-    expect(getToolBySlug('json-minifier')?.slug).toBe('json-studio');
-    expect(getToolBySlug('unix-timestamp')?.slug).toBe('date-difference');
-    expect(getToolsByCategory('security').some((t) => t.slug === 'exif-remover')).toBe(false);
   });
 
   it('finds a mode by search and points at it', () => {

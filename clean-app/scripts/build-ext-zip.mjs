@@ -18,15 +18,11 @@ const requiredFiles = [
   'manifest.json',
   'background.js',
   'index.html',
-  'playground.html',
   'icons/16.png',
   'icons/32.png',
   'icons/48.png',
   'icons/128.png',
-  'pdfjs/pdf.worker.min.mjs',
-  'tex/tex-worker.js',
-  'tex/xzwasm.js',
-  'tex/wasm/busytex.wasm'
+  'pdfjs/pdf.worker.min.mjs'
 ];
 
 for (const rel of requiredFiles) {
@@ -73,9 +69,8 @@ function scanJs(dir) {
         console.error(`[build-ext-zip] Forbidden blob: worker instantiation in ${full}`);
         process.exit(1);
       }
-      // Remote code is forbidden in MV3. The LaTeX editor may download TeX package files (data) from
-      // packages.siglum.org after the user agrees, so only a script or wasm URL on that host fails here.
-      if (/fonts\.googleapis\.com|packages\.siglum\.org[^\s"'`]*\.(?:m?js|wasm)\b/.test(code)) {
+      // Remote code is forbidden in MV3. Hosted scripts and fonts fail here.
+      if (/fonts\.googleapis\.com/.test(code)) {
         console.error(`[build-ext-zip] Forbidden external CDN string in ${full}`);
         process.exit(1);
       }

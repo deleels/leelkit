@@ -19,15 +19,15 @@ const webBase = normalizeBase(process.env.BASE_PATH);
 function cleanOutDirPlugin(): Plugin {
   return {
     name: 'leelkit-clean-outdir',
+    // Not for the dev server or unit tests, which would delete a finished build.
+    apply: 'build',
     buildStart() {
       const outDir = path.resolve(__dirname, buildTarget === 'ext' ? 'dist-ext' : 'dist-web');
       if (fs.existsSync(outDir)) {
-        const staleDir = `${outDir}.old-${Date.now()}`;
-        fs.renameSync(outDir, staleDir);
-        try {
-          fs.rmSync(staleDir, { recursive: true, force: true, maxRetries: 8, retryDelay: 50 });
-        } catch {
-          // Best-effort cleanup if Finder holds .DS_Store transiently
+        // Empty the folder instead of replacing it. Windows refuses to rename or delete a folder
+        // that another program has open, such as Chrome with the unpacked extension loaded.
+        for (const entry of fs.readdirSync(outDir)) {
+          fs.rmSync(path.join(outDir, entry), { recursive: true, force: true, maxRetries: 8, retryDelay: 50 });
         }
       }
     }
@@ -48,57 +48,18 @@ function copyExtFilesPlugin(): Plugin {
   };
 }
 
-function patchSiglumEnginePlugin(): Plugin {
-  const compilerIdPattern = /@siglum[/\\]engine[/\\]src[/\\]compiler\.js$/;
-  const bundlesIdPattern = /@siglum[/\\]engine[/\\]src[/\\]bundles\.js$/;
-  const fallbackPattern =
-    /if\s*\(\s*!workerUrl\s*\)\s*\{[\s\S]*?new URL\(\s*['"]\.\/worker\.js['"]\s*,\s*import\.meta\.url\s*\)[\s\S]*?URL\.createObjectURL\([^)]*\)\s*;?\s*\}/;
-  const bundleEncodingPattern =
-    /const contentEncoding = response\.headers\.get\('Content-Encoding'\);\s*const format = contentEncoding === 'br' \? 'none' : 'gzip';/;
-
-  return {
-    name: 'leelkit-patch-siglum-engine',
-    enforce: 'pre',
-    transform(code, id) {
-      const cleanId = id.split('?')[0];
-      if (compilerIdPattern.test(cleanId)) {
-        if (!fallbackPattern.test(code)) return null;
-        return {
-          code: code.replace(
-            fallbackPattern,
-            "if (!workerUrl) { throw new Error('workerUrl is required for offline MV3 CSP compliance'); }"
-          ),
-          map: null
-        };
-      }
-      if (bundlesIdPattern.test(cleanId)) {
-        if (!bundleEncodingPattern.test(code)) return null;
-        return {
-          code: code.replace(
-            bundleEncodingPattern,
-            "const contentEncoding = (response.headers.get('Content-Encoding') || '').trim().toLowerCase();\n        const format = (contentEncoding === 'br' || contentEncoding === 'gzip') ? 'none' : 'gzip';"
-          ),
-          map: null
-        };
-      }
-      return null;
-    }
-  };
-}
-
 export default defineConfig({
   base: buildTarget === 'ext' ? './' : webBase,
-  plugins: [cleanOutDirPlugin(), patchSiglumEnginePlugin(), react(), tailwindcss(), copyExtFilesPlugin()],
-  resolve: {
-    alias: {
-      'blake3-wasm/browser.js': path.resolve(__dirname, 'src/utils/blake3-shim.ts')
-    }
-  },
+  plugins: [cleanOutDirPlugin(), react(), tailwindcss(), copyExtFilesPlugin()],
   define: {
     __BUILD_TARGET__: JSON.stringify(buildTarget)
   },
   worker: {
     format: 'es'
+  },
+  server: {
+    // Without this, every build reloads the page of a running dev server.
+    watch: { ignored: ['**/dist-*/**', '**/.phone/**', '**/test-results/**', '**/playwright-report/**'] }
   },
   build: {
     outDir: buildTarget === 'ext' ? 'dist-ext' : 'dist-web',

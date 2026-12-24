@@ -5,7 +5,6 @@ import { fileURLToPath } from 'node:url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, '..');
-const spreadsheetPdf = JSON.parse(fs.readFileSync(path.join(rootDir, 'src/i18n/spreadsheet-pdf.json'), 'utf8'));
 const distDir = path.join(rootDir, 'dist-web');
 // BASE_PATH is the path the site is served from, such as /leelkit/ for a GitHub Pages project
 // site. It must match the BASE_PATH given to vite build.
@@ -25,7 +24,6 @@ if (!fs.existsSync(path.join(distDir, 'index.html'))) {
 }
 
 const template = fs.readFileSync(path.join(distDir, 'index.html'), 'utf8');
-const { MERGED_CATEGORIES } = await import('../src/utils/categories.ts');
 const routes = JSON.parse(fs.readFileSync(path.join(rootDir, 'specs', 'routes.json'), 'utf8'));
 const extraLocales = JSON.parse(fs.readFileSync(path.join(rootDir, 'specs', 'locales.json'), 'utf8'));
 const allLocales = ['en', ...extraLocales];
@@ -83,15 +81,15 @@ function getMetaForRoute(route, locale) {
   const dict = dicts[locale] || dicts.en;
   if (route === '/') {
     return {
-      title: dict?.meta?.homeTitle || 'LeelKit — 100+ Free Offline Browser Tools',
+      title: dict?.meta?.homeTitle || 'LeelKit, private PDF and image tools',
       description:
         dict?.meta?.homeDescription ||
-        'Images, PDFs, data, code, files, and LaTeX processed 100% locally in your browser. Zero uploads, zero tracking.'
+        'Compress, merge, edit and protect PDFs and images in your browser. Files are never uploaded.'
     };
   }
   if (route.startsWith('/tools/')) {
     const slug = route.slice('/tools/'.length, -1);
-    const toolEntry = slug === 'xlsx-to-pdf' ? spreadsheetPdf[locale] : dict?.tools?.[slug] || dicts.en?.tools?.[slug];
+    const toolEntry = dict?.tools?.[slug] || dicts.en?.tools?.[slug];
     const name = toolEntry?.name || titleCaseSlug(slug);
     return {
       title: `${name} — LeelKit`,
@@ -101,7 +99,7 @@ function getMetaForRoute(route, locale) {
     };
   }
   const page = route.replace(/^\/|\/$/g, '');
-  const pageKey = ['recent', 'favorites'].includes(page) ? 'saved' : MERGED_CATEGORIES[page] ?? page;
+  const pageKey = ['recent', 'favorites'].includes(page) ? 'saved' : page;
   const label =
     dict?.categories?.[pageKey]?.name ||
     dict?.nav?.[pageKey] ||
@@ -110,7 +108,7 @@ function getMetaForRoute(route, locale) {
     titleCaseSlug(pageKey);
   return {
     title: `${label} — LeelKit`,
-    description: `${label} on LeelKit — 100+ private, 100% offline browser tools.`
+    description: `${label} on LeelKit. Private tools that run in your browser.`
   };
 }
 
@@ -123,6 +121,8 @@ function buildHreflangs(route) {
   return links.join('\n    ');
 }
 
+const withoutLoader = (html) => html.replace(/\s*<!-- loader:[\s\S]*?<!-- \/loader -->/, '');
+
 function renderShellHtml(route, locale) {
   const dir = 'ltr';
   const localizedPath = locale === 'en' ? route : `/${locale}${route}`;
@@ -130,7 +130,8 @@ function renderShellHtml(route, locale) {
   const { title, description } = getMetaForRoute(route, locale);
   const hreflangs = buildHreflangs(route);
 
-  let html = template;
+  // Only the home page has the valley, so only it has the loading screen.
+  let html = route === '/' ? template : withoutLoader(template);
   html = html.replace(/<html[^>]*>/i, `<html lang="${locale}" dir="${dir}">`);
   html = html.replace(/<title>[\s\S]*?<\/title>/i, `<title>${escapeHtml(title)}</title>`);
 
@@ -165,7 +166,7 @@ for (const locale of allLocales) {
 }
 
 // SPA 404 fallback + .nojekyll for GitHub Pages
-fs.copyFileSync(path.join(distDir, 'index.html'), path.join(distDir, '404.html'));
+fs.writeFileSync(path.join(distDir, '404.html'), withoutLoader(fs.readFileSync(path.join(distDir, 'index.html'), 'utf8')), 'utf8');
 fs.writeFileSync(path.join(distDir, '.nojekyll'), '', 'utf8');
 
 // Service worker.
@@ -187,10 +188,9 @@ const coreUrls = [
   '/favicon.ico',
   '/manifest.webmanifest',
   '/logo.png',
-  '/playground.html',
   ...new Set(entryAssets)
 ];
-// PDF tools need the PDF.js worker, fonts and WASM. CJK cmaps and TeX bundles stay on demand.
+// PDF tools need the PDF.js worker, fonts and WASM. CJK cmaps stay on demand.
 function listPublicFiles(rel) {
   const dir = path.join(distDir, rel);
   if (!fs.existsSync(dir)) return [];
@@ -208,8 +208,8 @@ const fullRequestUrls = fullUrls.map(withBase);
 const swBody = `const BASE = ${JSON.stringify(BASE)};
 const CORE_URLS = ${JSON.stringify(coreRequestUrls)};
 const FULL_URLS = ${JSON.stringify(fullRequestUrls)};
-const CACHEABLE_PREFIXES = ['assets/', 'pdfjs/', 'tex/', 'icons/'].map((p) => BASE + p);
-const CACHEABLE_FILES = ['playground.html', 'icon.svg', 'favicon.ico', 'manifest.webmanifest', 'logo.png'].map((p) => BASE + p);
+const CACHEABLE_PREFIXES = ['assets/', 'pdfjs/', 'icons/'].map((p) => BASE + p);
+const CACHEABLE_FILES = ['icon.svg', 'favicon.ico', 'manifest.webmanifest', 'logo.png'].map((p) => BASE + p);
 
 self.addEventListener('install', (event) => {
   event.waitUntil(

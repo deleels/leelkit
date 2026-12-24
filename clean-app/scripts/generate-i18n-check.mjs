@@ -4,7 +4,6 @@ import { fileURLToPath } from 'node:url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, '..');
-const spreadsheetPdf = JSON.parse(fs.readFileSync(path.join(rootDir, 'src/i18n/spreadsheet-pdf.json'), 'utf8'));
 
 const localesDir = path.join(rootDir, 'src', 'i18n', 'locales');
 const toolsDir = path.join(rootDir, 'src', 'i18n', 'tools');
@@ -39,7 +38,7 @@ function loadCanonicalEnglish() {
 
   return {
     ...enBase,
-    tools: { ...mergedTools, 'xlsx-to-pdf': spreadsheetPdf.en }
+    tools: mergedTools
   };
 }
 
@@ -167,7 +166,6 @@ for (const locale of targetLocales) {
     }
     try {
       dict = JSON.parse(fs.readFileSync(filePath, 'utf8'));
-      if (spreadsheetPdf[locale]) dict.tools['xlsx-to-pdf'] = spreadsheetPdf[locale];
     } catch (err) {
       report.parseError = err instanceof Error ? err.message : String(err);
       failures.push(report);
