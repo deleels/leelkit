@@ -19,7 +19,9 @@ export function ToolCard({ tool, onNavigate }: ToolCardProps) {
 
   return (
     <div className="jk-card-link">
-      <ToolIcon slug={tool.slug} category={tool.category} className="w-6 h-6" />
+      <span className="jk-dab" data-category={tool.category}>
+        <ToolIcon slug={tool.slug} category={tool.category} className="w-6 h-6" />
+      </span>
       <button
         type="button"
         onMouseEnter={() => prefetchTool(tool.slug)}
@@ -27,7 +29,7 @@ export function ToolCard({ tool, onNavigate }: ToolCardProps) {
         onClick={() => onNavigate(`/tools/${tool.slug}/`)}
         className="jk-card-name"
       >
-        {meta.name}
+        <span>{meta.name}</span>
       </button>
       <p>{meta.shortDesc}</p>
       <button

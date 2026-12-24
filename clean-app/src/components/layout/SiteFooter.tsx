@@ -1,6 +1,7 @@
 import type { MouseEvent } from 'react';
 import { useT } from '../../i18n';
 import { CATEGORY_METAS, getToolsByCategory } from '../../tools/registry';
+import { Grass } from '../../paint/Grass';
 import { buildRoutePath, withBasePath } from '../../utils/router';
 
 export function SiteFooter({ onNavigate }: { onNavigate: (canonicalPath: string) => void }) {
@@ -21,6 +22,7 @@ export function SiteFooter({ onNavigate }: { onNavigate: (canonicalPath: string)
 
   return (
     <footer className="jk-footer">
+      <Grass />
       <div className="jk-wrap">
         <nav aria-label={t('nav.footerLabel')} className="jk-footer-links">
           {CATEGORY_METAS.map((meta) => (

@@ -1,24 +1,33 @@
 import type { ReactNode } from 'react';
 import type { CategoryId } from '../../types/tool';
-import dawn from '../../assets/art/dawn.webp';
-import pdf from '../../assets/art/pdf.webp';
-import images from '../../assets/art/images.webp';
+import { Painting, type PaintingProps } from '../../paint/Painting';
+import { useSeason } from '../../paint/season';
+import { Valley } from '../../valley/Valley';
 
-const SCENES: Partial<Record<CategoryId | 'dawn', string>> = { dawn, pdf, images };
-
-export const sceneImage = (name: CategoryId | 'dawn') => SCENES[name] ?? dawn;
-
-/** The painting at the top of a page, with the title on its sun. The page's sheet of paper lies over its lower part. */
-export function Scene({ name, title, lede, hero = false, children }: {
-  name: CategoryId | 'dawn';
+/**
+ * The painting at the top of a page, with the title on its sun. The page's sheet of paper lies
+ * over its lower part. 'home' is the landscape in the season the visitor picked. Dawn is crocheted,
+ * the other seasons are painted.
+ */
+export function Scene({ name, title, lede, hero = false, still = false, repaint, children }: {
+  name: CategoryId | 'home';
   title: string;
   lede?: string;
   hero?: boolean;
+  /** Paints itself once and then stops, so nothing moves while someone works on a file. */
+  still?: boolean;
+  repaint?: PaintingProps['repaint'];
   children?: ReactNode;
 }) {
+  const season = useSeason();
+  const scene = name === 'home' ? season : name;
   return (
-    <header className="jk-scene" data-hero={hero || undefined} data-scene={name}>
-      <img src={sceneImage(name)} alt="" aria-hidden="true" fetchPriority="high" />
+    <header className="jk-scene" data-hero={hero || undefined} data-scene={scene}>
+      {scene === 'dawn' ? (
+        <Valley remakes={repaint?.count} />
+      ) : (
+        <Painting name={scene} focusY={hero ? 0.3 : 0.35} living={!still} planes={hero} duration={hero ? 4200 : 1500} repaint={repaint} />
+      )}
       <div className="jk-wrap">
         <h1 className="jk-title">{title}</h1>
         {lede && <p className="jk-lede">{lede}</p>}

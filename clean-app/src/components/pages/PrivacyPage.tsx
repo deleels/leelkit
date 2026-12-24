@@ -19,7 +19,7 @@ export function PrivacyPage({ onNavigate }: PrivacyPageProps) {
 
   return (
     <>
-      <Scene name="dawn" title={t('pages.privacy.title')} lede={t('pages.privacy.subtitle')} />
+      <Scene name="home" title={t('pages.privacy.title')} lede={t('pages.privacy.subtitle')} />
       <div className="jk-content" data-narrow>
         <section className="jk-section space-y-3">
           <div className="flex items-center gap-2">

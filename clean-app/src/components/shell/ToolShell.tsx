@@ -228,6 +228,7 @@ export function ToolShell({
   return (
     <ToolShellContext.Provider value={contextValue}>
       <Scene
+        still
         name={tool.category}
         title={meta.name}
         lede={modeTool.slug !== tool.slug ? modeMeta(modeTool.slug).shortDesc : meta.shortDesc}

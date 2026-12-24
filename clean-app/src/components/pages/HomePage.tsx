@@ -1,8 +1,11 @@
-import { useRef } from 'react';
+import { useRef, useState, type MouseEvent } from 'react';
 import { FileUp } from 'lucide-react';
 import { useT } from '../../i18n';
 import { CATEGORY_METAS, getToolsByCategory } from '../../tools/registry';
-import { Scene, sceneImage } from '../layout/Scene';
+import { Painting } from '../../paint/Painting';
+import { SEASONS, type Season } from '../../paint/scenes';
+import { setSeason, useSeason } from '../../paint/season';
+import { Scene } from '../layout/Scene';
 import { ToolCard } from '../layout/ToolCard';
 
 export interface HomePageProps {
@@ -15,11 +18,25 @@ const QUICK = ['pdf-compress', 'pdf-merge', 'pdf-sign', 'image-compress'];
 export function HomePage({ onNavigate, onFilePicked }: HomePageProps) {
   const { t, modeMeta } = useT();
   const inputRef = useRef<HTMLInputElement>(null);
+  const season = useSeason();
+  const [repaint, setRepaint] = useState<{ count: number; from?: [number, number] }>({ count: 0 });
+
+  // The new paint spreads from the dab that was pressed.
+  const paint = (next: Season, event: MouseEvent<HTMLButtonElement>) => {
+    const dab = event.currentTarget.getBoundingClientRect();
+    const picture = event.currentTarget.closest('.jk-scene')!.querySelector('.jk-painting')!.getBoundingClientRect();
+    const from: [number, number] = [
+      (dab.left + dab.width / 2 - picture.left) / picture.width,
+      (dab.top + dab.height / 2 - picture.top) / picture.height
+    ];
+    setRepaint((r) => ({ count: r.count + 1, from: next === season ? undefined : from }));
+    setSeason(next);
+  };
 
   return (
     <>
       {/* App takes a file dropped or pasted anywhere, so the hero only needs the file button. */}
-      <Scene name="dawn" hero title={t('home.headline')} lede={t('home.subcopy')}>
+      <Scene name="home" hero repaint={repaint} title={t('home.headline')} lede={t('home.subcopy')}>
         <input
           ref={inputRef}
           type="file"
@@ -33,11 +50,13 @@ export function HomePage({ onNavigate, onFilePicked }: HomePageProps) {
           }}
         />
         <div className="jk-drop-sheet">
-          <p className="jk-drop-title">{t('home.dropTitle')}</p>
-          <button type="button" onClick={() => inputRef.current?.click()} className="jk-btn-ink">
-            <FileUp className="w-5 h-5" aria-hidden="true" />
-            {t('home.chooseFile')}
-          </button>
+          <div className="jk-drop-main">
+            <p className="jk-drop-title">{t('home.dropTitle')}</p>
+            <button type="button" onClick={() => inputRef.current?.click()} className="jk-btn-ink">
+              <FileUp className="w-5 h-5" aria-hidden="true" />
+              {t('home.chooseFile')}
+            </button>
+          </div>
           <div className="jk-quick">
             {QUICK.map((slug) => (
               <button key={slug} type="button" onClick={() => onNavigate(`/tools/${slug}/`)}>
@@ -46,12 +65,19 @@ export function HomePage({ onNavigate, onFilePicked }: HomePageProps) {
             ))}
           </div>
         </div>
+        <div className="jk-palette" role="group" aria-label={t('home.paintLabel')}>
+          {SEASONS.map((s) => (
+            <button key={s} type="button" data-season={s} aria-pressed={s === season} onClick={(e) => paint(s, e)}>
+              <span>{t(`home.seasons.${s}`)}</span>
+            </button>
+          ))}
+        </div>
       </Scene>
 
       <div className="jk-wrap jk-gallery">
         {CATEGORY_METAS.map((meta) => (
           <section key={meta.id} aria-labelledby={`tools-${meta.id}`} data-category={meta.id}>
-            <img src={sceneImage(meta.id)} alt="" loading="lazy" />
+            <Painting name={meta.id} focusY={0.5} living duration={2400} />
             <h2 id={`tools-${meta.id}`} className="jk-display">{t(`categories.${meta.id}.name`)}</h2>
             <div className="jk-tool-list">
               {getToolsByCategory(meta.id).map((tool) => (

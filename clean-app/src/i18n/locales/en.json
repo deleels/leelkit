@@ -34,7 +34,14 @@
     "subcopy": "Compress, merge, sign and convert PDFs and images in your browser. Nothing is uploaded.",
     "dropTitle": "Drop a file anywhere",
     "dropSubtitle": "LeelKit reads its type and opens the right tool.",
-    "chooseFile": "Choose file"
+    "chooseFile": "Choose file",
+    "paintLabel": "Repaint the scene",
+    "seasons": {
+      "dawn": "Dawn",
+      "night": "Night",
+      "autumn": "Autumn",
+      "winter": "Winter"
+    }
   },
   "pages": {
     "saved": {

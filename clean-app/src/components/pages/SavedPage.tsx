@@ -38,7 +38,7 @@ export function SavedPage({ onNavigate }: SavedPageProps) {
 
   return (
     <>
-      <Scene name="dawn" title={t('pages.saved.title')} />
+      <Scene name="home" title={t('pages.saved.title')} />
       <div className="jk-content space-y-8">
         {lists.map((list) => (
           <section key={list.id} aria-labelledby={`saved-${list.id}`} className="space-y-2">

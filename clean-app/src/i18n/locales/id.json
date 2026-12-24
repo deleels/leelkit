@@ -34,7 +34,14 @@
     "subcopy": "Kompres, gabungkan, tanda tangani dan konversi PDF serta gambar di browser Anda. Tidak ada yang diunggah.",
     "dropTitle": "Lepas file di mana saja",
     "dropSubtitle": "LeelKit mengenali jenisnya dan membuka alat yang tepat.",
-    "chooseFile": "Pilih file"
+    "chooseFile": "Pilih file",
+    "paintLabel": "Lukis ulang pemandangan",
+    "seasons": {
+      "dawn": "Fajar",
+      "night": "Malam",
+      "autumn": "Musim gugur",
+      "winter": "Musim dingin"
+    }
   },
   "pages": {
     "saved": {

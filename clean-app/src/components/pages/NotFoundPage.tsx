@@ -17,7 +17,7 @@ export function NotFoundPage({
 
   return (
     <>
-      <Scene name="dawn" title={t('pages.notFound.title')} lede={t('pages.notFound.desc')} />
+      <Scene name="home" title={t('pages.notFound.title')} lede={t('pages.notFound.desc')} />
       <div className="jk-content" data-narrow>
         <div className="space-y-4">
           {missingPath && (

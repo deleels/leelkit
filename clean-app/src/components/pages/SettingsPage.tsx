@@ -57,7 +57,7 @@ export function SettingsPage({
 
   return (
     <>
-      <Scene name="dawn" title={t('pages.settings.title')} lede={t('pages.settings.subtitle')} />
+      <Scene name="home" title={t('pages.settings.title')} lede={t('pages.settings.subtitle')} />
       <div className="jk-content" data-narrow>
         {/* Language */}
         <section className="jk-section space-y-3">
