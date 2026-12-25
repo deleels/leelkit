@@ -2,7 +2,7 @@ import { PDFDocument, PageSizes, StandardFonts, degrees, rgb, type PDFFont } fro
 import { zipSync } from 'fflate';
 import * as pdfjsLib from 'pdfjs-dist';
 import { resolveAssetUrl } from '../utils/assets';
-import { saveOnlyThesePages } from './page-copy';
+import { markHiddenLayers, saveOnlyThesePages } from './page-copy';
 import { embedAsSeen, seenBoxOnPage, viewOf } from './page-view';
 
 export type PdfUnit = 'pt' | 'mm' | 'in';
@@ -345,8 +345,11 @@ export async function mergePdfs(
     throw new Error('Provide at least one PDF document to merge.');
   }
   const merged = await PDFDocument.create();
+  const sources: PDFDocument[] = [];
   for (const item of items) {
     const src = await PDFDocument.load(item.bytes, { ignoreEncryption: true });
+    markHiddenLayers(src);
+    sources.push(src);
     const count = src.getPageCount();
     let indices = Array.from({ length: count }, (_, i) => i);
     if (item.pageRange && item.pageRange.trim() && !/^all$/i.test(item.pageRange.trim())) {
@@ -361,7 +364,7 @@ export async function mergePdfs(
   if (merged.getPageCount() === 0) {
     throw new Error('No pages remained after applying page ranges.');
   }
-  return saveOnlyThesePages(merged);
+  return saveOnlyThesePages(merged, sources);
 }
 
 export async function splitPdf(
@@ -409,13 +412,14 @@ export async function splitPdf(
     }
   }
 
+  markHiddenLayers(src);
   const outputs: PdfSplitOutput[] = [];
   for (let i = 0; i < groups.length; i++) {
     const g = groups[i];
     const outDoc = await PDFDocument.create();
     const copied = await outDoc.copyPages(src, g.indices);
     for (const page of copied) outDoc.addPage(page);
-    const outBytes = await saveOnlyThesePages(outDoc);
+    const outBytes = await saveOnlyThesePages(outDoc, [src]);
     outputs.push({
       name: `${base}-${String(i + 1).padStart(2, '0')}-${g.label}.pdf`,
       bytes: outBytes,
@@ -466,6 +470,7 @@ export async function organizePdfPages(
   const total = src.getPageCount();
   const firstSize = total > 0 ? viewOf(src.getPage(0)) : { width: PageSizes.Letter[0], height: PageSizes.Letter[1] };
 
+  markHiddenLayers(src);
   const out = await PDFDocument.create();
   for (const item of items) {
     if (item.sourceIndex === null) {
@@ -484,7 +489,7 @@ export async function organizePdfPages(
   if (out.getPageCount() === 0) {
     throw new Error('No valid pages remained to save.');
   }
-  return saveOnlyThesePages(out);
+  return saveOnlyThesePages(out, [src]);
 }
 
 export async function reorderPdfPages(bytes: Uint8Array, order0Based: number[]): Promise<Uint8Array> {
@@ -572,6 +577,8 @@ export async function interleavePdfs(
 ): Promise<Uint8Array> {
   const docA = await PDFDocument.load(bytesA, { ignoreEncryption: true });
   const docB = await PDFDocument.load(bytesB, { ignoreEncryption: true });
+  markHiddenLayers(docA);
+  markHiddenLayers(docB);
   const countA = docA.getPageCount();
   const countB = docB.getPageCount();
 
@@ -592,7 +599,7 @@ export async function interleavePdfs(
       out.addPage(pB);
     }
   }
-  return saveOnlyThesePages(out);
+  return saveOnlyThesePages(out, [docA, docB]);
 }
 
 export async function cropPdfPages(

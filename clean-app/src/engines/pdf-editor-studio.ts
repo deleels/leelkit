@@ -9,9 +9,9 @@ import {
 import * as pdfjsLib from 'pdfjs-dist';
 import type { PDFDocumentProxy } from 'pdfjs-dist';
 import { resolveAssetUrl } from '../utils/assets';
-import { copyPageAlone, removeStrayObjects, saveOnlyThesePages } from './page-copy';
+import { copyPageAlone, keepLayersAndFields, markHiddenLayers, removeStrayObjects, saveOnlyThesePages } from './page-copy';
 import { drawAsSeen } from './page-view';
-import { findTextOnPage } from './text-positions';
+import { findNotesOnPage, findTextOnPage } from './text-positions';
 
 export interface PdfJsDocumentConfig {
   workerSrc: string;
@@ -298,7 +298,8 @@ export async function findTextRedactionMatches(
     for (let pageNum = 1; pageNum <= pdfDoc.numPages; pageNum++) {
       const page = await pdfDoc.getPage(pageNum);
       const viewport = page.getViewport({ scale: 1 });
-      const matches = await findTextOnPage(page, query, Boolean(opts.caseSensitive));
+      const caseSensitive = Boolean(opts.caseSensitive);
+      const matches = [...await findTextOnPage(page, query, caseSensitive), ...await findNotesOnPage(page, query, caseSensitive)];
       for (const { text, corners } of matches) {
         const points = corners.map(({ x, y }) => viewport.convertToViewportPoint(x, y));
         const left = clamp((Math.min(...points.map(([x]) => x)) - padding) / viewport.width, 0, 1);
@@ -382,6 +383,7 @@ export async function exportSecureRedactedPdf(
   }
 
   const srcDoc = await PDFDocument.load(pdfBytes, { ignoreEncryption: true });
+  markHiddenLayers(srcDoc);
   const totalPages = srcDoc.getPageCount();
   const outDoc = await PDFDocument.create();
 
@@ -476,6 +478,7 @@ export async function exportSecureRedactedPdf(
     }
   }
 
+  keepLayersAndFields(outDoc, [srcDoc]);
   await removeStrayObjects(outDoc);
   return await outDoc.save();
 }
@@ -609,6 +612,7 @@ export async function bakePdfAnnotations(
   pagePlan?: PdfStudioPageState[]
 ): Promise<Uint8Array> {
   const srcDoc = await PDFDocument.load(pdfBytes, { ignoreEncryption: true });
+  markHiddenLayers(srcDoc);
   const srcCount = srcDoc.getPageCount();
 
   const effectivePlan: PdfStudioPageState[] =
@@ -785,7 +789,7 @@ export async function bakePdfAnnotations(
     });
   }
 
-  return saveOnlyThesePages(outDoc);
+  return saveOnlyThesePages(outDoc, [srcDoc]);
 }
 
 export type StampPosition =

@@ -6,7 +6,7 @@ type Matrix = number[];
 interface Point { x: number; y: number }
 interface PlacedGlyph { isSpace: boolean; isSoftHyphen: boolean; text: string; start: Point; end: Point; ink: Point[] }
 interface Drawing { fnArray: number[]; argsArray: unknown[][] }
-interface FontInfo { fontMatrix?: number[]; vertical?: boolean; loadedName?: string; name?: string; missingFile?: boolean; isType3Font?: boolean; charProcOperatorList?: Record<string, Drawing> }
+interface FontInfo { fontMatrix?: number[]; vertical?: boolean; loadedName?: string; name?: string; isType3Font?: boolean; charProcOperatorList?: Record<string, Drawing> }
 interface GlyphInfo { unicode: string; width: number; isSpace: boolean; vmetric?: number[]; fontChar: string; accent?: { fontChar: string; offset: { x: number; y: number } }; operatorListId?: string }
 type Edges = [left: number, bottom: number, right: number, top: number];
 interface TextState {
@@ -62,7 +62,7 @@ function edgesOfDrawing({ fnArray, argsArray }: Drawing): Edges | null {
   return edgesAround(points);
 }
 
-const KNOWN_FAMILIES = /^(arial|helvetica|liberation|times|courier|symbol|zapf)/i;
+const STAND_IN_FAMILIES = /^(arial-?black|calibri|century-?gothic|gill-?sans|impact|itcsymbol|lucida|nuptial|segoe)/i;
 
 function inkOf(page: PDFPageProxy, font: FontInfo, glyph: GlyphInfo): Edges[] {
   if (font.isType3Font) {
@@ -79,7 +79,7 @@ function inkOf(page: PDFPageProxy, font: FontInfo, glyph: GlyphInfo): Edges[] {
   };
   const found = [...outline(glyph.fontChar), ...(glyph.accent ? outline(glyph.accent.fontChar, glyph.accent.offset.x, glyph.accent.offset.y) : [])];
   const isUnmeasured = found.length === 0 && Boolean(glyph.unicode.trim());
-  if (isUnmeasured || (font.missingFile && !KNOWN_FAMILIES.test(font.name ?? ''))) found.push([-0.35, -0.5, glyph.width / 1000 + 0.35, 1.3]);
+  if (isUnmeasured || STAND_IN_FAMILIES.test(font.name ?? '')) found.push([-0.35, -0.5, glyph.width / 1000 + 0.35, 1.3]);
   return found;
 }
 
@@ -233,7 +233,7 @@ const distance = ({ origin }: RunFrame, axis: Point, point: Point) => (point.x -
 
 const RIGHT_TO_LEFT = /[\u0590-\u08ff\ufb1d-\ufdff\ufe70-\ufeff]/;
 
-function glyphsOf(item: TextItem, frame: RunFrame, glyphs: PlacedGlyph[]): { all: PlacedGlyph[]; byLetter: number[] | null } {
+function glyphsOf(item: TextItem, frame: RunFrame, glyphs: PlacedGlyph[], taken: Set<number>): { all: PlacedGlyph[]; byLetter: number[] | null } {
   const [low, high] = [Math.min(0, frame.length), Math.max(0, frame.length)];
   const wanted = withoutSpaces(item.str);
   const slack = frame.size * 0.3;
@@ -246,7 +246,7 @@ function glyphsOf(item: TextItem, frame: RunFrame, glyphs: PlacedGlyph[]): { all
     const begin = distance(frame, frame.along, glyph.start);
     if (!glyph.text || begin < low - slack || begin > high + slack || Math.abs(distance(frame, frame.up, glyph.start)) > slack) return;
     all.push(glyph);
-    if (byLetter.length >= wanted.length || !wanted.startsWith(glyph.text, byLetter.length)) return;
+    if (byLetter.length >= wanted.length || taken.has(index) || !wanted.startsWith(glyph.text, byLetter.length)) return;
     const finish = distance(frame, frame.along, glyph.end);
     if (Math.min(begin, finish) < previous - slack) inOrder = false;
     previous = Math.min(begin, finish);
@@ -254,6 +254,7 @@ function glyphsOf(item: TextItem, frame: RunFrame, glyphs: PlacedGlyph[]): { all
     for (let n = 0; n < glyph.text.length; n++) byLetter.push(index);
   });
   const isSure = byLetter.length === wanted.length && inOrder && Math.abs(high - furthest) < slack * 2 && !RIGHT_TO_LEFT.test(item.str);
+  if (isSure) for (const index of byLetter) taken.add(index);
   return { all, byLetter: isSure ? byLetter : null };
 }
 
@@ -265,8 +266,27 @@ const SAME_LETTERS: Array<[RegExp, string]> = [
 ];
 const plain = (text: string) => SAME_LETTERS.reduce((result, [from, to]) => result.replace(from, to), text).normalize('NFKD');
 
+const wordsIn = (query: string) => plain(query).trim().split(/\s+/).filter(Boolean);
+const letters = (word: string) => Array.from(word, (letter) => letter.replace(/[\\^$.*+?()[\]{}|/]/g, '\\$&'));
+
+function patternFor(words: string[], caseSensitive: boolean, hyphen = '-'): RegExp {
+  const parts = letters(words.join('')).map((letter) => (letter === '-' ? hyphen : letter));
+  return new RegExp(parts.join('(?:-?\\s*\\n\\s*|\\s*)'), caseSensitive ? 'gu' : 'giu');
+}
+
+export async function findNotesOnPage(page: PDFPageProxy, query: string, caseSensitive: boolean): Promise<TextMatch[]> {
+  const words = wordsIn(query);
+  if (words.length === 0) return [];
+  const pattern = patternFor(words, caseSensitive);
+  return (await page.getAnnotations()).flatMap((note) => {
+    const texts = [note.fieldValue, note.contentsObj?.str, note.titleObj?.str, note.textContent, note.textContent?.join?.(' ')].flat();
+    const found = texts.find((text): text is string => typeof text === 'string' && plain(text).search(pattern) >= 0);
+    return found && Array.isArray(note.rect) ? [{ text: found, corners: cornersOf(note.rect as Edges) }] : [];
+  });
+}
+
 export async function findTextOnPage(page: PDFPageProxy, query: string, caseSensitive: boolean): Promise<TextMatch[]> {
-  const words = plain(query).trim().split(/\s+/).filter(Boolean);
+  const words = wordsIn(query);
   if (words.length === 0) return [];
   const content = await page.getTextContent();
   const items = content.items.filter((item): item is TextItem => 'str' in item);
@@ -286,10 +306,9 @@ export async function findTextOnPage(page: PDFPageProxy, query: string, caseSens
     }
   });
 
-  const letters = (word: string) => Array.from(word, (letter) => letter.replace(/[\\^$.*+?()[\]{}|/]/g, '\\$&'));
   const glyphs = words.join('').includes('-') ? await placedGlyphs(page) : null;
   const hyphen = glyphs?.some(({ isSoftHyphen }) => isSoftHyphen) ? '-?' : '-';
-  const pattern = new RegExp(letters(words.join('')).map((letter) => (letter === '-' ? hyphen : letter)).join('(?:-?\\s*\\n\\s*|\\s*)'), caseSensitive ? 'gu' : 'giu');
+  const pattern = patternFor(words, caseSensitive, hyphen);
   const wordEnds = new Set(words.map((_, n) => Array.from(words.slice(0, n + 1).join('')).length));
   const found: Array<[from: number, to: number]> = [];
   for (let match = pattern.exec(pageText); match; match = pattern.exec(pageText)) {
@@ -299,10 +318,11 @@ export async function findTextOnPage(page: PDFPageProxy, query: string, caseSens
   if (found.length === 0) return [];
 
   const drawn = glyphs ?? await placedGlyphs(page);
+  const taken = new Set<number>();
   const runs = items.map((item) => {
     const vertical = Boolean(content.styles[item.fontName]?.vertical);
     const frame = frameOf(item, vertical);
-    return { vertical, frame, ...glyphsOf(item, frame, drawn) };
+    return { vertical, frame, ...glyphsOf(item, frame, drawn, taken) };
   });
   const glyphAt = (at: number) => {
     const { item, letter } = places[at];
@@ -316,8 +336,10 @@ export async function findTextOnPage(page: PDFPageProxy, query: string, caseSens
       const current = glyphAt(at);
       if (count > 0 && !wordEnds.has(count) && previous !== undefined && current !== undefined) {
         const [before, after] = [drawn[previous], drawn[current]];
-        const sameLine = places[at - 1].item === places[at].item || !pageText.slice(from, at).includes('\n');
-        if (sameLine && before !== after && drawn.slice(previous + 1, current).some(({ isSpace }) => isSpace)) return true;
+        const { frame } = runs[places[at].item];
+        const [gapStart, gapEnd] = [distance(frame, frame.along, before.end), distance(frame, frame.along, after.start)];
+        const isGap = gapEnd - gapStart > frame.size * 0.12 && Math.abs(distance(frame, frame.up, before.end)) < frame.size * 0.3;
+        if (isGap && drawn.slice(previous + 1, current).some(({ isSpace }) => isSpace)) return true;
       }
       previous = current;
       count++;

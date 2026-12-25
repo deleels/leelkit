@@ -1,7 +1,7 @@
 // @vitest-environment node
 import path from 'node:path';
 import { beforeAll, expect, it, vi } from 'vitest';
-import { PDFDocument, PDFName, StandardFonts } from 'pdf-lib';
+import { PDFDocument, PDFName, PDFString, StandardFonts } from 'pdf-lib';
 import { findTextRedactionMatches } from '../../src/engines/pdf-editor-studio';
 import { drawPdf, pixelsOf } from '../features/pixels';
 
@@ -131,4 +131,60 @@ it('finds a number with hyphens that the PDF stores as invisible ones, and a wor
   const file = await pdfWith('BT /F1 12 Tf 14 TL 40 250 Td (Number 123\\25545\\2556789 of Mister Fin-) Tj T* (chley) Tj ET');
   expect(await findTextRedactionMatches(file, '123-45-6789')).toHaveLength(1);
   expect((await findTextRedactionMatches(file, 'Finchley')).map(({ label }) => label)).toEqual(['Fin-', 'chley']);
+});
+
+const widthsOf = (marks: Array<{ x: number; width: number }>) => ({ left: Math.min(...marks.map(({ x }) => x)) * 500, right: Math.max(...marks.map(({ x, width }) => x + width)) * 500 });
+const heightsOf = (marks: Array<{ y: number; height: number }>) => ({ top: Math.min(...marks.map(({ y }) => y)) * 500, bottom: Math.max(...marks.map(({ y, height }) => y + height)) * 500 });
+
+it.each([[8, 8], [-9, 0], [3, -6]])('covers a word and its shadow, moved %i and %i', async (across, up) => {
+  const draw = (x: number, y: number, size = 40) => `BT /F1 ${size} Tf ${x} ${y} Td (ab Smith cd) Tj ET `;
+  const both = await findTextRedactionMatches(await pdfWith(draw(60 + across, 250 + up) + draw(60, 250)), 'Smith');
+  const [word, shadow] = await Promise.all([draw(60, 250), draw(60 + across, 250 + up)].map(async (text) => findTextRedactionMatches(await pdfWith(text), 'Smith')));
+  const covered = { ...widthsOf(both), ...heightsOf(both) };
+  for (const single of [word, shadow]) {
+    expect(covered.left).toBeLessThanOrEqual(widthsOf(single).left + 0.5);
+    expect(covered.right).toBeGreaterThanOrEqual(widthsOf(single).right - 0.5);
+    expect(covered.top).toBeLessThanOrEqual(heightsOf(single).top + 0.5);
+    expect(covered.bottom).toBeGreaterThanOrEqual(heightsOf(single).bottom - 0.5);
+  }
+});
+
+it('finds a word with a space inside it that the PDF moves back over', async () => {
+  const file = await pdfWith('BT /F1 20 Tf 40 250 Td (ab Smi) Tj [( ) 278 (th cd)] TJ ET');
+  expect(await findTextRedactionMatches(file, 'Smith')).toHaveLength(1);
+});
+
+it('covers a form answer and a note that hold the word', async () => {
+  const doc = await PDFDocument.load(await pdfWith('BT /F1 12 Tf 40 400 Td (Open) Tj ET'));
+  const { context } = doc;
+  const field = context.register(context.obj({ Type: 'Annot', Subtype: 'Widget', FT: 'Tx', T: PDFString.of('name'), V: PDFString.of('Jane Smith'), Rect: [100, 200, 300, 230] }));
+  const note = context.register(context.obj({ Type: 'Annot', Subtype: 'FreeText', Contents: PDFString.of('call smith'), DA: PDFString.of('/Helv 12 Tf 0 g'), Rect: [50, 50, 150, 80] }));
+  const other = context.register(context.obj({ Type: 'Annot', Subtype: 'FreeText', Contents: PDFString.of('call me'), DA: PDFString.of('/Helv 12 Tf 0 g'), Rect: [50, 100, 150, 130] }));
+  doc.getPage(0).node.set(PDFName.of('Annots'), context.obj([field, note, other]));
+  doc.catalog.set(PDFName.of('AcroForm'), context.obj({ Fields: [field] }));
+  const marks = (await findTextRedactionMatches(await doc.save(), 'Smith')).sort((a, b) => a.y - b.y);
+  expect(marks).toHaveLength(2);
+  for (const [mark, [left, right]] of [[marks[0], [100, 300]], [marks[1], [50, 150]]] as const) {
+    expect(mark.x * 500).toBeLessThanOrEqual(left);
+    expect((mark.x + mark.width) * 500).toBeGreaterThanOrEqual(right);
+  }
+});
+
+it.each(['Arial-Black', 'Calibri', 'SegoeScript', 'Brandname'])('leaves spare room when the PDF does not hold the font %s', async (family) => {
+  const doc = await PDFDocument.load(await pdfWith('BT /F1 40 Tf 100 250 Td (Jeffy) Tj ET'));
+  const known = await findTextRedactionMatches(await doc.save(), 'Jeffy');
+  const fonts = doc.context.obj({ F1: { Type: 'Font', Subtype: 'TrueType', BaseFont: family, Encoding: 'WinAnsiEncoding', FirstChar: 32, LastChar: 126, Widths: Array.from({ length: 95 }, () => 500) } });
+  doc.getPage(0).node.set(PDFName.of('Resources'), doc.context.obj({ Font: fonts }));
+  const marks = widthsOf(await findTextRedactionMatches(await doc.save(), 'Jeffy'));
+  expect(marks.left).toBeLessThanOrEqual(widthsOf(known).left - 10);
+  expect(marks.right).toBeGreaterThanOrEqual(200 + 13);
+});
+
+it('covers the right end of a Hebrew line that reads the same in both directions', async () => {
+  const doc = await PDFDocument.load(await pdfWith('BT /F1 40 Tf 100 250 Td (iWMWi) Tj ET'));
+  const codes = [['69', '05D0'], ['57', '05D1'], ['4D', '05D2']].map(([from, to]) => `<${from}> <${to}>`).join('\n');
+  const letters = doc.context.register(doc.context.stream(`/CIDInit /ProcSet findresource begin 12 dict begin begincmap /CMapName /X def /CMapType 2 def 1 begincodespacerange <00> <FF> endcodespacerange 3 beginbfchar\n${codes}\nendbfchar endcmap end end`));
+  doc.getPage(0).node.set(PDFName.of('Resources'), doc.context.obj({ Font: { F1: { Type: 'Font', Subtype: 'Type1', BaseFont: 'Helvetica', Encoding: 'WinAnsiEncoding', ToUnicode: letters } } }));
+  const marks = widthsOf(await findTextRedactionMatches(await doc.save(), '\u05d0\u05d1'));
+  expect(marks.right).toBeGreaterThanOrEqual(226);
 });
