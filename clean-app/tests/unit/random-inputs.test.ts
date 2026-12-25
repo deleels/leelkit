@@ -5,7 +5,7 @@ import { crc32 } from 'node:zlib';
 import { describe, expect, it } from 'vitest';
 import { decodeBmpToRgba, decodePngWithUpng, encodeBmpRgba, encodePngWithUpng } from '../../src/engines/image-convert';
 import { stripPngMetadata } from '../../src/engines/image-studio';
-import { mergePdfs, organizePdfPages, parsePageRange } from '../../src/engines/pdf-assembly';
+import { mergePdfs, organizePdfPages, parsePageRange, writePageRange } from '../../src/engines/pdf-assembly';
 import { canonicalNumber } from '../../src/engines/pdf-compress/content';
 import { parsePageRangeSpec } from '../../src/engines/pdf-convert';
 import { parsePageRanges } from '../../src/engines/pdf-editor-studio';
@@ -54,6 +54,13 @@ describe('page numbers typed by hand', () => {
         expect(list).toEqual([...new Set(list)].sort((a, b) => a - b));
       }
     }), { ...SAME_EVERY_TIME, numRuns: 1000 });
+  });
+
+  it('come out as they went in when the app writes them down', () => {
+    fc.assert(fc.property(fc.uniqueArray(fc.integer({ min: 0, max: 59 })), (pages) => {
+      const sorted = [...pages].sort((a, b) => a - b);
+      expect(parsePageRange(writePageRange(pages), 60)).toEqual({ indices: sorted, invalidTokens: [] });
+    }), SAME_EVERY_TIME);
   });
 
   it('select nothing when the whole range is past the end', () => {

@@ -45,25 +45,6 @@ const TOOLS: readonly ToolDefinition[] = [
     load: loadUi
   },
   {
-    slug: 'pdf-delete-pages',
-    name: 'Delete PDF Pages',
-    shortDesc: 'Select specific pages or page ranges from a PDF thumbnail grid and export the remaining document.',
-    category: 'pdf',
-    accepts: PDF_SINGLE_ACCEPT,
-    keywords: ['pdf', 'delete', 'remove', 'pages', 'drop', 'trim'],
-    featured: true,
-    load: loadUi
-  },
-  {
-    slug: 'pdf-duplicate',
-    name: 'Duplicate PDF Pages',
-    shortDesc: 'Clone selected PDF pages or repeat an entire document multiple times in one local pass.',
-    category: 'pdf',
-    accepts: PDF_SINGLE_ACCEPT,
-    keywords: ['pdf', 'duplicate', 'clone', 'copy', 'repeat', 'pages'],
-    load: loadUi
-  },
-  {
     slug: 'pdf-extract',
     name: 'Extract PDF Pages',
     shortDesc: 'Pick individual pages or custom page ranges to build a clean standalone PDF document.',
@@ -132,10 +113,15 @@ const TOOLS: readonly ToolDefinition[] = [
   {
     slug: 'pdf-organizer',
     name: 'Visual PDF Page Organizer',
-    shortDesc: 'Reorder, rotate, duplicate, insert blank pages, and remove pages using live local thumbnails.',
+    shortDesc: 'Rotate, delete, duplicate and move pages, or insert blank ones. Tap the pages, or type their numbers.',
     category: 'pdf',
     accepts: PDF_SINGLE_ACCEPT,
-    keywords: ['pdf', 'organizer', 'thumbnails', 'reorder', 'rotate', 'delete', 'arrange'],
+    keywords: [
+      'pdf', 'organizer', 'thumbnails', 'reorder', 'arrange',
+      'rotate', 'rotate pages', 'rotate pdf pages', 'turn', 'orientation', '90', '180', '270', 'landscape', 'portrait',
+      'delete', 'delete pages', 'delete pdf pages', 'remove', 'remove pages', 'remove pdf pages', 'drop', 'trim', 'pages',
+      'duplicate', 'duplicate pages', 'duplicate pdf pages', 'clone', 'copy', 'repeat'
+    ],
     featured: true,
     load: loadUi
   },
@@ -164,16 +150,6 @@ const TOOLS: readonly ToolDefinition[] = [
     category: 'pdf',
     accepts: PDF_SINGLE_ACCEPT,
     keywords: ['pdf', 'reverse', 'flip', 'order', 'backwards', 'pages'],
-    load: loadUi
-  },
-  {
-    slug: 'pdf-rotate',
-    name: 'Rotate PDF Pages',
-    shortDesc: 'Rotate all pages or individual pages by 90, 180, or 270 degrees with live angle previews.',
-    category: 'pdf',
-    accepts: PDF_SINGLE_ACCEPT,
-    keywords: ['pdf', 'rotate', 'orientation', '90', '180', '270', 'landscape', 'portrait'],
-    featured: true,
     load: loadUi
   },
   {

@@ -1,7 +1,7 @@
 import { useCallback, useState, type ReactNode } from 'react';
-import { ArrowUpDown, Copy, FileOutput, FileSearch, ListFilter, Sparkles, Trash2 } from 'lucide-react';
+import { ArrowUpDown, FileOutput, FileSearch, ListFilter, Sparkles } from 'lucide-react';
 import {
-  deletePdfPages, detectBlankPdfPages, duplicatePdfPages, extractOddEvenPdf,
+  deletePdfPages, detectBlankPdfPages, extractOddEvenPdf,
   extractPdfPages, inspectPdfMetadata, parsePageRange, reversePdfPages,
   type PdfBlankPageReport, type PdfMetadataInfo
 } from '../../engines/pdf-assembly';
@@ -91,14 +91,12 @@ function PagesFrame({
   );
 }
 
-function PdfPageSubsetTool({ mode, ...props }: ToolProps & { mode: 'delete' | 'extract' }) {
+export function PdfExtractTool(props: ToolProps) {
   const [selected, setSelected] = useState<number[]>([]);
   const [rangeText, setRangeText] = useState('');
   const state = usePdfPageTool(props, {
     onLoaded: (loaded) => {
-      const defaults = mode === 'extract'
-        ? (loaded.meta.pageCount > 1 ? [0, 1] : [0])
-        : (loaded.meta.pageCount > 1 ? [loaded.meta.pageCount - 1] : []);
+      const defaults = loaded.meta.pageCount > 1 ? [0, 1] : [0];
       setSelected(defaults);
       setRangeText(defaults.map((i) => i + 1).join(', '));
     }
@@ -111,9 +109,7 @@ function PdfPageSubsetTool({ mode, ...props }: ToolProps & { mode: 'delete' | 'e
     state.setOutput(null);
   };
 
-  const isDelete = mode === 'delete';
   const session = state.session;
-  const outCount = session ? (isDelete ? Math.max(0, session.meta.pageCount - selected.length) : selected.length) : 0;
 
   return (
     <PagesFrame
@@ -122,18 +118,18 @@ function PdfPageSubsetTool({ mode, ...props }: ToolProps & { mode: 'delete' | 'e
         session && (
           <button
             type="button"
-            disabled={state.busy || (isDelete ? outCount < 1 : selected.length < 1)}
+            disabled={state.busy || selected.length < 1}
             onClick={() => void state.runJob(async (s) => ({
-              bytes: isDelete ? await deletePdfPages(s.bytes, selected) : await extractPdfPages(s.bytes, selected),
-              suffix: isDelete ? 'trimmed' : 'extracted',
-              summary: (m) => isDelete ? `Removed ${selected.length} page(s), kept ${m.pageCount}` : `Extracted ${m.pageCount} page(s)`,
-              status: (m) => isDelete ? `Deleted ${selected.length} page(s)` : `Extracted ${m.pageCount} page(s)`
+              bytes: await extractPdfPages(s.bytes, selected),
+              suffix: 'extracted',
+              summary: (m) => `Extracted ${m.pageCount} page(s)`,
+              status: (m) => `Extracted ${m.pageCount} page(s)`
             }), 'Page operation failed.')}
             className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-[0.8125rem] font-semibold bg-[var(--accent)] text-white jk-tactile-sm cursor-pointer disabled:opacity-50"
             style={btnStyle}
           >
-            {isDelete ? <Trash2 className="w-3.5 h-3.5" aria-hidden="true" /> : <FileOutput className="w-3.5 h-3.5" aria-hidden="true" />}
-            <span>{isDelete ? `Delete ${selected.length} Selected` : `Extract ${selected.length} Selected`}</span>
+            <FileOutput className="w-3.5 h-3.5" aria-hidden="true" />
+            <span>Extract {selected.length} Selected</span>
           </button>
         )
       }
@@ -162,10 +158,10 @@ function PdfPageSubsetTool({ mode, ...props }: ToolProps & { mode: 'delete' | 'e
               Clear
             </button>
             <span className="jk-pill bg-[var(--accent-primary)] text-[var(--ink)]">
-              Output: {outCount} {outCount === 1 ? 'page' : 'pages'}
+              Output: {selected.length} {selected.length === 1 ? 'page' : 'pages'}
             </span>
           </div>
-          <div data-testid={isDelete ? 'pdf-delete-grid' : 'pdf-extract-grid'} className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
+          <div data-testid="pdf-extract-grid" className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
             {session.meta.pages.map((p) => {
               const isPicked = selected.includes(p.index);
               return (
@@ -174,13 +170,13 @@ function PdfPageSubsetTool({ mode, ...props }: ToolProps & { mode: 'delete' | 'e
                   type="button"
                   aria-pressed={isPicked}
                   onClick={() => syncSelection(isPicked ? selected.filter((i) => i !== p.index) : [...selected, p.index])}
-                  className={`p-2.5 text-start space-y-2 cursor-pointer ${ isPicked ? (isDelete ? 'bg-[var(--accent-danger)]/25' : 'bg-[var(--accent-success)]/35') : 'bg-[var(--bg-subtle)]' }`}
+                  className={`p-2.5 text-start space-y-2 cursor-pointer ${ isPicked ? 'bg-[var(--accent-success)]/35' : 'bg-[var(--bg-subtle)]' }`}
                   style={cardStyle}
                 >
-                  <PdfPageThumbPreview thumb={session.thumbnails[p.index]} pageNumber={p.pageNumber} badge={isPicked ? (isDelete ? 'DELETE' : 'KEEP') : undefined} />
+                  <PdfPageThumbPreview thumb={session.thumbnails[p.index]} pageNumber={p.pageNumber} badge={isPicked ? 'KEEP' : undefined} />
                   <div className="flex items-center justify-between text-xs font-medium">
                     <span>Page {p.pageNumber}</span>
-                    <span>{isPicked ? (isDelete ? 'Marked' : 'Picked') : 'Click'}</span>
+                    <span>{isPicked ? 'Picked' : 'Click'}</span>
                   </div>
                 </button>
               );
@@ -190,14 +186,6 @@ function PdfPageSubsetTool({ mode, ...props }: ToolProps & { mode: 'delete' | 'e
       )}
     </PagesFrame>
   );
-}
-
-export function PdfDeletePagesTool(props: ToolProps) {
-  return <PdfPageSubsetTool mode="delete" {...props} />;
-}
-
-export function PdfExtractTool(props: ToolProps) {
-  return <PdfPageSubsetTool mode="extract" {...props} />;
 }
 
 export function PdfExtractOddEvenTool(props: ToolProps) {
@@ -308,105 +296,6 @@ export function PdfReverseTool(props: ToolProps) {
               </div>
             ))}
           </div>
-        </div>
-      )}
-    </PagesFrame>
-  );
-}
-
-export function PdfDuplicateTool(props: ToolProps) {
-  const [mode, setMode] = useState<'repeat-doc' | 'per-page-counts'>('per-page-counts');
-  const [repeatCount, setRepeatCount] = useState(2);
-  const [pageCopies, setPageCopies] = useState<number[]>([]);
-  const state = usePdfPageTool(props, {
-    onLoaded: (loaded) => setPageCopies(loaded.meta.pages.map((_, idx) => (idx === 0 ? 2 : 1)))
-  });
-
-  const session = state.session;
-  const totalOut = session
-    ? mode === 'repeat-doc' ? session.meta.pageCount * repeatCount : pageCopies.reduce((s, n) => s + Math.max(0, n), 0)
-    : 0;
-
-  return (
-    <PagesFrame
-      state={state}
-      action={
-        session && (
-          <button
-            type="button"
-            disabled={state.busy || totalOut < 1}
-            onClick={() => void state.runJob(async (s) => ({
-              bytes: await duplicatePdfPages(s.bytes, { mode, repeatCount, pageCopies }),
-              suffix: 'duplicated',
-              summary: () => mode === 'repeat-doc' ? `Repeated document ${repeatCount}x` : 'Custom per-page copy counts',
-              status: (m) => `Generated duplicated PDF (${m.pageCount} pages)`
-            }), 'Duplication failed.')}
-            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-[0.8125rem] font-semibold bg-[var(--accent)] text-white jk-tactile-sm cursor-pointer disabled:opacity-50"
-            style={btnStyle}
-          >
-            <Copy className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>Build PDF ({totalOut} pages)</span>
-          </button>
-        )
-      }
-    >
-      {session && (
-        <div className="p-4 jk-surface space-y-4">
-          <div className="flex flex-wrap items-center gap-2.5">
-            {([['per-page-counts', 'Per-Page Copies'], ['repeat-doc', 'Repeat Entire PDF']] as const).map(([val, label]) => (
-              <button
-                key={val}
-                type="button"
-                onClick={() => { setMode(val); state.setOutput(null); }}
-                className={`px-3 py-1.5 text-[0.8125rem] font-semibold jk-tactile-sm cursor-pointer ${ mode === val ? 'bg-[var(--accent-soft)] text-[var(--accent-hover)] border-[var(--accent)]' : 'bg-[var(--surface)]' }`}
-                style={btnStyle}
-              >
-                {label}
-              </button>
-            ))}
-            {mode === 'repeat-doc' && (
-              <label className="flex items-center gap-2 text-xs font-medium ms-2">
-                <span>Repeat Count:</span>
-                <input
-                  type="number"
-                  min={1}
-                  max={20}
-                  value={repeatCount}
-                  onChange={(e) => { setRepeatCount(Math.max(1, Math.min(20, Number(e.target.value) || 1))); state.setOutput(null); }}
-                  className="jk-input !w-20 !py-1"
-                />
-              </label>
-            )}
-            <span className="jk-pill bg-[var(--bg-subtle)] ms-auto">Output: {totalOut} pages</span>
-          </div>
-          {mode === 'per-page-counts' && (
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-              {session.meta.pages.map((p, idx) => {
-                const count = pageCopies[idx] ?? 1;
-                return (
-                  <div key={p.pageNumber} className="p-2.5 bg-[var(--bg-subtle)] space-y-2" style={cardStyle}>
-                    <PdfPageThumbPreview thumb={session.thumbnails[p.index]} pageNumber={p.pageNumber} badge={`${count}x`} />
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-xs font-medium">P.{p.pageNumber}</span>
-                      <input
-                        type="number"
-                        min={0}
-                        max={20}
-                        aria-label={`Copies for page ${p.pageNumber}`}
-                        value={count}
-                        onChange={(e) => {
-                          const v = Math.max(0, Math.min(20, Number(e.target.value) || 0));
-                          setPageCopies((prev) => prev.map((c, i) => (i === idx ? v : c)));
-                          state.setOutput(null);
-                        }}
-                        className="jk-input !w-16 !py-0.5 text-center text-xs"
-                      />
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          )}
         </div>
       )}
     </PagesFrame>

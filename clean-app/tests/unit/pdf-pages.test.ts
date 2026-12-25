@@ -10,7 +10,6 @@ import {
   createNUpPdf,
   cropPdfPages,
   deletePdfPages,
-  duplicatePdfPages,
   extractOddEvenPdf,
   extractPdfPages,
   flattenPdfForms,
@@ -24,9 +23,9 @@ import {
   resizePdfPages,
   resolvePageSizeDimensions,
   reversePdfPages,
-  rotatePdfPages,
   splitPdf,
   unitToPoints,
+  writePageRange,
   zipSplitOutputs
 } from '../../src/engines/pdf-assembly';
 
@@ -34,8 +33,6 @@ const EXPECTED_SLUGS = [
   'pdf-booklet',
   'pdf-crop',
   'pdf-delete-blank',
-  'pdf-delete-pages',
-  'pdf-duplicate',
   'pdf-extract',
   'pdf-extract-odd-even',
   'pdf-flatten',
@@ -47,13 +44,12 @@ const EXPECTED_SLUGS = [
   'pdf-reorder',
   'pdf-resize',
   'pdf-reverse',
-  'pdf-rotate',
   'pdf-split'
 ] as const;
 
 describe('catalog registration', () => {
-  it('registers all 18 exact pdf slugs with a name and a description', () => {
-    expect(TOOLS).toHaveLength(18);
+  it('registers all 15 exact pdf slugs with a name and a description', () => {
+    expect(TOOLS).toHaveLength(15);
     const slugs = TOOLS.map((t) => t.slug).sort();
     expect(slugs).toEqual([...EXPECTED_SLUGS].sort());
 
@@ -79,6 +75,8 @@ describe('pdf-assembly engine', () => {
       invalidTokens: []
     });
     expect(parsePageRange('1, 99, bad', 4).invalidTokens).toEqual(['99', 'bad']);
+    expect(writePageRange([7, 0, 2, 3, 4])).toBe('1, 3-5, 8');
+    expect(writePageRange([])).toBe('');
   });
 
   it('merges, splits, zips, and interleaves PDFs cleanly', async () => {
@@ -117,7 +115,7 @@ describe('pdf-assembly engine', () => {
     const stdMeta = await inspectPdfMetadata(std);
     expect(stdMeta.pageCount).toBe(4);
 
-    const rotated = await rotatePdfPages(std, { 0: 90, 2: 180 });
+    const rotated = await organizePdfPages(std, [90, 0, 180, 0].map((rotateDelta, sourceIndex) => ({ sourceIndex, rotateDelta })));
     const rotMeta = await inspectPdfMetadata(rotated);
     expect(rotMeta.pages[0].rotation).toBe(90);
     expect(rotMeta.pages[1].rotation).toBe(0);
@@ -125,12 +123,12 @@ describe('pdf-assembly engine', () => {
 
     const organized = await organizePdfPages(std, [
       { sourceIndex: 3, rotateDelta: 90 },
-      { sourceIndex: null },
+      { sourceIndex: null, rotateDelta: 270 },
       { sourceIndex: 0 }
     ]);
     const orgMeta = await inspectPdfMetadata(organized);
     expect(orgMeta.pageCount).toBe(3);
-    expect(orgMeta.pages[0].rotation).toBe(90);
+    expect(orgMeta.pages.map(({ rotation }) => rotation)).toEqual([90, 270, 0]);
 
     const reordered = await reorderPdfPages(std, [2, 0]);
     expect((await inspectPdfMetadata(reordered)).pageCount).toBe(2);
@@ -149,10 +147,10 @@ describe('pdf-assembly engine', () => {
     const reversed = await reversePdfPages(std);
     expect((await inspectPdfMetadata(reversed)).pageCount).toBe(4);
 
-    const dupRepeat = await duplicatePdfPages(std, { mode: 'repeat-doc', repeatCount: 2 });
+    const dupRepeat = await organizePdfPages(std, [0, 1, 2, 3, 0, 1, 2, 3].map((sourceIndex) => ({ sourceIndex })));
     expect((await inspectPdfMetadata(dupRepeat)).pageCount).toBe(8);
 
-    const dupCounts = await duplicatePdfPages(std, { mode: 'per-page-counts', pageCopies: [2, 0, 1, 3] });
+    const dupCounts = await organizePdfPages(std, [0, 0, 2, 3, 3, 3].map((sourceIndex) => ({ sourceIndex })));
     expect((await inspectPdfMetadata(dupCounts)).pageCount).toBe(6);
   });
 
