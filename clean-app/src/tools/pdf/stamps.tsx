@@ -15,6 +15,7 @@ import {
 import { useToolShell } from '../../components/shell/ToolShell';
 import { EmptyPdfDropPrompt, PdfPageCanvas, PdfUploadBar, usePdfInput } from './edit-shared';
 import { saveAndOffer } from '../../state/save-file';
+import { localDay } from '../../utils/local-date';
 
 export type StampToolVariant = 'watermark' | 'page-numbers' | 'header-footer' | 'bates' | 'add-date';
 
@@ -66,7 +67,7 @@ export function PdfStampTool({ variant, initialFile, onClearInitialFile }: Stamp
   const pdf = usePdfInput(initialFile, onClearInitialFile, 'general');
   const meta = VARIANT_META[variant];
   const Icon = meta.icon;
-  const todayIso = useMemo(() => new Date().toISOString().slice(0, 10), []);
+  const todayIso = useMemo(() => localDay(), []);
 
   const [position, setPosition] = useState<StampPosition>(meta.defaultPos);
   const [fontSize, setFontSize] = useState<number>(meta.defaultSize);
