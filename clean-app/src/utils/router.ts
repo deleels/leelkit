@@ -38,10 +38,6 @@ export function parseRoutePath(rawPath: string): ParsedRoute {
   return { kind: 'not-found', path: normalized };
 }
 
-export function englishPath(pathname: string): string {
-  return /^\/+id(\/|$)/.test(pathname) ? normalizePathname(pathname.replace(/^\/+id/, '')) : pathname;
-}
-
 function appBase(): string {
   const base = (import.meta.env?.BASE_URL as string | undefined) || '/';
   return base.endsWith('/') ? base : `${base}/`;

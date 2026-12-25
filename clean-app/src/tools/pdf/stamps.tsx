@@ -1,14 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Calendar, Hash, ListOrdered, PanelTop, Stamp } from 'lucide-react';
+import { Calendar, ListOrdered, PanelTop, Stamp } from 'lucide-react';
 import {
-  applyBatesNumberingToPdf,
   applyDateStampToPdf,
   applyHeaderFooterToPdf,
   applyPageNumbersToPdf,
   applyWatermarkToPdf,
-  formatBatesNumber,
   formatStampDate,
-  parsePageRanges,
   type DateStampFormat,
   type StampPosition
 } from '../../engines/pdf-editor-studio';
@@ -17,7 +14,7 @@ import { EmptyPdfDropPrompt, PdfPageCanvas, PdfUploadBar, usePdfInput } from './
 import { saveAndOffer } from '../../state/save-file';
 import { localDay } from '../../utils/local-date';
 
-export type StampToolVariant = 'watermark' | 'page-numbers' | 'header-footer' | 'bates' | 'add-date';
+export type StampToolVariant = 'watermark' | 'page-numbers' | 'header-footer' | 'add-date';
 
 export interface StampToolProps {
   variant: StampToolVariant;
@@ -32,7 +29,6 @@ const VARIANT_META: Record<
   watermark: { title: 'Watermark Stamp', suffix: 'watermarked', defaultPos: 'bottom-center', defaultSize: 44, defaultColor: '#cc2222', icon: Stamp },
   'page-numbers': { title: 'Page Numbering', suffix: 'numbered', defaultPos: 'bottom-center', defaultSize: 11, defaultColor: '#111111', icon: ListOrdered },
   'header-footer': { title: 'Header & Footer', suffix: 'header-footer', defaultPos: 'top-center', defaultSize: 10, defaultColor: '#222222', icon: PanelTop },
-  bates: { title: 'Bates Numbering', suffix: 'bates', defaultPos: 'bottom-right', defaultSize: 11, defaultColor: '#111111', icon: Hash },
   'add-date': { title: 'Date Stamp', suffix: 'dated', defaultPos: 'top-right', defaultSize: 11, defaultColor: '#111111', icon: Calendar }
 };
 
@@ -100,10 +96,6 @@ export function PdfStampTool({ variant, initialFile, onClearInitialFile }: Stamp
   const [hfDate, setHfDate] = useState(todayIso);
   const [hfDivider, setHfDivider] = useState(true);
 
-  const [batesPrefix, setBatesPrefix] = useState('EXHIBIT-');
-  const [batesSuffix, setBatesSuffix] = useState('');
-  const [batesDigits, setBatesDigits] = useState(4);
-  const [batesStart, setBatesStart] = useState(1);
 
   const [dateValue, setDateValue] = useState(todayIso);
   const [dateFormat, setDateFormat] = useState<DateStampFormat>('YYYY-MM-DD');
@@ -115,16 +107,6 @@ export function PdfStampTool({ variant, initialFile, onClearInitialFile }: Stamp
   const [previewBusy, setPreviewBusy] = useState(false);
   const [busy, setBusy] = useState(false);
   const [exportMsg, setExportMsg] = useState<string | null>(null);
-
-  const batesRange = useMemo(() => {
-    const count = pdf.numPages > 0 ? parsePageRanges(pageRange, pdf.numPages).length : 0;
-    if (count === 0) return { first: '—', last: '—', count: 0 };
-    return {
-      first: formatBatesNumber(batesStart, batesPrefix, batesDigits, batesSuffix),
-      last: formatBatesNumber(batesStart + count - 1, batesPrefix, batesDigits, batesSuffix),
-      count
-    };
-  }, [pdf.numPages, pageRange, batesStart, batesPrefix, batesDigits, batesSuffix]);
 
   const dateStampPreview = useMemo(() => {
     const d = formatStampDate(dateValue || todayIso, dateFormat, dateCustom);
@@ -175,21 +157,6 @@ export function PdfStampTool({ variant, initialFile, onClearInitialFile }: Stamp
         });
         return { bytes, summary: 'Headers & footers applied' };
       }
-      if (variant === 'bates') {
-        const res = await applyBatesNumberingToPdf(sourceBytes, {
-          prefix: batesPrefix,
-          suffix: batesSuffix,
-          digits: batesDigits,
-          startNumber: batesStart,
-          position,
-          fontSize,
-          color,
-          marginX,
-          marginY,
-          pageRange
-        });
-        return { bytes: res.bytes, summary: `Bates ${res.firstCode}..${res.lastCode} (${res.stampedPages} page(s))` };
-      }
       const res = await applyDateStampToPdf(sourceBytes, {
         dateValue,
         format: dateFormat,
@@ -208,7 +175,7 @@ export function PdfStampTool({ variant, initialFile, onClearInitialFile }: Stamp
   }, [
     variant, wmText, wmLayout, wmOpacity, color, fontSize, wmAngle, wmTileGap, pageRange,
     pnFormat, pnCustom, pnStyle, position, pnStart, skipFirstPage, marginX, marginY,
-    hfSlots, hfTitle, hfDate, hfDivider, batesPrefix, batesSuffix, batesDigits, batesStart,
+    hfSlots, hfTitle, hfDate, hfDivider,
     dateValue, dateFormat, dateCustom, datePrefix, dateBoxBorder
   ]);
 
@@ -421,35 +388,6 @@ export function PdfStampTool({ variant, initialFile, onClearInitialFile }: Stamp
               </div>
             )}
 
-            {variant === 'bates' && (
-              <div className="space-y-3">
-                <div className="grid grid-cols-2 gap-2">
-                  <div>
-                    <label htmlFor="bates-prefix" className="block text-[11px] font-medium mb-1">Prefix</label>
-                    <input id="bates-prefix" value={batesPrefix} onChange={(e) => setBatesPrefix(e.target.value)} className="jk-input text-xs py-1" />
-                  </div>
-                  <div>
-                    <label htmlFor="bates-suffix" className="block text-[11px] font-medium mb-1">Suffix</label>
-                    <input id="bates-suffix" value={batesSuffix} onChange={(e) => setBatesSuffix(e.target.value)} className="jk-input text-xs py-1" />
-                  </div>
-                </div>
-                <div className="grid grid-cols-2 gap-2">
-                  <div>
-                    <label htmlFor="bates-digits" className="block text-[11px] font-medium mb-1">Digits</label>
-                    <input id="bates-digits" type="number" min={1} max={10} value={batesDigits} onChange={(e) => setBatesDigits(Math.max(1, Math.min(10, Number(e.target.value) || 4)))} className="jk-input text-xs py-1" />
-                  </div>
-                  <div>
-                    <label htmlFor="bates-start" className="block text-[11px] font-medium mb-1">Start Number</label>
-                    <input id="bates-start" type="number" min={0} value={batesStart} onChange={(e) => setBatesStart(Math.max(0, Number(e.target.value) || 0))} className="jk-input text-xs py-1" />
-                  </div>
-                </div>
-                <div data-testid="bates-preview" className="p-2 bg-[var(--bg-subtle)] border border-[var(--line-strong)] rounded text-xs">
-                  Sequence: <strong>{batesRange.first}</strong> → <strong>{batesRange.last}</strong> ({batesRange.count} pages)
-                </div>
-                <PositionGrid value={position} onChange={setPosition} />
-              </div>
-            )}
-
             {variant === 'add-date' && (
               <div className="space-y-3">
                 <div className="grid grid-cols-2 gap-2">
@@ -514,7 +452,7 @@ export function PdfStampTool({ variant, initialFile, onClearInitialFile }: Stamp
               </div>
             )}
 
-            {(variant === 'watermark' || variant === 'bates' || variant === 'add-date') && (
+            {(variant === 'watermark' || variant === 'add-date') && (
               <div>
                 <label htmlFor="stamp-range" className="block text-[11px] font-medium mb-1">Page Range (e.g. all, 1, 1-2)</label>
                 <input id="stamp-range" type="text" value={pageRange} onChange={(e) => setPageRange(e.target.value)} placeholder="all" className="jk-input text-xs py-1" />

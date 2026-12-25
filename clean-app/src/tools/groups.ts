@@ -35,11 +35,11 @@ export const TOOL_GROUPS: readonly ToolGroupSpec[] = [
     sections: {
       Pages: [
         'pdf-organizer', 'pdf-rotate', 'pdf-delete-pages', 'pdf-delete-blank', 'pdf-extract',
-        'pdf-extract-odd-even', 'pdf-duplicate', 'pdf-reverse'
+        'pdf-duplicate', 'pdf-reverse'
       ],
-      Merge: ['pdf-merge', 'pdf-interleave'],
+      Merge: ['pdf-merge'],
       Split: ['pdf-split'],
-      'Page size': ['pdf-resize', 'pdf-crop', 'pdf-margins', 'pdf-n-up', 'pdf-booklet']
+      'Page size': ['pdf-resize', 'pdf-crop', 'pdf-margins', 'pdf-n-up']
     }
   },
   {
@@ -51,7 +51,7 @@ export const TOOL_GROUPS: readonly ToolGroupSpec[] = [
       Edit: ['pdf-editor'],
       Sign: ['pdf-sign'],
       Redact: ['pdf-redact'],
-      'Numbers and watermarks': ['pdf-header-footer', 'pdf-page-numbers', 'pdf-bates', 'pdf-add-date', 'pdf-watermark'],
+      'Numbers and watermarks': ['pdf-header-footer', 'pdf-page-numbers', 'pdf-add-date', 'pdf-watermark'],
       Flatten: ['pdf-flatten']
     }
   },
@@ -77,10 +77,10 @@ export const TOOL_GROUPS: readonly ToolGroupSpec[] = [
   {
     slug: 'pdf-protect',
     name: 'Protect PDF',
-    shortDesc: 'Add, change or remove a password, set permissions, and remove hidden metadata.',
+    shortDesc: 'Add, change or remove a password, and remove hidden metadata.',
     category: 'pdf',
     sections: {
-      Password: ['pdf-protect', 'pdf-unlock', 'pdf-change-password', 'pdf-restrict'],
+      Password: ['pdf-protect', 'pdf-unlock', 'pdf-change-password'],
       Metadata: ['pdf-remove-metadata']
     }
   },

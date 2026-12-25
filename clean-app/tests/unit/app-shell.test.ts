@@ -25,7 +25,7 @@ import {
   registerToolBatch,
   searchToolHits
 } from '../../src/tools/registry';
-import { englishPath, parseRoutePath } from '../../src/utils/router';
+import { parseRoutePath } from '../../src/utils/router';
 
 describe('File Handoff & Magic-Byte Detector', () => {
   it('detects binary signatures accurately from magic bytes', () => {
@@ -133,15 +133,6 @@ describe('Router & Registry', () => {
     expect(parseRoutePath('/pdf/')).toEqual({ kind: 'category', category: 'pdf' });
     expect(parseRoutePath('/tools/pdf-merge/')).toEqual({ kind: 'tool', slug: 'pdf-merge' });
     expect(parseRoutePath('/es/').kind).toBe('not-found');
-  });
-
-  it('turns an old /id/ address into the English one', () => {
-    expect(englishPath('/id/tools/pdf-merge/')).toBe('/tools/pdf-merge/');
-    expect(englishPath('/id/')).toBe('/');
-    expect(englishPath('/id')).toBe('/');
-    expect(englishPath('/id//example.com/')).toBe('/example.com/');
-    expect(englishPath('/ideas/')).toBe('/ideas/');
-    expect(englishPath('/tools/id/')).toBe('/tools/id/');
   });
 
   it('supports lazy registry batch registration, search, and the fallback name', () => {
