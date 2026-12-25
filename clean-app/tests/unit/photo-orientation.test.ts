@@ -1,10 +1,14 @@
 // @vitest-environment node
-import { PDFDocument, PDFName } from 'pdf-lib';
+import { zlibSync } from 'fflate';
+import { PDFDocument, PDFName, PDFRawStream } from 'pdf-lib';
 import { beforeAll, expect, it } from 'vitest';
 import { stripJpegMetadata, stripPngMetadata } from '../../src/engines/photo-details';
 import { convertImagesToPdf } from '../../src/engines/pdf-convert';
-import { removePdfMetadata } from '../../src/engines/pdf-metadata';
+import { exportSecureRedactedPdf } from '../../src/engines/pdf-editor-studio';
+import { protectPdf } from '../../src/engines/pdf-inspect-crypto';
+import { inspectPdfMetadata, removePdfMetadata } from '../../src/engines/pdf-metadata';
 import { makePngChunk } from '../../src/engines/png-chunk';
+import { encryptPDF } from '@pdfsmaller/pdf-encrypt-lite';
 import { drawPdf, worstDifference } from '../features/pixels';
 import { PLACE, exif, photo, upright } from '../features/photos';
 
@@ -26,7 +30,13 @@ for (let orientation = 1; orientation <= 8; orientation++) {
   });
 }
 
-it('removes the details of photos, pages and pictures from a PDF without changing its look', async () => {
+const WRAPPED: Record<string, ((bytes: Uint8Array) => Uint8Array) | null> = {
+  DCTDecode: null,
+  FlateDecode: (bytes) => zlibSync(bytes),
+  ASCIIHexDecode: (bytes) => new TextEncoder().encode(`${Buffer.from(bytes).toString('hex')}>`)
+};
+
+async function pdfWithPhoto(wrapper = 'DCTDecode') {
   const doc = await PDFDocument.create();
   const page = doc.addPage([300, 300]);
   const picture = await doc.embedJpg(new Uint8Array(photo(1)));
@@ -34,14 +44,43 @@ it('removes the details of photos, pages and pictures from a PDF without changin
   page.drawImage(picture, { x: 20, y: 20, width: 260, height: 260 });
   const note = () => doc.context.register(doc.context.stream(`<x>${PLACE}</x>`, { Type: 'Metadata', Subtype: 'XML' }));
   page.node.set(PDFName.of('Metadata'), note());
-  (doc.context.lookup(picture.ref) as unknown as { dict: Map<PDFName, unknown> }).dict.set(PDFName.of('Metadata'), note());
-  const source = await doc.save({ useObjectStreams: false });
-  expect(Buffer.from(source).toString('latin1').split(PLACE).length).toBeGreaterThan(4);
-  const { bytes, removedFields } = await removePdfMetadata(source);
-  expect(Buffer.from(bytes).toString('latin1')).not.toContain('Secret');
-  expect(removedFields).toEqual(expect.arrayContaining(['Details of pages and pictures', 'Details inside photos']));
-  const [[before], [after]] = [await drawPdf({ bytes: source }), await drawPdf({ bytes })];
-  expect(Buffer.compare(after.toBuffer('image/png'), before.toBuffer('image/png'))).toBe(0);
+  const stream = doc.context.lookup(picture.ref) as PDFRawStream;
+  stream.dict.set(PDFName.of('Metadata'), note());
+  const wrap = WRAPPED[wrapper];
+  if (wrap) {
+    stream.dict.set(PDFName.of('Filter'), doc.context.obj([wrapper, 'DCTDecode']));
+    stream.dict.set(PDFName.of('DecodeParms'), doc.context.obj([null, { ColorTransform: 1 }]));
+    doc.context.assign(picture.ref, PDFRawStream.of(stream.dict, wrap(stream.contents)));
+  }
+  return doc.save({ useObjectStreams: false });
+}
+
+const everythingIn = async (bytes: Uint8Array) => {
+  const { context } = await PDFDocument.load(bytes);
+  return context.enumerateIndirectObjects().map(([, object]) => Buffer.from(object instanceof PDFRawStream ? object.contents : new Uint8Array()).toString('latin1')).join(' ');
+};
+
+for (const wrapper of Object.keys(WRAPPED)) {
+  it(`removes the details of photos, pages and pictures from a PDF without changing its look (${wrapper})`, async () => {
+    const source = await pdfWithPhoto(wrapper);
+    expect((await everythingIn(source)).split(PLACE).length).toBeGreaterThan(wrapper === 'DCTDecode' ? 4 : 2);
+    const { bytes, removedFields } = await removePdfMetadata(source);
+    expect(await everythingIn(bytes)).not.toContain('Secret');
+    expect(removedFields).toEqual(expect.arrayContaining(['Details of pages and pictures', 'Details inside photos']));
+    const [plain, before, after] = (await Promise.all([await pdfWithPhoto(), source, bytes].map((file) => drawPdf({ bytes: file })))).map(([page]) => page.toBuffer('image/png'));
+    expect([before.equals(plain), after.equals(plain)]).toEqual([true, true]);
+  });
+}
+
+it('says that a PDF is locked instead of leaving its details in', async () => {
+  for (const locked of [await protectPdf(await pdfWithPhoto(), 'open'), await encryptPDF(await pdfWithPhoto(), '', { ownerPassword: 'owner' })]) {
+    for (const job of [inspectPdfMetadata(locked), removePdfMetadata(locked), exportSecureRedactedPdf(locked, [])]) await expect(job).rejects.toThrow('locked against changes');
+  }
+});
+
+it('leaves no photo details on the pages of a redacted PDF without a mark', async () => {
+  const redacted = await exportSecureRedactedPdf(await pdfWithPhoto(), []);
+  expect(await everythingIn(redacted)).not.toContain('Secret');
 });
 
 it('removes every detail of a photo but keeps its colours', () => {

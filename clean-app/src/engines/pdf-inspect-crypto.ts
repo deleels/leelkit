@@ -7,7 +7,6 @@ import {
 import {
   PDFDocument,
   PDFName,
-  PDFNumber,
   StandardFonts,
   rgb
 } from 'pdf-lib';
@@ -781,5 +780,3 @@ export async function inspectPdfVersion(pdfBytes: Uint8Array): Promise<PdfVersio
     fileSizeBytes: pdfBytes.byteLength
   };
 }
-
-export { PDFNumber };

@@ -1,4 +1,5 @@
-import { PDFDict, PDFDocument, PDFName, PDFRawStream, PDFRef, PDFStream } from 'pdf-lib';
+import { decodePDFRawStream, PDFArray, PDFDict, type PDFDocument, PDFName, PDFRawStream, PDFRef, PDFStream } from 'pdf-lib';
+import { openPdf } from './open-pdf';
 import { stripJpegMetadata } from './photo-details';
 
 export interface PdfMetadataSnapshot {
@@ -16,7 +17,7 @@ export interface PdfMetadataSnapshot {
 }
 
 export async function inspectPdfMetadata(pdfBytes: Uint8Array): Promise<PdfMetadataSnapshot> {
-  const doc = await PDFDocument.load(pdfBytes, { ignoreEncryption: true, updateMetadata: false });
+  const doc = await openPdf(pdfBytes, { updateMetadata: false });
   const xmpObj = doc.catalog.lookup(PDFName.of('Metadata'));
   const hasXmpMetadata = doc.catalog.has(PDFName.of('Metadata'));
   const xmpBytes = xmpObj instanceof PDFStream ? xmpObj.sizeInBytes() : 0;
@@ -43,7 +44,31 @@ export async function inspectPdfMetadata(pdfBytes: Uint8Array): Promise<PdfMetad
   };
 }
 
-function cleanParts({ context }: PDFDocument): { notes: number; pictures: number } {
+const [FILTER, SETTINGS] = [PDFName.of('Filter'), PDFName.of('DecodeParms')];
+
+function photoIn(stream: PDFRawStream): PDFRawStream {
+  const { dict } = stream;
+  const filters = dict.lookup(FILTER);
+  const last = filters instanceof PDFArray ? filters.size() - 1 : 0;
+  if (!(filters instanceof PDFArray) || last < 1 || filters.lookup(last) !== PDFName.of('DCTDecode')) return stream;
+  const settings = dict.lookup(SETTINGS);
+  const outer = dict.clone();
+  const outerFilters = filters.clone();
+  outerFilters.remove(last);
+  outer.set(FILTER, outerFilters);
+  const photo = dict.clone();
+  photo.set(FILTER, PDFName.of('DCTDecode'));
+  photo.delete(SETTINGS);
+  const own = settings instanceof PDFArray && settings.size() > last ? settings.lookup(last) : undefined;
+  if (own instanceof PDFDict) photo.set(SETTINGS, own);
+  try {
+    return PDFRawStream.of(photo, decodePDFRawStream(PDFRawStream.of(outer, stream.contents)).decode());
+  } catch {
+    return stream;
+  }
+}
+
+export function cleanParts({ context }: PDFDocument): { notes: number; pictures: number } {
   const metadata = PDFName.of('Metadata');
   const removed = { notes: 0, pictures: 0 };
   for (const [ref, object] of context.enumerateIndirectObjects()) {
@@ -56,9 +81,10 @@ function cleanParts({ context }: PDFDocument): { notes: number; pictures: number
       removed.notes++;
     }
     if (!(object instanceof PDFRawStream) || dict.lookup(PDFName.of('Subtype')) !== PDFName.of('Image')) continue;
-    const { cleaned, removedChunks } = stripJpegMetadata(object.contents);
+    const photo = photoIn(object);
+    const { cleaned, removedChunks } = stripJpegMetadata(photo.contents);
     if (removedChunks.length === 0) continue;
-    context.assign(ref, PDFRawStream.of(dict, cleaned));
+    context.assign(ref, PDFRawStream.of(photo.dict, cleaned));
     removed.pictures++;
   }
   return removed;
@@ -71,7 +97,7 @@ export async function removePdfMetadata(pdfBytes: Uint8Array): Promise<{
   removedFields: string[];
 }> {
   const before = await inspectPdfMetadata(pdfBytes);
-  const doc = await PDFDocument.load(pdfBytes, { ignoreEncryption: true, updateMetadata: false });
+  const doc = await openPdf(pdfBytes, { updateMetadata: false });
   const removedFields: string[] = [];
 
   const isMarked = doc.catalog.has(PDFName.of('Metadata'));
