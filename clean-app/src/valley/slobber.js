@@ -114,13 +114,17 @@ export function createSlobber({ renderer, order, over }) {
   stands.colorNode = Fn(() => {
     const p = place();
     const base = layer.r;
-    const swells = noise(p.mul(vec2(8, 3)).add(7)).mul(0.6).add(noise(p.mul(vec2(19, 8))).mul(0.25)).add(0.35);
-    const thick = smoothstep(0.06, 0.95, base).mul(swells).mul(1.15).toVar();
+    const thick = float(0).toVar();
+    If(base.greaterThan(0.06), () => {
+      const swells = noise(p.mul(vec2(8, 3)).add(7)).mul(0.6).add(noise(p.mul(vec2(19, 8))).mul(0.25)).add(0.35);
+      thick.assign(smoothstep(0.06, 0.95, base).mul(swells).mul(1.15));
+    });
     const film = smoothstep(0.1, 0.35, base).toVar();
-    const foams = smoothstep(0.56, 0.72, noise(p.mul(vec2(3.1, 2.3)).add(40))).toVar();
     // Bubbles, large and small, in the thick parts
     // Most of the glass is dry or thin, and nothing of this shows there.
-    If(base.greaterThan(0.3), () => { for (const [size, k, least] of [[9, 3, 0.8], [19, 11, 0.62], [34, 23, 0.55]]) {
+    If(base.greaterThan(0.3), () => {
+      const foams = smoothstep(0.56, 0.72, noise(p.mul(vec2(3.1, 2.3)).add(40))).toVar();
+      for (const [size, k, least] of [[9, 3, 0.8], [19, 11, 0.62], [34, 23, 0.55]]) {
       const cell = p.mul(size).div(at.size).add(vec2(0, k));
       const id = floor(cell);
       const own = random(id);
@@ -135,7 +139,8 @@ export function createSlobber({ renderer, order, over }) {
     const swell = (off) => off.mul(off).oneMinus().max(0).sqrt();
     for (let i = 0; i < DROPS; i++) {
       const d = drops.element(i);
-      If(d.z.greaterThan(0), () => {
+      // A drop with its neck is less than five times as long as it is wide.
+      If(length(p.sub(d.xy)).lessThan(d.z.mul(5)), () => {
         const own = shapes.element(i);
         const q = p.sub(d.xy).div(d.z.max(0.0001)).toVar();
         const up = q.y.max(0).toVar();

@@ -3,7 +3,11 @@ import * as THREE from 'three/webgpu';
 import { attribute, cos, dot, exp, float, floor, Fn, fract, max, mix, sin, smoothstep, sRGBTransferOETF, texture, uniform, uv, vec2, vec3, vec4 } from 'three/tsl';
 
 /** How the photograph of the animals is stored, which is taken again for every picture. Eight bits a colour are enough, and a phone draws them faster. */
-export const LIVE_FILM = { samples: 4, type: THREE.UnsignedByteType, colorSpace: THREE.SRGBColorSpace };
+export const LIVE_FILM = {
+  samples: 4, type: THREE.UnsignedByteType, colorSpace: THREE.SRGBColorSpace,
+  // Only the finished picture is read. Without these, a phone writes all four samples and their depth to memory every time.
+  storeMultisampledColorBuffer: false, storeMultisampledDepthBuffer: false, resolveDepthBuffer: false
+};
 
 // The most pixels in one photograph. Larger layers are pictured at the sharpness of the page instead of twice that.
 const MOST = 14e6;
