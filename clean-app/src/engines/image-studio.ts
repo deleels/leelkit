@@ -1,5 +1,4 @@
 import exifr from 'exifr';
-import { localDayAndTime } from '../utils/local-date';
 import { exifWithOnly, isExifSegment, jpegOrientation, jpegParts, jpegSegmentWithOnly, orientationInExif } from './photo-orientation';
 import { makePngChunk } from './png-chunk';
 
@@ -360,8 +359,9 @@ export function detectImageDimensionsFromBytes(bytes: Uint8Array): {
   return { format: 'Image', width: null, height: null };
 }
 
+const dayFirst = (time: string) => time.trim().replace(/^(\d{4}):(\d{2}):(\d{2})/, '$1-$2-$3');
+
 function formatMetaValue(val: unknown): string {
-  if (val instanceof Date) return localDayAndTime(val);
   if (Array.isArray(val)) return val.slice(0, 8).map((v) => String(v)).join(', ');
   if (val instanceof Uint8Array) return `<${val.length} bytes>`;
   if (typeof val === 'object' && val !== null) return JSON.stringify(val);
@@ -376,17 +376,11 @@ export async function parseImageMetadata(
   const headerInfo = detectImageDimensionsFromBytes(bytes);
   let raw: Record<string, unknown> = {};
   try {
-    const parsed = await exifr.parse(bytes, {
-      tiff: true,
-      exif: true,
-      gps: true,
-      iptc: true,
-      xmp: true,
-      jfif: true,
-      ihdr: true
-    });
+    const parts = { tiff: true, exif: true, gps: true, iptc: true, xmp: true, jfif: true, ihdr: true };
+    const parsed = await exifr.parse(bytes, parts);
     if (parsed && typeof parsed === 'object') {
-      raw = parsed as Record<string, unknown>;
+      const asWritten = await exifr.parse(bytes, { ...parts, reviveValues: false });
+      raw = Object.fromEntries(Object.entries(parsed).map(([key, value]) => [key, value instanceof Date ? dayFirst(String(asWritten[key])) : value]));
     }
   } catch {
     raw = {};
