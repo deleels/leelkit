@@ -565,6 +565,14 @@ export async function takePictures({ renderer, studio, materials, layers, land, 
     for (const q of list) {
       const own = pieces.filter((p) => p.q === q);
       if (!own.length) continue;
+      // The page draws the sky itself. Only its net is kept.
+      if (q.layer.name === 'sky') {
+        for (const p of own) {
+          p.box = { left: 0, top: 0, x: 0, y: 0 };
+          for (const point of p.points) point.x = point.y = 0;
+        }
+        continue;
+      }
       const edge = q.layer.name === 'volcano' ? FAR : GAP / 2;
       const around = (points) => {
         const box = { l: 1e9, r: 0, t: 1e9, b: 0 };
@@ -598,10 +606,10 @@ export async function takePictures({ renderer, studio, materials, layers, land, 
         return sP ? hideStitch : hP ? nothing : hide;
       };
       // Fuzz is as long as it would be on the real thing, so far things get less.
-      const long = layer.name === 'sky' || layer.name === 'hut' ? 0 : (layer.hair ?? (layer.kind === 'plants' ? 0.02 : 0.085)) * q.pixels / Math.min(layer.distance, 42);
+      const long = layer.name === 'hut' ? 0 : (layer.hair ?? (layer.kind === 'plants' ? 0.02 : 0.085)) * q.pixels / Math.min(layer.distance, 42);
       const shoot = async () => {
         const target = album(q.width, q.height);
-        paste([...cut, ...layer.meshes], f, cut.length ? hides : null, target, { x: 0, y: 0, width: q.width, height: q.height }, { hair: long, glow: layer.name === 'sky' ? 0 : 1, dusk: layer.name === 'sky' ? 0.55 : 1 });
+        paste([...cut, ...layer.meshes], f, cut.length ? hides : null, target, { x: 0, y: 0, width: q.width, height: q.height }, { hair: long, glow: 1 });
         const seen = await pixelsOf(target);
         target.dispose();
         return seen;
