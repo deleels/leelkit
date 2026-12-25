@@ -9,6 +9,7 @@ import {
 import * as pdfjsLib from 'pdfjs-dist';
 import type { PDFDocumentProxy } from 'pdfjs-dist';
 import { resolveAssetUrl } from '../utils/assets';
+import { localDay } from '../utils/local-date';
 import { copyPageAlone, keepLayersAndFields, markHiddenLayers, removeStrayObjects, saveOnlyThesePages } from './page-copy';
 import { drawAsSeen } from './page-view';
 import { findOnPage } from './text-positions';
@@ -991,7 +992,7 @@ export async function applyHeaderFooterToPdf(
   const c = hexToRgb01(opts.color ?? '#222222');
   const marginX = clamp(opts.marginX ?? 36, 10, 160);
   const marginY = clamp(opts.marginY ?? 24, 10, 160);
-  const dateStr = opts.dateValue || new Date().toISOString().slice(0, 10);
+  const dateStr = opts.dateValue || localDay();
   const docTitle = opts.titleValue || doc.getTitle() || 'Document';
 
   const resolveTokens = (tpl: string | undefined, pageNum: number): string => {
@@ -1192,7 +1193,7 @@ export async function applyDateStampToPdf(
   const doc = await PDFDocument.load(pdfBytes, { ignoreEncryption: true });
   const font = await doc.embedFont(StandardFonts.HelveticaBold);
   const dateText = formatStampDate(
-    opts.dateValue || new Date().toISOString().slice(0, 10),
+    opts.dateValue || localDay(),
     opts.format ?? 'YYYY-MM-DD',
     opts.customDateText
   );

@@ -1,4 +1,5 @@
 import exifr from 'exifr';
+import { localDayAndTime } from '../utils/local-date';
 import { exifWithOnly, isExifSegment, jpegOrientation, jpegParts, jpegSegmentWithOnly, orientationInExif } from './photo-orientation';
 import { makePngChunk } from './png-chunk';
 
@@ -360,7 +361,7 @@ export function detectImageDimensionsFromBytes(bytes: Uint8Array): {
 }
 
 function formatMetaValue(val: unknown): string {
-  if (val instanceof Date) return val.toISOString();
+  if (val instanceof Date) return localDayAndTime(val);
   if (Array.isArray(val)) return val.slice(0, 8).map((v) => String(v)).join(', ');
   if (val instanceof Uint8Array) return `<${val.length} bytes>`;
   if (typeof val === 'object' && val !== null) return JSON.stringify(val);
