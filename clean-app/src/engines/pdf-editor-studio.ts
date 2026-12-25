@@ -11,7 +11,7 @@ import type { PDFDocumentProxy } from 'pdfjs-dist';
 import { resolveAssetUrl } from '../utils/assets';
 import { copyPageAlone, keepLayersAndFields, markHiddenLayers, removeStrayObjects, saveOnlyThesePages } from './page-copy';
 import { drawAsSeen } from './page-view';
-import { findNotesOnPage, findTextOnPage } from './text-positions';
+import { findOnPage } from './text-positions';
 
 export interface PdfJsDocumentConfig {
   workerSrc: string;
@@ -298,8 +298,8 @@ export async function findTextRedactionMatches(
     for (let pageNum = 1; pageNum <= pdfDoc.numPages; pageNum++) {
       const page = await pdfDoc.getPage(pageNum);
       const viewport = page.getViewport({ scale: 1 });
-      const caseSensitive = Boolean(opts.caseSensitive);
-      const matches = [...await findTextOnPage(page, query, caseSensitive), ...await findNotesOnPage(page, query, caseSensitive)];
+      const matches = await findOnPage(page, query, Boolean(opts.caseSensitive));
+      page.cleanup();
       for (const { text, corners } of matches) {
         const points = corners.map(({ x, y }) => viewport.convertToViewportPoint(x, y));
         const left = clamp((Math.min(...points.map(([x]) => x)) - padding) / viewport.width, 0, 1);
