@@ -2,10 +2,23 @@ import { expect, test } from '@playwright/test';
 
 for (const layout of ['wide', 'tall']) test(`every leaf of the bushes lies on its bush, ${layout}`, async ({ page }) => {
   await page.goto('/privacy/');
-  const { bushes, loose } = await page.evaluate(async (name) => {
+  const { nets, bushes, loose } = await page.evaluate(async (name) => {
     const picture = await createImageBitmap(await (await fetch(`/src/assets/valley/${name}.scenery.webp`)).blob());
-    // The bushes and some clouds lie at the bottom of the sheet.
-    const top = Math.round(picture.height * (name === 'tall' ? 0.88 : 0.87));
+    // The net of the bushes says where they lie on the sheet.
+    const { unpack } = await import(/* @vite-ignore */ '/src/valley/pack.js' as string);
+    const { scenery } = await unpack(await (await fetch(`/src/assets/valley/${name}.nets.bin`)).blob());
+    const { index: { over }, values: { uv } } = scenery;
+    const own: number[] = Array.from({ length: uv.length / 2 }, (_, i) => i);
+    const first = (i: number) => { while (own[i] !== i) i = own[i] = own[own[i]]; return i; };
+    for (let i = 0; i < over.length; i += 3) for (const k of [1, 2]) own[first(over[i + k])] = first(over[i]);
+    const nets: Record<number, { l: number; r: number; t: number; b: number }> = {};
+    for (const i of over) {
+      const net = (nets[first(i)] ??= { l: 1e9, r: 0, t: 1e9, b: 0 });
+      const [x, y] = [uv[i * 2] * picture.width, uv[i * 2 + 1] * picture.height];
+      Object.assign(net, { l: Math.min(net.l, x), r: Math.max(net.r, x), t: Math.min(net.t, y), b: Math.max(net.b, y) });
+    }
+    const boxes = Object.values(nets);
+    const top = Math.max(0, Math.floor(Math.min(...boxes.map((q) => q.t))) - 14);
     const [w, h] = [picture.width, picture.height - top];
     const pen = Object.assign(document.createElement('canvas'), { width: w, height: h }).getContext('2d')!;
     pen.drawImage(picture, 0, -top);
@@ -30,15 +43,21 @@ for (const layout of ['wide', 'tall']) test(`every leaf of the bushes lies on it
       }
       pieces.push(one);
     }
-    const large = pieces.filter((p) => p.n > 1500);
+    const full = boxes.filter((q) => {
+      let [cloth, all] = [0, 0];
+      for (let y = Math.floor(q.t) - top; y < q.b - top; y++) for (let x = Math.floor(q.l); x < q.r; x++) [cloth, all] = [cloth + Number(data[(y * w + x) * 4 + 3] > 90), all + 1];
+      return cloth > all * 0.25;
+    });
+    const large = pieces.filter((p) => p.n > 1500 && boxes.some((q) => (p.l + p.r) / 2 > q.l && (p.l + p.r) / 2 < q.r && (p.t + p.b) / 2 + top > q.t && (p.t + p.b) / 2 + top < q.b));
     // Whip stitches below a bush are sewn to the ground, so only what is beside or above it counts.
     const small = pieces.filter((p) => p.n >= 6 && p.n <= 1500).filter((p) => large.some((q) => {
       const [x, y] = [(p.l + p.r) / 2, (p.t + p.b) / 2];
       return x >= q.l - 12 && x <= q.r + 12 && y >= q.t - 14 && y <= q.t + (q.b - q.t) * 0.85;
     }));
-    return { bushes: large.length, loose: small.map((p) => [p.l, p.t + top, p.n]) };
+    return { nets: boxes.length, bushes: full.length, loose: small.map((p) => [p.l, p.t + top, p.n]) };
   }, layout);
-  expect(bushes).toBeGreaterThan(12);
+  expect(nets).toBe(layout === 'tall' ? 14 : 26);
+  expect(bushes, 'every net has its bush').toBe(nets);
   expect(loose).toEqual([]);
 });
 
