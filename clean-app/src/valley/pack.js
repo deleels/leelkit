@@ -1,14 +1,7 @@
-// The nets of the valley in one small file: lists of numbers, and whatever else fits in JSON. Numbers with a fraction
-// are counted in small steps. Places get 18 bits, which is less than a tenth of a pixel, and the rest get 15. Lists that
-// mix large and small numbers get 22. Of every number only the change since an earlier one is kept, and its bytes lie
-// sorted by weight, so they zip well.
-
 const KINDS = { Float32Array, Uint32Array, Uint16Array, Uint8Array };
 const bitsOf = (name) => (/^(foot|pin)$/.test(name) ? 22 : /^(position|uv|ball)$/.test(name) ? 18 : 15);
-/** How far back the number to compare with is. Corners have 2 to 4 numbers, and loose triangles have 9. */
 const BACK = [0, 1, 2, 3, 4, 9];
 
-/** Takes the lists out of a value and leaves their number in their place. */
 function split(value, lists, key) {
   if (ArrayBuffer.isView(value)) {
     const whole = value.every(Number.isInteger);
@@ -25,7 +18,6 @@ function split(value, lists, key) {
 const through = (bytes, stream) => new Response(new Blob(bytes).stream().pipeThrough(stream)).arrayBuffer();
 const zip = async (bytes) => new Uint8Array(await through(bytes, new CompressionStream('gzip')));
 
-/** The changes since the number `back` places earlier, with the sign in the lowest bit */
 function changes(counts, back) {
   const n = counts.length;
   const bytes = new Uint8Array(n * 4);

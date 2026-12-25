@@ -1,5 +1,3 @@
-// The renderer of three.js with only what the valley uses. THREE.WebGPURenderer also brings every kind of material and
-// light, and the WebGL half that a browser with WebGPU never runs. That half is loaded here only when it is needed.
 import Renderer from 'three/src/renderers/common/Renderer.js';
 import NodeLibrary from 'three/src/renderers/common/nodes/NodeLibrary.js';
 import WebGPUBackend from 'three/src/renderers/webgpu/WebGPUBackend.js';

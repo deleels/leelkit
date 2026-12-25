@@ -1,7 +1,9 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { CATEGORY_METAS } from '../src/tools/groups.ts';
+import { HOME_DESCRIPTION, HOME_TITLE, PAGE_TITLES } from '../src/utils/page-texts.ts';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, '..');
@@ -14,7 +16,7 @@ const BASE = (() => {
 })();
 const withBase = (p) => `${BASE}${p.replace(/^\/+/, '')}`;
 
-// Public URL of the site, base path included, for canonical, hreflang and og:image URLs.
+// Public URL of the site, base path included, for canonical and og:image URLs.
 // For example SITE_ORIGIN=https://you.github.io/leelkit. CI passes the GitHub Pages URL.
 const SITE_ORIGIN = (process.env.SITE_ORIGIN || `http://localhost:4173${BASE}`).replace(/\/+$/, '');
 
@@ -25,49 +27,10 @@ if (!fs.existsSync(path.join(distDir, 'index.html'))) {
 
 const template = fs.readFileSync(path.join(distDir, 'index.html'), 'utf8');
 const routes = JSON.parse(fs.readFileSync(path.join(rootDir, 'specs', 'routes.json'), 'utf8'));
-const extraLocales = JSON.parse(fs.readFileSync(path.join(rootDir, 'specs', 'locales.json'), 'utf8'));
-const allLocales = ['en', ...extraLocales];
 
-function loadEnglishToolMeta() {
-  const toolsDir = path.join(rootDir, 'src', 'i18n', 'tools');
-  const merged = {};
-  if (!fs.existsSync(toolsDir)) return merged;
-  for (const file of fs.readdirSync(toolsDir).sort()) {
-    if (!file.endsWith('.json')) continue;
-    const data = JSON.parse(fs.readFileSync(path.join(toolsDir, file), 'utf8'));
-    Object.assign(merged, data);
-  }
-  return merged;
-}
-
-function loadLocaleDict(locale) {
-  const p = path.join(rootDir, 'src', 'i18n', 'locales', `${locale}.json`);
-  if (!fs.existsSync(p)) return null;
-  try {
-    const dict = JSON.parse(fs.readFileSync(p, 'utf8'));
-    if (locale === 'en') {
-      return {
-        ...dict,
-        tools: {
-          ...loadEnglishToolMeta(),
-          ...dict.tools
-        }
-      };
-    }
-    return dict;
-  } catch {
-    return null;
-  }
-}
-
-const dicts = Object.fromEntries(allLocales.map((loc) => [loc, loadLocaleDict(loc)]));
-
-function titleCaseSlug(slug) {
-  return slug
-    .split('-')
-    .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
-    .join(' ');
-}
+const toolsDir = path.join(rootDir, 'src', 'tools');
+const batches = fs.readdirSync(toolsDir, { recursive: true, encoding: 'utf8' }).filter((file) => /^batch-.*\.ts$/.test(path.basename(file)));
+const modes = (await Promise.all(batches.map((file) => import(pathToFileURL(path.join(toolsDir, file)).href)))).flatMap((batch) => batch.default);
 
 function escapeHtml(str) {
   return str
@@ -77,61 +40,27 @@ function escapeHtml(str) {
     .replace(/"/g, '&quot;');
 }
 
-function getMetaForRoute(route, locale) {
-  const dict = dicts[locale] || dicts.en;
-  if (route === '/') {
-    return {
-      title: dict?.meta?.homeTitle || 'LeelKit, private PDF and image tools',
-      description:
-        dict?.meta?.homeDescription ||
-        'Compress, merge, edit and protect PDFs and images in your browser. Files are never uploaded.'
-    };
-  }
+function getMetaForRoute(route) {
+  if (route === '/') return { title: HOME_TITLE, description: HOME_DESCRIPTION };
+  const page = route.split('/').at(-2);
   if (route.startsWith('/tools/')) {
-    const slug = route.slice('/tools/'.length, -1);
-    const toolEntry = dict?.tools?.[slug] || dicts.en?.tools?.[slug];
-    const name = toolEntry?.name || titleCaseSlug(slug);
-    return {
-      title: `${name} | LeelKit`,
-      description:
-        toolEntry?.shortDesc ||
-        `Free offline ${name} running directly in your browser with LeelKit. Nothing leaves your device.`
-    };
+    const { name, shortDesc } = modes.find((mode) => mode.slug === page);
+    return { title: `${name} | LeelKit`, description: shortDesc };
   }
-  const page = route.replace(/^\/|\/$/g, '');
-  const pageKey = ['recent', 'favorites'].includes(page) ? 'saved' : page;
-  const label =
-    dict?.categories?.[pageKey]?.name ||
-    dict?.nav?.[pageKey] ||
-    dicts.en?.categories?.[pageKey]?.name ||
-    dicts.en?.nav?.[pageKey] ||
-    titleCaseSlug(pageKey);
+  const label = CATEGORY_METAS.find((category) => category.id === page)?.name ?? PAGE_TITLES[page] ?? PAGE_TITLES.saved;
   return {
     title: `${label} | LeelKit`,
     description: `${label} on LeelKit. Private tools that run in your browser.`
   };
 }
 
-function buildHreflangs(route) {
-  const links = [`<link rel="alternate" hreflang="x-default" href="${SITE_ORIGIN}${route}" />`];
-  for (const loc of allLocales) {
-    const localizedRoute = loc === 'en' ? route : `/${loc}${route}`;
-    links.push(`<link rel="alternate" hreflang="${loc}" href="${SITE_ORIGIN}${localizedRoute}" />`);
-  }
-  return links.join('\n    ');
-}
-
 const withoutLoader = (html) => html.replace(/\s*<!-- loader:[\s\S]*?<!-- \/loader -->/, '');
 
-function renderShellHtml(route, locale) {
-  const dir = 'ltr';
-  const localizedPath = locale === 'en' ? route : `/${locale}${route}`;
-  const canonicalUrl = `${SITE_ORIGIN}${localizedPath}`;
-  const { title, description } = getMetaForRoute(route, locale);
-  const hreflangs = buildHreflangs(route);
+function renderShellHtml(route) {
+  const canonicalUrl = `${SITE_ORIGIN}${route}`;
+  const { title, description } = getMetaForRoute(route);
 
   let html = route === '/' ? template : withoutLoader(template);
-  html = html.replace(/<html[^>]*>/i, `<html lang="${locale}" dir="${dir}">`);
   html = html.replace(/<title>[\s\S]*?<\/title>/i, `<title>${escapeHtml(title)}</title>`);
 
   const seoBlock = [
@@ -141,8 +70,7 @@ function renderShellHtml(route, locale) {
     `<meta property="og:title" content="${escapeHtml(title)}" />`,
     `<meta property="og:description" content="${escapeHtml(description)}" />`,
     `<meta property="og:url" content="${escapeHtml(canonicalUrl)}" />`,
-    `<meta property="og:image" content="${SITE_ORIGIN}/og.png" />`,
-    hreflangs
+    `<meta property="og:image" content="${SITE_ORIGIN}/og.png" />`
   ].join('\n    ');
 
   html = html.replace(/<meta\s+name="description"[^>]*>/gi, '');
@@ -151,16 +79,10 @@ function renderShellHtml(route, locale) {
   return html;
 }
 
-let shellCount = 0;
-for (const locale of allLocales) {
-  for (const route of routes) {
-    const localizedRoute = locale === 'en' ? route : `/${locale}${route}`;
-    const relDir = localizedRoute.replace(/^\/|\/$/g, '');
-    const outFile = relDir ? path.join(distDir, relDir, 'index.html') : path.join(distDir, 'index.html');
-    fs.mkdirSync(path.dirname(outFile), { recursive: true });
-    fs.writeFileSync(outFile, renderShellHtml(route, locale), 'utf8');
-    shellCount++;
-  }
+for (const route of routes) {
+  const outFile = path.join(distDir, route, 'index.html');
+  fs.mkdirSync(path.dirname(outFile), { recursive: true });
+  fs.writeFileSync(outFile, renderShellHtml(route), 'utf8');
 }
 
 fs.writeFileSync(path.join(distDir, '404.html'), withoutLoader(fs.readFileSync(path.join(distDir, 'index.html'), 'utf8')), 'utf8');
@@ -242,6 +164,8 @@ self.addEventListener('activate', (event) => {
   );
 });
 
+const isStatic = (pathname) => CACHEABLE_PREFIXES.some((p) => pathname.startsWith(p)) || CACHEABLE_FILES.includes(pathname);
+
 async function cacheAll(port) {
   const cache = await caches.open(CACHE_NAME);
   let done = 0;
@@ -267,6 +191,20 @@ async function cacheAll(port) {
   if (port) port.postMessage({ type: 'complete', done, failed, total: FULL_URLS.length });
 }
 
+async function cacheVisited(urls) {
+  const cache = await caches.open(CACHE_NAME);
+  await Promise.all(urls.map(async (url) => {
+    const { origin, pathname } = new URL(url);
+    if (origin !== self.location.origin || !isStatic(pathname) || (await cache.match(url, { ignoreVary: true }))) return;
+    const res = await fetch(url);
+    if (!res.ok) return;
+    const loader = pathname.includes('.worker-') ? await res.clone().text() : '';
+    await cache.put(url, res);
+    const loaded = FULL_URLS.filter((file) => file.startsWith(ASSET_PREFIX) && loader.includes(file.slice(ASSET_PREFIX.length)));
+    await cacheVisited(loaded.map((file) => self.location.origin + file));
+  }));
+}
+
 async function cacheStatus(port) {
   const cache = await caches.open(CACHE_NAME);
   const keys = await cache.keys();
@@ -280,6 +218,7 @@ self.addEventListener('message', (event) => {
   const port = event.ports && event.ports[0];
   if (!data || typeof data.type !== 'string') return;
   if (data.type === 'cache-all') event.waitUntil(cacheAll(port));
+  if (data.type === 'cache-visited') event.waitUntil(cacheVisited(data.urls));
   if (data.type === 'cache-status' && port) event.waitUntil(cacheStatus(port));
 });
 
@@ -289,10 +228,7 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
-  const isStatic =
-    CACHEABLE_PREFIXES.some((p) => url.pathname.startsWith(p)) || CACHEABLE_FILES.includes(url.pathname);
-
-  if (isStatic) {
+  if (isStatic(url.pathname)) {
     // Hashed or versioned files: serve from cache, fetch and store on a miss.
     // ignoreVary: a host that sends "Vary: Origin" would otherwise miss module scripts,
     // which the browser requests in CORS mode with an Origin header.
@@ -342,7 +278,7 @@ const bytes = (list) =>
     .filter((u) => u.startsWith('/assets/') || u.startsWith('/pdfjs/'))
     .reduce((sum, u) => sum + fs.statSync(path.join(distDir, u)).size, 0);
 console.log(
-  `[prerender] Emitted ${shellCount} HTML shells, 404.html, .nojekyll, and sw.js ` +
+  `[prerender] Emitted ${routes.length} HTML shells, 404.html, .nojekyll, and sw.js ` +
     `(core ${coreUrls.length} files, ${(bytes(coreUrls) / 1048576).toFixed(2)} MB; ` +
     `full ${fullUrls.length} files, ${(bytes(fullUrls) / 1048576).toFixed(2)} MB; cache leelkit-${buildId}; base ${BASE}).`
 );

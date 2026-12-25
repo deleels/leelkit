@@ -13,7 +13,6 @@ import {
   ImageUploadBar,
   useImageInput
 } from './combine-protect-shared';
-import { tx } from '../../i18n/ui';
 import { saveAndOffer } from '../../state/save-file';
 
 export function ImageRedactTool({
@@ -42,7 +41,7 @@ export function ImageRedactTool({
     canvas.height = rendered.height;
     const ctx = canvas.getContext('2d');
     ctx?.drawImage(rendered, 0, 0);
-    setStatusText(tx('Image Redact: {length} permanent redaction zone(s) ready for PNG export', { length: boxes.length }));
+    setStatusText(`Image Redact: ${boxes.length} permanent redaction zone(s) ready for PNG export`);
   }, [imgState.img, boxes, dragBox, setStatusText]);
 
   const toNorm = (e: React.PointerEvent<HTMLCanvasElement>) => {
@@ -107,7 +106,7 @@ export function ImageRedactTool({
         hasImage={Boolean(imgState.img)}
         dimensionsLabel={imgState.img ? `${imgState.width}×${imgState.height}` : undefined}
         onDownload={handleExportPng}
-        downloadLabel={tx('Export Redacted PNG')}
+        downloadLabel="Export Redacted PNG"
       />
 
       {!imgState.img ? (
@@ -130,7 +129,7 @@ export function ImageRedactTool({
 
           <aside className="p-4 bg-[var(--surface)] jk-surface space-y-4">
             <div className="space-y-2">
-              <div className="text-xs font-medium">{tx('Redaction Style')}</div>
+              <div className="text-xs font-medium">Redaction Style</div>
               <div className="grid grid-cols-3 gap-1.5">
                 {(['solid', 'blur', 'pixelate'] as const).map((m) => (
                   <button
@@ -140,7 +139,7 @@ export function ImageRedactTool({
                     className={` py-1.5 text-xs font-semibold cursor-pointer ${ redactMode === m ? 'bg-[var(--accent-soft)] text-[var(--accent-hover)] border-[var(--accent)]' : 'bg-[var(--bg-subtle)]' }`}
                     style={{ border: 'var(--border)', borderRadius: 'var(--radius-sm)' }}
                   >
-                    {tx(m as string)}
+                    {m}
                   </button>
                 ))}
               </div>
@@ -148,12 +147,12 @@ export function ImageRedactTool({
 
             {redactMode === 'solid' ? (
               <label className="flex items-center justify-between text-xs font-medium">
-                <span>{tx('Fill Color')}</span>
+                <span>Fill Color</span>
                 <input type="color" value={solidColor} onChange={(e) => setSolidColor(e.target.value)} />
               </label>
             ) : (
               <label className="block space-y-1 text-xs">
-                <span className="font-medium">{tx('Strength (')}{strength})</span>
+                <span className="font-medium">Strength ({strength})</span>
                 <input
                   type="range"
                   min={4}
@@ -185,19 +184,19 @@ export function ImageRedactTool({
               className="w-full py-2 text-[0.8125rem] font-medium bg-white text-[var(--ink)] jk-tactile-sm cursor-pointer"
               style={{ borderRadius: 'var(--radius-sm)' }}
             >
-              {tx('Add Sample Redaction Box')}
+              Add Sample Redaction Box
             </button>
 
             <div className="space-y-2">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-medium">
-                  {tx('Boxes (')}{boxes.length})
+                  Boxes ({boxes.length})
                 </span>
                 {boxes.length > 0 && (
                   <button
                     type="button"
-                    aria-label={tx('Clear All')}
-                    title={tx('Clear All')}
+                    aria-label="Clear All"
+                    title="Clear All"
                     onClick={() => setBoxes([])}
                     className="text-xs font-medium text-[var(--danger-text)] cursor-pointer"
                   >
@@ -217,7 +216,7 @@ export function ImageRedactTool({
                     </span>
                     <button
                       type="button"
-                      aria-label={tx('Remove box {v1}', { v1: idx + 1 })}
+                      aria-label={`Remove box ${idx + 1}`}
                       onClick={() => setBoxes((prev) => prev.filter((it) => it.id !== b.id))}
                       className="p-1 cursor-pointer"
                     >

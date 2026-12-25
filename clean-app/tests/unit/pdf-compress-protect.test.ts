@@ -4,13 +4,13 @@ import {
   PDFDocument, PDFName, PDFNumber, PDFRawStream, StandardFonts,
   concatTransformationMatrix, drawObject, popGraphicsState, pushGraphicsState
 } from 'pdf-lib';
+import { smallPdf } from '../features/compress-samples';
 import { downscale } from './helpers/pixels';
 import { undoPngPredictor } from '../../src/engines/pdf-compress/predictor';
 import { installNodeCodecs } from '../../scripts/bench/node-codecs';
 
 installNodeCodecs();
 import TOOLS from '../../src/tools/pdf/batch-compress-protect';
-import m93Locale from '../../src/i18n/tools/pdf-compress-protect.json';
 import {
   changePdfPassword,
   compressPdf,
@@ -48,8 +48,8 @@ const mockRasterizer: PageRasterizer = async (page) => {
   };
 };
 
-describe('catalog and i18n registration', () => {
-  it('registers all 6 exact pdf slugs with locale metadata', () => {
+describe('catalog registration', () => {
+  it('registers all 6 exact pdf slugs with a name and a description', () => {
     expect(TOOLS).toHaveLength(6);
     const slugs = TOOLS.map((t) => t.slug).sort();
     expect(slugs).toEqual([...EXPECTED_SLUGS].sort());
@@ -57,10 +57,8 @@ describe('catalog and i18n registration', () => {
     for (const tool of TOOLS) {
       expect(tool.category).toBe('pdf');
       expect(typeof tool.load).toBe('function');
-      const entry = (m93Locale as Record<string, { name: string; shortDesc: string }>)[tool.slug];
-      expect(entry).toBeDefined();
-      expect(entry.name.trim().length).toBeGreaterThan(2);
-      expect(entry.shortDesc.trim().length).toBeGreaterThan(10);
+      expect(tool.name.trim().length).toBeGreaterThan(2);
+      expect(tool.shortDesc.trim().length).toBeGreaterThan(10);
     }
   });
 });
@@ -253,4 +251,11 @@ describe('pdf-inspect-crypto engine', () => {
     expect(stripped.after.hasXmpMetadata).toBe(false);
     expect(stripped.after.infoEntryCount).toBe(0);
   });
+});
+
+it.each(['ebook', 'screen', 'lossless'] as const)('keeps the original when %s cannot make the file smaller', async (preset) => {
+  const original = new Uint8Array(smallPdf());
+  const result = await compressPdf(original, preset);
+  expect(result.keptOriginal).toBe(true);
+  expect(Buffer.from(result.bytes).equals(Buffer.from(original))).toBe(true);
 });

@@ -6,7 +6,6 @@ import {
   loadPdfJsDocument
 } from '../../engines/pdf-editor-studio';
 import { FileDrop } from '../../components/shell/FileDrop';
-import { tx } from '../../i18n/ui';
 
 export interface LoadedPdfState {
   bytes: Uint8Array | null;
@@ -49,7 +48,7 @@ export function usePdfInput(
       setState((prev) => ({
         ...prev,
         loading: false,
-        error: err instanceof Error ? err.message : tx('Unable to parse PDF file.')
+        error: err instanceof Error ? err.message : 'Unable to parse PDF file.'
       }));
     } finally {
       if (doc) await doc.destroy();
@@ -65,7 +64,7 @@ export function usePdfInput(
         setState((prev) => ({
           ...prev,
           loading: false,
-          error: err instanceof Error ? err.message : tx('Unable to read PDF file.')
+          error: err instanceof Error ? err.message : 'Unable to read PDF file.'
         }));
       }
     },
@@ -81,7 +80,7 @@ export function usePdfInput(
         setState((prev) => ({
           ...prev,
           loading: false,
-          error: err instanceof Error ? err.message : tx('Unable to generate sample PDF.')
+          error: err instanceof Error ? err.message : 'Unable to generate sample PDF.'
         }));
       }
     },
@@ -148,8 +147,8 @@ export function PdfUploadBar({
         />
         <button
           type="button"
-          aria-label={tx('Choose PDF')}
-          title={tx('Choose PDF')}
+          aria-label="Choose PDF"
+          title="Choose PDF"
           onClick={() => inputRef.current?.click()}
           className="inline-flex items-center gap-1.5 px-3 py-1.5 text-[0.8125rem] font-semibold bg-white text-[var(--ink)] jk-tactile-sm cursor-pointer"
           style={{ borderRadius: 'var(--radius-sm)' }}
@@ -167,7 +166,7 @@ export function PdfUploadBar({
           <div className="inline-flex items-center gap-1">
             <button
               type="button"
-              aria-label={tx('Previous page')}
+              aria-label="Previous page"
               disabled={pageIndex <= 0}
               onClick={() => onPageChange(Math.max(0, pageIndex - 1))}
               className="p-1 bg-[var(--surface)] jk-tactile-sm cursor-pointer disabled:opacity-40"
@@ -176,11 +175,11 @@ export function PdfUploadBar({
               <ChevronLeft className="w-3.5 h-3.5" />
             </button>
             <span className="jk-pill bg-[var(--bg-subtle)]" data-testid="pdf-page-indicator">
-              {tx('Page')} {pageIndex + 1} / {numPages}
+              Page {pageIndex + 1} / {numPages}
             </span>
             <button
               type="button"
-              aria-label={tx('Next page')}
+              aria-label="Next page"
               disabled={pageIndex >= numPages - 1}
               onClick={() => onPageChange(Math.min(numPages - 1, pageIndex + 1))}
               className="p-1 bg-[var(--surface)] jk-tactile-sm cursor-pointer disabled:opacity-40"
@@ -197,8 +196,8 @@ export function PdfUploadBar({
         {onDownload && (
           <button
             type="button"
-            aria-label={tx(downloadLabel)}
-            title={tx(downloadLabel)}
+            aria-label={downloadLabel}
+            title={downloadLabel}
             disabled={!hasPdf || downloadDisabled}
             onClick={onDownload}
             className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-[0.8125rem] font-semibold bg-[var(--accent)] text-white jk-tactile-sm cursor-pointer disabled:opacity-50"
@@ -223,11 +222,11 @@ export function EmptyPdfDropPrompt({
 }) {
   return (
     <FileDrop
-      title={tx('Drop a PDF here')}
-      chooseLabel={tx('Choose PDF')}
+      title="Drop a PDF here"
+      chooseLabel="Choose PDF"
       accept=".pdf,application/pdf"
       onFiles={([file]) => onPickFile(file)}
-      samples={[{ label: tx(sampleLabel), onClick: onLoadSample }]}
+      samples={[{ label: sampleLabel, onClick: onLoadSample }]}
     />
   );
 }

@@ -1,7 +1,6 @@
 import { History, Star, Trash2 } from 'lucide-react';
 import type { ToolDefinition } from '../../types/tool';
 import { Scene } from '../layout/Scene';
-import { useT } from '../../i18n';
 import { clearFavorites, clearRecents, useFavorites, useRecents } from '../../state/favorites-recents';
 import { getToolBySlug } from '../../tools/registry';
 import { ToolCard } from '../layout/ToolCard';
@@ -11,7 +10,6 @@ export interface SavedPageProps {
 }
 
 export function SavedPage({ onNavigate }: SavedPageProps) {
-  const { t } = useT();
   const favorites = useFavorites();
   const recents = useRecents();
   const toTools = (slugs: string[]) =>
@@ -20,19 +18,19 @@ export function SavedPage({ onNavigate }: SavedPageProps) {
   const lists = [
     {
       id: 'favorites',
-      title: t('pages.saved.favorites'),
+      title: 'Favorites',
       Icon: Star,
-      empty: t('pages.saved.emptyFavorites'),
-      clearLabel: t('pages.saved.clearFavorites'),
+      empty: 'Click the star on a tool to keep it here.',
+      clearLabel: 'Clear favorites',
       clear: clearFavorites,
       tools: toTools(favorites)
     },
     {
       id: 'recent',
-      title: t('pages.saved.recent'),
+      title: 'Recent',
       Icon: History,
-      empty: t('pages.saved.emptyRecent'),
-      clearLabel: t('pages.saved.clearRecent'),
+      empty: 'Tools you open show up here. The list stays in this browser.',
+      clearLabel: 'Clear recent',
       clear: clearRecents,
       tools: toTools(recents.map((entry) => entry.slug))
     }
@@ -40,7 +38,7 @@ export function SavedPage({ onNavigate }: SavedPageProps) {
 
   return (
     <>
-      <Scene name="home" title={t('pages.saved.title')} />
+      <Scene name="home" title="Your tools" />
       <div className="jk-content space-y-8">
         {lists.map((list) => (
           <section key={list.id} aria-labelledby={`saved-${list.id}`} className="space-y-2">

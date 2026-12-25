@@ -4,8 +4,7 @@ for (const layout of ['wide', 'tall']) test(`every leaf of the bushes lies on it
   await page.goto('/privacy/');
   const { nets, bushes, loose } = await page.evaluate(async (name) => {
     const picture = await createImageBitmap(await (await fetch(`/src/assets/valley/${name}.scenery.webp`)).blob());
-    // The net of the bushes says where they lie on the sheet.
-    const { unpack } = await import(/* @vite-ignore */ '/src/valley/pack.js' as string);
+    const { unpack } = await import('/src/valley/pack.js' as string);
     const { scenery } = await unpack(await (await fetch(`/src/assets/valley/${name}.nets.bin`)).blob());
     const { index: { over }, values: { uv } } = scenery;
     const own: number[] = Array.from({ length: uv.length / 2 }, (_, i) => i);
@@ -49,7 +48,6 @@ for (const layout of ['wide', 'tall']) test(`every leaf of the bushes lies on it
       return cloth > all * 0.25;
     });
     const large = pieces.filter((p) => p.n > 1500 && boxes.some((q) => (p.l + p.r) / 2 > q.l && (p.l + p.r) / 2 < q.r && (p.t + p.b) / 2 + top > q.t && (p.t + p.b) / 2 + top < q.b));
-    // Whip stitches below a bush are sewn to the ground, so only what is beside or above it counts.
     const small = pieces.filter((p) => p.n >= 6 && p.n <= 1500).filter((p) => large.some((q) => {
       const [x, y] = [(p.l + p.r) / 2, (p.t + p.b) / 2];
       return x >= q.l - 12 && x <= q.r + 12 && y >= q.t - 14 && y <= q.t + (q.b - q.t) * 0.85;
@@ -63,10 +61,9 @@ for (const layout of ['wide', 'tall']) test(`every leaf of the bushes lies on it
 
 for (const layout of ['wide', 'tall']) test(`every leaf is rooted in the cloth of its bush, and some stand out, ${layout}`, async ({ page }) => {
   await page.goto('/studio/valley/index.html');
-  await page.waitForFunction(() => (window as any).studio);
-  const leaves: { foot: number; tip: number }[] = await page.evaluate((name) => (window as any).studio.leaves(name), layout);
+  await page.waitForFunction(() => window.studio);
+  const leaves: { foot: number; tip: number }[] = await page.evaluate((name) => window.studio.leaves(name), layout);
   const standing = leaves.filter(({ tip }) => tip > 0.25);
   expect(standing.length / leaves.length).toBeGreaterThan(0.05);
-  // Below 0 is inside the bush. One that is above it by more than a twentieth of its length has come loose.
   expect(leaves.filter(({ foot }) => foot > 0.05)).toEqual([]);
 });

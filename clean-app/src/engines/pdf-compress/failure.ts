@@ -1,4 +1,4 @@
-export type FailureReason = 'locked' | 'damaged' | 'memory' | 'unreadable' | 'unknown';
+export type FailureReason = 'locked' | 'damaged' | 'memory' | 'picture' | 'unreadable' | 'unknown';
 
 export const failure = (name: string, message: string) => Object.assign(new Error(message), { name });
 
@@ -9,6 +9,7 @@ const REASONS: Record<string, FailureReason> = {
   DamagedPdfError: 'damaged',
   InvalidPDFException: 'damaged',
   RangeError: 'memory',
+  UnreadPictureError: 'picture',
   NotReadableError: 'unreadable',
   NotFoundError: 'unreadable'
 };

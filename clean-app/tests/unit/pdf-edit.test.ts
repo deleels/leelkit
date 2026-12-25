@@ -1,7 +1,6 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { PDFDocument } from 'pdf-lib';
 import TOOLS from '../../src/tools/pdf/batch-edit';
-import m94Locale from '../../src/i18n/tools/pdf-edit.json';
 import {
   applyBatesNumberingToPdf,
   applyDateStampToPdf,
@@ -15,7 +14,6 @@ import {
   formatStampDate,
   generateSamplePdfBytes,
   hexToRgb01,
-  normToPdfPoint,
   parsePageRanges,
   safeWinAnsiText,
   toRoman,
@@ -43,8 +41,8 @@ beforeAll(async () => {
   (globalThis as Record<string, unknown>).pdfjsWorker = workerMod;
 });
 
-describe('catalog and i18n registration', () => {
-  it('registers all 10 exact pdf slugs with locale metadata', () => {
+describe('catalog registration', () => {
+  it('registers all 10 exact pdf slugs with a name and a description', () => {
     expect(TOOLS).toHaveLength(10);
     const slugs = TOOLS.map((t) => t.slug).sort();
     expect(slugs).toEqual([...EXPECTED_SLUGS].sort());
@@ -52,10 +50,8 @@ describe('catalog and i18n registration', () => {
     for (const tool of TOOLS) {
       expect(tool.category).toBe('pdf');
       expect(typeof tool.load).toBe('function');
-      const entry = (m94Locale as Record<string, { name: string; shortDesc: string }>)[tool.slug];
-      expect(entry).toBeDefined();
-      expect(entry.name.trim().length).toBeGreaterThan(2);
-      expect(entry.shortDesc.trim().length).toBeGreaterThan(10);
+      expect(tool.name.trim().length).toBeGreaterThan(2);
+      expect(tool.shortDesc.trim().length).toBeGreaterThan(10);
     }
   });
 });
@@ -68,8 +64,6 @@ describe('pdf-editor-studio engine', () => {
     expect(parsePageRanges('1, 3-4', 5)).toEqual([1, 3, 4]);
     expect(hexToRgb01('#ff0000')).toEqual({ r: 1, g: 0, b: 0 });
     expect(safeWinAnsiText('“Hi” — • 🚀')).toBe('"Hi" -- * ??');
-    expect(normToPdfPoint(0.5, 0.25, 600, 800, 0)).toEqual({ x: 300, y: 600 });
-    expect(normToPdfPoint(0, 0, 600, 800, 180)).toEqual({ x: 600, y: 0 });
   });
 
   it('applies watermark, page numbers, header/footer, Bates numbers, and date stamps into readable PDFs', async () => {

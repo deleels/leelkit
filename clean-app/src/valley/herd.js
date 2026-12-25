@@ -1,10 +1,7 @@
-// Puts all pieces of the animals into a few meshes, so a photograph of them takes a few draws and not one for each piece.
-// Every point knows the number of its joint. Its place comes from there.
 import * as THREE from 'three/webgpu';
 import { attribute, uniformArray } from 'three/tsl';
 
 const NOTHING = new THREE.Matrix4().makeScale(0, 0, 0);
-/** Mixes the order, so the first part of the hairs is a thinner coat all over. Always the same way. */
 function shuffle(geometry, names, count) {
   let seed = 7;
   const order = Uint32Array.from({ length: count }, (_, i) => i);
@@ -30,14 +27,8 @@ const copyOf = (list, size) => {
   return all;
 };
 
-/**
- * @param scene       where the new meshes go
- * @param everything  the meshes of the animals. The new ones take their place in it.
- * @param materials   gives the materials for pieces that share a mesh
- * @param simple      if given, [detailed, simple]: the shape of a stitch, and the one to draw in its place
- */
 export function createHerd({ scene, everything, materials, simple = [] }) {
-  const movers = []; // the node that carries each piece
+  const movers = [];
   const numberOf = (node) => {
     const at = movers.indexOf(node);
     return at < 0 ? movers.push(node) - 1 : at;
@@ -111,16 +102,13 @@ export function createHerd({ scene, everything, materials, simple = [] }) {
   add(beads, own.bead, kinds.bead[0].mesh);
 
   for (const { mesh } of [...kinds.fabric, ...[...groups.values()].flat()]) mesh.removeFromParent();
-  for (const { mesh } of kinds.bead) mesh.visible = false; // Their places still move the beads in the shared mesh.
+  for (const { mesh } of kinds.bead) mesh.visible = false;
   everything.splice(0, everything.length, ...meshes);
   const steep = new THREE.Matrix3();
   return {
     meshes,
-    /** Draws a part of the hairs, from 0 to 1. */
     thin(share) { coat.g.instanceCount = Math.round(coat.all * share); },
-    /** Takes the shadow of the body off the lower back of a piece. `much` runs from 0 to 1. */
     free(node, much) { free.array[movers.indexOf(node)] = much; },
-    /** Takes the places of all pieces from the scene. `shown` says whether a node can be seen. */
     follow(shown) {
       movers.forEach((node, i) => {
         if (!shown(node)) return void matrices.array[i].copy(NOTHING);

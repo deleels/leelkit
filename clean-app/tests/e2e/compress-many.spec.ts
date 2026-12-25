@@ -1,3 +1,4 @@
+import fs from 'node:fs';
 import { croppedPdf, damagedPdf, lockedPdf, photoPdf, smallPdf, turnedPdf, upload, type Upload } from '../features/compress-samples';
 import { readPdf, readZip, saveWith } from '../features/files';
 import { drawImage, drawPdf, shareOf, worstDifference } from '../features/pixels';
@@ -115,6 +116,17 @@ test('a cover is large, sharp, and fills its frame for a tiny page too', async (
     expect(size.height).toBeGreaterThan(115);
     expect(size.dots).toBeGreaterThanOrEqual(size.width * 2);
   }
+});
+
+test('a damaged picture is never saved as an empty page, and the page says what to do', async ({ page }) => {
+  await choose(page, [upload('album.pdf', fs.readFileSync('tests/fixtures/compress/damaged-picture.pdf'))]);
+  await page.getByRole('radio', { name: 'Every page as one picture' }).check();
+  await button(page, 'Compress PDF').click();
+  await expect(row(page, 'album.pdf')).toContainText('A picture in this PDF is damaged');
+  await expect(button(page, 'Download PDF')).toHaveCount(0);
+  await page.getByRole('radio', { name: 'Good quality, smaller file' }).check();
+  await button(page, 'Compress again').click();
+  await expect(button(page, 'Download PDF')).toBeVisible();
 });
 
 test('works by keyboard alone and fits a small phone', async ({ page }) => {

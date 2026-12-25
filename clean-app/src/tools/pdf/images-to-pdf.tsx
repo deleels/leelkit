@@ -17,7 +17,6 @@ import {
   type BuiltPdfPreview
 } from './convert-shared';
 import { FileDrop } from '../../components/shell/FileDrop';
-import { tx } from '../../i18n/ui';
 
 
 interface QueuedImage {
@@ -75,9 +74,9 @@ export function ImagesToPdfTool({
           if (prev) revokeThumbs(prev.thumbs);
           return nextPreview;
         });
-        setStatusText(tx('Built {pageCount}-page PDF ({v2})', { pageCount: res.pageCount, v2: formatFileBytes(res.pdfBytes.byteLength) }));
+        setStatusText(`Built ${res.pageCount}-page PDF (${formatFileBytes(res.pdfBytes.byteLength)})`);
       } catch (err) {
-        setError(err instanceof Error ? err.message : tx('Failed to convert images to PDF.'));
+        setError(err instanceof Error ? err.message : 'Failed to convert images to PDF.');
       } finally {
         setBusy(false);
       }
@@ -160,7 +159,7 @@ export function ImagesToPdfTool({
         type="file"
         multiple
         accept=".png,.jpg,.jpeg,.webp,.gif,.bmp,image/*"
-        aria-label={tx('Choose image files')}
+        aria-label="Choose image files"
         className="sr-only"
         onChange={(e) => {
           const list = Array.from(e.target.files ?? []);
@@ -171,14 +170,14 @@ export function ImagesToPdfTool({
 
       {items.length === 0 && (
         <FileDrop
-          title={tx('Drop images here')}
-          chooseLabel={tx('Add Images')}
-          inputLabel={tx('Choose image files')}
+          title="Drop images here"
+          chooseLabel="Add Images"
+          inputLabel="Choose image files"
           accept=".png,.jpg,.jpeg,.webp,.gif,.bmp,image/*"
           multiple
           disabled={busy}
           onFiles={(files) => void addFiles(files)}
-          samples={[{ label: tx('Load Sample Images'), onClick: () => void loadSampleImages() }]}
+          samples={[{ label: 'Load Sample Images', onClick: () => void loadSampleImages() }]}
         />
       )}
 
@@ -186,8 +185,8 @@ export function ImagesToPdfTool({
       <div className="p-4 jk-surface flex flex-wrap items-center gap-2.5">
         <button
           type="button"
-          aria-label={tx('Add Images')}
-          title={tx('Add Images')}
+          aria-label="Add Images"
+          title="Add Images"
           onClick={() => inputRef.current?.click()}
           disabled={busy}
           className="inline-flex items-center gap-1.5 px-3 py-1.5 text-[0.8125rem] font-semibold bg-white text-[var(--ink)] jk-tactile-sm cursor-pointer"
@@ -205,7 +204,7 @@ export function ImagesToPdfTool({
             style={{ borderRadius: 'var(--radius-sm)' }}
           >
             <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>{tx('Build PDF (')}{items.length})</span>
+            <span>Build PDF ({items.length})</span>
           </button>
         )}
       </div>
@@ -215,35 +214,35 @@ export function ImagesToPdfTool({
 
       <div className="p-4 jk-surface flex flex-wrap items-end gap-3">
         <label className="space-y-1 text-xs font-medium">
-          <span className="block text-xs text-[var(--ink-muted)]">{tx('Page Size')}</span>
+          <span className="block text-xs text-[var(--ink-muted)]">Page Size</span>
           <select
             value={opts.pageSize}
             onChange={(e) => setOpts((p) => ({ ...p, pageSize: e.target.value as ImagesToPdfOptions['pageSize'] }))}
             className="jk-select"
           >
             <option value="a4">A4</option>
-            <option value="letter">{tx('US Letter')}</option>
-            <option value="fit">{tx('Fit to Image')}</option>
+            <option value="letter">US Letter</option>
+            <option value="fit">Fit to Image</option>
           </select>
         </label>
 
         <label className="space-y-1 text-xs font-medium">
-          <span className="block text-xs text-[var(--ink-muted)]">{tx('Orientation')}</span>
+          <span className="block text-xs text-[var(--ink-muted)]">Orientation</span>
           <select
             value={opts.orientation}
             onChange={(e) => setOpts((p) => ({ ...p, orientation: e.target.value as ImagesToPdfOptions['orientation'] }))}
             disabled={opts.pageSize === 'fit'}
             className="jk-select disabled:opacity-60"
           >
-            <option value="auto">{tx('Auto per Image')}</option>
-            <option value="portrait">{tx('Portrait')}</option>
-            <option value="landscape">{tx('Landscape')}</option>
+            <option value="auto">Auto per Image</option>
+            <option value="portrait">Portrait</option>
+            <option value="landscape">Landscape</option>
           </select>
         </label>
 
         <label className="space-y-1 text-xs font-medium min-w-[140px]">
           <span className="block text-xs text-[var(--ink-muted)]">
-            {tx('Margin (')}{opts.marginPt} {tx('pt)')}
+            Margin ({opts.marginPt} pt)
           </span>
           <input
             type="range"
@@ -260,7 +259,7 @@ export function ImagesToPdfTool({
       {items.length > 0 && (
         <div className="p-4 jk-surface space-y-2">
           <div className="text-xs font-semibold text-[var(--ink-muted)]">
-            {tx('Image Queue (')}{items.length})
+            Image Queue ({items.length})
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
             {items.map((it, idx) => (
@@ -275,7 +274,7 @@ export function ImagesToPdfTool({
                 <div className="flex items-center gap-1">
                   <button
                     type="button"
-                    aria-label={tx('Move {name} up', { name: it.name })}
+                    aria-label={`Move ${it.name} up`}
                     onClick={() => moveItem(idx, -1)}
                     disabled={idx === 0}
                     className="p-1 bg-white border border-[var(--line-strong)] rounded disabled:opacity-40 cursor-pointer"
@@ -284,7 +283,7 @@ export function ImagesToPdfTool({
                   </button>
                   <button
                     type="button"
-                    aria-label={tx('Move {name} down', { name: it.name })}
+                    aria-label={`Move ${it.name} down`}
                     onClick={() => moveItem(idx, 1)}
                     disabled={idx === items.length - 1}
                     className="p-1 bg-white border border-[var(--line-strong)] rounded disabled:opacity-40 cursor-pointer"
@@ -293,7 +292,7 @@ export function ImagesToPdfTool({
                   </button>
                   <button
                     type="button"
-                    aria-label={tx('Remove {name}', { name: it.name })}
+                    aria-label={`Remove ${it.name}`}
                     onClick={() => removeItem(idx)}
                     className="p-1 bg-[var(--accent-danger)] border border-[var(--line-strong)] rounded cursor-pointer"
                   >

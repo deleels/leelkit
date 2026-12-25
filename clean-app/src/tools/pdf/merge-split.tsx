@@ -32,7 +32,6 @@ import {
   type PdfOutputState
 } from './pages-shared';
 import { FileDrop } from '../../components/shell/FileDrop';
-import { tx } from '../../i18n/ui';
 import { saveFile } from '../../state/save-file';
 
 interface QueuedMergeItem {
@@ -76,9 +75,9 @@ export function PdfMergeTool({
         }
         setItems((prev) => [...prev, ...added]);
         setOutput(null);
-        setStatusText(tx('Queued {length} PDF file(s) for merging', { length: added.length }));
+        setStatusText(`Queued ${added.length} PDF file(s) for merging`);
       } catch (err) {
-        setError(err instanceof Error ? err.message : tx('Unable to load PDF file.'));
+        setError(err instanceof Error ? err.message : 'Unable to load PDF file.');
       } finally {
         setBusy(false);
       }
@@ -110,7 +109,7 @@ export function PdfMergeTool({
         { id: 'sample-b', name: 'sample-part-2.pdf', bytes: bBytes, pageCount: metaB.pageCount, pageRange: 'all' }
       ]);
       setOutput(null);
-      setStatusText(tx('Loaded 2 sample PDFs (6 pages total)'));
+      setStatusText('Loaded 2 sample PDFs (6 pages total)');
     } finally {
       setBusy(false);
     }
@@ -140,11 +139,11 @@ export function PdfMergeTool({
         fileName: 'merged-document.pdf',
         bytes: mergedBytes,
         pageCount: meta.pageCount,
-        summary: tx('Merged {length} PDF files', { length: items.length })
+        summary: `Merged ${items.length} PDF files`
       });
-      setStatusText(tx('Merged {length} PDFs into {pageCount} pages', { length: items.length, pageCount: meta.pageCount }));
+      setStatusText(`Merged ${items.length} PDFs into ${meta.pageCount} pages`);
     } catch (err) {
-      setError(err instanceof Error ? err.message : tx('Failed to merge PDFs.'));
+      setError(err instanceof Error ? err.message : 'Failed to merge PDFs.');
     } finally {
       setBusy(false);
     }
@@ -157,7 +156,7 @@ export function PdfMergeTool({
         type="file"
         multiple
         accept=".pdf,application/pdf"
-        aria-label={tx('Add PDF files to merge')}
+        aria-label="Add PDF files to merge"
         className="sr-only"
         onChange={(e) => {
           const picked = e.target.files ? Array.from(e.target.files) : [];
@@ -168,22 +167,22 @@ export function PdfMergeTool({
 
       {items.length === 0 && (
         <FileDrop
-          title={tx('Drop two or more PDFs here')}
-          chooseLabel={tx('Add PDFs')}
-          inputLabel={tx('Add PDF files to merge')}
+          title="Drop two or more PDFs here"
+          chooseLabel="Add PDFs"
+          inputLabel="Add PDF files to merge"
           accept=".pdf,application/pdf"
           multiple
           disabled={busy}
           onFiles={(files) => void appendFiles(files)}
-          samples={[{ label: tx('Load Sample PDFs'), onClick: () => void loadSamplePair() }]}
+          samples={[{ label: 'Load Sample PDFs', onClick: () => void loadSamplePair() }]}
         />
       )}
 
       {items.length > 0 && (
       <div className="p-4 jk-surface flex flex-wrap items-center gap-2.5">
         <button
-          aria-label={tx('Add PDFs')}
-          title={tx('Add PDFs')}
+          aria-label="Add PDFs"
+          title="Add PDFs"
           type="button"
           onClick={() => inputRef.current?.click()}
           disabled={busy}
@@ -202,7 +201,7 @@ export function PdfMergeTool({
             style={{ borderRadius: 'var(--radius-sm)' }}
           >
             <Combine className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>{tx('Merge')} {items.length} {tx('PDFs')}</span>
+            <span>Merge {items.length} PDFs</span>
           </button>
         )}
       </div>
@@ -222,27 +221,27 @@ export function PdfMergeTool({
               <div className="min-w-0 flex-1 basis-48">
                 <div className="text-sm font-semibold truncate">{item.name}</div>
                 <div className="text-xs text-[var(--ink-muted)]">
-                  {item.pageCount} {tx('pages ·')} {formatPdfBytes(item.bytes.byteLength)}
+                  {item.pageCount} pages · {formatPdfBytes(item.bytes.byteLength)}
                 </div>
               </div>
               <label className="flex items-center gap-1.5 text-xs">
-                <span>{tx('Pages:')}</span>
+                <span>Pages:</span>
                 <input
                   type="text"
                   value={item.pageRange}
-                  aria-label={tx('Page range for {name}', { name: item.name })}
+                  aria-label={`Page range for ${item.name}`}
                   onChange={(e) => {
                     const val = e.target.value;
                     setItems((prev) => prev.map((it) => (it.id === item.id ? { ...it, pageRange: val } : it)));
                   }}
-                  placeholder={tx('all or 1-2')}
+                  placeholder="all or 1-2"
                   className="jk-input !w-28 !py-1 !text-xs"
                 />
               </label>
               <div className="flex items-center gap-1">
                 <button
                   type="button"
-                  aria-label={tx('Move {name} up', { name: item.name })}
+                  aria-label={`Move ${item.name} up`}
                   onClick={() => moveItem(idx, -1)}
                   disabled={idx === 0}
                   className="p-1.5 bg-[var(--surface)] jk-tactile-sm cursor-pointer disabled:opacity-40"
@@ -252,7 +251,7 @@ export function PdfMergeTool({
                 </button>
                 <button
                   type="button"
-                  aria-label={tx('Move {name} down', { name: item.name })}
+                  aria-label={`Move ${item.name} down`}
                   onClick={() => moveItem(idx, 1)}
                   disabled={idx === items.length - 1}
                   className="p-1.5 bg-[var(--surface)] jk-tactile-sm cursor-pointer disabled:opacity-40"
@@ -262,7 +261,7 @@ export function PdfMergeTool({
                 </button>
                 <button
                   type="button"
-                  aria-label={tx('Remove {name}', { name: item.name })}
+                  aria-label={`Remove ${item.name}`}
                   onClick={() => setItems((prev) => prev.filter((it) => it.id !== item.id))}
                   className="p-1.5 bg-[var(--surface)] text-[var(--danger-text)] jk-tactile-sm cursor-pointer"
                   style={{ borderRadius: 'var(--radius-sm)' }}
@@ -299,7 +298,7 @@ export function PdfSplitTool({
     onClearInitialFile,
     onLoaded: (loaded) => {
       setOutputs([]);
-      setStatusText(tx('Loaded {fileName} ({pageCount} pages)', { fileName: loaded.fileName, pageCount: loaded.meta.pageCount }));
+      setStatusText(`Loaded ${loaded.fileName} (${loaded.meta.pageCount} pages)`);
     }
   });
 
@@ -315,9 +314,9 @@ export function PdfSplitTool({
         baseName: session.fileName
       });
       setOutputs(res);
-      setStatusText(tx('Split into {length} PDF file(s)', { length: res.length }));
+      setStatusText(`Split into ${res.length} PDF file(s)`);
     } catch (err) {
-      setError(err instanceof Error ? err.message : tx('Split failed.'));
+      setError(err instanceof Error ? err.message : 'Split failed.');
     } finally {
       setBusy(false);
     }
@@ -344,9 +343,9 @@ export function PdfSplitTool({
           <div className="flex flex-wrap items-center gap-2">
             {(
               [
-                ['every-n', tx('Every N Pages')],
-                ['ranges', tx('Custom Ranges')],
-                ['single', tx('Single Pages')]
+                ['every-n', 'Every N Pages'],
+                ['ranges', 'Custom Ranges'],
+                ['single', 'Single Pages']
               ] as const
             ).map(([val, label]) => (
               <button
@@ -356,13 +355,13 @@ export function PdfSplitTool({
                 className={`px-3 py-1.5 text-[0.8125rem] font-semibold jk-tactile-sm cursor-pointer ${ mode === val ? 'bg-[var(--accent-soft)] text-[var(--accent-hover)] border-[var(--accent)]' : 'bg-[var(--surface)]' }`}
                 style={{ borderRadius: 'var(--radius-sm)' }}
               >
-                {tx(label)}
+                {label}
               </button>
             ))}
 
             {mode === 'every-n' && (
               <label className="flex items-center gap-2 text-xs font-medium ms-2">
-                <span>{tx('Pages per chunk:')}</span>
+                <span>Pages per chunk:</span>
                 <input
                   type="number"
                   min={1}
@@ -376,7 +375,7 @@ export function PdfSplitTool({
 
             {mode === 'ranges' && (
               <label className="flex items-center gap-2 text-xs font-medium flex-1 min-w-[220px]">
-                <span>{tx('Ranges:')}</span>
+                <span>Ranges:</span>
                 <input
                   type="text"
                   value={rangesText}
@@ -395,7 +394,7 @@ export function PdfSplitTool({
               style={{ borderRadius: 'var(--radius-sm)' }}
             >
               <Scissors className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>{tx('Split PDF')}</span>
+              <span>Split PDF</span>
             </button>
           </div>
 
@@ -403,11 +402,11 @@ export function PdfSplitTool({
             <div data-testid="pdf-split-results" className="space-y-2.5 pt-2" style={{ borderBlockStart: 'var(--border)' }}>
               <div className="flex items-center justify-between">
                 <span className="text-xs font-semibold">
-                  {tx('Generated')} {outputs.length} {tx('PDF files')}
+                  Generated {outputs.length} PDF files
                 </span>
                 <button
-                  aria-label={tx('Download All as ZIP')}
-                  title={tx('Download All as ZIP')}
+                  aria-label="Download All as ZIP"
+                  title="Download All as ZIP"
                   type="button"
                   onClick={downloadZip}
                   className="inline-flex items-center gap-1.5 px-3 py-1.5 text-[0.8125rem] font-semibold bg-white text-[var(--ink)] jk-tactile-sm cursor-pointer"
@@ -426,7 +425,7 @@ export function PdfSplitTool({
                     <div className="min-w-0">
                       <div className="text-xs font-semibold truncate">{out.name}</div>
                       <div className="text-[11px] text-[var(--ink-muted)]">
-                        {out.pageCount} {tx('page(s) ·')} {formatPdfBytes(out.bytes.byteLength)}
+                        {out.pageCount} page(s) · {formatPdfBytes(out.bytes.byteLength)}
                       </div>
                     </div>
                     <button
@@ -434,7 +433,7 @@ export function PdfSplitTool({
                       onClick={() => saveFile(out.bytes, out.name)}
                       className="p-1.5 bg-[var(--surface)] jk-tactile-sm cursor-pointer shrink-0"
                       style={{ borderRadius: 'var(--radius-sm)' }}
-                      aria-label={tx('Download {name}', { name: out.name })}
+                      aria-label={`Download ${out.name}`}
                     >
                       <Download className="w-3.5 h-3.5" aria-hidden="true" />
                     </button>
@@ -476,7 +475,7 @@ export function PdfInterleaveTool({
       else setFileB(data);
       setOutput(null);
     } catch (err) {
-      setError(err instanceof Error ? err.message : tx('Unable to load PDF.'));
+      setError(err instanceof Error ? err.message : 'Unable to load PDF.');
     }
   }, []);
 
@@ -489,7 +488,7 @@ export function PdfInterleaveTool({
     const free = (['A', 'B'] as const).filter((slot) => !(slot === 'A' ? fileA : fileB));
     const slots = files.length > 1 || free.length === 0 ? (['A', 'B'] as const) : free;
     void Promise.all(slots.slice(0, files.length).map((slot, index) => loadSlot(slot, files[index]))).then(() => {
-      if (files.length > 2) setError(tx('This tool takes two PDFs. The first two were added.'));
+      if (files.length > 2) setError('This tool takes two PDFs. The first two were added.');
     });
   });
 
@@ -508,7 +507,7 @@ export function PdfInterleaveTool({
       setFileA({ name: 'odd-scans.pdf', bytes: aBytes, pages: mA.pageCount });
       setFileB({ name: 'even-scans-reversed.pdf', bytes: bBytes, pages: mB.pageCount });
       setOutput(null);
-      setStatusText(tx('Loaded sample A & B streams (3 + 3 pages)'));
+      setStatusText('Loaded sample A & B streams (3 + 3 pages)');
     } finally {
       setBusy(false);
     }
@@ -525,11 +524,11 @@ export function PdfInterleaveTool({
         fileName: 'interleaved-document.pdf',
         bytes,
         pageCount: meta.pageCount,
-        summary: tx('Interleaved {pages} + {pages2} pages{v3}', { pages: fileA.pages, pages2: fileB.pages, v3: reverseB ? ' (B reversed)' : '' })
+        summary: `Interleaved ${fileA.pages} + ${fileB.pages} pages${reverseB ? ' (B reversed)' : ''}`
       });
-      setStatusText(tx('Interleaved {pageCount} pages', { pageCount: meta.pageCount }));
+      setStatusText(`Interleaved ${meta.pageCount} pages`);
     } catch (err) {
-      setError(err instanceof Error ? err.message : tx('Interleave failed.'));
+      setError(err instanceof Error ? err.message : 'Interleave failed.');
     } finally {
       setBusy(false);
     }
@@ -541,7 +540,7 @@ export function PdfInterleaveTool({
         ref={refA}
         type="file"
         accept=".pdf,application/pdf"
-        aria-label={tx('Choose PDF A')}
+        aria-label="Choose PDF A"
         className="sr-only"
         onChange={(e) => {
           const f = e.target.files?.[0];
@@ -553,7 +552,7 @@ export function PdfInterleaveTool({
         ref={refB}
         type="file"
         accept=".pdf,application/pdf"
-        aria-label={tx('Choose PDF B')}
+        aria-label="Choose PDF B"
         className="sr-only"
         onChange={(e) => {
           const f = e.target.files?.[0];
@@ -571,7 +570,7 @@ export function PdfInterleaveTool({
           style={{ borderRadius: 'var(--radius-sm)' }}
         >
           <Play className="w-3.5 h-3.5" aria-hidden="true" />
-          <span>{tx('Load Sample PDFs')}</span>
+          <span>Load Sample PDFs</span>
         </button>
 
         <label className="inline-flex items-center gap-2 text-xs font-medium cursor-pointer ms-2">
@@ -581,7 +580,7 @@ export function PdfInterleaveTool({
             onChange={(e) => setReverseB(e.target.checked)}
             className="w-4 h-4 accent-[var(--accent)]"
           />
-          <span>{tx('Reverse PDF B (duplex scan order)')}</span>
+          <span>Reverse PDF B (duplex scan order)</span>
         </label>
 
         {fileA && fileB && (
@@ -593,7 +592,7 @@ export function PdfInterleaveTool({
             style={{ borderRadius: 'var(--radius-sm)' }}
           >
             <ArrowLeftRight className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>{tx('Interleave Pages')}</span>
+            <span>Interleave Pages</span>
           </button>
         )}
       </div>
@@ -606,31 +605,31 @@ export function PdfInterleaveTool({
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {[
-          { label: tx('Stream A (Odd / Front Pages)'), slot: 'A' as const, data: fileA, inputRef: refA },
-          { label: tx('Stream B (Even / Back Pages)'), slot: 'B' as const, data: fileB, inputRef: refB }
+          { label: 'Stream A (Odd / Front Pages)', slot: 'A' as const, data: fileA, inputRef: refA },
+          { label: 'Stream B (Even / Back Pages)', slot: 'B' as const, data: fileB, inputRef: refB }
         ].map((card) => (
           <div key={card.slot} className="p-4 jk-surface space-y-3">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold">{tx(card.label)}</span>
+              <span className="text-xs font-semibold">{card.label}</span>
               <button
                 type="button"
                 onClick={() => card.inputRef.current?.click()}
                 className="px-2.5 py-1 text-[0.8125rem] font-semibold bg-[var(--surface)] jk-tactile-sm cursor-pointer"
                 style={{ borderRadius: 'var(--radius-sm)' }}
               >
-                {tx('Choose PDF')} {card.slot}
+                Choose PDF {card.slot}
               </button>
             </div>
             {card.data ? (
               <div className="p-3 bg-[var(--bg-subtle)] rounded border border-[var(--line)] text-xs">
                 <div className="font-medium truncate">{card.data.name}</div>
                 <div className="text-[var(--ink-muted)]">
-                  {card.data.pages} {tx('pages ·')} {formatPdfBytes(card.data.bytes.byteLength)}
+                  {card.data.pages} pages · {formatPdfBytes(card.data.bytes.byteLength)}
                 </div>
               </div>
             ) : (
               <div className="p-4 bg-[var(--bg-subtle)] rounded text-xs text-[var(--ink-muted)] text-center">
-                {tx('No file selected yet')}
+                No file selected yet
               </div>
             )}
           </div>

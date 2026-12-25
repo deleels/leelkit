@@ -25,7 +25,6 @@ import {
 import { useToolShell } from '../../components/shell/ToolShell';
 import { EmptyPdfDropPrompt, PdfUploadBar, usePdfInput } from './compress-protect-shared';
 import { useOfferResult } from '../../state/tool-result';
-import { tx } from '../../i18n/ui';
 import { saveFile } from '../../state/save-file';
 
 interface PdfToolProps {
@@ -53,8 +52,8 @@ function CopyTextButton({ text, label = 'Copy Summary' }: { text: string; label?
   return (
     <button
       type="button"
-      aria-label={copied ? tx('Copied') : tx(label)}
-      title={copied ? tx('Copied') : tx(label)}
+      aria-label={copied ? 'Copied' : label}
+      title={copied ? 'Copied' : label}
       onClick={() => {
         void navigator.clipboard?.writeText(text).then(() => {
           setCopied(true);
@@ -75,10 +74,10 @@ function PasswordInput({ id, label, value, onChange, placeholder }: {
   const [show, setShow] = useState(false);
   return (
     <div className="space-y-1">
-      <label htmlFor={id} className="block text-xs font-medium">{tx(label)}</label>
+      <label htmlFor={id} className="block text-xs font-medium">{label}</label>
       <div className="flex gap-1.5">
         <input id={id} type={show ? 'text' : 'password'} value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} className="jk-input text-xs flex-1" />
-        <button type="button" onClick={() => setShow((s) => !s)} aria-label={show ? tx('Hide {label}', { label }) : tx('Show {label}', { label })} className="px-2.5 bg-white jk-tactile-sm cursor-pointer" style={SM}>
+        <button type="button" onClick={() => setShow((s) => !s)} aria-label={show ? `Hide ${label}` : `Show ${label}`} className="px-2.5 bg-white jk-tactile-sm cursor-pointer" style={SM}>
           {show ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
         </button>
       </div>
@@ -92,7 +91,7 @@ function PermissionGrid({ perms, onChange }: { perms: PdfPermissionsOptions; onC
       {PERM_LABELS.map(({ key, label }) => (
         <label key={key} className="flex items-center gap-2 p-2 bg-[var(--bg-subtle)] text-xs font-medium cursor-pointer select-none" style={{ border: 'var(--border)', ...SM }}>
           <input type="checkbox" checked={perms[key]} onChange={(e) => onChange({ ...perms, [key]: e.target.checked })} className="w-3.5 h-3.5 accent-[var(--accent)]" />
-          <span className="truncate">{tx(label)}</span>
+          <span className="truncate">{label}</span>
         </label>
       ))}
     </div>
@@ -107,7 +106,7 @@ function MetricRow({ items, cols = 'grid-cols-1 sm:grid-cols-3' }: {
     <div className={`grid ${cols} gap-3`}>
       {items.map((m) => (
         <div key={m.label} className="p-3 jk-surface" style={m.accent ? { backgroundColor: m.accent, color: '#111111' } : undefined}>
-          <div className="text-xs font-medium opacity-75">{tx(m.label)}</div>
+          <div className="text-xs font-medium opacity-75">{m.label}</div>
           <div className="text-sm font-semibold truncate mt-0.5">{m.value}</div>
         </div>
       ))}
@@ -122,7 +121,7 @@ function ActionRow({ busy, disabled, busyLabel, label, icon, onRun, copyText }: 
     <div className="flex flex-wrap items-center gap-2">
       <button type="button" disabled={busy || disabled} onClick={onRun} className={BTN_PRIMARY} style={SM}>
         {icon}
-        <span>{busy ? tx(busyLabel) : tx(label)}</span>
+        <span>{busy ? busyLabel : label}</span>
       </button>
       {copyText && <CopyTextButton text={copyText} />}
     </div>
@@ -165,7 +164,7 @@ function CryptoShell({
         fileName={pdf.fileName}
         sizeBytes={activeBytes?.byteLength ?? pdf.sizeBytes}
         onDownload={onDownload}
-        downloadLabel={tx(downloadLabel)}
+        downloadLabel={downloadLabel}
       />
       {pdf.error && <div role="alert" className="p-3 bg-[var(--accent-danger)] text-[var(--ink)] jk-surface text-xs font-medium">{pdf.error}</div>}
       {!activeBytes ? (
@@ -192,21 +191,21 @@ export function PdfProtectTool({ initialFile, onClearInitialFile }: PdfToolProps
   const outName = deriveName(pdf.fileName, 'protected');
 
   return (
-    <CryptoShell pdf={pdf} onDownload={outBytes ? () => saveFile(outBytes, outName) : undefined} downloadLabel={tx('Download Protected PDF')}>
+    <CryptoShell pdf={pdf} onDownload={outBytes ? () => saveFile(outBytes, outName) : undefined} downloadLabel="Download Protected PDF">
       <div className="space-y-4">
         <div className="p-4 bg-[var(--surface)] jk-surface space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <PasswordInput id="protect-user-pw" label={tx('User Open Password (Required)')} value={userPw} onChange={setUserPw} placeholder={tx('Password required to open PDF')} />
-            <PasswordInput id="protect-owner-pw" label={tx('Owner Permissions Password (Optional)')} value={ownerPw} onChange={setOwnerPw} placeholder={tx('Optional owner password')} />
+            <PasswordInput id="protect-user-pw" label="User Open Password (Required)" value={userPw} onChange={setUserPw} placeholder="Password required to open PDF" />
+            <PasswordInput id="protect-owner-pw" label="Owner Permissions Password (Optional)" value={ownerPw} onChange={setOwnerPw} placeholder="Optional owner password" />
           </div>
           <PermissionGrid perms={perms} onChange={setPerms} />
           <ActionRow
             busy={busy}
             disabled={!userPw}
-            busyLabel={tx('Encrypting...')}
-            label={tx('Encrypt & Protect PDF')}
+            busyLabel="Encrypting..."
+            label="Encrypt & Protect PDF"
             icon={<Lock className="w-3.5 h-3.5" />}
-            onRun={() => void run(() => protectPdf(pdf.bytes!, userPw, { ownerPassword: ownerPw || undefined, permissions: perms }), (res) => { setOutBytes(res); setStatusText(tx('Protected {fileName} ({v2})', { fileName: pdf.fileName, v2: formatBytes(res.byteLength) })); }, tx('Encryption failed.'))}
+            onRun={() => void run(() => protectPdf(pdf.bytes!, userPw, { ownerPassword: ownerPw || undefined, permissions: perms }), (res) => { setOutBytes(res); setStatusText(`Protected ${pdf.fileName} (${formatBytes(res.byteLength)})`); }, 'Encryption failed.')}
             copyText={outBytes ? `File: ${outName}\nEncryption: RC4 128-bit\nInput: ${formatBytes(pdf.sizeBytes)}\nOutput: ${formatBytes(outBytes.byteLength)}` : undefined}
           />
         </div>
@@ -214,10 +213,10 @@ export function PdfProtectTool({ initialFile, onClearInitialFile }: PdfToolProps
           <MetricRow
             cols="grid-cols-2 sm:grid-cols-4"
             items={[
-              { label: tx('Status'), value: tx('Encrypted (RC4-128)'), accent: 'var(--accent-success)' },
-              { label: tx('Original Size'), value: formatBytes(pdf.sizeBytes) },
-              { label: tx('Protected Size'), value: formatBytes(outBytes.byteLength) },
-              { label: tx('Permissions'), value: tx('{length} / 8 Allowed', { length: PERM_LABELS.filter((p) => perms[p.key]).length }) }
+              { label: 'Status', value: 'Encrypted (RC4-128)', accent: 'var(--accent-success)' },
+              { label: 'Original Size', value: formatBytes(pdf.sizeBytes) },
+              { label: 'Protected Size', value: formatBytes(outBytes.byteLength) },
+              { label: 'Permissions', value: `${PERM_LABELS.filter((p) => perms[p.key]).length} / 8 Allowed` }
             ]}
           />
         )}
@@ -245,13 +244,13 @@ export function PdfRestrictTool({ initialFile, onClearInitialFile }: PdfToolProp
   const allowedList = PERM_LABELS.filter((p) => perms[p.key]).map((p) => p.label);
 
   return (
-    <CryptoShell pdf={pdf} onDownload={outBytes ? () => saveFile(outBytes, outName) : undefined} downloadLabel={tx('Download Restricted PDF')}>
+    <CryptoShell pdf={pdf} onDownload={outBytes ? () => saveFile(outBytes, outName) : undefined} downloadLabel="Download Restricted PDF">
       <div className="space-y-4">
         <div className="p-4 bg-[var(--surface)] jk-surface space-y-4">
-          <PasswordInput id="restrict-owner-pw" label={tx('Owner Password (Required to Change Permissions)')} value={ownerPw} onChange={setOwnerPw} placeholder={tx('Enter owner password')} />
+          <PasswordInput id="restrict-owner-pw" label="Owner Password (Required to Change Permissions)" value={ownerPw} onChange={setOwnerPw} placeholder="Enter owner password" />
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-xs font-medium">{tx('Presets:')}</span>
-            {([['readonly', tx('Read-Only')], ['printonly', tx('Print Only')], ['formsonly', tx('Forms + Print')]] as const).map(([id, text]) => (
+            <span className="text-xs font-medium">Presets:</span>
+            {([['readonly', 'Read-Only'], ['printonly', 'Print Only'], ['formsonly', 'Forms + Print']] as const).map(([id, text]) => (
               <button key={id} type="button" onClick={() => applyPreset(id)} className="px-2.5 py-1 text-[0.8125rem] font-medium bg-white jk-tactile-sm cursor-pointer" style={SM}>{text}</button>
             ))}
           </div>
@@ -259,18 +258,18 @@ export function PdfRestrictTool({ initialFile, onClearInitialFile }: PdfToolProp
           <ActionRow
             busy={busy}
             disabled={!ownerPw}
-            busyLabel={tx('Applying...')}
-            label={tx('Apply Restrictions')}
+            busyLabel="Applying..."
+            label="Apply Restrictions"
             icon={<ShieldAlert className="w-3.5 h-3.5" />}
-            onRun={() => void run(() => restrictPdf(pdf.bytes!, ownerPw, perms), (res) => { setOutBytes(res); setStatusText(tx('Restricted permissions on {fileName}', { fileName: pdf.fileName })); }, tx('Failed to restrict PDF.'))}
+            onRun={() => void run(() => restrictPdf(pdf.bytes!, ownerPw, perms), (res) => { setOutBytes(res); setStatusText(`Restricted permissions on ${pdf.fileName}`); }, 'Failed to restrict PDF.')}
             copyText={outBytes ? `File: ${outName}\nOpen Password: None\nAllowed: ${allowedList.join(', ') || 'None'}` : undefined}
           />
         </div>
         {outBytes && (
           <MetricRow items={[
-            { label: tx('Open Access'), value: tx('No Open Password'), accent: 'var(--accent-success)' },
-            { label: tx('Allowed Actions'), value: `${allowedList.length} / 8` },
-            { label: tx('Output Size'), value: formatBytes(outBytes.byteLength) }
+            { label: 'Open Access', value: 'No Open Password', accent: 'var(--accent-success)' },
+            { label: 'Allowed Actions', value: `${allowedList.length} / 8` },
+            { label: 'Output Size', value: formatBytes(outBytes.byteLength) }
           ]} />
         )}
       </div>
@@ -291,34 +290,34 @@ export function PdfUnlockTool({ initialFile, onClearInitialFile }: PdfToolProps)
   useOfferResult(result?.bytes, outName, 'application/pdf');
 
   return (
-    <CryptoShell pdf={pdf} onEncryptedSample={() => setPassword('leelkit')} onDownload={result ? () => saveFile(result.bytes, outName) : undefined} downloadLabel={tx('Download Unlocked PDF')}>
+    <CryptoShell pdf={pdf} onEncryptedSample={() => setPassword('leelkit')} onDownload={result ? () => saveFile(result.bytes, outName) : undefined} downloadLabel="Download Unlocked PDF">
       <div className="space-y-4">
         <div className="p-4 bg-[var(--surface)] jk-surface space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-[1fr_180px] gap-3">
-            <PasswordInput id="unlock-pw" label={tx('PDF Password (Sample encrypted: leelkit)')} value={password} onChange={setPassword} placeholder={tx('User or owner password')} />
+            <PasswordInput id="unlock-pw" label="PDF Password (Sample encrypted: leelkit)" value={password} onChange={setPassword} placeholder="User or owner password" />
             <div className="space-y-1">
-              <label htmlFor="unlock-scale" className="block text-xs font-medium">{tx('Decrypt Render Scale')}</label>
+              <label htmlFor="unlock-scale" className="block text-xs font-medium">Decrypt Render Scale</label>
               <select id="unlock-scale" value={scale} onChange={(e) => setScale(Number(e.target.value))} className="jk-select w-full">
-                <option value={1}>{tx('1x (Fast / 72 DPI)')}</option>
-                <option value={1.5}>{tx('1.5x (Balanced)')}</option>
-                <option value={2}>{tx('2x (Sharp / 144 DPI)')}</option>
+                <option value={1}>1x (Fast / 72 DPI)</option>
+                <option value={1.5}>1.5x (Balanced)</option>
+                <option value={2}>2x (Sharp / 144 DPI)</option>
               </select>
             </div>
           </div>
           <ActionRow
             busy={busy}
-            busyLabel={tx('Unlocking...')}
-            label={tx('Unlock PDF')}
+            busyLabel="Unlocking..."
+            label="Unlock PDF"
             icon={<Unlock className="w-3.5 h-3.5" />}
-            onRun={() => void run(() => unlockPdf(pdf.bytes!, password, { scale }), (res) => { setResult(res); setStatusText(tx('Unlocked {fileName} ({pageCount} pages)', { fileName: pdf.fileName, pageCount: res.pageCount })); }, tx('Unable to unlock PDF.'))}
+            onRun={() => void run(() => unlockPdf(pdf.bytes!, password, { scale }), (res) => { setResult(res); setStatusText(`Unlocked ${pdf.fileName} (${res.pageCount} pages)`); }, 'Unable to unlock PDF.')}
             copyText={result ? `File: ${outName}\nWas Encrypted: ${result.wasEncrypted}\nPages: ${result.pageCount}\nOutput: ${formatBytes(result.bytes.byteLength)}` : undefined}
           />
         </div>
         {result && (
           <MetricRow items={[
-            { label: tx('Encryption State'), value: result.wasEncrypted ? tx('Decrypted & Unlocked') : tx('Already Unencrypted'), accent: 'var(--accent-success)' },
-            { label: tx('Pages'), value: String(result.pageCount) },
-            { label: tx('Unlocked Size'), value: formatBytes(result.bytes.byteLength) }
+            { label: 'Encryption State', value: result.wasEncrypted ? 'Decrypted & Unlocked' : 'Already Unencrypted', accent: 'var(--accent-success)' },
+            { label: 'Pages', value: String(result.pageCount) },
+            { label: 'Unlocked Size', value: formatBytes(result.bytes.byteLength) }
           ]} />
         )}
       </div>
@@ -340,30 +339,30 @@ export function PdfChangePasswordTool({ initialFile, onClearInitialFile }: PdfTo
   const outName = deriveName(pdf.fileName, 'reprotected');
 
   return (
-    <CryptoShell pdf={pdf} onEncryptedSample={() => setOldPw('leelkit')} onDownload={result ? () => saveFile(result.bytes, outName) : undefined} downloadLabel={tx('Download Re-encrypted PDF')}>
+    <CryptoShell pdf={pdf} onEncryptedSample={() => setOldPw('leelkit')} onDownload={result ? () => saveFile(result.bytes, outName) : undefined} downloadLabel="Download Re-encrypted PDF">
       <div className="space-y-4">
         <div className="p-4 bg-[var(--surface)] jk-surface space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <PasswordInput id="chg-old-pw" label={tx('Current Password')} value={oldPw} onChange={setOldPw} placeholder={tx('User or owner password')} />
-            <PasswordInput id="chg-new-user" label={tx('New User Password')} value={newUserPw} onChange={setNewUserPw} placeholder={tx('New open password')} />
-            <PasswordInput id="chg-new-owner" label={tx('New Owner Password')} value={newOwnerPw} onChange={setNewOwnerPw} placeholder={tx('Optional')} />
+            <PasswordInput id="chg-old-pw" label="Current Password" value={oldPw} onChange={setOldPw} placeholder="User or owner password" />
+            <PasswordInput id="chg-new-user" label="New User Password" value={newUserPw} onChange={setNewUserPw} placeholder="New open password" />
+            <PasswordInput id="chg-new-owner" label="New Owner Password" value={newOwnerPw} onChange={setNewOwnerPw} placeholder="Optional" />
           </div>
           <PermissionGrid perms={perms} onChange={setPerms} />
           <ActionRow
             busy={busy}
             disabled={!newUserPw}
-            busyLabel={tx('Re-encrypting...')}
-            label={tx('Change Password')}
+            busyLabel="Re-encrypting..."
+            label="Change Password"
             icon={<KeyRound className="w-3.5 h-3.5" />}
-            onRun={() => void run(() => changePdfPassword(pdf.bytes!, { oldPassword: oldPw, newUserPassword: newUserPw, newOwnerPassword: newOwnerPw || undefined, permissions: perms }), (res) => { setResult(res); setStatusText(tx('Updated password on {fileName} ({pageCount} pages)', { fileName: pdf.fileName, pageCount: res.pageCount })); }, tx('Failed to change password.'))}
+            onRun={() => void run(() => changePdfPassword(pdf.bytes!, { oldPassword: oldPw, newUserPassword: newUserPw, newOwnerPassword: newOwnerPw || undefined, permissions: perms }), (res) => { setResult(res); setStatusText(`Updated password on ${pdf.fileName} (${res.pageCount} pages)`); }, 'Failed to change password.')}
             copyText={result ? `File: ${outName}\nPages: ${result.pageCount}\nWas Encrypted: ${result.wasEncrypted}\nOutput: ${formatBytes(result.bytes.byteLength)}` : undefined}
           />
         </div>
         {result && (
           <MetricRow items={[
-            { label: tx('Status'), value: tx('Password Updated'), accent: 'var(--accent-success)' },
-            { label: tx('Pages'), value: String(result.pageCount) },
-            { label: tx('Output Size'), value: formatBytes(result.bytes.byteLength) }
+            { label: 'Status', value: 'Password Updated', accent: 'var(--accent-success)' },
+            { label: 'Pages', value: String(result.pageCount) },
+            { label: 'Output Size', value: formatBytes(result.bytes.byteLength) }
           ]} />
         )}
       </div>
@@ -384,8 +383,8 @@ export function PdfRemoveMetadataTool({ initialFile, onClearInitialFile }: PdfTo
     if (!inputBytes) { setCurrentMeta(null); return; }
     let replaced = false;
     void inspectPdfMetadata(inputBytes)
-      .then((snap) => { if (replaced) return; setCurrentMeta(snap); setStatusText(tx('Inspected metadata ({infoEntryCount} Info fields)', { infoEntryCount: snap.infoEntryCount })); })
-      .catch((err) => { if (!replaced) setError(err instanceof Error ? err.message : tx('Failed to inspect metadata.')); });
+      .then((snap) => { if (replaced) return; setCurrentMeta(snap); setStatusText(`Inspected metadata (${snap.infoEntryCount} Info fields)`); })
+      .catch((err) => { if (!replaced) setError(err instanceof Error ? err.message : 'Failed to inspect metadata.'); });
     return () => { replaced = true; };
   }, [inputBytes, setError, setStatusText]);
 
@@ -394,32 +393,32 @@ export function PdfRemoveMetadataTool({ initialFile, onClearInitialFile }: PdfTo
   const displayMeta = cleanResult ? cleanResult.after : currentMeta;
 
   return (
-    <CryptoShell pdf={pdf} sampleVariant="metadata" onDownload={cleanResult ? () => saveFile(cleanResult.bytes, outName) : undefined} downloadLabel={tx('Download Cleaned PDF')}>
+    <CryptoShell pdf={pdf} sampleVariant="metadata" onDownload={cleanResult ? () => saveFile(cleanResult.bytes, outName) : undefined} downloadLabel="Download Cleaned PDF">
       <div className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2 p-4 bg-[var(--surface)] jk-surface">
           <ActionRow
             busy={busy}
-            busyLabel={tx('Stripping...')}
-            label={tx('Remove All Metadata')}
+            busyLabel="Stripping..."
+            label="Remove All Metadata"
             icon={<Eraser className="w-3.5 h-3.5" />}
-            onRun={() => void run(() => removePdfMetadata(pdf.bytes!), (res) => { setCleanResult(res); setCurrentMeta(res.after); setStatusText(tx('Removed {length} metadata field(s)', { length: res.removedFields.length })); }, tx('Failed to strip metadata.'))}
+            onRun={() => void run(() => removePdfMetadata(pdf.bytes!), (res) => { setCleanResult(res); setCurrentMeta(res.after); setStatusText(`Removed ${res.removedFields.length} metadata field(s)`); }, 'Failed to strip metadata.')}
             copyText={cleanResult ? JSON.stringify({ removedFields: cleanResult.removedFields, before: cleanResult.before, after: cleanResult.after }, null, 2) : undefined}
           />
-          {cleanResult && <span className="jk-pill jk-pill-mint">{tx('Stripped')} {cleanResult.removedFields.length} {tx('field(s) ·')} {formatBytes(cleanResult.bytes.byteLength)}</span>}
+          {cleanResult && <span className="jk-pill jk-pill-mint">Stripped {cleanResult.removedFields.length} field(s) · {formatBytes(cleanResult.bytes.byteLength)}</span>}
         </div>
         {displayMeta && (
           <MetricRow
             cols="grid-cols-1 sm:grid-cols-2 lg:grid-cols-3"
             items={[
-              { label: tx('Title'), value: displayMeta.title || tx('(Empty)') },
-              { label: tx('Author'), value: displayMeta.author || tx('(Empty)') },
-              { label: tx('Subject'), value: displayMeta.subject || tx('(Empty)') },
-              { label: tx('Keywords'), value: displayMeta.keywords || tx('(Empty)') },
-              { label: tx('Creator'), value: displayMeta.creator || tx('(Empty)') },
-              { label: tx('Producer'), value: displayMeta.producer || tx('(Empty)') },
-              { label: tx('Created'), value: displayMeta.creationDate || tx('(Empty)') },
-              { label: tx('Modified'), value: displayMeta.modificationDate || tx('(Empty)') },
-              { label: tx('XMP Stream'), value: displayMeta.hasXmpMetadata ? `${displayMeta.xmpBytes} B` : tx('None') }
+              { label: 'Title', value: displayMeta.title || '(Empty)' },
+              { label: 'Author', value: displayMeta.author || '(Empty)' },
+              { label: 'Subject', value: displayMeta.subject || '(Empty)' },
+              { label: 'Keywords', value: displayMeta.keywords || '(Empty)' },
+              { label: 'Creator', value: displayMeta.creator || '(Empty)' },
+              { label: 'Producer', value: displayMeta.producer || '(Empty)' },
+              { label: 'Created', value: displayMeta.creationDate || '(Empty)' },
+              { label: 'Modified', value: displayMeta.modificationDate || '(Empty)' },
+              { label: 'XMP Stream', value: displayMeta.hasXmpMetadata ? `${displayMeta.xmpBytes} B` : 'None' }
             ]}
           />
         )}

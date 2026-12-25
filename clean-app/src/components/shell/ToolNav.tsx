@@ -1,9 +1,8 @@
 import { useEffect, useRef, type KeyboardEvent } from 'react';
 import type { ToolDefinition } from '../../types/tool';
-import { getSectionName, useT } from '../../i18n';
 import { modeOf } from '../../tools/groups';
-import { prefetchTool } from '../../tools/registry';
-import { buildRoutePath, withBasePath } from '../../utils/router';
+import { modeName, prefetchTool } from '../../tools/registry';
+import { withBasePath } from '../../utils/router';
 
 interface NavLinksProps {
   label: string;
@@ -14,7 +13,6 @@ interface NavLinksProps {
 }
 
 function NavLinks({ label, items, className, linkClassName, onNavigate }: NavLinksProps) {
-  const { locale } = useT();
   const listRef = useRef<HTMLUListElement>(null);
   const activeIndex = items.findIndex((item) => item.active);
 
@@ -50,7 +48,7 @@ function NavLinks({ label, items, className, linkClassName, onNavigate }: NavLin
         {items.map(({ slug, name, active }) => (
           <li key={slug} className="shrink-0">
             <a
-              href={withBasePath(buildRoutePath(`/tools/${slug}/`, locale))}
+              href={withBasePath(`/tools/${slug}/`)}
               aria-current={active ? 'page' : undefined}
               onMouseEnter={() => prefetchTool(slug)}
               onClick={(event) => {
@@ -78,23 +76,22 @@ export interface ToolNavProps {
 }
 
 export function ToolNav({ tool, activeMode, onNavigate }: ToolNavProps) {
-  const { t, modeMeta, toolMeta, locale } = useT();
   const sections = Object.entries(tool.sections ?? {});
   const listedMode = modeOf(activeMode);
   const current = sections.find(([, modes]) => modes.includes(listedMode)) ?? sections[0];
   if (!current) return null;
-  const [currentId, modes] = current;
+  const [currentName, modes] = current;
   if (sections.length < 2 && modes.length < 2) return null;
 
   return (
     <div className="mb-5 space-y-3.5">
       {sections.length > 1 && (
         <NavLinks
-          label={toolMeta(tool.slug).name}
-          items={sections.map(([id, [first]]) => ({
+          label={tool.name}
+          items={sections.map(([name, [first]]) => ({
             slug: first,
-            name: getSectionName(tool.slug, id, locale),
-            active: id === currentId
+            name,
+            active: name === currentName
           }))}
           className="jk-tabs"
           linkClassName="jk-tab"
@@ -103,26 +100,26 @@ export function ToolNav({ tool, activeMode, onNavigate }: ToolNavProps) {
       )}
       {modes.length > MAX_MODE_BUTTONS ? (
         <label className="block text-[0.8125rem] font-medium">
-          <span className="sr-only">{t('toolShell.optionLabel')}</span>
+          <span className="sr-only">Mode</span>
           <select
-            title={t('toolShell.optionLabel')}
+            title="Mode"
             value={listedMode}
             onChange={(event) => onNavigate(`/tools/${event.target.value}/`)}
             className="jk-select min-w-0 max-w-full"
           >
             {modes.map((slug) => (
               <option key={slug} value={slug}>
-                {modeMeta(slug).name}
+                {modeName(slug)}
               </option>
             ))}
           </select>
         </label>
       ) : modes.length > 1 ? (
         <NavLinks
-          label={t('toolShell.optionLabel')}
+          label="Mode"
           items={modes.map((slug) => ({
             slug,
-            name: modeMeta(slug).name,
+            name: modeName(slug),
             active: slug === listedMode
           }))}
           className="flex gap-2 overflow-x-auto sm:flex-wrap"

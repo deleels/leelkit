@@ -16,7 +16,6 @@ import { useToolShell } from '../../components/shell/ToolShell';
 import { usePageFiles } from '../../state/page-files';
 import { saveFile } from '../../state/save-file';
 import { useOfferResult } from '../../state/tool-result';
-import { tx } from '../../i18n/ui';
 import { CompressQueue, needsWork, type CompressSettings, type FinishedFile, type QueuedFile, type Step } from './compress-queue';
 
 const CHOICES: ReadonlyArray<readonly [CompressPreset, string, string]> = [
@@ -31,25 +30,26 @@ const REASONS: Record<NonNullable<QueuedFile['reason']>, string> = {
   damaged: 'This PDF is damaged and cannot be opened. Try to download or export it again.',
   memory: 'This PDF needs more memory than the browser can give. Close other tabs or use a computer with more memory.',
   unreadable: 'The browser can no longer read this file. It was moved, changed or deleted. Add it again.',
+  picture: 'A picture in this PDF is damaged and cannot be drawn, so nothing was saved. Pick another choice above. The others leave the picture as it is.',
   'not-pdf': 'This file is not a PDF.',
   unknown: 'Something in this PDF cannot be read, so it was not made smaller.'
 };
 
-const STAGES: Record<string, readonly [from: number, to: number, text: string]> = {
+const STAGES: Record<string, readonly [from: number, to: number, text: string, counted?: boolean]> = {
   reading: [0, 5, 'Opening the file'],
-  scans: [5, 20, 'Making pictures smaller, {done} of {total}'],
-  images: [20, 80, 'Making pictures smaller, {done} of {total}'],
+  scans: [5, 20, 'Making pictures smaller', true],
+  images: [20, 80, 'Making pictures smaller', true],
   fonts: [80, 83, 'Packing the text'],
   content: [83, 90, 'Packing the text'],
   writing: [90, 99, 'Writing the new file'],
-  pages: [5, 99, 'Turning pages into pictures, {done} of {total}']
+  pages: [5, 99, 'Turning pages into pictures', true]
 };
 
 function stepView(step?: Step): { percent: number; text: string } {
-  const [from, to, text] = STAGES[step ? step.stage ?? 'pages' : 'reading'];
+  const [from, to, text, counted] = STAGES[step ? step.stage ?? 'pages' : 'reading'];
   const { done, total } = step ?? { done: 0, total: 1 };
   const percent = Math.round(from + (to - from) * (total > 0 ? Math.min(1, done / total) : 0));
-  return { percent, text: text.includes('{done}') && total < 2 ? tx(text.split(',')[0]) : tx(text, { done, total }) };
+  return { percent, text: counted && total > 1 ? `${text}, ${done} of ${total}` : text };
 }
 
 const COVER = { width: 92, height: 120 };
@@ -68,16 +68,16 @@ const makeQueue = () => new CompressQueue({
 
 function resultNotes(result: FinishedFile, before: number, settings?: CompressSettings): string[] {
   const { imagesFound = 0, imagesRecompressed = 0, imagesAtTarget = 0, keptOriginal, pageCount, blob } = result;
-  const notes = [pageCount === 1 ? tx('1 page.') : tx('{pageCount} pages.', { pageCount })];
+  const notes = [pageCount === 1 ? '1 page.' : `${pageCount} pages.`];
   if (keptOriginal) {
-    notes.push(tx('It cannot get smaller with this choice, so your original file is kept.'));
-    if (settings?.removeHiddenNote) notes.push(tx('Its hidden note is still inside.'));
+    notes.push('It cannot get smaller with this choice, so your original file is kept.');
+    if (settings?.removeHiddenNote) notes.push('Its hidden note is still inside.');
   } else if (imagesRecompressed > 0) {
-    notes.push(tx('{imagesRecompressed} of {imagesFound} pictures made smaller.', { imagesRecompressed, imagesFound }));
+    notes.push(`${imagesRecompressed} of ${imagesFound} pictures made smaller.`);
   }
   if (imagesFound > 0 && imagesAtTarget / imagesFound >= 0.5 && blob.size > before * 0.75) {
-    if (settings?.preset === 'ebook') notes.push(tx('Most pictures were small already. "Smallest file" can save more.'));
-    if (settings?.preset === 'screen') notes.push(tx('Most pictures were small already. A lower setting in More options can save more.'));
+    if (settings?.preset === 'ebook') notes.push('Most pictures were small already. "Smallest file" can save more.');
+    if (settings?.preset === 'screen') notes.push('Most pictures were small already. A lower setting in More options can save more.');
   }
   return notes;
 }
@@ -87,7 +87,7 @@ function Cover({ item }: { item: QueuedFile }) {
   return (
     <div className="jk-cover">
       {item.cover
-        ? <img src={item.cover} alt={tx('First page of {name}', { name: item.file.name })} />
+        ? <img src={item.cover} alt={`First page of ${item.file.name}`} />
         : <Icon className="w-6 h-6" strokeWidth={1.5} aria-hidden="true" />}
     </div>
   );
@@ -101,10 +101,10 @@ function FileRow({ item, alone, onRemove }: { item: QueuedFile; alone: boolean; 
       <Cover item={item} />
       <div className="min-w-0 space-y-1">
         <p className="font-semibold break-words">{file.name}</p>
-        {state !== 'done' && <p className="text-[0.8125rem] text-[var(--ink-muted)]">{formatBytes(file.size)}{state === 'waiting' && `, ${tx('waiting')}`}</p>}
+        {state !== 'done' && <p className="text-[0.8125rem] text-[var(--ink-muted)]">{formatBytes(file.size)}{state === 'waiting' && ', waiting'}</p>}
         {state === 'working' && (
           <>
-            <div role="progressbar" aria-label={tx('Progress of {name}', { name: file.name })} aria-valuemin={0} aria-valuemax={100} aria-valuenow={step.percent} aria-valuetext={step.text} className="jk-progress">
+            <div role="progressbar" aria-label={`Progress of ${file.name}`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={step.percent} aria-valuetext={step.text} className="jk-progress">
               <span style={{ width: `${step.percent}%` }} />
             </div>
             <p className="text-[0.8125rem]">{step.text}</p>
@@ -114,22 +114,22 @@ function FileRow({ item, alone, onRemove }: { item: QueuedFile; alone: boolean; 
           <>
             <p className="text-[0.8125rem] flex flex-wrap items-center gap-x-2 gap-y-1">
               {result.keptOriginal
-                ? <span className="jk-pill">{tx('Original kept')}</span>
+                ? <span className="jk-pill">Original kept</span>
                 : <span className="jk-pill jk-pill-mint">{savedLabel(file.size, result.blob.size)}</span>}
-              <span>{result.keptOriginal ? formatBytes(file.size) : tx('{before} before, {after} now', { before: formatBytes(file.size), after: formatBytes(result.blob.size) })}</span>
+              <span>{result.keptOriginal ? formatBytes(file.size) : `${formatBytes(file.size)} before, ${formatBytes(result.blob.size)} now`}</span>
             </p>
             <p className="text-[0.8125rem] text-[var(--ink-muted)]">{resultNotes(result, file.size, settings).join(' ')}</p>
           </>
         )}
-        {reason && <p className="text-[0.8125rem] text-[var(--danger-text)]"><strong>{tx('Not done.')}</strong> {tx(REASONS[reason])}</p>}
+        {reason && <p className="text-[0.8125rem] text-[var(--danger-text)]"><strong>Not done.</strong> {REASONS[reason]}</p>}
       </div>
       <div className="flex flex-col sm:flex-row items-start gap-1.5">
         {result && !alone && (
-          <button type="button" aria-label={tx('Download {name}', { name: result.name })} title={tx('Download PDF')} onClick={() => saveFile(result.blob, result.name, 'application/pdf')} className="jk-row-button">
+          <button type="button" aria-label={`Download ${result.name}`} title="Download PDF" onClick={() => saveFile(result.blob, result.name, 'application/pdf')} className="jk-row-button">
             <Download className="w-4 h-4" aria-hidden="true" />
           </button>
         )}
-        <button type="button" data-remove aria-label={tx('Remove {name}', { name: file.name })} title={tx('Remove from the list')} onClick={onRemove} className="jk-row-button">
+        <button type="button" data-remove aria-label={`Remove ${file.name}`} title="Remove from the list" onClick={onRemove} className="jk-row-button">
           <X className="w-4 h-4" aria-hidden="true" />
         </button>
       </div>
@@ -172,46 +172,46 @@ function QualityPanel({ quality, disabled }: { quality: ReturnType<typeof useQua
   const { preset, choose, dpi, setDpi, detail, setDetail, removeHiddenNote, setRemoveHiddenNote } = quality;
   return (
     <fieldset disabled={disabled} className="space-y-3 min-w-0">
-      <legend className="sr-only">{tx('Quality')}</legend>
+      <legend className="sr-only">Quality</legend>
       <div className="grid sm:grid-cols-2 gap-2">
         {CHOICES.map(([id, label, hint]) => (
           <label key={id} className="jk-option">
-            <input type="radio" name="compress-quality" checked={preset === id} onChange={() => choose(id)} aria-label={tx(label)} aria-describedby={`quality-${id}`} />
+            <input type="radio" name="compress-quality" checked={preset === id} onChange={() => choose(id)} aria-label={label} aria-describedby={`quality-${id}`} />
             <span>
-              <span className="block font-semibold">{tx(label)}</span>
-              <span id={`quality-${id}`} className="block text-[0.8125rem] text-[var(--ink-muted)]">{tx(hint)}</span>
+              <span className="block font-semibold">{label}</span>
+              <span id={`quality-${id}`} className="block text-[0.8125rem] text-[var(--ink-muted)]">{hint}</span>
             </span>
           </label>
         ))}
       </div>
       <details>
-        <summary className="w-fit text-[0.8125rem] font-semibold cursor-pointer">{tx('More options')}</summary>
+        <summary className="w-fit text-[0.8125rem] font-semibold cursor-pointer">More options</summary>
         <div className="grid sm:grid-cols-2 gap-x-8 gap-y-4 pt-3">
           {preset !== 'lossless' && (
             <>
               <Slider
-                label={tx('Picture sharpness')}
-                value={tx('{dpi} dots per inch (DPI)', { dpi })}
-                hint={tx('Fewer dots make a smaller file. 300 suits printing, 100 suits a screen.')}
+                label="Picture sharpness"
+                value={`${dpi} dots per inch (DPI)`}
+                hint="Fewer dots make a smaller file. 300 suits printing, 100 suits a screen."
                 min={48} max={300} step={6} now={dpi} onChange={setDpi}
               />
               <Slider
-                label={tx('Picture detail (JPEG quality)')}
-                value={detail === null ? tx('Automatic') : `${Math.round(detail * 100)}%`}
+                label="Picture detail (JPEG quality)"
+                value={detail === null ? 'Automatic' : `${Math.round(detail * 100)}%`}
                 action={detail !== null && preset !== 'flatten' && (
-                  <button type="button" onClick={() => setDetail(null)} className="ms-2 underline cursor-pointer">{tx('Set to automatic')}</button>
+                  <button type="button" onClick={() => setDetail(null)} className="ms-2 underline cursor-pointer">Set to automatic</button>
                 )}
-                hint={preset === 'flatten' ? tx('Less detail makes a smaller file.') : tx('Automatic picks a value for each picture. Less detail makes a smaller file.')}
+                hint={preset === 'flatten' ? 'Less detail makes a smaller file.' : 'Automatic picks a value for each picture. Less detail makes a smaller file.'}
                 min={0.1} max={0.95} step={0.05} now={detail ?? COMPRESS_PRESET_DEFAULTS[preset].jpegQuality} onChange={setDetail}
               />
             </>
           )}
           {preset !== 'flatten' && (
             <label className="flex items-start gap-2 text-[0.8125rem] cursor-pointer">
-              <input type="checkbox" checked={removeHiddenNote} onChange={(e) => setRemoveHiddenNote(e.target.checked)} aria-label={tx('Remove the hidden note (XMP metadata)')} aria-describedby="hidden-note" className="mt-0.5 w-4 h-4" />
+              <input type="checkbox" checked={removeHiddenNote} onChange={(e) => setRemoveHiddenNote(e.target.checked)} aria-label="Remove the hidden note (XMP metadata)" aria-describedby="hidden-note" className="mt-0.5 w-4 h-4" />
               <span>
-                <span className="block font-medium">{tx('Remove the hidden note (XMP metadata)')}</span>
-                <span id="hidden-note" className="block text-[var(--ink-muted)]">{tx('Some programs store the author, title and dates in it. Other hidden details stay. Remove PDF Metadata takes out more.')}</span>
+                <span className="block font-medium">Remove the hidden note (XMP metadata)</span>
+                <span id="hidden-note" className="block text-[var(--ink-muted)]">Some programs store the author, title and dates in it. Other hidden details stay. Remove PDF Metadata takes out more.</span>
               </span>
             </label>
           )}
@@ -239,26 +239,26 @@ function Results({ files, running }: { files: readonly QueuedFile[]; running: bo
     }
   };
   return (
-    <section aria-label={tx('Result')} data-testid="compress-result">
+    <section aria-label="Result" data-testid="compress-result">
       <SizeChart before={before} after={after} />
       <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
         {alone ? (
           <button type="button" data-download onClick={() => saveFile(alone.blob, alone.name, 'application/pdf')} className="jk-btn-ink">
-            <Download className="w-4 h-4" aria-hidden="true" />{tx('Download PDF')}
+            <Download className="w-4 h-4" aria-hidden="true" />Download PDF
           </button>
         ) : (
           <button type="button" data-download disabled={running || zip === 'busy'} onClick={() => void downloadAll()} className="jk-btn-ink">
-            <Download className="w-4 h-4" aria-hidden="true" />{zip === 'busy' ? tx('Making the ZIP...') : tx('Download all (ZIP)')}
+            <Download className="w-4 h-4" aria-hidden="true" />{zip === 'busy' ? 'Making the ZIP...' : 'Download all (ZIP)'}
           </button>
         )}
         {!alone && (
           <p className="text-sm" data-testid="compress-total">
-            {tx('{done} of {total} PDFs done, {saved} saved.', { done: done.length, total: files.length, saved: formatBytes(before - after) })}
-            {failed > 0 && ` ${tx('{failed} could not be done.', { failed })}`}
+            {done.length} of {files.length} PDFs done, {formatBytes(before - after)} saved.
+            {failed > 0 && ` ${failed} could not be done.`}
           </p>
         )}
       </div>
-      {zip === 'failed' && <p role="alert" className="mt-2 text-sm text-[var(--danger-text)]">{tx('The ZIP could not be made. The files are too large for one ZIP, or an original file was moved. Download them one by one.')}</p>}
+      {zip === 'failed' && <p role="alert" className="mt-2 text-sm text-[var(--danger-text)]">The ZIP could not be made. The files are too large for one ZIP, or an original file was moved. Download them one by one.</p>}
     </section>
   );
 }
@@ -287,8 +287,8 @@ export function PdfCompressTool({ initialFile, onClearInitialFile }: { initialFi
   const finished = canOpen.filter(({ state }) => state === 'done' || state === 'failed').length;
   const closed = files.length - canOpen.length;
   useEffect(() => {
-    const progress = finished === 0 ? '' : canOpen.length === 1 ? tx('Finished.') : tx('{finished} of {total} finished.', { finished, total: canOpen.length });
-    setStatusText(closed > 0 ? `${progress} ${tx('Files that cannot be opened: {closed}.', { closed })}`.trim() : progress);
+    const progress = finished === 0 ? '' : canOpen.length === 1 ? 'Finished.' : `${finished} of ${canOpen.length} finished.`;
+    setStatusText(closed > 0 ? `${progress} Files that cannot be opened: ${closed}.`.trim() : progress);
   }, [finished, canOpen.length, closed, setStatusText]);
 
   const wasRunning = useRef(false);
@@ -312,12 +312,12 @@ export function PdfCompressTool({ initialFile, onClearInitialFile }: { initialFi
       <div ref={root}>
         <FileDrop
           multiple
-          title={tx('Drop one or more PDFs here')}
-          chooseLabel={tx('Choose PDFs')}
+          title="Drop one or more PDFs here"
+          chooseLabel="Choose PDFs"
           accept="application/pdf,.pdf"
           onFiles={(list) => queue.add(list)}
           samples={[{
-            label: tx('Load Sample PDF'),
+            label: 'Load Sample PDF',
             onClick: () => void createSamplePdf().then((bytes) => queue.add([new File([bytes as Uint8Array<ArrayBuffer>], 'sample-report.pdf', { type: 'application/pdf' })]))
           }]}
         />
@@ -328,8 +328,8 @@ export function PdfCompressTool({ initialFile, onClearInitialFile }: { initialFi
   const todo = files.filter((item) => needsWork(item, quality.settings));
   const again = todo.length > 0 && todo.every(({ state }) => state !== 'waiting');
   const label = todo.length === 1 && files.length === 1
-    ? again ? tx('Compress again') : tx('Compress PDF')
-    : again ? tx('Compress {count} PDFs again', { count: todo.length }) : todo.length === 1 ? tx('Compress 1 PDF') : tx('Compress {count} PDFs', { count: todo.length });
+    ? again ? 'Compress again' : 'Compress PDF'
+    : again ? `Compress ${todo.length} PDFs again` : todo.length === 1 ? 'Compress 1 PDF' : `Compress ${todo.length} PDFs`;
   const position = Math.min(finished + 1, canOpen.length);
 
   return (
@@ -340,19 +340,19 @@ export function PdfCompressTool({ initialFile, onClearInitialFile }: { initialFi
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
           {running ? (
             <>
-              <button type="button" data-cancel onClick={() => queue.cancel()} className="jk-btn-glass">{tx('Cancel')}</button>
-              {canOpen.length > 1 && <span className="text-sm">{tx('Working on {position} of {total}', { position, total: canOpen.length })}</span>}
+              <button type="button" data-cancel onClick={() => queue.cancel()} className="jk-btn-glass">Cancel</button>
+              {canOpen.length > 1 && <span className="text-sm">Working on {position} of {canOpen.length}</span>}
             </>
           ) : todo.length > 0 ? (
             <button type="button" data-start onClick={() => queue.start(quality.settings)} className="jk-btn-ink">
               <Minimize2 className="w-4 h-4" aria-hidden="true" />{label}
             </button>
           ) : (
-            <p className="text-sm text-[var(--ink-muted)]">{canOpen.length > 0 ? tx('To try again, pick another choice above.') : tx('None of these files can be opened. Add another PDF.')}</p>
+            <p className="text-sm text-[var(--ink-muted)]">{canOpen.length > 0 ? 'To try again, pick another choice above.' : 'None of these files can be opened. Add another PDF.'}</p>
           )}
         </div>
       </div>
-      <section aria-label={tx('Your PDFs')} className="space-y-2">
+      <section aria-label="Your PDFs" className="space-y-2">
         <ul className="jk-file-rows">
           {files.map((item, index) => (
             <FileRow key={item.id} item={item} alone={files.length === 1} onRemove={() => remove(item.id, index)} />
@@ -364,7 +364,7 @@ export function PdfCompressTool({ initialFile, onClearInitialFile }: { initialFi
             type="file"
             multiple
             accept="application/pdf,.pdf"
-            aria-label={tx('Add more PDFs')}
+            aria-label="Add more PDFs"
             tabIndex={-1}
             className="sr-only"
             onChange={(e) => {
@@ -373,10 +373,10 @@ export function PdfCompressTool({ initialFile, onClearInitialFile }: { initialFi
             }}
           />
           <button type="button" onClick={() => picker.current?.click()} className="jk-btn-glass">
-            <Plus className="w-4 h-4" aria-hidden="true" />{tx('Add more PDFs')}
+            <Plus className="w-4 h-4" aria-hidden="true" />Add more PDFs
           </button>
           {files.length > 1 && (
-            <button type="button" onClick={() => { queue.clear(); requestAnimationFrame(() => root.current?.querySelector('button')?.focus()); }} className="jk-btn-glass">{tx('Remove all')}</button>
+            <button type="button" onClick={() => { queue.clear(); requestAnimationFrame(() => root.current?.querySelector('button')?.focus()); }} className="jk-btn-glass">Remove all</button>
           )}
         </div>
       </section>

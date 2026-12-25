@@ -11,7 +11,6 @@ import {
 } from '../../engines/image-convert';
 import { FileDrop } from '../../components/shell/FileDrop';
 import { usePageFiles } from '../../state/page-files';
-import { tx } from '../../i18n/ui';
 
 export const CHECKERBOARD_STYLE: CSSProperties = {
   backgroundColor: '#f4f9fc',
@@ -91,7 +90,7 @@ export function useSingleImageState(
         previewUrl: nextUrl
       });
     } catch (err) {
-      setError(err instanceof Error ? err.message : tx('Failed to decode image'));
+      setError(err instanceof Error ? err.message : 'Failed to decode image');
     } finally {
       setLoading(false);
     }
@@ -157,7 +156,7 @@ export function useMultiImageState(
           previewUrl: decoded.canvas.toDataURL('image/png')
         });
       } catch (err) {
-        setError(err instanceof Error ? err.message : tx('Failed to load {name}', { name: file.name }));
+        setError(err instanceof Error ? err.message : `Failed to load ${file.name}`);
       }
     }
     setItems((prev) => [...prev, ...added]);
@@ -258,13 +257,13 @@ export function ImageDropBar({
   if (!fileSummary) {
     return (
       <FileDrop
-        title={multiple ? tx('Drop images here') : tx('Drop an image here')}
-        chooseLabel={tx(uploadLabel) || (multiple ? tx('Add Images') : tx('Choose Image'))}
-        inputLabel={tx(uploadLabel) || (multiple ? tx('Choose image files') : tx('Choose image file'))}
+        title={multiple ? 'Drop images here' : 'Drop an image here'}
+        chooseLabel={uploadLabel || (multiple ? 'Add Images' : 'Choose Image')}
+        inputLabel={uploadLabel || (multiple ? 'Choose image files' : 'Choose image file')}
         accept={accept}
         multiple={multiple}
         onFiles={onFiles}
-        samples={[{ label: tx(sampleLabel), onClick: onLoadSample }]}
+        samples={[{ label: sampleLabel, onClick: onLoadSample }]}
       />
     );
   }
@@ -286,7 +285,7 @@ export function ImageDropBar({
         type="file"
         multiple={multiple}
         accept={accept}
-        aria-label={tx(uploadLabel) || (multiple ? tx('Choose image files') : tx('Choose image file'))}
+        aria-label={uploadLabel || (multiple ? 'Choose image files' : 'Choose image file')}
         className="sr-only"
         onChange={(e) => {
           if (e.target.files?.length) {
@@ -297,8 +296,8 @@ export function ImageDropBar({
       />
 
       <button
-        aria-label={tx(uploadLabel) || (multiple ? tx('Add Images') : tx('Choose Image'))}
-        title={tx(uploadLabel) || (multiple ? tx('Add Images') : tx('Choose Image'))}
+        aria-label={uploadLabel || (multiple ? 'Add Images' : 'Choose Image')}
+        title={uploadLabel || (multiple ? 'Add Images' : 'Choose Image')}
         type="button"
         onClick={() => inputRef.current?.click()}
         className="inline-flex items-center gap-1.5 px-3 py-1.5 text-[0.8125rem] font-semibold bg-white text-[var(--ink)] jk-tactile-sm cursor-pointer"
@@ -318,8 +317,8 @@ export function ImageDropBar({
         <button
           type="button"
           onClick={onClear}
-          title={tx('Clear image')}
-          aria-label={tx('Clear image')}
+          title="Clear image"
+          aria-label="Clear image"
           className="p-1.5 bg-[var(--surface)] jk-tactile-sm cursor-pointer"
           style={{ borderRadius: 'var(--radius-sm)' }}
         >

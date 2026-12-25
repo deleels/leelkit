@@ -1,6 +1,3 @@
-// Strings of saliva. Each is a row of points that hangs, swings, thins where it is pulled, and breaks at its weakest
-// place. Its weight, its thickness and the lumps at its feet are its own, so no two look alike. Lumps slide down to the
-// lowest point of a string and drip from there.
 import * as THREE from 'three/webgpu';
 import { atan, attribute, exp, float, length, max, sin, smoothstep, varying, vec4 } from 'three/tsl';
 
@@ -8,19 +5,14 @@ const POINTS = 18;
 const ROWS = (POINTS - 1) * 2 + 1;
 const FEET = 2;
 const CORNERS = ROWS * 2 + FEET * 4;
-const PULL = 5; // gravity on the glass, in halves of the window's height
+const GRAVITY = 5;
 const between = (a, b) => a + Math.random() * (b - a);
 const ease = (x) => { const k = Math.max(0, Math.min(1, x)); return k * k * (3 - 2 * k); };
 
-/**
- * @param count   how many strings there can be
- * @param aspect  the width of the window for its height, as a uniform
- * @param finest  half the width of the thinnest string that can be drawn without breaking into dots
- */
 export function createStrings({ count, aspect, finest }) {
   const geometry = new THREE.BufferGeometry();
   const place = new THREE.BufferAttribute(new Float32Array(count * CORNERS * 3), 3);
-  const form = new THREE.BufferAttribute(new Float32Array(count * CORNERS * 4), 4); // across, along, how wide, and the number of a foot or -1
+  const form = new THREE.BufferAttribute(new Float32Array(count * CORNERS * 4), 4);
   for (const one of [place, form]) one.setUsage(THREE.DynamicDrawUsage);
   geometry.setAttribute('position', place);
   geometry.setAttribute('form', form);
@@ -38,7 +30,6 @@ export function createStrings({ count, aspect, finest }) {
   }
   geometry.setIndex(index);
 
-  // It is drawn into the relief of the glass. The highest one wins, so strings flow into each other and into drops.
   const material = new THREE.MeshBasicNodeMaterial({ fog: false, transparent: true, depthTest: false, depthWrite: false, side: THREE.DoubleSide });
   Object.assign(material, { blending: THREE.CustomBlending, blendEquation: THREE.MaxEquation, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, blendEquationAlpha: THREE.MaxEquation, blendSrcAlpha: THREE.OneFactor, blendDstAlpha: THREE.OneFactor });
   const corner = attribute('position', 'vec3');
@@ -46,7 +37,6 @@ export function createStrings({ count, aspect, finest }) {
   const f = varying(attribute('form', 'vec4'));
   const drawn = max(f.z, finest);
   const string = f.x.mul(f.x).oneMinus().max(0).mul(f.z.div(drawn).min(1)).mul(smoothstep(0, 0.003, f.z)).mul(0.95);
-  // A foot is a ragged blot that reaches out towards its string.
   const turn = atan(f.y, f.x);
   const ragged = sin(turn.mul(2).add(f.w)).mul(0.13).add(sin(turn.mul(3).add(f.w.mul(2.3))).mul(0.12)).add(sin(turn.mul(5).add(f.w.mul(4.1))).mul(0.07)).add(0.5).add(exp(turn.mul(2.2).pow(2).negate()).mul(0.42));
   const foot = length(f.xy).div(ragged).pow(2).oneMinus().max(0).mul(smoothstep(0, 0.012, f.z)).mul(0.62);
@@ -63,7 +53,6 @@ export function createStrings({ count, aspect, finest }) {
   });
   const list = Array.from({ length: count }, make);
 
-  /** Starts a string at `a`. Without `b` its other end hangs free. */
   function begin(one, { a, b = null, plain = false, ...rest }) {
     const to = b ?? [a[0], a[1] - 0.02];
     const size = rest.wide;
@@ -80,7 +69,6 @@ export function createStrings({ count, aspect, finest }) {
       [one.x[i], one.y[i], one.vx[i], one.vy[i]] = [a[0] + (to[0] - a[0]) * u, a[1] + (to[1] - a[1]) * u, 0, 0];
     }
   }
-  /** Tears it at its weakest place. Both halves shrink back to their feet. */
   const tear = (one) => {
     if (one.cut >= 0 || one.kind === 'none') return;
     Object.assign(one, { cut: one.weak, torn: 0, whole: one.rest });
@@ -113,7 +101,7 @@ export function createStrings({ count, aspect, finest }) {
       let mass = 1;
       for (const lump of one.lumps) mass += 5 * (lump.size / 0.02) ** 2 * Math.max(0, 1 - Math.abs(lump.u * last - i));
       w[i] = 1 / mass;
-      vy[i] -= PULL * h;
+      vy[i] -= GRAVITY * h;
       x[i] += vx[i] * h * calm;
       y[i] += vy[i] * h * calm;
     }
@@ -144,7 +132,6 @@ export function createStrings({ count, aspect, finest }) {
         [own.x[j], own.y[j], x[last], y[last]] = [mx, my, mx, my];
       }
     }
-    // It resists sharp bends.
     for (let i = 1; i < last; i++) if (i !== one.cut && i !== one.cut + 1) {
       x[i] += ((x[i - 1] + x[i + 1]) / 2 - x[i]) * 0.12;
       y[i] += ((y[i - 1] + y[i + 1]) / 2 - y[i]) * 0.12;
@@ -158,7 +145,6 @@ export function createStrings({ count, aspect, finest }) {
     const [p, q, r, s] = [at(i - 1), at(i), at(i + 1), at(i + 2)];
     return 0.5 * (2 * q + (r - p) * t + (2 * p - 5 * q + 4 * r - s) * t * t + (3 * q - p - 3 * r + s) * t * t * t);
   };
-  /** Half its width at a share of its length */
   function widthAt(one, u, stretch) {
     const [a, b, c, d] = one.seed;
     const length = Math.max(0.03, one.rest);
@@ -169,7 +155,6 @@ export function createStrings({ count, aspect, finest }) {
     for (const lump of one.lumps) wide += lump.size * fresh * Math.exp(-((((u - lump.u) * length) / (lump.size * 1.15)) ** 2));
     const from = Math.abs(u * (POINTS - 1) - one.weak - 0.5);
     if (one.cut >= 0) return wide * ease((from - 0.35) / Math.max(2.4, (u * (POINTS - 1) < one.weak + 0.5 ? one.weak : POINTS - 2 - one.weak) * Math.min(1, 0.4 + one.torn))) ** 0.7 + one.shown * one.knob * Math.exp(-(((from - 1.1) / 0.8) ** 2)) * ease(one.torn * 5);
-    // It gets thin at its weakest place before it tears there.
     const thins = one.kind === 'span' ? ease((one.since - one.lasts + 0.7) / 0.7) : 0;
     return wide * (1 - 0.88 * thins * Math.exp(-((from / 2.2) ** 2)));
   }
@@ -221,7 +206,6 @@ export function createStrings({ count, aspect, finest }) {
 
   return {
     mesh, list, begin, tear, clear,
-    /** Moves all of them on. `drips` is told where a drop falls, and how large it is. */
     step(dt, drips) {
       const busy = list.filter((one) => one.kind !== 'none');
       const steps = Math.max(1, Math.min(5, Math.ceil(dt * 120)));

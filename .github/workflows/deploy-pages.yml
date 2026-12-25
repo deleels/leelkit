@@ -47,7 +47,7 @@ jobs:
       - name: Run the full check
         run: npm run check
 
-      - name: Build web bundle and prerender localized shells
+      - name: Build web bundle and prerender every page
         run: npm run build:web
         env:
           # base_path is empty for <user>.github.io and /<repo> for any other repository name.

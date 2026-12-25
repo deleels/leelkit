@@ -1,11 +1,8 @@
-// The cloth of the mountain that is hidden at rest. It is pictured from both sides and laid beside the picture at rest, so
-// that the page can turn the mountain without changing from one picture to another.
 import * as THREE from 'three/webgpu';
 import { EDGE, seamOf, SOFT, TURN, turning } from '../../src/valley/turning.js';
 
-const LIT = [20, 6]; // how finely the light on the cone is measured, round it and up it
+const LIT = [20, 6];
 
-/** The round cone that fits the cloth of the mountain best */
 export function coneFrom(meshes, node, eyeHeight) {
   const points = meshes.filter((m) => m.geometry.attributes.aM).flatMap((m) => Array.from({ length: m.geometry.attributes.position.count }, (_, i) => new THREE.Vector3().fromBufferAttribute(m.geometry.attributes.position, i)));
   const top = Math.max(...points.map((p) => p.z));
@@ -23,7 +20,6 @@ export function coneFrom(meshes, node, eyeHeight) {
   return { x: middle.x, y: middle.y - eyeHeight, z: middle.z, rise: best.rise * scale, wide: best.wide * scale };
 }
 
-/** How far the page looks into the picture of each side of the mountain: the right end of the left one, and the left end of the right one. `f` is the part of the view at rest. */
 export function reachOf(cone, f) {
   const { seen, cloth, front } = turning(cone);
   const reach = [-9, 9];
@@ -32,14 +28,12 @@ export function reachOf(cone, f) {
     const angle = seamOf(far) + SOFT + TURN;
     reach[0] = Math.max(reach[0], seen(front + angle, y)[0]);
     reach[1] = Math.min(reach[1], seen(front - angle, y)[0]);
-    // Where the page cuts the mountain off, the cloth beyond its edge comes from the side too.
     const from = cloth(f.l + EDGE[1], y / -cone.z)[0];
     if (from > front - 1.4) reach[0] = Math.max(reach[0], seen(from + TURN, y)[0]);
   }
   return reach;
 }
 
-/** The number of the nearest pixel that is `full`, for every pixel. Goes over the picture twice, from both ends. */
 function nearestIn(width, height, full) {
   const from = Int32Array.from({ length: width * height }, (_, k) => (full(k) ? k : -1));
   const far = (k, i, j) => (from[k] < 0 ? 1e9 : (from[k] % width - i) ** 2 + (Math.floor(from[k] / width) - j) ** 2);
@@ -51,7 +45,6 @@ function nearestIn(width, height, full) {
       if (x < 0 || y < 0 || x >= width || y >= height) continue;
       if (far(y * width + x, i, j) < far(k, i, j)) from[k] = from[y * width + x];
     }
-    // The row is also read the other way, for cloth on the far side.
     if ((way > 0 ? i : width - 1 - i) === width - 1) for (let m = 0; m < width; m++) {
       const x = way > 0 ? width - 1 - m : m;
       const next = x + way;
@@ -63,14 +56,12 @@ function nearestIn(width, height, full) {
 }
 const copyTo = (out, data, to, from) => out.set(data.subarray(from * 4, from * 4 + 4), to * 4);
 
-/** Gives the empty pixels of a picture the colour of the nearest cloth. */
 export function closed({ width, height, data }) {
   const out = data.slice();
   nearestIn(width, height, (k) => data[k * 4 + 3] > 250).forEach((from, k) => { if (from >= 0 && from !== k) copyTo(out, data, k, from); });
   return { width, height, data: out };
 }
 
-/** Closes the narrow holes at the edge of the cloth, up to `size` pixels wide, where the sky would show between two stitches. */
 export function mended({ width, height, data }, size) {
   const spread = (full, by) => {
     const from = nearestIn(width, height, full);
@@ -85,10 +76,6 @@ export function mended({ width, height, data }, size) {
   return { width, height, data: out };
 }
 
-/**
- * How much light falls on each part of the cone. A piece of cloth is seen in two pictures in different places, and what
- * differs is the light. `shots` are { data, width, height, turned }, all of the part `f` of the view.
- */
 export function lightOn(cone, shots, f, lowest) {
   const { seen } = turning(cone);
   const [n, m] = LIT;
@@ -125,7 +112,6 @@ export function lightOn(cone, shots, f, lowest) {
   if (pairs.length < 200) throw new Error('The two sides of the mountain do not meet');
   const light = new Float32Array(n * m * 3);
   for (let c = 0; c < 3; c++) {
-    // Conjugate gradients on: what the pictures say, and that light changes evenly from place to place
     const rows = pairs.map(({ here, there, by }) => ({ terms: [...there, ...here.map(([k, w]) => [k, -w])], by: by[c], weight: 1 }));
     const smooth = Math.sqrt(pairs.length / (n * m)) * 0.7;
     for (let j = 0; j < m; j++) for (let i = 0; i < n; i++) {

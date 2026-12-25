@@ -17,7 +17,6 @@ import {
   useImageInput
 } from './combine-protect-shared';
 import { FileDrop } from '../../components/shell/FileDrop';
-import { tx } from '../../i18n/ui';
 
 export function ImageWatermarkTool({
   initialFile,
@@ -28,7 +27,7 @@ export function ImageWatermarkTool({
 }) {
   const { setStatusText } = useToolShell();
   const imgState = useImageInput(initialFile, onClearInitialFile, 'photo');
-  const [text, setText] = useState(tx('© LEELKIT LOCAL'));
+  const [text, setText] = useState('© LEELKIT LOCAL');
   const [mode, setMode] = useState<'tiled' | 'corner' | 'center'>('tiled');
   const [corner, setCorner] = useState<'br' | 'bl' | 'tr' | 'tl'>('br');
   const [opacity, setOpacity] = useState(0.32);
@@ -54,7 +53,7 @@ export function ImageWatermarkTool({
     c.width = out.width;
     c.height = out.height;
     c.getContext('2d')?.drawImage(out, 0, 0);
-    setStatusText(tx('Watermark ({mode}, {v2}% opacity)', { mode, v2: Math.round(opacity * 100) }));
+    setStatusText(`Watermark (${mode}, ${Math.round(opacity * 100)}% opacity)`);
   }, [imgState.img, text, mode, corner, opacity, fontSize, color, angle, spacing, setStatusText]);
 
   const handleDownload = async () => {
@@ -78,7 +77,7 @@ export function ImageWatermarkTool({
         onPickFile={imgState.loadFromFile}
         hasImage={Boolean(imgState.img)}
         onDownload={handleDownload}
-        downloadLabel={tx('Download Watermarked PNG')}
+        downloadLabel="Download Watermarked PNG"
       />
       {!imgState.img ? (
         <EmptyImageDropPrompt
@@ -92,8 +91,8 @@ export function ImageWatermarkTool({
           </div>
           <aside className="p-4 bg-[var(--surface)] jk-surface space-y-3 text-xs">
             <label className="block space-y-1">
-              <span className="font-medium">{tx('Watermark Text')}</span>
-              <input aria-label={tx('Watermark text')} type="text" value={text} onChange={(e) => setText(e.target.value)} className="jk-input text-xs" />
+              <span className="font-medium">Watermark Text</span>
+              <input aria-label="Watermark text" type="text" value={text} onChange={(e) => setText(e.target.value)} className="jk-input text-xs" />
             </label>
             <div className="grid grid-cols-3 gap-1.5">
               {(['tiled', 'corner', 'center'] as const).map((m) => (
@@ -104,38 +103,38 @@ export function ImageWatermarkTool({
                   className={` py-1.5 font-medium cursor-pointer ${ mode === m ? 'bg-[var(--accent-soft)] text-[var(--accent-hover)] border-[var(--accent)]' : 'bg-[var(--bg-subtle)]' }`}
                   style={{ border: 'var(--border)', borderRadius: 'var(--radius-sm)' }}
                 >
-                  {tx(m as string)}
+                  {m}
                 </button>
               ))}
             </div>
             {mode === 'corner' && (
               <select value={corner} onChange={(e) => setCorner(e.target.value as typeof corner)} className="jk-select w-full text-xs">
-                <option value="br">{tx('Bottom Right')}</option>
-                <option value="bl">{tx('Bottom Left')}</option>
-                <option value="tr">{tx('Top Right')}</option>
-                <option value="tl">{tx('Top Left')}</option>
+                <option value="br">Bottom Right</option>
+                <option value="bl">Bottom Left</option>
+                <option value="tr">Top Right</option>
+                <option value="tl">Top Left</option>
               </select>
             )}
             <label className="block space-y-1">
-              <span className="font-medium">{tx('Opacity (')}{Math.round(opacity * 100)}%)</span>
+              <span className="font-medium">Opacity ({Math.round(opacity * 100)}%)</span>
               <input type="range" min={5} max={100} value={Math.round(opacity * 100)} onChange={(e) => setOpacity(Number(e.target.value) / 100)} className="w-full" />
             </label>
             <label className="block space-y-1">
-              <span className="font-medium">{tx('Size (')}{fontSize}{tx('px)')}</span>
+              <span className="font-medium">Size ({fontSize}px)</span>
               <input type="range" min={14} max={72} value={fontSize} onChange={(e) => setFontSize(Number(e.target.value))} className="w-full" />
             </label>
             {mode === 'tiled' && (
               <label className="block space-y-1">
-                <span className="font-medium">{tx('Tile Spacing (')}{spacing}{tx('px)')}</span>
+                <span className="font-medium">Tile Spacing ({spacing}px)</span>
                 <input type="range" min={90} max={360} value={spacing} onChange={(e) => setSpacing(Number(e.target.value))} className="w-full" />
               </label>
             )}
             <label className="block space-y-1">
-              <span className="font-medium">{tx('Rotation (')}{angle}°)</span>
+              <span className="font-medium">Rotation ({angle}°)</span>
               <input type="range" min={-60} max={60} value={angle} onChange={(e) => setAngle(Number(e.target.value))} className="w-full" />
             </label>
             <label className="flex items-center justify-between font-medium">
-              <span>{tx('Color')}</span>
+              <span>Color</span>
               <input type="color" value={color} onChange={(e) => setColor(e.target.value)} />
             </label>
           </aside>
@@ -227,7 +226,7 @@ export function MultiImageStitchTool({
     c.width = out.width;
     c.height = out.height;
     c.getContext('2d')?.drawImage(out, 0, 0);
-    setStatusText(tx('Stitched {length} images ({width} × {height}px)', { length: items.length, width: out.width, height: out.height }));
+    setStatusText(`Stitched ${items.length} images (${out.width} × ${out.height}px)`);
   }, [items, direction, columns, gap, padding, matchScale, showLabels, bgColor, setStatusText]);
 
   const handleDownload = async () => {
@@ -260,7 +259,7 @@ export function MultiImageStitchTool({
       <div className="flex flex-wrap items-center justify-between gap-2 p-3 bg-[var(--surface)] jk-surface">
         <div className="flex flex-wrap items-center gap-2">
           <label className="px-3 py-1.5 text-[0.8125rem] font-semibold bg-white text-[var(--ink)] jk-tactile-sm cursor-pointer" style={{ borderRadius: 'var(--radius-sm)' }}>
-            {tx('Add Images')}
+            Add Images
             <input
               type="file"
               accept="image/*"
@@ -273,14 +272,14 @@ export function MultiImageStitchTool({
 
         <div className="flex items-center gap-2">
           <select
-            aria-label={tx('Export format')}
+            aria-label="Export format"
             value={format}
             onChange={(e) => setFormat(e.target.value as ImageExportFormat)}
             className="jk-select text-xs"
           >
-            <option value="image/png">{tx('PNG')}</option>
-            <option value="image/jpeg">{tx('JPG')}</option>
-            <option value="image/webp">{tx('WebP')}</option>
+            <option value="image/png">PNG</option>
+            <option value="image/jpeg">JPG</option>
+            <option value="image/webp">WebP</option>
           </select>
           <button
             type="button"
@@ -289,7 +288,7 @@ export function MultiImageStitchTool({
             className="px-3.5 py-1.5 text-[0.8125rem] font-semibold bg-[var(--accent)] text-white jk-tactile-sm cursor-pointer disabled:opacity-50"
             style={{ borderRadius: 'var(--radius-sm)' }}
           >
-            {tx('Export Composite')}
+            Export Composite
           </button>
         </div>
       </div>
@@ -297,12 +296,12 @@ export function MultiImageStitchTool({
 
       {items.length === 0 ? (
         <FileDrop
-          title={tx('Drop two or more images here')}
-          chooseLabel={tx('Add Images')}
+          title="Drop two or more images here"
+          chooseLabel="Add Images"
           accept="image/*"
           multiple
           onFiles={(files) => void addFiles(files)}
-          samples={[{ label: tx('Load Sample Images'), onClick: () => void loadSampleSet() }]}
+          samples={[{ label: 'Load Sample Images', onClick: () => void loadSampleSet() }]}
         />
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-[1fr_320px] gap-4">
@@ -320,7 +319,7 @@ export function MultiImageStitchTool({
                   className={` py-1.5 font-medium cursor-pointer ${ direction === dir ? 'bg-[var(--accent-soft)] text-[var(--accent-hover)] border-[var(--accent)]' : 'bg-[var(--bg-subtle)]' }`}
                   style={{ border: 'var(--border)', borderRadius: 'var(--radius-sm)' }}
                 >
-                  {tx(dir as string)}
+                  {dir}
                 </button>
               ))}
             </div>
@@ -328,37 +327,37 @@ export function MultiImageStitchTool({
             {direction === 'grid' && (
               <>
                 <label className="block space-y-1">
-                  <span className="font-medium">{tx('Columns (')}{columns})</span>
+                  <span className="font-medium">Columns ({columns})</span>
                   <input type="range" min={1} max={6} value={columns} onChange={(e) => setColumns(Number(e.target.value))} className="w-full" />
                 </label>
                 <label className="flex items-center gap-2 font-medium cursor-pointer">
                   <input type="checkbox" checked={showLabels} onChange={(e) => setShowLabels(e.target.checked)} />
-                  <span>{tx('Show Filename Labels')}</span>
+                  <span>Show Filename Labels</span>
                 </label>
               </>
             )}
 
             <label className="block space-y-1">
-              <span className="font-medium">{tx('Gap (')}{gap}{tx('px)')}</span>
+              <span className="font-medium">Gap ({gap}px)</span>
               <input type="range" min={0} max={64} value={gap} onChange={(e) => setGap(Number(e.target.value))} className="w-full" />
             </label>
             <label className="block space-y-1">
-              <span className="font-medium">{tx('Padding (')}{padding}{tx('px)')}</span>
+              <span className="font-medium">Padding ({padding}px)</span>
               <input type="range" min={0} max={64} value={padding} onChange={(e) => setPadding(Number(e.target.value))} className="w-full" />
             </label>
             <label className="flex items-center justify-between font-medium">
-              <span>{tx('Background')}</span>
+              <span>Background</span>
               <input type="color" value={bgColor} onChange={(e) => setBgColor(e.target.value)} />
             </label>
             {direction !== 'grid' && (
               <label className="flex items-center gap-2 font-medium cursor-pointer">
                 <input type="checkbox" checked={matchScale} onChange={(e) => setMatchScale(e.target.checked)} />
-                <span>{tx('Match Scale Across Images')}</span>
+                <span>Match Scale Across Images</span>
               </label>
             )}
 
             <div className="space-y-1.5 pt-2">
-              <div className="font-medium">{tx('Order (')}{items.length})</div>
+              <div className="font-medium">Order ({items.length})</div>
               {items.map((item, idx) => (
                 <div
                   key={item.id}
@@ -367,16 +366,16 @@ export function MultiImageStitchTool({
                 >
                   <span className="truncate">{idx + 1}. {item.name}</span>
                   <div className="flex items-center gap-1 shrink-0">
-                    <button type="button" onClick={() => moveItem(idx, -1)} aria-label={tx('Move up')} className="p-0.5 cursor-pointer">
+                    <button type="button" onClick={() => moveItem(idx, -1)} aria-label="Move up" className="p-0.5 cursor-pointer">
                       <ArrowUp className="w-3.5 h-3.5" aria-hidden="true" />
                     </button>
-                    <button type="button" onClick={() => moveItem(idx, 1)} aria-label={tx('Move down')} className="p-0.5 cursor-pointer">
+                    <button type="button" onClick={() => moveItem(idx, 1)} aria-label="Move down" className="p-0.5 cursor-pointer">
                       <ArrowDown className="w-3.5 h-3.5" aria-hidden="true" />
                     </button>
                     <button
                       type="button"
                       onClick={() => setItems((prev) => prev.filter((it) => it.id !== item.id))}
-                      aria-label={tx('Remove image')}
+                      aria-label="Remove image"
                       className="p-0.5 cursor-pointer"
                     >
                       <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />

@@ -226,23 +226,6 @@
     height: 19px;
   }
 
-  /* The language list lies over its icon, so a press opens the list of the browser. */
-  .jk-lang > * {
-    grid-area: 1 / 1;
-  }
-
-  .jk-lang select {
-    width: 100%;
-    height: 100%;
-    opacity: 0;
-    cursor: pointer;
-  }
-
-  .jk-lang:focus-within {
-    outline: 2px solid var(--ink);
-    outline-offset: 2px;
-  }
-
   .jk-open {
     width: 42px;
     height: 42px;

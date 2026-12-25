@@ -85,13 +85,14 @@ export function worstDifference(first: Picture, second: Picture, except: Box[] =
     throw new Error(`The pictures have different sizes: ${first.width}x${first.height} and ${second.width}x${second.height}.`);
   }
   const [gone, added] = [nearest(first, second, slip), nearest(second, first, slip)];
-  const across = Math.ceil(first.width / tile);
-  const sums = new Float64Array(across * Math.ceil(first.height / tile));
+  const across = Math.max(1, Math.round(first.width / tile));
+  const down = Math.max(1, Math.round(first.height / tile));
+  const sums = new Float64Array(across * down);
   const counts = new Float64Array(sums.length);
   for (let y = 0; y < first.height; y++) {
     for (let x = 0; x < first.width; x++) {
       if (except.some((box) => x >= box.x && x < box.x + box.width && y >= box.y && y < box.y + box.height)) continue;
-      const at = Math.floor(y / tile) * across + Math.floor(x / tile);
+      const at = Math.min(down - 1, Math.floor(y / tile)) * across + Math.min(across - 1, Math.floor(x / tile));
       sums[at] += Math.max(gone[y * first.width + x], added[y * first.width + x]);
       counts[at]++;
     }

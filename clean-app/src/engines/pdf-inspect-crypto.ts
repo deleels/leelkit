@@ -22,6 +22,7 @@ export { warmCompression } from './pdf-compress/client';
 import type { CleanupOptions } from './pdf-compress/cleanup';
 import { LEVEL_SETTINGS, type CompressLevel } from './pdf-compress/levels';
 import type { EngineStage } from './pdf-compress/engine';
+import { failure } from './pdf-compress/failure';
 import type { PageRenderer, SkipReason } from './pdf-compress/images';
 
 interface PromiseWithResolversPolyfill<T> {
@@ -552,6 +553,11 @@ export interface CompressPdfResult {
   skipped?: Partial<Record<SkipReason, number>>;
 }
 
+function hasUnreadPicture(page: PDFPageProxy): boolean {
+  const loaded = [page.objs, page.commonObjs] as Array<Iterable<[string, unknown]>>;
+  return loaded.some((objects) => [...objects].some(([id, picture]) => id.includes('img_') && picture === null));
+}
+
 const pdfJsPageJpegRenderer = async (pdfBytes: Uint8Array, quality: number, signal?: AbortSignal): Promise<Array<Uint8Array | null>> => {
   if (typeof document === 'undefined') throw new Error('Rendering requires a browser DOM context.');
   const pdfDoc = await openPdfJsDocument(pdfBytes);
@@ -567,12 +573,10 @@ const pdfJsPageJpegRenderer = async (pdfBytes: Uint8Array, quality: number, sign
         canvas.height = Math.max(1, Math.round(viewport.height));
         const ctx = canvas.getContext('2d');
         if (!ctx) { out.push(null); continue; }
-        await page.render({ canvasContext: ctx, viewport, background: 'rgba(0,0,0,0)' }).promise;
-        const pictureWasDrawn = ctx.getImageData(canvas.width >> 1, canvas.height >> 1, 1, 1).data[3] > 0;
-        ctx.globalCompositeOperation = 'destination-over';
         ctx.fillStyle = '#ffffff';
         ctx.fillRect(0, 0, canvas.width, canvas.height);
-        const blob = pictureWasDrawn ? await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/jpeg', quality)) : null;
+        await page.render({ canvasContext: ctx, viewport }).promise;
+        const blob = hasUnreadPicture(page) ? null : await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/jpeg', quality));
         out.push(blob ? new Uint8Array(await blob.arrayBuffer()) : null);
         canvas.width = 0;
         canvas.height = 0;
@@ -674,6 +678,7 @@ export async function compressPdf(
       options.onProgress?.(pageNum - 1, pdfDoc.numPages);
       const page = await pdfDoc.getPage(pageNum);
       const rendered = await rasterize(page, scale);
+      if (hasUnreadPicture(page)) throw failure('UnreadPictureError', `Page ${pageNum} has a damaged picture that cannot be drawn.`);
       const pdfPage = out.addPage([rendered.widthPt, rendered.heightPt]);
       const img = rendered.format === 'jpeg' ? await out.embedJpg(rendered.bytes) : await out.embedPng(rendered.bytes);
       pdfPage.drawImage(img, { x: 0, y: 0, width: rendered.widthPt, height: rendered.heightPt });

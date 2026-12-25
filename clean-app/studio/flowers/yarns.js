@@ -24,7 +24,6 @@ export const YARNS = {
   blue_low: ['#4a6bd2', '#5879dc', '#405fc4']
 };
 
-/** Puts more yarns beside the ones of the valley. A name that is taken stops the studio. */
 export function addYarns(yarns) {
   const taken = Object.keys(yarns).filter((name) => Object.hasOwn(YARN, name));
   if (taken.length) throw new Error(`The valley already has a yarn with this name: ${taken.join(', ')}. Give the new yarn another name.`);

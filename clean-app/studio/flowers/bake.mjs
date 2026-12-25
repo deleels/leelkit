@@ -1,5 +1,3 @@
-// Pictures the crocheted flowers and writes src/assets/valley/flowers.webp. Start the dev server first, then run
-// `node studio/flowers/bake.mjs [address of the server]`.
 import fs from 'node:fs';
 import { chromium } from '@playwright/test';
 
