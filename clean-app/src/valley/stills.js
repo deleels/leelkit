@@ -443,15 +443,16 @@ export function createStills({ renderer, studio, jelly, nets, pictures, everythi
        * @param nearest how far away the nearest thing is
        * @param glow    how much the sun shines on it
        * @param pixels  screen pixels for one unit of view
+       * @param large   whether to use the largest room, for a box that changes its size
        * @param soft    whether a press can dent it
        */
-      shoot({ shown, behind, box: around, nearest: close, eye, pixels, glow = 1, soft = true }) {
+      shoot({ shown, behind, large = false, box: around, nearest: close, eye, pixels, glow = 1, soft = true }) {
         // It starts and ends on whole pixels of the page, so what stands still keeps its stitches and its fuzz still.
         const grid = { l: Math.floor(around.l * pixels), r: Math.ceil(around.r * pixels), t: Math.ceil(around.t * pixels), b: Math.floor(around.b * pixels) };
         const [w, h] = [grid.r - grid.l, grid.t - grid.b];
         mesh.visible = w > 1 && h > 1 && rooms.length > 0;
         if (!mesh.visible) return;
-        const room = rooms.find((r) => r.w >= w && r.h >= h) ?? rooms[rooms.length - 1];
+        const room = (large ? null : rooms.find((r) => r.w >= w && r.h >= h)) ?? rooms[rooms.length - 1];
         const seenPart = Object.fromEntries(Object.entries(grid).map(([side, v]) => [side, v / pixels]));
         open(room);
         // The first room is always needed. The others are given back after a while.

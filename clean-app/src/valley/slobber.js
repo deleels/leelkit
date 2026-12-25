@@ -50,13 +50,17 @@ export function createSlobber({ renderer, order, over }) {
     const old = before.sample(whole).toVar(); // how thick it is, how much it was stirred, and whether its bubbles popped
     const own = old.r;
     // The thick parts creep down, faster in some channels than in others. The thin parts stick.
-    const slack = noise(vec2(p.x.mul(9), p.y.mul(1.3))).mul(0.8).add(0.2);
-    const creeps = own.sub(0.3).max(0).mul(slack).mul(0.075).mul(at.dt);
+    const creeps = float(0).toVar();
+    If(own.greaterThan(0.3), () => {
+      const slack = noise(vec2(p.x.mul(9), p.y.mul(1.3))).mul(0.8).add(0.2);
+      creeps.assign(own.sub(0.3).mul(slack).mul(0.075).mul(at.dt));
+    });
     // The finger drags what is around it along, and draws it in while it rests.
     const run = at.finger.sub(at.trail);
     const passed = dot(p.sub(at.trail), run).div(dot(run, run).max(0.000001)).clamp(0, 1);
     const q = p.sub(at.trail.add(run.mul(passed))).toVar();
-    const away = length(q).div(at.touch).mul(noise(p.mul(vec2(8, 7)).add(3)).sub(0.5).mul(0.85).add(noise(p.mul(19)).sub(0.5).mul(0.3)).add(1)).toVar();
+    const away = float(9).toVar();
+    If(at.grips.greaterThan(0), () => away.assign(length(q).div(at.touch).mul(noise(p.mul(vec2(8, 7)).add(3)).sub(0.5).mul(0.85).add(noise(p.mul(19)).sub(0.5).mul(0.3)).add(1))));
     const near = exp(away.mul(0.55).pow(2).negate()).mul(at.grips);
     const from = p.add(vec2(0, creeps)).sub(run.mul(near).mul(0.8)).add(q.mul(near).mul(at.dt).mul(0.5));
     const stirred = max(old.g.mul(exp(at.dt.mul(-0.14))), smoothstep(2.1, 1, away).mul(at.grips)).toVar();
@@ -115,16 +119,17 @@ export function createSlobber({ renderer, order, over }) {
     const film = smoothstep(0.1, 0.35, base).toVar();
     const foams = smoothstep(0.56, 0.72, noise(p.mul(vec2(3.1, 2.3)).add(40))).toVar();
     // Bubbles, large and small, in the thick parts
-    for (const [size, k, least] of [[9, 3, 0.8], [19, 11, 0.62], [34, 23, 0.55]]) {
+    // Most of the glass is dry or thin, and nothing of this shows there.
+    If(base.greaterThan(0.3), () => { for (const [size, k, least] of [[9, 3, 0.8], [19, 11, 0.62], [34, 23, 0.55]]) {
       const cell = p.mul(size).div(at.size).add(vec2(0, k));
       const id = floor(cell);
       const own = random(id);
       const spot = vec2(random(id.add(5)), random(id.add(9))).mul(0.4).add(0.3);
-      const pops = layer.sample(toUv(id.add(spot).sub(vec2(0, k)).mul(at.size).div(size))).b.toVar();
+      const pops = layer.sample(toUv(id.add(spot).sub(vec2(0, k)).mul(at.size).div(size))).level(0).b.toVar();
       const far = length(fract(cell).sub(spot)).div(own.mul(0.16).add(0.13).mul(pops.mul(0.6).add(1)));
       const dome = far.mul(far).oneMinus().max(0).sqrt();
       thick.addAssign(dome.mul(smoothstep(least, least + 0.05, own)).mul(smoothstep(0.3, 0.5, base)).mul(foams).mul(pops.oneMinus()).mul(0.42 / Math.sqrt(size / 8)));
-    }
+    } });
     // Drops: a heavy bulb with a neck that thins upwards
     const thin = float(0).toVar(); // how much of it is a string, which bends the picture less than a thick part
     const swell = (off) => off.mul(off).oneMinus().max(0).sqrt();

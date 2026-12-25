@@ -771,13 +771,15 @@ async function makeValley({ canvas, stage, card, stitches: preparing, pictures: 
     }
     const side = (pick, k, most) => pick(most, (pick === Math.max ? Math.min : Math.max)(...seen.map((s) => s[k])));
     const around = { l: side(Math.max, 'l', all.l - 0.01), r: side(Math.min, 'r', all.r + 0.01), b: side(Math.max, 'b', all.b - 0.01), t: side(Math.min, 't', all.t + 0.01) };
+    // The tongue and the face reach every side of the window. Before that, only the place around the animals is pictured.
+    const licks = visit.on && visit.open && visit.face.at(clock() - visit.from).tongue > 0;
     // Its shadows are found again when it moves a lot. At rest it only breathes, so every tenth picture is enough.
     if (busy || ++shaded > 9) {
       shaded = 0;
       sun.shadow.needsUpdate = true;
     }
     stills.live.shoot({
-      shown, behind: [banks], eye, pixels: dots, box: visit.on && visit.open ? all : around, soft: !visit.on,
+      shown, behind: [banks], eye, pixels: dots, large: visit.on, box: licks ? all : around, soft: !visit.on,
       glow: visit.on ? 1 - 0.8 * visit.face.at(clock() - visit.from).near : 1,
       nearest: visit.on ? Math.min(herdAway, -joints.head.g.getWorldPosition(spotted).z) : herdAway
     });
