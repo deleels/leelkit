@@ -33,6 +33,7 @@ for (let orientation = 1; orientation <= 8; orientation++) {
 const WRAPPED: Record<string, ((bytes: Uint8Array) => Uint8Array) | null> = {
   DCTDecode: null,
   FlateDecode: (bytes) => zlibSync(bytes),
+  'FlateDecode in rows': (bytes) => zlibSync(Uint8Array.from({ length: Math.ceil(bytes.length / 8) * 9 }, (_, n) => (n % 9 ? bytes[Math.floor(n / 9) * 8 + (n % 9) - 1] ?? 0 : 0))),
   ASCIIHexDecode: (bytes) => new TextEncoder().encode(`${Buffer.from(bytes).toString('hex')}>`)
 };
 
@@ -48,8 +49,8 @@ async function pdfWithPhoto(wrapper = 'DCTDecode') {
   stream.dict.set(PDFName.of('Metadata'), note());
   const wrap = WRAPPED[wrapper];
   if (wrap) {
-    stream.dict.set(PDFName.of('Filter'), doc.context.obj([wrapper, 'DCTDecode']));
-    stream.dict.set(PDFName.of('DecodeParms'), doc.context.obj([null, { ColorTransform: 1 }]));
+    stream.dict.set(PDFName.of('Filter'), doc.context.obj([wrapper.split(' ')[0], 'DCTDecode']));
+    stream.dict.set(PDFName.of('DecodeParms'), doc.context.obj([wrapper.endsWith('rows') ? { Predictor: 12, Columns: 8 } : null, { ColorTransform: 1 }]));
     doc.context.assign(picture.ref, PDFRawStream.of(stream.dict, wrap(stream.contents)));
   }
   return doc.save({ useObjectStreams: false });
@@ -73,9 +74,25 @@ for (const wrapper of Object.keys(WRAPPED)) {
 }
 
 it('says that a PDF is locked instead of leaving its details in', async () => {
-  for (const locked of [await protectPdf(await pdfWithPhoto(), 'open'), await encryptPDF(await pdfWithPhoto(), '', { ownerPassword: 'owner' })]) {
+  const restricted = await encryptPDF(await pdfWithPhoto(), '', { ownerPassword: 'owner' });
+  const [root] = /\/Root \d+ 0 R/.exec(Buffer.from(restricted).toString('latin1'))!;
+  const forWeb = (more: string) => new Uint8Array(Buffer.concat([restricted, Buffer.from(`\n999 0 obj\n<< /Type /XRef /Size 1 /W [1 1 1] ${more} /Length 3 >>\nstream\n000\nendstream\nendobj\n`)]));
+  expect((await PDFDocument.load(forWeb(root), { ignoreEncryption: true })).isEncrypted).toBe(false);
+  for (const locked of [await protectPdf(await pdfWithPhoto(), 'open'), restricted, forWeb(root), forWeb('')]) {
     for (const job of [inspectPdfMetadata(locked), removePdfMetadata(locked), exportSecureRedactedPdf(locked, [])]) await expect(job).rejects.toThrow('locked against changes');
   }
+});
+
+it('opens a PDF that only talks about locking', async () => {
+  const doc = await PDFDocument.load(await pdfWithPhoto());
+  doc.context.register(doc.context.stream('A locked file has /Encrypt 3 0 R in it.'));
+  expect((await inspectPdfMetadata(await doc.save({ useObjectStreams: false }))).infoEntryCount).toBeGreaterThan(0);
+});
+
+it('leaves a photo in a damaged wrapping as it is', async () => {
+  const source = Buffer.from(await pdfWithPhoto('ASCIIHexDecode')).toString('latin1').replace('ffd8ffe1', 'ffd8f#fe1');
+  const { bytes } = await removePdfMetadata(new Uint8Array(Buffer.from(source, 'latin1')));
+  expect(Buffer.from(bytes).toString('latin1')).toContain('ffd8f#fe1');
 });
 
 it('leaves no photo details on the pages of a redacted PDF without a mark', async () => {

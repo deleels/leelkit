@@ -1,5 +1,6 @@
-import { decodePDFRawStream, PDFArray, PDFDict, type PDFDocument, PDFName, PDFRawStream, PDFRef, PDFStream } from 'pdf-lib';
+import { PDFArray, PDFDict, type PDFDocument, PDFName, PDFRawStream, PDFRef, PDFStream } from 'pdf-lib';
 import { openPdf } from './open-pdf';
+import { contentOf } from './page-copy';
 import { stripJpegMetadata } from './photo-details';
 
 export interface PdfMetadataSnapshot {
@@ -46,6 +47,17 @@ export async function inspectPdfMetadata(pdfBytes: Uint8Array): Promise<PdfMetad
 
 const [FILTER, SETTINGS] = [PDFName.of('Filter'), PDFName.of('DecodeParms')];
 
+const fromFirstMark = (bytes: Uint8Array) => bytes.subarray(Math.max(0, bytes.findIndex((code) => ![0, 9, 10, 12, 13, 32].includes(code))));
+
+function isDamagedText(bytes: Uint8Array, kind: unknown): boolean {
+  const isHex = kind === PDFName.of('ASCIIHexDecode');
+  if (!isHex && kind !== PDFName.of('ASCII85Decode')) return false;
+  const end = bytes.indexOf((isHex ? '>' : '~').charCodeAt(0));
+  const allowed = isHex ? /[\0\s\da-f]/i : /[\0\s!-uz]/;
+  const isAllowed = Array.from({ length: 256 }, (_, code) => allowed.test(String.fromCharCode(code)));
+  return !bytes.subarray(0, end < 0 ? undefined : end).every((code) => isAllowed[code]);
+}
+
 function photoIn(stream: PDFRawStream): PDFRawStream {
   const { dict } = stream;
   const filters = dict.lookup(FILTER);
@@ -56,13 +68,20 @@ function photoIn(stream: PDFRawStream): PDFRawStream {
   const outerFilters = filters.clone();
   outerFilters.remove(last);
   outer.set(FILTER, outerFilters);
+  if (settings instanceof PDFArray && settings.size() > last) {
+    const outerSettings = settings.clone();
+    while (outerSettings.size() > last) outerSettings.remove(outerSettings.size() - 1);
+    outer.set(SETTINGS, outerSettings);
+  }
   const photo = dict.clone();
   photo.set(FILTER, PDFName.of('DCTDecode'));
   photo.delete(SETTINGS);
   const own = settings instanceof PDFArray && settings.size() > last ? settings.lookup(last) : undefined;
   if (own instanceof PDFDict) photo.set(SETTINGS, own);
+  if (isDamagedText(stream.contents, filters.lookup(0))) return stream;
   try {
-    return PDFRawStream.of(photo, decodePDFRawStream(PDFRawStream.of(outer, stream.contents)).decode());
+    const content = contentOf(PDFRawStream.of(outer, stream.contents));
+    return content ? PDFRawStream.of(photo, content) : stream;
   } catch {
     return stream;
   }
@@ -82,7 +101,7 @@ export function cleanParts({ context }: PDFDocument): { notes: number; pictures:
     }
     if (!(object instanceof PDFRawStream) || dict.lookup(PDFName.of('Subtype')) !== PDFName.of('Image')) continue;
     const photo = photoIn(object);
-    const { cleaned, removedChunks } = stripJpegMetadata(photo.contents);
+    const { cleaned, removedChunks } = stripJpegMetadata(fromFirstMark(photo.contents));
     if (removedChunks.length === 0) continue;
     context.assign(ref, PDFRawStream.of(photo.dict, cleaned));
     removed.pictures++;
