@@ -10,4 +10,9 @@ describe('tool search', () => {
     expect(top('merge pdf')).toContain('pdf-merge');
     expect(top('pdf merge', 5)).toContain('pdf-merge');
   });
+
+  it.each(['rotate', 'rotate pdf', 'rotate pages', 'delete pages', 'remove pages', 'delete page', 'delete pdf pages', 'remove pdf pages', 'rotate pdf pages', 'duplicate', 'duplicate pages', 'duplicate pdf pages', 'copy pages', '180', 'landscape'])(
+    'opens the page organizer for "%s"',
+    (query) => expect(top(query, 40)).toContain('pdf-organizer')
+  );
 });

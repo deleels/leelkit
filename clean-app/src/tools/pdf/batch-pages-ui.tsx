@@ -5,10 +5,7 @@ const PdfMergeTool = lazyComponent(() => import('./merge-split').then((m) => m.P
 const PdfSplitTool = lazyComponent(() => import('./merge-split').then((m) => m.PdfSplitTool));
 const PdfOrganizerTool = lazyComponent(() => import('./organize').then((m) => m.PdfOrganizerTool));
 const PdfReorderTool = lazyComponent(() => import('./organize').then((m) => m.PdfReorderTool));
-const PdfRotateTool = lazyComponent(() => import('./organize').then((m) => m.PdfRotateTool));
 const PdfDeleteBlankTool = lazyComponent(() => import('./pick-pages').then((m) => m.PdfDeleteBlankTool));
-const PdfDeletePagesTool = lazyComponent(() => import('./pick-pages').then((m) => m.PdfDeletePagesTool));
-const PdfDuplicateTool = lazyComponent(() => import('./pick-pages').then((m) => m.PdfDuplicateTool));
 const PdfExtractTool = lazyComponent(() => import('./pick-pages').then((m) => m.PdfExtractTool));
 const PdfReverseTool = lazyComponent(() => import('./pick-pages').then((m) => m.PdfReverseTool));
 const PdfCropTool = lazyComponent(() => import('./page-layout').then((m) => m.PdfCropTool));
@@ -27,20 +24,14 @@ export default function BatchM91Ui({
       return <PdfMergeTool initialFile={initialFile} onClearInitialFile={onClearInitialFile} />;
     case 'pdf-split':
       return <PdfSplitTool initialFile={initialFile} onClearInitialFile={onClearInitialFile} />;
-    case 'pdf-rotate':
-      return <PdfRotateTool initialFile={initialFile} onClearInitialFile={onClearInitialFile} />;
     case 'pdf-reorder':
       return <PdfReorderTool initialFile={initialFile} onClearInitialFile={onClearInitialFile} />;
     case 'pdf-organizer':
       return <PdfOrganizerTool initialFile={initialFile} onClearInitialFile={onClearInitialFile} />;
-    case 'pdf-delete-pages':
-      return <PdfDeletePagesTool initialFile={initialFile} onClearInitialFile={onClearInitialFile} />;
     case 'pdf-extract':
       return <PdfExtractTool initialFile={initialFile} onClearInitialFile={onClearInitialFile} />;
     case 'pdf-reverse':
       return <PdfReverseTool initialFile={initialFile} onClearInitialFile={onClearInitialFile} />;
-    case 'pdf-duplicate':
-      return <PdfDuplicateTool initialFile={initialFile} onClearInitialFile={onClearInitialFile} />;
     case 'pdf-delete-blank':
       return <PdfDeleteBlankTool initialFile={initialFile} onClearInitialFile={onClearInitialFile} />;
     case 'pdf-crop':

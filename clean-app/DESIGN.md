@@ -127,4 +127,5 @@ A button that an icon explains has only the icon: close, open, search, download,
 - `FileDrop` starts every tool that needs a file. While it shows, the options after it are hidden.
 - `jk-surface` is a panel with a 1 px line and no shadow. Do not put one inside another.
 - `jk-btn-ink` is the main button and `jk-btn-glass` is the secondary one. Inside tool screens, `jk-tactile-sm` does both jobs with a background class.
+- **Organizer.** Pages are chosen by a tap or by typed numbers such as `1, 3-40`. The buttons above the grid then turn, delete or copy all chosen pages at once. The result shows above the grid, so a long file needs no scrolling.
 - `ToolCard` is one line in a list of tools. With `brief` it leaves out the description.

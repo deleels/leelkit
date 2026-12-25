@@ -19,6 +19,11 @@ describe('old addresses', () => {
     (old) => expect(currentAddress(old)).toBe('/')
   );
 
+  it.each(['/tools/pdf-rotate', '/tools/pdf-delete-pages/', '/id/tools/pdf-duplicate/', '/id/tools/pdf-rotate'])(
+    'opens the page organizer for %s',
+    (old) => expect(currentAddress(old)).toBe('/tools/pdf-organizer/')
+  );
+
   it.each(['/tools/pdf-bates', '/tools/pdf-bates/', '/id/tools/pdf-bates', '/id/tools/pdf-bates/'])(
     'opens the page numbers for %s',
     (old) => expect(currentAddress(old)).toBe('/tools/pdf-page-numbers/')

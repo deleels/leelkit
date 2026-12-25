@@ -1,20 +1,13 @@
 // @vitest-environment node
 import { deflateSync } from 'node:zlib';
-import { PDFArray, PDFDict, PDFDocument, PDFName, PDFRawStream, PDFString, StandardFonts, decodePDFRawStream, type PDFContext, type PDFRef } from 'pdf-lib';
+import { PDFArray, PDFDict, PDFDocument, PDFName, PDFRawStream, PDFString, StandardFonts, type PDFContext, type PDFRef } from 'pdf-lib';
 import { expect, it } from 'vitest';
-import { deletePdfPages, extractPdfPages, mergePdfs, splitPdf } from '../../src/engines/pdf-assembly';
+import { deletePdfPages, extractPdfPages, mergePdfs, organizePdfPages, splitPdf } from '../../src/engines/pdf-assembly';
 import { bakePdfAnnotations, exportSecureRedactedPdf } from '../../src/engines/pdf-editor-studio';
 import { createSolidSamplePngBytes } from '../../src/engines/pdf-convert';
+import { everythingIn } from '../features/files';
 
 const SECRET = 'Zanzibar Seven';
-
-async function everythingIn(bytes: Uint8Array): Promise<string> {
-  const doc = await PDFDocument.load(bytes);
-  const parts = doc.context.enumerateIndirectObjects().map(([, object]) =>
-    object.toString() + (object instanceof PDFRawStream && !object.dict.get(PDFName.of('Width')) ? Buffer.from(decodePDFRawStream(object).decode()).toString('latin1') : ''));
-  const text = parts.join('\n');
-  return text + [...text.matchAll(/<([0-9a-f]+)>/gi)].map(([, hex]) => Buffer.from(hex, 'hex').toString('latin1')).join('\n');
-}
 
 const drawing = (context: PDFContext, font: PDFRef, text: string) =>
   context.register(context.stream(`BT /F1 12 Tf 5 5 Td (${text}) Tj ET`, { Type: 'XObject', Subtype: 'Form', BBox: [0, 0, 200, 40], Resources: { Font: { F1: font } } }));
@@ -135,6 +128,7 @@ it('keeps filled answers and hidden layers of the other pages', async () => {
 
 const removers: Record<string, (bytes: Uint8Array) => Promise<Uint8Array>> = {
   'delete pages': (bytes) => deletePdfPages(bytes, [0]),
+  'organizer': (bytes) => organizePdfPages(bytes, [{ sourceIndex: 1, rotateDelta: 90 }]),
   'extract pages': (bytes) => extractPdfPages(bytes, [1]),
   'split': async (bytes) => (await splitPdf(bytes, { mode: 'single' }))[1].bytes,
   'merge a range': (bytes) => mergePdfs([{ bytes, pageRange: '2' }]),
@@ -163,6 +157,45 @@ for (const [tool, remove] of Object.entries(removers)) {
     expect(hiddenLayers(saved)).toEqual(['Draft']);
   });
 }
+
+it('keeps field names, bookmarks, links and the title when pages are only turned', async () => {
+  const doc = await PDFDocument.load(await filledForm());
+  const { context } = doc;
+  doc.setTitle('My title');
+  const [first, second] = doc.getPages();
+  second.node.Annots()!.push(context.register(context.obj({ Type: 'Annot', Subtype: 'Link', Rect: [10, 10, 50, 50], Dest: [first.ref, 'Fit'] })));
+  const outlines = context.nextRef();
+  const chapter = context.register(context.obj({ Title: PDFString.of('Chapter one'), Parent: outlines, Dest: [second.ref, 'Fit'] }));
+  context.assign(outlines, context.obj({ Type: 'Outlines', First: chapter, Last: chapter, Count: 1 }));
+  doc.catalog.set(PDFName.of('Outlines'), outlines);
+  const saved = await PDFDocument.load(await organizePdfPages(await doc.save(), [{ sourceIndex: 0, rotateDelta: 90 }, { sourceIndex: 1, rotateDelta: -90 }]));
+  expect(saved.getPages().map((page) => page.getRotation().angle)).toEqual([90, 270]);
+  expect(saved.getTitle()).toBe('My title');
+  expect(saved.getForm().getFields().map((field) => field.getName())).toEqual(['person.name', 'person.secret', 'agreed']);
+  const target = (dict: PDFDict) => dict.lookup(PDFName.of('Dest'), PDFArray).get(0);
+  expect(target(saved.catalog.lookup(PDFName.of('Outlines'), PDFDict).lookup(PDFName.of('First'), PDFDict))).toBe(saved.getPage(1).ref);
+  const notes = saved.getPage(1).node.Annots()!;
+  expect(target(notes.lookup(notes.size() - 1, PDFDict))).toBe(saved.getPage(0).ref);
+});
+
+it('stores a font and the content of copied pages once, and the copy of a form keeps its own answers', async () => {
+  const doc = await PDFDocument.create();
+  const font = await doc.embedFont(StandardFonts.Helvetica);
+  for (let n = 0; n < 20; n++) doc.addPage([300, 300]).drawText(`Page ${n}`, { font });
+  const saved = await PDFDocument.load(await organizePdfPages(await doc.save(), Array.from({ length: 19 }, (_, n) => ({ sourceIndex: n + 1 }))));
+  const fonts = saved.context.enumerateIndirectObjects().filter(([, object]) => object instanceof PDFDict && object.get(PDFName.of('Type')) === PDFName.of('Font'));
+  expect(fonts).toHaveLength(1);
+
+  const [once, often] = await Promise.all([1, 20].map(async (times) => organizePdfPages(await doc.save(), Array.from({ length: times }, () => ({ sourceIndex: 0 })))));
+  const contents = (await PDFDocument.load(often)).getPages().map((page) => String(page.node.get(PDFName.of('Contents'))));
+  expect(contents).toHaveLength(20);
+  expect(new Set(contents).size).toBe(1);
+  expect(often.length).toBeLessThan(once.length * 3);
+
+  const copied = await PDFDocument.load(await organizePdfPages(await filledForm(), [{ sourceIndex: 1 }, { sourceIndex: 1 }]));
+  expect(copied.getForm().getFields().map((field) => field.getName())).toEqual(['person.name', 'agreed', 'person_2.name', 'agreed_2']);
+  expect(copied.getForm().getTextField('person_2.name').getText()).toBe('Typed answer');
+});
 
 it('keeps the answers of two merged forms apart', async () => {
   const bytes = await filledForm();
