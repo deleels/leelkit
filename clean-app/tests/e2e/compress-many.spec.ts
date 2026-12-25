@@ -54,7 +54,7 @@ test('cancel stops the worker, keeps finished files, and the rest can go on late
   await choose(page, [upload('one.pdf', await photoPdf('One', 1, 1)), upload('long.pdf', await photoPdf('Long', 2, 40)), upload('last.pdf', await photoPdf('Last', 3, 1))]);
   await button(page, 'Compress 3 PDFs').click();
   await expect(row(page, 'one.pdf')).toHaveAttribute('data-state', 'done');
-  await expect(row(page, 'long.pdf').getByRole('progressbar')).toBeVisible();
+  await expect(row(page, 'long.pdf').getByRole('progressbar')).toHaveAttribute('aria-valuenow', /[1-9]/);
   await expect.poll(() => compressWorkers(page)).toBeGreaterThan(1);
   await button(page, 'Cancel').click();
   await expect.poll(() => compressWorkers(page), { timeout: 10_000 }).toBe(0);
