@@ -32,8 +32,6 @@ export function SiteFooter({ onNavigate }: { onNavigate: (canonicalPath: string)
           ))}
           <div>
             <h2>LeelKit</h2>
-            {link('/favorites/', 'Your tools')}
-            {link('/settings/', 'Settings')}
             {link('/privacy/', 'Privacy')}
           </div>
         </nav>

@@ -1,18 +1,15 @@
-import { expect, test } from './guard';
+import { expect, test } from './site';
 
 const NON_TOOL_ROUTES = [
   '/',
   '/images/',
   '/pdf/',
-  '/recent/',
-  '/favorites/',
-  '/privacy/',
-  '/settings/'
+  '/privacy/'
 ];
 
-test('verifies all 7 non-tool routes, Cmd+K search, theme persistence & zero network/console errors', async ({
+test('verifies all 4 non-tool routes, Cmd+K search, a saved scene & zero network/console errors', async ({
   page,
-  context
+  site
 }) => {
   for (const route of NON_TOOL_ROUTES) {
     const res = await page.goto(route);
@@ -49,7 +46,7 @@ test('verifies all 7 non-tool routes, Cmd+K search, theme persistence & zero net
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
 
   await page.evaluate(() => {
-    localStorage.setItem('tb_favorites', JSON.stringify(['pdf-merge']));
+    localStorage.setItem('tb_season', 'night');
   });
 
   const overflow = await page.evaluate(
@@ -57,17 +54,11 @@ test('verifies all 7 non-tool routes, Cmd+K search, theme persistence & zero net
   );
   expect(overflow).toBe(false);
 
-  await page.evaluate(async () => {
-    if ('serviceWorker' in navigator) {
-      await navigator.serviceWorker.ready;
-    }
-  });
-
-  await context.setOffline(true);
+  await page.reload();
+  await expect(page.locator('.jk-scene')).toHaveAttribute('data-scene', 'night');
+  await site.goOffline(page);
   const offlineRes = await page.reload();
   expect(offlineRes?.status()).toBe(200);
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
-  const persistedFavs = await page.evaluate(() => localStorage.getItem('tb_favorites'));
-  expect(persistedFavs).toBe('["pdf-merge"]');
-
+  await expect(page.locator('.jk-scene')).toHaveAttribute('data-scene', 'night');
 });

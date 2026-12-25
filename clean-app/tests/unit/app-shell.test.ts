@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import {
   createFileFromPastedText,
   detectBytes,
@@ -7,16 +7,6 @@ import {
   consumePendingHandoff,
   setPendingHandoff
 } from '../../src/state/file-handoff';
-import {
-  clearFavorites,
-  clearRecents,
-  getFavorites,
-  getRecents,
-  MAX_RECENT_TOOLS,
-  recordRecentTool,
-  toggleFavorite
-} from '../../src/state/favorites-recents';
-import { clearAllLocalData } from '../../src/state/preferences';
 import {
   getAllModeDefinitions,
   getAllTools,
@@ -81,55 +71,19 @@ describe('File Handoff & Magic-Byte Detector', () => {
   });
 });
 
-describe('Preferences, Favorites & Recents State', () => {
-  beforeEach(async () => {
-    await clearAllLocalData();
-    clearFavorites();
-    clearRecents();
-  });
-
-  it('clears what older versions saved', async () => {
-    localStorage.setItem('tb_theme', 'dark');
-    localStorage.setItem('tb_locale', 'id');
-
-    await clearAllLocalData();
-    expect(localStorage.getItem('tb_theme')).toBeNull();
-    expect(localStorage.getItem('tb_locale')).toBeNull();
-    expect(document.documentElement.dataset.theme).toBe('light');
-  });
-
-  it('manages favorites and caps recent tools at 50 entries', () => {
-    expect(toggleFavorite('pdf-merge')).toBe(true);
-    expect(getFavorites()).toEqual(['pdf-organizer']);
-    expect(toggleFavorite('pdf-merge')).toBe(false);
-    expect(getFavorites()).toEqual([]);
-
-    for (let i = 1; i <= 60; i++) {
-      recordRecentTool(`tool-${i}`, 1000 + i);
-    }
-    const recents = getRecents();
-    expect(recents).toHaveLength(MAX_RECENT_TOOLS);
-    expect(recents[0].slug).toBe('tool-60');
-    expect(recents[recents.length - 1].slug).toBe('tool-11');
-  });
-});
-
 describe('Router & Registry', () => {
-  it('parses all 7 non-tool routes and tool routes', () => {
+  it('parses all 4 non-tool routes and tool routes', () => {
     const nonToolRoutes = [
       '/',
       '/images/',
       '/pdf/',
-      '/recent/',
-      '/favorites/',
-      '/privacy/',
-      '/settings/'
+      '/privacy/'
     ];
     for (const r of nonToolRoutes) {
       expect(parseRoutePath(r).kind).not.toBe('not-found');
     }
 
-    expect(parseRoutePath('/settings/')).toEqual({ kind: 'settings' });
+    expect(parseRoutePath('/privacy/')).toEqual({ kind: 'privacy' });
     expect(parseRoutePath('/pdf/')).toEqual({ kind: 'category', category: 'pdf' });
     expect(parseRoutePath('/tools/pdf-merge/')).toEqual({ kind: 'tool', slug: 'pdf-merge' });
     expect(parseRoutePath('/es/').kind).toBe('not-found');
