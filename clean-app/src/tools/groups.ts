@@ -61,7 +61,7 @@ export const TOOL_GROUPS: readonly ToolGroupSpec[] = [
     shortDesc: 'Turn one or more images into a PDF.',
     category: 'pdf',
     sections: {
-      To: ['images-to-pdf']
+      Convert: ['images-to-pdf']
     }
   },
   {
