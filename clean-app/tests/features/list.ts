@@ -253,7 +253,7 @@ export const FEATURES: Record<string, Feature> = {
       after.forEach((picture, n) => {
         const { uncovered, around } = blackOver(marks[n], picture);
         expect(uncovered, `uncovered dots on page ${n + 1}`).toBe(0);
-        expect(worstDifference(before[n], picture, around, 1), `change next to the box on page ${n + 1}`).toBeLessThan(12);
+        expect(worstDifference(before[n], picture, around, { slip: 1 }), `change next to the box on page ${n + 1}`).toBeLessThan(12);
       });
 
       await page.reload();
@@ -437,6 +437,7 @@ export const FEATURES: Record<string, Feature> = {
       await expect(page.locator('#restrict-owner-pw')).toHaveValue('');
       await expect(page.getByRole('button', { name: 'Apply Restrictions', exact: true })).toBeDisabled();
       await page.locator('#restrict-owner-pw').fill('my-owner-password');
+      await tickOnly(page, ['Allow Printing', 'Copy Content']);
       for (const allowed of [...Object.keys(PERMISSIONS).map((label) => [label]), Object.keys(PERMISSIONS), []]) {
         await tickOnly(page, allowed);
         await press(page, 'Apply Restrictions');

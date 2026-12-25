@@ -73,7 +73,7 @@ for (const [name, change] of Object.entries(tools)) {
     const [found, wanted] = await Promise.all([source, twin].map(async (bytes) => drawPdf({ bytes: await change(bytes) })));
     expect(found.length).toBeGreaterThan(0);
     expect(found).toHaveLength(wanted.length);
-    found.forEach((picture, n) => expect(worstDifference(picture, wanted[n], [], 1), `sheet ${n + 1}`).toBeLessThan(12));
+    found.forEach((picture, n) => expect(worstDifference(picture, wanted[n], [], { slip: 1 }), `sheet ${n + 1}`).toBeLessThan(12));
   });
 }
 
@@ -116,7 +116,7 @@ for (const name of ['resize', 'margins', 'two on a sheet', 'booklet']) {
   it(`${name}: filled answers and notes stay on the page`, async () => {
     const [found, wanted] = await Promise.all([false, true].map(async (asPicture) => drawPdf({ bytes: await tools[name](await withAnswers(asPicture)) })));
     expect(found).toHaveLength(wanted.length);
-    found.forEach((picture, n) => expect(worstDifference(picture, wanted[n], [], 1), `sheet ${n + 1}`).toBeLessThan(12));
+    found.forEach((picture, n) => expect(worstDifference(picture, wanted[n], [], { slip: 1 }), `sheet ${n + 1}`).toBeLessThan(12));
   });
 }
 
