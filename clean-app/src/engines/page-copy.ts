@@ -19,19 +19,28 @@ function dictOf(object: PDFObject | undefined): PDFDict | undefined {
 const listOf = (object: PDFObject | undefined) => (object instanceof PDFArray ? object.asArray() : []);
 
 function contentOf(stream: PDFRawStream): Uint8Array | null {
-  const settings = stream.dict.lookup(name('DecodeParms'));
-  const steps = (settings instanceof PDFArray ? settings.asArray().map((entry) => stream.dict.context.lookup(entry)) : [settings]).map(dictOf);
-  const numberIn = (key: string) => {
-    const value = steps.at(-1)?.lookup(name(key));
-    return value instanceof PDFNumber ? value.asNumber() : 1;
-  };
   const content = decodePDFRawStream(stream).decode();
-  if (numberIn('Predictor') < 2) return content;
-  const row = numberIn('Colors') * numberIn('Columns') + 1;
+  const [filter, settings] = ['Filter', 'DecodeParms'].map((key) => stream.dict.lookup(name(key)));
+  const inList = settings instanceof PDFArray;
+  const steps = (inList ? settings.asArray().map((entry) => stream.dict.context.lookup(entry)) : [settings]).map(dictOf);
+  const numberIn = (step: PDFDict | undefined, key: string, usual: number) => {
+    const value = step?.lookup(name(key));
+    return value instanceof PDFNumber ? value.asNumber() : usual;
+  };
+  const at = steps.findIndex((step) => numberIn(step, 'Predictor', 1) > 1);
+  if (at < 0) return content;
+  const filters = filter instanceof PDFArray ? filter.asArray().map((entry) => stream.dict.context.lookup(entry)) : [filter];
+  const isLastStep = inList === filter instanceof PDFArray && at === filters.length - 1 && [name('FlateDecode'), name('LZWDecode')].some((kind) => kind === filters[at]);
+  const [colors, columns] = [numberIn(steps[at], 'Colors', 1), numberIn(steps[at], 'Columns', 1)];
+  const isReadable = numberIn(steps[at], 'Predictor', 1) >= 10 && numberIn(steps[at], 'BitsPerComponent', 8) === 8 && [colors, columns].every((value) => Number.isInteger(value) && value > 0);
+  if (!isLastStep || !isReadable) return null;
+  const step = Math.min(colors, content.length + 1);
+  const across = Math.min(columns, Math.ceil(content.length / step) + 1);
+  const row = step * across + 1;
   const rows = Math.ceil(content.length / row);
   const whole = new Uint8Array(rows * row);
   whole.set(content);
-  return undoPngPredictor(whole, numberIn('Colors'), numberIn('Columns'))?.subarray(0, content.length - rows) ?? null;
+  return undoPngPredictor(whole, step, across)?.subarray(0, content.length - rows) ?? null;
 }
 
 function namesIn(streams: PDFObject[]): Set<PDFName> | null {

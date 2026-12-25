@@ -217,28 +217,39 @@ it('keeps what a stamp, a mask, a pattern or an incomplete drawing borrows from 
   }
 });
 
-it.each([
-  ['the default settings of LZW', { EarlyChange: 1 }],
-  ['a predictor that does nothing', { Predictor: 1 }],
-  ['a predictor', { Predictor: 12, Columns: 8 }],
-  ['a list of settings', [{ Predictor: 12, Columns: 8 }]]
-])('removes hidden parts and keeps shown parts when the page is stored with %s', async (_, DecodeParms) => {
+it.each<[string, { filter?: string[]; settings: object; columns?: number; step?: number; isRemoved?: boolean }]>([
+  ['the default settings of LZW', { settings: { EarlyChange: 1 } }],
+  ['a predictor that does nothing', { settings: { Predictor: 1 } }],
+  ['a predictor', { settings: { Predictor: 12, Columns: 8 }, columns: 8 }],
+  ['a list of settings', { filter: ['FlateDecode'], settings: [{ Predictor: 12, Columns: 8 }], columns: 8 }],
+  ['more than one colour', { settings: { Predictor: 11, Columns: 3, Colors: 3 }, columns: 9, step: 3 }],
+  ['a row that is far wider than the page', { settings: { Predictor: 12, Columns: 1_000_000_000_000_000 }, columns: 99 }],
+  ['far more colours than the page has bytes', { settings: { Predictor: 12, Colors: 1_000_000_000_000_000 }, columns: 99, step: 99 }],
+  ['a predictor below another filter', { filter: ['FlateDecode', 'ASCIIHexDecode'], settings: [{ Predictor: 12, Columns: 8 }, null], columns: 8, isRemoved: false }],
+  ['two bytes for each colour', { settings: { Predictor: 12, Columns: 99, BitsPerComponent: 16 }, columns: 198, step: 2, isRemoved: false }],
+  ['a TIFF predictor', { settings: { Predictor: 2, Columns: 99 }, isRemoved: false }]
+])('keeps shown parts, and removes hidden parts it can tell apart, when the page is stored with %s', async (_, { filter = [], settings, columns = 0, step = 1, isRemoved = true }) => {
   const doc = await PDFDocument.create();
   const { context } = doc;
   const font = await doc.embedFont(StandardFonts.Helvetica);
   const resources = context.register(context.obj({ XObject: { Hidden: drawing(context, font.ref, SECRET), Shown: drawing(context, font.ref, 'Open text') } }));
   for (const text of ['q Q /Hidden Do', 'q Q /Shown Do']) {
     const page = doc.addPage([300, 300]);
-    const rows = text.match(/.{1,8}/g)!.map((row) => Buffer.concat([Buffer.from([0]), Buffer.from(row)]));
-    const content = JSON.stringify(DecodeParms).includes('12') ? Buffer.concat(rows) : Buffer.from(text);
-    page.node.set(PDFName.of('Contents'), context.register(PDFRawStream.of(context.obj({ Filter: Array.isArray(DecodeParms) ? ['FlateDecode'] : 'FlateDecode', DecodeParms }), deflateSync(content))));
+    const content = Buffer.from(filter.includes('ASCIIHexDecode') ? `${Buffer.from(text).toString('hex')}>` : text);
+    const rows: Buffer[] = [];
+    for (let at = 0; columns > 0 && at < content.length; at += columns) {
+      const row = content.subarray(at, at + columns);
+      rows.push(Buffer.from([1, ...row.map((byte, n) => byte - (n < step ? 0 : row[n - step]))]));
+    }
+    const dict = context.obj({ Filter: filter.length > 0 ? filter : 'FlateDecode', DecodeParms: settings as never });
+    page.node.set(PDFName.of('Contents'), context.register(PDFRawStream.of(dict, deflateSync(columns > 0 ? Buffer.concat(rows) : content))));
     page.node.set(PDFName.of('Resources'), resources);
   }
   const source = await doc.save({ useObjectStreams: false });
   expect(await everythingIn(source)).toContain(SECRET);
   for (const bytes of [await redactFirstPage(source), await deletePdfPages(source, [0])]) {
     const rest = await everythingIn(bytes);
-    expect(rest).not.toContain(SECRET);
+    expect(rest.includes(SECRET)).toBe(!isRemoved);
     expect(rest).toContain('Open text');
   }
 });
