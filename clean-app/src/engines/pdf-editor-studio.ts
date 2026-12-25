@@ -9,7 +9,8 @@ import {
 import * as pdfjsLib from 'pdfjs-dist';
 import type { PDFDocumentProxy } from 'pdfjs-dist';
 import { resolveAssetUrl } from '../utils/assets';
-import { copyPageAlone, keepLayersAndFields, markHiddenLayers, removeStrayObjects } from './page-copy';
+import { copyPageAlone, keepLayersAndFields, markHiddenLayers, removeStrayObjects, saveOnlyThesePages } from './page-copy';
+import { drawAsSeen } from './page-view';
 import { findOnPage } from './text-positions';
 
 export interface PdfJsDocumentConfig {
@@ -477,7 +478,7 @@ export async function exportSecureRedactedPdf(
     }
   }
 
-  keepLayersAndFields(outDoc, srcDoc);
+  keepLayersAndFields(outDoc, [srcDoc]);
   await removeStrayObjects(outDoc);
   return await outDoc.save();
 }
@@ -605,32 +606,13 @@ export async function renderTypedSignatureToPngBytes(
   return { pngBytes, dataUrl };
 }
 
-export function normToPdfPoint(
-  normX: number,
-  normY: number,
-  pageW: number,
-  pageH: number,
-  rotationDeg: number
-): { x: number; y: number } {
-  const rot = ((rotationDeg % 360) + 360) % 360;
-  if (rot === 90) {
-    return { x: normY * pageW, y: normX * pageH };
-  }
-  if (rot === 180) {
-    return { x: (1 - normX) * pageW, y: normY * pageH };
-  }
-  if (rot === 270) {
-    return { x: (1 - normY) * pageW, y: (1 - normX) * pageH };
-  }
-  return { x: normX * pageW, y: (1 - normY) * pageH };
-}
-
 export async function bakePdfAnnotations(
   pdfBytes: Uint8Array,
   items: PdfAnnotationItem[],
   pagePlan?: PdfStudioPageState[]
 ): Promise<Uint8Array> {
   const srcDoc = await PDFDocument.load(pdfBytes, { ignoreEncryption: true });
+  markHiddenLayers(srcDoc);
   const srcCount = srcDoc.getPageCount();
 
   const effectivePlan: PdfStudioPageState[] =
@@ -669,157 +651,145 @@ export async function bakePdfAnnotations(
   for (const item of items) {
     if (item.pageIndex < 0 || item.pageIndex >= outDoc.getPageCount()) continue;
     const page = outDoc.getPage(item.pageIndex);
-    const { width: pageW, height: pageH } = page.getSize();
-    const rot = page.getRotation().angle;
-    const isSwapped = ((rot % 180) + 180) % 180 === 90;
-    const visualW = isSwapped ? pageH : pageW;
-    const visualH = isSwapped ? pageW : pageH;
+    const picture = item.type === 'signature' || item.type === 'image' ? await outDoc.embedPng(item.pngBytes) : null;
+    drawAsSeen(page, ({ width, height }) => {
+      const at = (x: number, y: number) => ({ x: x * width, y: (1 - y) * height });
+      if (item.type === 'text') {
+        const fontKey = `${item.fontFamily ?? 'sans'}${item.bold ? '-bold' : ''}`;
+        const font = fonts[fontKey] ?? fonts.sans;
+        const text = safeWinAnsiText(item.text);
+        if (!text.trim()) return;
+        const size = clamp(item.fontSize, 6, 96);
+        const c = hexToRgb01(item.color);
+        const pt = at(item.x, item.y);
 
-    if (item.type === 'text') {
-      const fontKey = `${item.fontFamily ?? 'sans'}${item.bold ? '-bold' : ''}`;
-      const font = fonts[fontKey] ?? fonts.sans;
-      const text = safeWinAnsiText(item.text);
-      if (!text.trim()) continue;
-      const size = clamp(item.fontSize, 6, 96);
-      const c = hexToRgb01(item.color);
-      const pt = normToPdfPoint(item.x, item.y, pageW, pageH, rot);
+        if (item.bgColor) {
+          const bg = hexToRgb01(item.bgColor);
+          const textW = font.widthOfTextAtSize(text, size);
+          const pad = 4;
+          page.drawRectangle({
+            x: pt.x - pad,
+            y: pt.y - size * 0.85 - pad,
+            width: textW + pad * 2,
+            height: size * 1.15 + pad * 2,
+            color: rgb(bg.r, bg.g, bg.b)
+          });
+        }
 
-      if (item.bgColor) {
-        const bg = hexToRgb01(item.bgColor);
-        const textW = font.widthOfTextAtSize(text, size);
-        const pad = 4;
-        page.drawRectangle({
-          x: pt.x - pad,
-          y: pt.y - size * 0.85 - pad,
-          width: textW + pad * 2,
-          height: size * 1.15 + pad * 2,
-          color: rgb(bg.r, bg.g, bg.b),
-          rotate: degrees(-rot)
+        page.drawText(text, {
+          x: pt.x,
+          y: pt.y - size * 0.85,
+          size,
+          font,
+          color: rgb(c.r, c.g, c.b)
         });
-      }
+      } else if (item.type === 'ink') {
+        if (item.points.length < 2) return;
+        const c = hexToRgb01(item.color);
+        const thickness = clamp(item.strokeWidth, 0.5, 24);
+        for (let i = 1; i < item.points.length; i++) {
+          const a = at(item.points[i - 1].x, item.points[i - 1].y);
+          const b = at(item.points[i].x, item.points[i].y);
+          page.drawLine({
+            start: a,
+            end: b,
+            thickness,
+            color: rgb(c.r, c.g, c.b)
+          });
+        }
+      } else if (item.type === 'highlight' || item.type === 'rect') {
+        const topLeft = at(item.x, item.y);
+        const botRight = at(item.x + item.width, item.y + item.height);
+        const minX = Math.min(topLeft.x, botRight.x);
+        const minY = Math.min(topLeft.y, botRight.y);
+        const boxW = Math.max(2, Math.abs(botRight.x - topLeft.x));
+        const boxH = Math.max(2, Math.abs(botRight.y - topLeft.y));
+        const c = hexToRgb01(item.color);
 
-      page.drawText(text, {
-        x: pt.x,
-        y: pt.y - size * 0.85,
-        size,
-        font,
-        color: rgb(c.r, c.g, c.b),
-        rotate: degrees(-rot)
-      });
-    } else if (item.type === 'ink') {
-      if (item.points.length < 2) continue;
-      const c = hexToRgb01(item.color);
-      const thickness = clamp(item.strokeWidth, 0.5, 24);
-      for (let i = 1; i < item.points.length; i++) {
-        const a = normToPdfPoint(item.points[i - 1].x, item.points[i - 1].y, pageW, pageH, rot);
-        const b = normToPdfPoint(item.points[i].x, item.points[i].y, pageW, pageH, rot);
+        if (item.type === 'highlight') {
+          page.drawRectangle({
+            x: minX,
+            y: minY,
+            width: boxW,
+            height: boxH,
+            color: rgb(c.r, c.g, c.b),
+            opacity: clamp(item.opacity, 0.08, 0.85)
+          });
+        } else {
+          const fill = item.fillColor ? hexToRgb01(item.fillColor) : undefined;
+          page.drawRectangle({
+            x: minX,
+            y: minY,
+            width: boxW,
+            height: boxH,
+            borderColor: rgb(c.r, c.g, c.b),
+            borderWidth: clamp(item.strokeWidth, 0.5, 20),
+            ...(fill
+              ? {
+                  color: rgb(fill.r, fill.g, fill.b),
+                  opacity: clamp(item.fillOpacity ?? 0.2, 0, 1)
+                }
+              : {})
+          });
+        }
+      } else if (item.type === 'circle') {
+        const center = at(item.x + item.width / 2, item.y + item.height / 2);
+        const topLeft = at(item.x, item.y);
+        const botRight = at(item.x + item.width, item.y + item.height);
+        const c = hexToRgb01(item.color);
+        page.drawEllipse({
+          x: center.x,
+          y: center.y,
+          xScale: Math.max(2, Math.abs(botRight.x - topLeft.x) / 2),
+          yScale: Math.max(2, Math.abs(botRight.y - topLeft.y) / 2),
+          borderColor: rgb(c.r, c.g, c.b),
+          borderWidth: clamp(item.strokeWidth, 0.5, 20)
+        });
+      } else if (item.type === 'arrow') {
+        const start = at(item.x1, item.y1);
+        const end = at(item.x2, item.y2);
+        const c = hexToRgb01(item.color);
+        const thickness = clamp(item.strokeWidth, 0.5, 20);
+        page.drawLine({ start, end, thickness, color: rgb(c.r, c.g, c.b) });
+
+        const dx = end.x - start.x;
+        const dy = end.y - start.y;
+        const angle = Math.atan2(dy, dx);
+        const headLen = Math.max(10, thickness * 4);
+        const wing = Math.PI / 6;
         page.drawLine({
-          start: a,
-          end: b,
+          start: end,
+          end: {
+            x: end.x - headLen * Math.cos(angle - wing),
+            y: end.y - headLen * Math.sin(angle - wing)
+          },
           thickness,
           color: rgb(c.r, c.g, c.b)
         });
-      }
-    } else if (item.type === 'highlight' || item.type === 'rect') {
-      const topLeft = normToPdfPoint(item.x, item.y, pageW, pageH, rot);
-      const botRight = normToPdfPoint(item.x + item.width, item.y + item.height, pageW, pageH, rot);
-      const minX = Math.min(topLeft.x, botRight.x);
-      const minY = Math.min(topLeft.y, botRight.y);
-      const boxW = Math.max(2, Math.abs(botRight.x - topLeft.x));
-      const boxH = Math.max(2, Math.abs(botRight.y - topLeft.y));
-      const c = hexToRgb01(item.color);
-
-      if (item.type === 'highlight') {
-        page.drawRectangle({
-          x: minX,
-          y: minY,
-          width: boxW,
-          height: boxH,
-          color: rgb(c.r, c.g, c.b),
-          opacity: clamp(item.opacity, 0.08, 0.85)
+        page.drawLine({
+          start: end,
+          end: {
+            x: end.x - headLen * Math.cos(angle + wing),
+            y: end.y - headLen * Math.sin(angle + wing)
+          },
+          thickness,
+          color: rgb(c.r, c.g, c.b)
         });
-      } else {
-        const fill = item.fillColor ? hexToRgb01(item.fillColor) : undefined;
-        page.drawRectangle({
-          x: minX,
-          y: minY,
-          width: boxW,
-          height: boxH,
-          borderColor: rgb(c.r, c.g, c.b),
-          borderWidth: clamp(item.strokeWidth, 0.5, 20),
-          ...(fill
-            ? {
-                color: rgb(fill.r, fill.g, fill.b),
-                opacity: clamp(item.fillOpacity ?? 0.2, 0, 1)
-              }
-            : {})
+      } else if (picture) {
+        const wPt = Math.max(16, item.width * width);
+        const hPt = Math.max(12, item.height * height);
+        const bottomLeft = at(item.x, item.y + item.height);
+        page.drawImage(picture, {
+          x: bottomLeft.x,
+          y: bottomLeft.y,
+          width: wPt,
+          height: hPt
         });
       }
-    } else if (item.type === 'circle') {
-      const center = normToPdfPoint(
-        item.x + item.width / 2,
-        item.y + item.height / 2,
-        pageW,
-        pageH,
-        rot
-      );
-      const topLeft = normToPdfPoint(item.x, item.y, pageW, pageH, rot);
-      const botRight = normToPdfPoint(item.x + item.width, item.y + item.height, pageW, pageH, rot);
-      const c = hexToRgb01(item.color);
-      page.drawEllipse({
-        x: center.x,
-        y: center.y,
-        xScale: Math.max(2, Math.abs(botRight.x - topLeft.x) / 2),
-        yScale: Math.max(2, Math.abs(botRight.y - topLeft.y) / 2),
-        borderColor: rgb(c.r, c.g, c.b),
-        borderWidth: clamp(item.strokeWidth, 0.5, 20)
-      });
-    } else if (item.type === 'arrow') {
-      const start = normToPdfPoint(item.x1, item.y1, pageW, pageH, rot);
-      const end = normToPdfPoint(item.x2, item.y2, pageW, pageH, rot);
-      const c = hexToRgb01(item.color);
-      const thickness = clamp(item.strokeWidth, 0.5, 20);
-      page.drawLine({ start, end, thickness, color: rgb(c.r, c.g, c.b) });
-
-      const dx = end.x - start.x;
-      const dy = end.y - start.y;
-      const angle = Math.atan2(dy, dx);
-      const headLen = Math.max(10, thickness * 4);
-      const wing = Math.PI / 6;
-      page.drawLine({
-        start: end,
-        end: {
-          x: end.x - headLen * Math.cos(angle - wing),
-          y: end.y - headLen * Math.sin(angle - wing)
-        },
-        thickness,
-        color: rgb(c.r, c.g, c.b)
-      });
-      page.drawLine({
-        start: end,
-        end: {
-          x: end.x - headLen * Math.cos(angle + wing),
-          y: end.y - headLen * Math.sin(angle + wing)
-        },
-        thickness,
-        color: rgb(c.r, c.g, c.b)
-      });
-    } else if (item.type === 'signature' || item.type === 'image') {
-      const embedded = await outDoc.embedPng(item.pngBytes);
-      const wPt = Math.max(16, item.width * visualW);
-      const hPt = Math.max(12, item.height * visualH);
-      const bottomLeft = normToPdfPoint(item.x, item.y + item.height, pageW, pageH, rot);
-      page.drawImage(embedded, {
-        x: bottomLeft.x,
-        y: bottomLeft.y,
-        width: wPt,
-        height: hPt,
-        rotate: degrees(-rot)
-      });
-    }
+    });
   }
 
-  return await outDoc.save();
+  return saveOnlyThesePages(outDoc, [srcDoc]);
 }
 
 export type StampPosition =
@@ -881,39 +851,40 @@ export async function applyWatermarkToPdf(
   for (let i = 0; i < total; i++) {
     if (!targetPages.has(i + 1)) continue;
     const page = doc.getPage(i);
-    const { width, height } = page.getSize();
-    const textW = font.widthOfTextAtSize(text, fontSize);
+    drawAsSeen(page, ({ width, height }) => {
+      const textW = font.widthOfTextAtSize(text, fontSize);
 
-    if (layout === 'tiled') {
-      const stepX = Math.max(textW * 0.85 + tileGap * 0.4, tileGap);
-      const stepY = Math.max(fontSize * 1.8 + tileGap * 0.4, tileGap * 0.85);
-      for (let gx = -width * 0.25; gx < width * 1.25; gx += stepX) {
-        for (let gy = -height * 0.1; gy < height * 1.15; gy += stepY) {
-          page.drawText(text, {
-            x: gx,
-            y: gy,
-            size: fontSize,
-            font,
-            color: rgb(c.r, c.g, c.b),
-            opacity,
-            rotate: degrees(angle)
-          });
+      if (layout === 'tiled') {
+        const stepX = Math.max(textW * 0.85 + tileGap * 0.4, tileGap);
+        const stepY = Math.max(fontSize * 1.8 + tileGap * 0.4, tileGap * 0.85);
+        for (let gx = -width * 0.25; gx < width * 1.25; gx += stepX) {
+          for (let gy = -height * 0.1; gy < height * 1.15; gy += stepY) {
+            page.drawText(text, {
+              x: gx,
+              y: gy,
+              size: fontSize,
+              font,
+              color: rgb(c.r, c.g, c.b),
+              opacity,
+              rotate: degrees(angle)
+            });
+          }
         }
+      } else {
+        const rad = (angle * Math.PI) / 180;
+        const cx = width / 2 - (textW / 2) * Math.cos(rad) + (fontSize / 3) * Math.sin(rad);
+        const cy = height / 2 - (textW / 2) * Math.sin(rad) - (fontSize / 3) * Math.cos(rad);
+        page.drawText(text, {
+          x: cx,
+          y: cy,
+          size: fontSize,
+          font,
+          color: rgb(c.r, c.g, c.b),
+          opacity,
+          rotate: degrees(angle)
+        });
       }
-    } else {
-      const rad = (angle * Math.PI) / 180;
-      const cx = width / 2 - (textW / 2) * Math.cos(rad) + (fontSize / 3) * Math.sin(rad);
-      const cy = height / 2 - (textW / 2) * Math.sin(rad) - (fontSize / 3) * Math.cos(rad);
-      page.drawText(text, {
-        x: cx,
-        y: cy,
-        size: fontSize,
-        font,
-        color: rgb(c.r, c.g, c.b),
-        opacity,
-        rotate: degrees(angle)
-      });
-    }
+    });
   }
 
   return await doc.save();
@@ -959,32 +930,33 @@ export async function applyPageNumbersToPdf(
   for (let i = 0; i < total; i++) {
     if (opts.skipFirstPage && i === 0) continue;
     const page = doc.getPage(i);
-    const { width, height } = page.getSize();
-    const currentLabel = formatNum(startNumber + i);
+    drawAsSeen(page, ({ width, height }) => {
+      const currentLabel = formatNum(startNumber + i);
 
-    let text: string;
-    if (format === 'n-only') {
-      text = currentLabel;
-    } else if (format === 'n-slash-total') {
-      text = `${currentLabel} / ${totalLabel}`;
-    } else if (format === 'custom') {
-      text = (opts.customTemplate || 'Page {n} of {total}')
-        .replace(/\{n\}|\{page\}/gi, currentLabel)
-        .replace(/\{total\}/gi, totalLabel);
-    } else {
-      text = `Page ${currentLabel} of ${totalLabel}`;
-    }
+      let text: string;
+      if (format === 'n-only') {
+        text = currentLabel;
+      } else if (format === 'n-slash-total') {
+        text = `${currentLabel} / ${totalLabel}`;
+      } else if (format === 'custom') {
+        text = (opts.customTemplate || 'Page {n} of {total}')
+          .replace(/\{n\}|\{page\}/gi, currentLabel)
+          .replace(/\{total\}/gi, totalLabel);
+      } else {
+        text = `Page ${currentLabel} of ${totalLabel}`;
+      }
 
-    const safe = safeWinAnsiText(text);
-    const textW = font.widthOfTextAtSize(safe, fontSize);
-    const { x, y } = computeStampCoords(position, width, height, textW, fontSize, marginX, marginY);
+      const safe = safeWinAnsiText(text);
+      const textW = font.widthOfTextAtSize(safe, fontSize);
+      const { x, y } = computeStampCoords(position, width, height, textW, fontSize, marginX, marginY);
 
-    page.drawText(safe, {
-      x,
-      y,
-      size: fontSize,
-      font,
-      color: rgb(c.r, c.g, c.b)
+      page.drawText(safe, {
+        x,
+        y,
+        size: fontSize,
+        font,
+        color: rgb(c.r, c.g, c.b)
+      });
     });
   }
 
@@ -1043,43 +1015,44 @@ export async function applyHeaderFooterToPdf(
   for (let i = 0; i < total; i++) {
     if (opts.skipFirstPage && i === 0) continue;
     const page = doc.getPage(i);
-    const { width, height } = page.getSize();
-    const pNum = i + 1;
+    drawAsSeen(page, ({ width, height }) => {
+      const pNum = i + 1;
 
-    const hl = resolveTokens(opts.headerLeft, pNum);
-    const hc = resolveTokens(opts.headerCenter, pNum);
-    const hr = resolveTokens(opts.headerRight, pNum);
-    const fl = resolveTokens(opts.footerLeft, pNum);
-    const fc = resolveTokens(opts.footerCenter, pNum);
-    const fr = resolveTokens(opts.footerRight, pNum);
+      const hl = resolveTokens(opts.headerLeft, pNum);
+      const hc = resolveTokens(opts.headerCenter, pNum);
+      const hr = resolveTokens(opts.headerRight, pNum);
+      const fl = resolveTokens(opts.footerLeft, pNum);
+      const fc = resolveTokens(opts.footerCenter, pNum);
+      const fr = resolveTokens(opts.footerRight, pNum);
 
-    drawSlot(page, 'top-left', hl, width, height);
-    drawSlot(page, 'top-center', hc, width, height);
-    drawSlot(page, 'top-right', hr, width, height);
-    drawSlot(page, 'bottom-left', fl, width, height);
-    drawSlot(page, 'bottom-center', fc, width, height);
-    drawSlot(page, 'bottom-right', fr, width, height);
+      drawSlot(page, 'top-left', hl, width, height);
+      drawSlot(page, 'top-center', hc, width, height);
+      drawSlot(page, 'top-right', hr, width, height);
+      drawSlot(page, 'bottom-left', fl, width, height);
+      drawSlot(page, 'bottom-center', fc, width, height);
+      drawSlot(page, 'bottom-right', fr, width, height);
 
-    if (opts.dividerLine) {
-      if (hl || hc || hr) {
-        page.drawLine({
-          start: { x: marginX, y: height - marginY - fontSize - 6 },
-          end: { x: width - marginX, y: height - marginY - fontSize - 6 },
-          thickness: 0.75,
-          color: rgb(c.r, c.g, c.b),
-          opacity: 0.45
-        });
+      if (opts.dividerLine) {
+        if (hl || hc || hr) {
+          page.drawLine({
+            start: { x: marginX, y: height - marginY - fontSize - 6 },
+            end: { x: width - marginX, y: height - marginY - fontSize - 6 },
+            thickness: 0.75,
+            color: rgb(c.r, c.g, c.b),
+            opacity: 0.45
+          });
+        }
+        if (fl || fc || fr) {
+          page.drawLine({
+            start: { x: marginX, y: marginY + fontSize + 6 },
+            end: { x: width - marginX, y: marginY + fontSize + 6 },
+            thickness: 0.75,
+            color: rgb(c.r, c.g, c.b),
+            opacity: 0.45
+          });
+        }
       }
-      if (fl || fc || fr) {
-        page.drawLine({
-          start: { x: marginX, y: marginY + fontSize + 6 },
-          end: { x: width - marginX, y: marginY + fontSize + 6 },
-          thickness: 0.75,
-          color: rgb(c.r, c.g, c.b),
-          opacity: 0.45
-        });
-      }
-    }
+    });
   }
 
   return await doc.save();
@@ -1140,20 +1113,21 @@ export async function applyBatesNumberingToPdf(
 
   for (const pageNum of targetPages) {
     const page = doc.getPage(pageNum - 1);
-    const { width, height } = page.getSize();
-    const code = safeWinAnsiText(formatBatesNumber(seq, prefix, digits, suffix));
-    if (!firstCode) firstCode = code;
-    lastCode = code;
-    seq++;
+    drawAsSeen(page, ({ width, height }) => {
+      const code = safeWinAnsiText(formatBatesNumber(seq, prefix, digits, suffix));
+      if (!firstCode) firstCode = code;
+      lastCode = code;
+      seq++;
 
-    const textW = font.widthOfTextAtSize(code, fontSize);
-    const { x, y } = computeStampCoords(position, width, height, textW, fontSize, marginX, marginY);
-    page.drawText(code, {
-      x,
-      y,
-      size: fontSize,
-      font,
-      color: rgb(c.r, c.g, c.b)
+      const textW = font.widthOfTextAtSize(code, fontSize);
+      const { x, y } = computeStampCoords(position, width, height, textW, fontSize, marginX, marginY);
+      page.drawText(code, {
+        x,
+        y,
+        size: fontSize,
+        font,
+        color: rgb(c.r, c.g, c.b)
+      });
     });
   }
 
@@ -1234,35 +1208,36 @@ export async function applyDateStampToPdf(
 
   for (const pageNum of targetPages) {
     const page = doc.getPage(pageNum - 1);
-    const { width, height } = page.getSize();
-    const textW = font.widthOfTextAtSize(stampText, fontSize);
-    const { x, y } = computeStampCoords(
-      position,
-      width,
-      height,
-      textW,
-      fontSize,
-      marginX,
-      marginY
-    );
+    drawAsSeen(page, ({ width, height }) => {
+      const textW = font.widthOfTextAtSize(stampText, fontSize);
+      const { x, y } = computeStampCoords(
+        position,
+        width,
+        height,
+        textW,
+        fontSize,
+        marginX,
+        marginY
+      );
 
-    if (opts.boxBorder) {
-      page.drawRectangle({
-        x: x - 6,
-        y: y - 5,
-        width: textW + 12,
-        height: fontSize + 10,
-        borderColor: rgb(c.r, c.g, c.b),
-        borderWidth: 1.2
+      if (opts.boxBorder) {
+        page.drawRectangle({
+          x: x - 6,
+          y: y - 5,
+          width: textW + 12,
+          height: fontSize + 10,
+          borderColor: rgb(c.r, c.g, c.b),
+          borderWidth: 1.2
+        });
+      }
+
+      page.drawText(stampText, {
+        x,
+        y,
+        size: fontSize,
+        font,
+        color: rgb(c.r, c.g, c.b)
       });
-    }
-
-    page.drawText(stampText, {
-      x,
-      y,
-      size: fontSize,
-      font,
-      color: rgb(c.r, c.g, c.b)
     });
   }
 

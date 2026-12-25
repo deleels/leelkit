@@ -1,7 +1,9 @@
 // @vitest-environment node
+import { deflateSync } from 'node:zlib';
 import { PDFArray, PDFDict, PDFDocument, PDFName, PDFRawStream, PDFString, StandardFonts, decodePDFRawStream, type PDFContext, type PDFRef } from 'pdf-lib';
 import { expect, it } from 'vitest';
-import { exportSecureRedactedPdf } from '../../src/engines/pdf-editor-studio';
+import { deletePdfPages, extractPdfPages, mergePdfs, splitPdf } from '../../src/engines/pdf-assembly';
+import { bakePdfAnnotations, exportSecureRedactedPdf } from '../../src/engines/pdf-editor-studio';
 import { createSolidSamplePngBytes } from '../../src/engines/pdf-convert';
 
 const SECRET = 'Zanzibar Seven';
@@ -96,7 +98,7 @@ it('keeps every drawing of a page whose content cannot be read', async () => {
   expect(doc.getPage(1).node.Resources()!.lookup(PDFName.of('XObject'), PDFDict).keys()).toEqual([PDFName.of('Shown')]);
 });
 
-it('keeps filled answers and hidden layers of the other pages', async () => {
+async function filledForm() {
   const doc = await PDFDocument.create();
   const [first, second] = [doc.addPage([300, 300]), doc.addPage([300, 300])];
   const form = doc.getForm();
@@ -114,14 +116,140 @@ it('keeps filled answers and hidden layers of the other pages', async () => {
   second.node.set(PDFName.of('Contents'), context.register(context.stream('/OC /Off BDC 0 0 50 50 re f EMC /OC /On BDC 60 0 50 50 re f EMC')));
   second.node.set(PDFName.of('Resources'), context.obj({ Properties: { Off: hidden, On: shown } }));
   doc.catalog.set(PDFName.of('OCProperties'), context.obj({ OCGs: [hidden, shown], D: { OFF: [hidden] } }));
+  return doc.save();
+}
 
-  const bytes = await redactFirstPage(await doc.save());
+const nameOf = (doc: PDFDocument, ref: PDFRef) => doc.context.lookup(ref, PDFDict).lookup(PDFName.of('Name'), PDFString).asString();
+const hiddenLayers = (doc: PDFDocument) => doc.catalog.lookup(PDFName.of('OCProperties'), PDFDict).lookup(PDFName.of('D'), PDFDict).lookup(PDFName.of('OFF'), PDFArray).asArray().map((ref) => nameOf(doc, ref as PDFRef));
+
+it('keeps filled answers and hidden layers of the other pages', async () => {
+  const bytes = await redactFirstPage(await filledForm());
   expect(await everythingIn(bytes)).not.toContain(SECRET);
   const saved = await PDFDocument.load(bytes);
   const fields = saved.getForm();
   expect(fields.getFields().map((field) => field.getName())).toEqual(['person_name', 'agreed']);
   expect(fields.getTextField('person_name').getText()).toBe('Typed answer');
   expect(fields.getCheckBox('agreed').isChecked()).toBe(true);
-  const off = saved.catalog.lookup(PDFName.of('OCProperties'), PDFDict).lookup(PDFName.of('D'), PDFDict).lookup(PDFName.of('OFF'), PDFArray);
-  expect(off.asArray().map((ref) => saved.context.lookup(ref, PDFDict).lookup(PDFName.of('Name'), PDFString).asString())).toEqual(['Draft']);
+  expect(hiddenLayers(saved)).toEqual(['Draft']);
+});
+
+const removers: Record<string, (bytes: Uint8Array) => Promise<Uint8Array>> = {
+  'delete pages': (bytes) => deletePdfPages(bytes, [0]),
+  'extract pages': (bytes) => extractPdfPages(bytes, [1]),
+  'split': async (bytes) => (await splitPdf(bytes, { mode: 'single' }))[1].bytes,
+  'merge a range': (bytes) => mergePdfs([{ bytes, pageRange: '2' }]),
+  'editor': (bytes) => bakePdfAnnotations(bytes, [], [{ sourcePageIndex: 1, rotationDelta: 0 }])
+};
+
+for (const [tool, remove] of Object.entries(removers)) {
+  it(`${tool}: keeps nothing of the page that was left out`, async () => {
+    const saved = await remove(await linkedPages());
+    const rest = await everythingIn(saved);
+    expect(rest).not.toContain(SECRET);
+    expect(rest).toContain('Open text');
+    expect(rest).toContain('Open answer');
+    expect((await PDFDocument.load(saved)).getPageCount()).toBe(1);
+  });
+}
+
+for (const [tool, remove] of Object.entries(removers)) {
+  it(`${tool}: keeps filled answers and hidden layers of the page that stays`, async () => {
+    const bytes = await remove(await filledForm());
+    expect(await everythingIn(bytes)).not.toContain(SECRET);
+    const saved = await PDFDocument.load(bytes);
+    expect(saved.getForm().getFields().map((field) => field.getName())).toEqual(['person.name', 'agreed']);
+    expect(saved.getForm().getTextField('person.name').getText()).toBe('Typed answer');
+    expect(saved.getForm().getCheckBox('agreed').isChecked()).toBe(true);
+    expect(hiddenLayers(saved)).toEqual(['Draft']);
+  });
+}
+
+it('keeps the answers of two merged forms apart', async () => {
+  const bytes = await filledForm();
+  const saved = await PDFDocument.load(await mergePdfs([{ bytes, pageRange: '2' }, { bytes, pageRange: '2' }]));
+  expect(saved.getForm().getFields().map((field) => field.getName())).toEqual(['person.name', 'agreed', 'person_2.name', 'agreed_2']);
+  expect(hiddenLayers(saved)).toEqual(['Draft', 'Draft']);
+});
+
+it('keeps pictures, fonts and colour profiles that a page uses, with names in any language', async () => {
+  const names = ['Überschrift', 'Шрифт', '字体', 'voilà', 'plain', ''].map((text) => Buffer.from(text).toString('latin1'));
+  const doc = await PDFDocument.create();
+  const { context } = doc;
+  const font = await doc.embedFont(StandardFonts.Helvetica);
+  for (const page of [doc.addPage([300, 300]), doc.addPage([300, 300])]) {
+    page.node.set(PDFName.of('Contents'), context.register(context.stream(Buffer.from(names.map((text) => `/${text} Do BT /${text} 12 Tf ET`).join('\n'), 'latin1'))));
+    page.node.set(PDFName.of('Resources'), context.obj({
+      XObject: Object.fromEntries(names.map((text) => [text, drawing(context, font.ref, 'Shown')])), Font: Object.fromEntries(names.map((text) => [text, font.ref])),
+      ColorSpace: { DefaultGray: 'DeviceGray', DefaultRGB: 'DeviceRGB', DefaultCMYK: 'DeviceCMYK', Unused: 'DeviceRGB' }
+    }));
+  }
+  const source = await doc.save();
+  const saved = [await deletePdfPages(source, [0]), await extractPdfPages(source, [1]), await mergePdfs([{ bytes: source }]), await bakePdfAnnotations(source, []), await redactFirstPage(source)];
+  for (const bytes of saved) {
+    const page = (await PDFDocument.load(bytes)).getPages().at(-1)!;
+    for (const part of ['XObject', 'Font']) {
+      expect(page.node.Resources()!.lookup(PDFName.of(part), PDFDict).keys().map(String).sort()).toEqual(names.map((text) => String(PDFName.of(text))).sort());
+    }
+    expect(page.node.Resources()!.lookup(PDFName.of('ColorSpace'), PDFDict).keys().map(String).sort()).toEqual(['/DefaultCMYK', '/DefaultGray', '/DefaultRGB']);
+  }
+});
+
+it('keeps what a stamp, a mask, a pattern or an incomplete drawing borrows from its page', async () => {
+  const doc = await PDFDocument.create();
+  const { context } = doc;
+  const font = (await doc.embedFont(StandardFonts.Helvetica)).ref;
+  const text = (used: string, more = {}) => context.register(context.stream(`BT /${used} 12 Tf 5 5 Td (Shown) Tj ET`, { Type: 'XObject', Subtype: 'Form', BBox: [0, 0, 200, 40], ...more }));
+  for (const page of [doc.addPage([300, 300]), doc.addPage([300, 300])]) {
+    const incomplete = text('ByDrawing', { Resources: { Font: {} } });
+    page.node.set(PDFName.of('Contents'), context.register(context.stream('/Soft gs /Outer Do /Second Do /Third Do /Pattern cs /Tiles scn 0 0 50 50 re f')));
+    page.node.set(PDFName.of('Annots'), context.obj([context.register(context.obj({ Type: 'Annot', Subtype: 'Stamp', Rect: [0, 0, 200, 40], AP: { N: text('ByStamp') } }))]));
+    page.node.set(PDFName.of('Resources'), context.obj({
+      Font: Object.fromEntries(['ByStamp', 'ByMask', 'ByPattern', 'ByDrawing', 'Unused'].map((key) => [key, font])),
+      ExtGState: { Soft: { SMask: { Type: 'Mask', S: 'Luminosity', G: text('ByMask') } } },
+      Pattern: { Tiles: context.register(context.stream('BT /ByPattern 12 Tf (Shown) Tj ET', { PatternType: 1, PaintType: 1, TilingType: 1, BBox: [0, 0, 9, 9], XStep: 9, YStep: 9 })) },
+      XObject: Object.fromEntries(['Outer', 'Second', 'Third'].map((key) => [key, context.register(context.stream('/Inner Do', { Type: 'XObject', Subtype: 'Form', BBox: [0, 0, 200, 40], Resources: { XObject: { Inner: incomplete }, Font: key === 'Second' ? {} : { ByDrawing: font } } }))]))
+    }));
+  }
+  const source = await doc.save();
+  for (const bytes of [await deletePdfPages(source, [0]), await mergePdfs([{ bytes: source }]), await redactFirstPage(source)]) {
+    const page = (await PDFDocument.load(bytes)).getPages().at(-1)!;
+    expect(page.node.Resources()!.lookup(PDFName.of('Font'), PDFDict).keys().map(String).sort()).toEqual(['/ByDrawing', '/ByMask', '/ByPattern', '/ByStamp']);
+  }
+});
+
+it.each<[string, { filter?: string[]; settings: object; columns?: number; step?: number; isRemoved?: boolean }]>([
+  ['the default settings of LZW', { settings: { EarlyChange: 1 } }],
+  ['a predictor that does nothing', { settings: { Predictor: 1 } }],
+  ['a predictor', { settings: { Predictor: 12, Columns: 8 }, columns: 8 }],
+  ['a list of settings', { filter: ['FlateDecode'], settings: [{ Predictor: 12, Columns: 8 }], columns: 8 }],
+  ['more than one colour', { settings: { Predictor: 11, Columns: 3, Colors: 3 }, columns: 9, step: 3 }],
+  ['a row that is far wider than the page', { settings: { Predictor: 12, Columns: 1_000_000_000_000_000 }, columns: 99 }],
+  ['far more colours than the page has bytes', { settings: { Predictor: 12, Colors: 1_000_000_000_000_000 }, columns: 99, step: 99 }],
+  ['a predictor below another filter', { filter: ['FlateDecode', 'ASCIIHexDecode'], settings: [{ Predictor: 12, Columns: 8 }, null], columns: 8, isRemoved: false }],
+  ['two bytes for each colour', { settings: { Predictor: 12, Columns: 99, BitsPerComponent: 16 }, columns: 198, step: 2, isRemoved: false }],
+  ['a TIFF predictor', { settings: { Predictor: 2, Columns: 99 }, isRemoved: false }]
+])('keeps shown parts, and removes hidden parts it can tell apart, when the page is stored with %s', async (_, { filter = [], settings, columns = 0, step = 1, isRemoved = true }) => {
+  const doc = await PDFDocument.create();
+  const { context } = doc;
+  const font = await doc.embedFont(StandardFonts.Helvetica);
+  const resources = context.register(context.obj({ XObject: { Hidden: drawing(context, font.ref, SECRET), Shown: drawing(context, font.ref, 'Open text') } }));
+  for (const text of ['q Q /Hidden Do', 'q Q /Shown Do']) {
+    const page = doc.addPage([300, 300]);
+    const content = Buffer.from(filter.includes('ASCIIHexDecode') ? `${Buffer.from(text).toString('hex')}>` : text);
+    const rows: Buffer[] = [];
+    for (let at = 0; columns > 0 && at < content.length; at += columns) {
+      const row = content.subarray(at, at + columns);
+      rows.push(Buffer.from([1, ...row.map((byte, n) => byte - (n < step ? 0 : row[n - step]))]));
+    }
+    const dict = context.obj({ Filter: filter.length > 0 ? filter : 'FlateDecode', DecodeParms: settings as never });
+    page.node.set(PDFName.of('Contents'), context.register(PDFRawStream.of(dict, deflateSync(columns > 0 ? Buffer.concat(rows) : content))));
+    page.node.set(PDFName.of('Resources'), resources);
+  }
+  const source = await doc.save({ useObjectStreams: false });
+  expect(await everythingIn(source)).toContain(SECRET);
+  for (const bytes of [await redactFirstPage(source), await deletePdfPages(source, [0])]) {
+    const rest = await everythingIn(bytes);
+    expect(rest.includes(SECRET)).toBe(!isRemoved);
+    expect(rest).toContain('Open text');
+  }
 });
