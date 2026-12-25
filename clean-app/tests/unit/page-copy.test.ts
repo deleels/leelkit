@@ -1,4 +1,5 @@
 // @vitest-environment node
+import { deflateSync } from 'node:zlib';
 import { PDFArray, PDFDict, PDFDocument, PDFName, PDFRawStream, PDFString, StandardFonts, decodePDFRawStream, type PDFContext, type PDFRef } from 'pdf-lib';
 import { expect, it } from 'vitest';
 import { deletePdfPages, extractPdfPages, mergePdfs, splitPdf } from '../../src/engines/pdf-assembly';
@@ -200,18 +201,44 @@ it('keeps what a stamp, a mask, a pattern or an incomplete drawing borrows from 
   const text = (used: string, more = {}) => context.register(context.stream(`BT /${used} 12 Tf 5 5 Td (Shown) Tj ET`, { Type: 'XObject', Subtype: 'Form', BBox: [0, 0, 200, 40], ...more }));
   for (const page of [doc.addPage([300, 300]), doc.addPage([300, 300])]) {
     const incomplete = text('ByDrawing', { Resources: { Font: {} } });
-    page.node.set(PDFName.of('Contents'), context.register(context.stream('/Soft gs /Outer Do /Second Do /Pattern cs /Tiles scn 0 0 50 50 re f')));
+    page.node.set(PDFName.of('Contents'), context.register(context.stream('/Soft gs /Outer Do /Second Do /Third Do /Pattern cs /Tiles scn 0 0 50 50 re f')));
     page.node.set(PDFName.of('Annots'), context.obj([context.register(context.obj({ Type: 'Annot', Subtype: 'Stamp', Rect: [0, 0, 200, 40], AP: { N: text('ByStamp') } }))]));
     page.node.set(PDFName.of('Resources'), context.obj({
       Font: Object.fromEntries(['ByStamp', 'ByMask', 'ByPattern', 'ByDrawing', 'Unused'].map((key) => [key, font])),
       ExtGState: { Soft: { SMask: { Type: 'Mask', S: 'Luminosity', G: text('ByMask') } } },
       Pattern: { Tiles: context.register(context.stream('BT /ByPattern 12 Tf (Shown) Tj ET', { PatternType: 1, PaintType: 1, TilingType: 1, BBox: [0, 0, 9, 9], XStep: 9, YStep: 9 })) },
-      XObject: Object.fromEntries(['Outer', 'Second'].map((key) => [key, context.register(context.stream('/Inner Do', { Type: 'XObject', Subtype: 'Form', BBox: [0, 0, 200, 40], Resources: { XObject: { Inner: incomplete } } }))]))
+      XObject: Object.fromEntries(['Outer', 'Second', 'Third'].map((key) => [key, context.register(context.stream('/Inner Do', { Type: 'XObject', Subtype: 'Form', BBox: [0, 0, 200, 40], Resources: { XObject: { Inner: incomplete }, Font: key === 'Second' ? {} : { ByDrawing: font } } }))]))
     }));
   }
   const source = await doc.save();
   for (const bytes of [await deletePdfPages(source, [0]), await mergePdfs([{ bytes: source }]), await redactFirstPage(source)]) {
     const page = (await PDFDocument.load(bytes)).getPages().at(-1)!;
     expect(page.node.Resources()!.lookup(PDFName.of('Font'), PDFDict).keys().map(String).sort()).toEqual(['/ByDrawing', '/ByMask', '/ByPattern', '/ByStamp']);
+  }
+});
+
+it.each([
+  ['the default settings of LZW', { EarlyChange: 1 }],
+  ['a predictor that does nothing', { Predictor: 1 }],
+  ['a predictor', { Predictor: 12, Columns: 8 }],
+  ['a list of settings', [{ Predictor: 12, Columns: 8 }]]
+])('removes hidden parts and keeps shown parts when the page is stored with %s', async (_, DecodeParms) => {
+  const doc = await PDFDocument.create();
+  const { context } = doc;
+  const font = await doc.embedFont(StandardFonts.Helvetica);
+  const resources = context.register(context.obj({ XObject: { Hidden: drawing(context, font.ref, SECRET), Shown: drawing(context, font.ref, 'Open text') } }));
+  for (const text of ['q Q /Hidden Do', 'q Q /Shown Do']) {
+    const page = doc.addPage([300, 300]);
+    const rows = text.match(/.{1,8}/g)!.map((row) => Buffer.concat([Buffer.from([0]), Buffer.from(row)]));
+    const content = JSON.stringify(DecodeParms).includes('12') ? Buffer.concat(rows) : Buffer.from(text);
+    page.node.set(PDFName.of('Contents'), context.register(PDFRawStream.of(context.obj({ Filter: Array.isArray(DecodeParms) ? ['FlateDecode'] : 'FlateDecode', DecodeParms }), deflateSync(content))));
+    page.node.set(PDFName.of('Resources'), resources);
+  }
+  const source = await doc.save({ useObjectStreams: false });
+  expect(await everythingIn(source)).toContain(SECRET);
+  for (const bytes of [await redactFirstPage(source), await deletePdfPages(source, [0])]) {
+    const rest = await everythingIn(bytes);
+    expect(rest).not.toContain(SECRET);
+    expect(rest).toContain('Open text');
   }
 });

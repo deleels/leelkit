@@ -1,6 +1,7 @@
 import {
-  PDFArray, PDFDict, PDFName, PDFObjectCopier, PDFRawStream, PDFRef, PDFStream, PDFString, PDFHexString, decodePDFRawStream, type PDFContext, type PDFDocument, type PDFObject, type PDFPage
+  PDFArray, PDFDict, PDFName, PDFNumber, PDFObjectCopier, PDFRawStream, PDFRef, PDFStream, PDFString, PDFHexString, decodePDFRawStream, type PDFContext, type PDFDocument, type PDFObject, type PDFPage
 } from 'pdf-lib';
+import { undoPngPredictor } from './pdf-compress/predictor';
 
 const name = (text: string) => PDFName.of(text);
 const PAGE_EXTRAS = ['PieceInfo', 'Thumb', 'B', 'AF', 'AA', 'Metadata'];
@@ -17,13 +18,30 @@ function dictOf(object: PDFObject | undefined): PDFDict | undefined {
 
 const listOf = (object: PDFObject | undefined) => (object instanceof PDFArray ? object.asArray() : []);
 
+function contentOf(stream: PDFRawStream): Uint8Array | null {
+  const settings = stream.dict.lookup(name('DecodeParms'));
+  const steps = (settings instanceof PDFArray ? settings.asArray().map((entry) => stream.dict.context.lookup(entry)) : [settings]).map(dictOf);
+  const numberIn = (key: string) => {
+    const value = steps.at(-1)?.lookup(name(key));
+    return value instanceof PDFNumber ? value.asNumber() : 1;
+  };
+  const content = decodePDFRawStream(stream).decode();
+  if (numberIn('Predictor') < 2) return content;
+  const row = numberIn('Colors') * numberIn('Columns') + 1;
+  const rows = Math.ceil(content.length / row);
+  const whole = new Uint8Array(rows * row);
+  whole.set(content);
+  return undoPngPredictor(whole, numberIn('Colors'), numberIn('Columns'))?.subarray(0, content.length - rows) ?? null;
+}
+
 function namesIn(streams: PDFObject[]): Set<PDFName> | null {
   const text: string[] = [];
   for (const stream of streams) {
-    if (!(stream instanceof PDFRawStream) || stream.dict.lookup(name('DecodeParms'))) return null;
+    if (!(stream instanceof PDFRawStream)) return null;
     try {
       text.push('\n');
-      const bytes = decodePDFRawStream(stream).decode();
+      const bytes = contentOf(stream);
+      if (!bytes) return null;
       for (let at = 0; at < bytes.length; at += 8192) text.push(String.fromCharCode(...bytes.subarray(at, at + 8192)));
     } catch {
       return null;
