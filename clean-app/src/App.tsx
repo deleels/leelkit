@@ -6,7 +6,6 @@ import {
   createFileFromPastedText
 } from './state/file-handoff';
 import { getToolBySlug } from './tools/registry';
-import { isExtensionRuntime } from './utils/assets';
 import { englishPath, parseRoutePath, stripBasePath, withBasePath } from './utils/router';
 import { AppLayout } from './components/layout/AppLayout';
 import { CommandPaletteDialog } from './components/modals/CommandPaletteDialog';
@@ -19,19 +18,8 @@ import { SavedPage } from './components/pages/SavedPage';
 import { SettingsPage } from './components/pages/SettingsPage';
 import { ToolShell } from './components/shell/ToolShell';
 
-function useHashMode(): boolean {
-  return (
-    (typeof __BUILD_TARGET__ !== 'undefined' && __BUILD_TARGET__ === 'ext') ||
-    isExtensionRuntime()
-  );
-}
-
-function readCurrentRawPath(hashMode: boolean): string {
+function readCurrentRawPath(): string {
   if (typeof window === 'undefined') return '/';
-  if (hashMode) {
-    const hash = window.location.hash.replace(/^#/, '');
-    return hash.startsWith('/') ? hash : `/${hash}`;
-  }
   const asked = stripBasePath(window.location.pathname || '/');
   const path = englishPath(asked);
   if (path !== asked) {
@@ -41,40 +29,32 @@ function readCurrentRawPath(hashMode: boolean): string {
 }
 
 export default function App() {
-  const hashMode = useHashMode();
   const { t, toolMeta, modeMeta } = useT();
 
-  const [rawPath, setRawPath] = useState<string>(() => readCurrentRawPath(hashMode));
+  const [rawPath, setRawPath] = useState<string>(readCurrentRawPath);
 
   const route: ParsedRoute = useMemo(() => parseRoutePath(rawPath), [rawPath]);
 
   useEffect(() => {
-    const onPopOrHash = () => {
-      setRawPath(readCurrentRawPath(hashMode));
+    const onPop = () => {
+      setRawPath(readCurrentRawPath());
     };
-    window.addEventListener(hashMode ? 'hashchange' : 'popstate', onPopOrHash);
+    window.addEventListener('popstate', onPop);
     return () => {
-      window.removeEventListener(hashMode ? 'hashchange' : 'popstate', onPopOrHash);
+      window.removeEventListener('popstate', onPop);
     };
-  }, [hashMode]);
+  }, []);
 
   const navigate = useCallback(
     (canonicalPath: string) => {
-      if (hashMode) {
-        const nextHash = `#${canonicalPath}`;
-        if (window.location.hash !== nextHash) {
-          window.location.hash = nextHash;
-        }
-      } else {
-        const browserPath = withBasePath(canonicalPath);
-        if (window.location.pathname !== browserPath || window.location.search) {
-          window.history.pushState(null, '', browserPath);
-        }
+      const browserPath = withBasePath(canonicalPath);
+      if (window.location.pathname !== browserPath || window.location.search) {
+        window.history.pushState(null, '', browserPath);
       }
       setRawPath(canonicalPath);
       window.scrollTo({ top: 0, behavior: 'auto' });
     },
-    [hashMode]
+    []
   );
 
   const [commandOpen, setCommandOpen] = useState(false);

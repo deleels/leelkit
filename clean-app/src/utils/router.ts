@@ -49,7 +49,7 @@ function appBase(): string {
 
 export function stripBasePath(pathname: string): string {
   const base = appBase();
-  if (base === '/' || base === './') return pathname || '/';
+  if (base === '/') return pathname || '/';
   const bare = base.slice(0, -1);
   if (pathname === bare || pathname === base) return '/';
   return pathname.startsWith(base) ? `/${pathname.slice(base.length)}` : pathname;
@@ -57,6 +57,6 @@ export function stripBasePath(pathname: string): string {
 
 export function withBasePath(routePath: string): string {
   const base = appBase();
-  if (base === '/' || base === './') return routePath;
+  if (base === '/') return routePath;
   return `${base}${routePath.replace(/^\/+/, '')}`;
 }
