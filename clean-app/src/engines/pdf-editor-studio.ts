@@ -9,7 +9,7 @@ import {
 import * as pdfjsLib from 'pdfjs-dist';
 import type { PDFDocumentProxy } from 'pdfjs-dist';
 import { resolveAssetUrl } from '../utils/assets';
-import { copyPageAlone, removeStrayObjects } from './page-copy';
+import { copyPageAlone, removeStrayObjects, saveOnlyThesePages } from './page-copy';
 import { drawAsSeen } from './page-view';
 import { findTextOnPage } from './text-positions';
 
@@ -785,7 +785,7 @@ export async function bakePdfAnnotations(
     });
   }
 
-  return await outDoc.save();
+  return saveOnlyThesePages(outDoc);
 }
 
 export type StampPosition =

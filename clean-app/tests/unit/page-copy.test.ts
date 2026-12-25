@@ -1,7 +1,8 @@
 // @vitest-environment node
 import { PDFDocument, PDFName, PDFRawStream, PDFString, StandardFonts, decodePDFRawStream, type PDFContext, type PDFRef } from 'pdf-lib';
 import { expect, it } from 'vitest';
-import { exportSecureRedactedPdf } from '../../src/engines/pdf-editor-studio';
+import { deletePdfPages, extractPdfPages, mergePdfs, splitPdf } from '../../src/engines/pdf-assembly';
+import { bakePdfAnnotations, exportSecureRedactedPdf } from '../../src/engines/pdf-editor-studio';
 import { createSolidSamplePngBytes } from '../../src/engines/pdf-convert';
 
 const SECRET = 'Zanzibar Seven';
@@ -56,3 +57,22 @@ it('keeps nothing of a redacted page in the saved file, also when other pages po
   expect(rest).toContain('https://example.org/');
   expect((await PDFDocument.load(saved)).getPageCount()).toBe(2);
 });
+
+const removers: Record<string, (bytes: Uint8Array) => Promise<Uint8Array>> = {
+  'delete pages': (bytes) => deletePdfPages(bytes, [0]),
+  'extract pages': (bytes) => extractPdfPages(bytes, [1]),
+  'split': async (bytes) => (await splitPdf(bytes, { mode: 'single' }))[1].bytes,
+  'merge a range': (bytes) => mergePdfs([{ bytes, pageRange: '2' }]),
+  'editor': (bytes) => bakePdfAnnotations(bytes, [], [{ sourcePageIndex: 1, rotationDelta: 0 }])
+};
+
+for (const [tool, remove] of Object.entries(removers)) {
+  it(`${tool}: keeps nothing of the page that was left out`, async () => {
+    const saved = await remove(await linkedPages());
+    const rest = await everythingIn(saved);
+    expect(rest).not.toContain(SECRET);
+    expect(rest).toContain('Open text');
+    expect(rest).toContain('Open answer');
+    expect((await PDFDocument.load(saved)).getPageCount()).toBe(1);
+  });
+}

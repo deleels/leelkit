@@ -2,6 +2,7 @@ import { PDFDocument, PageSizes, StandardFonts, degrees, rgb, type PDFFont } fro
 import { zipSync } from 'fflate';
 import * as pdfjsLib from 'pdfjs-dist';
 import { resolveAssetUrl } from '../utils/assets';
+import { saveOnlyThesePages } from './page-copy';
 import { embedAsSeen, seenBoxOnPage, viewOf } from './page-view';
 
 export type PdfUnit = 'pt' | 'mm' | 'in';
@@ -360,7 +361,7 @@ export async function mergePdfs(
   if (merged.getPageCount() === 0) {
     throw new Error('No pages remained after applying page ranges.');
   }
-  return merged.save();
+  return saveOnlyThesePages(merged);
 }
 
 export async function splitPdf(
@@ -414,7 +415,7 @@ export async function splitPdf(
     const outDoc = await PDFDocument.create();
     const copied = await outDoc.copyPages(src, g.indices);
     for (const page of copied) outDoc.addPage(page);
-    const outBytes = await outDoc.save();
+    const outBytes = await saveOnlyThesePages(outDoc);
     outputs.push({
       name: `${base}-${String(i + 1).padStart(2, '0')}-${g.label}.pdf`,
       bytes: outBytes,
@@ -483,7 +484,7 @@ export async function organizePdfPages(
   if (out.getPageCount() === 0) {
     throw new Error('No valid pages remained to save.');
   }
-  return out.save();
+  return saveOnlyThesePages(out);
 }
 
 export async function reorderPdfPages(bytes: Uint8Array, order0Based: number[]): Promise<Uint8Array> {
@@ -591,7 +592,7 @@ export async function interleavePdfs(
       out.addPage(pB);
     }
   }
-  return out.save();
+  return saveOnlyThesePages(out);
 }
 
 export async function cropPdfPages(

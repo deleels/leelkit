@@ -54,14 +54,19 @@ function keepDrawn(context: PDFContext, streams: PDFObject[], resources: PDFDict
   return result;
 }
 
-function cutTies(page: PDFPage): void {
-  const { node } = page;
+function keepDrawnPictures({ node }: PDFPage): void {
   const { context } = node;
-  for (const extra of PAGE_EXTRAS) node.delete(name(extra));
   const contents = node.Contents();
   const streams = contents instanceof PDFArray ? contents.asArray().map((entry) => context.lookup(entry)!) : contents ? [contents] : [];
   const resources = keepDrawn(context, streams, node.Resources(), new Set());
   if (resources) node.set(name('Resources'), resources);
+}
+
+function cutTies(page: PDFPage): void {
+  const { node } = page;
+  const { context } = node;
+  for (const extra of PAGE_EXTRAS) node.delete(name(extra));
+  keepDrawnPictures(page);
   for (const entry of node.Annots()?.asArray() ?? []) {
     const note = dictOf(context.lookup(entry));
     if (!note) continue;
@@ -82,6 +87,26 @@ export async function removeStrayObjects(doc: PDFDocument): Promise<void> {
   await doc.flush();
   const { context } = doc;
   const pages = new Set(doc.getPages().map(({ ref }) => ref));
+  const notes = new Set(doc.getPages().flatMap(({ node }) => node.Annots()?.asArray() ?? []));
+  const keepField = (entry: PDFObject, visited: Set<PDFObject>): boolean => {
+    const field = dictOf(context.lookup(entry));
+    if (!field || visited.has(field)) return false;
+    visited.add(field);
+    const children = field.lookup(name('Kids'));
+    if (!(children instanceof PDFArray)) return notes.has(entry);
+    const kept = children.asArray().filter((child) => keepField(child, visited));
+    field.set(name('Kids'), context.obj(kept));
+    return kept.length > 0;
+  };
+  const visited = new Set<PDFObject>();
+  for (const note of notes) {
+    let top = dictOf(context.lookup(note));
+    for (let parent = dictOf(top?.lookup(name('Parent'))), steps = 0; parent && steps < 50; steps++) {
+      top = parent;
+      parent = dictOf(top.lookup(name('Parent')));
+    }
+    if (top?.lookup(name('Kids')) instanceof PDFArray) keepField(context.getObjectRef(top) ?? top, visited);
+  }
   for (const [ref, object] of context.enumerateIndirectObjects()) {
     if (object instanceof PDFDict && object.get(name('Type')) === name('Page') && !pages.has(ref)) context.delete(ref);
   }
@@ -100,4 +125,13 @@ export async function removeStrayObjects(doc: PDFDocument): Promise<void> {
     }
   }
   for (const [ref] of context.enumerateIndirectObjects()) if (!used.has(ref)) context.delete(ref);
+}
+
+export async function saveOnlyThesePages(doc: PDFDocument): Promise<Uint8Array> {
+  for (const page of doc.getPages()) {
+    page.node.delete(name('PieceInfo'));
+    keepDrawnPictures(page);
+  }
+  await removeStrayObjects(doc);
+  return doc.save();
 }
