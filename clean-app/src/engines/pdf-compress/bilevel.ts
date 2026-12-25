@@ -3,16 +3,12 @@ import { N, decodeGeneric, filterNames, lastDecodeParms, lookup, nameOf, num } f
 import { undoPngPredictor } from './predictor';
 import type { ImageTasks, PackedBitmap } from './tasks';
 
-// Lossless recompression of 1-bit images (scans, stencil masks) as JBIG2 or CCITT G4.
-// Every candidate decodes to exactly the same samples; the smallest one wins.
-
 interface BilevelImage {
   ref: PDFRef;
   stream: PDFRawStream;
   width: number;
   height: number;
   bitmap: PackedBitmap;
-  /** True when the JBIG2 foreground maps to PDF sample 1, so Decode must be flipped. */
   flipped: boolean;
   isMask: boolean;
 }
@@ -27,7 +23,6 @@ function readBilevel(ref: PDFRef, stream: PDFRawStream, doc: PDFDocument): Bilev
   const bpc = num(lookup(doc, dict.get(N('BitsPerComponent'))));
   if (!isMask && bpc !== 1) return null;
   if (!isMask) {
-    // Only single-component colour spaces: DeviceGray, CalGray, ICCBased N=1, Indexed with 1-bit samples.
     const cs = lookup(doc, dict.get(N('ColorSpace')));
     const name = nameOf(cs);
     let oneComponent = name === 'DeviceGray' || name === 'CalGray';
@@ -59,7 +54,6 @@ function readBilevel(ref: PDFRef, stream: PDFRawStream, doc: PDFDocument): Bilev
   } else if (predictor !== 1) return null;
   const rowBytes = Math.ceil(width / 8);
   if (raw.length < rowBytes * height) return null;
-  // Decide which sample value is the foreground (the minority).
   let ones = 0;
   for (let y = 0; y < height; y++) {
     for (let x = 0; x < rowBytes; x++) {
@@ -85,16 +79,11 @@ function decodeArray(doc: PDFDocument, img: BilevelImage): number[] | null {
     return [a, b];
   }
   if (d !== undefined) return null;
-  // Default Decode: [0 1] for images and masks; for Indexed it is [0 2^bpc-1] = [0 1].
   return [0, 1];
 }
 
 export interface BilevelStats { images: number; saved: number }
 
-/**
- * Images that share one symbol dictionary. Compared with 1 dictionary for the whole file,
- * groups cost a few percent in size, and they bound memory and let groups run in parallel.
- */
 const GROUP = 8;
 
 function isBilevelCandidate(obj: unknown, doc: PDFDocument): obj is PDFRawStream {
@@ -102,7 +91,6 @@ function isBilevelCandidate(obj: unknown, doc: PDFDocument): obj is PDFRawStream
   return lookup(doc, obj.dict.get(N('ImageMask')))?.toString() === 'true' || num(lookup(doc, obj.dict.get(N('BitsPerComponent')))) === 1;
 }
 
-/** Replaces 1-bit images with the smallest of JBIG2 (symbol or generic) and CCITT G4. */
 export async function recompressBilevel(
   doc: PDFDocument,
   options: { tasks: ImageTasks; concurrency: number; onProgress?: (done: number, total: number) => void }
@@ -119,7 +107,6 @@ export async function recompressBilevel(
     const res = await options.tasks.bilevelGroup(images.map((i) => i.bitmap));
     const before = images.reduce((s, i) => s + i.stream.contents.length, 0);
     const after = res.images.reduce((s, i) => s + i.data.length, res.globals?.length ?? 0);
-    // Symbol pages depend on the shared dictionary, so they are used together or not at all.
     if (res.symbol && after >= before) return;
     const globalsRef = res.globals ? ctx.register(PDFRawStream.of(ctx.obj({}), res.globals)) : undefined;
     if (res.globals) stats.saved -= res.globals.length;

@@ -1,5 +1,4 @@
 import exifr from 'exifr';
-import { setToolResult } from '../state/tool-result';
 
 export type ImageExportFormat = 'image/png' | 'image/jpeg' | 'image/webp';
 
@@ -7,10 +6,10 @@ export type RedactMode = 'solid' | 'blur' | 'pixelate';
 
 export interface RedactionBox {
   id: string;
-  x: number; // 0..1 normalized
-  y: number; // 0..1 normalized
-  width: number; // 0..1 normalized
-  height: number; // 0..1 normalized
+  x: number;
+  y: number;
+  width: number;
+  height: number;
   mode: RedactMode;
   color?: string;
   strength?: number;
@@ -182,22 +181,6 @@ export function canvasToBlob(
   });
 }
 
-export function downloadBlob(blob: Blob, filename: string): void {
-  const url = URL.createObjectURL(blob);
-  const anchor = document.createElement('a');
-  anchor.href = url;
-  anchor.download = filename;
-  if (blob.type.startsWith('image/')) setToolResult({ name: filename, bytes: blob, mime: blob.type });
-  document.body.appendChild(anchor);
-  anchor.click();
-  anchor.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
-
-export function downloadTextFile(text: string, filename: string, mime = 'text/plain;charset=utf-8'): void {
-  downloadBlob(new Blob([text], { type: mime }), filename);
-}
-
 function parseHexToRgb(hex: string): [number, number, number] {
   const clean = hex.replace('#', '');
   if (clean.length === 3) {
@@ -275,7 +258,6 @@ export function applyRedactionsToPixels(
         }
       }
     } else {
-      // Box blur pass inside redaction box
       const radius = Math.max(3, Math.round(box.strength ?? 8));
       const copy = new Uint8ClampedArray(out);
       for (let y = y0; y < y1; y++) {
@@ -505,7 +487,6 @@ export function stripJpegMetadata(bytes: Uint8Array): StripMetadataResult {
     }
     const marker = bytes[offset + 1];
     if (marker === 0xda) {
-      // Start of Scan: copy remaining entropy data verbatim
       chunks.push(bytes.slice(offset));
       break;
     }
@@ -525,7 +506,6 @@ export function stripJpegMetadata(bytes: Uint8Array): StripMetadataResult {
     }
     const segLen = (bytes[offset + 2] << 8) | bytes[offset + 3];
     const end = Math.min(bytes.length, offset + 2 + segLen);
-    // Strip APP1..APP15 (0xE1..0xEF) and COM (0xFE); keep APP0 (0xE0 JFIF) and image tables
     if ((marker >= 0xe1 && marker <= 0xef) || marker === 0xfe) {
       removedChunks.push(marker === 0xfe ? 'COM' : `APP${marker - 0xe0}`);
     } else {
@@ -698,7 +678,6 @@ export function computeStitchLayout(
     };
   }
 
-  // Vertical
   const targetW = Math.max(...items.map((i) => i.width));
   const scaled = items.map((it) => {
     const s = opts.matchScale ? targetW / it.width : 1;
@@ -770,7 +749,7 @@ export function renderWatermarkToCanvas(
     text: string;
     mode: 'tiled' | 'corner' | 'center';
     corner: 'br' | 'bl' | 'tr' | 'tl';
-    opacity: number; // 0.05..1
+    opacity: number;
     fontSize: number;
     color: string;
     angle: number;

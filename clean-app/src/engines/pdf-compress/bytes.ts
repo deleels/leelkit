@@ -6,7 +6,6 @@ export function concatBytes(parts: Uint8Array[]): Uint8Array {
   return out;
 }
 
-/** Writes a byte string as a PDF string, choosing literal or hex form, whichever is shorter. */
 export function encodePdfString(bytes: Uint8Array): string {
   let lit = '(';
   let litLen = 2;

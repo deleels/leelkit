@@ -4,7 +4,6 @@ interface Stroke { x: number; y: number; size: number; length: number; order: nu
 interface Wet { lines: Float32Array[]; colors: string[]; width: number; at: number }
 
 const SEGMENTS = 8;
-// Broad strokes block the picture in, then smaller ones add the detail.
 const PASSES = [
   { size: 44, length: 150, cover: 2.6 },
   { size: 21, length: 74, cover: 2.1 },
@@ -17,24 +16,19 @@ export interface PaintOptions {
   regions: HTMLImageElement;
   scene: SceneArt;
   crop: Crop;
-  /** 'sketch' starts from a pencil drawing on paper. 'over' paints on top of the current picture. */
   start: 'sketch' | 'over';
-  /** Where the paint spreads from, in shares of the canvas. Without it the sky comes first, then the land. */
   from?: [number, number];
   duration: number;
-  /** Starts from dark paper and a light pencil, so light text over it stays readable. */
   dark?: boolean;
   onDone: () => void;
 }
 
-/** Paints a picture stroke by stroke on a canvas. Returns a function that stops it. */
 export function paintPicture({ canvas, art, regions, scene, crop, start, from, duration, dark, onDone }: PaintOptions): () => void {
   const W = canvas.width;
   const H = canvas.height;
   const ctx = canvas.getContext('2d')!;
   const scale = Math.max(0.55, Math.min(1.5, Math.sqrt(W * H) / 950));
 
-  // Small copies of the picture and of its regions, to read colours and directions from.
   const sw = Math.max(1, Math.round(W / 3));
   const sh = Math.max(1, Math.round(H / 3));
   const read = (image: HTMLImageElement) => {
@@ -65,7 +59,6 @@ export function paintPicture({ canvas, art, regions, scene, crop, start, from, d
   if (start === 'sketch') {
     ctx.fillStyle = dark ? '#262a4a' : '#fbefe2';
     ctx.fillRect(0, 0, W, H);
-    // Pencil lines where the brightness changes.
     const c = document.createElement('canvas');
     c.width = sw;
     c.height = sh;
@@ -122,7 +115,6 @@ export function paintPicture({ canvas, art, regions, scene, crop, start, from, d
       path[s * 2] = x;
       path[s * 2 + 1] = y;
       const j = at(x, y);
-      // A stroke stops at the edge of its region, so the volcano does not run into the sky.
       if (Math.abs(region[j] - region[i]) + Math.abs(region[j + 2] - region[i + 2]) < 128) {
         a = angle(x, y);
         x += (Math.cos(a) * length) / SEGMENTS;
@@ -151,7 +143,6 @@ export function paintPicture({ canvas, art, regions, scene, crop, start, from, d
   const step = (now: number) => {
     began ||= now;
     const t = Math.min(1, (now - began) / duration);
-    // Few strokes at first, so the eye can follow them, and many at the end.
     const due = Math.floor(strokes.length * (0.12 * t + 0.88 * t * t * t));
     while (next < due) wet.push(load(strokes[next++]));
     for (const w of wet) {

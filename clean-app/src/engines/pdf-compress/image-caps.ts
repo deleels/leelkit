@@ -1,9 +1,6 @@
 import { PDFArray, PDFDict, PDFDocument, PDFName, PDFObject, PDFRawStream, PDFRef, PDFStream } from 'pdf-lib';
 import { N, decodeGeneric, num } from './pdf-objects';
 
-// Measures, for every image, the largest size in pixels it is drawn at on any page,
-// so images can be downsampled to a target DPI without losing visible detail.
-
 type Matrix = [number, number, number, number, number, number];
 const IDENTITY: Matrix = [1, 0, 0, 1, 0, 0];
 
@@ -21,10 +18,6 @@ function multiply(m: Matrix, n: Matrix): Matrix {
 const DELIMS = new Set([0x28, 0x29, 0x3c, 0x3e, 0x5b, 0x5d, 0x7b, 0x7d, 0x2f, 0x25]);
 const isSpace = (c: number) => c === 0x20 || c === 0x0a || c === 0x0d || c === 0x09 || c === 0x0c || c === 0x00;
 
-/**
- * Minimal content-stream scanner. Yields operators with their numeric and name operands,
- * skipping strings, dictionaries and inline image data.
- */
 function* scanContent(data: Uint8Array): Generator<{ op: string; nums: number[]; name?: string }> {
   let i = 0;
   let nums: number[] = [];
@@ -33,8 +26,8 @@ function* scanContent(data: Uint8Array): Generator<{ op: string; nums: number[];
   while (i < n) {
     const c = data[i];
     if (isSpace(c)) { i++; continue; }
-    if (c === 0x25) { while (i < n && data[i] !== 0x0a && data[i] !== 0x0d) i++; continue; } // comment
-    if (c === 0x28) { // literal string
+    if (c === 0x25) { while (i < n && data[i] !== 0x0a && data[i] !== 0x0d) i++; continue; }
+    if (c === 0x28) {
       let depth = 1; i++;
       while (i < n && depth > 0) {
         if (data[i] === 0x5c) i += 2;
@@ -42,13 +35,13 @@ function* scanContent(data: Uint8Array): Generator<{ op: string; nums: number[];
       }
       nums = []; continue;
     }
-    if (c === 0x3c) { // hex string or dictionary
+    if (c === 0x3c) {
       if (data[i + 1] === 0x3c) { i += 2; continue; }
       while (i < n && data[i] !== 0x3e) i++;
       i++; nums = []; continue;
     }
     if (c === 0x3e || c === 0x5b || c === 0x5d || c === 0x7b || c === 0x7d) { i++; continue; }
-    if (c === 0x2f) { // name
+    if (c === 0x2f) {
       let j = i + 1;
       while (j < n && !isSpace(data[j]) && !DELIMS.has(data[j])) j++;
       name = String.fromCharCode(...data.subarray(i + 1, j)).replace(/#([0-9a-fA-F]{2})/g, (_, h) => String.fromCharCode(parseInt(h, 16)));
@@ -62,7 +55,7 @@ function* scanContent(data: Uint8Array): Generator<{ op: string; nums: number[];
     const value = Number(tok);
     if (tok !== '' && !Number.isNaN(value) && /^[+-]?(\d|\.)/.test(tok)) { nums.push(value); continue; }
     if (tok === 'true' || tok === 'false' || tok === 'null') continue;
-    if (tok === 'ID') { // inline image data runs until whitespace + EI + whitespace
+    if (tok === 'ID') {
       i++;
       while (i < n - 2 && !(isSpace(data[i]) && data[i + 1] === 0x45 && data[i + 2] === 0x49 && (i + 3 >= n || isSpace(data[i + 3])))) i++;
       i += 3; nums = []; name = undefined; continue;
@@ -93,10 +86,6 @@ function pageContentBytes(doc: PDFDocument, contents: PDFObject | undefined): Ui
   return out;
 }
 
-/**
- * Walks a content stream and records, for every image it draws, the largest size
- * in pixels it is shown at for the given DPI. Recurses into form XObjects.
- */
 function measureImageUse(
   doc: PDFDocument,
   data: Uint8Array,
@@ -138,7 +127,6 @@ function measureImageUse(
   }
 }
 
-/** Maps each image ref to the largest pixel box it needs at the target DPI. */
 export function imagePixelCaps(doc: PDFDocument, dpi: number): { caps: Map<string, { w: number; h: number }>; fallback: { w: number; h: number } } {
   const caps = new Map<string, { w: number; h: number }>();
   const pageCaps = new Map<string, { w: number; h: number }>();
@@ -151,7 +139,6 @@ export function imagePixelCaps(doc: PDFDocument, dpi: number): { caps: Map<strin
     const resources = page.node.Resources();
     let measured = false;
     try {
-      // Without XObjects the page draws no images, so its content is not worth reading.
       const draws = doc.context.lookup(resources?.get(N('XObject'))) instanceof PDFDict;
       const data = draws ? pageContentBytes(doc, page.node.get(N('Contents'))) : null;
       if (!draws) measured = true;
@@ -165,7 +152,6 @@ export function imagePixelCaps(doc: PDFDocument, dpi: number): { caps: Map<strin
       measured = false;
     }
     if (!measured) {
-      // Could not read this page's drawing commands: fall back to the page size for its images.
       const xobjects = resources ? doc.context.lookup(resources.get(N('XObject'))) : undefined;
       if (!(xobjects instanceof PDFDict)) continue;
       for (const [, value] of xobjects.entries()) {

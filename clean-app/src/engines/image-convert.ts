@@ -88,8 +88,8 @@ export interface CanvasTransformOptions {
 
 export interface EncodeImageOptions {
   format: 'png' | 'jpg' | 'webp' | 'avif';
-  quality?: number; // 0.05..1.0
-  pngQuantizeColors?: number; // 0 = lossless, 2..256 = quantized via upng-js
+  quality?: number;
+  pngQuantizeColors?: number;
   backgroundColor?: string;
 }
 
@@ -101,8 +101,8 @@ export interface GifFrameInput {
 }
 
 export interface GifEncodeOptions {
-  repeat?: number; // 0 = forever, -1 = once, >0 = N times
-  maxColors?: number; // 2..256
+  repeat?: number;
+  maxColors?: number;
   transparent?: boolean;
 }
 
@@ -233,7 +233,6 @@ export function inspectImageHeader(
   fileName = '',
   mimeHint = ''
 ): ImageHeaderInfo {
-  // PNG
   if (
     bytes.length >= 26 &&
     bytes[0] === 0x89 &&
@@ -265,7 +264,6 @@ export function inspectImageHeader(
     };
   }
 
-  // GIF
   if (
     bytes.length >= 11 &&
     (asciiStr(bytes, 0, 6) === 'GIF87a' || asciiStr(bytes, 0, 6) === 'GIF89a')
@@ -297,7 +295,6 @@ export function inspectImageHeader(
     };
   }
 
-  // JPEG
   if (bytes.length >= 4 && bytes[0] === 0xff && bytes[1] === 0xd8) {
     let offset = 2;
     while (offset + 4 < bytes.length) {
@@ -343,7 +340,6 @@ export function inspectImageHeader(
     }
   }
 
-  // WebP
   if (
     bytes.length >= 30 &&
     asciiStr(bytes, 0, 4) === 'RIFF' &&
@@ -385,7 +381,6 @@ export function inspectImageHeader(
     };
   }
 
-  // BMP
   if (bytes.length >= 30 && asciiStr(bytes, 0, 2) === 'BM') {
     const width = Math.abs(readUint32LE(bytes, 18) | 0);
     const rawH = readUint32LE(bytes, 22) | 0;
@@ -407,7 +402,6 @@ export function inspectImageHeader(
     };
   }
 
-  // ICO
   if (
     bytes.length >= 22 &&
     bytes[0] === 0x00 &&
@@ -436,7 +430,6 @@ export function inspectImageHeader(
     };
   }
 
-  // AVIF (ISOBMFF ftyp + ispe box scan)
   if (bytes.length >= 12 && asciiStr(bytes, 4, 4) === 'ftyp') {
     const brand = asciiStr(bytes, 8, 4);
     if (brand === 'avif' || brand === 'avis' || brand === 'mif1') {
@@ -471,7 +464,6 @@ export function inspectImageHeader(
     }
   }
 
-  // SVG heuristic
   const textHead = new TextDecoder('utf-8', { fatal: false }).decode(bytes.subarray(0, 2048));
   if (/<svg[\s>]/i.test(textHead)) {
     const vbMatch = textHead.match(/viewBox\s*=\s*["']\s*[\d.-]+[\s,]+[\d.-]+[\s,]+([\d.]+)[\s,]+([\d.]+)/i);
@@ -520,27 +512,25 @@ export function encodeBmpRgba(rgba: Uint8Array | Uint8ClampedArray, width: numbe
   const out = new Uint8Array(totalSize);
   const view = new DataView(out.buffer);
 
-  // BITMAPFILEHEADER
-  out[0] = 0x42; // 'B'
-  out[1] = 0x4d; // 'M'
+  out[0] = 0x42;
+  out[1] = 0x4d;
   view.setUint32(2, totalSize, true);
   view.setUint32(10, headerSize, true);
 
-  // BITMAPINFOHEADER
   view.setUint32(14, 40, true);
   view.setInt32(18, w, true);
-  view.setInt32(22, -h, true); // top-down
+  view.setInt32(22, -h, true);
   view.setUint16(26, 1, true);
-  view.setUint16(28, 32, true); // 32-bit BGRA
-  view.setUint32(30, 0, true); // BI_RGB
+  view.setUint16(28, 32, true);
+  view.setUint32(30, 0, true);
   view.setUint32(34, pixelDataSize, true);
 
   let dst = headerSize;
   for (let i = 0; i < w * h * 4; i += 4) {
-    out[dst++] = rgba[i + 2]; // B
-    out[dst++] = rgba[i + 1]; // G
-    out[dst++] = rgba[i];     // R
-    out[dst++] = rgba[i + 3]; // A
+    out[dst++] = rgba[i + 2];
+    out[dst++] = rgba[i + 1];
+    out[dst++] = rgba[i];
+    out[dst++] = rgba[i + 3];
   }
   return out;
 }
@@ -575,9 +565,9 @@ export function decodeBmpToRgba(bytes: Uint8Array): { width: number; height: num
       const si = rowStart + x * bytesPerPixel;
       const di = (y * width + x) * 4;
       if (si + bytesPerPixel > bytes.length) continue;
-      rgba[di] = bytes[si + 2];     // R
-      rgba[di + 1] = bytes[si + 1]; // G
-      rgba[di + 2] = bytes[si];     // B
+      rgba[di] = bytes[si + 2];
+      rgba[di + 1] = bytes[si + 1];
+      rgba[di + 2] = bytes[si];
       rgba[di + 3] = bpp === 32 ? bytes[si + 3] : 255;
     }
   }
@@ -619,8 +609,11 @@ export function encodePngWithUpng(
   height: number,
   colors = 0
 ): Uint8Array {
-  const copy = new Uint8Array(rgba.byteLength);
+  const roomForPaletteAndRows = 4 * Math.ceil((1400 + height * 2) / 4);
+  const copy = new Uint8Array(rgba.byteLength + roomForPaletteAndRows);
   copy.set(rgba);
+  const lastPixel = copy.slice(rgba.byteLength - 4, rgba.byteLength);
+  for (let i = rgba.byteLength; i < copy.length; i += 4) copy.set(lastPixel, i);
   const cnum = colors <= 0 ? 0 : Math.max(2, Math.min(256, Math.round(colors)));
   const buf = upngApi.encode([copy.buffer], width, height, cnum);
   return new Uint8Array(buf);
@@ -767,8 +760,6 @@ export function computeResizeDimensions(
   }
 }
 
-// Browser Canvas operations
-
 export async function readBlobBytes(blob: Blob): Promise<Uint8Array> {
   if (typeof blob.arrayBuffer === 'function') {
     return new Uint8Array(await blob.arrayBuffer());
@@ -797,7 +788,6 @@ export async function decodeImageFileToCanvas(file: File | Blob): Promise<{
     throw new Error('Canvas 2D context unavailable');
   }
   const bytes = await readBlobBytes(file);
-  // Handle BMP directly if needed or as reliable fallback
   if (bytes.length >= 54 && bytes[0] === 0x42 && bytes[1] === 0x4d) {
     try {
       const decoded = decodeBmpToRgba(bytes);
@@ -811,7 +801,6 @@ export async function decodeImageFileToCanvas(file: File | Blob): Promise<{
         return { canvas, width: decoded.width, height: decoded.height };
       }
     } catch {
-      // Fall through to native browser image decoder
     }
   }
 
@@ -842,7 +831,6 @@ export function renderTransformedCanvas(
   source: HTMLCanvasElement,
   options: CanvasTransformOptions
 ): HTMLCanvasElement {
-  // 1. Crop stage
   const crop = options.crop;
   const cx = crop ? Math.max(0, Math.min(source.width - 1, Math.round(crop.x))) : 0;
   const cy = crop ? Math.max(0, Math.min(source.height - 1, Math.round(crop.y))) : 0;
@@ -855,7 +843,6 @@ export function renderTransformedCanvas(
   const cropCtx = cropped.getContext('2d');
   cropCtx?.drawImage(source, cx, cy, cw, ch, 0, 0, cw, ch);
 
-  // 2. Resize stage
   const rw = options.resize ? Math.max(1, Math.round(options.resize.width)) : cw;
   const rh = options.resize ? Math.max(1, Math.round(options.resize.height)) : ch;
   const resized = document.createElement('canvas');
@@ -868,7 +855,6 @@ export function renderTransformedCanvas(
     rCtx.drawImage(cropped, 0, 0, rw, rh);
   }
 
-  // 3. Rotate + Flip stage
   const deg = options.rotateDeg ?? 0;
   const rad = (deg * Math.PI) / 180;
   const absCos = Math.abs(Math.cos(rad));
@@ -935,7 +921,6 @@ export async function encodeCanvasToFormat(
   let targetCanvas = canvas;
   const targetMime = formatToMime(options.format);
 
-  // JPEG has no alpha channel: composite onto background color
   if (options.format === 'jpg') {
     const flat = document.createElement('canvas');
     flat.width = canvas.width;
@@ -964,7 +949,6 @@ export async function encodeCanvasToFormat(
     };
   }
 
-  // Fallback to PNG if requested encoder (e.g., AVIF in older headless browser) returned null
   const pngBlob = await new Promise<Blob>((resolve) => {
     targetCanvas.toBlob((b) => resolve(b ?? new Blob()), 'image/png');
   });

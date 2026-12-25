@@ -3,7 +3,6 @@ import { tx } from '../../i18n/ui';
 import strokeAfter from '../../assets/art/stroke-after.webp';
 import strokeBefore from '../../assets/art/stroke-before.webp';
 
-/** File size before and after, as two painted strokes. Stroke length is in proportion to size. */
 export function SizeChart({ before, after }: { before: number; after: number }) {
   const longest = Math.max(before, after, 1);
   const saved = before > 0 ? Math.round((1 - after / before) * 100) : 0;

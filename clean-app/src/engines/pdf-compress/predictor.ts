@@ -1,4 +1,3 @@
-/** Reverses PNG row predictors (Predictor >= 10) for 8-bit samples, or bytes of packed rows when colors = 1. */
 export function undoPngPredictor(data: Uint8Array, colors: number, columns: number): Uint8Array | null {
   const bpp = colors;
   const rowLen = columns * colors;

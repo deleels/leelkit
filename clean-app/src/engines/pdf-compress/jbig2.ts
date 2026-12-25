@@ -1,17 +1,3 @@
-// Lossless JBIG2 encoder (ITU-T T.88) for 1-bit images, for PDF's JBIG2Decode filter.
-//
-// Two modes:
-//   - generic region: the whole page coded with the context-based arithmetic coder,
-//   - symbol mode: connected components become symbols in a dictionary shared by all
-//     pages (JBIG2Globals), and each page is a text region that places them.
-//
-// Symbol mode only reuses a symbol when two components are bit-for-bit identical, and
-// each component keeps only its own pixels, so OR-ing the placements gives back the
-// exact page. No pattern matching, no refinement, no lossy substitution.
-//
-// Bitmaps here use 1 = foreground (JBIG2 "black"). The PDF JBIG2Decode filter inverts
-// on output, so a PDF sample value of 0 corresponds to JBIG2 1.
-
 const QE: ReadonlyArray<readonly [number, number, number, number]> = [
   [0x5601, 1, 1, 1], [0x3401, 2, 6, 0], [0x1801, 3, 9, 0], [0x0ac1, 4, 12, 0], [0x0521, 5, 29, 0], [0x0221, 38, 33, 0],
   [0x5601, 7, 6, 1], [0x5401, 8, 14, 0], [0x4801, 9, 14, 0], [0x3801, 10, 14, 0], [0x3001, 11, 17, 0], [0x2401, 12, 18, 0],
@@ -23,10 +9,6 @@ const QE: ReadonlyArray<readonly [number, number, number, number]> = [
   [0x0015, 43, 40, 0], [0x0009, 44, 41, 0], [0x0005, 45, 42, 0], [0x0001, 45, 43, 0], [0x5601, 46, 46, 0]
 ];
 
-/**
- * QE flattened for the coder's inner loop. A state is index * 2 + mps, so one lookup gives
- * the next state for either symbol: NEXT[state * 2] after an MPS, NEXT[state * 2 + 1] after an LPS.
- */
 const QE_VALUE = new Int32Array(QE.length * 2);
 const NEXT = new Uint8Array(QE.length * 4);
 QE.forEach(([qe, nmps, nlps, sw], i) => {
@@ -38,7 +20,6 @@ QE.forEach(([qe, nmps, nlps, sw], i) => {
   }
 });
 
-/** Adaptive contexts, one state (index * 2 + mps) per context. */
 export class Contexts {
   readonly s: Uint8Array;
   constructor(size: number) { this.s = new Uint8Array(size); }
@@ -92,7 +73,6 @@ export class MQEncoder {
   }
 
   finish(): Uint8Array {
-    // SETBITS
     const tempc = this.c + this.a;
     this.c |= 0xffff;
     if (this.c >= tempc) this.c -= 0x8000;
@@ -108,7 +88,6 @@ export class MQEncoder {
   }
 }
 
-/** Integer arithmetic coder (T.88 Annex A.2). */
 export class IntCoder {
   readonly cx = new Contexts(512);
   encode(enc: MQEncoder, value: number | null): void {
@@ -131,7 +110,6 @@ export class IntCoder {
   }
 }
 
-/** Symbol ID coder (T.88 Annex A.3). */
 export class IdCoder {
   readonly cx: Contexts;
   constructor(readonly codeLen: number) { this.cx = new Contexts(1 << Math.max(1, codeLen + 1)); }
@@ -148,17 +126,11 @@ export class IdCoder {
 export interface Bitmap {
   width: number;
   height: number;
-  /** One byte per pixel, 1 = foreground. */
   data: Uint8Array;
   runs?: Runs;
 }
 
-/**
- * Colour changes of every row: foreground starts and ends in turn, left to right. A page is
- * mostly white, so walking its runs is far cheaper than walking its pixels.
- */
 export interface Runs {
-  /** Row y uses pos[rows[y]] up to pos[rows[y + 1]]. Always an even count. */
   rows: Int32Array;
   pos: Int32Array;
 }
@@ -200,7 +172,6 @@ export function runsOf(bm: Bitmap): Runs {
  */
 export function encodeGeneric(enc: MQEncoder, cx: Contexts, bm: Bitmap, tpgdon: boolean): void {
   const { width: w, height: h, data } = bm;
-  // Padded copy: 2 rows on top, 4 columns left and right.
   const pw = w + 8;
   const pad = new Uint8Array(pw * (h + 2));
   for (let y = 0; y < h; y++) pad.set(data.subarray(y * w, y * w + w), (y + 2) * pw + 4);
@@ -218,8 +189,6 @@ export function encodeGeneric(enc: MQEncoder, cx: Contexts, bm: Bitmap, tpgdon: 
       ltp = same;
       if (ltp) continue;
     }
-    // Each row's part of the context slides left one pixel at a time:
-    //   row y-2: x-2 (A4) to x+2 (A3), row y-1: x-3 (A2) to x+3 (A1), row y: x-4 to x-1.
     let c2 = (pad[r2] << 2) | (pad[r2 + 1] << 1);
     let c1 = (pad[r1] << 3) | (pad[r1 + 1] << 2) | (pad[r1 + 2] << 1);
     let c0 = 0;
@@ -234,10 +203,6 @@ export function encodeGeneric(enc: MQEncoder, cx: Contexts, bm: Bitmap, tpgdon: 
     }
   }
 }
-
-// ---------------------------------------------------------------------------
-// Segment syntax
-// ---------------------------------------------------------------------------
 
 function u32(v: number): number[] { return [(v >>> 24) & 0xff, (v >>> 16) & 0xff, (v >>> 8) & 0xff, v & 0xff]; }
 function u16(v: number): number[] { return [(v >>> 8) & 0xff, v & 0xff]; }
@@ -262,7 +227,6 @@ function segment(number: number, type: number, refs: number[], page: number, dat
 }
 
 function pageInfo(width: number, height: number): number[] {
-  // Lossless, default pixel 0, OR combination.
   return [...u32(width), ...u32(height), ...u32(0), ...u32(0), 0x01, 0x00, 0x00];
 }
 
@@ -280,7 +244,6 @@ function concat(parts: Array<Uint8Array | number[]>): Uint8Array {
   return out;
 }
 
-/** A page coded as one immediate lossless generic region. */
 export function encodeGenericPage(bm: Bitmap): Uint8Array {
   const enc = new MQEncoder();
   const cx = new Contexts(65536);
@@ -289,10 +252,6 @@ export function encodeGenericPage(bm: Bitmap): Uint8Array {
   const body = concat([regionInfo(bm.width, bm.height, 0, 0), [0x08], AT0, data]);
   return concat([segment(0, 48, [], 1, pageInfo(bm.width, bm.height)), segment(1, 39, [], 1, body)]);
 }
-
-// ---------------------------------------------------------------------------
-// Connected components and symbol mode
-// ---------------------------------------------------------------------------
 
 interface Component {
   x: number;
@@ -304,11 +263,9 @@ interface Component {
 
 interface SymbolBitmap extends Bitmap { key: string; uses: number }
 
-/** 8-connected component labeling on 1-bit data, returning each component's own pixels. */
 export function components(bm: Bitmap, maxSize = 4096): { boxes: Array<{ x: number; y: number; w: number; h: number; pixels: Uint8Array }> } {
   const { height: h } = bm;
   const { rows, pos } = runsOf(bm);
-  // Runs are labelled, not pixels. Run r covers pos[2r] up to pos[2r + 1].
   const total = rows[h] >> 1;
   const parent = new Int32Array(total);
   const find = (a: number) => { while (parent[a] !== a) { parent[a] = parent[parent[a]]; a = parent[a]; } return a; };
@@ -318,7 +275,6 @@ export function components(bm: Bitmap, maxSize = 4096): { boxes: Array<{ x: numb
     for (let r = rows[y] >> 1, e = rows[y + 1] >> 1; r < e; r++) {
       parent[r] = r;
       const from = pos[r * 2], to = pos[r * 2 + 1];
-      // 8-connected: runs of the row above that overlap [from - 1, to + 1).
       while (u < uEnd && pos[u * 2 + 1] < from) u++;
       for (let k = u; k < uEnd && pos[k * 2] <= to; k++) {
         const a = find(k), b = find(r);
@@ -326,7 +282,6 @@ export function components(bm: Bitmap, maxSize = 4096): { boxes: Array<{ x: numb
       }
     }
   }
-  // The root is the component's first run, so components come out in scan order.
   const x0 = new Int32Array(total), y0 = new Int32Array(total), x1 = new Int32Array(total), y1 = new Int32Array(total);
   const slot = new Int32Array(total);
   const roots: number[] = [];
@@ -341,7 +296,6 @@ export function components(bm: Bitmap, maxSize = 4096): { boxes: Array<{ x: numb
       y1[l] = y;
     }
   }
-  // Very large components (frames, big shapes) are split into tiles so symbols stay small.
   const tiles: Array<(typeof boxes)[number] & { any: boolean }> = [];
   for (const l of roots) {
     const bw = x1[l] - x0[l] + 1;
@@ -374,7 +328,6 @@ export function components(bm: Bitmap, maxSize = 4096): { boxes: Array<{ x: numb
 }
 
 function keyOf(w: number, h: number, px: Uint8Array): string {
-  // Pack bits for a compact, exact key.
   let s = `${w}x${h}:`;
   let acc = 0;
   let n = 0;
@@ -387,9 +340,7 @@ function keyOf(w: number, h: number, px: Uint8Array): string {
 }
 
 export interface Jbig2Document {
-  /** JBIG2Globals stream data (symbol dictionaries), or null in generic mode. */
   globals: Uint8Array | null;
-  /** Per-page JBIG2Decode stream data. */
   pages: Uint8Array[];
 }
 
@@ -400,7 +351,6 @@ export interface Jbig2Document {
  */
 export function encodeRefinement(enc: MQEncoder, cx: Contexts, bm: Bitmap, ref: Bitmap, dx: number, dy: number): void {
   const { width: w, height: h, data } = bm;
-  // Padded copies: the symbol, and the reference moved to the symbol's coordinates.
   const pw = w + 2;
   const cur = new Uint8Array(pw * (h + 2));
   const rp = new Uint8Array(pw * (h + 2));
@@ -424,7 +374,6 @@ export function encodeRefinement(enc: MQEncoder, cx: Contexts, bm: Bitmap, ref: 
   }
 }
 
-/** Number of differing pixels when ref is placed at (dx, dy) under bm. Stops once above limit. */
 function xorCount(bm: Bitmap, ref: Bitmap, dx: number, dy: number, limit: number): number {
   let n = 0;
   const { width: w, height: h, data } = bm;
@@ -447,10 +396,6 @@ function xorCount(bm: Bitmap, ref: Bitmap, dx: number, dy: number, limit: number
 
 interface Placement { proto: number; dx: number; dy: number }
 
-/**
- * Splits symbols into prototypes (coded on their own) and refined symbols (coded exactly,
- * as differences from a similar prototype). Returns the placement for each refined symbol.
- */
 function clusterSymbols(symbols: SymbolBitmap[]): { protos: number[]; refined: Map<number, Placement> } {
   const order = symbols.map((_, i) => i).sort((a, b) => symbols[b].uses - symbols[a].uses);
   const protos: number[] = [];
@@ -491,7 +436,6 @@ function clusterSymbols(symbols: SymbolBitmap[]): { protos: number[]; refined: M
   return { protos, refined };
 }
 
-/** Codes a symbol dictionary. With refine, symbols are refinements of input symbols. */
 function symbolDictionary(
   number: number,
   refs: number[],
@@ -538,7 +482,6 @@ function symbolDictionary(
     }
     iadw.encode(enc, null);
   }
-  // Export flags: input symbols not exported, all new symbols exported.
   iaex.encode(enc, inputCount);
   iaex.encode(enc, order.length);
   const data = enc.finish();
@@ -549,7 +492,6 @@ function symbolDictionary(
   return { segment: segment(number, 0, refs, 0, body), order };
 }
 
-/** Encodes pages with shared exact-match symbol dictionaries. */
 export function encodeSymbolDocument(pages: Bitmap[], options: { refine?: boolean } = {}): Jbig2Document {
   const symbols: SymbolBitmap[] = [];
   const index = new Map<string, number>();
@@ -615,7 +557,6 @@ export function encodeSymbolDocument(pages: Bitmap[], options: { refine?: boolea
   return { globals, pages: out };
 }
 
-/** Text region flags: arithmetic, no refinement, REFCORNER = BOTTOMLEFT, OR, SBDSOFFSET 0. */
 function textFlags(logStrips: number): number {
   return (logStrips & 3) << 2 | (0 << 4);
 }
@@ -638,7 +579,7 @@ function encodeTextRegion(list: Component[], newId: Int32Array, symbols: SymbolB
     g.push(it);
   }
   const keys = [...groups.keys()].sort((a, b) => a - b);
-  iadt.encode(enc, 0); // STRIPT starts at 0
+  iadt.encode(enc, 0);
   let stripT = 0;
   let firstS = 0;
   for (const k of keys) {
@@ -661,7 +602,6 @@ function encodeTextRegion(list: Component[], newId: Int32Array, symbols: SymbolB
   return enc.finish();
 }
 
-/** Reads PDF 1-bit rows (MSB first). Pixels are unpacked on first use, because most coders need only the runs. */
 export function bitmapFromSamples(samples: Uint8Array, width: number, height: number, inkIsZero: boolean): Bitmap {
   const rowBytes = Math.ceil(width / 8);
   const flip = inkIsZero ? 0xff : 0;
@@ -671,10 +611,9 @@ export function bitmapFromSamples(samples: Uint8Array, width: number, height: nu
     const { pos } = out;
     const row = y * rowBytes;
     let n = out.n;
-    let last = 0; // the previous pixel
+    let last = 0;
     for (let i = 0; i < rowBytes; i++) {
       const b = samples[row + i] ^ flip;
-      // A set bit marks a pixel that differs from the one before it.
       let diff = b ^ ((last << 7) | (b >> 1));
       last = b & 1;
       while (diff) {

@@ -2,16 +2,9 @@ import { zlibSync } from 'fflate';
 import { encodeImage } from './pdf-compress/image-job';
 import type { FlatData, Kernel } from './pdf-compress/native/kernel';
 
-// Compresses one picture with the PDF compressor's kernel: mozjpeg with a quality search, and
-// PNG with a palette when the picture has few colours. No DOM, so it runs in a worker and in tests.
-
 export type ImageLevel = 'recommended' | 'strong' | 'lossless';
 export type ImageTarget = 'auto' | 'jpg' | 'png';
 
-/**
- * JPEG quality is the lowest in `range` that reaches `psnr` dB at full size. A picture is viewed at
- * full size more often than a PDF page is, so the targets are higher than the PDF ones.
- */
 export const IMAGE_LEVELS = {
   recommended: { psnr: 38, range: [50, 85] as [number, number], paletteFloor: 40 },
   strong: { psnr: 34, range: [30, 70] as [number, number], paletteFloor: 36 }
@@ -58,13 +51,11 @@ export function flatToPng(flat: FlatData, w: number, h: number): Uint8Array {
 
 export interface CompressedImage { bytes: Uint8Array; format: 'jpg' | 'png' }
 
-/** Compresses opaque RGB samples. */
 export function compressRgb(k: Kernel, rgb: Uint8Array, w: number, h: number, level: ImageLevel, target: ImageTarget): CompressedImage {
   if (target === 'png' && level !== 'lossless') {
     const floor = IMAGE_LEVELS[level].paletteFloor;
     const flat = k.job(() => {
       const img = k.load(rgb, w, h, 3);
-      // 256 colours when that keeps the picture close enough, every colour otherwise.
       const f = k.quantized(img, floor) || k.exact(img);
       const packed = k.packFlat(f, 127, 1, 10);
       k.freeFlat(f);

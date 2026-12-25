@@ -1,4 +1,3 @@
-// Runs on the phone. Every 3 seconds it sends how evenly frames came and what the visitor was doing.
 (() => {
   const session = Math.random().toString(36).slice(2, 8);
   const now = () => Math.round(performance.now());
@@ -48,7 +47,6 @@
     const gap = t - last;
     if (last && gap < 5000) {
       const what = doing();
-      // Counts of gaps: up to 9, 13, 18, 26, 35, 51, 101 ms, and longer
       const bins = (frames[what] ??= [0, 0, 0, 0, 0, 0, 0, 0]);
       const k = [9, 13, 18, 26, 35, 51, 101].findIndex((most) => gap <= most);
       bins[k < 0 ? 7 : k]++;

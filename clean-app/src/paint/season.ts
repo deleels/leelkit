@@ -11,7 +11,6 @@ function read(): Season {
   try {
     saved = localStorage.getItem(KEY);
   } catch {
-    // Storage is blocked. The choice lasts until the page closes.
   }
   return (season = SEASONS.find((s) => s === saved) ?? 'dawn');
 }
@@ -21,7 +20,6 @@ export function setSeason(next: Season): void {
   try {
     localStorage.setItem(KEY, next);
   } catch {
-    // Storage is blocked. The choice lasts until the page closes.
   }
   listeners.forEach((listener) => listener());
 }

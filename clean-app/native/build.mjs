@@ -1,6 +1,3 @@
-// Builds src/engines/pdf-compress/native/kernel.wasm from kernel.c, mozjpeg and libdeflate.
-// Only needed after a change here; the built file is in the repository.
-// Usage: node native/build.mjs <path to zig 0.14.1> [work-dir]
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';

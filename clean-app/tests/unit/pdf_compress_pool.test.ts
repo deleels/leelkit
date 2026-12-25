@@ -12,7 +12,6 @@ installNodeCodecs();
 
 const block = (seed: number) => [{ bytes: new Uint8Array(64 * 64).map((_, i) => (i * seed) % 251), deflated: false }];
 
-/** Stands in for a Worker: runs tasks in place, or fails the way a crashed worker does. */
 function fakeWorker(crash: boolean): Worker {
   const w = {
     onmessage: null as ((e: { data: TaskReply }) => void) | null,
@@ -71,7 +70,6 @@ describe('recompressBilevel', () => {
       ...localTasks(),
       bilevelGroup: async (pages: Array<{ samples: Uint8Array }>) => {
         groups.push(pages.length);
-        // Later groups finish first; each result carries a byte that identifies its image.
         await new Promise((r) => setTimeout(r, 30 - groups.length * 10));
         return { globals: null, symbol: false, images: pages.map((p) => ({ data: new Uint8Array([p.samples.reduce((a, b) => (a + b) & 0xff, 0)]), kind: 'g4' as const })) };
       }

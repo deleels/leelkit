@@ -1,6 +1,3 @@
-// Benchmark runner: compresses every corpus PDF at each level with the same engine the app
-// uses, scores the output (scripts/bench/score.py), and writes a JSON + Markdown report.
-// Usage: npx vite-node scripts/bench/run.ts <corpus-dir> <out-dir> [levels] [file-filter]
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, readFileSync, readdirSync, writeFileSync, mkdtempSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
@@ -11,7 +8,6 @@ import type { PageRenderer } from '../../src/engines/pdf-compress/images';
 
 installNodeCodecs();
 
-// iLovePDF reference sizes in KB (Recommended, Extreme, Less), from the user's run.
 const ILOVE: Record<string, [number, number, number]> = {
   '01': [365, 154, 5007], '02': [420, 160, 1498], '03': [504, 173, 852], '04': [227, 95, 703], '05': [291, 116, 3547],
   '06': [310, 135, 5911], '07': [1052, 244, 12872], '08': [1286, 391, 14999], '09': [1224, 411, 8180], '10': [334, 93, 130],
@@ -20,7 +16,6 @@ const ILOVE: Record<string, [number, number, number]> = {
   '21': [123, 85, 153], '22': [3121, 1004, 6391], '23': [210, 99, 810], '24': [1.1, 1.1, 1.1]
 };
 
-/** Dev-only renderer for images no codec here decodes: poppler's pdftoppm. */
 const popplerRenderer: PageRenderer = async (pdf, quality) => {
   const dir = mkdtempSync(join(tmpdir(), 'bench-render-'));
   try {

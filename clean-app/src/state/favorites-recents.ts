@@ -24,14 +24,12 @@ function safeWriteJson(key: string, value: unknown): void {
       localStorage.setItem(key, JSON.stringify(value));
     }
   } catch {
-    // Ignore storage errors
   }
 }
 
 function loadFavorites(): string[] {
   const parsed = safeReadJson<unknown>(STORAGE_KEYS.favorites, []);
   if (!Array.isArray(parsed)) return [];
-  // Slugs saved before tools were grouped are stored under the tool that now holds them.
   return Array.from(
     new Set(
       parsed

@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './guard';
 import { PDFDocument, rgb } from 'pdf-lib';
 
 test('passes a merged PDF to Compress, then to page numbers, without a download', async ({ page }) => {

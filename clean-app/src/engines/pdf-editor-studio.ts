@@ -9,11 +9,6 @@ import {
 import * as pdfjsLib from 'pdfjs-dist';
 import type { PDFDocumentProxy } from 'pdfjs-dist';
 import { resolveAssetUrl } from '../utils/assets';
-import { setToolResult } from '../state/tool-result';
-
-// ---------------------------------------------------------------------------
-// 1. PDF.js Offline Configuration & Document Loader
-// ---------------------------------------------------------------------------
 
 export interface PdfJsDocumentConfig {
   workerSrc: string;
@@ -52,10 +47,6 @@ export async function loadPdfJsDocument(pdfBytes: Uint8Array): Promise<PDFDocume
   } as Parameters<typeof pdfjsLib.getDocument>[0] & { wasmUrl: string };
   return await pdfjsLib.getDocument(params).promise;
 }
-
-// ---------------------------------------------------------------------------
-// 2. Shared Helpers, Colors, Page Ranges & Sample PDF Generation
-// ---------------------------------------------------------------------------
 
 export function clamp(val: number, min: number, max: number): number {
   return Math.max(min, Math.min(max, val));
@@ -101,10 +92,9 @@ export function parsePageRanges(expr: string, totalPages: number): number[] {
     if (!seg) continue;
     const rangeMatch = seg.match(/^(\d+)\s*-\s*(\d+)$/);
     if (rangeMatch) {
-      const start = Math.max(1, Number(rangeMatch[1]));
-      const end = Math.min(totalPages, Number(rangeMatch[2]));
-      const lo = Math.min(start, end);
-      const hi = Math.max(start, end);
+      const [start, end] = [Number(rangeMatch[1]), Number(rangeMatch[2])];
+      const lo = Math.max(1, Math.min(start, end));
+      const hi = Math.min(totalPages, Math.max(start, end));
       for (let p = lo; p <= hi; p++) set.add(p);
     } else if (/^\d+$/.test(seg)) {
       const p = Number(seg);
@@ -140,18 +130,6 @@ export function toRoman(num: number, upper = true): string {
     }
   }
   return upper ? out : out.toLowerCase();
-}
-
-export function downloadPdfBytes(bytes: Uint8Array, filename: string): void {
-  const safeName = filename.toLowerCase().endsWith('.pdf') ? filename : `${filename}.pdf`;
-  const blob = new Blob([new Uint8Array(bytes)], { type: 'application/pdf' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = safeName;
-  setToolResult({ name: safeName, bytes, mime: 'application/pdf' });
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 export async function generateSamplePdfBytes(
@@ -290,17 +268,13 @@ export async function generateSamplePdfBytes(
   return await doc.save();
 }
 
-// ---------------------------------------------------------------------------
-// 3. True Secure Redaction Engine (pdf-redact)
-// ---------------------------------------------------------------------------
-
 export interface RedactionRect {
   id: string;
-  pageIndex: number; // 0-based
-  x: number; // normalized 0..1 from left
-  y: number; // normalized 0..1 from top
-  width: number; // normalized 0..1
-  height: number; // normalized 0..1
+  pageIndex: number;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
   color: 'black' | 'white';
   label?: string;
 }
@@ -412,7 +386,7 @@ export type PageRasterizer = (
 }>;
 
 export interface SecureRedactOptions {
-  dpi?: number; // Enforced >= 200 DPI per SPEC 5.2
+  dpi?: number;
   format?: 'png' | 'jpeg';
   jpegQuality?: number;
   rasterizeAllPages?: boolean;
@@ -427,7 +401,7 @@ export async function exportSecureRedactedPdf(
   opts: SecureRedactOptions = {}
 ): Promise<Uint8Array> {
   const effectiveDpi = Math.max(200, Math.round(opts.dpi ?? 220));
-  const scale = effectiveDpi / 72; // >= 200/72 ~= 2.7778
+  const scale = effectiveDpi / 72;
   const format = opts.format ?? 'png';
   const jpegQuality = clamp(opts.jpegQuality ?? 0.92, 0.5, 1);
 
@@ -537,10 +511,6 @@ export async function exportSecureRedactedPdf(
   return await outDoc.save();
 }
 
-// ---------------------------------------------------------------------------
-// 4. Interactive PDF Overlay Editor, Annotator & Signer
-// ---------------------------------------------------------------------------
-
 export type PdfAnnotationItem =
   | {
       id: string;
@@ -624,7 +594,7 @@ export type PdfAnnotationItem =
 
 export interface PdfStudioPageState {
   sourcePageIndex: number;
-  rotationDelta: number; // multiple of 90
+  rotationDelta: number;
 }
 
 export async function renderTypedSignatureToPngBytes(
@@ -880,10 +850,6 @@ export async function bakePdfAnnotations(
 
   return await outDoc.save();
 }
-
-// ---------------------------------------------------------------------------
-// 5. PDF Stamping Engines (Watermark, Page Numbers, Header/Footer, Bates, Date)
-// ---------------------------------------------------------------------------
 
 export type StampPosition =
   | 'top-left'

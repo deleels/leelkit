@@ -2,13 +2,6 @@ import { PDFDict, PDFDocument, PDFName, PDFObject, PDFRef, PDFStream } from 'pdf
 import { deflate, deflateAll } from './deflate';
 import { N, concatBytes, nameOf, serialize, streamData, toBytes } from './pdf-objects';
 
-// Writes a PDFDocument as a compact PDF 1.7 file:
-//   - objects are renumbered 1..n with generation 0,
-//   - every non-stream object goes into compressed object streams,
-//   - the cross-reference table is a compressed stream with a PNG predictor,
-//   - dictionaries are written without optional whitespace.
-
-/** Objects per object stream. Bigger groups compress better; readers load a whole group at once. */
 const OBJECTS_PER_STREAM = 400;
 
 const SKIP_TYPES = new Set(['XRef', 'ObjStm']);
@@ -24,7 +17,6 @@ export async function writePdf(doc: PDFDocument): Promise<Uint8Array> {
   const per = OBJECTS_PER_STREAM;
   const trailer = ctx.trailerInfo;
 
-  // Order: catalog and page tree first helps readers, then everything else in original order.
   const entries: Array<[PDFRef, PDFObject]> = [];
   for (const [ref, obj] of ctx.enumerateIndirectObjects()) {
     if (obj instanceof PDFStream && SKIP_TYPES.has(nameOf(obj.dict.get(N('Type'))) ?? '')) continue;
@@ -48,7 +40,6 @@ export async function writePdf(doc: PDFDocument): Promise<Uint8Array> {
     else inStream.push([n, serialize(obj, mapRef)]);
   }
 
-  // Object stream numbers come after all regular objects.
   const objStreams: Array<{ number: number; members: Array<[number, string]> }> = [];
   for (let i = 0; i < inStream.length; i += per) {
     objStreams.push({ number: next++, members: inStream.slice(i, i + per) });
@@ -95,7 +86,6 @@ export async function writePdf(doc: PDFDocument): Promise<Uint8Array> {
     push(toBytes('\nendstream\nendobj\n'));
   });
 
-  // Cross-reference stream.
   const xrefOffset = offset;
   xref[xrefNumber] = { type: 1, a: xrefOffset, b: 0 };
   let maxA = 0;
@@ -110,7 +100,6 @@ export async function writePdf(doc: PDFDocument): Promise<Uint8Array> {
   const w2 = Math.max(1, Math.ceil(Math.log2(maxA + 1) / 8));
   const w3 = Math.max(1, Math.ceil(Math.log2(maxB + 1) / 8));
   const row = w1 + w2 + w3;
-  // PNG "Up" predictor on every row: offsets grow slowly, so differences are small.
   const rows = new Uint8Array(size * row);
   for (let i = 0; i < size; i++) {
     const e = xref[i];

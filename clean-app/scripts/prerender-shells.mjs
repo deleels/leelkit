@@ -50,7 +50,7 @@ function loadLocaleDict(locale) {
         ...dict,
         tools: {
           ...loadEnglishToolMeta(),
-          ...(dict.tools || {})
+          ...dict.tools
         }
       };
     }
@@ -92,7 +92,7 @@ function getMetaForRoute(route, locale) {
     const toolEntry = dict?.tools?.[slug] || dicts.en?.tools?.[slug];
     const name = toolEntry?.name || titleCaseSlug(slug);
     return {
-      title: `${name} — LeelKit`,
+      title: `${name} | LeelKit`,
       description:
         toolEntry?.shortDesc ||
         `Free offline ${name} running directly in your browser with LeelKit. Nothing leaves your device.`
@@ -107,7 +107,7 @@ function getMetaForRoute(route, locale) {
     dicts.en?.nav?.[pageKey] ||
     titleCaseSlug(pageKey);
   return {
-    title: `${label} — LeelKit`,
+    title: `${label} | LeelKit`,
     description: `${label} on LeelKit. Private tools that run in your browser.`
   };
 }
@@ -130,7 +130,6 @@ function renderShellHtml(route, locale) {
   const { title, description } = getMetaForRoute(route, locale);
   const hreflangs = buildHreflangs(route);
 
-  // Only the home page has the valley, so only it has the loading screen.
   let html = route === '/' ? template : withoutLoader(template);
   html = html.replace(/<html[^>]*>/i, `<html lang="${locale}" dir="${dir}">`);
   html = html.replace(/<title>[\s\S]*?<\/title>/i, `<title>${escapeHtml(title)}</title>`);
@@ -146,7 +145,6 @@ function renderShellHtml(route, locale) {
     hreflangs
   ].join('\n    ');
 
-  // Remove existing meta description / canonical if present in base template before injecting
   html = html.replace(/<meta\s+name="description"[^>]*>/gi, '');
   html = html.replace(/<link\s+rel="canonical"[^>]*>/gi, '');
   html = html.replace(/<\/head>/i, `    ${seoBlock}\n  </head>`);
@@ -165,14 +163,9 @@ for (const locale of allLocales) {
   }
 }
 
-// SPA 404 fallback + .nojekyll for GitHub Pages
 fs.writeFileSync(path.join(distDir, '404.html'), withoutLoader(fs.readFileSync(path.join(distDir, 'index.html'), 'utf8')), 'utf8');
 fs.writeFileSync(path.join(distDir, '.nojekyll'), '', 'utf8');
 
-// Service worker.
-// The core list holds what the app needs to start: the HTML shell, the entry script and stylesheet with
-// their static imports, and the icons. Everything else under /assets/ is cached the first time it is
-// fetched. The full list is cached only when the user asks for it from Settings.
 const assetsDir = path.join(distDir, 'assets');
 const allAssets = fs.existsSync(assetsDir)
   ? fs.readdirSync(assetsDir).sort().map((f) => `/assets/${f}`)
@@ -188,7 +181,6 @@ const coreUrls = [
   '/manifest.webmanifest',
   ...new Set(entryAssets)
 ];
-// PDF tools need the PDF.js worker, fonts and WASM. CJK cmaps stay on demand.
 function listPublicFiles(rel) {
   const dir = path.join(distDir, rel);
   if (!fs.existsSync(dir)) return [];
@@ -199,7 +191,6 @@ function listPublicFiles(rel) {
 }
 const pdfjsUrls = [...listPublicFiles('pdfjs'), ...listPublicFiles('pdfjs/standard_fonts'), ...listPublicFiles('pdfjs/wasm')];
 const fullUrls = [...new Set([...coreUrls, ...allAssets, ...pdfjsUrls])];
-// The same lists with the base path, as the browser requests them.
 const coreRequestUrls = coreUrls.map(withBase);
 const fullRequestUrls = fullUrls.map(withBase);
 

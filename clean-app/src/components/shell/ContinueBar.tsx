@@ -3,7 +3,6 @@ import { useT } from '../../i18n';
 import { modeOf } from '../../tools/groups';
 import { useToolResult, type ToolResult } from '../../state/tool-result';
 
-/** Where a result can go next, most useful first. */
 const NEXT: Record<string, readonly string[]> = {
   'application/pdf': ['pdf-compress', 'pdf-merge', 'pdf-page-numbers', 'pdf-sign', 'pdf-protect'],
   image: ['image-compress', 'image-transform', 'image-watermark', 'images-to-pdf']

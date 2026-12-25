@@ -1,5 +1,3 @@
-// Decodes every image XObject on the given pages with pdf.js (no canvas needed) and prints
-// a hash per image, so two PDFs can be compared for decoded-sample identity.
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import * as pdfjs from 'pdfjs-dist/legacy/build/pdf.mjs';
@@ -17,7 +15,6 @@ for (const p of pages) {
     const img = typeof arg === 'string' ? await new Promise((r) => page.objs.get(arg, r)) : arg;
     const data = img.data;
     if (!data) { out.push(`${img.width}x${img.height}:bitmap`); continue; }
-    // Normalize every pixel format to one gray byte per pixel.
     const n = img.width * img.height;
     const g = new Uint8Array(n);
     if (img.kind === 1) {

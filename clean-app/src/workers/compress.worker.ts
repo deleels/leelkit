@@ -6,9 +6,6 @@ import type { FromWorker, KernelMessage, ToWorker } from '../engines/pdf-compres
 import { createTaskPool, poolSize } from '../engines/pdf-compress/task-pool';
 import { setTaskRunner } from '../engines/pdf-compress/task-runner';
 
-// Runs the compression engine off the main thread. pdf.js page rendering needs a
-// canvas, so the worker asks the page to render the few images it cannot decode itself.
-
 const scope = self as unknown as DedicatedWorkerGlobalScope;
 const pendingRenders = new Map<number, (pages: Array<Uint8Array | null>) => void>();
 let nextReq = 1;
@@ -16,7 +13,6 @@ let nextReq = 1;
 const codecs = browserCodecs();
 setCodecLoader(async () => codecs);
 
-/** Sends the compiled kernel to a pool worker, which waits for it before its first job that needs it. */
 function startTaskWorker(): Worker {
   const worker = new Worker(new URL('./compress-task.worker.ts', import.meta.url), { type: 'module', name: 'compress-task' });
   const send = (msg: KernelMessage) => worker.postMessage(msg);

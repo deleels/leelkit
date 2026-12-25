@@ -20,9 +20,6 @@ import { encodePdfString } from './bytes';
 
 export { concatBytes } from './bytes';
 
-// Small helpers shared by the compression modules, plus a compact serializer
-// for PDF objects that writes the fewest bytes a reader accepts.
-
 export const N = (name: string) => PDFName.of(name);
 
 export function num(obj: PDFObject | undefined): number | undefined {
@@ -46,7 +43,6 @@ export function filterNames(dict: PDFDict, doc: PDFDocument): string[] {
   return [];
 }
 
-/** Returns the DecodeParms dictionary that applies to the last filter, if any. */
 export function lastDecodeParms(dict: PDFDict, doc: PDFDocument): PDFDict | undefined {
   const parms = lookup(doc, dict.get(N('DecodeParms')));
   if (parms instanceof PDFDict) return parms;
@@ -59,11 +55,6 @@ export function lastDecodeParms(dict: PDFDict, doc: PDFDocument): PDFDict | unde
 
 const SIMPLE_FILTERS = new Set(['FlateDecode', 'LZWDecode', 'ASCII85Decode', 'ASCIIHexDecode', 'RunLengthDecode']);
 
-/**
- * Returns the stream's data with every general-purpose filter removed, but with any
- * PNG/TIFF predictor still applied (the caller keeps DecodeParms in that case).
- * Returns null when the stream uses an image filter or cannot be decoded.
- */
 export function decodeGeneric(stream: PDFRawStream, doc: PDFDocument): Uint8Array | null {
   const filters = filterNames(stream.dict, doc);
   if (filters.length === 0) return stream.contents;
@@ -71,7 +62,6 @@ export function decodeGeneric(stream: PDFRawStream, doc: PDFDocument): Uint8Arra
   try {
     if (filters.length === 1 && filters[0] === 'FlateDecode') return unzlibSync(stream.contents);
   } catch {
-    // fall through to pdf-lib, which tolerates some broken zlib headers
   }
   try {
     // pdf-lib's decoder ignores predictors, which is what we want here.
@@ -81,18 +71,12 @@ export function decodeGeneric(stream: PDFRawStream, doc: PDFDocument): Uint8Arra
   }
 }
 
-/** True when the stream's predictor parameters are absent or "no predictor". */
 export function hasPredictor(dict: PDFDict, doc: PDFDocument): boolean {
   const parms = lastDecodeParms(dict, doc);
   return !!parms && (num(lookup(doc, parms.get(N('Predictor')))) ?? 1) > 1;
 }
 
-// ---------------------------------------------------------------------------
-// Serializer
-// ---------------------------------------------------------------------------
 
-
-/** Formats a number with the fewest characters that parse to the same value. */
 export function formatNumber(value: number): string {
   if (Number.isInteger(value)) return String(value);
   let s = String(value);
@@ -106,7 +90,6 @@ export type RefMapper = (ref: PDFRef) => string;
 
 const defaultRef: RefMapper = (ref) => `${ref.objectNumber} ${ref.generationNumber} R`;
 
-/** Characters after which a following token needs no separator. */
 const SELF_DELIMITED_END = new Set([')', '>', ']', '}']);
 const SELF_DELIMITED_START = new Set(['(', '<', '[', '{', '/', ')', '>', ']', '}']);
 
@@ -121,7 +104,6 @@ function join(parts: string[]): string {
   return out;
 }
 
-/** Serializes a direct object (no stream data) in compact form. */
 export function serialize(obj: PDFObject, mapRef: RefMapper = defaultRef): string {
   if (obj instanceof PDFRef) return mapRef(obj);
   if (obj instanceof PDFName) return obj.toString();
@@ -144,20 +126,17 @@ export function serialize(obj: PDFObject, mapRef: RefMapper = defaultRef): strin
 }
 
 export function toBytes(s: string): Uint8Array {
-  // Serialized PDF syntax is Latin-1: each char code is one byte.
   const out = new Uint8Array(s.length);
   for (let i = 0; i < s.length; i++) out[i] = s.charCodeAt(i) & 0xff;
   return out;
 }
 
-/** Returns the encoded stream bytes of any pdf-lib stream object. */
 export function streamData(stream: PDFStream): Uint8Array {
   if (stream instanceof PDFRawStream) return stream.contents;
   stream.updateDict();
   return stream.getContents();
 }
 
-/** 32-bit FNV-1a over a byte array, seeded so several hashes can be chained. */
 export function fnv1a(bytes: Uint8Array, seed = 0x811c9dc5): number {
   let h = seed >>> 0;
   for (let i = 0; i < bytes.length; i++) {
@@ -173,7 +152,6 @@ export function bytesEqual(a: Uint8Array, b: Uint8Array): boolean {
   return true;
 }
 
-/** Calls fn for every value inside obj (recursively through arrays and dictionaries). */
 export function walkValues(obj: PDFObject, fn: (v: PDFObject) => void): void {
   fn(obj);
   if (obj instanceof PDFDict) for (const [, v] of obj.entries()) walkValues(v, fn);
@@ -181,7 +159,6 @@ export function walkValues(obj: PDFObject, fn: (v: PDFObject) => void): void {
   else if (obj instanceof PDFStream) walkValues(obj.dict, fn);
 }
 
-/** Replaces references in place according to map (string key "n g R"). */
 export function remapRefs(obj: PDFObject, map: Map<string, PDFRef>): void {
   if (obj instanceof PDFStream) { remapRefs(obj.dict, map); return; }
   if (obj instanceof PDFDict) {
@@ -200,7 +177,6 @@ export function remapRefs(obj: PDFObject, map: Map<string, PDFRef>): void {
 
 const optimal = new WeakSet<PDFStream>();
 
-/** Marks a stream whose encoder already compressed harder than our deflate, so it is not tried again. */
 export function markOptimal<T extends PDFStream>(stream: T): T {
   optimal.add(stream);
   return stream;

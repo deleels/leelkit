@@ -59,7 +59,6 @@ export function SettingsPage({
     <>
       <Scene name="home" title={t('pages.settings.title')} />
       <div className="jk-content" data-narrow>
-        {/* Language */}
         <section className="jk-section space-y-3">
           <h2 className="jk-heading">
             {t('pages.settings.languageTitle')}
@@ -78,7 +77,6 @@ export function SettingsPage({
           </select>
         </section>
 
-        {/* Offline access (web build with an active service worker only) */}
         {offline.state !== 'unavailable' && (
           <section className="jk-section space-y-3">
             <h2 className="jk-heading">
@@ -108,7 +106,6 @@ export function SettingsPage({
           </section>
         )}
 
-        {/* Data Wipe */}
         <section className="jk-section space-y-3">
           <h2 className="jk-heading">
             {t('pages.settings.dataTitle')}
