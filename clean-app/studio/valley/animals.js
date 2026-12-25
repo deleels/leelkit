@@ -1,11 +1,7 @@
-// Cuts the stitches of the buffalo and the egret out of a valley file, into a small file of the same kind.
-
 const zip = async (bytes) => new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer());
 const unzip = (bytes) => new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
-/** Bytes for one stitch and for one corner of the cloth. The first few numbers have two bytes each. */
 const [STITCH, STITCH_PAIRS, CORNER, CORNER_PAIRS] = [21, 3, 20, 6];
 
-/** Takes some rows out of a table that is stored column by column. */
 function rowsOf(table, count, bytes, pairs, wanted) {
   const out = new Uint8Array(wanted.length * bytes);
   let [from, to] = [0, 0];
@@ -17,9 +13,7 @@ function rowsOf(table, count, bytes, pairs, wanted) {
   }
   return out;
 }
-/** The neck of the buffalo begins with this ring of the body, in mm. The round front of the body would lie in the same place as the neck, so it is cut off. */
 const SHOULDER = 15.5;
-/** The far side of the body and the legs never shows. This is how much a stitch may face away. */
 const FACES_AWAY = 0.5;
 const range = (from, to) => Array.from({ length: to - from }, (_, i) => from + i);
 

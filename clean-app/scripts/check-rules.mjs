@@ -3,7 +3,6 @@ import path from 'node:path';
 import { commentGroups, parseSource, walk } from './comments.mjs';
 
 const rootDir = path.resolve(import.meta.dirname, '..');
-const NOT_YET_CHECKED = ['src/valley/', 'studio/', 'tests/valley/', 'tests/unit/valley', 'scripts/bake-valley.mjs', 'playwright.valley.config.ts'];
 const FOLDERS = ['src', 'scripts', 'native', 'tests', 'studio'];
 
 const MAY_IMPORT = {
@@ -18,6 +17,7 @@ const MAY_IMPORT = {
 };
 
 const NETWORK_FILES = ['src/engines/pdf-compress/browser-codecs.ts'];
+const NETWORK_RULE_DOES_NOT_COVER_YET = 'src/valley/';
 const NETWORK_NAMES = new Set(['fetch', 'XMLHttpRequest', 'WebSocket', 'EventSource', 'WebTransport', 'RTCPeerConnection']);
 const BANNED_WORDS = /\b(additionally|crucial|delve|enhance[sd]?|foster|landscape of|pivotal|showcase|testament|underscore[sd]?|vibrant|leverage|utilize)\b/i;
 const BANNED_MARKS = /[\u2013\u2014\u2018\u2019\u201c\u201d]/;
@@ -83,7 +83,7 @@ function checkCode(file, ast) {
     if (node.type === 'TemplateElement' && /\s/.test(node.value.cooked ?? '')) checkText(file, line, node.value.cooked);
     const called = (node.type === 'CallExpression' || node.type === 'NewExpression') ? node.callee : null;
     const name = called?.type === 'Identifier' ? called.name : called?.type === 'MemberExpression' ? called.property.name : null;
-    if ((NETWORK_NAMES.has(name) || name === 'sendBeacon') && !NETWORK_FILES.includes(file)) {
+    if ((NETWORK_NAMES.has(name) || name === 'sendBeacon') && !NETWORK_FILES.includes(file) && !file.startsWith(NETWORK_RULE_DOES_NOT_COVER_YET)) {
       report(file, line, `${name} can send data off the device. Files must never leave it. Only ${NETWORK_FILES.join(', ')} may load the app's own files.`);
     }
     if (node.type === 'AssignmentExpression' && node.left.type === 'MemberExpression' && node.left.property.name === 'download' && file !== 'src/state/save-file.ts') {
@@ -116,10 +116,9 @@ function checkTranslated(file, ast) {
   });
 }
 
-const waiting = (file) => NOT_YET_CHECKED.some((start) => file.startsWith(start));
 const rootFiles = fs.readdirSync(rootDir).filter((name) => /\.(ts|mjs|js)$/.test(name));
 const sources = [...FOLDERS.flatMap(list), ...rootFiles].filter((file) => /\.(ts|tsx|js|mjs)$/.test(file));
-for (const file of sources.filter((name) => !waiting(name))) {
+for (const file of sources) {
   const source = fs.readFileSync(path.join(rootDir, file), 'utf8').replaceAll('\r\n', '\n');
   const ast = parseSource(source);
   checkComments(file, ast, source);
@@ -144,4 +143,4 @@ if (problems.length > 0) {
   console.error(`[check-rules] ${problems.length} problems.`);
   process.exit(1);
 }
-console.log(`[check-rules] ${sources.filter((file) => !waiting(file)).length} files follow the rules. ${sources.filter(waiting).length} files of the 3D home page are not checked yet.`);
+console.log(`[check-rules] ${sources.length} files follow the rules. The network rule does not cover ${NETWORK_RULE_DOES_NOT_COVER_YET} yet.`);

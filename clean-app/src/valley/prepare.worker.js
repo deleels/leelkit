@@ -1,9 +1,7 @@
-// Unpacks the valley and works out every stitch and fibre, away from the page, so the page never freezes.
 import { apartFrom, fillBushes } from './bushes.js';
 import { unpack } from './pack.js';
 import { yarnPixels } from './yarn.js';
 
-// Fuzz per yarn: strand length in mm, and strands per square mm. The first match counts.
 const FUZZ = [
   [/window|sky|egret_dark|egret_orange|buffalo_dark/, 0, 0], [/roof/, 5, 1.6], [/cloud/, 7, 0.3], [/smoke/, 6, 0.6], [/egret/, 1.7, 2],
   [/buffalo/, 2.3, 1.9], [/_leaves|grove/, 3.6, 0.6], [/volcano|foothill|range/, 4, 0.2], [/sun/, 4, 0.3], [/land|rice|bank/, 3.2, 0.12],
@@ -11,21 +9,17 @@ const FUZZ = [
   [/water/, 2.6, 0.02], [/./, 0, 0]
 ];
 
-/** The fields are stored with their middle at 0. This is how far that is from the viewer, in mm. */
-const FIELD_START = 1700;
+const FIELD_START_MM = 1700;
 
-/** The share of a blade of grass that is in the ground */
-const SUNK = 0.3;
-/** They are made longer by this, so that as much of them shows as before. */
-const LONGER = 1.32;
+const SHARE_OF_BLADE_IN_GROUND = 0.3;
+const BLADE_LENGTHENING = 1.32;
 
-/** Height of the viewer's eyes, in mm. */
-const VIEWER_HEIGHT = 450;
+const ONLY_FOR_SORTING = ['own', 'low', 'high', 'part', 'rise', 'was'];
+const VIEWER_HEIGHT_MM = 450;
 
 const unzip = (bytes) =>
   new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
 
-/** Reads a valley file: header length, JSON header, stitch counts, then stitches and fabric, both gzipped. */
 async function open(file) {
   const start = 4 + new DataView(file).getUint32(0, true);
   const head = JSON.parse(new TextDecoder().decode(new Uint8Array(file, 4, start - 4)));
@@ -37,10 +31,8 @@ async function open(file) {
   return { ...head, rows: new Uint16Array(file.slice(start, start + a)), stitches, fabric };
 }
 
-// The byte holds the shade number, and for grass how high up the blade this point is.
 const shadeAndHeight = (byte) => (byte >> 5) + ((byte & 31) / 31) * 0.45;
 
-/** Stitch sizes are stored as a share of the range from 0.4 to 160 mm, on a log scale. */
 const sizeOf = (byte) => 0.4 * 400 ** (byte / 255);
 
 function readFabric({ n, ni, fabric, ids, quant }) {
@@ -50,8 +42,8 @@ function readFabric({ n, ni, fabric, ids, quant }) {
   const steps = new Int32Array(fabric, n * 20, ni);
   const position = new Float32Array(n * 3);
   const normal = new Float32Array(n * 3);
-  const M = new Float32Array(n * 4); // light, turn round the piece, distance along it, stitch chart
-  const K = new Float32Array(n * 4); // part, shade, when it is worked, spare
+  const M = new Float32Array(n * 4);
+  const K = new Float32Array(n * 4);
   const ranges = ids.map(() => [1e9, -1e9]);
   for (let i = 0; i < n; i++) {
     const part = u8[16 * n + i];
@@ -93,12 +85,7 @@ function stitchArrays({ start, count }, data) {
   return [['sP', P, 4], ['sU', U, 4], ['sS', S, 4], ['sN', N, 4], ['sO', O, 1]];
 }
 
-/**
- * Loose fibres, spread evenly over a piece. Pieces that never turn, and the body of the buffalo, get none on their far side.
- * On the fields the yarn gets thicker with distance, so the fibres get longer and fewer.
- */
 function fibreArrays({ position: p, normal: n, M, K, index }, fuzz, { fixed, stands }, thickness, share) {
-  // Far pieces and the fields need fewer fibres. A visitor cannot tell, and they are quicker to draw.
   const count = index.length / 3;
   const many = new Uint16Array(count);
   let [carry, total] = [0, 0];
@@ -151,7 +138,6 @@ function fibreArrays({ position: p, normal: n, M, K, index }, fuzz, { fixed, sta
   return [['hP', P, 4], ['hN', N, 3], ['hD', D, 3], ['hC', C, 4]];
 }
 
-/** Splits a piece by what each part of it is: the ground, 'plants' that bend, or 'flowers'. */
 function divide(piece, kinds, kindAt = (i) => kinds[piece.K[i * 4]]) {
   return [...new Set(kinds)].map((kind) => {
     const renumber = new Map();
@@ -176,7 +162,6 @@ function divide(piece, kinds, kindAt = (i) => kinds[piece.K[i * 4]]) {
   });
 }
 
-/** The same for stitches. The part number is the fourth value of each place. */
 function divideStitches(group, kinds, kindAt = (part) => kinds[part]) {
   const place = group.arrays[0][1];
   const at = Array.from({ length: place.length / 4 }, (_, i) => kindAt(place[i * 4 + 3], place[i * 4 + 1]));
@@ -187,7 +172,6 @@ function divideStitches(group, kinds, kindAt = (part) => kinds[part]) {
   })).filter((g) => g.arrays[0][1].length);
 }
 
-/** Which balls of the grove make up one bush: a ball on top goes with the one under it, and close ones go together. */
 function gatherBushes(balls) {
   const lead = balls.map((_, i) => i);
   const find = (i) => (lead[i] === i ? i : find(lead[i]));
@@ -206,7 +190,6 @@ function gatherBushes(balls) {
   return balls.map((_, i) => find(i));
 }
 
-/** The height of the cloth of the fields, on a grid, and with `partAt` its yarn. Everything is in mm. */
 function levelOf({ position: p, index, K }) {
   const CELL = 5;
   const [low, high] = [[1e9, 1e9], [-1e9, -1e9]];
@@ -235,7 +218,6 @@ function levelOf({ position: p, index, K }) {
   return Object.assign((x, y) => top[cell(x, y)], { partAt: (x, y) => part[cell(x, y)] });
 }
 
-/** Sets every blade of grass into the ground, so that its widest part comes out of the cloth. */
 function plant(p, count, find, level) {
   const own = new Map();
   for (let i = 0; i < count; i++) {
@@ -256,14 +238,13 @@ function plant(p, count, find, level) {
     [q.x, q.y] = [q.x / q.n, q.y / q.n];
     const ground = level(q.x, q.y);
     q.ground = ground > -1e8 ? ground : q.low;
-    q.rise = (z) => q.ground + (z - q.low - (q.high - q.low) * SUNK) * LONGER;
-    q.was = (z) => (z - q.ground) / LONGER + (q.high - q.low) * SUNK + q.low;
+    q.rise = (z) => q.ground + (z - q.low - (q.high - q.low) * SHARE_OF_BLADE_IN_GROUND) * BLADE_LENGTHENING;
+    q.was = (z) => (z - q.ground) / BLADE_LENGTHENING + (q.high - q.low) * SHARE_OF_BLADE_IN_GROUND + q.low;
   }
   for (let i = 0; i < count; i++) p[i * 3 + 2] = own.get(find(i)).rise(p[i * 3 + 2]);
   return own;
 }
 
-/** Shades the ground round every blade, and sews the blade on with a few whip stitches. */
 function sewOn(group, roots, sew) {
   const CELL = 40;
   const near = new Map();
@@ -288,7 +269,7 @@ function sewOn(group, roots, sew) {
   for (const q of roots) {
     const n = Math.max(4, Math.round(q.wide / 3.2));
     for (let i = 0; i < n; i++) {
-      const turn = -Math.PI * ((i + 0.5) / n) + Math.sin(q.x * 7 + i * 3) * 0.12; // the side the viewer sees
+      const turn = -Math.PI * ((i + 0.5) / n) + Math.sin(q.x * 7 + i * 3) * 0.12;
       const [c, k] = [Math.cos(turn), Math.sin(turn)];
       const [out, long] = [q.wide * 0.62, Math.min(11, 5 + q.wide * 0.22) * (0.85 + 0.3 * Math.abs(Math.sin(q.y + i * 5)))];
       added.sP.push(q.x + c * out, q.y + k * out, q.level(q.x + c * out, q.y + k * out) + long * 0.3, sew);
@@ -306,14 +287,9 @@ function sewOn(group, roots, sew) {
   }) };
 }
 
-/**
- * Sorts blades of grass or bushes into sheets, so that no two on a sheet overlap for a viewer in the middle.
- * Then each one can be pictured alone. Returns the sheets of cloth, and a way to find the sheet of a stitch.
- */
 function sortApart(piece, matrix, kind, pad, gather, level) {
   const { position: p, index } = piece;
   const count = p.length / 3;
-  // Blades are separate tubes. Corners in the same place belong together.
   const lead = Array.from({ length: count }, (_, i) => i);
   const find = (i) => {
     while (lead[i] !== i) i = lead[i] = lead[lead[i]];
@@ -336,7 +312,7 @@ function sortApart(piece, matrix, kind, pad, gather, level) {
     if (!blades.has(k)) blades.set(k, { l: 9, r: -9, t: -9, b: 9, d: 0, n: 0, foot: 1e9, x: 0, y: 0, part: piece.K[i * 4], low: [1e9, 1e9, 1e9], high: [-1e9, -1e9, -1e9] });
     const q = blades.get(k);
     if (planted) Object.assign(q, { rise: planted.get(k).rise, was: planted.get(k).was, ground: planted.get(k).ground });
-    const [a, b] = [x / y, (z - VIEWER_HEIGHT) / y];
+    const [a, b] = [x / y, (z - VIEWER_HEIGHT_MM) / y];
     [x, y, z].forEach((v, k) => {
       q.low[k] = Math.min(q.low[k], v);
       q.high[k] = Math.max(q.high[k], v);
@@ -393,14 +369,13 @@ function sortApart(piece, matrix, kind, pad, gather, level) {
       return out;
     };
     return {
-      node: piece.node, kind, sheet: s, index: new Uint32Array(kept), blades: sheets[s].map(({ own, low, high, part, rise, was, ...q }) => q),
+      node: piece.node, kind, sheet: s, index: new Uint32Array(kept), blades: sheets[s].map((q) => Object.fromEntries(Object.entries(q).filter(([key]) => !ONLY_FOR_SORTING.includes(key)))),
       position: pick(p, 3), normal: pick(piece.normal, 3), M: pick(piece.M, 4), K: pick(piece.K, 4)
     };
   });
   const ballAt = (x, y, z) => {
     let [best, ball] = [1e9, balls[0]];
     if (gather) {
-      // A stitch belongs to the ball whose cloth it lies on, not to the one with the nearest middle.
       const at = [x * size + ox, y * size + oy, z * size + oz];
       for (const q of balls) {
         if (at.some((v, k) => v < q.low[k] - 12 || v > q.high[k] + 12)) continue;
@@ -423,10 +398,6 @@ function sortApart(piece, matrix, kind, pad, gather, level) {
   return { cloth, balls, ballAt, roots, size, origin: [ox, oy, oz], sheetAt: (x, y, z) => ballAt(x, y, z).sheet };
 }
 
-/**
- * The pattern has no stitches on the fields where the hut hid them. The hut can burn down, so that place is filled in with
- * stitches of the same yarn from beside it.
- */
 function fillFields(group, level, matrix, hiders) {
   const place = group.arrays[0][1];
   const count = place.length / 4;
@@ -453,7 +424,7 @@ function fillFields(group, level, matrix, hiders) {
     const room = (box.r - box.l) * 0.12;
     const hidden = (x, y, z) => {
       const d = y * size + oy;
-      const [a, v] = [(x * size + ox) / d, (z * size + oz - VIEWER_HEIGHT) / d];
+      const [a, v] = [(x * size + ox) / d, (z * size + oz - VIEWER_HEIGHT_MM) / d];
       return d > box.d && a > box.l - room && a < box.r + room && v > box.b - room && v < box.t + room;
     };
     const [from, to] = [box.l - room, box.r + room];
@@ -461,7 +432,7 @@ function fillFields(group, level, matrix, hiders) {
     for (let i = 0; i < count; i++) {
       const d = place[i * 4 + 1] * size + oy;
       const a = (place[i * 4] * size + ox) / d;
-      const v = (place[i * 4 + 2] * size + oz - VIEWER_HEIGHT) / d;
+      const v = (place[i * 4 + 2] * size + oz - VIEWER_HEIGHT_MM) / d;
       if (d > box.d * 0.95 && a > from - (to - from) * 2 && a < to + (to - from) * 2 && v > box.b - room * 2 && v < box.t + room * 2 && Math.abs(over(i)) < 5) donors.push({ i, apart: nearest(place[i * 4], place[i * 4 + 1]) * 0.85 });
     }
     const wide = (to - from) * box.d / size;
@@ -486,18 +457,16 @@ function fillFields(group, level, matrix, hiders) {
   }) };
 }
 
-/** What a piece that stands on the fields hides: shares of the distance, and how far away it is. */
 function hiderOf({ position: p }, matrix) {
   const box = { l: 9, r: -9, t: -9, b: 9, d: 1e9 };
   for (let i = 0; i < p.length; i += 3) {
     const [x, d, z] = [0, 1, 2].map((k) => matrix[k] * p[i] + matrix[4 + k] * p[i + 1] + matrix[8 + k] * p[i + 2] + matrix[12 + k]);
-    const [a, v] = [x / d, (z - VIEWER_HEIGHT) / d];
+    const [a, v] = [x / d, (z - VIEWER_HEIGHT_MM) / d];
     Object.assign(box, { l: Math.min(box.l, a), r: Math.max(box.r, a), b: Math.min(box.b, v), t: Math.max(box.t, v), d: Math.min(box.d, d) });
   }
   return box;
 }
 
-/** Everything the scene needs, as plain arrays. */
 async function prepare(file) {
   const data = await open(file);
   const { position, normal, M, K, steps, ranges } = readFabric(data);
@@ -506,7 +475,6 @@ async function prepare(file) {
   let last = 0;
   const sorted = {};
   const kinds = data.ids.map((id) => (id === 'leaf' ? 'plants' : /^(flowers|flower_eye|lily)$/.test(id) ? 'flowers' : 'land'));
-  // The back of the head is sewn to the neck, and the near horn lies in front of it, so that horn is pictured apart.
   const heads = data.ids.map((id) => (/^buffalo_(cream|tan|dark)$/.test(id) ? 'horns' : 'head'));
   const headAt = (part, y) => (heads[part] === 'horns' && y < 0 ? 'horns' : 'head');
   const pieces = data.groups.flatMap(({ node, start, count }) => {
@@ -521,7 +489,6 @@ async function prepare(file) {
     const piece = { node, index, position: cut(position, 3), normal: cut(normal, 3), M: cut(M, 4), K: cut(K, 4) };
     from = to;
     if (node === 'smoke') return [];
-    // Leaves bend in the wind, so they are kept apart from the ground they grow on.
     if (node === 'grove') sorted.grove = sortApart(piece, data.nodes.grove, 'grove', 0.012, gatherBushes);
     if (node === 'land') {
       piece.divided = divide(piece, kinds);
@@ -534,7 +501,7 @@ async function prepare(file) {
     });
     for (const p of parts) p.fibres = fibreArrays(
       p, fuzz, { fixed: node in data.nodes || /tree|cloud/.test(node), stands: /^(body|[fh][lr])$/.test(node) },
-      node === 'land' ? (y) => Math.sqrt(Math.max(0.5, (y + FIELD_START) / 1000)) * 1.3 : () => 1,
+      node === 'land' ? (y) => Math.sqrt(Math.max(0.5, (y + FIELD_START_MM) / 1000)) * 1.3 : () => 1,
       /range|foothills|volcano|grove|sun/.test(node) ? 0.25 : node === 'land' ? 0.2 : 1
     );
     return parts;
@@ -567,7 +534,6 @@ async function prepare(file) {
   };
 }
 
-/** The buffers of all lists in a value */
 function buffersIn(value, found = []) {
   if (ArrayBuffer.isView(value)) found.push(value.buffer);
   else if (value && typeof value === 'object') Object.values(value).forEach((v) => buffersIn(v, found));

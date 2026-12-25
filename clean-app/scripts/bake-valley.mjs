@@ -1,5 +1,3 @@
-// Takes the pictures of the valley again. Run it after a change to the stitches, the light or the layout of the scenery:
-//   node scripts/bake-valley.mjs [wide] [tall]
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';

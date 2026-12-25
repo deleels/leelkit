@@ -1,5 +1,3 @@
-// The studio works out the valley stitch by stitch and takes its pictures. It runs on the computer of a developer, and
-// scripts/bake-valley.mjs keeps what it makes. Visitors only get the pictures.
 import * as THREE from 'three/webgpu';
 import { formCore, formRounds, SHAPES } from '../../src/valley/balls.js';
 import { YARN } from '../../src/valley/colours.js';
@@ -13,7 +11,6 @@ import { takePictures } from './pictures.js';
 import { cutAnimals } from './animals.js';
 import { clashes, IDS, plantFlowers, shadesOf, splitTree } from './plants.js';
 
-/** The edges of everything a page can show, as shares of the distance, and pixels for one unit of view */
 const PAGES = {
   wide: { reach: { side: 0.5814, top: 1.55, bottom: 0.68, split: [0.42, 0.42] }, pixels: 2880 / (0.5814 * 2) },
   tall: { reach: { side: 0.2632, top: 1.5, bottom: 0.81, split: [0.62, 0.62] }, pixels: 760 / (0.2632 * 2) }
@@ -36,7 +33,6 @@ async function build(name) {
   data.ranges.push(...IDS.map(() => [0, 80]));
   const materials = createMaterials({ spread: tall ? 0.27 : 0.58, ids: data.ids, heights: data.charts, rows: data.rows, ranges: data.ranges, sun: data.sun, yarn: data.yarn });
   const { scene, root, nodes, parts, joints, buffalo, everything, shapes, blades, group, cloth, keep, part } = createStitches({ data, materials });
-  // Clouds keep to the sides, clear of the headline. `share` is a share of the visible width, 0 is the middle.
   const clouds = data.clouds.map(([share, height, distance, size], i) => {
     const g = nodes[`cloud${i}`];
     g.position.set(share * 2 * reach.side * distance, distance, EYE_HEIGHT * 100 + (height - HILL_LINE) * distance);
@@ -44,14 +40,12 @@ async function build(name) {
     return { g, share, distance, high: g.position.z, size, i };
   });
   const string = { piece: data.pieces.find(({ node }) => node === 'cloud0'), material: materials.fabric };
-  // The data has strings for three of the clouds. The others hang from longer copies of the first one.
-  const [knot, stretch] = [26, 1.7]; // where the string starts, in mm above the middle of the cloud
+  const [knot, stretch] = [26, 1.7];
   for (const { g, i } of clouds) {
     if (i < 3 || !string) continue;
     const { index, position: p, ...rest } = string.piece;
     const own = index.filter((_, t) => { const a = t - (t % 3); return [0, 1, 2].some((k) => p[index[a + k] * 3 + 2] > knot); });
     const position = p.map((v, k) => (k % 3 === 2 && v > knot ? knot + (v - knot) * stretch : v));
-    // Only its own corners, so that the string is measured without the cloud
     const [numbers, corners] = [new Map(), []];
     const kept = own.map((v) => { if (!numbers.has(v)) { numbers.set(v, corners.length); corners.push(v); } return numbers.get(v); });
     const pick = (values, size) => Float32Array.from({ length: corners.length * size }, (_, k) => values[corners[Math.floor(k / size)] * size + (k % size)]);
@@ -60,7 +54,6 @@ async function build(name) {
     keep(mesh, `cloud${i}`);
   }
 
-  // Smoke and lava of the volcano. They are level with the eye, so they are pictured without slant.
   const pieceOf = (place, stitches, core, yarn, turned = [0, 0, 0]) => {
     const g = group(null, root);
     g.position.set(...place);
@@ -92,19 +85,17 @@ async function build(name) {
 
   const ground = parts.land;
   const wholeGround = ground.filter((m) => !m.geometry.attributes.hP);
-  // The bottom of a far layer hides behind nearer ones, so it is left out. Shares of the distance, 0 is eye level.
   const FLOOR = { sky: -0.05, sun: -0.05, range_far: -0.06, range: -0.105, volcano: -0.115, foothills: -0.125 };
   const away = (g) => -g.getWorldPosition(new THREE.Vector3()).z;
   const [BUFFALO, EGRET] = ['buffalo', 'egret'];
   const stood = buffalo.getWorldPosition(new THREE.Vector3());
-  const scale = data.base[0] * 0.01; // the size of one mm of the animals
-  const hoof = stood.y + 2 * scale; // where its feet are
+  const scale = data.base[0] * 0.01;
+  const hoof = stood.y + 2 * scale;
   const perch = joints.egret.g.getWorldPosition(new THREE.Vector3());
   const things = [
     { name: EGRET, foot: perch.toArray(), tall: 72 * scale, stiff: 1.3, speed: 8, id: 1 },
     { name: BUFFALO, foot: [stood.x, hoof, stood.z], tall: 72 * scale, stiff: 2.4, speed: 9, id: 2 }
   ];
-  /** What a piece leans with: its foot, and its height. A cloud hangs from the top of its string. */
   const bodyOf = (name, meshes, distance) => {
     if (!/^(tree|hut|cloud)/.test(name)) return undefined;
     const box = new THREE.Box3();
@@ -122,13 +113,10 @@ async function build(name) {
     return {
       name, meshes: parts[name], distance, room: name === 'hut' || cloud, solid, blades: blades[name], floor: FLOOR[name], knot: cloud ? knot : 0,
       kind: /^(grove|plants)/.exec(name)?.[1], body: bodyOf(name, parts[name], distance), node: cloud ? nodes[name] : null, turner: nodes[name],
-      // A pull can bring in what is just outside the page.
       beyond: name === 'volcano' ? 0.035 : name.startsWith('grove') ? 0.03 : 0,
-      // Banks hide the foot of the hut.
       behind: solid || name.startsWith('grove') ? wholeGround : undefined
     };
   });
-  /** How high the fields are at a place */
   let corners = null;
   function heightAt(x, z) {
     let top = -9;
@@ -153,7 +141,6 @@ async function build(name) {
     }
     return top;
   }
-  // The height of the fields on a fine net, for whatever lands on them
   const LAND = { x: -24, z: -44, step: 0.16, w: 300, h: 240 };
   const lands = (() => {
     const map = new Float32Array(LAND.w * LAND.h).fill(-9);
@@ -187,7 +174,6 @@ async function build(name) {
     for (let i = 0; i < map.length; i++) if (map[i] < -8) map[i] = 0;
     return { map, wet };
   })();
-  /** The same without the bumps, for a shadow that lies on it */
   const levelAt = (x, z, foot) => {
     const [i, j] = [Math.round((x - LAND.x) / LAND.step), Math.round((z - LAND.z) / LAND.step)];
     const near = [-1, 0, 1].flatMap((m) => [-1, 0, 1].map((n) => lands.map[(j + m) * LAND.w + i + n])).filter((v) => v && Math.abs(v - foot) < 0.5);
@@ -209,18 +195,15 @@ async function build(name) {
     ...scenery, shadesOf(flowers, levelAt, EYE_HEIGHT),
     ...[...trees, ...flowers].flatMap(({ name, pieces, d, hair, body, thick }) => pieces.map((piece, i) => ({
       name: `${name}/${i}`, meshes: piece.meshes, distance: d, near: d - i * 1e-4, solid: true, piece, body, hair, thick,
-      // Banks hide the foot of a plant.
       behind: /stem|leaf|trunk/.test(piece.role) ? wholeGround : undefined
     })))
   ].sort((a, b) => b.distance - a.distance);
-  // Nearer hills hide the lower part of the ones behind them.
   const hills = layers.filter((l) => /^(range|volcano|foothills)/.test(l.name));
   for (const l of layers) {
     if (l.name !== 'sky' && !hills.includes(l)) continue;
     l.hiddenBy = hills.filter((h) => h.distance < l.distance);
   }
 
-  // The tuft in front of the buffalo's nose
   const tuftAt = [stood.x + 54 * scale, 0, stood.z + 0.1];
   tuftAt[1] = heightAt(tuftAt[0], tuftAt[2]) - 0.03;
   const tuft = {
@@ -231,7 +214,6 @@ async function build(name) {
     })
   };
 
-  /** The sides and the lower and upper end of a piece in the view, as shares of the distance */
   const sidesOf = (name, distance, middle = 0) => {
     const box = new THREE.Box3();
     for (const m of parts[name]) if (m.geometry.attributes.aM) box.expandByObject(m);
@@ -262,7 +244,6 @@ async function build(name) {
   for (const { name, foot: [x, y, z] } of taken.nets.jelly) {
     if (/^(flower|plant):/.test(name) && y - heightAt(x, z) > 0.05) throw new Error(`${name} stands ${(y - heightAt(x, z)).toFixed(3)} above the ground`);
   }
-  // The cloth of the ground that can hide the feet of the buffalo
   const banks = (() => {
     const out = [];
     const [a, b, c] = [0, 1, 2].map(() => new THREE.Vector3());
@@ -291,7 +272,6 @@ async function build(name) {
     const plain = new Uint8ClampedArray(own.length);
     for (let i = 0; i < own.length; i += 4) {
       if (key === 'sparkle') {
-        // When a stitch of water sparkles, in 16 steps. Everything else is black.
         plain.set(own[i + 1] > 127 ? [own[i] & 0xf0, 255, 0, 255] : [0, 0, 0, 255], i);
         continue;
       }
@@ -311,11 +291,9 @@ async function build(name) {
   return files;
 }
 
-/** How far the foot of every leaf of the bushes is above the cloth of its bush, and how far its tip stands out, both in lengths of the leaf. Below 0 is inside the bush. */
 async function leaves(name) {
   const { pieces, stitches } = await prepare(`/studio/valley/${name}.bin`, new AbortController().signal);
   const faces = new Map(pieces.filter((q) => q.node === 'grove').map(({ sheet, position, index }) => [sheet, Array.from({ length: index.length / 3 }, (_, t) => [0, 1, 2].map((k) => [...position.subarray(index[t * 3 + k] * 3, index[t * 3 + k] * 3 + 3)]))]));
-  /** The triangles that come near a place, or lie above it */
   const near = (all, [x, y, z], room) => all.filter((q) => q.some((c) => c[2] > z - room) && [x, y].every((v, k) => Math.min(q[0][k], q[1][k], q[2][k]) < v + room && Math.max(q[0][k], q[1][k], q[2][k]) > v - room));
   return stitches.filter((q) => q.node === 'grove').flatMap(({ sheet, arrays }) => {
     const { sP, sS } = Object.fromEntries(arrays);

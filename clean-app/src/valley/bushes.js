@@ -1,9 +1,6 @@
-// The bushes at the back: which stitch belongs to which bush, stitches for the places another bush hid, and their leaves.
-
 const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 const minus = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
 const crossed = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
-/** Where a line from `middle` comes out of some triangles, and which way the cloth faces there */
 export function outermost(faces, middle, way) {
   let best = null;
   for (const [a, b, c] of faces) {
@@ -23,7 +20,6 @@ export function outermost(faces, middle, way) {
   }
   return best;
 }
-/** How far a place is from the nearest of some triangles */
 export function apartFrom(faces, at) {
   let best = 1e9;
   for (const [a, b, c] of faces) {
@@ -42,7 +38,6 @@ export function apartFrom(faces, at) {
   }
   return best;
 }
-/** Whether a place is inside one of the closed pieces that some triangles make: how often a line upwards comes out of them, less how often it goes in */
 export function isInside(faces, [x, y, z]) {
   let out = 0;
   for (const [a, b, c] of faces) {
@@ -56,7 +51,6 @@ export function isInside(faces, [x, y, z]) {
   }
   return out !== 0;
 }
-/** Turns `v` the way that takes the direction `from` to `to` */
 function turnTo([x, y, z], from, to) {
   const long = Math.hypot(...from);
   const [a, v] = [[...from].map((n) => n / long), [x, y, z]];
@@ -66,10 +60,6 @@ function turnTo([x, y, z], from, to) {
   return crossed(axis, side).map((n, k) => v[k] + side[k] + n * share);
 }
 
-/**
- * The pattern has no stitches where one bush hid another. Bushes can be pulled aside, so those places are filled in
- * with stitches from the same side of a bush of about the same size. Each one lies on the cloth of its own bush.
- */
 export function fillBushes(group, { balls, ballAt, size, origin }) {
   const place = group.arrays[0][1];
   const wide = (q) => q.high[0] - q.low[0];
@@ -79,14 +69,12 @@ export function fillBushes(group, { balls, ballAt, size, origin }) {
   for (let i = 0; i < place.length / 4; i++) {
     const spot = [0, 1, 2].map((k) => place[i * 4 + k]);
     const q = ballAt(...spot);
-    // One that stands off the cloth goes down onto it, and lies along it.
     const on = outermost(q.faces, middleOf(q), minus(spot, middleOf(q)));
     if (on && on.far < 1) {
       place.set(on.at, i * 4);
       const from = [...normals.subarray(i * 4, i * 4 + 3)];
       for (const list of [across, along, normals]) list.set(turnTo(list.subarray(i * 4, i * 4 + 3), from, on.up), i * 4);
     }
-    // A stitch is flat, so a long one would stick out of a small ball.
     const most = (wide(q) / size) * 0.31;
     for (const list of [across, along]) {
       const long = Math.hypot(...list.subarray(i * 4, i * 4 + 3));
@@ -105,7 +93,6 @@ export function fillBushes(group, { balls, ballAt, size, origin }) {
         if (at[1] > 0.45 || taken.some((o) => Math.hypot(o[0] - at[0], o[1] - at[1], o[2] - at[2]) < apart)) continue;
         taken.push(at);
         const on = outermost(q.faces, middleOf(q), at.map((v, k) => v * (q.high[k] - q.low[k])));
-        // A stitch from a larger bush would stick out of a small one.
         if (on) added.push({ i, less: Math.min(1, wide(q) / wide(donor)), q, part: q.part, ...on });
       }
     }
@@ -128,14 +115,8 @@ export function fillBushes(group, { balls, ballAt, size, origin }) {
   return { ...group, sheets, arrays };
 }
 
-/** Where the two ends of a stitch are, in lengths of it from its middle: the wide one, which is the foot of a leaf, and the narrow tip */
 export const ENDS = { foot: 0.54, tip: -0.56 };
-const STANDS = 0.22; // the share of the leaves that stand out
-/**
- * Makes leaves of the stitches of the bushes. They lie at different angles, and some stand out with their tip. The foot
- * of those is set into the cloth, so a leaf never comes off its bush. The far side of a leaf is not drawn, so its tip
- * always points a little away from the viewer.
- */
+const SHARE_OF_STANDING_LEAVES = 0.22;
 function raiseLeaves({ sP, sU, sS, sN }, bush, middleOf) {
   for (let i = 0; i < sP.length / 4; i++) {
     const read = (list) => [...list.subarray(i * 4, i * 4 + 3)];
@@ -143,11 +124,10 @@ function raiseLeaves({ sP, sU, sS, sN }, bush, middleOf) {
     let [across, along] = [read(sU), read(sS)];
     const chance = (k) => { const v = Math.sin(at[0] * 12.9898 + at[1] * 78.233 + at[2] * 37.719 + k) * 43758.5453; return v - Math.floor(v); };
     const roll = (v, angle) => { const side = crossed(up, v); return v.map((n, k) => n * Math.cos(angle) + side[k] * Math.sin(angle)); };
-    const stands = chance(1) < STANDS && up[1] < 0.3 && up[2] > -0.3;
+    const stands = chance(1) < SHARE_OF_STANDING_LEAVES && up[1] < 0.3 && up[2] > -0.3;
     const turn = (chance(2) - 0.5) * (stands ? 1.6 : 0.7);
     [across, along] = [roll(across, turn), roll(along, turn)];
     if (stands) {
-      // The tip points against the way the stitch was worked.
       if (along[1] > 0) [across, along] = [across, along].map((v) => v.map((n) => -n));
       const long = Math.hypot(...along);
       const lift = 0.45 + chance(3) * 0.45;
@@ -161,14 +141,12 @@ function raiseLeaves({ sP, sU, sS, sN }, bush, middleOf) {
     }
     sU.set(across, i * 4);
     sS.set(along, i * 4);
-    // A foot that is still above the cloth goes down into it.
     const { faces } = bush.get(i);
     const middle = middleOf(bush.get(i));
     for (let turn = 0; turn < 8; turn++) {
       const foot = along.map((n, j) => sP[i * 4 + j] + n * ENDS.foot);
       if (isInside(faces, foot)) break;
       const down = apartFrom(faces, foot) + Math.hypot(...along) * 0.04;
-      // Beside a hollow the way down misses the cloth. The middle of the bush never does.
       const to = minus(middle, foot);
       const way = turn < 2 ? up.map((n) => -n) : to.map((n) => n / Math.hypot(...to));
       for (let j = 0; j < 3; j++) sP[i * 4 + j] += way[j] * down;
