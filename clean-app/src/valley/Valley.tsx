@@ -7,6 +7,9 @@ import { angle, arrived, dismiss, explain, follow, isLoading, settle, TURNING } 
 import type { Valley as Engine } from './scene';
 import { arrival } from './view';
 
+/** How far the torn edge reaches below the window and beside it, in pixels. The same as in tokens.css. */
+const EDGE = { below: 40, beside: 24 };
+
 /** Where the page starts on the screen. Going to full screen moves it. A page that is zoomed in does not know. */
 function pageOnScreen(): [number, number] {
   const edge = (window.outerWidth - window.innerWidth) / 2;
@@ -37,9 +40,24 @@ export function Valley({ hidden = false, remakes = 0, explore: playing = false }
     const box = boxRef.current!;
     if (keepStill()) return void dismiss();
     const stage = box.closest<HTMLElement>('.jk-scene') ?? box;
+    // While the valley opens and closes, its torn lower edge slides along with this and the canvas in it stays in place.
+    // So nothing has to be painted again on the way.
+    const curtain = document.createElement('div');
+    curtain.className = 'jk-curtain';
     const canvas = document.createElement('canvas');
     canvas.style.opacity = '0';
-    box.append(canvas);
+    curtain.append(canvas);
+    box.append(curtain);
+    // `down` is how far the edge is above its lowest place. Measuring the page here would hold up every picture.
+    const hang = (down: number, aside: number) => {
+      const across = Math.max(-EDGE.beside, Math.min(EDGE.beside, aside));
+      curtain.style.transform = `translate(${across}px, ${down}px)`;
+      canvas.style.transform = `translate(${EDGE.beside - across}px, ${-down}px)`;
+    };
+    const unhang = () => {
+      curtain.style.transform = '';
+      canvas.style.transform = '';
+    };
     const leaving = new AbortController();
     let valley: Engine | null = null;
     let turnOff = () => {};
@@ -73,7 +91,7 @@ export function Valley({ hidden = false, remakes = 0, explore: playing = false }
       if (state === 'open') {
         // Nothing covers it, so the whole valley fits, with more sky than field to spare.
         const spare = own.height - Math.min(own.height * 0.94, ((tall ? 1.9 : 0.86) * own.width) / 1.5);
-        return { left: 0, top: 0, width: own.width, height: own.height, over: { top: spare * 0.6, bottom: spare * 0.4 }, cut: own.height + 40, glides: true, whole: true };
+        return { left: 0, top: 0, width: own.width, height: own.height, over: { top: spare * 0.6, bottom: spare * 0.4 }, cut: own.height + EDGE.below, glides: true, whole: true };
       }
       // On its way back the canvas still fills the window, and the picture moves to its place on the page.
       if (state) delete stage.dataset.explore;
@@ -83,15 +101,15 @@ export function Valley({ hidden = false, remakes = 0, explore: playing = false }
       const { width, height } = picture;
       return { left: picture.left - own.left, top: picture.top - own.top, width, height, over, cut: picture.bottom - own.top, glides: true, whole: false };
     };
-    const onMove = ({ cut, aside, moving }: { cut: number; aside: number; moving: boolean }) => {
+    const onMove = ({ cut, aside, high, moving }: { cut: number; aside: number; high: number; moving: boolean }) => {
       if (!stage.dataset.explore) return;
       if (moving) {
-        stage.dataset.moving = '';
-        box.style.setProperty('--cut', `${cut}px`);
-        box.style.setProperty('--aside', `${aside}px`);
+        if (stage.dataset.moving === undefined) stage.dataset.moving = '';
+        hang(Math.min(0, cut - high - EDGE.below), aside);
         return;
       }
       delete stage.dataset.moving;
+      unhang();
       if (stage.dataset.explore !== 'closing') return;
       const before = box.getBoundingClientRect();
       delete stage.dataset.explore;
@@ -174,7 +192,7 @@ export function Valley({ hidden = false, remakes = 0, explore: playing = false }
       engine.current = null;
       delete stage.dataset.live;
       turnOff();
-      canvas.remove();
+      curtain.remove();
     };
   }, [tall]);
 
@@ -213,8 +231,6 @@ export function Valley({ hidden = false, remakes = 0, explore: playing = false }
     if (!stage.dataset.explore) {
       if (!explore) return;
       stood.current = spot();
-      box.style.setProperty('--cut', `${box.getBoundingClientRect().height}px`);
-      box.style.setProperty('--aside', '0px');
       document.documentElement.style.setProperty('--bar', `${window.innerWidth - document.documentElement.clientWidth}px`);
       stage.dataset.moving = '';
     }

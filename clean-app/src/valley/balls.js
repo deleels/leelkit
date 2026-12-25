@@ -180,7 +180,7 @@ export function createBalls({ cards, orders, over, crater: mouth, land, water, h
     const g = new THREE.BufferGeometry();
     const corners = (NET + 1) ** 2;
     const sizes = { position: 3, uv: 3, mid: 4, kind: 4 }; // `uv` is the place in the splash and how high the ground is there, `mid` where it hit and when, `kind` how long it stays, its number, how fast it runs, and whether it fell in water
-    for (const [name, size] of Object.entries(sizes)) g.setAttribute(name, new THREE.BufferAttribute(new Float32Array(count * corners * size), size).setUsage(THREE.DynamicDrawUsage));
+    for (const [name, size] of Object.entries(sizes)) g.setAttribute(name, new THREE.BufferAttribute(new Float32Array(count * corners * size), size)); // Dynamic ones are sent to the graphics card whole for every picture.
     g.attributes.mid.array.fill(-999);
     const index = [];
     for (let n = 0; n < count; n++) for (let j = 0; j < NET; j++) for (let i = 0; i < NET; i++) {
@@ -235,9 +235,9 @@ export function createBalls({ cards, orders, over, crater: mouth, land, water, h
       g.attributes[name].addUpdateRange(first * sizes[name], corners * sizes[name]);
       g.attributes[name].needsUpdate = true;
     };
-    /** Gives the place that is free the longest, and keeps some free for the next ones. */
+    /** Gives the first free place, so few places have to be drawn, and keeps some free for the next ones. */
     const place = () => {
-      const oldest = places.reduce((a, b) => (b.until < a.until ? b : a));
+      const oldest = places.find((p) => p.until <= clock) ?? places.reduce((a, b) => (b.until < a.until ? b : a));
       if (places.filter((p) => p.until <= clock).length <= SPARE) {
         const next = places.filter((p) => !p.fades).reduce((a, b) => (!a || b.from < a.from ? b : a), null);
         if (next) {
@@ -269,7 +269,10 @@ export function createBalls({ cards, orders, over, crater: mouth, land, water, h
         for (const name in sizes) changed(name, first);
         last = Math.max(last, clock + life);
       },
-      step() { mesh.visible = clock < last; },
+      step() {
+        mesh.visible = clock < last;
+        if (mesh.visible) g.setDrawRange(0, places.reduce((most, p) => (p.until > clock ? p.n + 1 : most), 0) * NET * NET * 6);
+      },
       wipe() { for (const p of places) p.until = -99; g.attributes.mid.array.fill(-999); for (const name in sizes) { g.attributes[name].clearUpdateRanges(); g.attributes[name].needsUpdate = true; } last = -99; }
     };
   };

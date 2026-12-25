@@ -23,6 +23,7 @@ export function createSlobber({ renderer, order, over }) {
     touch: uniform(0.1), grips: uniform(0), load: uniform(0), size: uniform(1),
     clear: uniform(0)
   };
+  const share = uniform(new THREE.Vector2(1, 1)); // the part of the canvas that is used
   const canvasShape = uniform(1.6); // its width for its height
   const drops = uniformArray(Array.from({ length: DROPS }, () => new THREE.Vector4(0, 9, 0, 0)), 'vec4'); // x, y, half its width, how thick its trail is, or -1 for drool
   const shapes = uniformArray(Array.from({ length: DROPS }, () => new THREE.Vector4()), 'vec4'); // how each drop leans, how thin its neck is, how long it is, and its lumps
@@ -151,7 +152,8 @@ export function createSlobber({ renderer, order, over }) {
   m.vertexNode = vec4(positionGeometry.xy, 0, 1);
   const behind = viewportSharedTexture();
   m.colorNode = Fn(() => {
-    const spot = screenUV.sub(at.middle).div(at.half.mul(2)); // in heights of the window
+    const here = screenUV.div(share).toVar();
+    const spot = here.sub(at.middle).div(at.half.mul(2)); // in heights of the window
     const place = vec2(spot.x.mul(canvasShape).div(at.aspect), spot.y).add(0.5).toVar();
     const step = float(1.2 / FINE);
     const read = (x, y) => form.sample(place.add(vec2(x, y).mul(vec2(step.div(at.aspect), step))));
@@ -159,8 +161,8 @@ export function createSlobber({ renderer, order, over }) {
     const slope = vec2(l.sub(r), b.sub(t)).mul(6.5).toVar(); // which way its face leans, with y up
     const normal = vec3(slope, 1).normalize().toVar();
     const wet = smoothstep(0.03, own.b.mul(0.42).add(0.16), own.r).toVar();
-    const bent = screenUV.add(vec2(normal.x, normal.y.negate()).mul(at.half).mul(own.b.oneMinus().mul(-0.085)).mul(vec2(canvasShape.reciprocal(), 1)));
-    const seen = behind.sample(bent.clamp(0.001, 0.999)).rgb;
+    const bent = here.add(vec2(normal.x, normal.y.negate()).mul(at.half).mul(own.b.oneMinus().mul(-0.085)).mul(vec2(canvasShape.reciprocal(), 1)));
+    const seen = behind.sample(bent.clamp(0.001, 0.999).mul(share)).rgb;
     const shine = (x, y, z, hard) => pow(max(dot(normal, vec3(x, y, z).normalize()), 0), hard);
     const glint = shine(-0.42, 0.6, 0.68, mix(60, 12, own.b)).mul(own.b.mul(-0.65).add(1.15)).add(shine(0.5, 0.35, 0.78, 26).mul(0.3)).add(shine(0.1, -0.75, 0.6, 14).mul(0.24));
     const rim = float(1).sub(normal.z).pow(1.4);
@@ -475,8 +477,9 @@ export function createSlobber({ renderer, order, over }) {
     mesh,
     /** How wet the glass is: 0 when it is dry */
     left: () => (mesh.visible ? 1 - still / STICKS : 0),
-    /** Lies over the window. `middle` and `half` are its place on the canvas from the top left, and `aspect` its width for its height. */
-    over({ middle, half, aspect, canvas }) {
+    /** Lies over the window. `middle` and `half` are its place on the canvas from the top left, and `aspect` its width for its height. `used` is the part of the canvas that shows. */
+    over({ middle, half, aspect, canvas, used }) {
+      share.value.set(...used);
       at.middle.value.set(...middle);
       at.half.value = half;
       at.aspect.value = aspect;

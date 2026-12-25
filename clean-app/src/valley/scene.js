@@ -71,7 +71,8 @@ async function makeValley({ canvas, stage, card, stitches: preparing, pictures: 
     signal.throwIfAborted();
     return result;
   };
-  const host = canvas.parentElement;
+  const host = canvas.closest('.jk-painting');
+  const handheld = matchMedia('(pointer: coarse)').matches;
   const sunny = new THREE.TextureLoader().loadAsync(sunPicture);
   sunny.catch(() => {});
   const renderer = new ValleyRenderer({ canvas, antialias: false, depth: false, device: await until(card) });
@@ -117,7 +118,6 @@ async function makeValley({ canvas, stage, card, stitches: preparing, pictures: 
   })();
   const headChart = parts.head.find((m) => m.geometry.attributes.aM).geometry.attributes.aM.getW(0);
   // A stitch is a few pixels wide on a phone, so a simple one looks the same there and is drawn faster.
-  const handheld = matchMedia('(pointer: coarse)').matches;
   const herd = createHerd({ scene, everything, materials, simple: handheld ? [shapes.near, shapes.far] : [] });
   const inBird = new Set();
   joints.egret.g.traverse((node) => inBird.add(node));
@@ -212,6 +212,7 @@ async function makeValley({ canvas, stage, card, stitches: preparing, pictures: 
   let box = host.getBoundingClientRect();
   let page = null; // { width, height, pixels } its size, and the size of one unit of the view when it is at rest
   let [fitted, sized] = ['', ''];
+  const room = { width: 0, height: 0 }; // the size of the canvas. It only grows, because making it anew stops the picture.
   /** Moves to `to` in about 1.3 seconds, with a soft start and a soft stop, also when `to` changes on the way. */
   function glider(x = 0) {
     const [lead, own] = [spring(GLIDE, 1), spring(GLIDE, 1)];
@@ -250,7 +251,7 @@ async function makeValley({ canvas, stage, card, stitches: preparing, pictures: 
       moving = false;
     }
     frameView();
-    onMove({ cut: lie.cut.x, aside: lie.x.x - box.width / 2, moving });
+    onMove({ cut: lie.cut.x, aside: lie.x.x - box.width / 2, high: box.height, moving });
   }
   let drawing = false; // whether the page is drawn already
   // The buffalo comes to lick the window after three pops by tapping.
@@ -294,18 +295,25 @@ async function makeValley({ canvas, stage, card, stitches: preparing, pictures: 
       if (!page) c.x = c.goal;
     }
     page = { width, height, pixels };
-    if (sized !== [width, height, ratio].join()) {
-      sized = [width, height, ratio].join();
+    // A phone gets room for the whole screen at once. The picture then lies in the upper left part of the canvas.
+    room.width = Math.ceil(Math.max(room.width, width, handheld ? Math.min(screen.width, width * 1.5) : 0));
+    room.height = Math.ceil(Math.max(room.height, height, handheld ? Math.min(screen.height, height * 1.5) : 0));
+    if (sized !== [room.width, room.height, ratio].join()) {
+      sized = [room.width, room.height, ratio].join();
       renderer.setPixelRatio(ratio);
-      renderer.setSize(width, height, false);
+      renderer.setSize(room.width, room.height);
+      stills.page.height.value = room.height;
     }
+    renderer.setViewport(0, 0, width, height);
+    renderer.setScissor(0, 0, width, height);
+    renderer.setScissorTest(true);
     const dots = pixels * sharp;
     stills.sharpen(dots);
     const least = (mm) => (mm * scale * dots) / herdAway;
     const [w, h] = [Math.min(width * sharp, least(2 * REACH + 150)), Math.min(height * sharp, least(REACH + 190))];
     stills.live.fit([[Math.min(width * sharp, least(200)) + 4, Math.min(height * sharp, least(160)) + 4], [w + 4, h + 4], [width * sharp + 4, height * sharp + 4]]);
     sample = { frames: 0, time: 0, slow: 0 };
-    if (drawing) draw();
+    if (drawing) draw(true);
   }
 
   // Touch
@@ -542,7 +550,8 @@ async function makeValley({ canvas, stage, card, stitches: preparing, pictures: 
     }
   };
 
-  function draw() {
+  /** `soon` is for a picture between two others, when the window has changed. The animals then keep the photograph they have. */
+  function draw(soon) {
     if (!page) return;
     bodies = null;
     const now = clock();
@@ -652,7 +661,7 @@ async function makeValley({ canvas, stage, card, stitches: preparing, pictures: 
 
     scene.updateMatrixWorld();
     stills.follow();
-    shootLive();
+    if (soon !== true || visit.on) shootLive();
     creep(dt);
     renderer.render(stills.cards, camera);
     if (gap < 0.5 && !visit.on && age > MAKING) watchSpeed(gap);
@@ -852,7 +861,7 @@ async function makeValley({ canvas, stage, card, stitches: preparing, pictures: 
       glass.zoom.put(1);
     }
     const [w, h] = [glass.wide * glass.zoom.x, glass.high * glass.zoom.x];
-    slobber.over({ middle: [(glass.x.x + w / 2) / box.width, (glass.y.x + h / 2) / box.height], half: h / 2 / box.height, aspect: glass.wide / glass.high, canvas: box.width / box.height });
+    slobber.over({ middle: [(glass.x.x + w / 2) / box.width, (glass.y.x + h / 2) / box.height], half: h / 2 / box.height, aspect: glass.wide / glass.high, canvas: box.width / box.height, used: [box.width / room.width, box.height / room.height] });
   }
   /** It stays long after the buffalo has gone home, and sticks to the pointer. */
   function creep(dt) {
@@ -1085,7 +1094,6 @@ async function makeValley({ canvas, stage, card, stitches: preparing, pictures: 
       coming = true;
       resize();
       paper.top.value = top;
-      paper.height.value = box.height;
       paper.whole.value = whole;
       begin();
       Object.assign(spin, { angle, speed, way: 1, until: clock() + 0.6, follow });

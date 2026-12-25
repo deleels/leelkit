@@ -315,7 +315,12 @@
     overflow: hidden;
   }
 
-  .jk-painting > :is(img, canvas) {
+  .jk-curtain {
+    position: absolute;
+    inset: 0;
+  }
+
+  .jk-painting :is(img, canvas) {
     position: absolute;
     inset: 0;
     width: 100%;
@@ -428,13 +433,9 @@
     background-color: #fabd9d;
   }
 
-  .jk-valley > :is(img, canvas) {
+  .jk-valley :is(img, canvas) {
     object-position: 50% 100%;
     transition: opacity 700ms ease;
-  }
-
-  .jk-valley > canvas {
-    object-position: 50% 0;
   }
 
   .jk-scene :is(.jk-title, .jk-lede) {
@@ -482,9 +483,20 @@
   }
 
   /* The torn lower edge of the page goes along until it is out of the window. */
-  .jk-scene[data-explore][data-moving] > .jk-painting {
-    -webkit-mask: linear-gradient(#000 0 0) 0 0 / 100% calc(var(--cut) - 28px) no-repeat, var(--torn-wide) calc(50% + var(--aside)) calc(var(--cut) - 30px) / 1200px 30px repeat-x;
-    mask: linear-gradient(#000 0 0) 0 0 / 100% calc(var(--cut) - 28px) no-repeat, var(--torn-wide) calc(50% + var(--aside)) calc(var(--cut) - 30px) / 1200px 30px repeat-x;
+  .jk-scene[data-explore][data-moving] > .jk-valley {
+    background: none;
+  }
+
+  .jk-scene[data-explore][data-moving] .jk-curtain {
+    background-color: #fabd9d;
+    inset: 0 -24px -40px;
+    will-change: transform;
+    -webkit-mask: linear-gradient(#000 0 0) 0 0 / 100% calc(100% - 28px) no-repeat, var(--torn-wide) 50% 100% / 1200px 30px repeat-x;
+    mask: linear-gradient(#000 0 0) 0 0 / 100% calc(100% - 28px) no-repeat, var(--torn-wide) 50% 100% / 1200px 30px repeat-x;
+  }
+
+  .jk-scene[data-explore][data-moving] .jk-curtain > canvas {
+    will-change: transform;
   }
 
   .jk-scene[data-explore] > .jk-valley > img {

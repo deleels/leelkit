@@ -19,7 +19,7 @@ export function createValley(options: {
   pictures: Promise<Record<string, ImageBitmap>>;
   tall: boolean;
   aimAt: (box: DOMRect) => { left: number; top: number; width: number; height: number; over: { top: number; bottom: number }; cut: number; glides: boolean; whole: boolean };
-  onMove?: (now: { cut: number; aside: number; moving: boolean }) => void;
+  onMove?: (now: { cut: number; aside: number; high: number; moving: boolean }) => void;
   onSlow: () => void;
   onVisit?: (here: boolean) => void;
   signal: AbortSignal;
