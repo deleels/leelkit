@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>LeelKit, private PDF and image tools</title>
+    <meta
+      name="description"
+      content="Compress, merge, edit and protect PDFs and images in your browser. Files are never uploaded."
+    />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob:; worker-src 'self'; frame-src 'self' blob: data:; object-src 'none'; base-uri 'self'; form-action 'none'; manifest-src 'self'"
+    />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <meta name="theme-color" content="#fcf1e4" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" href="./favicon.ico" />
+    <link rel="icon" type="image/png" sizes="48x48" href="./icons/48.png" />
+    <script type="module" crossorigin src="./assets/index-ChkzbZwD.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-Bs1nEbe9.css">
+  </head>
+  <body>
+    <!-- loader: the home page only. scripts/prerender-shells.mjs leaves it out of the other pages. -->
+    <div id="jk-loader">
+      <style>
+        #jk-loader { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; overflow: hidden; animation: jk-loader-away 0s 20s forwards; }
+        #jk-loader > .jk-loader-sky { position: absolute; inset: 0; background: linear-gradient(#ee9aa8, #fabd9d 34%, #ffe3b0 70%, #ffedc9); }
+        #jk-loader > .jk-loader-mover { position: relative; width: min(46vmin, 400px); aspect-ratio: 1; will-change: transform, opacity; }
+        #jk-loader img { display: block; width: 100%; height: 100%; will-change: transform; animation: jk-loader-turn 9s linear infinite; }
+        #jk-loader .jk-loader-rise { width: 100%; height: 100%; animation: jk-loader-rise 1.1s cubic-bezier(.2,.9,.25,1) both; }
+        #jk-loader .jk-loader-glow { position: absolute; inset: -62%; border-radius: 50%; background: radial-gradient(closest-side, #fff3c4cc, #ffe0a066 45%, #ffd08a00); animation: jk-loader-glow 3.2s ease-in-out infinite alternate; }
+        #jk-loader > p { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
+        #jk-loader > .jk-loader-meadow { --u: clamp(92px, 4vw + 8vh, 200px); position: absolute; inset: auto 0 0; height: 0; }
+        .jk-loader-meadow i { position: absolute; bottom: calc(var(--u) * -.05); left: var(--x); width: calc(var(--u) * var(--s)); margin-left: calc(var(--u) * var(--s) / -2); aspect-ratio: 212 / 308; background: url(./assets/flowers-Mr_BMp1Y.webp) var(--p) / 600% 200%; transform-origin: 50% 100%; scale: var(--m, 1) 1; animation: jk-loader-pop 1.15s var(--d) both, jk-loader-sway var(--w) var(--d) ease-in-out infinite alternate both; }
+        @keyframes jk-loader-turn { to { transform: rotate(360deg); } }
+        @keyframes jk-loader-rise { from { transform: translateY(70vh) scale(.6); } 72% { transform: translateY(-3%) scale(1.03); } to { transform: none; } }
+        @keyframes jk-loader-glow { from { transform: scale(.86); opacity: .55; } to { transform: scale(1.06); opacity: 1; } }
+        /* Never from a height of 0: Chrome then shows the flower as a flat block of one colour for a moment. */
+        @keyframes jk-loader-pop {
+          0% { transform: translateY(108%) scale(.7, .8); animation-timing-function: cubic-bezier(.2,.7,.35,1); }
+          36% { transform: rotate(-5deg) scale(.87, 1.15); animation-timing-function: ease-in-out; }
+          56% { transform: rotate(3.4deg) scale(1.08, .92); animation-timing-function: ease-in-out; }
+          76% { transform: rotate(-1.6deg) scale(.975, 1.03); animation-timing-function: ease-in-out; }
+          100% { transform: none; }
+        }
+        @keyframes jk-loader-sway { from { rotate: calc(var(--r) - 1.7deg); } to { rotate: calc(var(--r) + 1.7deg); } }
+        @keyframes jk-loader-away { to { visibility: hidden; } }
+        @media (max-width: 1000px) { .jk-loader-meadow .w { display: none; } }
+        @media (max-width: 640px) { .jk-loader-meadow .m { display: none; } }
+        @media (prefers-reduced-motion: reduce) { #jk-loader { display: none; } }
+      </style>
+      <div class="jk-loader-sky"></div>
+      <div class="jk-loader-mover"><div class="jk-loader-rise"><div class="jk-loader-glow"></div><img src="./assets/sun-BP_I_NAg.webp" alt="" fetchpriority="high" style="position: relative" /></div></div>
+      <div class="jk-loader-meadow">
+        <i style="--x:98.1%;--s:1.43;--d:6.54s;--w:4.3s;--r:0.4deg;--p:80% 0%;--m:-1"></i>
+        <i class="w" style="--x:0.5%;--s:1.35;--d:4.30s;--w:3.1s;--r:0.5deg;--p:0% 0%"></i>
+        <i class="m" style="--x:8.1%;--s:1.24;--d:7.40s;--w:3.2s;--r:-1.2deg;--p:80% 0%"></i>
+        <i style="--x:15.1%;--s:1.23;--d:1.79s;--w:3.5s;--r:3.9deg;--p:20% 0%"></i>
+        <i style="--x:5.3%;--s:1.23;--d:3.16s;--w:3.5s;--r:4.5deg;--p:20% 100%"></i>
+        <i class="w" style="--x:17.7%;--s:1.19;--d:4.47s;--w:4.3s;--r:5.0deg;--p:0% 0%;--m:-1"></i>
+        <i style="--x:2.4%;--s:1.07;--d:1.30s;--w:3.1s;--r:3.2deg;--p:60% 100%"></i>
+        <i style="--x:93.8%;--s:1.15;--d:4.02s;--w:3.5s;--r:2.7deg;--p:100% 0%;--m:-1"></i>
+        <i style="--x:20.7%;--s:1.14;--d:8.25s;--w:3.2s;--r:1.5deg;--p:0% 100%;--m:-1"></i>
+        <i class="m" style="--x:89.9%;--s:1.03;--d:2.16s;--w:3.4s;--r:-1.8deg;--p:80% 100%"></i>
+        <i class="w" style="--x:88.7%;--s:1.11;--d:7.80s;--w:4.4s;--r:-4.9deg;--p:0% 0%"></i>
+        <i class="w" style="--x:96.7%;--s:1.08;--d:0.53s;--w:3.0s;--r:-0.2deg;--p:0% 100%"></i>
+        <i class="w" style="--x:85.4%;--s:0.94;--d:2.37s;--w:3.6s;--r:-1.6deg;--p:60% 100%"></i>
+        <i style="--x:84.5%;--s:1.03;--d:8.12s;--w:3.3s;--r:4.5deg;--p:20% 100%"></i>
+        <i class="m" style="--x:24.9%;--s:1.02;--d:3.29s;--w:3.3s;--r:0.4deg;--p:80% 0%"></i>
+        <i style="--x:21.2%;--s:0.90;--d:0.87s;--w:3.5s;--r:-0.8deg;--p:60% 100%;--m:-1"></i>
+        <i style="--x:73.6%;--s:0.89;--d:9.12s;--w:3.7s;--r:-1.5deg;--p:60% 100%;--m:-1"></i>
+        <i class="w" style="--x:8.5%;--s:0.89;--d:7.69s;--w:3.0s;--r:-4.5deg;--p:80% 100%;--m:-1"></i>
+        <i style="--x:77.4%;--s:0.96;--d:9.63s;--w:4.5s;--r:-0.8deg;--p:20% 0%;--m:-1"></i>
+        <i class="w" style="--x:12.1%;--s:0.95;--d:1.62s;--w:3.5s;--r:-3.1deg;--p:100% 0%;--m:-1"></i>
+        <i class="m" style="--x:70.0%;--s:0.94;--d:9.84s;--w:4.2s;--r:0.7deg;--p:20% 100%;--m:-1"></i>
+        <i class="w" style="--x:78.3%;--s:0.82;--d:1.49s;--w:3.1s;--r:-1.9deg;--p:80% 100%"></i>
+        <i class="m" style="--x:84.9%;--s:0.90;--d:5.45s;--w:4.0s;--r:3.7deg;--p:60% 0%;--m:-1"></i>
+        <i style="--x:46.3%;--s:0.90;--d:9.52s;--w:3.6s;--r:-1.4deg;--p:100% 0%"></i>
+        <i class="m" style="--x:66.6%;--s:0.80;--d:3.00s;--w:3.6s;--r:-0.6deg;--p:80% 100%;--m:-1"></i>
+        <i style="--x:15.9%;--s:0.79;--d:4.88s;--w:4.0s;--r:-2.7deg;--p:60% 100%"></i>
+        <i style="--x:50.5%;--s:0.88;--d:8.36s;--w:3.6s;--r:-4.3deg;--p:0% 0%;--m:-1"></i>
+        <i class="m" style="--x:38.6%;--s:0.87;--d:10.20s;--w:4.2s;--r:3.3deg;--p:80% 0%;--m:-1"></i>
+        <i class="w" style="--x:43.6%;--s:0.86;--d:6.04s;--w:4.2s;--r:-4.3deg;--p:40% 0%"></i>
+        <i style="--x:26.0%;--s:0.75;--d:8.67s;--w:4.1s;--r:-4.3deg;--p:60% 100%;--m:-1"></i>
+        <i class="w" style="--x:80.6%;--s:0.84;--d:9.95s;--w:4.6s;--r:-4.9deg;--p:0% 100%"></i>
+        <i class="w" style="--x:75.3%;--s:0.82;--d:6.46s;--w:2.9s;--r:2.9deg;--p:80% 0%;--m:-1"></i>
+        <i style="--x:30.3%;--s:0.82;--d:6.68s;--w:3.8s;--r:-2.3deg;--p:100% 0%;--m:-1"></i>
+        <i style="--x:60.0%;--s:0.81;--d:10.40s;--w:4.1s;--r:-2.2deg;--p:0% 100%"></i>
+        <i style="--x:69.0%;--s:0.81;--d:4.97s;--w:3.0s;--r:-1.0deg;--p:60% 0%;--m:-1"></i>
+        <i style="--x:35.4%;--s:0.81;--d:8.93s;--w:3.5s;--r:-3.5deg;--p:0% 0%;--m:-1"></i>
+        <i class="w" style="--x:72.9%;--s:0.70;--d:7.25s;--w:4.4s;--r:3.4deg;--p:80% 100%"></i>
+        <i class="w" style="--x:24.8%;--s:0.80;--d:4.74s;--w:4.5s;--r:-0.1deg;--p:60% 0%;--m:-1"></i>
+        <i class="w" style="--x:64.1%;--s:0.78;--d:7.03s;--w:3.4s;--r:1.2deg;--p:0% 0%"></i>
+        <i style="--x:40.5%;--s:0.68;--d:7.14s;--w:4.5s;--r:1.5deg;--p:60% 100%"></i>
+        <i class="w" style="--x:32.6%;--s:0.77;--d:9.23s;--w:3.6s;--r:2.6deg;--p:20% 100%;--m:-1"></i>
+        <i style="--x:51.9%;--s:0.67;--d:10.55s;--w:4.5s;--r:-3.6deg;--p:80% 100%;--m:-1"></i>
+        <i class="w" style="--x:69.1%;--s:0.65;--d:3.45s;--w:4.4s;--r:2.9deg;--p:60% 100%"></i>
+        <i class="w" style="--x:59.5%;--s:0.70;--d:10.12s;--w:3.6s;--r:-0.7deg;--p:100% 0%;--m:-1"></i>
+        <i class="w" style="--x:45.5%;--s:0.59;--d:5.16s;--w:4.2s;--r:0.2deg;--p:60% 100%"></i>
+        <i class="w" style="--x:37.2%;--s:0.58;--d:5.84s;--w:3.7s;--r:0.9deg;--p:80% 100%;--m:-1"></i>
+        <i style="--x:58.9%;--s:0.57;--d:4.59s;--w:3.7s;--r:3.5deg;--p:60% 100%;--m:-1"></i>
+        <i class="w" style="--x:46.7%;--s:0.65;--d:10.79s;--w:3.3s;--r:-2.9deg;--p:60% 0%"></i>
+        <i class="w" style="--x:59.3%;--s:0.53;--d:9.42s;--w:3.2s;--r:-0.1deg;--p:80% 100%;--m:-1"></i>
+        <i class="m" style="--x:55.2%;--s:0.61;--d:8.02s;--w:3.5s;--r:3.4deg;--p:40% 0%"></i>
+        <i class="m" style="--x:52.4%;--s:0.50;--d:10.67s;--w:3.3s;--r:2.0deg;--p:60% 100%;--m:-1"></i>
+        <i class="w" style="--x:48.1%;--s:0.49;--d:7.55s;--w:3.7s;--r:-4.7deg;--p:60% 100%;--m:-1"></i>
+        <i class="m" style="--x:6.1%;--s:1.09;--d:5.56s;--w:4.3s;--r:-1.0deg;--p:40% 100%"></i>
+        <i class="w" style="--x:0.9%;--s:1.09;--d:3.86s;--w:3.5s;--r:2.7deg;--p:40% 100%"></i>
+        <i style="--x:93.2%;--s:1.05;--d:2.86s;--w:3.6s;--r:-0.5deg;--p:100% 100%;--m:-1"></i>
+        <i class="w" style="--x:93.0%;--s:1.00;--d:0.77s;--w:4.5s;--r:0.8deg;--p:40% 100%"></i>
+        <i style="--x:98.5%;--s:0.96;--d:0.64s;--w:4.3s;--r:2.8deg;--p:100% 100%;--m:-1"></i>
+        <i class="w" style="--x:95.6%;--s:0.95;--d:2.02s;--w:4.0s;--r:-5.0deg;--p:40% 100%;--m:-1"></i>
+        <i class="w" style="--x:13.5%;--s:0.95;--d:1.22s;--w:3.1s;--r:1.8deg;--p:100% 100%;--m:-1"></i>
+        <i style="--x:9.6%;--s:0.90;--d:3.75s;--w:4.3s;--r:4.8deg;--p:40% 100%;--m:-1"></i>
+        <i style="--x:88.0%;--s:0.87;--d:1.91s;--w:3.6s;--r:0.6deg;--p:100% 100%"></i>
+        <i style="--x:70.2%;--s:0.85;--d:4.16s;--w:2.9s;--r:-2.0deg;--p:100% 100%;--m:-1"></i>
+        <i class="m" style="--x:77.2%;--s:0.84;--d:6.31s;--w:3.7s;--r:3.0deg;--p:40% 100%"></i>
+        <i style="--x:35.0%;--s:0.80;--d:8.57s;--w:3.0s;--r:-1.9deg;--p:40% 100%;--m:-1"></i>
+        <i class="m" style="--x:18.3%;--s:0.80;--d:1.08s;--w:3.5s;--r:2.0deg;--p:40% 100%;--m:-1"></i>
+        <i class="w" style="--x:24.4%;--s:0.80;--d:2.71s;--w:3.2s;--r:-0.2deg;--p:40% 100%;--m:-1"></i>
+        <i style="--x:63.7%;--s:0.79;--d:5.25s;--w:4.3s;--r:-0.4deg;--p:40% 100%;--m:-1"></i>
+        <i style="--x:83.6%;--s:0.77;--d:2.46s;--w:4.1s;--r:0.1deg;--p:40% 100%;--m:-1"></i>
+        <i class="w" style="--x:21.5%;--s:0.74;--d:2.61s;--w:4.5s;--r:3.6deg;--p:100% 100%;--m:-1"></i>
+        <i class="m" style="--x:29.7%;--s:0.73;--d:3.57s;--w:4.2s;--r:4.8deg;--p:40% 100%;--m:-1"></i>
+        <i class="w" style="--x:31.3%;--s:0.69;--d:8.84s;--w:4.2s;--r:-5.0deg;--p:100% 100%;--m:-1"></i>
+        <i class="w" style="--x:56.6%;--s:0.69;--d:6.83s;--w:3.0s;--r:4.6deg;--p:40% 100%;--m:-1"></i>
+        <i class="m" style="--x:42.7%;--s:0.58;--d:6.15s;--w:3.1s;--r:-3.2deg;--p:40% 100%;--m:-1"></i>
+        <i style="--x:45.4%;--s:0.52;--d:5.76s;--w:4.5s;--r:3.8deg;--p:40% 100%"></i>
+      </div>
+      <p role="status"></p>
+    </div>
+    <!-- /loader -->
+    <div id="root"></div>
+  </body>
+</html>

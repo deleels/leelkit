@@ -11,8 +11,7 @@ import {
 } from './state/preferences';
 import { givePageFiles } from './state/page-files';
 import { fileMatchesTool, getModeDefinition, getToolBySlug } from './tools/registry';
-import { isExtensionRuntime } from './utils/assets';
-import { buildHref, buildRoutePath, parseRoutePath, stripBasePath, withBasePath } from './utils/router';
+import { buildRoutePath, parseRoutePath, stripBasePath, withBasePath } from './utils/router';
 import { AppLayout } from './components/layout/AppLayout';
 import { CommandPaletteDialog } from './components/modals/CommandPaletteDialog';
 import { UniversalFileDialog } from './components/modals/UniversalFileDialog';
@@ -24,28 +23,16 @@ import { SavedPage } from './components/pages/SavedPage';
 import { SettingsPage } from './components/pages/SettingsPage';
 import { ToolShell } from './components/shell/ToolShell';
 
-function useHashMode(): boolean {
-  return (
-    (typeof __BUILD_TARGET__ !== 'undefined' && __BUILD_TARGET__ === 'ext') ||
-    isExtensionRuntime()
-  );
-}
-
-function readCurrentRawPath(hashMode: boolean): string {
+function readCurrentRawPath(): string {
   if (typeof window === 'undefined') return '/';
-  if (hashMode) {
-    const hash = window.location.hash.replace(/^#/, '');
-    return hash.startsWith('/') ? hash : `/${hash}`;
-  }
   return stripBasePath(window.location.pathname || '/');
 }
 
 export default function App() {
-  const hashMode = useHashMode();
   const { locale: savedLocale } = usePreferences();
   const { t, toolMeta, modeMeta } = useT();
 
-  const [rawPath, setRawPath] = useState<string>(() => readCurrentRawPath(hashMode));
+  const [rawPath, setRawPath] = useState<string>(readCurrentRawPath);
   const [catalogVersion, setCatalogVersion] = useState(0);
 
   const route: ParsedRoute = useMemo(
@@ -61,36 +48,28 @@ export default function App() {
   }, [route.locale, savedLocale]);
 
   useEffect(() => {
-    const onPopOrHash = () => {
-      setRawPath(readCurrentRawPath(hashMode));
+    const onPop = () => {
+      setRawPath(readCurrentRawPath());
     };
-    window.addEventListener(hashMode ? 'hashchange' : 'popstate', onPopOrHash);
+    window.addEventListener('popstate', onPop);
     return () => {
-      window.removeEventListener(hashMode ? 'hashchange' : 'popstate', onPopOrHash);
+      window.removeEventListener('popstate', onPop);
     };
-  }, [hashMode]);
+  }, []);
 
   const navigate = useCallback(
     (canonicalPath: string, overrideLocale?: LocaleCode) => {
       const targetLocale = overrideLocale ?? route.locale;
       const targetPath = buildRoutePath(canonicalPath, targetLocale);
 
-      if (hashMode) {
-        const nextHash = buildHref(canonicalPath, targetLocale, true);
-        if (window.location.hash !== nextHash) {
-          window.location.hash = nextHash;
-        }
-        setRawPath(targetPath);
-      } else {
-        const browserPath = withBasePath(targetPath);
-        if (window.location.pathname !== browserPath || window.location.search) {
-          window.history.pushState(null, '', browserPath);
-        }
-        setRawPath(targetPath);
+      const browserPath = withBasePath(targetPath);
+      if (window.location.pathname !== browserPath || window.location.search) {
+        window.history.pushState(null, '', browserPath);
       }
+      setRawPath(targetPath);
       window.scrollTo({ top: 0, behavior: 'auto' });
     },
-    [hashMode, route.locale]
+    [route.locale]
   );
 
   const handleChangeLocale = useCallback(
