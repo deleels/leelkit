@@ -53,7 +53,7 @@ for (const [old, button] of [
     await page.goto(old);
     const main = page.getByRole('main');
     await main.getByRole('button', { name: /^Load Sample PDFs?$/ }).click();
-    await expect(main.getByRole('button', { name: button, exact: true })).toBeVisible();
+    await expect(main.getByRole('button', { name: button, exact: true }).first()).toBeVisible();
   });
 }
 
