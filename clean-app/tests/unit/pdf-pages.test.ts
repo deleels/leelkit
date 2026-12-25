@@ -8,7 +8,6 @@ import {
   createNUpPdf,
   cropPdfPages,
   deletePdfPages,
-  duplicatePdfPages,
   extractPdfPages,
   flattenPdfForms,
   generateSamplePdf,
@@ -20,17 +19,15 @@ import {
   resizePdfPages,
   resolvePageSizeDimensions,
   reversePdfPages,
-  rotatePdfPages,
   splitPdf,
   unitToPoints,
+  writePageRange,
   zipSplitOutputs
 } from '../../src/engines/pdf-assembly';
 
 const EXPECTED_SLUGS = [
   'pdf-crop',
   'pdf-delete-blank',
-  'pdf-delete-pages',
-  'pdf-duplicate',
   'pdf-extract',
   'pdf-flatten',
   'pdf-margins',
@@ -40,13 +37,12 @@ const EXPECTED_SLUGS = [
   'pdf-reorder',
   'pdf-resize',
   'pdf-reverse',
-  'pdf-rotate',
   'pdf-split'
 ] as const;
 
 describe('catalog registration', () => {
-  it('registers all 15 exact pdf slugs with a name and a description', () => {
-    expect(TOOLS).toHaveLength(15);
+  it('registers all 12 exact pdf slugs with a name and a description', () => {
+    expect(TOOLS).toHaveLength(12);
     const slugs = TOOLS.map((t) => t.slug).sort();
     expect(slugs).toEqual([...EXPECTED_SLUGS].sort());
 
@@ -72,6 +68,16 @@ describe('pdf-assembly engine', () => {
       invalidTokens: []
     });
     expect(parsePageRange('1, 99, bad', 4).invalidTokens).toEqual(['99', 'bad']);
+    expect(parsePageRange('3 - 5, 1 -2', 8)).toEqual({ indices: [2, 3, 4, 0, 1], invalidTokens: [] });
+    for (const dash of ['\u2013', '\u2014', '\u2212']) {
+      expect(parsePageRange(`3 ${dash} 5, 7${dash}last`, 8)).toEqual({ indices: [2, 3, 4, 6, 7], invalidTokens: [] });
+    }
+    expect(parsePageRange('last', 8)).toEqual({ indices: [7], invalidTokens: [] });
+    expect(parsePageRange('first, last-7', 8)).toEqual({ indices: [0, 7, 6], invalidTokens: [] });
+    expect(parsePageRange('7-99', 8)).toEqual({ indices: [6, 7], invalidTokens: [], pastEnd: true });
+    expect(parsePageRange('7-99, 12, 0-3, 1-2-3, -4, 5-', 8)).toEqual({ indices: [6, 7], invalidTokens: ['12', '0-3', '1-2-3', '-4', '5-'], pastEnd: true });
+    expect(writePageRange([7, 0, 2, 3, 4])).toBe('1, 3-5, 8');
+    expect(writePageRange([])).toBe('');
   });
 
   it('merges, splits, and zips PDFs cleanly', async () => {
@@ -106,20 +112,24 @@ describe('pdf-assembly engine', () => {
     const stdMeta = await inspectPdfMetadata(std);
     expect(stdMeta.pageCount).toBe(4);
 
-    const rotated = await rotatePdfPages(std, { 0: 90, 2: 180 });
+    const rotated = await organizePdfPages(std, [90, 0, 180, 0].map((rotateDelta, sourceIndex) => ({ sourceIndex, rotateDelta })));
     const rotMeta = await inspectPdfMetadata(rotated);
     expect(rotMeta.pages[0].rotation).toBe(90);
     expect(rotMeta.pages[1].rotation).toBe(0);
     expect(rotMeta.pages[2].rotation).toBe(180);
+    for (const order of [[0, 1, 2, 3], [2, 0]]) {
+      const again = await organizePdfPages(rotated, order.map((sourceIndex) => ({ sourceIndex, rotateDelta: 270 })));
+      expect((await inspectPdfMetadata(again)).pages.map(({ rotation }) => rotation)).toEqual(order.map((index) => [0, 270, 90, 270][index]));
+    }
 
     const organized = await organizePdfPages(std, [
       { sourceIndex: 3, rotateDelta: 90 },
-      { sourceIndex: null },
+      { sourceIndex: null, rotateDelta: 270 },
       { sourceIndex: 0 }
     ]);
     const orgMeta = await inspectPdfMetadata(organized);
     expect(orgMeta.pageCount).toBe(3);
-    expect(orgMeta.pages[0].rotation).toBe(90);
+    expect(orgMeta.pages.map(({ rotation }) => rotation)).toEqual([90, 270, 0]);
 
     const reordered = await reorderPdfPages(std, [2, 0]);
     expect((await inspectPdfMetadata(reordered)).pageCount).toBe(2);
@@ -133,10 +143,10 @@ describe('pdf-assembly engine', () => {
     const reversed = await reversePdfPages(std);
     expect((await inspectPdfMetadata(reversed)).pageCount).toBe(4);
 
-    const dupRepeat = await duplicatePdfPages(std, { mode: 'repeat-doc', repeatCount: 2 });
+    const dupRepeat = await organizePdfPages(std, [0, 1, 2, 3, 0, 1, 2, 3].map((sourceIndex) => ({ sourceIndex })));
     expect((await inspectPdfMetadata(dupRepeat)).pageCount).toBe(8);
 
-    const dupCounts = await duplicatePdfPages(std, { mode: 'per-page-counts', pageCopies: [2, 0, 1, 3] });
+    const dupCounts = await organizePdfPages(std, [0, 0, 2, 3, 3, 3].map((sourceIndex) => ({ sourceIndex })));
     expect((await inspectPdfMetadata(dupCounts)).pageCount).toBe(6);
   });
 

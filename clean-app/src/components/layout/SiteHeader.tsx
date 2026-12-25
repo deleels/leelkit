@@ -50,7 +50,6 @@ export function SiteHeader({ route, onNavigate, onOpenSearch, onOpenFile }: Site
               {meta.name}
             </a>
           ))}
-          <a {...link('/favorites/')} aria-current={route.kind === 'saved' ? 'page' : undefined}>Your tools</a>
         </nav>
 
         <div className="jk-header-end">
@@ -83,10 +82,6 @@ export function SiteHeader({ route, onNavigate, onOpenSearch, onOpenFile }: Site
               ))}
             </div>
           ))}
-          <div>
-            <a {...link('/favorites/')}>Your tools</a>
-            <a {...link('/settings/')}>Settings</a>
-          </div>
         </nav>
       )}
     </header>

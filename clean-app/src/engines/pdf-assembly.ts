@@ -1,9 +1,9 @@
-import { PDFDocument, PageSizes, StandardFonts, degrees, rgb, type PDFFont } from 'pdf-lib';
+import { PDFDocument, PageSizes, StandardFonts, degrees, rgb, type PDFFont, type PDFPage } from 'pdf-lib';
 import { zipSync } from 'fflate';
 import * as pdfjsLib from 'pdfjs-dist';
 import { resolveAssetUrl } from '../utils/assets';
 import { markHiddenLayers, saveOnlyThesePages } from './page-copy';
-import { embedAsSeen, seenBoxOnPage, viewOf } from './page-view';
+import { embedAsSeen, seenBoxOnPage, separatePage, viewOf } from './page-view';
 
 export type PdfUnit = 'pt' | 'mm' | 'in';
 
@@ -82,8 +82,8 @@ export function parsePageRange(
   expr: string,
   totalPages: number,
   options: { unique?: boolean } = {}
-): { indices: number[]; invalidTokens: string[] } {
-  const clean = expr.trim();
+): { indices: number[]; invalidTokens: string[]; pastEnd?: boolean } {
+  const clean = expr.trim().replace(/(?<=\w)\s*[-\u2010-\u2015\u2212]\s*(?=\w)/g, '-');
   if (!clean || totalPages <= 0) {
     return { indices: [], invalidTokens: [] };
   }
@@ -91,6 +91,12 @@ export function parsePageRange(
   const indices: number[] = [];
   const seen = new Set<number>();
   const invalidTokens: string[] = [];
+  let pastEnd = false;
+  const pageNamed = (text: string) => {
+    if (/^first$/i.test(text)) return 1;
+    if (/^(last|end)$/i.test(text)) return totalPages;
+    return /^\d+$/.test(text) ? Number(text) : NaN;
+  };
 
   const pushIdx = (idx: number) => {
     if (idx < 0 || idx >= totalPages) return;
@@ -106,39 +112,28 @@ export function parsePageRange(
       for (let i = 0; i < totalPages; i++) pushIdx(i);
       continue;
     }
-    const rangeMatch = token.match(/^(\d+|first)-(\d+|last|end)$/i);
-    if (rangeMatch) {
-      const startNum = /^first$/i.test(rangeMatch[1]) ? 1 : Number(rangeMatch[1]);
-      const endNum = /^(last|end)$/i.test(rangeMatch[2]) ? totalPages : Number(rangeMatch[2]);
-      const outside = startNum > totalPages && endNum > totalPages;
-      if (!Number.isInteger(startNum) || !Number.isInteger(endNum) || startNum < 1 || endNum < 1 || outside) {
-        invalidTokens.push(token);
-        continue;
-      }
-      const clampedStart = Math.max(1, Math.min(totalPages, startNum));
-      const clampedEnd = Math.max(1, Math.min(totalPages, endNum));
-      if (clampedStart <= clampedEnd) {
-        for (let p = clampedStart; p <= clampedEnd; p++) pushIdx(p - 1);
-      } else {
-        for (let p = clampedStart; p >= clampedEnd; p--) pushIdx(p - 1);
-      }
+    const [start, end = start] = token.split('-').map(pageNamed);
+    if (!/^[^-]+(-[^-]+)?$/.test(token) || !(start >= 1 && end >= 1) || Math.min(start, end) > totalPages) {
+      invalidTokens.push(token);
       continue;
     }
-
-    if (/^\d+$/.test(token)) {
-      const p = Number(token);
-      if (p >= 1 && p <= totalPages) {
-        pushIdx(p - 1);
-      } else {
-        invalidTokens.push(token);
-      }
-      continue;
-    }
-
-    invalidTokens.push(token);
+    if (Math.max(start, end) > totalPages) pastEnd = true;
+    const [from, to] = [Math.min(totalPages, start), Math.min(totalPages, end)];
+    const step = from <= to ? 1 : -1;
+    for (let p = from; p !== to + step; p += step) pushIdx(p - 1);
   }
 
-  return { indices, invalidTokens };
+  return { indices, invalidTokens, ...(pastEnd && { pastEnd }) };
+}
+
+export function writePageRange(indices: number[]): string {
+  const runs: Array<[number, number]> = [];
+  for (const index of [...indices].sort((a, b) => a - b)) {
+    const last = runs.at(-1);
+    if (last && index <= last[1] + 1) last[1] = index;
+    else runs.push([index, index]);
+  }
+  return runs.map(([from, to]) => (from === to ? `${from + 1}` : `${from + 1}-${to + 1}`)).join(', ');
 }
 
 export async function inspectPdfMetadata(pdfBytes: Uint8Array): Promise<PdfMetadataInfo> {
@@ -431,25 +426,29 @@ export function zipSplitOutputs(outputs: PdfSplitOutput[]): Uint8Array {
   return zipSync(entries);
 }
 
-export async function rotatePdfPages(
-  bytes: Uint8Array,
-  perPageDelta: Record<number, number> | number
-): Promise<Uint8Array> {
-  const doc = await PDFDocument.load(bytes, { ignoreEncryption: true });
-  const pages = doc.getPages();
-  pages.forEach((page, idx) => {
-    const delta = typeof perPageDelta === 'number' ? perPageDelta : (perPageDelta[idx] ?? 0);
-    if (delta === 0) return;
-    const current = page.getRotation().angle;
-    const next = (((current + delta) % 360) + 360) % 360;
-    page.setRotation(degrees(next));
-  });
-  return doc.save();
-}
-
 export interface OrganizePageItem {
   sourceIndex: number | null;
   rotateDelta?: number;
+}
+
+const turnedBy = (angle: number, delta: number) => degrees((((angle + delta) % 360) + 360) % 360);
+
+async function copyInRounds(out: PDFDocument, src: PDFDocument, order: Array<number | null>): Promise<Array<PDFPage | null>> {
+  const rounds: Array<{ indices: number[]; places: number[] }> = [];
+  const used = new Map<number, number>();
+  order.forEach((index, place) => {
+    if (index === null) return;
+    const round = src.getPage(index).node.Annots()?.size() ? used.get(index) ?? 0 : 0;
+    used.set(index, round + 1);
+    rounds[round] ??= { indices: [], places: [] };
+    rounds[round].indices.push(index);
+    rounds[round].places.push(place);
+  });
+  const pages: Array<PDFPage | null> = order.map(() => null);
+  for (const { indices, places } of rounds) {
+    (await out.copyPages(src, indices)).forEach((page, i) => { pages[places[i]] = page; });
+  }
+  return pages;
 }
 
 export async function organizePdfPages(
@@ -461,26 +460,24 @@ export async function organizePdfPages(
   }
   const src = await PDFDocument.load(bytes, { ignoreEncryption: true });
   const total = src.getPageCount();
+  if (items.length === total && items.every(({ sourceIndex }, i) => sourceIndex === i)) {
+    const angles = src.getPages().map((page) => page.getRotation().angle);
+    items.forEach(({ rotateDelta = 0 }, i) => { if (rotateDelta) src.getPage(i).setRotation(turnedBy(angles[i], rotateDelta)); });
+    return src.save();
+  }
   const firstSize = total > 0 ? viewOf(src.getPage(0)) : { width: PageSizes.Letter[0], height: PageSizes.Letter[1] };
+  const kept = items.filter(({ sourceIndex }) => sourceIndex === null || (sourceIndex >= 0 && sourceIndex < total));
+  if (kept.length === 0) {
+    throw new Error('No valid pages remained to save.');
+  }
 
   markHiddenLayers(src);
   const out = await PDFDocument.create();
-  for (const item of items) {
-    if (item.sourceIndex === null) {
-      out.addPage([firstSize.width, firstSize.height]);
-      continue;
-    }
-    if (item.sourceIndex < 0 || item.sourceIndex >= total) continue;
-    const [copied] = await out.copyPages(src, [item.sourceIndex]);
-    if (item.rotateDelta) {
-      const current = copied.getRotation().angle;
-      const next = (((current + item.rotateDelta) % 360) + 360) % 360;
-      copied.setRotation(degrees(next));
-    }
-    out.addPage(copied);
-  }
-  if (out.getPageCount() === 0) {
-    throw new Error('No valid pages remained to save.');
+  const pages = await copyInRounds(out, src, kept.map(({ sourceIndex }) => sourceIndex));
+  for (let i = kept.length - 1; i >= 0; i--) {
+    const page = out.insertPage(0, pages[i] ?? [firstSize.width, firstSize.height]);
+    const { rotateDelta = 0 } = kept[i];
+    if (rotateDelta) page.setRotation(turnedBy(page.getRotation().angle, rotateDelta));
   }
   return saveOnlyThesePages(out, [src]);
 }
@@ -515,37 +512,6 @@ export async function reversePdfPages(bytes: Uint8Array): Promise<Uint8Array> {
   const total = src.getPageCount();
   const reversed = Array.from({ length: total }, (_, i) => total - 1 - i);
   return reorderPdfPages(bytes, reversed);
-}
-
-export async function duplicatePdfPages(
-  bytes: Uint8Array,
-  options: {
-    mode: 'repeat-doc' | 'per-page-counts';
-    repeatCount?: number;
-    pageCopies?: number[];
-  }
-): Promise<Uint8Array> {
-  const src = await PDFDocument.load(bytes, { ignoreEncryption: true });
-  const total = src.getPageCount();
-  const indices: number[] = [];
-
-  if (options.mode === 'repeat-doc') {
-    const reps = Math.max(1, Math.min(20, Math.floor(options.repeatCount ?? 2)));
-    for (let r = 0; r < reps; r++) {
-      for (let i = 0; i < total; i++) indices.push(i);
-    }
-  } else {
-    const counts = options.pageCopies ?? [];
-    for (let i = 0; i < total; i++) {
-      const copies = Math.max(0, Math.min(20, Math.floor(counts[i] ?? 1)));
-      for (let c = 0; c < copies; c++) indices.push(i);
-    }
-  }
-
-  if (indices.length === 0) {
-    throw new Error('Total output page count must be at least 1.');
-  }
-  return reorderPdfPages(bytes, indices);
 }
 
 export async function cropPdfPages(
@@ -843,6 +809,7 @@ export async function flattenPdfForms(bytes: Uint8Array): Promise<{
     flattenedFieldCount = fields.length;
     hadForms = flattenedFieldCount > 0;
     if (hadForms) {
+      doc.getPages().forEach(separatePage);
       form.flatten();
     }
   } catch {

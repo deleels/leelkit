@@ -106,7 +106,6 @@
     "A repaint swaps the picture through engine.current, so `name` does not restart the motion."
   ],
   "src/state/preferences.ts": [
-    "Older versions kept LaTeX projects and recent files here. \"Clear all local data\" deletes it.",
     "The design has a light theme only."
   ],
   "src/tools/images/compress.tsx": [

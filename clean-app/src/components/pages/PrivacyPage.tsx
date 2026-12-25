@@ -1,17 +1,17 @@
-import { Lock, Settings } from 'lucide-react';
+import { useState } from 'react';
+import { Lock, Trash2 } from 'lucide-react';
+import { forgetSeason } from '../../paint/season';
 import { Scene } from '../layout/Scene';
+import { OfflineDownload } from './OfflineDownload';
 
 const STORED = [
-  'tb_theme, tb_locale, and tb_sidebar_collapsed in localStorage, which older versions used for UI preferences.',
-  'tb_favorites and tb_recents (up to 50 recent slugs) in localStorage for quick navigation.',
-  'leelkit-local-db in IndexedDB, which older versions used for LaTeX projects. Clear all local data in Settings deletes it.'
+  'The scene you choose on the home page, such as Night or Winter. It stays until you delete it.',
+  'Which pictures have already been painted, so they do not paint again. This is gone when you close the tab.',
+  'The app itself and the parts of it you used, so they work without a connection. Your files are not in it.'
 ];
 
-export interface PrivacyPageProps {
-  onNavigate: (canonicalPath: string) => void;
-}
-
-export function PrivacyPage({ onNavigate }: PrivacyPageProps) {
+export function PrivacyPage() {
+  const [forgotten, setForgotten] = useState(false);
 
   return (
     <>
@@ -38,14 +38,22 @@ export function PrivacyPage({ onNavigate }: PrivacyPageProps) {
           <div className="pt-2 flex flex-wrap items-center gap-3">
             <button
               type="button"
-              onClick={() => onNavigate('/settings/')}
+              onClick={() => {
+                forgetSeason();
+                setForgotten(true);
+              }}
               className="jk-btn-glass"
             >
-              <Settings className="w-4 h-4" aria-hidden="true" />
-              <span>Manage or clear local data in Settings</span>
+              <Trash2 className="w-4 h-4" aria-hidden="true" />
+              <span>Delete the chosen scene</span>
             </button>
+            <span role="status" aria-live="polite">
+              {forgotten && <span className="jk-pill jk-pill-mint">The chosen scene is deleted.</span>}
+            </span>
           </div>
         </section>
+
+        <OfflineDownload />
       </div>
     </>
   );
