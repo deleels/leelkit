@@ -10,6 +10,7 @@ import { createLight, createStitches, EYE_HEIGHT, instanced } from '../../src/va
 import { eyeRoom, FRONT, HILL_LINE } from '../../src/valley/view.js';
 import { takePictures } from './pictures.js';
 import { cutAnimals } from './animals.js';
+import { clashes, IDS, plantFlowers, shadesOf, splitTree } from './plants.js';
 
 /** The edges of everything a page can show, as shares of the distance, and pixels for one unit of view */
 const PAGES = {
@@ -17,6 +18,7 @@ const PAGES = {
   tall: { reach: { side: 0.2632, top: 1.5, bottom: 0.81, split: [0.62, 0.62] }, pixels: 760 / (0.2632 * 2) }
 };
 const QUALITY = { field: 0.88, sparkle: 1 };
+const THINGS = { wide: 0.84, tall: 0.74 };
 
 async function build(name) {
   const tall = name === 'tall';
@@ -29,6 +31,8 @@ async function build(name) {
   renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
+  data.ids.push(...IDS);
+  data.ranges.push(...IDS.map(() => [0, 80]));
   const materials = createMaterials({ spread: tall ? 0.27 : 0.58, ids: data.ids, heights: data.charts, rows: data.rows, ranges: data.ranges, sun: data.sun, yarn: data.yarn });
   const { scene, root, nodes, parts, joints, buffalo, everything, shapes, blades, group, cloth, keep, part } = createStitches({ data, materials });
   // Clouds keep to the sides, clear of the headline. `share` is a share of the visible width, 0 is the middle.
@@ -77,115 +81,6 @@ async function build(name) {
     meshes: SHAPES.map(({ yarn, pieces, turned }) => pieceOf(ballAt, formRounds(BALL, (far) => part(yarn(far)), pieces), formCore(BALL, pieces), YARN[yarn(0.6)][1], turned))
   };
 
-  /** Gives every flower meshes of its own, so that it has its own root. Flowers that overlap in the view go on different sheets. */
-  function flowerSheets() {
-    const whole = parts.flowers;
-    const [eye, stem] = ['flower_eye', 'lily'].map((name) => data.ids.indexOf(name));
-    const spot = new THREE.Vector3();
-    const flowers = [];
-    const cloths = whole.filter((m) => m.geometry.attributes.aM).map((mesh) => {
-      const { index: { array: index }, attributes: { position, aK } } = mesh.geometry;
-      const lead = Array.from({ length: position.count }, (_, i) => i);
-      const find = (i) => {
-        while (lead[i] !== i) i = lead[i] = lead[lead[i]];
-        return i;
-      };
-      for (let t = 0; t < index.length; t += 3) for (const k of [1, 2]) lead[find(index[t])] = find(index[t + k]);
-      const found = new Map();
-      const at = Array.from({ length: position.count }, (_, i) => spot.fromBufferAttribute(position, i).applyMatrix4(mesh.matrixWorld).toArray());
-      at.forEach((v, i) => {
-        const one = found.get(find(i)) ?? { sum: [0, 0, 0], n: 0, corners: [], yarn: aK.getX(i) };
-        found.set(find(i), one);
-        one.corners.push(i);
-        one.n++;
-        v.forEach((value, k) => { one.sum[k] += value; });
-      });
-      const pieces = [...found.values()].map((one) => ({ ...one, middle: one.sum.map((v) => v / one.n) }));
-      flowers.push(...pieces.filter(({ yarn }) => yarn === eye).map(({ middle }) => ({ middle, l: 9, r: -9, t: -9, b: 9, petals: 0 })));
-      return { mesh, index, at, pieces };
-    });
-    const nearest = (list, v, place) => list.reduce((best, one) => {
-      const far = place(one).reduce((n, value, k) => n + (value - v[k]) ** 2, 0);
-      return far < best.far ? { one, far } : best;
-    }, { far: Infinity }).one;
-    // A flower is one eye, one stem behind and below it, and the five petals nearest to it.
-    const pairs = cloths.flatMap(({ pieces }) => pieces.flatMap((piece) => flowers.map((flower) => {
-      const aim = piece.yarn === stem ? [0.02, -0.19, -0.1] : [0, 0, 0];
-      return { piece, flower, far: Math.hypot(...piece.middle.map((v, k) => v - flower.middle[k] - aim[k])) };
-    }))).sort((a, b) => a.far - b.far);
-    for (const { piece, flower } of pairs) {
-      if (piece.flower || (piece.yarn === stem ? flower.stem : piece.yarn !== eye && flower.petals === 5)) continue;
-      piece.flower = flower;
-      if (piece.yarn === stem) flower.stem = piece;
-      else if (piece.yarn !== eye) flower.petals++;
-    }
-    for (const { piece, flower } of pairs) piece.flower ??= flower;
-    if (flowers.some((one) => !one.stem)) throw new Error('A flower has no stem');
-    const known = [];
-    for (const cloth of cloths) {
-      cloth.owner = [];
-      for (const { corners, flower: own } of cloth.pieces) {
-        for (const i of corners) {
-          cloth.owner[i] = own;
-          const [x, y, z] = cloth.at[i];
-          known.push({ at: cloth.at[i], own });
-          const [a, v] = [x / -z, (y - EYE_HEIGHT) / -z];
-          Object.assign(own, { l: Math.min(own.l, a), r: Math.max(own.r, a), t: Math.max(own.t, v), b: Math.min(own.b, v) });
-        }
-      }
-    }
-    // Two flowers that grow through each other are one plant, and stay on one sheet.
-    const room = 0.006;
-    const woven = (one, other) => Math.hypot(...one.middle.map((v, k) => v - other.middle[k])) < 0.3;
-    for (const [i, a] of flowers.entries()) {
-      const before = flowers.slice(0, i);
-      const twin = before.find((b) => woven(a, b));
-      const near = [a, ...before.filter((b) => woven(a, b))];
-      const taken = new Set(before.filter((b) => !woven(a, b) && near.some((n) => n.l < b.r + room && b.l < n.r + room && n.b < b.t + room && b.b < n.t + room)).map((b) => b.sheet));
-      a.sheet = 0;
-      while (taken.has(a.sheet)) a.sheet++;
-      if (twin && twin.sheet !== a.sheet) for (const one of near) one.sheet = a.sheet;
-    }
-    const sheets = 1 + Math.max(...flowers.map((one) => one.sheet));
-    const pick = ({ array, itemSize }, wanted) => {
-      const out = new array.constructor(wanted.length * itemSize);
-      wanted.forEach((i, k) => { for (let c = 0; c < itemSize; c++) out[k * itemSize + c] = array[i * itemSize + c]; });
-      return out;
-    };
-    const put = (own, mesh, sheet) => {
-      Object.assign(own, { receiveShadow: mesh.receiveShadow, castShadow: mesh.castShadow, renderOrder: mesh.renderOrder });
-      mesh.parent.add(own);
-      keep(own, `flowers${sheet}`);
-    };
-    for (let sheet = 0; sheet < sheets; sheet++) {
-      for (const { mesh, index, owner } of cloths) {
-        const numbers = new Map();
-        const kept = Array.from(index).filter((_, t) => owner[index[t]].sheet === sheet).map((v) => numbers.get(v) ?? (numbers.set(v, numbers.size), numbers.size - 1));
-        const { position, normal, aM, aK } = mesh.geometry.attributes;
-        const [P, N, M, K] = [position, normal, aM, aK].map((values) => pick(values, [...numbers.keys()]));
-        put(cloth({ index: new Uint32Array(kept), position: P, normal: N, M, K }, mesh.material), mesh, sheet);
-      }
-    }
-    for (const mesh of whole.filter((m) => !m.geometry.attributes.aM)) {
-      const { attributes } = mesh.geometry;
-      const place = attributes.sP ?? attributes.hP;
-      const owner = Array.from({ length: mesh.geometry.instanceCount }, (_, i) => nearest(known, spot.fromBufferAttribute(place, i).applyMatrix4(mesh.matrixWorld).toArray(), (one) => one.at).own);
-      for (let sheet = 0; sheet < sheets; sheet++) {
-        const wanted = [...owner.keys()].filter((i) => owner[i].sheet === sheet);
-        const own = instanced({ position: attributes.position, index: mesh.geometry.index }, Object.entries(attributes).filter(([name]) => name !== 'position').map(([name, values]) => [name, pick(values, wanted), values.itemSize]), mesh.material);
-        put(own, mesh, sheet);
-      }
-    }
-    for (const mesh of whole) {
-      mesh.removeFromParent();
-      everything.splice(everything.indexOf(mesh), 1);
-    }
-    delete parts.flowers;
-    scene.updateMatrixWorld();
-    say(`${flowers.length} flowers on ${sheets} sheets`);
-    return cloths.flatMap(({ at, pieces }) => pieces.filter(({ yarn }) => yarn === stem).map(({ corners }) => corners.map((i) => at[i]).reduce((a, b) => (b[1] < a[1] ? b : a))));
-  }
-
   scene.updateMatrixWorld();
   const [sunX, sunY, sunZ, sunRadius] = data.sun;
   const disc = nodes.sun.localToWorld(new THREE.Vector3(sunX, sunY, sunZ));
@@ -194,7 +89,6 @@ async function build(name) {
   const light = createLight(scene, tall ? 9 : 19);
   scene.updateMatrixWorld();
 
-  const stems = flowerSheets();
   const ground = parts.land;
   const wholeGround = ground.filter((m) => !m.geometry.attributes.hP);
   // The bottom of a far layer hides behind nearer ones, so it is left out. Shares of the distance, 0 is eye level.
@@ -220,26 +114,19 @@ async function build(name) {
     return { name, foot: [middle.x, cloud ? box.max.y : box.min.y, cloud ? -distance : middle.z], tall: cloud ? -tall : tall, stiff: name === 'hut' ? 4 : cloud ? 3 : 1, speed: name === 'hut' ? 11 : cloud ? 2.4 : tall > 2.5 ? 5 : 7 };
   };
   const ANIMALS = [...Object.keys(joints), 'horns'];
-  const layers = Object.keys(parts).filter((name) => name !== 'land' && name !== 'sun' && !ANIMALS.includes(name)).map((name) => {
-    const solid = /^(tree|hut|flowers|plants)/.test(name);
+  const scenery = Object.keys(parts).filter((name) => name !== 'land' && name !== 'sun' && !name.startsWith('tree') && !ANIMALS.includes(name)).map((name) => {
+    const solid = /^(hut|plants)/.test(name);
     const cloud = name.startsWith('cloud');
     const distance = away(nodes[name] ?? (name.startsWith('grove') ? nodes.grove : nodes.land));
     return {
-      name, meshes: parts[name], distance, room: solid && !/^(flowers|plants)/.test(name) || cloud, solid, many: name.startsWith('flowers'), blades: blades[name], floor: FLOOR[name], knot: cloud ? knot : 0,
+      name, meshes: parts[name], distance, room: name === 'hut' || cloud, solid, blades: blades[name], floor: FLOOR[name], knot: cloud ? knot : 0,
       kind: /^(grove|plants)/.exec(name)?.[1], body: bodyOf(name, parts[name], distance), node: cloud ? nodes[name] : null, turner: nodes[name],
       // A pull can bring in what is just outside the page.
       beyond: name === 'volcano' ? 0.035 : name.startsWith('grove') ? 0.03 : 0,
-      // Banks hide the foot of a tree.
+      // Banks hide the foot of the hut.
       behind: solid || name.startsWith('grove') ? wholeGround : undefined
     };
-  }).sort((a, b) => b.distance - a.distance);
-  // Nearer hills hide the lower part of the ones behind them.
-  const hills = layers.filter((l) => /^(range|volcano|foothills)/.test(l.name));
-  for (const l of layers) {
-    if (l.name !== 'sky' && !hills.includes(l)) continue;
-    l.hiddenBy = hills.filter((h) => h.distance < l.distance);
-  }
-
+  });
   /** How high the fields are at a place */
   let corners = null;
   function heightAt(x, z) {
@@ -299,6 +186,39 @@ async function build(name) {
     for (let i = 0; i < map.length; i++) if (map[i] < -8) map[i] = 0;
     return { map, wet };
   })();
+  /** The same without the bumps, for a shadow that lies on it */
+  const levelAt = (x, z, foot) => {
+    const [i, j] = [Math.round((x - LAND.x) / LAND.step), Math.round((z - LAND.z) / LAND.step)];
+    const near = [-1, 0, 1].flatMap((m) => [-1, 0, 1].map((n) => lands.map[(j + m) * LAND.w + i + n])).filter((v) => v && Math.abs(v - foot) < 0.5);
+    return near.length ? near.reduce((sum, v) => sum + v, 0) / near.length : foot;
+  };
+  const trees = Object.keys(parts).filter((name) => name.startsWith('tree')).map((name) => splitTree({ name, meshes: parts[name], ids: data.ids, cloth, body: bodyOf(name, parts[name], away(nodes[name])), everything, eyeHeight: EYE_HEIGHT }));
+  const flowers = plantFlowers({ list: data.flowers, data, root, materials, shapes, everything, eyeHeight: EYE_HEIGHT, heightAt });
+  scene.updateMatrixWorld();
+  const cornersOf = (name, keep = () => true) => parts[name].flatMap(({ geometry: { attributes: { position, aM, aK } }, matrixWorld }) => (aM ? Array.from({ length: position.count }, (_, i) => i).filter((i) => keep(aK.getX(i))).map((i) => new THREE.Vector3().fromBufferAttribute(position, i).applyMatrix4(matrixWorld).toArray()) : []));
+  const others = [
+    { name: 'a stone', all: cornersOf('land', (yarn) => yarn === part('pebble')) }, { name: 'the hut', all: cornersOf('hut') }, { name: 'the buffalo', all: Object.keys(joints).concat('buffalo').filter((name) => parts[name]).flatMap((name) => cornersOf(name)) },
+    ...Object.keys(parts).filter((name) => name.startsWith('plants')).map((name) => ({ name: 'grass', all: cornersOf(name) })),
+    ...trees.map(({ name, pieces }) => ({ name, all: pieces.flatMap(({ all }) => all) }))
+  ];
+  const touching = clashes(flowers, others);
+  console.info(`${flowers.length} flowers, ${touching.pairs} pairs measured, ${touching.found.length} overlap`);
+  if (touching.found.length) throw new Error(touching.found.join('\n'));
+  const layers = [
+    ...scenery, shadesOf(flowers, levelAt, EYE_HEIGHT),
+    ...[...trees, ...flowers].flatMap(({ name, pieces, d, hair, body, thick }) => pieces.map((piece, i) => ({
+      name: `${name}/${i}`, meshes: piece.meshes, distance: d, near: d - i * 1e-4, solid: true, piece, body, hair, thick,
+      // Banks hide the foot of a plant.
+      behind: /stem|leaf|trunk/.test(piece.role) ? wholeGround : undefined
+    })))
+  ].sort((a, b) => b.distance - a.distance);
+  // Nearer hills hide the lower part of the ones behind them.
+  const hills = layers.filter((l) => /^(range|volcano|foothills)/.test(l.name));
+  for (const l of layers) {
+    if (l.name !== 'sky' && !hills.includes(l)) continue;
+    l.hiddenBy = hills.filter((h) => h.distance < l.distance);
+  }
+
   // The tuft in front of the buffalo's nose
   const tuftAt = [stood.x + 54 * scale, 0, stood.z + 0.1];
   tuftAt[1] = heightAt(tuftAt[0], tuftAt[2]) - 0.03;
@@ -341,11 +261,6 @@ async function build(name) {
   for (const { name, foot: [x, y, z] } of taken.nets.jelly) {
     if (/^(flower|plant):/.test(name) && y - heightAt(x, z) > 0.05) throw new Error(`${name} stands ${(y - heightAt(x, z)).toFixed(3)} above the ground`);
   }
-  const roots = taken.nets.jelly.filter(({ name }) => name.startsWith('flower:')).map(({ foot }) => foot);
-  for (const [x, y, z] of stems) {
-    const far = Math.min(...roots.map((foot) => Math.max(Math.abs(foot[0] - x), Math.abs(foot[1] - y), Math.abs(foot[2] - z) * 0.5)));
-    if (far > 0.2) throw new Error(`A flower stem at ${x.toFixed(2)}, ${z.toFixed(2)} is ${far.toFixed(2)} away from the root it is pulled by`);
-  }
   // The cloth of the ground that can hide the feet of the buffalo
   const banks = (() => {
     const out = [];
@@ -386,7 +301,7 @@ async function build(name) {
     }
     const canvas = new OffscreenCanvas(width, height);
     canvas.getContext('2d').putImageData(new ImageData(plain, width, height), 0, 0);
-    files[`${name}.${key}.webp`] = await canvas.convertToBlob({ type: 'image/webp', quality: QUALITY[key] ?? 0.9 });
+    files[`${name}.${key}.webp`] = await canvas.convertToBlob({ type: 'image/webp', quality: key === 'things' ? THINGS[name] : QUALITY[key] ?? 0.9 });
   }
   files[`${name}.nets.bin`] = new Blob([await pack(nets)]);
   files[`${name}.animals.bin`] = new Blob([await cutAnimals(await (await fetch(url)).arrayBuffer())]);

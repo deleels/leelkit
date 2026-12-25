@@ -4,7 +4,7 @@
 // sorted by weight, so they zip well.
 
 const KINDS = { Float32Array, Uint32Array, Uint16Array, Uint8Array };
-const bitsOf = (name) => (/^(foot|pin)$/.test(name) ? 22 : /^(position|uv)$/.test(name) ? 18 : 15);
+const bitsOf = (name) => (/^(foot|pin)$/.test(name) ? 22 : /^(position|uv|ball)$/.test(name) ? 18 : 15);
 /** How far back the number to compare with is. Corners have 2 to 4 numbers, and loose triangles have 9. */
 const BACK = [0, 1, 2, 3, 4, 9];
 

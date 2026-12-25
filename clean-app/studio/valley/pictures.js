@@ -95,7 +95,9 @@ export async function takePictures({ renderer, studio, materials, layers, land, 
   }
 
   /** The part of the view a layer can fill, with room for the eye to move. */
-  function frame({ meshes, distance, room, floor = -9, beyond = 0 }, view, sway) {
+  function frame({ meshes, distance, room, piece, shades, floor = -9, beyond = 0 }, view, sway) {
+    if (piece) return piece.box;
+    if (shades) return { l: 0, r: 1, t: 1, b: 0 };
     const slack = [0, 1].map((k) => sway[k] * Math.abs(1 / distance - 1 / sway[2]) + 0.012 + (k ? 0 : beyond));
     const all = { l: -view.side - slack[0], r: view.side + slack[0], t: view.top + slack[1], b: -view.bottom - slack[1] };
     const box = new THREE.Box3();
@@ -162,47 +164,6 @@ export async function takePictures({ renderer, studio, materials, layers, land, 
       }
     }
     return tops;
-  }
-
-  /** Flowers share one picture. Each clump gets its own small card at its own distance. */
-  function clumps(meshes, f) {
-    const boxes = [];
-    for (const { geometry, matrixWorld } of meshes) {
-      if (!geometry.attributes.aM) continue;
-      const { position } = geometry.attributes;
-      const lead = Array.from({ length: position.count }, (_, i) => i);
-      const find = (i) => {
-        while (lead[i] !== i) i = lead[i] = lead[lead[i]];
-        return i;
-      };
-      const index = geometry.index.array;
-      for (let t = 0; t < index.length; t += 3) for (const k of [1, 2]) lead[find(index[t])] = find(index[t + k]);
-      const found = new Map();
-      const spot = new THREE.Vector3();
-      for (let i = 0; i < position.count; i++) {
-        spot.fromBufferAttribute(position, i).applyMatrix4(matrixWorld);
-        const [x, y, d] = [spot.x / -spot.z, (spot.y - eyeHeight) / -spot.z, -spot.z];
-        const k = find(i);
-        const b = found.get(k) ?? { l: 9, r: -9, t: -9, b: 9, d: 0, n: 0, near: 1e9 };
-        found.set(k, { near: Math.min(b.near, d), l: Math.min(b.l, x), r: Math.max(b.r, x), t: Math.max(b.t, y), b: Math.min(b.b, y), d: b.d + d, n: b.n + 1 });
-      }
-      boxes.push(...found.values());
-    }
-    const pad = 0.0025;
-    for (let i = 0; i < boxes.length; i++) {
-      for (let j = i + 1; j < boxes.length; j++) {
-        const [a, b] = [boxes[i], boxes[j]];
-        if (a.l > b.r + pad * 2 || b.l > a.r + pad * 2 || a.b > b.t + pad * 2 || b.b > a.t + pad * 2) continue;
-        boxes[i] = { l: Math.min(a.l, b.l), r: Math.max(a.r, b.r), t: Math.max(a.t, b.t), b: Math.min(a.b, b.b), d: a.d + b.d, n: a.n + b.n, near: Math.min(a.near, b.near) };
-        boxes.splice(j, 1);
-        i = -1;
-        break;
-      }
-    }
-    return boxes.map(({ l, r, t, b, d, n, near }) => ({
-      near,
-      l: Math.max(f.l, l - pad), r: Math.min(f.r, r + pad), t: Math.min(f.t, t + pad), b: Math.max(f.b, b - pad), d: d / n
-    })).filter((c) => c.r > c.l && c.t > c.b);
   }
 
   /** Gives the places above a hill the distance of its top, and softens the rest. */
@@ -434,11 +395,22 @@ export async function takePictures({ renderer, studio, materials, layers, land, 
         found.push({ l, r, t: top, b: low, d, one: clump(layer, i), name: layer.name, thin: true });
         if (layer.kind === 'plants') blades.push({ q, l, r, top, low, d });
       }
-    } else if (layer.many) {
-      for (const c of clumps(layer.meshes, f)) {
-        const x = ((c.l + c.r) / 2) * c.d;
-        round(q, c, c.d, `flower:${Math.round(x * 10)}:${Math.round(c.d * 10)}`, { foot: [x, eyeHeight + c.b * c.d, -c.d], tall: (c.t - c.b) * c.d, speed: 9 }, add, c.near);
+    } else if (layer.shades) {
+      for (const { body, net, ball } of layer.shades) add({ ...net, near: 999, one: thing(body.name, body), eaten: -2, loose: () => 0, ball });
+    } else if (layer.piece) {
+      const { role, box, net, ball } = layer.piece;
+      const one = thing(layer.body.name, layer.body);
+      // The back of a ring of petals is a little behind it and in the shade, so the ring has an edge when it turns.
+      if (role === 'flat') {
+        const [x, y, z] = ball;
+        const [a, v] = [x / -z, (y - eyeHeight) / -z];
+        add({ ...net, near: layer.near, one, ball, eaten: -0.34, shift: (s, t) => {
+          const [b, w, d] = net.at(s, t);
+          return [(a + (b - a) * 0.96) * (d + layer.thick), eyeHeight + (v + (w - v) * 0.96) * (d + layer.thick), -d - layer.thick];
+        } });
       }
+      add({ ...net, near: layer.near - 1e-5, one, ball });
+      found.push({ ...box, d: layer.distance, near: layer.near, one, name: one.name, thin: role === 'stem' || role === 'leaf' });
     } else if (layer.hiddenBy && layer.skyline) hillNet(q, sway, add);
     else if (layer.name === 'sky') hillNet(q, sway, add);
     else {
@@ -518,7 +490,7 @@ export async function takePictures({ renderer, studio, materials, layers, land, 
     for (const q of list) Object.assign(q, { width: Math.max(8, Math.ceil((q.f.r - q.f.l) * q.pixels)), height: Math.max(8, Math.ceil((q.f.t - q.f.b) * q.pixels)) });
     const pieces = [];
     const moves = [];
-    const put = (q, { nx, ny, kept, near, at, at0, grown, one, leans, slope, shift, cloth, loose: slack, eaten = 0, root, rolls }, own = pieces) => {
+    const put = (q, { nx, ny, kept, near, at, at0, grown, one, leans, slope, shift, cloth, loose: slack, eaten = 0, root, rolls, ball }, own = pieces) => {
       const { layer, f } = q;
       let move = 0;
       if (layer.node) {
@@ -540,6 +512,7 @@ export async function takePictures({ renderer, studio, materials, layers, land, 
           pin: [move, when, grown ? GRASS : one ? one.id : cloth ? cloth.id : GROUND - 2, one ? one.id : leans ? cloth.id : 0],
           across: [root ?? (a / spread + 1) / 2],
           foot: one ? [one.foot[0], at0?.[1] ?? one.foot[1], one.foot[2], 1 / one.tall] : leans ? [...cloth.foot, 1 / cloth.tall] : [0, 0, 0, 0],
+          ball: typeof ball === 'function' ? ball(k / nx, j / ny) : ball ?? [0, 0, 0, 0],
           slope: slope ? slope(k / nx, j / ny) : [a, v, leans ? 2 + leans.half(v, a) : 1],
           hang: leans ? [slack(a, v), aside, down] : rolls ? [slack(a, v), ...rolls] : [slack ? slack(a, v) : 1, eaten, one && one.tall > 0 ? 1 : 0]
         });
@@ -625,7 +598,7 @@ export async function takePictures({ renderer, studio, materials, layers, land, 
         return sP ? hideStitch : hP ? nothing : hide;
       };
       // Fuzz is as long as it would be on the real thing, so far things get less.
-      const long = layer.name === 'sky' || layer.name === 'hut' ? 0 : (layer.kind === 'plants' || layer.many ? 0.02 : 0.085) * q.pixels / Math.min(layer.distance, 42);
+      const long = layer.name === 'sky' || layer.name === 'hut' ? 0 : (layer.hair ?? (layer.kind === 'plants' ? 0.02 : 0.085)) * q.pixels / Math.min(layer.distance, 42);
       const shoot = async () => {
         const target = album(q.width, q.height);
         paste([...cut, ...layer.meshes], f, cut.length ? hides : null, target, { x: 0, y: 0, width: q.width, height: q.height }, { hair: long, glow: layer.name === 'sky' ? 0 : 1, dusk: layer.name === 'sky' ? 0.55 : 1 });
@@ -636,7 +609,9 @@ export async function takePictures({ renderer, studio, materials, layers, land, 
       const lay = (seen, { left, top, width, height, x, y }) => {
         for (let j = 0; j < height; j++) data.set(seen.data.subarray(((top + j) * q.width + left) * 4, ((top + j) * q.width + left + width) * 4), ((y + j) * size[0] + x) * 4);
       };
-      const seen = layer.name === 'volcano' ? mended(await shoot(), pixels * 0.008) : await shoot();
+      const seen = layer.name === 'volcano' ? mended(await shoot(), pixels * 0.008) : layer.shades ? layer.picture : await shoot();
+      // The sun stands behind the flowers. The front light of the page is too weak for their small faces.
+      if (/^flower/.test(layer.piece?.of)) for (let k = 0; k < seen.data.length; k++) if (k % 4 < 3) seen.data[k] = Math.min(seen.data[k - (k % 4) + 3], seen.data[k] * [1.2, 1.17, 1.1][k % 4]);
       for (const b of wanted) lay(seen, { ...b, width: b.rest ?? b.width });
       const [whole] = wanted.filter((b) => b.sides);
       if (!whole) continue;
@@ -662,14 +637,14 @@ export async function takePictures({ renderer, studio, materials, layers, land, 
         ...lightOn(cone, shots, f, (a) => Math.max(f.b, ...tops.map((t) => t[Math.max(0, Math.min(COLUMNS - 1, Math.round(((a + 1) / 2) * COLUMNS)))])) - 0.02)
       };
     }
-    const sizes = { position: 3, uv: 2, pin: 4, foot: 4, slope: 3, hang: 3, across: 1 };
+    const sizes = { position: 3, uv: 2, pin: 4, foot: 4, slope: 3, hang: 3, across: 1, ...(solid ? { ball: 4 } : {}) };
     const [values, index] = [Object.fromEntries(Object.keys(sizes).map((k) => [k, []])), {}];
     // Painted from far to near
     let count = 0;
     for (const { points, squares, box, group } of pieces.sort((a, b) => (solid || a.group === 'over' ? b.near - a.near : 0))) {
       for (const p of points) {
         values.uv.push((p.x - box.left + box.x) / size[0], (p.y - box.top + box.y) / size[1]);
-        for (const name of ['position', 'pin', 'foot', 'slope', 'hang', 'across']) values[name].push(...p[name]);
+        for (const name of Object.keys(sizes)) if (name !== 'uv') values[name].push(...p[name]);
       }
       const into = (index[group] ??= []);
       for (const s of squares) into.push(s + count);
@@ -685,11 +660,14 @@ export async function takePictures({ renderer, studio, materials, layers, land, 
     };
   }
 
-  // One small picture of everything puts every shadow in the shadow map.
-  shadow.needsUpdate = true;
-  const speck = store(8, 8);
-  photograph(speck, everything, { l: -view.side, r: view.side, t: view.top, b: -view.bottom });
-  speck.dispose();
+  /** One small picture of everything puts every shadow in the shadow map. */
+  const castShadows = () => {
+    shadow.needsUpdate = true;
+    const speck = store(8, 8);
+    photograph(speck, everything, { l: -view.side, r: view.side, t: view.top, b: -view.bottom });
+    speck.dispose();
+  };
+  castShadows();
 
   const CELL = 208;
   const ballSheet = album(COLUMNS_OF_BALLS * CELL, ROWS_OF_BALLS * CELL);
@@ -708,7 +686,7 @@ export async function takePictures({ renderer, studio, materials, layers, land, 
   const bulk = spread < 0.4 ? 0.58 : 1; // On a narrow page the headline is close to the volcano.
   thing('smoke', { foot: [crater.x * crater.distance, eyeHeight + crater.v * crater.distance, -crater.distance], tall: 9.5 * bulk, stiff: 1.1, speed: 3 });
 
-  const wanted = layers.map((layer) => ({ layer, f: frame(layer, view, sway), pixels })).filter(({ f }) => f.r - f.l > 0.002 && f.t - f.b > 0.002)
+  const wanted = layers.map((layer) => ({ layer, f: frame(layer, view, sway), pixels: layer.shades ? layer.picture.width : pixels })).filter(({ f }) => f.r - f.l > 0.002 && f.t - f.b > 0.002)
     .flatMap((q) => {
       if (q.layer.name !== 'sky' || q.f.t <= view.split[0]) return [q];
       const { f } = q;
@@ -719,7 +697,7 @@ export async function takePictures({ renderer, studio, materials, layers, land, 
         { ...q, net: { ...f, b: mid }, f: { ...f, b: mid - pad * 2 }, pixels: pixels / 2 }
       ];
     });
-  const whole = wanted.filter(({ layer }) => !layer.blades && !layer.many && !layer.hiddenBy);
+  const whole = wanted.filter(({ layer }) => !layer.blades && !layer.piece && !layer.shades && !layer.hiddenBy);
   for (const q of whole) Object.assign(q, await relief(q));
   for (const q of wanted) {
     if (q.layer.kind === 'grove') Object.assign(q, await survey(q, ...SURVEY));
@@ -740,6 +718,9 @@ export async function takePictures({ renderer, studio, materials, layers, land, 
 
   // The fields. Their lower part is half as sharp.
   onStep('fields');
+  // The shadow of a flower goes where the flower goes, so it is not in the picture of the fields.
+  for (const { shades, piece, meshes } of layers) if (piece && !shades && /^flower/.test(piece.of)) for (const m of meshes) m.castShadow = false;
+  castShadows();
   // The nearest ground moves the most when the eye moves, so it needs the most room.
   const slack = sway[0] / near + 0.012;
   const f = { l: -view.side - slack, r: view.side + slack, t: -0.075, b: Math.max(-view.bottom - sway[1] / near, -eyeHeight / FRONT) - 0.012 };

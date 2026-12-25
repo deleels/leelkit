@@ -36,3 +36,6 @@ export function arrival(page) {
   const sun = { x: width / 2, y: (view.top - y) * rest, size: size * pixels };
   return { pixels, x: width / 2 - x * pixels, y: sun.y + y * pixels, sun };
 }
+
+/** How far to the side and towards the viewer the shadow of something falls that is one unit high */
+export const CAST = [1, 1.5];
