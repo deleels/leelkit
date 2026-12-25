@@ -275,7 +275,11 @@ async function cacheVisited(urls) {
     const { origin, pathname } = new URL(url);
     if (origin !== self.location.origin || !isStatic(pathname) || (await cache.match(url, { ignoreVary: true }))) return;
     const res = await fetch(url);
-    if (res.ok) await cache.put(url, res);
+    if (!res.ok) return;
+    const loader = pathname.includes('.worker-') ? await res.clone().text() : '';
+    await cache.put(url, res);
+    const loaded = FULL_URLS.filter((file) => file.startsWith(ASSET_PREFIX) && loader.includes(file.slice(ASSET_PREFIX.length)));
+    await cacheVisited(loaded.map((file) => self.location.origin + file));
   }));
 }
 

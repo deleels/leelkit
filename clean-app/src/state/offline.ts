@@ -17,7 +17,7 @@ async function getActiveWorker(): Promise<ServiceWorker | null> {
 
 export function keepFirstVisitForOffline(): void {
   new PerformanceObserver((list) => {
-    const urls = list.getEntries().map((entry) => entry.name);
+    const urls = list.getEntries().map((entry) => entry.name).filter((url) => url.startsWith(`${location.origin}/`));
     void navigator.serviceWorker.ready.then(({ active }) => active?.postMessage({ type: 'cache-visited', urls }));
   }).observe({ type: 'resource', buffered: true });
 }
