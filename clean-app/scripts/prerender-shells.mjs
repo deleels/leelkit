@@ -1,7 +1,9 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { CATEGORY_METAS } from '../src/tools/groups.ts';
+import { HOME_DESCRIPTION, HOME_TITLE, PAGE_TITLES } from '../src/utils/page-texts.ts';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, '..');
@@ -26,27 +28,9 @@ if (!fs.existsSync(path.join(distDir, 'index.html'))) {
 const template = fs.readFileSync(path.join(distDir, 'index.html'), 'utf8');
 const routes = JSON.parse(fs.readFileSync(path.join(rootDir, 'specs', 'routes.json'), 'utf8'));
 
-function loadEnglishToolMeta() {
-  const toolsDir = path.join(rootDir, 'src', 'i18n', 'tools');
-  const merged = {};
-  if (!fs.existsSync(toolsDir)) return merged;
-  for (const file of fs.readdirSync(toolsDir).sort()) {
-    if (!file.endsWith('.json')) continue;
-    const data = JSON.parse(fs.readFileSync(path.join(toolsDir, file), 'utf8'));
-    Object.assign(merged, data);
-  }
-  return merged;
-}
-
-const texts = JSON.parse(fs.readFileSync(path.join(rootDir, 'src', 'i18n', 'locales', 'en.json'), 'utf8'));
-const toolTexts = loadEnglishToolMeta();
-
-function titleCaseSlug(slug) {
-  return slug
-    .split('-')
-    .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
-    .join(' ');
-}
+const toolsDir = path.join(rootDir, 'src', 'tools');
+const batches = fs.readdirSync(toolsDir, { recursive: true, encoding: 'utf8' }).filter((file) => /^batch-.*\.ts$/.test(path.basename(file)));
+const modes = (await Promise.all(batches.map((file) => import(pathToFileURL(path.join(toolsDir, file)).href)))).flatMap((batch) => batch.default);
 
 function escapeHtml(str) {
   return str
@@ -57,29 +41,13 @@ function escapeHtml(str) {
 }
 
 function getMetaForRoute(route) {
-  if (route === '/') {
-    return {
-      title: texts.meta.homeTitle,
-      description: texts.meta.homeDescription
-    };
-  }
+  if (route === '/') return { title: HOME_TITLE, description: HOME_DESCRIPTION };
+  const page = route.split('/').at(-2);
   if (route.startsWith('/tools/')) {
-    const slug = route.slice('/tools/'.length, -1);
-    const toolEntry = toolTexts[slug];
-    const name = toolEntry?.name || titleCaseSlug(slug);
-    return {
-      title: `${name} | LeelKit`,
-      description:
-        toolEntry?.shortDesc ||
-        `Free offline ${name} running directly in your browser with LeelKit. Nothing leaves your device.`
-    };
+    const { name, shortDesc } = modes.find((mode) => mode.slug === page);
+    return { title: `${name} | LeelKit`, description: shortDesc };
   }
-  const page = route.replace(/^\/|\/$/g, '');
-  const pageKey = ['recent', 'favorites'].includes(page) ? 'saved' : page;
-  const label =
-    texts.categories[pageKey]?.name ||
-    texts.nav[pageKey] ||
-    titleCaseSlug(pageKey);
+  const label = CATEGORY_METAS.find((category) => category.id === page)?.name ?? PAGE_TITLES[page] ?? PAGE_TITLES.saved;
   return {
     title: `${label} | LeelKit`,
     description: `${label} on LeelKit. Private tools that run in your browser.`

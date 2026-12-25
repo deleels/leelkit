@@ -19,7 +19,7 @@ Private PDF and image tools that run in the browser. React, Vite, TypeScript, pl
 - `tests/features/list.ts` lists what every tool does and what proves it. A new or changed tool mode needs an entry that opens the saved file and looks inside.
 - Start a branch from `origin/main` after `git fetch`. The local `main` may be old.
 - Speed on a phone is judged by `phone:report`, not by this laptop.
-- All text on the page is in English. It is in `src/i18n` and in `tx('...')` calls in the tool screens.
+- All text on the page is English and is written in the component that shows it. Names and descriptions of tools are in `src/tools/groups.ts` and the batch files.
 - Nothing may be sent off the device. The security policy in `index.html` blocks it.
 - `studio/valley/*.bin` holds the crochet patterns. After a change to the scenery, the light or `materials.js`, run `node scripts/bake-valley.mjs`. It takes the pictures in `src/assets/valley` again. After any visible change to the valley at rest, also take `wide.webp`, `tall.webp` and `sun.webp` again.
 - The folder `../PDF fo you to test` is the owner's own files. Never commit it.

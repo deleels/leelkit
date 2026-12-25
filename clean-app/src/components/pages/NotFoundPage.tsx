@@ -1,6 +1,5 @@
 import { Home, Search } from 'lucide-react';
 import { Scene } from '../layout/Scene';
-import { useT } from '../../i18n';
 
 export interface NotFoundPageProps {
   missingPath?: string;
@@ -13,11 +12,10 @@ export function NotFoundPage({
   onNavigate,
   onOpenSearch
 }: NotFoundPageProps) {
-  const { t } = useT();
 
   return (
     <>
-      <Scene name="home" title={t('pages.notFound.title')} />
+      <Scene name="home" title="Page not found" />
       <div className="jk-content" data-narrow>
         <div className="space-y-4">
           {missingPath && (
@@ -29,8 +27,8 @@ export function NotFoundPage({
             <button
               type="button"
               onClick={() => onNavigate('/')}
-              aria-label={t('pages.notFound.backHome')}
-              title={t('pages.notFound.backHome')}
+              aria-label="Back to home"
+              title="Back to home"
               className="jk-btn-ink"
             >
               <Home className="w-5 h-5" aria-hidden="true" />
@@ -38,8 +36,8 @@ export function NotFoundPage({
             <button
               type="button"
               onClick={onOpenSearch}
-              aria-label={t('pages.notFound.openSearch')}
-              title={t('pages.notFound.openSearch')}
+              aria-label="Search tools (⌘K)"
+              title="Search tools (⌘K)"
               className="jk-btn-glass"
             >
               <Search className="w-5 h-5" aria-hidden="true" />

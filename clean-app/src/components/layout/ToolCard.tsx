@@ -1,6 +1,5 @@
 import { Star } from 'lucide-react';
 import type { ToolDefinition } from '../../types/tool';
-import { useT } from '../../i18n';
 import { toggleFavorite, useFavorites } from '../../state/favorites-recents';
 import { prefetchTool } from '../../tools/registry';
 import { ToolIcon } from './Icons';
@@ -12,10 +11,8 @@ export interface ToolCardProps {
 }
 
 export function ToolCard({ tool, onNavigate, brief = false }: ToolCardProps) {
-  const { t, toolMeta } = useT();
   const starred = useFavorites().includes(tool.slug);
-  const meta = toolMeta(tool.slug);
-  const starLabel = starred ? t('toolShell.favoriteRemove') : t('toolShell.favoriteAdd');
+  const starLabel = starred ? 'Remove from favorites' : 'Add to favorites';
 
   return (
     <div className="jk-card-link" data-brief={brief || undefined}>
@@ -27,12 +24,12 @@ export function ToolCard({ tool, onNavigate, brief = false }: ToolCardProps) {
         onMouseEnter={() => prefetchTool(tool.slug)}
         onFocus={() => prefetchTool(tool.slug)}
         onClick={() => onNavigate(`/tools/${tool.slug}/`)}
-        title={brief ? meta.shortDesc : undefined}
+        title={brief ? tool.shortDesc : undefined}
         className="jk-card-name"
       >
-        <span>{meta.name}</span>
+        <span>{tool.name}</span>
       </button>
-      {!brief && <p>{meta.shortDesc}</p>}
+      {!brief && <p>{tool.shortDesc}</p>}
       <button
         type="button"
         onClick={() => toggleFavorite(tool.slug)}

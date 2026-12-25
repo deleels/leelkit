@@ -1,7 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import tallPoster from '../assets/valley/tall.webp';
 import widePoster from '../assets/valley/wide.webp';
-import { useT } from '../i18n';
 import { isTall, keepStill, take } from './fetch';
 import { angle, arrived, dismiss, explain, follow, isLoading, settle, TURNING } from './loader';
 import type { Valley as Engine } from './scene';
@@ -17,7 +16,6 @@ function pageOnScreen(): [number, number] {
 }
 
 export function Valley({ hidden = false, remakes = 0, explore: playing = false }: { hidden?: boolean; remakes?: number; explore?: boolean }) {
-  const { t } = useT();
   const boxRef = useRef<HTMLDivElement>(null);
   const engine = useRef<Engine | null>(null);
   const [visited, setVisited] = useState(false);
@@ -174,7 +172,7 @@ export function Valley({ hidden = false, remakes = 0, explore: playing = false }
     };
   }, [tall]);
 
-  const waiting = t('home.loading');
+  const waiting = 'Loading the valley. Press anywhere to skip.';
   useEffect(() => explain(waiting), [waiting]);
 
   useEffect(() => {

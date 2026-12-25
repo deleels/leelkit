@@ -48,6 +48,8 @@ export interface ToolComponentProps {
 
 export interface ToolDefinition {
   slug: string;
+  name: string;
+  shortDesc: string;
   category: CategoryId;
   secondaryCategories?: CategoryId[];
   accepts?: FileAcceptSpec;
@@ -60,6 +62,8 @@ export interface ToolDefinition {
 
 export interface CategoryMeta {
   id: CategoryId;
+  name: string;
+  description: string;
 }
 
 export interface RecentToolEntry {

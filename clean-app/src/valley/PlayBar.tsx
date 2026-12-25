@@ -1,11 +1,9 @@
 import { useEffect, useRef } from 'react';
 import { X } from 'lucide-react';
-import { useT } from '../i18n';
 
 const onPhone = () => window.matchMedia('(pointer: coarse)').matches;
 
 export function PlayBar({ open, onClose }: { open: boolean; onClose: () => void }) {
-  const { t } = useT();
   const back = useRef<HTMLButtonElement>(null);
   const close = useRef(onClose);
   close.current = onClose;
@@ -33,10 +31,10 @@ export function PlayBar({ open, onClose }: { open: boolean; onClose: () => void 
 
   return (
     <div className="jk-play-bar" data-open={open || undefined}>
-      <button ref={back} type="button" onClick={onClose} aria-label={t('home.playClose')} aria-describedby="play-hint" title={t('home.playClose')}>
+      <button ref={back} type="button" onClick={onClose} aria-label="Back to the tools" aria-describedby="play-hint" title="Back to the tools">
         <X className="w-5 h-5" aria-hidden="true" />
       </button>
-      <p id="play-hint" className="sr-only">{t(onPhone() ? 'home.playHint' : 'home.playHintDesk')}</p>
+      <p id="play-hint" className="sr-only">{onPhone() ? 'Pull anything. Drag the sky or tilt your phone to look around.' : 'Pull anything. Drag the sky to look around.'}</p>
     </div>
   );
 }

@@ -21,7 +21,6 @@ import {
   useSingleImageState
 } from './convert-edit-shared';
 import { useOfferResult } from '../../state/tool-result';
-import { tx } from '../../i18n/ui';
 import { saveFile } from '../../state/save-file';
 
 export type GeometryMode =
@@ -177,7 +176,7 @@ export function ImageGeometryTool({
         };
       });
       setStatusText(
-        tx('Output: {width}×{height} · {v3} ({v4})', { width: outCanvas.width, height: outCanvas.height, v3: formatBytes(encoded.bytes.length), v4: encoded.actualFormat.toUpperCase() })
+        `Output: ${outCanvas.width}×${outCanvas.height} · ${formatBytes(encoded.bytes.length)} (${encoded.actualFormat.toUpperCase()})`
       );
     });
 
@@ -229,17 +228,17 @@ export function ImageGeometryTool({
         {(mode === 'resize' || mode === 'transform') && (
           <>
             <label className="inline-flex items-center gap-1.5 text-xs font-medium">
-              <span>{tx('Resize:')}</span>
+              <span>Resize:</span>
               <select
-                aria-label={tx('Resize mode')}
+                aria-label="Resize mode"
                 value={resizeMode}
                 onChange={(e) => setResizeMode(e.target.value as typeof resizeMode)}
                 className="jk-select py-1 text-xs"
               >
-                <option value="width">{tx('By Width')}</option>
-                <option value="height">{tx('By Height')}</option>
-                <option value="percent">{tx('Percentage %')}</option>
-                <option value="exact">{tx('Exact px')}</option>
+                <option value="width">By Width</option>
+                <option value="height">By Height</option>
+                <option value="percent">Percentage %</option>
+                <option value="exact">Exact px</option>
               </select>
             </label>
             {(resizeMode === 'width' || resizeMode === 'exact') && (
@@ -247,7 +246,7 @@ export function ImageGeometryTool({
                 <span>W:</span>
                 <input
                   type="number"
-                  aria-label={tx('Target width')}
+                  aria-label="Target width"
                   min={1}
                   value={targetW}
                   onChange={(e) => setTargetW(Math.max(1, Number(e.target.value) || 1))}
@@ -260,7 +259,7 @@ export function ImageGeometryTool({
                 <span>H:</span>
                 <input
                   type="number"
-                  aria-label={tx('Target height')}
+                  aria-label="Target height"
                   min={1}
                   value={targetH}
                   onChange={(e) => setTargetH(Math.max(1, Number(e.target.value) || 1))}
@@ -270,10 +269,10 @@ export function ImageGeometryTool({
             )}
             {resizeMode === 'percent' && (
               <label className="inline-flex items-center gap-1 text-xs font-medium">
-                <span>{tx('Scale %:')}</span>
+                <span>Scale %:</span>
                 <input
                   type="number"
-                  aria-label={tx('Scale percentage')}
+                  aria-label="Scale percentage"
                   min={1}
                   max={400}
                   value={scalePct}
@@ -289,7 +288,7 @@ export function ImageGeometryTool({
                   checked={keepAspect}
                   onChange={(e) => setKeepAspect(e.target.checked)}
                 />
-                <span>{tx('Keep aspect')}</span>
+                <span>Keep aspect</span>
               </label>
             )}
           </>
@@ -299,17 +298,17 @@ export function ImageGeometryTool({
           <>
             <span className="inline-flex items-center gap-1 text-xs font-semibold">
               <Crop className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>{tx('Crop:')}</span>
+              <span>Crop:</span>
             </span>
             {mode !== 'circle' && (
               <select
-                aria-label={tx('Crop aspect preset')}
+                aria-label="Crop aspect preset"
                 value={cropPreset}
                 onChange={(e) => applyAspectPreset(e.target.value as typeof cropPreset)}
                 className="jk-select py-1 text-xs"
               >
-                <option value="custom">{tx('Custom')}</option>
-                <option value="1:1">{tx('1:1 Square')}</option>
+                <option value="custom">Custom</option>
+                <option value="1:1">1:1 Square</option>
                 <option value="4:3">4:3</option>
                 <option value="16:9">16:9</option>
               </select>
@@ -318,7 +317,7 @@ export function ImageGeometryTool({
               <span>X</span>
               <input
                 type="number"
-                aria-label={tx('Crop X')}
+                aria-label="Crop X"
                 min={0}
                 value={cropX}
                 onChange={(e) => setCropX(Math.max(0, Number(e.target.value) || 0))}
@@ -329,7 +328,7 @@ export function ImageGeometryTool({
               <span>Y</span>
               <input
                 type="number"
-                aria-label={tx('Crop Y')}
+                aria-label="Crop Y"
                 min={0}
                 value={cropY}
                 onChange={(e) => setCropY(Math.max(0, Number(e.target.value) || 0))}
@@ -340,7 +339,7 @@ export function ImageGeometryTool({
               <span>W</span>
               <input
                 type="number"
-                aria-label={tx('Crop width')}
+                aria-label="Crop width"
                 min={1}
                 value={cropW}
                 onChange={(e) => setCropW(Math.max(1, Number(e.target.value) || 1))}
@@ -351,7 +350,7 @@ export function ImageGeometryTool({
               <span>H</span>
               <input
                 type="number"
-                aria-label={tx('Crop height')}
+                aria-label="Crop height"
                 min={1}
                 value={cropH}
                 onChange={(e) => setCropH(Math.max(1, Number(e.target.value) || 1))}
@@ -384,10 +383,10 @@ export function ImageGeometryTool({
               <RotateCw className="w-4 h-4" aria-hidden="true" />
             </button>
             <label className="inline-flex items-center gap-1.5 text-xs font-medium">
-              <span>{tx('Angle:')} {rotateDeg}°</span>
+              <span>Angle: {rotateDeg}°</span>
               <input
                 type="range"
-                aria-label={tx('Rotation angle')}
+                aria-label="Rotation angle"
                 min={-180}
                 max={180}
                 value={rotateDeg > 180 ? rotateDeg - 360 : rotateDeg}
@@ -401,8 +400,8 @@ export function ImageGeometryTool({
           <>
             <button
               type="button"
-              aria-label={tx('Flip Horizontal')}
-              title={tx('Flip Horizontal')}
+              aria-label="Flip Horizontal"
+              title="Flip Horizontal"
               onClick={() => setFlipH((v) => !v)}
               aria-pressed={flipH}
               className={`inline-flex items-center gap-1 px-2.5 py-1 text-[0.8125rem] font-medium jk-tactile-sm cursor-pointer ${ flipH ? 'bg-[var(--accent-soft)] text-[var(--accent-hover)] border-[var(--accent)]' : 'bg-[var(--surface)]' }`}
@@ -412,8 +411,8 @@ export function ImageGeometryTool({
             </button>
             <button
               type="button"
-              aria-label={tx('Flip Vertical')}
-              title={tx('Flip Vertical')}
+              aria-label="Flip Vertical"
+              title="Flip Vertical"
               onClick={() => setFlipV((v) => !v)}
               aria-pressed={flipV}
               className={`inline-flex items-center gap-1 px-2.5 py-1 text-[0.8125rem] font-medium jk-tactile-sm cursor-pointer ${ flipV ? 'bg-[var(--accent-soft)] text-[var(--accent-hover)] border-[var(--accent)]' : 'bg-[var(--surface)]' }`}
@@ -426,10 +425,10 @@ export function ImageGeometryTool({
 
         {mode === 'rounded' && (
           <label className="inline-flex items-center gap-2 text-xs font-medium">
-            <span>{tx('Corner Radius:')} {cornerRadius}{tx('px')}</span>
+            <span>Corner Radius: {cornerRadius}px</span>
             <input
               type="range"
-              aria-label={tx('Corner radius')}
+              aria-label="Corner radius"
               min={0}
               max={160}
               value={cornerRadius}
@@ -446,12 +445,12 @@ export function ImageGeometryTool({
                 checked={transparentBg}
                 onChange={(e) => setTransparentBg(e.target.checked)}
               />
-              <span>{tx('Transparent corners')}</span>
+              <span>Transparent corners</span>
             </label>
             {!transparentBg && (
               <input
                 type="color"
-                aria-label={tx('Corner background color')}
+                aria-label="Corner background color"
                 value={bgColor}
                 onChange={(e) => setBgColor(e.target.value)}
                 className="w-8 h-7 border border-[var(--line)] rounded cursor-pointer"
@@ -461,16 +460,16 @@ export function ImageGeometryTool({
         )}
 
         <label className="inline-flex items-center gap-1.5 text-xs font-medium">
-          <span>{tx('Format:')}</span>
+          <span>Format:</span>
           <select
-            aria-label={tx('Export format')}
+            aria-label="Export format"
             value={outFormat}
             onChange={(e) => setOutFormat(e.target.value as typeof outFormat)}
             className="jk-select py-1 text-xs"
           >
-            <option value="png">{tx('PNG')}</option>
-            <option value="webp">{tx('WebP')}</option>
-            <option value="jpg">{tx('JPG')}</option>
+            <option value="png">PNG</option>
+            <option value="webp">WebP</option>
+            <option value="jpg">JPG</option>
           </select>
         </label>
 
@@ -484,7 +483,7 @@ export function ImageGeometryTool({
             style={{ borderRadius: 'var(--radius-sm)' }}
           >
             <Download className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>{tx('Download (')}{rendered.width}×{rendered.height})</span>
+            <span>Download ({rendered.width}×{rendered.height})</span>
           </button>
         )}
       </div>
@@ -497,11 +496,11 @@ export function ImageGeometryTool({
 
       <div data-testid="geometry-preview" className="jk-surface p-4 space-y-2">
         <div className="flex items-center justify-between text-xs font-medium">
-          <span>{tx('Live transform preview')}</span>
+          <span>Live transform preview</span>
           <span>
             {rendered
               ? `${rendered.width}×${rendered.height} · ${formatBytes(rendered.bytes.length)}`
-              : tx('Waiting for image')}
+              : 'Waiting for image'}
           </span>
         </div>
         <div
@@ -511,12 +510,12 @@ export function ImageGeometryTool({
           {rendered ? (
             <img
               src={rendered.previewUrl}
-              alt={tx('Transformed output preview')}
+              alt="Transformed output preview"
               className="max-h-80 max-w-full object-contain"
             />
           ) : (
             <span className="text-xs font-semibold text-[var(--ink-muted)]">
-              {tx('Upload an image or click Load Sample Image to preview & export')}
+              Upload an image or click Load Sample Image to preview & export
             </span>
           )}
         </div>

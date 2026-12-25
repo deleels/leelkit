@@ -8,7 +8,6 @@ import {
   type ImageExportFormat
 } from '../../engines/image-studio';
 import { FileDrop } from '../../components/shell/FileDrop';
-import { tx } from '../../i18n/ui';
 import { saveAndOffer } from '../../state/save-file';
 
 export interface LoadedImageState {
@@ -53,7 +52,7 @@ export function useImageInput(
         height: img.naturalHeight || img.height
       });
     } catch (err) {
-      setError(err instanceof Error ? err.message : tx('Unable to load image file.'));
+      setError(err instanceof Error ? err.message : 'Unable to load image file.');
     }
   }, []);
 
@@ -82,7 +81,7 @@ export function useImageInput(
           height: pngImg.naturalHeight || c.height
         });
       } catch (err) {
-        setError(err instanceof Error ? err.message : tx('Failed to generate sample image.'));
+        setError(err instanceof Error ? err.message : 'Failed to generate sample image.');
       }
     },
     [sampleVariant]
@@ -155,8 +154,8 @@ export function ImageUploadBar({
           }}
         />
         <button
-          aria-label={tx('Choose Image')}
-          title={tx('Choose Image')}
+          aria-label="Choose Image"
+          title="Choose Image"
           type="button"
           onClick={() => inputRef.current?.click()}
           className="inline-flex items-center gap-1.5 px-3 py-1.5 text-[0.8125rem] font-semibold bg-white text-[var(--ink)] jk-tactile-sm cursor-pointer"
@@ -174,20 +173,20 @@ export function ImageUploadBar({
         {extraActions}
         {format && onFormatChange && (
           <select
-            aria-label={tx('Export format')}
+            aria-label="Export format"
             value={format}
             onChange={(e) => onFormatChange(e.target.value as ImageExportFormat)}
             className="jk-select text-xs"
           >
-            <option value="image/png">{tx('PNG')}</option>
-            <option value="image/jpeg">{tx('JPG')}</option>
-            <option value="image/webp">{tx('WebP')}</option>
+            <option value="image/png">PNG</option>
+            <option value="image/jpeg">JPG</option>
+            <option value="image/webp">WebP</option>
           </select>
         )}
         {onDownload && (
           <button
-            aria-label={tx(downloadLabel)}
-            title={tx(downloadLabel)}
+            aria-label={downloadLabel}
+            title={downloadLabel}
             type="button"
             disabled={!hasImage}
             onClick={onDownload}
@@ -213,11 +212,11 @@ export function EmptyImageDropPrompt({
 }) {
   return (
     <FileDrop
-      title={tx('Drop an image here')}
-      chooseLabel={tx('Choose Image')}
+      title="Drop an image here"
+      chooseLabel="Choose Image"
       accept="image/*"
       onFiles={([file]) => onPickFile(file)}
-      samples={[{ label: tx(sampleLabel), onClick: onLoadSample }]}
+      samples={[{ label: sampleLabel, onClick: onLoadSample }]}
     />
   );
 }
