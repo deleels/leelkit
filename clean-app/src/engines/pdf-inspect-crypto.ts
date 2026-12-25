@@ -227,7 +227,7 @@ export async function createSamplePdf(
         bullets: [
           'Strip XMP & Info dictionary metadata in one click',
           'Extract and manage /EmbeddedFiles attachments',
-          'Works completely offline as a PWA & Chrome Extension'
+          'Works completely offline after the first visit'
         ],
         accent: [0.5, 0.85, 1]
       }
@@ -344,8 +344,8 @@ export async function createSamplePdf(
   });
   p2.drawText(
     variant === 'modified'
-      ? 'Updated benchmark figures confirm offline rendering stability across desktop and extension targets.'
-      : 'Benchmark figures confirm offline rendering stability across desktop and extension targets.',
+      ? 'Updated benchmark figures confirm offline rendering stability on laptops and phones.'
+      : 'Benchmark figures confirm offline rendering stability on laptops and phones.',
     { x: 48, y: 472, size: 12, font: helvetica, color: rgb(0.1, 0.1, 0.1) }
   );
   p2.drawText('Monospace Audit Token: JK-M93-LOCAL-VERIFIED', {

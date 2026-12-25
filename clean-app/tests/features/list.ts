@@ -1,6 +1,7 @@
 import { expect, type Page } from '@playwright/test';
 import { allowedIn, formFieldCount, hideTextInPng, imageKind, needsPassword, readImage, readPdf, readZip, saveWith, type SavedFile } from './files';
 import { blackOver, colourAt, cut, detail, drawImage, drawPdf, shareOf, worstDifference, type Colour } from './pixels';
+import { photo } from './photos';
 import { checkered, makePdf, type SamplePage } from './samples';
 
 export interface Feature {
@@ -608,7 +609,7 @@ export const FEATURES: Record<string, Feature> = {
   },
   'remove-metadata': {
     does: 'Removes the hidden details of an image',
-    proof: 'A place name hidden in the photo is not in the saved file, and the picture is the same size',
+    proof: 'Place names hidden in a PNG and in a phone photo are not in the saved files, and the phone photo is still upright',
     run: async (page) => {
       await loadImage(page);
       await expect(page.getByTestId('remove-metadata-report')).toContainText('Stripped chunks');
@@ -619,6 +620,11 @@ export const FEATURES: Record<string, Feature> = {
       const cleaned = await saveWith(page, 'Download Clean Image');
       expect(Buffer.from(cleaned.bytes).toString('latin1')).not.toContain('Private Street');
       expect(await readImage(page, cleaned)).toMatchObject({ width: 960, height: 600 });
+      await choose(page, photo(6), 'phone.jpg', 'image/jpeg');
+      await expect(page.getByTestId('remove-metadata-report')).toContainText('jpeg');
+      const shot = await saveWith(page, 'Download Clean Image');
+      expect(Buffer.from(shot.bytes).toString('latin1')).not.toContain('Secret');
+      expect(await readImage(page, shot)).toMatchObject({ kind: 'jpg', width: 160, height: 96 });
     }
   }
 };

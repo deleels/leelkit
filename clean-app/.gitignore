@@ -1,6 +1,5 @@
 node_modules
 dist-web
-dist-ext
 public/tex
 public/pdfjs
 *.zip

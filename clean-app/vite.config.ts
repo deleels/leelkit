@@ -6,7 +6,6 @@ import tailwindcss from '@tailwindcss/vite';
 import { defineConfig, type Plugin } from 'vite';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const buildTarget = process.env.BUILD_TARGET === 'ext' ? 'ext' : 'web';
 
 function normalizeBase(raw: string | undefined): string {
   const trimmed = (raw ?? '').trim().replace(/^\/+|\/+$/g, '');
@@ -20,10 +19,10 @@ function cleanOutDirPlugin(): Plugin {
     // Not for the dev server or unit tests, which would delete a finished build.
     apply: 'build',
     buildStart() {
-      const outDir = path.resolve(__dirname, buildTarget === 'ext' ? 'dist-ext' : 'dist-web');
+      const outDir = path.resolve(__dirname, 'dist-web');
       if (fs.existsSync(outDir)) {
         // Empty the folder instead of replacing it. Windows refuses to rename or delete a folder
-        // that another program has open, such as Chrome with the unpacked extension loaded.
+        // that another program has open.
         for (const entry of fs.readdirSync(outDir)) {
           fs.rmSync(path.join(outDir, entry), { recursive: true, force: true, maxRetries: 8, retryDelay: 50 });
         }
@@ -32,27 +31,9 @@ function cleanOutDirPlugin(): Plugin {
   };
 }
 
-function copyExtFilesPlugin(): Plugin {
-  return {
-    name: 'leelkit-copy-ext-files',
-    closeBundle() {
-      if (buildTarget !== 'ext') return;
-      const outDir = path.resolve(__dirname, 'dist-ext');
-      const extDir = path.resolve(__dirname, 'ext');
-      fs.mkdirSync(outDir, { recursive: true });
-      fs.copyFileSync(path.join(extDir, 'manifest.json'), path.join(outDir, 'manifest.json'));
-      fs.copyFileSync(path.join(extDir, 'background.js'), path.join(outDir, 'background.js'));
-      fs.rmSync(path.join(outDir, 'og.png'), { force: true });
-    }
-  };
-}
-
 export default defineConfig({
-  base: buildTarget === 'ext' ? './' : webBase,
-  plugins: [cleanOutDirPlugin(), react(), tailwindcss(), copyExtFilesPlugin()],
-  define: {
-    __BUILD_TARGET__: JSON.stringify(buildTarget)
-  },
+  base: webBase,
+  plugins: [cleanOutDirPlugin(), react(), tailwindcss()],
   resolve: {
     alias: [
       { find: /^three\/webgpu$/, replacement: 'three/src/Three.WebGPU.js' },
@@ -67,7 +48,7 @@ export default defineConfig({
     watch: { ignored: ['**/public/pdfjs/**', '**/dist-*/**', '**/.phone/**', '**/test-results/**', '**/playwright-report/**'] }
   },
   build: {
-    outDir: buildTarget === 'ext' ? 'dist-ext' : 'dist-web',
+    outDir: 'dist-web',
     emptyOutDir: false,
     target: 'es2022'
   }
