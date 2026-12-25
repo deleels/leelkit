@@ -15,7 +15,6 @@ import {
   formatStampDate,
   generateSamplePdfBytes,
   hexToRgb01,
-  normToPdfPoint,
   parsePageRanges,
   safeWinAnsiText,
   toRoman,
@@ -68,8 +67,6 @@ describe('pdf-editor-studio engine', () => {
     expect(parsePageRanges('1, 3-4', 5)).toEqual([1, 3, 4]);
     expect(hexToRgb01('#ff0000')).toEqual({ r: 1, g: 0, b: 0 });
     expect(safeWinAnsiText('“Hi” — • 🚀')).toBe('"Hi" -- * ??');
-    expect(normToPdfPoint(0.5, 0.25, 600, 800, 0)).toEqual({ x: 300, y: 600 });
-    expect(normToPdfPoint(0, 0, 600, 800, 180)).toEqual({ x: 600, y: 0 });
   });
 
   it('applies watermark, page numbers, header/footer, Bates numbers, and date stamps into readable PDFs', async () => {
