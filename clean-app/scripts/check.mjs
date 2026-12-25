@@ -1,21 +1,10 @@
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
-import net from 'node:net';
+import { freePort } from './free-port.mjs';
 import { writeProofPage } from './proof-page.mjs';
 import { appDir, stampFile, treeHash } from './tree-hash.mjs';
 
 const failed = [];
-
-function freePort() {
-  return new Promise((resolve, reject) => {
-    const server = net.createServer();
-    server.on('error', reject);
-    server.listen(0, '127.0.0.1', () => {
-      const { port } = server.address();
-      server.close(() => resolve(String(port)));
-    });
-  });
-}
 
 const env = { ...process.env, LEELKIT_PORT: process.env.LEELKIT_PORT ?? await freePort() };
 
@@ -40,9 +29,8 @@ function run(script) {
 
 const before = treeHash();
 const staged = await run('stage:pdfjs');
-const [web, ext] = await Promise.all([
+const [web] = await Promise.all([
   staged && run('bundle:web'),
-  staged && run('bundle:ext'),
   run('check:types'),
   run('check:rules'),
   run('check:lint'),
@@ -50,8 +38,8 @@ const [web, ext] = await Promise.all([
   run('check:i18n')
 ]);
 await run('test:unit');
-if (web && ext) await run('test:e2e');
-else console.log('SKIP test:e2e, because a build failed');
+if (web) await run('test:e2e');
+else console.log('SKIP test:e2e, because the build failed');
 
 const page = writeProofPage();
 if (page) console.log(`Pictures of every tool: ${page}`);

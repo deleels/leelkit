@@ -1,8 +1,10 @@
 import DOMPurify from 'dompurify';
 import { zipSync, zlibSync } from 'fflate';
-import { PDFDocument, StandardFonts, rgb } from 'pdf-lib';
+import { PDFDocument, StandardFonts, concatTransformationMatrix, popGraphicsState, pushGraphicsState, rgb } from 'pdf-lib';
 import * as pdfjsLib from 'pdfjs-dist';
 import { resolveAssetUrl } from '../utils/assets';
+import { makePngChunk } from './png-chunk';
+import { jpegOrientation, uprightMatrix, type Orientation } from './photo-orientation';
 
 export function configurePdfJsWorker(): void {
   pdfjsLib.GlobalWorkerOptions.workerSrc = resolveAssetUrl('/pdfjs/pdf.worker.min.mjs');
@@ -431,6 +433,7 @@ export async function extractPdfEmbeddedImages(
           });
         }
       }
+      page.cleanup();
     }
 
     return { totalPages: pdfDoc.numPages, images, usedFallbackCount };
@@ -812,9 +815,11 @@ export async function convertImagesToPdf(
 
   for (const img of images) {
     let embedded;
+    let orientation: Orientation = 1;
     if (isJpgMagic(img.bytes) || /jpe?g/i.test(img.mime)) {
       try {
         embedded = await pdfDoc.embedJpg(img.bytes);
+        orientation = jpegOrientation(img.bytes);
       } catch {
         const pngFallback = await transcodeImageToPngBytes(img.bytes, img.mime);
         embedded = await pdfDoc.embedPng(pngFallback);
@@ -831,8 +836,7 @@ export async function convertImagesToPdf(
       embedded = await pdfDoc.embedPng(pngBytes);
     }
 
-    const imgW = embedded.width;
-    const imgH = embedded.height;
+    const [imgW, imgH] = orientation > 4 ? [embedded.height, embedded.width] : [embedded.width, embedded.height];
 
     let pageW: number;
     let pageH: number;
@@ -859,33 +863,13 @@ export async function convertImagesToPdf(
     const x = (pageW - drawW) / 2;
     const y = (pageH - drawH) / 2;
 
-    page.drawImage(embedded, { x, y, width: drawW, height: drawH });
+    page.pushOperators(pushGraphicsState(), concatTransformationMatrix(...uprightMatrix(orientation, x, y, drawW, drawH)));
+    page.drawImage(embedded, { x: 0, y: 0, width: 1, height: 1 });
+    page.pushOperators(popGraphicsState());
   }
 
   const pdfBytes = await pdfDoc.save();
   return { pdfBytes, pageCount: pdfDoc.getPageCount() };
-}
-
-function crc32(buf: Uint8Array): number {
-  let c = 0xffffffff;
-  for (let i = 0; i < buf.length; i++) {
-    c ^= buf[i];
-    for (let k = 0; k < 8; k++) {
-      c = (c >>> 1) ^ (c & 1 ? 0xedb88320 : 0);
-    }
-  }
-  return (c ^ 0xffffffff) >>> 0;
-}
-
-function makePngChunk(type: string, data: Uint8Array): Uint8Array {
-  const out = new Uint8Array(12 + data.length);
-  const view = new DataView(out.buffer);
-  view.setUint32(0, data.length, false);
-  for (let i = 0; i < 4; i++) out[4 + i] = type.charCodeAt(i);
-  out.set(data, 8);
-  const crc = crc32(out.subarray(4, 8 + data.length));
-  view.setUint32(8 + data.length, crc, false);
-  return out;
 }
 
 export function createSolidSamplePngBytes(width = 64, height = 64, rgbColor: [number, number, number] = [255, 216, 77]): Uint8Array {

@@ -89,7 +89,7 @@ const browser = await chromium.launch({ channel: 'chrome' });
 const page = await browser.newPage({ viewport: { width: 1200, height: 630 } });
 const png = {};
 for (const size of [16, 32, 48, 96, 128, 512]) png[size] = Buffer.from(await page.evaluate(logoInPage, { size, bold: size <= 96, P: season }), 'base64');
-for (const size of [16, 32, 48, 128]) writeFileSync(`${root}public/icons/${size}.png`, png[size]);
+for (const size of [48, 128]) writeFileSync(`${root}public/icons/${size}.png`, png[size]);
 writeFileSync(`${root}src/assets/art/logo.png`, png[96]);
 writeFileSync(`${root}public/logo.png`, png[512]);
 

@@ -3,7 +3,7 @@ import path from 'node:path';
 import { commentGroups, parseSource, walk } from './comments.mjs';
 
 const rootDir = path.resolve(import.meta.dirname, '..');
-const FOLDERS = ['src', 'scripts', 'ext', 'native', 'tests', 'studio'];
+const FOLDERS = ['src', 'scripts', 'native', 'tests', 'studio'];
 
 const MAY_IMPORT = {
   types: ['types'],
@@ -58,7 +58,7 @@ function checkImports(file, ast) {
     if (node.type === 'ImportExpression' && node.source.type === 'StringLiteral') imports.push(node.source);
   });
   for (const { value, loc } of imports) {
-    if (file.startsWith('tests/e2e/') && !file.endsWith('/guard.ts') && !file.endsWith('/extension.spec.ts') && value === '@playwright/test') {
+    if (file.startsWith('tests/e2e/') && !file.endsWith('/guard.ts') && value === '@playwright/test') {
       report(file, loc.start.line, "Import test and expect from './guard'. It fails a test when the page logs an error or contacts another server.");
     }
     if (!file.startsWith('src/')) continue;
@@ -124,18 +124,18 @@ for (const file of sources) {
   checkComments(file, ast, source);
   checkImports(file, ast);
   if (/^src\/(tools|components)\/.*\.tsx$/.test(file)) checkTranslated(file, ast);
-  if (file.startsWith('src/') || file.startsWith('ext/') || file === 'scripts/prerender-shells.mjs') checkCode(file, ast);
+  if (file.startsWith('src/') || file === 'scripts/prerender-shells.mjs') checkCode(file, ast);
 }
 for (const file of Object.keys(approved)) if (!sources.includes(file)) report('specs/approved-comments.json', 1, `${file} no longer exists. Delete its entry.`);
 
-const texts = [...list('src/i18n').filter((file) => file.endsWith('.json')), 'ext/manifest.json', 'public/manifest.webmanifest', 'index.html'];
+const texts = [...list('src/i18n').filter((file) => file.endsWith('.json')), 'public/manifest.webmanifest', 'index.html'];
 for (const file of texts) {
   fs.readFileSync(path.join(rootDir, file), 'utf8').split('\n').forEach((text, index) => checkText(file, index + 1, text.replace(/\\u([0-9a-f]{4})/gi, (_, code) => String.fromCharCode(parseInt(code, 16)))));
 }
 
-for (const file of ['index.html', 'ext/manifest.json']) {
-  const rule = /connect-src ([^;"]*)/.exec(fs.readFileSync(path.join(rootDir, file), 'utf8'))?.[1].trim();
-  if (rule !== "'self' data: blob:") report(file, 1, `connect-src must be exactly 'self' data: blob:. It makes the browser block every connection to another server. It is now: ${rule}`);
+const rule = /connect-src ([^;"]*)/.exec(fs.readFileSync(path.join(rootDir, 'index.html'), 'utf8'))?.[1].trim();
+if (rule !== "'self' data: blob:") {
+  report('index.html', 1, `connect-src must be exactly 'self' data: blob:. It makes the browser block every connection to another server. It is now: ${rule}`);
 }
 
 if (problems.length > 0) {

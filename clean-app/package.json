@@ -7,11 +7,8 @@
   "scripts": {
     "dev": "vite",
     "stage:pdfjs": "node scripts/stage-pdfjs-assets.mjs",
-    "bundle:web": "node scripts/vite-build.mjs web && node scripts/prerender-shells.mjs",
-    "bundle:ext": "node scripts/vite-build.mjs ext",
+    "bundle:web": "vite build && node scripts/prerender-shells.mjs",
     "build:web": "npm run stage:pdfjs && npm run bundle:web",
-    "build:ext": "npm run stage:pdfjs && npm run bundle:ext",
-    "package:ext": "npm run build:ext && node scripts/build-ext-zip.mjs",
     "phone": "node scripts/phone/serve.mjs",
     "phone:report": "node scripts/phone/report.mjs",
     "check": "node scripts/check.mjs",
@@ -22,7 +19,7 @@
     "check:catalog": "node scripts/check-catalog.mjs",
     "check:i18n": "node scripts/check-i18n.mjs",
     "test:unit": "vitest run",
-    "test:valley": "playwright test -c playwright.valley.config.ts",
+    "test:valley": "node scripts/test-valley.mjs",
     "test:e2e": "playwright test"
   },
   "dependencies": {
@@ -46,8 +43,10 @@
   },
   "devDependencies": {
     "@babel/parser": "7.29.17",
+    "@napi-rs/canvas": "0.1.100",
     "@playwright/test": "1.56.1",
     "@tailwindcss/vite": "4.3.5",
+    "@types/node": "26.6.11",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
     "@vitejs/plugin-react": "4.7.0",
