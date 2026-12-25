@@ -9,6 +9,7 @@ import {
 import * as pdfjsLib from 'pdfjs-dist';
 import type { PDFDocumentProxy } from 'pdfjs-dist';
 import { resolveAssetUrl } from '../utils/assets';
+import { copyPageAlone, removeStrayObjects } from './page-copy';
 import { findTextOnPage } from './text-positions';
 
 export interface PdfJsDocumentConfig {
@@ -36,7 +37,7 @@ export function configurePdfJsWorker(): void {
   }
 }
 
-export async function loadPdfJsDocument(pdfBytes: Uint8Array): Promise<PDFDocumentProxy> {
+export async function loadPdfJsDocument(pdfBytes: Uint8Array, withOutlines = false): Promise<PDFDocumentProxy> {
   configurePdfJsWorker();
   const cfg = getPdfJsConfig();
   const params = {
@@ -44,7 +45,8 @@ export async function loadPdfJsDocument(pdfBytes: Uint8Array): Promise<PDFDocume
     cMapUrl: cfg.cMapUrl,
     cMapPacked: cfg.cMapPacked,
     standardFontDataUrl: cfg.standardFontDataUrl,
-    wasmUrl: cfg.wasmUrl
+    wasmUrl: cfg.wasmUrl,
+    ...(withOutlines ? { disableFontFace: true } : {})
   } as Parameters<typeof pdfjsLib.getDocument>[0] & { wasmUrl: string };
   return await pdfjsLib.getDocument(params).promise;
 }
@@ -288,7 +290,7 @@ export async function findTextRedactionMatches(
   if (!query.trim()) return [];
   const color = opts.color ?? 'black';
   const padding = 2;
-  const pdfDoc = await loadPdfJsDocument(pdfBytes);
+  const pdfDoc = await loadPdfJsDocument(pdfBytes, true);
   const rects: RedactionRect[] = [];
 
   try {
@@ -407,8 +409,7 @@ export async function exportSecureRedactedPdf(
       const shouldRasterize = Boolean(opts.rasterizeAllPages || pageRects.length > 0);
 
       if (!shouldRasterize) {
-        const [copied] = await outDoc.copyPages(srcDoc, [pageIndex]);
-        outDoc.addPage(copied);
+        await copyPageAlone(outDoc, srcDoc, pageIndex);
         continue;
       }
 
@@ -474,6 +475,7 @@ export async function exportSecureRedactedPdf(
     }
   }
 
+  await removeStrayObjects(outDoc);
   return await outDoc.save();
 }
 
