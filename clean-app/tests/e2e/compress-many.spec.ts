@@ -88,7 +88,7 @@ test('the cover shows the first page as a reader does, also when it is turned or
   const turned = await cover('turned.pdf');
   expect(turned.width / turned.height).toBeCloseTo(1.5, 1);
   const part = turned.getContext('2d').getImageData(turned.width - 5, turned.height >> 1, 1, 1).data;
-  expect([...part.slice(0, 3)]).toEqual([255, 0, 0]);
+  expect(Array.from(part.slice(0, 3))).toEqual([255, 0, 0]);
   expect(shareOf(turned, [255, 0, 0])).toBeCloseTo(1 / 3, 1);
   const cropped = await cover('cropped.pdf');
   expect(cropped.width / cropped.height).toBeCloseTo(2, 1);
