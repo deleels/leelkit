@@ -87,7 +87,7 @@ beforeAll(async () => {
 
 afterAll(() => [template, ...copies].forEach((folder) => fs.rmSync(folder, { recursive: true, force: true })));
 
-describe.concurrent('an agent may stop only when the 3D home page has passed its own tests', { timeout: 60_000 }, () => {
+describe('an agent may stop only when the 3D home page has passed its own tests', { timeout: 60_000 }, () => {
   it('refuses a changed valley, accepts it after the whole suite, and refuses again after one more byte', async ({ expect }) => {
     const { write, git, stop, runValley, passCheck } = copy();
     write('src/valley/scene.js', 'export const scene = 2;\n');
