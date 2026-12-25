@@ -39,7 +39,8 @@ test('turns, deletes and copies the right pages when some are already turned', a
   await open(page, source);
   await pick(page, '1-2, 5');
   await button(page, 'Rotate selected pages left').click();
-  await button(page, 'Rotate selected pages 180°').click();
+  await button(page, 'Rotate selected pages left').click();
+  await button(page, 'Rotate selected pages left').click();
   await pick(page, '3');
   await button(page, 'Delete selected pages').click();
   await pick(page, '2, 4');
@@ -92,7 +93,7 @@ test('changes many pages of a long file on a phone with a few taps', async ({ pa
   await button(page, 'Delete selected pages').click();
   await button(page, 'Select all').click();
   await button(page, 'Rotate selected pages right').click();
-  await pick(page, 'first-3');
+  await pick(page, 'first - 3');
   await page.getByLabel('Where the copies go').selectOption('end');
   await button(page, 'Duplicate selected pages').click();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(PHONE.width);
@@ -110,8 +111,82 @@ test('says which typed pages do not exist and never deletes every page', async (
   await pick(page, 'all');
   await expect(button(page, 'Delete selected pages')).toBeDisabled();
   await button(page, 'Clear').click();
+  await pick(page, '2-99');
+  await expect(page.getByText('2 of 3 selected. This file has 3 pages.')).toBeVisible();
+  await pick(page, 'last');
+  await expect(page.getByText('1 of 3 selected.')).toBeVisible();
+  await expect(page.getByLabel('Where the copies go')).toHaveCount(0);
+  await button(page, 'Select all').click();
+  await expect(page.getByLabel('Where the copies go')).toBeVisible();
+  await expect(button(page, 'Select all')).toHaveCount(0);
+  await button(page, 'Clear').click();
   await page.getByRole('checkbox', { name: 'Select card 3' }).check();
   await expect(page.getByRole('textbox', { name: 'Pages' })).toHaveValue('3');
   await button(page, 'Move card 3 left').click();
   await expect(page.getByRole('textbox', { name: 'Pages' })).toHaveValue('2');
+});
+
+const longFile = () => makePdf(Array.from({ length: 120 }, (_, n) => ({ text: `Sheet ${n + 1}.` })));
+
+test('locks the pages while a file is being saved, so the file is what the screen shows', async ({ page }) => {
+  await open(page, await longFile());
+  const box = (await button(page, 'Delete card 2').boundingBox())!;
+  await button(page, 'Export Organized PDF (120)').evaluate((el: HTMLButtonElement) => el.click());
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+  const { pages } = await readPdf(await saveWith(page, 'Download Output'));
+  expect(pages).toHaveLength(120);
+  await expect(button(page, 'Export Organized PDF (120)')).toBeEnabled();
+  await button(page, 'Delete card 2').click();
+  await expect(page.getByTestId('pdf-result-summary')).toHaveCount(0);
+});
+
+test('drops a finished file when another one was opened during the save', async ({ page }) => {
+  await open(page, await longFile());
+  await page.evaluate(() => {
+    (window as unknown as { seen: string[] }).seen = [];
+    new MutationObserver(() => {
+      const [result, source] = ['pdf-result-summary', 'pdf-source-meta'].map((id) => document.querySelector(`[data-testid=${id}]`)?.textContent ?? '');
+      if (result && source.includes('other.pdf')) (window as unknown as { seen: string[] }).seen.push(result);
+    }).observe(document.body, { childList: true, subtree: true, characterData: true });
+  });
+  const other = Buffer.from(await makePdf([{ text: 'Other' }])).toString('base64');
+  await page.evaluate(async (base64) => {
+    const input = document.querySelector<HTMLInputElement>('main input[type=file]')!;
+    const files = new DataTransfer();
+    files.items.add(new File([Uint8Array.from(atob(base64), (c) => c.charCodeAt(0))], 'other.pdf', { type: 'application/pdf' }));
+    [...document.querySelectorAll('button')].find((b) => b.textContent?.startsWith('Export Organized'))!.click();
+    input.files = files.files;
+    input.dispatchEvent(new Event('change', { bubbles: true }));
+  }, other);
+  await expect(page.getByTestId('pdf-source-meta')).toContainText('other.pdf');
+  await expect(button(page, 'Export Organized PDF (1)')).toBeEnabled();
+  await expect(page.getByTestId('pdf-result-summary')).toHaveCount(0);
+  expect(await page.evaluate(() => (window as unknown as { seen: string[] }).seen)).toEqual([]);
+});
+
+test('keeps the keyboard focus on a button after pages are deleted', async ({ page }) => {
+  await open(page, await makePdf([{ text: 'One' }, { text: 'Two' }, { text: 'Three' }, { text: 'Four' }]));
+  await pick(page, '1');
+  await button(page, 'Delete selected pages').focus();
+  await page.keyboard.press('Enter');
+  await expect(button(page, 'Select all')).toBeFocused();
+  await button(page, 'Delete card 3').focus();
+  await page.keyboard.press('Enter');
+  await expect(button(page, 'Delete card 2')).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(button(page, 'Select all')).toBeFocused();
+});
+
+test('shows the pages of a very long list when you scroll to them', async ({ page }) => {
+  await page.setViewportSize(PHONE);
+  await open(page, await longFile());
+  await button(page, 'Select all').click();
+  await page.getByRole('spinbutton', { name: 'Copies' }).fill('9');
+  await button(page, 'Duplicate selected pages').click();
+  const cards = page.getByTestId('pdf-organizer-grid').locator('> div');
+  await expect(cards).toHaveCount(1200);
+  await expect(button(page, 'Delete card 1200')).toHaveCount(0);
+  await cards.last().scrollIntoViewIfNeeded();
+  await button(page, 'Delete card 1200').click();
+  await expect(cards).toHaveCount(1199);
 });

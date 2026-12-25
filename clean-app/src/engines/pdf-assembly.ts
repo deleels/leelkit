@@ -82,8 +82,8 @@ export function parsePageRange(
   expr: string,
   totalPages: number,
   options: { unique?: boolean } = {}
-): { indices: number[]; invalidTokens: string[] } {
-  const clean = expr.trim();
+): { indices: number[]; invalidTokens: string[]; pastEnd?: boolean } {
+  const clean = expr.trim().replace(/(?<=\w)\s*-\s*(?=\w)/g, '-');
   if (!clean || totalPages <= 0) {
     return { indices: [], invalidTokens: [] };
   }
@@ -91,6 +91,12 @@ export function parsePageRange(
   const indices: number[] = [];
   const seen = new Set<number>();
   const invalidTokens: string[] = [];
+  let pastEnd = false;
+  const pageNamed = (text: string) => {
+    if (/^first$/i.test(text)) return 1;
+    if (/^(last|end)$/i.test(text)) return totalPages;
+    return /^\d+$/.test(text) ? Number(text) : NaN;
+  };
 
   const pushIdx = (idx: number) => {
     if (idx < 0 || idx >= totalPages) return;
@@ -106,39 +112,18 @@ export function parsePageRange(
       for (let i = 0; i < totalPages; i++) pushIdx(i);
       continue;
     }
-    const rangeMatch = token.match(/^(\d+|first)-(\d+|last|end)$/i);
-    if (rangeMatch) {
-      const startNum = /^first$/i.test(rangeMatch[1]) ? 1 : Number(rangeMatch[1]);
-      const endNum = /^(last|end)$/i.test(rangeMatch[2]) ? totalPages : Number(rangeMatch[2]);
-      const outside = startNum > totalPages && endNum > totalPages;
-      if (!Number.isInteger(startNum) || !Number.isInteger(endNum) || startNum < 1 || endNum < 1 || outside) {
-        invalidTokens.push(token);
-        continue;
-      }
-      const clampedStart = Math.max(1, Math.min(totalPages, startNum));
-      const clampedEnd = Math.max(1, Math.min(totalPages, endNum));
-      if (clampedStart <= clampedEnd) {
-        for (let p = clampedStart; p <= clampedEnd; p++) pushIdx(p - 1);
-      } else {
-        for (let p = clampedStart; p >= clampedEnd; p--) pushIdx(p - 1);
-      }
+    const [start, end = start] = token.split('-').map(pageNamed);
+    if (!/^[^-]+(-[^-]+)?$/.test(token) || !(start >= 1 && end >= 1) || Math.min(start, end) > totalPages) {
+      invalidTokens.push(token);
       continue;
     }
-
-    if (/^\d+$/.test(token)) {
-      const p = Number(token);
-      if (p >= 1 && p <= totalPages) {
-        pushIdx(p - 1);
-      } else {
-        invalidTokens.push(token);
-      }
-      continue;
-    }
-
-    invalidTokens.push(token);
+    if (Math.max(start, end) > totalPages) pastEnd = true;
+    const [from, to] = [Math.min(totalPages, start), Math.min(totalPages, end)];
+    const step = from <= to ? 1 : -1;
+    for (let p = from; p !== to + step; p += step) pushIdx(p - 1);
   }
 
-  return { indices, invalidTokens };
+  return { indices, invalidTokens, ...(pastEnd && { pastEnd }) };
 }
 
 export function writePageRange(indices: number[]): string {
@@ -453,7 +438,7 @@ async function copyInRounds(out: PDFDocument, src: PDFDocument, order: Array<num
   const used = new Map<number, number>();
   order.forEach((index, place) => {
     if (index === null) return;
-    const round = used.get(index) ?? 0;
+    const round = src.getPage(index).node.Annots()?.size() ? used.get(index) ?? 0 : 0;
     used.set(index, round + 1);
     rounds[round] ??= { indices: [], places: [] };
     rounds[round].indices.push(index);
@@ -489,10 +474,11 @@ export async function organizePdfPages(
   markHiddenLayers(src);
   const out = await PDFDocument.create();
   const pages = await copyInRounds(out, src, kept.map(({ sourceIndex }) => sourceIndex));
-  kept.forEach(({ rotateDelta = 0 }, i) => {
-    const page = pages[i] ? out.addPage(pages[i]) : out.addPage([firstSize.width, firstSize.height]);
+  for (let i = kept.length - 1; i >= 0; i--) {
+    const page = out.insertPage(0, pages[i] ?? [firstSize.width, firstSize.height]);
+    const { rotateDelta = 0 } = kept[i];
     if (rotateDelta) page.setRotation(turnedBy(page.getRotation().angle, rotateDelta));
-  });
+  }
   return saveOnlyThesePages(out, [src]);
 }
 

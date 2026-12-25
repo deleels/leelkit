@@ -178,13 +178,19 @@ it('keeps field names, bookmarks, links and the title when pages are only turned
   expect(target(notes.lookup(notes.size() - 1, PDFDict))).toBe(saved.getPage(0).ref);
 });
 
-it('stores a font once for all pages, and the copy of a form keeps its own answers', async () => {
+it('stores a font and the content of copied pages once, and the copy of a form keeps its own answers', async () => {
   const doc = await PDFDocument.create();
   const font = await doc.embedFont(StandardFonts.Helvetica);
   for (let n = 0; n < 20; n++) doc.addPage([300, 300]).drawText(`Page ${n}`, { font });
   const saved = await PDFDocument.load(await organizePdfPages(await doc.save(), Array.from({ length: 19 }, (_, n) => ({ sourceIndex: n + 1 }))));
   const fonts = saved.context.enumerateIndirectObjects().filter(([, object]) => object instanceof PDFDict && object.get(PDFName.of('Type')) === PDFName.of('Font'));
   expect(fonts).toHaveLength(1);
+
+  const [once, often] = await Promise.all([1, 20].map(async (times) => organizePdfPages(await doc.save(), Array.from({ length: times }, () => ({ sourceIndex: 0 })))));
+  const contents = (await PDFDocument.load(often)).getPages().map((page) => String(page.node.get(PDFName.of('Contents'))));
+  expect(contents).toHaveLength(20);
+  expect(new Set(contents).size).toBe(1);
+  expect(often.length).toBeLessThan(once.length * 3);
 
   const copied = await PDFDocument.load(await organizePdfPages(await filledForm(), [{ sourceIndex: 1 }, { sourceIndex: 1 }]));
   expect(copied.getForm().getFields().map((field) => field.getName())).toEqual(['person.name', 'agreed', 'person_2.name', 'agreed_2']);

@@ -43,20 +43,30 @@ function contentOf(stream: PDFRawStream): Uint8Array | null {
   return undoPngPredictor(whole, step, across)?.subarray(0, content.length - rows) ?? null;
 }
 
-function namesIn(streams: PDFObject[]): Set<PDFName> | null {
+const namesOfStream = new WeakMap<PDFRawStream, PDFName[] | null>();
+
+function readNames(stream: PDFRawStream): PDFName[] | null {
   const text: string[] = [];
+  try {
+    const bytes = contentOf(stream);
+    if (!bytes) return null;
+    for (let at = 0; at < bytes.length; at += 8192) text.push(String.fromCharCode(...bytes.subarray(at, at + 8192)));
+  } catch {
+    return null;
+  }
+  return [...text.join('').replaceAll('\0', ' ').matchAll(/\/([^\t\n\f\r /<>[\](){}%]*)/g)].map(([, found]) => name(found));
+}
+
+function namesIn(streams: PDFObject[]): Set<PDFName> | null {
+  const all = new Set<PDFName>();
   for (const stream of streams) {
     if (!(stream instanceof PDFRawStream)) return null;
-    try {
-      text.push('\n');
-      const bytes = contentOf(stream);
-      if (!bytes) return null;
-      for (let at = 0; at < bytes.length; at += 8192) text.push(String.fromCharCode(...bytes.subarray(at, at + 8192)));
-    } catch {
-      return null;
-    }
+    if (!namesOfStream.has(stream)) namesOfStream.set(stream, readNames(stream));
+    const names = namesOfStream.get(stream);
+    if (!names) return null;
+    for (const each of names) all.add(each);
   }
-  return new Set([...text.join('').replaceAll('\0', ' ').matchAll(/\/([^\t\n\f\r /<>[\](){}%]*)/g)].map(([, found]) => name(found)));
+  return all;
 }
 
 function innerStreams(context: PDFContext, value: PDFDict | undefined): PDFObject[] {

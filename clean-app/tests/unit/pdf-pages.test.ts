@@ -68,6 +68,11 @@ describe('pdf-assembly engine', () => {
       invalidTokens: []
     });
     expect(parsePageRange('1, 99, bad', 4).invalidTokens).toEqual(['99', 'bad']);
+    expect(parsePageRange('3 - 5, 1 -2', 8)).toEqual({ indices: [2, 3, 4, 0, 1], invalidTokens: [] });
+    expect(parsePageRange('last', 8)).toEqual({ indices: [7], invalidTokens: [] });
+    expect(parsePageRange('first, last-7', 8)).toEqual({ indices: [0, 7, 6], invalidTokens: [] });
+    expect(parsePageRange('7-99', 8)).toEqual({ indices: [6, 7], invalidTokens: [], pastEnd: true });
+    expect(parsePageRange('7-99, 12, 0-3, 1-2-3, -4, 5-', 8)).toEqual({ indices: [6, 7], invalidTokens: ['12', '0-3', '1-2-3', '-4', '5-'], pastEnd: true });
     expect(writePageRange([7, 0, 2, 3, 4])).toBe('1, 3-5, 8');
     expect(writePageRange([])).toBe('');
   });
