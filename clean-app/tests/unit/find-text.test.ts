@@ -2,6 +2,8 @@
 import path from 'node:path';
 import { beforeAll, expect, it, vi } from 'vitest';
 import { PDFDocument, PDFName, PDFString, StandardFonts } from 'pdf-lib';
+import { getDocument } from 'pdfjs-dist';
+import { extractPdfEmbeddedImages } from '../../src/engines/pdf-convert';
 import { findTextRedactionMatches } from '../../src/engines/pdf-editor-studio';
 import { drawPdf, pixelsOf } from '../features/pixels';
 
@@ -216,4 +218,17 @@ it('covers words that only a stamp shows, and words that only shine through a gr
 
 it('does not mark a word that lies outside the page', async () => {
   expect(await findTextRedactionMatches(await pdfWith('BT /F1 20 Tf 40 700 Td (Smith) Tj ET'), 'Smith')).toEqual([]);
+});
+
+it('lets go of the pictures of each page before it opens the next one', async () => {
+  const doc = await PDFDocument.create();
+  for (let n = 0; n < 3; n++) doc.addPage([300, 300]).drawText('Smith', { x: 40, y: 200 });
+  const bytes = await doc.save();
+  const proxy = Object.getPrototypeOf(await (await getDocument({ data: bytes.slice(), verbosity: 0 }).promise).getPage(1));
+  const letGo = vi.spyOn(proxy, 'cleanup');
+  expect(await findTextRedactionMatches(bytes, 'Smith')).toHaveLength(3);
+  expect(letGo.mock.results.filter(({ value }) => value === true).length).toBeGreaterThanOrEqual(3);
+  letGo.mockClear();
+  await extractPdfEmbeddedImages(bytes, 'a', { fallbackToPageSnapshot: false });
+  expect(letGo.mock.results.filter(({ value }) => value === true).length).toBeGreaterThanOrEqual(3);
 });

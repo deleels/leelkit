@@ -298,6 +298,7 @@ export async function findTextRedactionMatches(
       const page = await pdfDoc.getPage(pageNum);
       const viewport = page.getViewport({ scale: 1 });
       const matches = await findOnPage(page, query, Boolean(opts.caseSensitive));
+      page.cleanup();
       for (const { text, corners } of matches) {
         const points = corners.map(({ x, y }) => viewport.convertToViewportPoint(x, y));
         const left = clamp((Math.min(...points.map(([x]) => x)) - padding) / viewport.width, 0, 1);
