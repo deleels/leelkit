@@ -15,7 +15,7 @@ export default defineConfig({
   reporter: 'list',
   use: {
     baseURL: url,
-    trace: 'on-first-retry',
+    trace: 'retain-on-failure',
     launchOptions: {
       args: ['--no-proxy-server']
     }

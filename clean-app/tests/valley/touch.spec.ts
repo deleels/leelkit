@@ -220,7 +220,7 @@ for (const size of [{ width: 1600, height: 1000 }, { width: 412, height: 860 }])
   expect(new Set(feet).size).toBe(1);
 });
 
-test('pressing the egret again and again does not start its flight over', async ({ page }) => {
+test('pressing the egret again and again does not start its flight over @alone', async ({ page }) => {
   await page.setViewportSize({ width: 1600, height: 1000 });
   await open(page);
   const { egret } = await places(page);
