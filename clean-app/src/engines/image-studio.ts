@@ -1,4 +1,6 @@
 import exifr from 'exifr';
+import { exifWithOnly, isExifSegment, jpegOrientation, jpegParts, jpegSegmentWithOnly, orientationInExif } from './photo-orientation';
+import { makePngChunk } from './png-chunk';
 
 export type ImageExportFormat = 'image/png' | 'image/jpeg' | 'image/webp';
 
@@ -466,6 +468,8 @@ export async function parseImageMetadata(
   };
 }
 
+const sameBytes = (first: Uint8Array, second: Uint8Array) => first.length === second.length && first.every((value, n) => value === second[n]);
+
 export function stripJpegMetadata(bytes: Uint8Array): StripMetadataResult {
   if (bytes.length < 4 || bytes[0] !== 0xff || bytes[1] !== 0xd8) {
     return {
@@ -476,43 +480,29 @@ export function stripJpegMetadata(bytes: Uint8Array): StripMetadataResult {
       cleanedBytes: bytes.length
     };
   }
+  const orientation = jpegOrientation(bytes);
+  const upright = orientation === 1 ? new Uint8Array() : jpegSegmentWithOnly(orientation);
   const chunks: Uint8Array[] = [bytes.slice(0, 2)];
   const removedChunks: string[] = [];
-  let offset = 2;
+  let end = 2;
+  let placed = false;
 
-  while (offset + 1 < bytes.length) {
-    if (bytes[offset] !== 0xff) {
-      chunks.push(bytes.slice(offset));
-      break;
+  for (const { marker, part } of jpegParts(bytes)) {
+    end = part.byteOffset - bytes.byteOffset + part.length;
+    const name = String.fromCharCode(...part.subarray(4, 15));
+    const isColour = (marker === 0xe2 && name === 'ICC_PROFILE') || (marker === 0xee && name.startsWith('Adobe'));
+    const isDetail = ((marker >= 0xe1 && marker <= 0xef) || marker === 0xfe) && !isColour;
+    if (!placed && marker !== 0xe0) {
+      chunks.push(upright);
+      placed = true;
     }
-    const marker = bytes[offset + 1];
-    if (marker === 0xda) {
-      chunks.push(bytes.slice(offset));
-      break;
-    }
-    if (marker === 0xd9) {
-      chunks.push(bytes.slice(offset, offset + 2));
-      offset += 2;
-      break;
-    }
-    if (marker === 0x00 || (marker >= 0xd0 && marker <= 0xd7)) {
-      chunks.push(bytes.slice(offset, offset + 2));
-      offset += 2;
-      continue;
-    }
-    if (offset + 3 >= bytes.length) {
-      chunks.push(bytes.slice(offset));
-      break;
-    }
-    const segLen = (bytes[offset + 2] << 8) | bytes[offset + 3];
-    const end = Math.min(bytes.length, offset + 2 + segLen);
-    if ((marker >= 0xe1 && marker <= 0xef) || marker === 0xfe) {
-      removedChunks.push(marker === 0xfe ? 'COM' : `APP${marker - 0xe0}`);
-    } else {
-      chunks.push(bytes.slice(offset, end));
-    }
-    offset = end;
+    if (marker === 0xe0) {
+      if (name.startsWith('JFIF')) chunks.push(new Uint8Array([0xff, 0xe0, 0, 16, ...part.subarray(4, 16), 0, 0]));
+      if (!name.startsWith('JFIF') || part.length > 18) removedChunks.push('APP0');
+    } else if (!isDetail) chunks.push(part);
+    else if (!(isExifSegment(part) && sameBytes(part, upright))) removedChunks.push(marker === 0xfe ? 'COM' : `APP${marker - 0xe0}`);
   }
+  if (end < bytes.length) removedChunks.push('TRAILER');
 
   const totalLen = chunks.reduce((s, c) => s + c.length, 0);
   const cleaned = new Uint8Array(totalLen);
@@ -531,6 +521,8 @@ export function stripJpegMetadata(bytes: Uint8Array): StripMetadataResult {
   };
 }
 
+const PNG_LOOK = new Set(['tRNS', 'gAMA', 'cHRM', 'sRGB', 'iCCP', 'cICP', 'mDCV', 'cLLI', 'sBIT', 'bKGD', 'hIST', 'pHYs', 'sPLT', 'acTL', 'fcTL', 'fdAT']);
+
 export function stripPngMetadata(bytes: Uint8Array): StripMetadataResult {
   const isPng =
     bytes.length >= 8 &&
@@ -548,7 +540,6 @@ export function stripPngMetadata(bytes: Uint8Array): StripMetadataResult {
     };
   }
 
-  const stripSet = new Set(['tEXt', 'zTXt', 'iTXt', 'eXIf', 'tIME']);
   const kept: Uint8Array[] = [bytes.slice(0, 8)];
   const removedChunks: string[] = [];
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
@@ -563,14 +554,16 @@ export function stripPngMetadata(bytes: Uint8Array): StripMetadataResult {
       bytes[offset + 7]
     );
     const end = Math.min(bytes.length, offset + 12 + len);
-    if (stripSet.has(type)) {
-      removedChunks.push(type);
-    } else {
-      kept.push(bytes.slice(offset, end));
-    }
+    const part = bytes.slice(offset, end);
+    const orientation = type === 'eXIf' ? orientationInExif(part.subarray(8, -4)) : 1;
+    const upright = orientation === 1 ? null : makePngChunk(type, exifWithOnly(orientation));
+    if (upright) kept.push(upright);
+    if (type[0] === type[0].toUpperCase() || PNG_LOOK.has(type)) kept.push(part);
+    else if (!upright || !sameBytes(part, upright)) removedChunks.push(type);
     offset = end;
     if (type === 'IEND') break;
   }
+  if (offset < bytes.length) removedChunks.push('TRAILER');
 
   const totalLen = kept.reduce((s, c) => s + c.length, 0);
   const cleaned = new Uint8Array(totalLen);
