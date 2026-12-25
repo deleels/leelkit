@@ -8,6 +8,7 @@ import { COLUMNS, coneOf, craterOf } from '../../src/valley/cone.js';
 import { createDarkroom } from '../../src/valley/darkroom.js';
 import { GRASS, GROUND } from '../../src/valley/jelly.js';
 import { FRONT } from '../../src/valley/view.js';
+import { closed, coneFrom, lightOn, mended, reachOf, TURN } from './winding.js';
 
 // How finely the distance of the fields is measured
 const MEASURED = [256, 256];
@@ -94,8 +95,8 @@ export async function takePictures({ renderer, studio, materials, layers, land, 
   }
 
   /** The part of the view a layer can fill, with room for the eye to move. */
-  function frame({ meshes, distance, room, floor = -9 }, view, sway) {
-    const slack = [0, 1].map((k) => sway[k] * Math.abs(1 / distance - 1 / sway[2]) + 0.012);
+  function frame({ meshes, distance, room, floor = -9, beyond = 0 }, view, sway) {
+    const slack = [0, 1].map((k) => sway[k] * Math.abs(1 / distance - 1 / sway[2]) + 0.012 + (k ? 0 : beyond));
     const all = { l: -view.side - slack[0], r: view.side + slack[0], t: view.top + slack[1], b: -view.bottom - slack[1] };
     const box = new THREE.Box3();
     const spot = new THREE.Vector3();
@@ -350,10 +351,12 @@ export async function takePictures({ renderer, studio, materials, layers, land, 
       return box.b;
     });
     const sewn = line.map((_, i) => Math.max(...line.slice(Math.max(0, i - 1), i + 2)) + (high / (BUSH - 1)) * 1.1);
+    const middle = [...sewn].sort((a, b) => a - b)[BUSH >> 1];
     return {
+      shown: (box.t - middle) * d,
       loose: (a, v) => {
-        const k = Math.max(0, Math.min(1, (v - sewn[Math.max(0, Math.min(BUSH - 1, Math.round(((a - box.l) / wide) * (BUSH - 1))))]) / (high * 0.5)));
-        return k * k * (3 - 2 * k);
+        const low = sewn[Math.max(0, Math.min(BUSH - 1, Math.round(((a - box.l) / wide) * (BUSH - 1))))];
+        return Math.max(0, Math.min(1, (v - low) / (box.t - low)));
       },
       at: (u, v) => [box.l + (box.r - box.l) * u, box.t - (box.t - box.b) * v, near(...spot(u, v))],
       slope(u, v) {
@@ -367,12 +370,15 @@ export async function takePictures({ renderer, studio, materials, layers, land, 
   function round(q, box, d, name, body, add, near = d, shape = null) {
     const wide = ((box.r - box.l) / 2) * d;
     const swell = (u, v) => Math.sqrt(Math.max(0, 1 - ((u * 2 - 1) ** 2 + (v * 2 - 1) ** 2) * 0.8));
+    if (shape) body.shown = shape.shown;
     const one = thing(name, body);
     add({
       nx: shape ? BUSH - 1 : 7, ny: shape ? BUSH - 1 : 7, near, one,
       at: shape?.at ?? ((u, v) => [box.l + (box.r - box.l) * u, box.t - (box.t - box.b) * v, d - swell(u, v) * wide * 0.8]),
       slope: shape?.slope ?? ((u, v) => [(u * 2 - 1) * 0.8, (1 - v * 2) * 0.8, Math.max(0.2, swell(u, v))]),
-      loose: shape?.loose
+      loose: shape?.loose,
+      // A wide bush rolls less, so its ends are not torn off the ground.
+      rolls: shape && [Math.min(0.9, (0.6 * shape.shown) / wide), 1 / shape.shown]
     });
     found.push({ ...box, d, near, one, name });
   }
@@ -407,7 +413,7 @@ export async function takePictures({ renderer, studio, materials, layers, land, 
         if (r < f.l || l > f.r) continue;
         const d = p.d / 100;
         const box = { l: Math.max(l, f.l), r: Math.min(r, f.r), t, b };
-        round(q, box, d, `${layer.name}:${Math.round(p.x)}`, { foot: [p.x / 100, eyeHeight + p.b * d, -d - 0.6], tall: (p.t - p.b) * d, stiff: 1.4, speed: 7, give: 1.5, turns: 0.8 }, add, d, bushShape(q, box, d));
+        round(q, box, d, `${layer.name}:${Math.round(p.x)}`, { foot: [p.x / 100, eyeHeight + p.b * d, -d], tall: (p.t - p.b) * d, stiff: 1.4, speed: 7, give: 1.7, turns: 0.56 }, add, d, bushShape(q, box, d));
       }
     } else if (layer.blades) {
       for (const [i, p] of layer.blades.entries()) {
@@ -495,12 +501,19 @@ export async function takePictures({ renderer, studio, materials, layers, land, 
     return { width, height, data: out };
   }
 
+  /** Which parts of the two pictures of the turned mountain the page can need */
+  function sidesOf({ width, f, layer }, whole) {
+    const share = width / (f.r - f.l);
+    const [l, r] = reachOf(coneFrom(layer.meshes, layer.turner, eyeHeight), f).map((a, k) => Math.round((a - f.l) * share) + (k ? -8 : 8));
+    return [{ left: whole.left, width: l - whole.left }, { left: r, width: whole.left + whole.width - r }];
+  }
+
   /** Pictures many layers, and packs what their nets use on one sheet, so that all their cards are drawn in one go. */
   async function sheet(list, solid) {
     for (const q of list) Object.assign(q, { width: Math.max(8, Math.ceil((q.f.r - q.f.l) * q.pixels)), height: Math.max(8, Math.ceil((q.f.t - q.f.b) * q.pixels)) });
     const pieces = [];
     const moves = [];
-    const put = (q, { nx, ny, kept, near, at, at0, grown, one, leans, slope, shift, cloth, loose: slack, eaten = 0, root }, own = pieces) => {
+    const put = (q, { nx, ny, kept, near, at, at0, grown, one, leans, slope, shift, cloth, loose: slack, eaten = 0, root, rolls }, own = pieces) => {
       const { layer, f } = q;
       let move = 0;
       if (layer.node) {
@@ -523,7 +536,7 @@ export async function takePictures({ renderer, studio, materials, layers, land, 
           across: [root ?? (a / spread + 1) / 2],
           foot: one ? [one.foot[0], at0?.[1] ?? one.foot[1], one.foot[2], 1 / one.tall] : leans ? [...cloth.foot, 1 / cloth.tall] : [0, 0, 0, 0],
           slope: slope ? slope(k / nx, j / ny) : [a, v, leans ? 2 + leans.half(v, a) : 1],
-          hang: leans ? [slack(a, v), aside, down] : [slack ? slack(a, v) : 1, eaten, one && one.tall > 0 ? 1 : 0]
+          hang: leans ? [slack(a, v), aside, down] : rolls ? [slack(a, v), ...rolls] : [slack ? slack(a, v) : 1, eaten, one && one.tall > 0 ? 1 : 0]
         });
       }
       const [numbers, used, squares] = [new Map(), [], []];
@@ -583,12 +596,17 @@ export async function takePictures({ renderer, studio, materials, layers, land, 
       };
       const each = own.map((p) => around(p.points));
       const whole = around(own.flatMap((p) => p.points));
+      if (q.layer.name === 'volcano') whole.sides = sidesOf(q, whole);
       const cost = ({ width, height }) => (width + GAP) * (height + GAP);
       const apart = each.reduce((n, b) => n + cost(b), 0) < cost(whole);
+      if (whole.sides) Object.assign(whole, { rest: whole.width, width: whole.width + whole.sides.reduce((n, s) => n + s.width + GAP, 0) });
       own.forEach((p, i) => { p.box = apart ? each[i] : whole; });
       boxes.push(...(apart ? each : [whole]));
     }
     const size = arrange(boxes, solid ? 512 : 1024);
+    // The hidden sides of the mountain lie to the left and to the right of its picture.
+    for (const b of boxes) if (b.sides) [b.x, b.sides[0].x, b.sides[1].x] = [b.x + b.sides[0].width + GAP, b.x, b.x + b.sides[0].width + GAP + b.rest + GAP];
+    let turned = null;
     const data = new Uint8Array(size[0] * size[1] * 4);
     for (const [i, q] of list.entries()) {
       const { layer, f } = q;
@@ -603,13 +621,41 @@ export async function takePictures({ renderer, studio, materials, layers, land, 
       };
       // Fuzz is as long as it would be on the real thing, so far things get less.
       const long = layer.name === 'sky' || layer.name === 'hut' ? 0 : (layer.kind === 'plants' || layer.many ? 0.02 : 0.085) * q.pixels / Math.min(layer.distance, 42);
-      const target = album(q.width, q.height);
-      paste([...cut, ...layer.meshes], f, cut.length ? hides : null, target, { x: 0, y: 0, width: q.width, height: q.height }, { hair: long, glow: layer.name === 'sky' ? 0 : 1, dusk: layer.name === 'sky' ? 0.55 : 1 });
-      const seen = await pixelsOf(target);
-      target.dispose();
-      for (const { left, top, width, height, x, y } of wanted) {
+      const shoot = async () => {
+        const target = album(q.width, q.height);
+        paste([...cut, ...layer.meshes], f, cut.length ? hides : null, target, { x: 0, y: 0, width: q.width, height: q.height }, { hair: long, glow: layer.name === 'sky' ? 0 : 1, dusk: layer.name === 'sky' ? 0.55 : 1 });
+        const seen = await pixelsOf(target);
+        target.dispose();
+        return seen;
+      };
+      const lay = (seen, { left, top, width, height, x, y }) => {
         for (let j = 0; j < height; j++) data.set(seen.data.subarray(((top + j) * q.width + left) * 4, ((top + j) * q.width + left + width) * 4), ((y + j) * size[0] + x) * 4);
+      };
+      const seen = layer.name === 'volcano' ? mended(await shoot(), pixels * 0.008) : await shoot();
+      for (const b of wanted) lay(seen, { ...b, width: b.rest ?? b.width });
+      const [whole] = wanted.filter((b) => b.sides);
+      if (!whole) continue;
+      const cone = coneFrom(layer.meshes, layer.turner, eyeHeight);
+      const shots = [{ ...seen, turned: 0 }];
+      for (const [k, way] of [1, -1].entries()) {
+        layer.turner.rotation.z += way * TURN;
+        layer.turner.updateMatrixWorld(true);
+        const other = closed(await shoot());
+        layer.turner.rotation.z -= way * TURN;
+        layer.turner.updateMatrixWorld(true);
+        shots.push({ ...other, turned: way * TURN });
+        lay(other, { ...whole, ...whole.sides[k] });
       }
+      const share = [q.width / (f.r - f.l) / size[0], -q.height / (f.t - f.b) / size[1]];
+      const tops = layer.hiddenBy.map((other) => other.skyline);
+      turned = {
+        cone, perShare: share, ends: [f.l + whole.left / (q.width / (f.r - f.l)), f.l + (whole.left + whole.rest) / (q.width / (f.r - f.l))],
+        // What to add on the sheet to go from a place on the mountain to the same place on its side
+        sides: whole.sides.map((s) => (s.x - s.left - whole.x + whole.left) / size[0]),
+        box: whole.sides.map((s) => [s.x / size[0], whole.y / size[1], (s.x + s.width) / size[0], (whole.y + whole.height) / size[1]]),
+        high: Math.max(...layer.skyline) - f.b,
+        ...lightOn(cone, shots, f, (a) => Math.max(f.b, ...tops.map((t) => t[Math.max(0, Math.min(COLUMNS - 1, Math.round(((a + 1) / 2) * COLUMNS)))])) - 0.02)
+      };
     }
     const sizes = { position: 3, uv: 2, pin: 4, foot: 4, slope: 3, hang: 3, across: 1 };
     const [values, index] = [Object.fromEntries(Object.keys(sizes).map((k) => [k, []])), {}];
@@ -624,17 +670,13 @@ export async function takePictures({ renderer, studio, materials, layers, land, 
       for (const s of squares) into.push(s + count);
       count += points.length;
     }
-    const mountain = pieces.find(({ q }) => q.layer.name === 'volcano');
     return {
       picture: { width: size[0], height: size[1], data },
       nets: {
         size, moves, values: Object.fromEntries(Object.entries(values).map(([name, list]) => [name, new Float32Array(list)])),
         index: Object.fromEntries(Object.entries(index).map(([name, list]) => [name, new Uint32Array(list)]))
       },
-      mountain: mountain && (({ q, box }) => {
-        const share = q.width / (q.f.r - q.f.l);
-        return { perShare: share / size[0], ends: [q.f.l + box.left / share, q.f.l + (box.left + box.width) / share] };
-      })(mountain)
+      mountain: turned
     };
   }
 

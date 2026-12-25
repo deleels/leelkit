@@ -346,6 +346,10 @@ function sortApart(piece, matrix, kind, pad, gather, level) {
     });
   }
   const list = [...blades.values()];
+  if (kind === 'grove') {
+    for (const q of list) q.faces = [];
+    for (let t = 0; t < index.length; t += 3) blades.get(find(index[t])).faces.push([0, 1, 2].map((k) => [...p.subarray(index[t + k] * 3, index[t + k] * 3 + 3)]));
+  }
   for (const q of list) {
     q.x /= q.n;
     q.d /= q.n;
@@ -394,9 +398,18 @@ function sortApart(piece, matrix, kind, pad, gather, level) {
   });
   const ballAt = (x, y, z) => {
     let [best, ball] = [1e9, balls[0]];
+    if (gather) {
+      // A stitch belongs to the ball whose cloth it lies on, not to the one with the nearest middle.
+      const at = [x * size + ox, y * size + oy, z * size + oz];
+      for (const q of balls) {
+        if (at.some((v, k) => v < q.low[k] - 12 || v > q.high[k] + 12)) continue;
+        const far = apartFrom(q.faces, [x, y, z]);
+        if (far < best) [best, ball] = [far, q];
+      }
+      if (best < 1e9) return ball;
+    }
     for (const q of balls) {
       const at = [x * size + ox, y * size + oy, z * size + oz];
-      // A stitch belongs to the ball whose skin it lies on, not to the one with the nearest middle.
       const far = gather
         ? Math.abs(Math.hypot(...at.map((v, k) => (v * 2 - q.low[k] - q.high[k]) / (q.high[k] - q.low[k] || 1))) - 1) * (q.high[0] - q.low[0])
         : Math.abs(q.x - at[0]) + Math.abs(q.d - at[1]) + 0.3 * Math.abs((q.was ? q.was(q.y) : q.y) - at[2]);
@@ -409,19 +422,86 @@ function sortApart(piece, matrix, kind, pad, gather, level) {
   return { cloth, balls, ballAt, roots, size, origin: [ox, oy, oz], sheetAt: (x, y, z) => ballAt(x, y, z).sheet };
 }
 
+const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const minus = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+const crossed = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+/** Where a line from `middle` comes out of some triangles, and which way the cloth faces there */
+function outermost(faces, middle, way) {
+  let best = null;
+  for (const [a, b, c] of faces) {
+    const [one, two, from] = [minus(b, a), minus(c, a), minus(middle, a)];
+    const p = crossed(way, two);
+    const whole = dot(one, p);
+    if (Math.abs(whole) < 1e-9) continue;
+    const u = dot(from, p) / whole;
+    const q = crossed(from, one);
+    const v = dot(way, q) / whole;
+    if (u < 0 || v < 0 || u + v > 1) continue;
+    const far = dot(two, q) / whole;
+    if (far <= 0 || (best && far <= best.far)) continue;
+    const face = crossed(one, two);
+    const long = Math.hypot(...face) * Math.sign(dot(face, way));
+    best = { far, at: middle.map((m, k) => m + way[k] * far), up: face.map((n) => n / long) };
+  }
+  return best;
+}
+/** How far a place is from the nearest of some triangles */
+function apartFrom(faces, at) {
+  let best = 1e9;
+  for (const [a, b, c] of faces) {
+    const sides = [[a, b], [b, c], [c, a]];
+    const face = crossed(minus(b, a), minus(c, a));
+    const long = Math.hypot(...face);
+    if (long && sides.every(([from, to]) => dot(crossed(minus(to, from), minus(at, from)), face) >= 0)) {
+      best = Math.min(best, Math.abs(dot(minus(at, a), face)) / long);
+      continue;
+    }
+    for (const [from, to] of sides) {
+      const [side, own] = [minus(to, from), minus(at, from)];
+      const k = Math.max(0, Math.min(1, dot(own, side) / (dot(side, side) || 1)));
+      best = Math.min(best, Math.hypot(...own.map((v, i) => v - side[i] * k)));
+    }
+  }
+  return best;
+}
+/** Turns `v` the way that takes the direction `from` to `to` */
+function turnTo([x, y, z], from, to) {
+  const long = Math.hypot(...from);
+  const [a, v] = [[...from].map((n) => n / long), [x, y, z]];
+  const axis = crossed(a, to);
+  const share = 1 / Math.max(0.05, 1 + dot(a, to));
+  const side = crossed(axis, v);
+  return crossed(axis, side).map((n, k) => v[k] + side[k] + n * share);
+}
+
 /**
  * The pattern has no stitches where one bush hid another. Bushes can be pulled aside, so those places are filled in
- * with stitches from the same side of a bush of about the same size.
+ * with stitches from the same side of a bush of about the same size. Each one lies on the cloth of its own bush.
  */
 function fillBushes(group, { balls, ballAt, size, origin }) {
   const place = group.arrays[0][1];
+  const wide = (q) => q.high[0] - q.low[0];
+  const [across, along, normals] = ['sU', 'sS', 'sN'].map((name) => group.arrays.find(([other]) => other === name)[1]);
+  const middleOf = (q) => [0, 1, 2].map((k) => ((q.low[k] + q.high[k]) / 2 - origin[k]) / size);
   const own = new Map(balls.map((q) => [q, []]));
   for (let i = 0; i < place.length / 4; i++) {
     const spot = [0, 1, 2].map((k) => place[i * 4 + k]);
     const q = ballAt(...spot);
+    // One that stands off the cloth goes down onto it, and lies along it.
+    const on = outermost(q.faces, middleOf(q), minus(spot, middleOf(q)));
+    if (on && on.far < 1) {
+      place.set(on.at, i * 4);
+      const from = [...normals.subarray(i * 4, i * 4 + 3)];
+      for (const list of [across, along, normals]) list.set(turnTo(list.subarray(i * 4, i * 4 + 3), from, on.up), i * 4);
+    }
+    // A stitch is flat, so a long one would stick out of a small ball.
+    const most = (wide(q) / size) * 0.31;
+    for (const list of [across, along]) {
+      const long = Math.hypot(...list.subarray(i * 4, i * 4 + 3));
+      if (long > most) for (let k = 0; k < 3; k++) list[i * 4 + k] *= most / long;
+    }
     own.get(q).push({ i, at: spot.map((v, k) => ((v * size + origin[k]) * 2 - q.low[k] - q.high[k]) / (q.high[k] - q.low[k])) });
   }
-  const wide = (q) => q.high[0] - q.low[0];
   const full = balls.map((q) => ({ q, dense: own.get(q).length / wide(q) ** 2 })).sort((a, b) => b.dense - a.dense).slice(0, 40).map(({ q }) => q);
   const added = [];
   for (const q of balls) {
@@ -432,8 +512,9 @@ function fillBushes(group, { balls, ballAt, size, origin }) {
       for (const { i, at } of own.get(donor)) {
         if (at[1] > 0.45 || taken.some((o) => Math.hypot(o[0] - at[0], o[1] - at[1], o[2] - at[2]) < apart)) continue;
         taken.push(at);
-        const out = Math.max(1, 1.07 / Math.hypot(...at)); // clear of the cloth
-        added.push({ i, sheet: q.sheet, part: q.part, at: at.map((v, k) => ((v * out * (q.high[k] - q.low[k]) + q.low[k] + q.high[k]) / 2 - origin[k]) / size) });
+        const on = outermost(q.faces, middleOf(q), at.map((v, k) => v * (q.high[k] - q.low[k])));
+        // A stitch from a larger bush would stick out of a small one.
+        if (on) added.push({ i, less: Math.min(1, wide(q) / wide(donor)), sheet: q.sheet, part: q.part, ...on });
       }
     }
   }
@@ -441,7 +522,12 @@ function fillBushes(group, { balls, ballAt, size, origin }) {
   return { ...group, sheets, arrays: group.arrays.map(([name, values, n]) => {
     const all = new Float32Array(values.length + added.length * n);
     all.set(values);
-    added.forEach(({ i, at, part }, j) => all.set(name === 'sP' ? [...at, part] : values.slice(i * n, i * n + n), values.length + j * n));
+    added.forEach(({ i, at, up, less, part }, j) => {
+      const was = [...values.subarray(i * n, i * n + n)];
+      const long = /s[US]/.test(name) ? less : 1;
+      const turned = /s[USN]/.test(name) ? [...turnTo(was, normals.subarray(i * 4, i * 4 + 3), up).map((v) => v * long), was[3]] : was;
+      all.set(name === 'sP' ? [...at, part] : turned, values.length + j * n);
+    });
     return [name, all, n];
   }) };
 }

@@ -46,5 +46,27 @@ for (const [width, height] of SIZES) test(`no gap shows when the phone is tilted
       if (width < 700 && side) expect(Math.abs(x)).toBeGreaterThan(1.4);
     }
   }
+  // The mountain turns as far as it goes while the phone is tilted.
+  for (const side of [-19, 19]) {
+    await page.evaluate((a) => (window as any).tilt(a, 0), side);
+    const [x, y] = await page.evaluate(() => {
+      const all: number[][] = [];
+      for (let y = 4; y < innerHeight; y += 4) for (let x = 2; x < innerWidth; x += 4) if (window.__valley.at(x, y) === 'volcano') all.push([x, y]);
+      const middle = [0, 1].map((k) => all.reduce((sum, at) => sum + at[k], 0) / all.length);
+      const far = (at: number[]) => Math.hypot(at[0] - middle[0], at[1] - middle[1]);
+      return all.reduce((best, at) => (far(at) < far(best) ? at : best));
+    });
+    for (const to of [2, width - 2]) {
+      await page.mouse.move(x, y);
+      await page.mouse.down();
+      await page.mouse.move(to, y, { steps: 8 });
+      const { gaps } = await page.evaluate((a) => (window as any).tilt(a, 0, 60), side);
+      const turned = await page.evaluate(() => Math.abs(window.__valley.jelly.things.get('volcano').twist.x));
+      await page.mouse.up();
+      expect(gaps, `${side} to the side, mountain pulled to ${to}`).toBeLessThan(12);
+      expect(turned).toBeGreaterThan(0.1);
+      await page.evaluate((a) => (window as any).tilt(a, 0, 260), side);
+    }
+  }
   await phone.close();
 });
