@@ -3,9 +3,6 @@ import pdfWorkerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
 import { runCompression, warmCompression } from '../../../src/engines/pdf-compress/client';
 import type { CompressLevel } from '../../../src/engines/pdf-compress/levels';
 
-// Page side of the browser benchmark. It runs the engine the way the app does (workers and
-// WASM from a production build) and scores the result by rendering both files with pdf.js.
-
 pdfjs.GlobalWorkerOptions.workerSrc = pdfWorkerUrl;
 
 const kept = new Map<string, Uint8Array>();
@@ -36,7 +33,6 @@ async function textOf(doc: pdfjs.PDFDocumentProxy, index: number): Promise<strin
   return content.items.map((i) => ('str' in i ? i.str : '')).join('');
 }
 
-/** Lowest PSNR over the first, middle and last page at 100 DPI, and whether text and page count match. */
 async function score(a: Uint8Array, b: Uint8Array) {
   const [da, db] = await Promise.all([a, b].map((d) => pdfjs.getDocument({ data: d.slice(), verbosity: 0 }).promise));
   const n = da.numPages;
@@ -76,7 +72,6 @@ async function run(name: string, level: CompressLevel, withScore: boolean) {
   return { file: name, level, ms, stages, orig: src.length, out: out.length, ...(withScore ? await score(src, out) : {}) };
 }
 
-// The app does this when the Compress page opens.
 warmCompression();
 
 Object.assign(window, { benchRun: run, benchReady: true });

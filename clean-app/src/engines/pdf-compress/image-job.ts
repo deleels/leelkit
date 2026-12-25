@@ -1,35 +1,26 @@
 import { mergeYcck } from './jpeg-merge';
 import { FILTER, type FlatData, type Kernel, type Pixels } from './native/kernel';
 
-// One image from its stored bytes to its best new encoding, inside one worker. No PDF objects:
-// images.ts describes the source, and turns the result into a PDF stream.
-
-/** Where an image's samples come from. `n` is the component count of its colour space. */
 export type ImageSource =
   | { kind: 'jpeg'; bytes: Uint8Array; w: number; h: number; n: 1 | 3 | 4 }
   | {
       kind: 'flate'; bytes: Uint8Array; w: number; h: number; n: 1 | 3 | 4; bpc: number;
-      /** False when the caller already inflated the bytes. */
       deflated: boolean;
-      /** True when the rows carry PNG filters. */
       rowFilter: boolean;
       indexed?: { n: 1 | 3 | 4; hival: number; lookup: Uint8Array };
     };
 
 export interface ImageJob {
   source: ImageSource;
-  /** Size to scale to. */
   w: number;
   h: number;
   lossy: boolean;
   grayscale: boolean;
   alpha: ImageSource | null;
   quality: number;
-  /** When set, JPEG quality is the lowest in the range that reaches this PSNR at 100 DPI. */
   target?: { psnr: number; range: [number, number]; factor: number };
   paletteFloor: number;
   cmyk: { quality: number; subsample: '420' | '444' };
-  /** A result of this many bytes or more is of no use, so work that cannot get below it stops. */
   limit: number;
 }
 
@@ -37,15 +28,12 @@ export type ImageEncoding = { kind: 'jpeg' | 'cmyk'; data: Uint8Array } | ({ kin
 
 export type ImageResult =
   | { status: 'ok'; channels: 1 | 3 | 4; best: ImageEncoding | null }
-  /** `inflate`: the Flate data is damaged, and a more tolerant decoder may still read it. */
   | { status: 'inflate' | 'unreadable' };
 
 export interface MaskJob {
   source: ImageSource;
-  /** Size of the largest image that uses the mask. */
   w: number;
   h: number;
-  /** The mask may become a JPEG that keeps this PSNR. */
   jpegFloor?: number;
 }
 export type MaskResult = { w: number; h: number; best: ImageEncoding } | null;
@@ -111,8 +99,6 @@ function run(k: Kernel, job: ImageJob): ImageResult {
 
   const look = k.flatness(img);
   const subsample = look.flat ? '444' : '420';
-  // Flate first, so the JPEG search can stop early when Flate wins. Candidates compete at the
-  // fastest level; only one that can win gets the slow level.
   const drafts: Array<{ flat: number; size: number }> = [];
   if (look.flat) {
     const add = (f: number, filters = GRAPHIC) => { if (f) drafts.push({ flat: f, size: k.packFlat(f, filters, 1, 1).data.length }); };
@@ -120,16 +106,13 @@ function run(k: Kernel, job: ImageJob): ImageResult {
     if ((look.colors === null || look.colors > 256) && img.c === 3) add(k.quantized(img, job.paletteFloor));
     drafts.sort((a, b) => a.size - b.size);
   }
-  // The slow level takes at least this share off the fast one.
   const draft = drafts[0];
   const beat = Math.min(job.limit, draft ? draft.size * 0.85 : Infinity);
   const jpeg = job.target
     ? k.jpegAtTarget(img, alpha, { factor: job.target.factor, target: job.target.psnr, range: job.target.range, subsample, beat: Number.isFinite(beat) ? beat : undefined })
     : k.encodeJpeg(img, job.quality, subsample);
   let best: ImageEncoding | null = jpeg && { kind: 'jpeg', data: jpeg };
-  // It also takes at most half off.
   if (draft && draft.size * 0.5 < Math.min(job.limit, jpeg?.length ?? Infinity)) {
-    // The slowest level pays off where long runs repeat.
     const tiny = draft.size * 60 < img.w * img.h * img.c;
     const packed = k.packFlat(draft.flat, EVERY, tiny ? 5 : 1, tiny ? 12 : 10);
     if (!best || packed.data.length < best.data.length) best = flat(packed);
@@ -148,10 +131,6 @@ function encodeCmyk(k: Kernel, img: Pixels, o: ImageJob['cmyk'], ycck: boolean):
   return merged || k.encodeJpeg(img, o.quality, o.subsample, ycck);
 }
 
-/**
- * Soft masks: tries the mask at the image's new size and at its own size and keeps the
- * smaller. Values stay exact at the chosen size, unless a JPEG above the floor is smaller.
- */
 export function encodeMask(k: Kernel, job: MaskJob): MaskResult {
   try {
     return k.job(() => {
@@ -168,7 +147,6 @@ export function encodeMask(k: Kernel, job: MaskJob): MaskResult {
         const size = k.packFlat(sizes[1], GRAPHIC, 1, 1).data.length;
         if (size < fullSize) { pick = sizes[1]; pw = tw; ph = th; draft = size; }
       }
-      // Smooth masks (feathered edges, gradients) compress far better as JPEG.
       let jpeg: Uint8Array | null = null;
       if (job.jpegFloor) {
         for (const q of [60, 75, 88]) {

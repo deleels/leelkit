@@ -18,7 +18,6 @@ if (
 ) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register(resolveAssetUrl('sw.js')).catch(() => {
-      // Service worker registration is best-effort
     });
   });
 }

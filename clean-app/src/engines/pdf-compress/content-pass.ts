@@ -3,18 +3,14 @@ import { CODEC_LOAD_ERROR } from './codecs';
 import { N, decodeGeneric, filterNames, hasPredictor, lookup, markOptimal, nameOf } from './pdf-objects';
 import type { ContentJob, DeflateItem, ImageTasks } from './tasks';
 
-// Applies the exact content stream optimizer to every page and form XObject, in the workers.
-
 const BATCH_BYTES = 128 * 1024;
 
 interface Work {
   job: ContentJob;
   apply(data: Uint8Array): void;
-  /** Compressed size now, when the result only replaces it if smaller. */
   now: number;
 }
 
-/** A stream's bytes for a worker, inflated here only when Flate is not its one filter. */
 function contentItem(doc: PDFDocument, stream: PDFRawStream): DeflateItem | null {
   if (hasPredictor(stream.dict, doc)) return null;
   const filters = filterNames(stream.dict, doc);
@@ -46,12 +42,10 @@ export async function optimizeContentStreams(doc: PDFDocument, tasks: ImageTasks
       if (refs.length !== resolved.size()) continue;
     } else if (contents instanceof PDFRef) refs.push(contents);
     if (!refs.length) continue;
-    // A content stream shared by several pages is optimized once.
     if (refs.length === 1 && pageStreams.has(refs[0])) continue;
     const streams = refs.map((r) => ctx.lookup(r)).filter((s): s is PDFRawStream => s instanceof PDFRawStream);
     const parts = streams.map((s) => contentItem(doc, s)).filter((p): p is DeflateItem => p !== null);
     if (parts.length !== refs.length) continue;
-    // A Contents array becomes one stream, so state tracking spans all its parts.
     if (refs.length === 1) {
       pageStreams.add(refs[0]);
       work.push({ job: { parts, page: true }, now: replaceable(streams[0]), apply: (data) => ctx.assign(refs[0], flateStream(streams[0], data, doc)) });
@@ -60,7 +54,6 @@ export async function optimizeContentStreams(doc: PDFDocument, tasks: ImageTasks
     }
   }
 
-  // Form XObjects (including annotation appearances).
   for (const [ref, obj] of ctx.enumerateIndirectObjects()) {
     if (!(obj instanceof PDFRawStream) || pageStreams.has(ref) || nameOf(obj.dict.get(N('Subtype'))) !== 'Form') continue;
     const item = contentItem(doc, obj);
@@ -78,7 +71,6 @@ export async function optimizeContentStreams(doc: PDFDocument, tasks: ImageTasks
   let optimized = 0;
   const results = await Promise.all(batches.map(async (batch) => {
     const out = await tasks.content(batch.map((w) => w.job)).catch((err: unknown) => {
-      // The streams stay as they are, which costs size but not the job.
       if (err instanceof Error && err.name === CODEC_LOAD_ERROR) return batch.map(() => null);
       throw err;
     });

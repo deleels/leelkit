@@ -52,16 +52,10 @@ export interface ToolDefinition {
   slug: string;
   category: CategoryId;
   secondaryCategories?: CategoryId[];
-  milestone: string;
   accepts?: FileAcceptSpec;
   keywords: string[];
   featured?: boolean;
-  /**
-   * Set on a tool that groups several modes (see src/tools/groups.ts): every slug it holds, presets included.
-   * Each member keeps its own definition, which getModeDefinition returns.
-   */
   modes?: readonly string[];
-  /** Set with `modes`: the modes the tool page lists, by section. Presets are left out. */
   sections?: Readonly<Record<string, readonly string[]>>;
   load: () => Promise<{ default: ComponentType<ToolComponentProps> }>;
 }

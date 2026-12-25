@@ -20,7 +20,7 @@ The interface is in English and Indonesian.
 
 ## How tools and modes are organized
 
-Each slug in a batch file under `clean-app/src/tools/<category>/batch-m*.ts` is a mode. `clean-app/src/tools/groups.ts` joins the 71 modes into 10 tools in 2 categories.
+Each slug in a batch file under `clean-app/src/tools/<category>/batch-*.ts` is a mode. `clean-app/src/tools/groups.ts` joins the 71 modes into 10 tools in 2 categories.
 
 - The sidebar, home page, category pages and search list tools, not modes.
 - A tool splits its modes into sections. The tool page shows a tab for each section, and a picker for the modes in the open section.
@@ -66,23 +66,29 @@ The build downloads PDF.js files from npm.
 
 ## Checks and tests
 
-```bash
-npm run check:progress
-```
+Run every check, both builds and all tests with one command. It takes about two minutes:
 
 ```bash
-npm run check:i18n
+npm run check
 ```
+
+| Part | What it confirms |
+|---|---|
+| `check:types` | The code has no type errors |
+| `check:rules` | Folders import only what they may, nothing connects to another server, comments are approved, and text has no banned words or dashes |
+| `check:lint` | No common React and JavaScript mistakes |
+| `check:catalog` | Every page in `specs/routes.json` is registered, and `groups.ts` lists it exactly once |
+| `check:i18n` | The Indonesian texts have the same keys and placeholders as the English |
+| `test:unit` | The engines work, also with hundreds of random inputs |
+| `test:e2e` | Every tool mode works in a real browser, and its saved file has the right content |
+
+`test:e2e` needs both builds first. The unit test for the PDF.js worker needs `npm run stage:pdfjs`.
+
+Use one or more tools in a browser and save pictures of them:
 
 ```bash
-npm run test:unit
+npm run show pdf-merge image-convert
 ```
-
-```bash
-npm run test:e2e
-```
-
-`check:progress` confirms every slug in `specs/routes.json` is registered, and that `groups.ts` lists every slug exactly once. `check:i18n` confirms the Indonesian locale file has the same keys and placeholders as English. The unit test for the PDF.js worker needs `npm run build:web` or `npm run stage:pdfjs` first.
 
 ## Deploy to GitHub Pages
 

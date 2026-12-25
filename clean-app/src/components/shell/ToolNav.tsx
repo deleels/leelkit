@@ -13,14 +13,11 @@ interface NavLinksProps {
   onNavigate: (canonicalPath: string) => void;
 }
 
-// Each item has its own URL, so the items are links in a navigation landmark.
-// Arrow keys, Home and End move between them.
 function NavLinks({ label, items, className, linkClassName, onNavigate }: NavLinksProps) {
   const { locale } = useT();
   const listRef = useRef<HTMLUListElement>(null);
   const activeIndex = items.findIndex((item) => item.active);
 
-  // On phones the items sit in one row that scrolls sideways. Keep the active one in view.
   useEffect(() => {
     const list = listRef.current;
     const item = list?.children[activeIndex] as HTMLElement | undefined;
@@ -57,7 +54,6 @@ function NavLinks({ label, items, className, linkClassName, onNavigate }: NavLin
               aria-current={active ? 'page' : undefined}
               onMouseEnter={() => prefetchTool(slug)}
               onClick={(event) => {
-                // Let modified clicks open a new tab; a plain click switches in place.
                 if (event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return;
                 event.preventDefault();
                 if (!active) onNavigate(`/tools/${slug}/`);
@@ -73,7 +69,6 @@ function NavLinks({ label, items, className, linkClassName, onNavigate }: NavLin
   );
 }
 
-/** A section with more modes than this shows them in a menu instead of a row of buttons. */
 const MAX_MODE_BUTTONS = 4;
 
 export interface ToolNavProps {
@@ -82,7 +77,6 @@ export interface ToolNavProps {
   onNavigate: (canonicalPath: string) => void;
 }
 
-/** Tabs for the tool's sections, then a picker for the modes of the open section. */
 export function ToolNav({ tool, activeMode, onNavigate }: ToolNavProps) {
   const { t, modeMeta, toolMeta, locale } = useT();
   const sections = Object.entries(tool.sections ?? {});

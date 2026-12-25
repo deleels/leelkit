@@ -41,7 +41,6 @@ export function parseRoutePath(rawPath: string, fallbackLocale: LocaleCode = 'en
     if (CATEGORY_SET.has(seg)) {
       return { kind: 'category', category: seg as CategoryId, locale };
     }
-    // Favorites and recent tools share one page.
     if (seg === 'recent' || seg === 'favorites') return { kind: 'saved', locale };
     if (seg === 'privacy') return { kind: 'privacy', locale };
     if (seg === 'settings') return { kind: 'settings', locale };
@@ -72,13 +71,11 @@ export function buildRoutePath(canonicalRoute: string, locale: LocaleCode): stri
   return clean === '/' ? `/${locale}/` : `/${locale}${clean}`;
 }
 
-// Base path of the web build (import.meta.env.BASE_URL), always with a trailing slash.
 function appBase(): string {
   const base = (import.meta.env?.BASE_URL as string | undefined) || '/';
   return base.endsWith('/') ? base : `${base}/`;
 }
 
-// Turns a browser pathname into an app route path by removing the base path.
 export function stripBasePath(pathname: string): string {
   const base = appBase();
   if (base === '/' || base === './') return pathname || '/';
@@ -87,7 +84,6 @@ export function stripBasePath(pathname: string): string {
   return pathname.startsWith(base) ? `/${pathname.slice(base.length)}` : pathname;
 }
 
-// Turns an app route path into a browser pathname by adding the base path.
 export function withBasePath(routePath: string): string {
   const base = appBase();
   if (base === '/' || base === './') return routePath;

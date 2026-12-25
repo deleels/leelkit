@@ -13,7 +13,6 @@ export interface AppLayoutProps {
   children: ReactNode;
 }
 
-/** Each category has its own paper colour, so a page shows which kind of file it is for. */
 export function AppLayout({ route, onNavigate, onChangeLocale, onOpenSearch, onOpenFile, children }: AppLayoutProps) {
   const tone =
     route.kind === 'category' ? route.category : route.kind === 'tool' ? getToolBySlug(route.slug)?.category : undefined;

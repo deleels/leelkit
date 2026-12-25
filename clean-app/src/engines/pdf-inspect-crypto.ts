@@ -130,20 +130,6 @@ export function formatBytes(bytes: number): string {
   return `${idx === 0 ? value : value.toFixed(value >= 100 ? 0 : 1)} ${units[idx]}`;
 }
 
-export function downloadBytes(
-  bytes: Uint8Array,
-  filename: string,
-  mime = 'application/pdf'
-): void {
-  const blob = new Blob([new Uint8Array(bytes)], { type: mime });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = filename;
-  a.click();
-  URL.revokeObjectURL(url);
-}
-
 function normalizeEncryptOptions(
   ownerPassword?: string | null,
   perms: Partial<PdfPermissionsOptions> = {}
@@ -174,10 +160,6 @@ function mapEncryptError(err: unknown): Error {
   }
   return err instanceof Error ? err : new Error('Failed to encrypt PDF.');
 }
-
-// ---------------------------------------------------------------------------
-// 1. Sample PDF Builders (Offline Fixtures)
-// ---------------------------------------------------------------------------
 
 export async function createSamplePdf(
   variant: 'report' | 'deck' | 'metadata' | 'modified' = 'report'
@@ -221,7 +203,7 @@ export async function createSamplePdf(
     const slides: Array<{ title: string; subtitle: string; bullets: string[]; accent: [number, number, number] }> = [
       {
         title: 'LeelKit: Offline First',
-        subtitle: 'Slide 1 — Zero-Upload Browser Architecture',
+        subtitle: 'Slide 1. Zero-Upload Browser Architecture',
         bullets: [
           'Every PDF tool runs strictly in local browser memory',
           'Supports keyboard navigation: Left, Right, Space, F',
@@ -231,7 +213,7 @@ export async function createSamplePdf(
       },
       {
         title: 'Inspect, Compress & Protect',
-        subtitle: 'Slide 2 — Pure TypeScript + WebAssembly Engines',
+        subtitle: 'Slide 2. Pure TypeScript + WebAssembly Engines',
         bullets: [
           'RC4 128-bit user & owner permission encryption',
           'Stream-level size breakdown across fonts & images',
@@ -241,7 +223,7 @@ export async function createSamplePdf(
       },
       {
         title: 'Ready for Production',
-        subtitle: 'Slide 3 — Export & Share Safely',
+        subtitle: 'Slide 3. Export & Share Safely',
         bullets: [
           'Strip XMP & Info dictionary metadata in one click',
           'Extract and manage /EmbeddedFiles attachments',
@@ -253,7 +235,7 @@ export async function createSamplePdf(
 
     for (let idx = 0; idx < slides.length; idx++) {
       const s = slides[idx];
-      const page = doc.addPage([842, 474]); // 16:9 landscape slide
+      const page = doc.addPage([842, 474]);
       page.drawRectangle({
         x: 0,
         y: 0,
@@ -292,7 +274,6 @@ export async function createSamplePdf(
     return doc.save();
   }
 
-  // Page 1: A4 Portrait Report
   const p1 = doc.addPage([595.28, 841.89]);
   p1.drawRectangle({
     x: 42,
@@ -344,7 +325,6 @@ export async function createSamplePdf(
     });
   });
 
-  // Page 2: US Letter Landscape (for page-dimensions & word-counter variety)
   const p2 = doc.addPage([792, 612]);
   p2.drawRectangle({
     x: 42,
@@ -355,7 +335,7 @@ export async function createSamplePdf(
     borderColor: rgb(0.07, 0.07, 0.07),
     borderWidth: 2
   });
-  p2.drawText('PAGE 2 — METRICS, FONTS & ATTACHMENTS', {
+  p2.drawText('PAGE 2. METRICS, FONTS & ATTACHMENTS', {
     x: 58,
     y: 538,
     size: 15,
@@ -399,10 +379,6 @@ export async function createSampleEncryptedPdf(
     allowModifying: false
   });
 }
-
-// ---------------------------------------------------------------------------
-// 2. Password & Permissions (pdf-protect, pdf-restrict, pdf-unlock, pdf-change-password)
-// ---------------------------------------------------------------------------
 
 export async function protectPdf(
   pdfBytes: Uint8Array,
@@ -488,7 +464,6 @@ export async function unlockPdf(
   password: string,
   options: { scale?: number; rasterizer?: PageRasterizer } = {}
 ): Promise<{ bytes: Uint8Array; wasEncrypted: boolean; pageCount: number }> {
-  // Fast path: if unencrypted, copy pages cleanly via pdf-lib without rasterizing
   try {
     const plain = await PDFDocument.load(pdfBytes);
     const out = await PDFDocument.create();
@@ -497,7 +472,6 @@ export async function unlockPdf(
     const bytes = await out.save();
     return { bytes, wasEncrypted: false, pageCount: pages.length };
   } catch {
-    // Encrypted (or malformed) — authenticate via pdfjs-dist
   }
 
   const pdfDoc = await openPdfJsDocument(pdfBytes, password);
@@ -562,10 +536,6 @@ export async function changePdfPassword(
   }
 }
 
-// ---------------------------------------------------------------------------
-// 3. Compression (pdf-compress)
-// ---------------------------------------------------------------------------
-
 export type CompressPreset = 'lossless' | 'ebook' | 'screen' | 'flatten';
 
 export interface CompressPdfResult {
@@ -575,18 +545,13 @@ export interface CompressPdfResult {
   savingsPct: number;
   pageCount: number;
   mode: CompressPreset;
-  /** Number of embedded images found, and how many were shrunk (image presets only). */
   imagesFound?: number;
   imagesRecompressed?: number;
-  /** True when compression could not beat the original, so the original bytes are returned. */
   keptOriginal?: boolean;
-  /** Images already at or below the target DPI (image presets only). */
   imagesAtTarget?: number;
-  /** Images left as is, by reason (image presets only). */
   skipped?: Partial<Record<SkipReason, number>>;
 }
 
-/** Renders each page with pdf.js at 1 px per point and encodes it as JPEG. */
 const pdfJsPageJpegRenderer: PageRenderer = async (pdfBytes, quality) => {
   if (typeof document === 'undefined') throw new Error('Rendering requires a browser DOM context.');
   const pdfDoc = await openPdfJsDocument(pdfBytes);
@@ -652,14 +617,6 @@ function finishCompression(
   };
 }
 
-/**
- * Presets:
- * - lossless: exact. Subsets fonts, recodes 1-bit images as JBIG2 or CCITT, optimizes content
- *   streams and PNG-style images, merges duplicates and writes compact object streams.
- * - ebook (Recommended) / screen (Strong): also downsamples and re-encodes photos. Text stays text.
- * - flatten: renders every page to a JPEG. Smallest for scanned files, but text is no longer selectable.
- * The engine runs in a Web Worker in the browser.
- */
 export async function compressPdf(
   pdfBytes: Uint8Array,
   preset: CompressPreset = 'ebook',
@@ -723,10 +680,6 @@ export async function compressPdf(
   }
 }
 
-// ---------------------------------------------------------------------------
-// 4. Text Extraction, Word Counter, Viewer Search & Compare
-// ---------------------------------------------------------------------------
-
 export interface PageTextMetrics {
   pageNumber: number;
   text: string;
@@ -780,10 +733,6 @@ export async function extractPdfPagesText(
   }
 }
 
-// ---------------------------------------------------------------------------
-// 5. Structural, Version, Dimension, Font, Color Space & Size Inspectors
-// ---------------------------------------------------------------------------
-
 export interface PdfVersionInfo {
   headerVersion: string;
   catalogVersion: string | null;
@@ -816,7 +765,6 @@ export async function inspectPdfVersion(pdfBytes: Uint8Array): Promise<PdfVersio
       catalogVersion = verObj.decodeText().replace(/^\//, '');
     }
   } catch {
-    // Fallback to raw header only
   }
 
   return {
@@ -830,10 +778,6 @@ export async function inspectPdfVersion(pdfBytes: Uint8Array): Promise<PdfVersio
     fileSizeBytes: pdfBytes.byteLength
   };
 }
-
-// ---------------------------------------------------------------------------
-// 6. Metadata & Attachments (pdf-remove-metadata, pdf-attachments, pdf-inspector)
-// ---------------------------------------------------------------------------
 
 export interface PdfMetadataSnapshot {
   title: string;
@@ -897,7 +841,7 @@ export async function removePdfMetadata(pdfBytes: Uint8Array): Promise<{
   const infoRef = doc.context.trailerInfo.Info;
   const infoObj = infoRef ? doc.context.lookup(infoRef) : undefined;
   if (infoObj instanceof PDFDict) {
-    for (const k of [...infoObj.keys()]) {
+    for (const k of infoObj.keys()) {
       removedFields.push(k.decodeText().replace(/^\//, ''));
       infoObj.delete(k);
     }

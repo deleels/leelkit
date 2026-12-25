@@ -52,16 +52,13 @@ export default function App() {
     [rawPath, savedLocale]
   );
 
-  // Sync explicit URL locale into preferences & DOM
   useEffect(() => {
     if (route.locale !== savedLocale) {
       void setLocale(route.locale);
     }
-    // Draw again once the strings have loaded.
     void loadLocaleBundle(route.locale).then(() => setCatalogVersion((v) => v + 1));
   }, [route.locale, savedLocale]);
 
-  // Navigation listener
   useEffect(() => {
     const onPopOrHash = () => {
       setRawPath(readCurrentRawPath(hashMode));
@@ -104,7 +101,6 @@ export default function App() {
     [navigate, rawPath]
   );
 
-  // Modals & Universal File Router state
   const [commandOpen, setCommandOpen] = useState(false);
   const [fileDialogOpen, setFileDialogOpen] = useState(false);
   const [routedFile, setRoutedFile] = useState<File | null>(null);
@@ -122,7 +118,6 @@ export default function App() {
     []
   );
 
-  // Global keyboard shortcuts: Cmd/Ctrl+K, Cmd/Ctrl+O
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       const isMod = e.metaKey || e.ctrlKey;
@@ -171,7 +166,6 @@ export default function App() {
     };
   }, [openFileInRouter]);
 
-  // Global drag-and-drop overlay when dragging files from OS
   useEffect(() => {
     let dragCounter = 0;
 
@@ -221,7 +215,6 @@ export default function App() {
     };
   }, [openFileInRouter]);
 
-  // Active tool lookup & handoff consumption
   const activeTool = useMemo(() => {
     if (route.kind !== 'tool') return undefined;
     void catalogVersion;
@@ -239,24 +232,22 @@ export default function App() {
     }
   }, [route]);
 
-  // document.title. catalogVersion changes when the strings for the language load.
   useEffect(() => {
     void catalogVersion;
     if (route.kind === 'home') {
       document.title = t('meta.homeTitle');
     } else if (route.kind === 'tool') {
-      // A mode URL keeps the mode's own title, such as "PNG to JPG Converter".
       const titleName =
         activeTool && activeTool.slug !== route.slug
           ? modeMeta(route.slug).name
           : toolMeta(route.slug).name;
-      document.title = `${titleName} — LeelKit`;
+      document.title = `${titleName} | LeelKit`;
     } else if (route.kind === 'category') {
-      document.title = `${t(`categories.${route.category}.name`)} — LeelKit`;
+      document.title = `${t(`categories.${route.category}.name`)} | LeelKit`;
     } else if (route.kind !== 'not-found') {
-      document.title = `${t(`nav.${route.kind}`)} — LeelKit`;
+      document.title = `${t(`nav.${route.kind}`)} | LeelKit`;
     } else {
-      document.title = `404 — LeelKit`;
+      document.title = `404 | LeelKit`;
     }
   }, [route, t, toolMeta, modeMeta, activeTool, catalogVersion]);
 

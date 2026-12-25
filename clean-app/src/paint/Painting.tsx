@@ -10,13 +10,11 @@ const PLANES = [
   { x: 0.06, y: 0.13, size: 50 }
 ];
 
-// Each picture paints itself once per visit. After that it is there at once.
 const seen = new Set<string>();
 const SEEN_KEY = 'tb_painted';
 try {
   (sessionStorage.getItem(SEEN_KEY) ?? '').split(',').forEach((name) => seen.add(name));
 } catch {
-  // Storage is blocked. The list lasts until the page closes.
 }
 function remember(name: string, painted: boolean) {
   if (painted) seen.add(name);
@@ -24,42 +22,30 @@ function remember(name: string, painted: boolean) {
   try {
     sessionStorage.setItem(SEEN_KEY, [...seen].filter(Boolean).join(','));
   } catch {
-    // Storage is blocked. The list lasts until the page closes.
   }
 }
 
-/** Runs `work` when the page has nothing better to do, and within two seconds. */
 function whenCalm(work: () => void): number {
   return 'requestIdleCallback' in window ? window.requestIdleCallback(work, { timeout: 2000 }) : (globalThis as unknown as Window).setTimeout(work, 300);
 }
 
 export interface PaintingProps {
   name: SceneName;
-  /** Which part shows when the picture is taller than its box: 0 is the top, 1 the bottom. */
   focusY?: number;
-  /** Keeps the paint moving and lets the pointer push it. */
   living?: boolean;
   planes?: boolean;
-  /** Milliseconds the first painting takes. */
   duration?: number;
-  /** Changes when the visitor asks for a repaint. `from` is where the paint spreads from. */
   repaint?: { count: number; from?: [number, number] };
 }
 
-/**
- * A painting that paints itself the first time it is on screen. A plain image is always
- * underneath. It is all that shows with reduced motion, or without a canvas.
- */
 export function Painting({ name, focusY = 0, living = false, planes = false, duration = 1700, repaint }: PaintingProps) {
   const boxRef = useRef<HTMLDivElement>(null);
   const liveRef = useRef<HTMLCanvasElement>(null);
   const wetRef = useRef<HTMLCanvasElement>(null);
   const planesRef = useRef<HTMLDivElement>(null);
   const engine = useRef<Living | null>(null);
-  // The picture on the wall. A repaint keeps the old one until the new one is finished.
   const [shown, setShown] = useState(name);
   const [covered, setCovered] = useState(false);
-  // The picture asked for last. The graphics may start later than that.
   const wanted = useRef(name);
   wanted.current = name;
   const repaints = repaint?.count ?? 0;
@@ -67,11 +53,9 @@ export function Painting({ name, focusY = 0, living = false, planes = false, dur
 
   useLayoutEffect(() => {
     if (!prefersStill() && !seen.has(name)) setCovered(true);
-    // Only the first render decides if the paper covers the picture.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Paint.
   useEffect(() => {
     const box = boxRef.current!;
     const canvas = wetRef.current!;
@@ -128,13 +112,11 @@ export function Painting({ name, focusY = 0, living = false, planes = false, dur
       gone = true;
       watch.disconnect();
       stop();
-      // The visitor left before it was finished, so it paints again next time.
       if (!done) remember(name, false);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [name, repaints]);
 
-  // Move.
   useEffect(() => {
     if ((!living && !planes) || prefersStill()) return;
     const box = boxRef.current!;
@@ -152,7 +134,6 @@ export function Painting({ name, focusY = 0, living = false, planes = false, dur
     size();
     let gone = false;
     let waiting = 0;
-    // Starting the graphics blocks the page for a moment, so it waits until the painting is on screen and the page is calm.
     const wake = () => {
       if (!living || !canvas || waiting) return;
       waiting = whenCalm(() => {
@@ -175,7 +156,6 @@ export function Painting({ name, focusY = 0, living = false, planes = false, dur
         live.draw(performance.now());
         canvas!.style.opacity = '1';
       } catch {
-        // The still picture stays.
       }
     };
     const tick = (now: number) => {

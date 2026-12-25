@@ -115,7 +115,8 @@ export function parsePageRange(
     if (rangeMatch) {
       const startNum = /^first$/i.test(rangeMatch[1]) ? 1 : Number(rangeMatch[1]);
       const endNum = /^(last|end)$/i.test(rangeMatch[2]) ? totalPages : Number(rangeMatch[2]);
-      if (!Number.isInteger(startNum) || !Number.isInteger(endNum) || startNum < 1 || endNum < 1) {
+      const outside = startNum > totalPages && endNum > totalPages;
+      if (!Number.isInteger(startNum) || !Number.isInteger(endNum) || startNum < 1 || endNum < 1 || outside) {
         invalidTokens.push(token);
         continue;
       }
@@ -284,9 +285,9 @@ export async function generateSamplePdf(variant: SamplePdfVariant = 'standard'):
 
   if (variant === 'with-blanks') {
     drawDecoratedPage('CONTENT PAGE 1', 'First active page', [1, 0.85, 0.3], 1, 4, fontBold, fontReg);
-    doc.addPage(PageSizes.Letter); // Page 2: genuinely blank
+    doc.addPage(PageSizes.Letter);
     drawDecoratedPage('CONTENT PAGE 3', 'Second active page', [0.43, 0.91, 0.72], 3, 4, fontBold, fontReg);
-    doc.addPage(PageSizes.Letter); // Page 4: genuinely blank
+    doc.addPage(PageSizes.Letter);
     return doc.save();
   }
 
@@ -317,7 +318,6 @@ export async function generateSamplePdf(variant: SamplePdfVariant = 'standard'):
 
   if (variant === 'pair-b') {
     const accents: Array<[number, number, number]> = [[1, 0.42, 0.37], [0.77, 0.71, 0.99], [1, 0.66, 0.3]];
-    // Reverse order B3, B2, B1 to demonstrate duplex scan interleave
     for (let i = 3; i >= 1; i--) {
       drawDecoratedPage(`DOC B · PAGE ${i}`, 'Reverse-side scan stream', accents[i - 1], 4 - i, 3, fontBold, fontReg);
     }

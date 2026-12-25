@@ -1,7 +1,3 @@
-// Talks to the web build's service worker (scripts/prerender-shells.mjs writes sw.js).
-// The worker caches the app shell on install and other files when first used.
-// These helpers ask it to cache every tool at once, or report how much is cached.
-
 export interface OfflineProgress {
   done: number;
   total: number;

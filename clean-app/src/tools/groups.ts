@@ -1,22 +1,5 @@
 import type { CategoryId } from '../types/tool';
 
-/**
- * The tool catalog as users see it.
- *
- * Every slug registered in a batch file (src/tools/<category>/batch-m*.ts) is a "mode".
- * A tool joins modes into one page with one name. Its modes are split into sections:
- *
- * - The tool page shows a tab for each section, and a picker for the modes inside the open section.
- * - Section names are under `toolSections.<tool slug>.<section>` in each locale file.
- * - The tool's `slug` must be one of its modes. Its name and description are under
- *   `toolGroups.<slug>` in each locale file, or else they come from that mode.
- *
- * PRESETS lists the modes that do nothing another mode cannot do. PNG to JPG is the image
- * converter with JPG selected, and some presets are older screens for the same job. The tool page
- * does not list presets. Their URLs still work, and search still finds them.
- *
- * Every registered slug must be in a section or in PRESETS. `npm run check:progress` checks this.
- */
 export interface ToolGroupSpec {
   slug: string;
   category: CategoryId;
@@ -24,7 +7,6 @@ export interface ToolGroupSpec {
 }
 
 export const TOOL_GROUPS: readonly ToolGroupSpec[] = [
-  // PDF
   {
     slug: 'pdf-compress',
     category: 'pdf',
@@ -79,7 +61,6 @@ export const TOOL_GROUPS: readonly ToolGroupSpec[] = [
       metadata: ['pdf-remove-metadata']
     }
   },
-  // Images
   {
     slug: 'image-convert',
     category: 'images',
@@ -114,7 +95,6 @@ export const TOOL_GROUPS: readonly ToolGroupSpec[] = [
   }
 ];
 
-/** Mode to the presets it covers. */
 export const PRESETS: Readonly<Record<string, readonly string[]>> = {
   'image-convert': [
     'png-to-jpg', 'jpg-to-png', 'png-to-webp', 'jpg-to-webp', 'webp-to-png', 'webp-to-jpg',
@@ -140,17 +120,14 @@ for (const [mode, presets] of Object.entries(PRESETS)) {
   }
 }
 
-/** The modes a tool lists, in order, without presets. */
 export function modesOf(group: ToolGroupSpec): string[] {
   return Object.values(group.sections).flat();
 }
 
-/** The mode that `slug` is a preset of, or `slug` itself. */
 export function modeOf(slug: string): string {
   return MODE_BY_PRESET.get(slug) ?? slug;
 }
 
-/** Returns the slug of the tool that contains `slug`, or `slug` itself when no tool holds it. */
 export function groupSlugOf(slug: string): string {
   return GROUP_SLUG_BY_MODE.get(slug) ?? slug;
 }

@@ -8,7 +8,6 @@ import {
   useMemo,
   useRef,
   useState,
-  type ErrorInfo,
   type ReactNode
 } from 'react';
 import { LoaderCircle } from 'lucide-react';
@@ -67,10 +66,6 @@ class ToolErrorBoundary extends Component<
     }
   }
 
-  componentDidCatch(_error: Error, _info: ErrorInfo) {
-    // Error captured locally for clean recovery UI
-  }
-
   render() {
     if (this.state.error) {
       return (
@@ -93,7 +88,6 @@ class ToolErrorBoundary extends Component<
 
 export interface ToolShellProps {
   tool: ToolDefinition;
-  /** The slug in the URL: the tool's own slug or one of its modes. */
   activeMode?: string;
   initialFile?: File | null;
   onClearInitialFile?: () => void;
@@ -109,23 +103,18 @@ export function ToolShell({
 }: ToolShellProps) {
   const { t, toolMeta, modeMeta } = useT();
   const [statusText, setStatusText] = useState<string>('');
-  // A grouped tool renders the definition of its active mode, so each mode keeps its own component.
   const modeSlug = activeMode && tool.modes?.includes(activeMode) ? activeMode : tool.slug;
   const modeTool = useMemo(() => getModeDefinition(modeSlug) ?? tool, [modeSlug, tool]);
-  // File types this tool opens, from its extensions.
   const acceptedTypes = useMemo(() => {
     const extensions = [...new Set((modeTool.accepts?.extensions ?? []).map((ext) => ext.replace(/^\./, '').toUpperCase()))];
     return extensions.length > 18 ? [...extensions.slice(0, 18), `+${extensions.length - 18}`] : extensions;
   }, [modeTool]);
 
-  // A component that is already loaded renders at once, so switching tabs shows no loading state.
   const [ToolComponent, setToolComponent] = useState<ToolComponentType | null>(() =>
     peekToolComponent(modeTool)
   );
   const [loadError, setLoadError] = useState<string | null>(null);
 
-  // The last file the user picked or dropped in this tool. A tab switch passes it to the next
-  // mode when that mode accepts the file, so the user does not have to pick it again.
   const lastFileRef = useRef<File | null>(initialFile ?? null);
   const [carriedFile, setCarriedFile] = useState<File | null>(null);
   const previousModeRef = useRef(modeTool.slug);
@@ -142,7 +131,6 @@ export function ToolShell({
   }, [modeTool]);
 
   useEffect(() => {
-    // A different tool starts without a carried file.
     lastFileRef.current = initialFile ?? null;
     setCarriedFile(null);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -160,13 +148,11 @@ export function ToolShell({
     if (file) lastFileRef.current = file;
   }, []);
 
-  // A result does not outlive the mode that made it.
   useEffect(() => () => setToolResult(null), [modeTool.slug]);
 
   const continueWith = useCallback(async (result: ToolResult, slug: string) => {
     const file = toFile(result);
     if (tool.modes?.includes(slug)) {
-      // A tab of the same tool receives it as the carried file.
       lastFileRef.current = file;
     } else {
       setPendingHandoff({ file, source: 'pick', detected: await detectFileType(file), targetSlug: slug });
@@ -212,7 +198,6 @@ export function ToolShell({
     };
   }, [modeTool]);
 
-  // Load the other sections' code while the browser is idle, so their tabs open without a wait.
   useEffect(() => {
     const modes = Object.values(tool.sections ?? {}).map(([first]) => first);
     if (modes.length < 2) return;
@@ -274,7 +259,6 @@ export function ToolShell({
           <ContinueBar activeMode={modeSlug} onContinue={(result, slug) => void continueWith(result, slug)} />
         </section>
 
-        {/* Status of the tool, then the files it opens */}
         <div className="mt-6 text-xs flex flex-wrap items-center justify-between gap-x-6 gap-y-1 text-[var(--ink-muted)]">
           <span role="status">{statusText}</span>
           <span>

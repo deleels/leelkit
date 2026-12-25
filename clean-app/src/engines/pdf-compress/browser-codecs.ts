@@ -3,9 +3,6 @@ import { CODEC_LOAD_ERROR, type Codecs } from './codecs';
 import { Kernel } from './native/kernel';
 import kernelUrl from './native/kernel.wasm?url';
 
-// Browser codecs. Each WASM file downloads on first use. A download that stops sending
-// data is cancelled and retried, so a stalled connection cannot leave a job waiting forever.
-
 const IDLE_MS = 10_000;
 const ATTEMPTS = 3;
 
@@ -56,7 +53,6 @@ async function loadWasm(url: string): Promise<WebAssembly.Module> {
   throw error;
 }
 
-/** Runs the loader once and shares its result or failure, so later images do not wait for the retries again. */
 function once<T>(load: () => Promise<T>): () => Promise<T> {
   let cached: Promise<T> | null = null;
   return () => (cached ??= load());
@@ -67,5 +63,4 @@ export function browserCodecs(module: () => Promise<WebAssembly.Module> = loadKe
   return { kernel: once(async () => new Kernel(await module())), harfbuzz };
 }
 
-/** The compiled kernel. The pool compiles it once and hands it to its workers. */
 export const loadKernelModule = once(() => loadWasm(kernelUrl));

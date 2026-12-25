@@ -1,0 +1,147 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { commentGroups, parseSource, walk } from './comments.mjs';
+
+const rootDir = path.resolve(import.meta.dirname, '..');
+const NOT_YET_CHECKED = ['src/valley/', 'studio/', 'tests/valley/', 'tests/unit/valley', 'scripts/bake-valley.mjs', 'playwright.valley.config.ts'];
+const FOLDERS = ['src', 'scripts', 'ext', 'native', 'tests', 'studio'];
+
+const MAY_IMPORT = {
+  types: ['types'],
+  utils: ['utils', 'types'],
+  engines: ['engines', 'utils', 'types', 'workers'],
+  workers: ['workers', 'engines', 'utils', 'types'],
+  state: ['state', 'utils', 'types', 'tools/groups'],
+  i18n: ['i18n', 'state', 'utils', 'types'],
+  paint: ['paint', 'assets', 'state', 'utils', 'types'],
+  tools: ['tools', 'components/shell', 'engines', 'i18n', 'state', 'utils', 'types']
+};
+
+const NETWORK_FILES = ['src/engines/pdf-compress/browser-codecs.ts'];
+const NETWORK_NAMES = new Set(['fetch', 'XMLHttpRequest', 'WebSocket', 'EventSource', 'WebTransport', 'RTCPeerConnection']);
+const BANNED_WORDS = /\b(additionally|crucial|delve|enhance[sd]?|foster|landscape of|pivotal|showcase|testament|underscore[sd]?|vibrant|leverage|utilize)\b/i;
+const BANNED_MARKS = /[\u2013\u2014\u2018\u2019\u201c\u201d]/;
+
+const approved = JSON.parse(fs.readFileSync(path.join(rootDir, 'specs', 'approved-comments.json'), 'utf8'));
+const problems = [];
+const report = (file, line, message) => problems.push(`${file}:${line} ${message}`);
+
+function list(folder) {
+  const full = path.join(rootDir, folder);
+  if (!fs.existsSync(full)) return [];
+  return fs.readdirSync(full, { recursive: true, encoding: 'utf8' }).map((name) => `${folder}/${name.replaceAll('\\', '/')}`);
+}
+
+function checkText(file, line, text) {
+  const mark = BANNED_MARKS.exec(text);
+  if (mark) report(file, line, `The text "${text.trim().slice(0, 70)}" has the character ${mark[0]}. Use a period or a comma instead of a dash, and straight quotes.`);
+  const word = BANNED_WORDS.exec(text);
+  if (word) report(file, line, `The text "${text.trim().slice(0, 70)}" has the word "${word[0]}". Use a plain word.`);
+}
+
+function checkComments(file, ast, source) {
+  const allowed = approved[file] ?? [];
+  const found = commentGroups(ast, source);
+  for (const { text, line } of found) {
+    if (!allowed.includes(text)) report(file, line, `Comment "${text.slice(0, 60)}". Delete it and make the code say it with a better name or a smaller function. A comment may stay without approval only if it links to a web page that explains a bug outside this project. Do not add it to specs/approved-comments.json unless the owner agrees.`);
+  }
+  for (const text of allowed) {
+    if (!found.some((group) => group.text === text)) report('specs/approved-comments.json', 1, `"${text.slice(0, 60)}" is no longer in ${file}. Delete the entry.`);
+  }
+}
+
+function checkImports(file, ast) {
+  const imports = [];
+  walk(ast.program, (node) => {
+    if (/^(Import|ExportNamed|ExportAll)Declaration$/.test(node.type) && node.source) imports.push(node.source);
+    if (node.type === 'CallExpression' && node.callee.type === 'Import' && node.arguments[0].type === 'StringLiteral') imports.push(node.arguments[0]);
+    if (node.type === 'ImportExpression' && node.source.type === 'StringLiteral') imports.push(node.source);
+  });
+  for (const { value, loc } of imports) {
+    if (file.startsWith('tests/e2e/') && !file.endsWith('/guard.ts') && !file.endsWith('/extension.spec.ts') && value === '@playwright/test') {
+      report(file, loc.start.line, "Import test and expect from './guard'. It fails a test when the page logs an error or contacts another server.");
+    }
+    if (!file.startsWith('src/')) continue;
+    const layer = file.split('/')[1];
+    if (layer === 'engines' && /^react(-dom)?($|\/)/.test(value)) report(file, loc.start.line, 'Files in src/engines work without a screen. Move the React part to src/tools or src/state.');
+    if (!value.startsWith('.') || !MAY_IMPORT[layer]) continue;
+    const target = path.posix.join(path.posix.dirname(file), value).replace(/^src\//, '');
+    if (!MAY_IMPORT[layer].some((allowed) => target === allowed || target.startsWith(`${allowed}/`))) {
+      report(file, loc.start.line, `src/${layer} may not import ${target}. It may import from ${MAY_IMPORT[layer].join(', ')}. Pass the value in as an argument, or move the shared part to one of those folders.`);
+    }
+    const category = /^tools\/(\w+)\//;
+    const [own, other] = [category.exec(file.slice(4))?.[1], category.exec(target)?.[1]];
+    if (own && other && own !== other) report(file, loc.start.line, `The ${own} tools may not import from the ${other} tools. Move the shared part to src/components/shell or src/engines.`);
+  }
+}
+
+function checkCode(file, ast) {
+  walk(ast.program, (node) => {
+    const line = node.loc?.start.line;
+    if (node.type === 'JSXText') checkText(file, line, node.value);
+    if (node.type === 'StringLiteral' && /\s/.test(node.value)) checkText(file, line, node.value);
+    if (node.type === 'TemplateElement' && /\s/.test(node.value.cooked ?? '')) checkText(file, line, node.value.cooked);
+    const called = (node.type === 'CallExpression' || node.type === 'NewExpression') ? node.callee : null;
+    const name = called?.type === 'Identifier' ? called.name : called?.type === 'MemberExpression' ? called.property.name : null;
+    if ((NETWORK_NAMES.has(name) || name === 'sendBeacon') && !NETWORK_FILES.includes(file)) {
+      report(file, line, `${name} can send data off the device. Files must never leave it. Only ${NETWORK_FILES.join(', ')} may load the app's own files.`);
+    }
+    if (node.type === 'AssignmentExpression' && node.left.type === 'MemberExpression' && node.left.property.name === 'download' && file !== 'src/state/save-file.ts') {
+      report(file, line, 'Save files with saveFile or saveAndOffer from src/state/save-file.ts. Releasing the file too early breaks downloads in some browsers.');
+    }
+  });
+}
+
+const SHOWN = new Set(['aria-label', 'title', 'placeholder', 'alt', 'label', 'summary', 'description', 'hint', 'downloadLabel']);
+
+function shownLiterals(node) {
+  if (!node) return [];
+  if (node.type === 'StringLiteral') return [node];
+  if (node.type === 'JSXExpressionContainer') return shownLiterals(node.expression);
+  if (node.type === 'LogicalExpression') return [...shownLiterals(node.left), ...shownLiterals(node.right)];
+  if (node.type === 'ConditionalExpression') return [...shownLiterals(node.consequent), ...shownLiterals(node.alternate)];
+  return [];
+}
+
+function checkTranslated(file, ast) {
+  const flag = (literal) => {
+    if (/[a-z]{3}/i.test(literal.value)) report(file, literal.loc.start.line, `"${literal.value}" is shown in English on the Indonesian page. Write tx('${literal.value}') and add the translation to src/i18n/ui/id.json.`);
+  };
+  walk(ast.program, (node) => {
+    if (node.type === 'JSXAttribute' && SHOWN.has(node.name.name)) shownLiterals(node.value).forEach(flag);
+    if (node.type === 'JSXElement' || node.type === 'JSXFragment') {
+      for (const child of node.children) if (child.type === 'JSXExpressionContainer') shownLiterals(child).forEach(flag);
+    }
+    if (node.type === 'ObjectProperty' && ['label', 'value'].includes(node.key.name) && node.value.type !== 'StringLiteral') shownLiterals(node.value).forEach(flag);
+  });
+}
+
+const waiting = (file) => NOT_YET_CHECKED.some((start) => file.startsWith(start));
+const rootFiles = fs.readdirSync(rootDir).filter((name) => /\.(ts|mjs|js)$/.test(name));
+const sources = [...FOLDERS.flatMap(list), ...rootFiles].filter((file) => /\.(ts|tsx|js|mjs)$/.test(file));
+for (const file of sources.filter((name) => !waiting(name))) {
+  const source = fs.readFileSync(path.join(rootDir, file), 'utf8').replaceAll('\r\n', '\n');
+  const ast = parseSource(source);
+  checkComments(file, ast, source);
+  checkImports(file, ast);
+  if (/^src\/(tools|components)\/.*\.tsx$/.test(file)) checkTranslated(file, ast);
+  if (file.startsWith('src/') || file.startsWith('ext/') || file === 'scripts/prerender-shells.mjs') checkCode(file, ast);
+}
+for (const file of Object.keys(approved)) if (!sources.includes(file)) report('specs/approved-comments.json', 1, `${file} no longer exists. Delete its entry.`);
+
+const texts = [...list('src/i18n').filter((file) => file.endsWith('.json')), 'ext/manifest.json', 'public/manifest.webmanifest', 'index.html'];
+for (const file of texts) {
+  fs.readFileSync(path.join(rootDir, file), 'utf8').split('\n').forEach((text, index) => checkText(file, index + 1, text.replace(/\\u([0-9a-f]{4})/gi, (_, code) => String.fromCharCode(parseInt(code, 16)))));
+}
+
+for (const file of ['index.html', 'ext/manifest.json']) {
+  const rule = /connect-src ([^;"]*)/.exec(fs.readFileSync(path.join(rootDir, file), 'utf8'))?.[1].trim();
+  if (rule !== "'self' data: blob:") report(file, 1, `connect-src must be exactly 'self' data: blob:. It makes the browser block every connection to another server. It is now: ${rule}`);
+}
+
+if (problems.length > 0) {
+  console.error(problems.join('\n'));
+  console.error(`[check-rules] ${problems.length} problems.`);
+  process.exit(1);
+}
+console.log(`[check-rules] ${sources.filter((file) => !waiting(file)).length} files follow the rules. ${sources.filter(waiting).length} files of the 3D home page are not checked yet.`);

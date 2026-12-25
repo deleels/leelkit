@@ -6,7 +6,6 @@ export type CompressFormat = ImageTarget | 'webp';
 
 export interface CanvasResult { bytes: Uint8Array; mime: string; actualFormat: string }
 
-/** Canvas WebP quality for each level. The kernel has no WebP encoder. */
 const WEBP_QUALITY: Record<ImageLevel, number> = { recommended: 0.8, strong: 0.6, lossless: 1 };
 
 let worker: Worker | null = null;
@@ -37,7 +36,6 @@ function start(): Worker {
   return worker;
 }
 
-/** RGB samples of a canvas, and whether any pixel is transparent. */
 function readPixels(canvas: HTMLCanvasElement): { rgba: Uint8ClampedArray; rgb: Uint8Array; transparent: boolean } {
   const ctx = canvas.getContext('2d');
   if (!ctx) throw new Error('Canvas 2D context unavailable');

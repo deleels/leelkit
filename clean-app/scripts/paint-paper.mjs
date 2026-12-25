@@ -1,6 +1,3 @@
-// Paints the chart strokes, the paper texture and the torn edges in src/assets/art.
-// Run: node scripts/paint-paper.mjs   (needs Google Chrome)
-// The scenes are Gemini's. scripts/import-paintings.mjs puts those in.
 import { chromium } from '@playwright/test';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -9,7 +6,6 @@ const out = fileURLToPath(new URL('../src/assets/art/', import.meta.url));
 mkdirSync(out, { recursive: true });
 
 
-/** Neutral paper with raised strokes. It tiles, and CSS multiplies it over any colour. */
 function paperInPage({ N }) {
   let s = 77; const R = () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296);
   const c = document.createElement('canvas'); c.width = c.height = N; const x = c.getContext('2d', { willReadFrequently: true });
@@ -26,7 +22,6 @@ function paperInPage({ N }) {
   x.putImageData(G, 0, 0); return c.toDataURL('image/webp', 0.72);
 }
 
-/** One loaded brush stroke for the size chart: straight at the left end, dry and ragged at the right. */
 function strokeInPage({ W, H, colors, seed }) {
   let s = seed; const R = () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296);
   const mk = () => { const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d', { willReadFrequently: true }); x.lineCap = 'round'; return x; };

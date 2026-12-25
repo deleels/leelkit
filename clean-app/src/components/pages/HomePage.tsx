@@ -24,7 +24,6 @@ export function HomePage({ onNavigate, onFilePicked }: HomePageProps) {
   const [playing, setPlaying] = useState(false);
   const [repaint, setRepaint] = useState<{ count: number; from?: [number, number] }>({ count: 0 });
 
-  // The new paint spreads from the dab that was pressed.
   const paint = (next: Season, event: MouseEvent<HTMLButtonElement>) => {
     const dab = event.currentTarget.getBoundingClientRect();
     const picture = event.currentTarget.closest('.jk-scene')!.querySelector('.jk-painting')!.getBoundingClientRect();
@@ -38,7 +37,6 @@ export function HomePage({ onNavigate, onFilePicked }: HomePageProps) {
 
   return (
     <>
-      {/* App takes a file dropped or pasted anywhere, so the hero only needs the file button. */}
       <Scene name="home" hero repaint={repaint} explore={playing} title={t('home.headline')} lede={t('home.subcopy')}>
         <input
           ref={inputRef}

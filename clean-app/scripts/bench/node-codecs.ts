@@ -1,5 +1,3 @@
-// Node codec loader for tests and the benchmark: same WASM codecs as the browser, read from
-// disk instead of fetched.
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { setCodecLoader } from '../../src/engines/pdf-compress/codecs';

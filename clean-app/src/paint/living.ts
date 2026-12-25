@@ -3,9 +3,6 @@ import type { Crop, SceneArt } from './scenes';
 const TRAIL = 14;
 const VERTEX = 'attribute vec2 p;varying vec2 v;void main(){v=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0.,1.);}';
 
-// The sky moves along the strokes: two copies of the picture slide along the flow and fade into
-// each other, so the paint keeps moving and never smears. The pointer pushes the paint aside, and
-// light from the pointer shows the relief of the strokes.
 const FRAGMENT = `
 precision mediump float;
 varying vec2 v;
@@ -61,14 +58,12 @@ void main(){
 export interface Living {
   setPicture(art: HTMLImageElement, regions: HTMLImageElement, scene: SceneArt): void;
   resize(width: number, height: number, crop: Crop): void;
-  /** Pointer position in shares of the canvas. */
   point(x: number, y: number): void;
   leave(): void;
   draw(now: number): void;
   destroy(): void;
 }
 
-/** A moving copy of a painting, or null when the browser has no fast graphics. */
 export function createLiving(canvas: HTMLCanvasElement): Living | null {
   const gl = canvas.getContext('webgl', { failIfMajorPerformanceCaveat: true, antialias: false, alpha: false, powerPreference: 'low-power' });
   if (!gl) return null;
@@ -147,7 +142,6 @@ export function createLiving(canvas: HTMLCanvasElement): Living | null {
       if (!ready) return;
       light.on += (light.want - light.on) * 0.08;
       marks.forEach((m, i) => {
-        // The paint creeps back after the pointer has passed.
         m.dx *= 0.972;
         m.dy *= 0.972;
         data.set([m.x, m.y, m.dx, m.dy], i * 4);

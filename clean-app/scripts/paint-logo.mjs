@@ -1,15 +1,9 @@
-// Paints the logo in every size the app uses, and the link preview image (og.png).
-// Run: node scripts/paint-logo.mjs   (needs Google Chrome)
-// The logo is a sheet of paper that stands in long grass, with the moon or sun behind it. Sizes up to
-// 96 px use fewer and wider strokes, so the shapes stay clear.
 import { chromium } from '@playwright/test';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 
-// The same picture in four colour schemes. The site's paintings are a pink and yellow dawn, so the logo
-// uses night colours to stand out from them. Try one with: node scripts/paint-logo.mjs autumn
 const seasons = {
   night: { moon: true, base: '#2b2f66', sky: [['#6a6fb4', '#5c62a8'], ['#474d94', '#525899'], ['#343a7c', '#3d4386'], ['#262a5e', '#2d3269']], sun: ['#fff0c2', '#ffe9ad', '#fff6d8', '#fde3a0'], fold: '#a9a4d6', ink: '#5c62a8', back: ['#123f4d', '#0f3644', '#184c55'], backLit: ['#22626a', '#1c5560'], mid: ['#1f6f6b', '#19605f', '#2a7f72'], midLit: ['#4fa58a', '#3f957f'], front: ['#3c9a7c', '#53ad84', '#2f8a72'], frontLit: ['#a5dba0', '#86cb95'] },
   autumn: { base: '#2f7f86', sky: [['#a9d3c4', '#94c8bf'], ['#6fb0ae', '#7dbab4'], ['#4a959a', '#559fa1'], ['#2f7f86', '#38888e']], sun: ['#fff1cf', '#fde7b6', '#fff8e4', '#fbdfa3'], fold: '#e0a98a', ink: '#2f7f86', back: ['#7d2f1f', '#6b281d', '#8f3a22'], backLit: ['#a84a28', '#9a4025'], mid: ['#c4552a', '#b04a26', '#d0652c'], midLit: ['#e88b3c', '#dd7a34'], front: ['#e5892f', '#efa13a', '#d97828'], frontLit: ['#ffd27a', '#f9c060'] },
@@ -26,7 +20,6 @@ function logoInPage({ size, bold, P }) {
   x.beginPath(); x.roundRect(0, 0, 512, 512, 116); x.clip();
   const sun = P.moon ? (bold ? [402, 128, 92] : [398, 130, 84]) : bold ? [352, 168, 132] : [350, 172, 118];
 
-  // Sky: strokes that turn around the sun.
   x.fillStyle = P.base; x.fillRect(0, 0, 512, 512);
   const sky = P.sky;
   for (let i = 0; i < 1500; i++) {
@@ -38,12 +31,10 @@ function logoInPage({ size, bold, P }) {
     const glow = x.createRadialGradient(sun[0], sun[1], sun[2] * 0.7, sun[0], sun[1], sun[2] * 2.1);
     glow.addColorStop(0, 'rgba(176,170,232,.5)'); glow.addColorStop(1, 'rgba(176,170,232,0)');
     x.fillStyle = glow; x.fillRect(0, 0, 512, 512);
-    // Stars, painted as short crossed strokes.
     x.strokeStyle = '#fff3cd';
     for (const [X, Y, L] of bold ? [[74, 92, 15], [262, 52, 12]] : [[62, 128, 10], [128, 58, 13], [262, 52, 9], [452, 262, 10], [44, 236, 7]]) {
       x.lineWidth = L * 0.55; x.beginPath(); x.moveTo(X - L, Y); x.lineTo(X + L, Y); x.moveTo(X, Y - L); x.lineTo(X, Y + L); x.stroke();
     }
-    // Everything painted next stays inside a crescent that opens to the right, like a C.
     x.save(); x.beginPath(); x.arc(sun[0], sun[1], sun[2], 0, 7); x.clip();
     x.beginPath(); x.rect(0, 0, 512, 512); x.arc(sun[0] + sun[2] * 0.46, sun[1] - sun[2] * 0.16, sun[2] * 0.8, 0, 7); x.clip('evenodd');
   }
@@ -63,7 +54,6 @@ function logoInPage({ size, bold, P }) {
     x.restore();
   }
 
-  // A tapered blade of grass with a lit side.
   const blade = (px, py, h, lean, w, color, light) => {
     const tx = px + lean, ty = py - h, mx = px + lean * 0.25, my = py - h * 0.6;
     x.fillStyle = color; x.beginPath(); x.moveTo(px - w, py); x.quadraticCurveTo(mx - w * 0.8, my, tx, ty); x.quadraticCurveTo(mx + w * 0.8, my, px + w, py); x.fill();
@@ -74,7 +64,6 @@ function logoInPage({ size, bold, P }) {
   };
   row(bold ? 9 : 26, 520, 235, bold ? 26 : 13, P.back, P.backLit);
 
-  // The sheet of paper, with a folded corner.
   x.save(); x.translate(222, 268); x.rotate(-0.13);
   const w = bold ? 122 : 108, h = bold ? 172 : 156, f = bold ? 74 : 62;
   const sheet = () => { x.beginPath(); x.moveTo(-w, -h); x.lineTo(w - f, -h); x.lineTo(w, -h + f); x.lineTo(w, h); x.lineTo(-w, h); x.closePath(); };
@@ -104,7 +93,6 @@ for (const size of [16, 32, 48, 128]) writeFileSync(`${root}public/icons/${size}
 writeFileSync(`${root}src/assets/art/logo.png`, png[96]);
 writeFileSync(`${root}public/logo.png`, png[512]);
 
-// favicon.ico: a directory of PNG images.
 const sizes = [16, 32, 48], head = Buffer.alloc(6 + 16 * sizes.length);
 head.writeUInt16LE(1, 2); head.writeUInt16LE(sizes.length, 4);
 let offset = head.length;
@@ -115,7 +103,6 @@ sizes.forEach((size, i) => {
 });
 writeFileSync(`${root}public/favicon.ico`, Buffer.concat([head, ...sizes.map((size) => png[size])]));
 
-// Link preview.
 const data = (path, type) => `data:${type};base64,${readFileSync(root + path).toString('base64')}`;
 await page.setContent(`<style>@font-face{font-family:S;font-weight:400 900;src:url(${data('node_modules/@fontsource-variable/schibsted-grotesk/files/schibsted-grotesk-latin-wght-normal.woff2', 'font/woff2')})}
 body{margin:0;width:1200px;height:630px;font-family:S;color:#301f2d;text-align:center;background:url(${data('src/assets/art/dawn.webp', 'image/webp')}) 50% 20%/cover}

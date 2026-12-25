@@ -2,9 +2,6 @@ import type { EngineResult, EngineStage } from './engine';
 import type { PageRenderer } from './images';
 import type { FromWorker, ToWorker, WorkerJobOptions } from './protocol';
 
-// Page-side entry to the compression engine. It runs the engine in a Web Worker
-// when the platform has one, and in the calling thread otherwise (tests, Node).
-
 export interface RunOptions {
   pageRenderer?: PageRenderer;
   onProgress?: (stage: EngineStage, done: number, total: number) => void;
@@ -12,7 +9,6 @@ export interface RunOptions {
 
 let jobId = 1;
 
-/** Idle workers keep their pool and codecs for this long, so a next file starts at once. */
 const KEEP_MS = 60_000;
 let spare: { worker: Worker; timer: ReturnType<typeof setTimeout> } | null = null;
 
@@ -39,14 +35,13 @@ function keepWorker(worker: Worker): void {
   spare = { worker, timer: setTimeout(drop, KEEP_MS) };
 }
 
-/** Starts the workers and downloads the codecs while the user is still choosing settings. */
 export function warmCompression(): void {
   if (!inWorker() || spare) return;
   try {
     const worker = takeWorker();
     worker.postMessage({ type: 'warm' } satisfies ToWorker);
     keepWorker(worker);
-  } catch { /* the job itself reports what is wrong */ }
+  } catch {  }
 }
 
 export async function runCompression(bytes: Uint8Array, options: WorkerJobOptions, run: RunOptions = {}): Promise<EngineResult> {
@@ -72,7 +67,6 @@ export async function runCompression(bytes: Uint8Array, options: WorkerJobOption
           worker.postMessage(reply, pages.filter((p): p is Uint8Array => !!p).map((p) => p.buffer));
         }
       };
-      // The input is copied so the caller keeps its bytes for the before/after comparison.
       const copy = bytes.slice();
       const job: ToWorker = { type: 'compress', id, bytes: copy, options };
       worker.postMessage(job, [copy.buffer]);

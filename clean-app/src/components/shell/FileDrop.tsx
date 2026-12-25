@@ -9,14 +9,9 @@ export interface FileDropProps {
   multiple?: boolean;
   disabled?: boolean;
   onFiles: (files: File[]) => void;
-  /** Quiet buttons beside the main one, such as "Load Sample PDF". */
   samples?: Array<{ label: string; onClick: () => void }>;
 }
 
-/**
- * The start of every tool that needs a file. While it shows, tokens.css hides the options that
- * follow it, because they do nothing without a file.
- */
 export function FileDrop({ title, chooseLabel, inputLabel, accept, multiple = false, disabled, onFiles, samples = [] }: FileDropProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [dragOver, setDragOver] = useState(false);

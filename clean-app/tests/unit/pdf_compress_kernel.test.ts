@@ -13,7 +13,6 @@ const ALL = Object.values(FILTER).reduce((a, b) => a | b);
 const samples = (w: number, h: number, c: number, f: (x: number, y: number, k: number) => number) =>
   new Uint8Array(w * h * c).map((_, i) => f(Math.floor(i / c) % w, Math.floor(i / c / w), i % c));
 
-/** Reads Flate image data the way a PDF reader does, back to 8-bit gray or RGB samples. */
 function readFlat(f: FlatData, w: number, h: number): Uint8Array {
   const row = Math.ceil((w * f.colors * f.depth) / 8);
   const bytes = undoPngPredictor(unzlibSync(f.data), f.colors, row / f.colors)!;

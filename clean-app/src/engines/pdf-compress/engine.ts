@@ -26,9 +26,7 @@ export interface EngineOptions {
   quality?: number;
   grayscale?: boolean;
   cleanup?: CleanupOptions;
-  /** Overrides the level's quality search target; ignored when quality is given. */
   targetPsnr?: number;
-  /** Overrides the level's CMYK settings. */
   cmyk?: LevelSettings['cmyk'];
   pageRenderer?: PageRenderer;
   onProgress?: (stage: EngineStage, done: number, total: number) => void;
@@ -42,7 +40,6 @@ export interface EngineResult {
   fontsSubset: number;
 }
 
-/** Fonts, content streams, dedupe, recompression and the compact writer. */
 export async function finishDocument(doc: PDFDocument, onProgress?: EngineOptions['onProgress']): Promise<{ bytes: Uint8Array; fontsSubset: number }> {
   dedupeObjects(doc);
   onProgress?.('fonts', 0, 1);

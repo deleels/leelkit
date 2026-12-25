@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { PDFArray, PDFDocument, PDFName, PDFRawStream, PDFRef, PDFString } from 'pdf-lib';
+import { PDFArray, PDFDict, PDFDocument, PDFName, PDFRawStream, PDFRef, PDFString } from 'pdf-lib';
 import * as pdfjs from 'pdfjs-dist/legacy/build/pdf.mjs';
 import { installNodeCodecs } from '../../scripts/bench/node-codecs';
 import { encodeCcittG4 } from '../../src/engines/pdf-compress/ccitt';
@@ -15,7 +15,6 @@ import { extractPdfPagesText } from '../../src/engines/pdf-inspect-crypto';
 installNodeCodecs();
 const N = PDFName.of;
 
-/** Decodes every image drawn on page 1 with pdf.js, as one gray (or first-channel) byte per pixel. */
 async function pdfjsImages(bytes: Uint8Array): Promise<Array<{ width: number; height: number; gray: Uint8Array; rgb?: Uint8Array }>> {
   const doc = await pdfjs.getDocument({ data: bytes.slice(), isEvalSupported: false, useSystemFonts: false, verbosity: 0 }).promise;
   try {
@@ -25,7 +24,7 @@ async function pdfjsImages(bytes: Uint8Array): Promise<Array<{ width: number; he
     for (let i = 0; i < ops.fnArray.length; i++) {
       if (ops.fnArray[i] !== pdfjs.OPS.paintImageXObject) continue;
       const arg = ops.argsArray[i][0];
-      const img = typeof arg === 'string' ? await new Promise<any>((r) => page.objs.get(arg, r)) : arg;
+      const img = typeof arg === 'string' ? await new Promise<{ width: number; height: number; kind: number; data: Uint8Array }>((r) => page.objs.get(arg, r)) : arg;
       const n = img.width * img.height;
       const gray = new Uint8Array(n);
       let rgb: Uint8Array | undefined;
@@ -51,7 +50,6 @@ function psnr(a: Uint8Array, b: Uint8Array): number {
   return se === 0 ? 99 : 10 * Math.log10((255 * 255) / (se / a.length));
 }
 
-/** A page with one image XObject drawn over the full page. */
 async function imagePdf(width: number, height: number, data: Uint8Array, dict: Record<string, unknown>, pageSize = [width, height]): Promise<{ bytes: Uint8Array; ref: PDFRef }> {
   const doc = await PDFDocument.create();
   const page = doc.addPage(pageSize as [number, number]);
@@ -62,7 +60,6 @@ async function imagePdf(width: number, height: number, data: Uint8Array, dict: R
   return { bytes: await doc.save({ useObjectStreams: false }), ref };
 }
 
-/** Text-like 1-bit page (one byte per pixel, 1 = ink): rows of repeated glyph-like blocks, so symbol coding finds repeats. */
 function textBitmap(width: number, height: number, seed = 3): Bitmap {
   const data = new Uint8Array(width * height);
   const glyphs = [0, 1, 2, 3, 4, 5].map((g) => Array.from({ length: 10 * 7 }, (_, i) => ((i * 7 + g * 13 + seed) % 5 < 2 ? 1 : 0)));
@@ -75,7 +72,6 @@ function textBitmap(width: number, height: number, seed = 3): Bitmap {
   return { width, height, data };
 }
 
-/** Bitmap to PDF 1-bit rows (MSB first) where sample 0 = black = ink. */
 function bitmapToSamples(bm: Bitmap): Uint8Array {
   const rowBytes = Math.ceil(bm.width / 8);
   const out = new Uint8Array(rowBytes * bm.height).fill(0xff);
@@ -83,7 +79,6 @@ function bitmapToSamples(bm: Bitmap): Uint8Array {
   return out;
 }
 
-/** Bitmap as gray pixels: ink black (0), paper white (255). */
 function bitmapGray(bm: Bitmap): Uint8Array {
   return bm.data.map((v) => (v ? 0 : 255));
 }
@@ -104,7 +99,6 @@ describe('pdf-compress engine', () => {
     });
     const [img] = await pdfjsImages(bytes);
     expect(img.width).toBe(bm.width);
-    // Ink is coded as black, which decodes to sample 0 with BlackIs1 false.
     expect(psnr(img.gray, bitmapGray(bm))).toBe(99);
   });
 
@@ -126,7 +120,6 @@ describe('pdf-compress engine', () => {
     const [before] = await pdfjsImages(bytes);
     const [after] = await pdfjsImages(res.bytes);
     expect(psnr(after.gray, before.gray)).toBe(99);
-    // Symbol dictionaries do not beat generic coding on every input; either is exact.
     const doc = await PDFDocument.load(res.bytes);
     const filters = [...doc.context.enumerateIndirectObjects()].map(([, o]) => o instanceof PDFRawStream ? o.dict.get(N('Filter'))?.toString() : undefined);
     expect(filters.some((f) => f === '/JBIG2Decode' || f === '/CCITTFaxDecode')).toBe(true);
@@ -158,16 +151,15 @@ describe('pdf-compress engine', () => {
     expect((await extractPdfPagesText(res.bytes))[0].text).toBe((await extractPdfPagesText(bytes))[0].text);
 
     const out = await PDFDocument.load(res.bytes);
-    const outFont = out.context.lookup(font) ?? [...out.context.enumerateIndirectObjects()].map(([, o]) => o).find((o) => (o as any).get?.(N('Subtype'))?.toString() === '/TrueType');
-    const baseFont = (outFont as any).get(N('BaseFont')).toString();
+    const outFont = (out.context.lookup(font) ?? [...out.context.enumerateIndirectObjects()].map(([, o]) => o).find((o) => o instanceof PDFDict && o.get(N('Subtype'))?.toString() === '/TrueType')) as PDFDict;
+    const baseFont = outFont.get(N('BaseFont'))!.toString();
     expect(baseFont).toMatch(/^\/[A-Z]{6}\+KaTeX_Main-Regular$/);
-    const desc = out.context.lookup((outFont as any).get(N('FontDescriptor'))) as any;
+    const desc = outFont.lookup(N('FontDescriptor'), PDFDict);
     const sub = out.context.lookup(desc.get(N('FontFile2'))) as PDFRawStream;
     const { decodePDFRawStream } = await import('pdf-lib');
     const subBytes = decodePDFRawStream(sub).decode();
     const a = readSfnt(ttf)!;
     const b = readSfnt(subBytes)!;
-    // Each glyph drawn keeps byte-identical outlines (glyph ids are retained).
     let same = 0;
     for (let g = 0; g < 400; g++) {
       const ga = glyphBytes(a, g);
@@ -185,7 +177,6 @@ describe('pdf-compress engine', () => {
       cmyk[o] = (x * 255) / w; cmyk[o + 1] = (y * 255) / h; cmyk[o + 2] = ((x + y) * 127) / (w + h); cmyk[o + 3] = (40 * y) / h;
     }
     const src = encodeJpeg({ data: cmyk, width: w, height: h, channels: 4 }, 95, '444', true);
-    // 900 px drawn over 216 pt is 300 DPI.
     const { bytes } = await imagePdf(w, h, src, { ColorSpace: 'DeviceCMYK', BitsPerComponent: 8, Filter: 'DCTDecode' }, [216, 144]);
     const res = await compressDocument(bytes, { level: 'recommended' });
     const out = await PDFDocument.load(res.bytes);
@@ -193,7 +184,6 @@ describe('pdf-compress engine', () => {
     expect(image.dict.get(N('ColorSpace'))?.toString()).toBe('/DeviceCMYK');
     expect(image.dict.get(N('Filter'))?.toString()).toBe('/DCTDecode');
     expect(image.dict.get(N('Decode'))).toBeUndefined();
-    // Adobe APP14 marker with transform 2 (YCCK).
     const data = image.contents;
     const app14 = data.findIndex((_, i) => data[i] === 0xff && data[i + 1] === 0xee);
     expect(app14).toBeGreaterThan(0);
@@ -235,8 +225,8 @@ describe('pdf-compress engine', () => {
     expect(out.getPageCount()).toBe(3);
     const annots = out.getPage(0).node.lookup(N('Annots'), PDFArray);
     expect(annots.size()).toBe(1);
-    const outlines = out.catalog.lookup(N('Outlines')) as any;
-    const first = out.context.lookup(outlines.get(N('First'))) as any;
-    expect(first.lookup(N('Title')).decodeText()).toBe('Chapter');
+    const outlines = out.catalog.lookup(N('Outlines'), PDFDict);
+    const first = outlines.lookup(N('First'), PDFDict);
+    expect(first.lookup(N('Title'), PDFString).decodeText()).toBe('Chapter');
   });
 });
