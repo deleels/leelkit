@@ -349,7 +349,7 @@ export function createBalls({ cards, orders, over, crater: mouth, land, water, h
     way: (i - 1) * 0.8 + Math.sin(number * (1.7 + i)) * 0.3, out: 1.75 + Math.sin(number * (3.1 + i * 1.3)) * 0.3, size: 0.22 + Math.sin(number * (5.3 + i * 2.1)) * 0.05, lands: 0.34 + i * 0.05
   });
   /** How far a place on the mountain has moved while the mountain is pulled */
-  function moved({ aside, at: [x, y, z] }, { x: { x: leanX }, z: { x: leanZ }, long: { x: long }, id, foot, tall }, turned) {
+  function moved({ at: [x, y, z] }, { x: { x: leanX }, z: { x: leanZ }, long: { x: long }, id, foot, tall }, turned) {
     const [qx, qy, qz] = [x - foot[0], y - foot[1], z - foot[2]];
     const h = Math.min(1.25, Math.max(0, qy / tall));
     const wide = 1 + (1 / Math.sqrt(Math.max(0.5, 1 + long)) - 1) * Math.min(1, h * 3);
@@ -359,10 +359,10 @@ export function createBalls({ cards, orders, over, crater: mouth, land, water, h
     const less = (along * upright * upright) / (upright + 1);
     const [rx, ry, rz] = rideOf(x, y, z, id);
     // The cloth runs round the front. This is where the piece of cloth is that lay here.
-    const round = Math.abs(turned) > 0.0005 && Math.abs(aside) < 1 ? (Math.sqrt(1 + 4 * turned * (turned + aside)) - 1) / (2 * turned) - aside : 0;
+    const [round, sinks] = hill.turned(x / -z, (y - eyeHeight) / -z, turned);
     return [
-      qx * (wide - 1) - slantX * less + leanX * h * h + rx + round * halfAt(x / -z, (y - eyeHeight) / -z) * -z,
-      qy * long - ((leanX ** 2 + leanZ ** 2) * h * h * 0.67) / tall - along * upright + ry,
+      qx * (wide - 1) - slantX * less + leanX * h * h + rx + round * -z,
+      qy * long - ((leanX ** 2 + leanZ ** 2) * h * h * 0.67) / tall - along * upright + ry + sinks * -z,
       qz * (wide - 1) - slantZ * less + leanZ * h * h + rz
     ];
   }
@@ -559,7 +559,7 @@ export function createBalls({ cards, orders, over, crater: mouth, land, water, h
           size, q.cell, q.turn + q.age * q.roll + smoke.twist.x * high, Math.max(0, 0.55 - k * 3.4) * (0.75 + angry * 0.5));
       }
 
-      const turned = jelly.turned(mountain) * 0.62;
+      const turned = jelly.turned(mountain);
       for (let i = lava.length - 1; i >= 0; i--) {
         const q = lava[i];
         const { goal } = q;

@@ -3,6 +3,7 @@
 // depth. A press on the ground sends a shake outwards, and each thing swings when the shake reaches it.
 import * as THREE from 'three/webgpu';
 import { cos, exp, float, int, mix, sin, smoothstep, step, uniform, uniformArray, vec2, vec3 } from 'three/tsl';
+import { TURN } from './turning.js';
 
 /** A weight on a spring. `speed` is how fast it swings, `damping` how soon it settles. */
 export function spring(speed, damping) {
@@ -72,9 +73,10 @@ export function createJelly({ eyeHeight }) {
     // Its foot keeps its place and its size, so it never comes off the ground.
     const thin = float(1).div(tall.max(0.5).sqrt());
     const wide = mix(mix(float(1), thin, h.mul(3).clamp(0, 1)), thin.min(tall.mul(2.4)).max(0), step(s.w, -0.5));
-    const bend = h.mul(h);
+    // The mountain is too wide for that. Its rows stay level, so a slope never stretches into a ramp.
+    const bend = mix(h.mul(h.add(1)).mul(0.5), h.mul(h), turns);
     // It bends like a rod. Each slice stays square to the rod, so a round crown stays round when it leans.
-    const slant = s.xy.mul(h.mul(2).mul(foot.w));
+    const slant = s.xy.mul(h.mul(2).mul(foot.w)).mul(mix(float(0.12), float(1), turns));
     const upright = float(1).div(slant.dot(slant).add(1).sqrt());
     const slice = vec2(q.x.mul(c).add(q.z.mul(k)), q.z.mul(c).sub(q.x.mul(k))).mul(wide);
     const along = slice.dot(slant);
@@ -88,6 +90,29 @@ export function createJelly({ eyeHeight }) {
     const facing = vec3(slope.x.mul(c).add(slope.z.mul(k)), slope.y.sub(s.x.mul(tip).mul(slope.x)), slope.z.mul(c).sub(slope.x.mul(k)));
     const light = facing.sub(slope).dot(vec3(-0.5, 0.75, 0.42)).mul(0.6);
     return { place, light, small: s.w.mul(-1).sub(0.5).mul(2).clamp(0, 1) };
+  }
+
+  /**
+   * Leans and stretches a bush. It rolls like a ball on the line where it comes out of the ground, so its leaves keep their
+   * shape. `hang` is how high a point is, from 0 at that line to 1 at the top, how much it rolls, and 1 / its height.
+   */
+  function mound(point, id, foot, slope, hang) {
+    const s = soft.element(int(id.max(0).add(0.5)));
+    const q = point.sub(foot.xyz);
+    const high = hang.x;
+    const turned = s.z.mul(high);
+    const [c, k] = [cos(turned), sin(turned)];
+    const tip = s.xy.mul(hang.z);
+    const tall = s.w.add(1);
+    const thin = mix(mix(float(1), float(1).div(tall.max(0.5).sqrt()), high), tall.mul(2.4).min(1).max(0), step(s.w, -0.5));
+    const slice = vec2(q.x.mul(c).add(q.z.mul(k)), q.z.mul(c).sub(q.x.mul(k))).mul(thin);
+    const place = vec3(
+      slice.x.add(s.x.mul(high)),
+      mix(q.y.add(s.w.mul(high).div(hang.z)), q.y.mul(tall), step(s.w, -0.5)).sub(slice.dot(tip).mul(high).mul(hang.y)).sub(tip.dot(tip).mul(high).mul(0.3).div(hang.z)),
+      slice.y.add(s.y.mul(high))
+    ).add(foot.xyz);
+    const facing = vec3(slope.x.mul(c).add(slope.z.mul(k)), slope.y.sub(tip.x.mul(slope.x)), slope.z.mul(c).sub(slope.x.mul(k)));
+    return { place, light: facing.sub(slope).dot(vec3(-0.5, 0.75, 0.42)).mul(0.35), small: s.w.mul(-1).sub(0.5).mul(2).clamp(0, 1) };
   }
 
   /** What every press does to one place on thing `id`. `loose` is 0 where the cloth is sewn down. */
@@ -144,8 +169,8 @@ export function createJelly({ eyeHeight }) {
   /** Shade is warm, so yellow yarn does not turn green in it. */
   const tinted = (light) => light.clamp(0.35, 1.5).pow(vec3(0.75, 1.15, 0.95));
 
-  /** Finds a thing by name, or makes it. `tall` is negative for something that hangs. `stiff` things swing less. `cloth` is stretched out, so a pull lifts only the place that is held. */
-  function thing(name, { foot, tall, stiff = 1, speed = 6, cloth = false, give = 1, turns = 1, leans = false }) {
+  /** Finds a thing by name, or makes it. `tall` is negative for something that hangs. `stiff` things swing less. `cloth` is stretched out, so a pull lifts only the place that is held. `shown` is how much of its height is seen. */
+  function thing(name, { foot, tall, stiff = 1, speed = 6, cloth = false, give = 1, turns = 1, leans = false, shown = tall }) {
     let one = things.get(name);
     if (!one) {
       const id = things.size + 1;
@@ -154,7 +179,7 @@ export function createJelly({ eyeHeight }) {
       one = { id, name, x: spring(speed * vary, 0.1), z: spring(speed * vary * 1.1, 0.1), twist: spring(speed * 1.25 * vary, 0.12), long: spring(speed * 1.9 * vary, tall < 0 ? 0.7 : 0.2) };
       things.set(name, one);
     }
-    return Object.assign(one, { foot, tall, stiff, cloth, give, turns, leans });
+    return Object.assign(one, { foot, tall, stiff, cloth, give, turns, leans, shown });
   }
 
   const kick = (one, x, z, down) => {
@@ -168,7 +193,7 @@ export function createJelly({ eyeHeight }) {
   };
 
   return {
-    time, gust, brush, lean, bend, shape, tinted, thing, things, field, rim, ride, rideOf,
+    time, gust, brush, lean, bend, shape, mound, tinted, thing, things, field, rim, ride, rideOf,
     /** Starts a press at a point. `one` is a thing, or null for the ground. */
     press(one, point, normal, distance) {
       turn = (turn + 1) % PRESSES;
@@ -199,11 +224,18 @@ export function createJelly({ eyeHeight }) {
         const [dx, dy] = [(x - hand.x) / tall, (y - hand.y) / tall];
         // Cloth that is pulled is not pushed in any more.
         slot.deep.to = 0.3 * Math.exp(-(dx * dx + dy * dy) * 30);
-        one.x.to = Math.tanh(dx / high) * 0.3 * tall * one.give / one.stiff;
+        one.x.to = Math.tanh(dx / high) * 0.3 * Math.abs(one.shown) * one.give / one.stiff;
         // A pull to the side also turns the thing, so its other side comes round. A pull down brings it nearer.
         one.twist.to = Math.tanh(dx * 1.6) * 0.42 * one.turns / Math.sqrt(one.stiff);
         one.z.to = Math.tanh(-dy) * 0.26 * tall / one.stiff;
-        one.long.to = Math.tanh(dy * Math.sign(one.tall) * 1.2) * 0.24 * one.give / Math.sqrt(one.stiff);
+        const up = Math.tanh(dy * Math.sign(one.tall) * 1.2);
+        one.long.to = up * 0.24 * Math.min(1.2, one.give) / Math.sqrt(one.stiff);
+        // A bush that is pulled aside and up at once gives no more than one that is pulled one way.
+        if (one.shown !== one.tall) {
+          const least = 1 / Math.max(1, Math.hypot(Math.tanh(dx / high), up));
+          one.x.to *= least;
+          one.long.to *= least;
+        }
         return;
       }
       const [dx, dy] = [(x - hand.x) / size, (y - hand.y) / size];
@@ -212,19 +244,20 @@ export function createJelly({ eyeHeight }) {
       slot.z.to = Math.max(0, Math.tanh(-dy)) * 0.3 * size;
       if (one) {
         const far = Math.tanh(Math.hypot(dx, dy) * 0.8) * size;
-        Object.assign(slot.x, { to: Math.tanh(dx) * 0.42 * size });
-        Object.assign(slot.y, { to: Math.tanh(dy) * (dy > 0 ? 0.45 : 0.2) * size });
-        slot.z.to = far * 0.85;
+        const least = 1 / Math.max(1, Math.hypot(Math.tanh(dx), Math.tanh(dy)));
+        slot.x.to = Math.tanh(dx) * 0.42 * size * least;
+        slot.y.to = Math.tanh(dy) * (dy > 0 ? 0.3 : 0.2) * size * least;
+        slot.z.to = far * 0.55;
         slot.deep.to = 0.3 * Math.exp(-(dx * dx + dy * dy) * 8);
         // The mountain is one stiff cone. It leans and turns as a whole.
         if (one.leans) {
           const [over, up] = [(x - hand.x) / one.tall, (y - hand.y) / one.tall];
-          one.x.to = Math.tanh(over) * 0.24 * one.tall;
+          one.x.to = Math.tanh(over) * 0.225 * one.tall;
           one.z.to = Math.tanh(-up) * 0.2 * one.tall;
-          one.twist.to = Math.tanh(over * 1.4) * 0.6;
+          one.twist.to = Math.tanh(over * 1.4) * TURN;
           slot.x.to *= 0.3;
-          slot.y.to *= 0.5;
-          slot.z.to *= 0.35;
+          slot.y.to *= dy > 0 ? 0.75 : 0.5;
+          slot.z.to *= 0.4;
         }
         return;
       }

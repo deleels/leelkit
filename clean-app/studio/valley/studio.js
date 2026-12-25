@@ -226,7 +226,9 @@ async function build(name) {
     const distance = away(nodes[name] ?? (name.startsWith('grove') ? nodes.grove : nodes.land));
     return {
       name, meshes: parts[name], distance, room: solid && !/^(flowers|plants)/.test(name) || cloud, solid, many: name.startsWith('flowers'), blades: blades[name], floor: FLOOR[name], knot: cloud ? knot : 0,
-      kind: /^(grove|plants)/.exec(name)?.[1], body: bodyOf(name, parts[name], distance), node: cloud ? nodes[name] : null,
+      kind: /^(grove|plants)/.exec(name)?.[1], body: bodyOf(name, parts[name], distance), node: cloud ? nodes[name] : null, turner: nodes[name],
+      // A pull can bring in what is just outside the page.
+      beyond: name === 'volcano' ? 0.035 : name.startsWith('grove') ? 0.03 : 0,
       // Banks hide the foot of a tree.
       behind: solid || name.startsWith('grove') ? wholeGround : undefined
     };
