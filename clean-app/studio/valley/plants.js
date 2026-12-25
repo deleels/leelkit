@@ -95,11 +95,11 @@ function pieceOf({ role, solids, meshes, joint, eyeHeight, pad = PAD }) {
 export function plantFlowers({ list, data, root, materials, shapes, everything, eyeHeight, heightAt }) {
   const first = data.ids.indexOf(IDS[0]);
   return list.map((flower) => {
-    const { x, d, stitch, seed, kind } = flower;
+    const { x, d, stitch, seed, kind, lean } = flower;
     const ground = heightAt(x / 100, -d / 100);
     const g = new THREE.Group();
     g.position.set(x, d, ground * 100 - stitch * 1.2);
-    g.rotation.x = Math.PI / 2;
+    g.rotation.set(Math.PI / 2, 0, lean);
     g.scale.setScalar(stitch);
     root.add(g);
     g.updateWorldMatrix(true, true);

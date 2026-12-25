@@ -20,8 +20,8 @@ export const YARNS = {
   rose_low: ['#d1436f', '#de5079', '#bd3767'],
   violet: ['#a884e4', '#bd9cf0', '#9270d4'],
   violet_low: ['#7352ae', '#8260bc', '#64469e'],
-  blue: ['#5aa0f4', '#74b2fa', '#4a8ce8'],
-  blue_low: ['#3c70d4', '#4a80de', '#3262c4']
+  blue: ['#6c95f0', '#86abf7', '#5c84e4'],
+  blue_low: ['#4a6bd2', '#5879dc', '#405fc4']
 };
 
 /** Puts more yarns beside the ones of the valley. A name that is taken stops the studio. */
