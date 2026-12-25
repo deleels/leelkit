@@ -78,7 +78,9 @@ it('says that a PDF is locked instead of leaving its details in', async () => {
   const [root] = /\/Root \d+ 0 R/.exec(Buffer.from(restricted).toString('latin1'))!;
   const forWeb = (more: string) => new Uint8Array(Buffer.concat([restricted, Buffer.from(`\n999 0 obj\n<< /Type /XRef /Size 1 /W [1 1 1] ${more} /Length 3 >>\nstream\n000\nendstream\nendobj\n`)]));
   expect((await PDFDocument.load(forWeb(root), { ignoreEncryption: true })).isEncrypted).toBe(false);
-  for (const locked of [await protectPdf(await pdfWithPhoto(), 'open'), restricted, forWeb(root), forWeb('')]) {
+  const unreadable = new Uint8Array(Buffer.from(Buffer.from(forWeb('/Root 998 0 R')).toString('latin1').replace('/Type /Catalog', '/Type /Unknown'), 'latin1'));
+  await expect(PDFDocument.load(unreadable, { ignoreEncryption: true }).then((doc) => doc.getPageCount())).rejects.toThrow();
+  for (const locked of [await protectPdf(await pdfWithPhoto(), 'open'), restricted, forWeb(root), unreadable]) {
     for (const job of [inspectPdfMetadata(locked), removePdfMetadata(locked), exportSecureRedactedPdf(locked, [])]) await expect(job).rejects.toThrow('locked against changes');
   }
 });

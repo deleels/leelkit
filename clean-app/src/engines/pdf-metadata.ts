@@ -53,8 +53,8 @@ function isDamagedText(bytes: Uint8Array, kind: unknown): boolean {
   const isHex = kind === PDFName.of('ASCIIHexDecode');
   if (!isHex && kind !== PDFName.of('ASCII85Decode')) return false;
   const end = bytes.indexOf((isHex ? '>' : '~').charCodeAt(0));
-  const allowed = isHex ? /[\0\s\da-f]/i : /[\0\s!-uz]/;
-  const isAllowed = Array.from({ length: 256 }, (_, code) => allowed.test(String.fromCharCode(code)));
+  const allowed = isHex ? /[\s\da-f]/i : /[\s!-uz]/;
+  const isAllowed = Array.from({ length: 256 }, (_, code) => code === 0 || allowed.test(String.fromCharCode(code)));
   return !bytes.subarray(0, end < 0 ? undefined : end).every((code) => isAllowed[code]);
 }
 
@@ -68,11 +68,6 @@ function photoIn(stream: PDFRawStream): PDFRawStream {
   const outerFilters = filters.clone();
   outerFilters.remove(last);
   outer.set(FILTER, outerFilters);
-  if (settings instanceof PDFArray && settings.size() > last) {
-    const outerSettings = settings.clone();
-    while (outerSettings.size() > last) outerSettings.remove(outerSettings.size() - 1);
-    outer.set(SETTINGS, outerSettings);
-  }
   const photo = dict.clone();
   photo.set(FILTER, PDFName.of('DCTDecode'));
   photo.delete(SETTINGS);

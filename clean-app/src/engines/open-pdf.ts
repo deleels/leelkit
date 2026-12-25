@@ -6,10 +6,10 @@ const MARK = [...'/Encrypt'].map((letter) => letter.charCodeAt(0));
 function* lockMarks(bytes: Uint8Array): Generator<{ inside: boolean; ref?: PDFRef }> {
   for (let at = bytes.indexOf(MARK[0]); at >= 0; at = bytes.indexOf(MARK[0], at + 1)) {
     if (!MARK.every((letter, n) => bytes[at + n] === letter)) continue;
-    const value = String.fromCharCode(...bytes.subarray(at + MARK.length, at + MARK.length + 60));
-    const [, number, generation] = /^[\0\s]*(\d+)[\0\s]+(\d+)[\0\s]+R/.exec(value) ?? [];
+    const value = String.fromCharCode(...bytes.subarray(at + MARK.length, at + MARK.length + 60)).replaceAll('\0', ' ');
+    const [, number, generation] = /^\s*(\d+)\s+(\d+)\s+R/.exec(value) ?? [];
     if (number) yield { inside: false, ref: PDFRef.of(Number(number), Number(generation)) };
-    else if (/^[\0\s]*<</.test(value)) yield { inside: true };
+    else if (/^\s*<</.test(value)) yield { inside: true };
   }
 }
 
