@@ -149,8 +149,7 @@ describe('Router, Registry & i18n', () => {
       locale: 'id'
     });
     expect(buildRoutePath('/settings/', 'id')).toBe('/id/settings/');
-    expect(buildHref('/settings/', 'id', true)).toBe('#/id/settings/');
-    expect(buildHref('/settings/', 'en', false)).toBe('/settings/');
+    expect(buildHref('/settings/', 'en')).toBe('/settings/');
   });
 
   it('supports lazy registry batch registration, search, and i18n fallback', () => {

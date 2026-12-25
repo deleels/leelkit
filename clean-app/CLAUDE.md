@@ -5,7 +5,7 @@ Private PDF and image tools that run in the browser. React, Vite, TypeScript, pl
 ## Commands (run here, in `clean-app`)
 
 - `npm run check`: before every handover. It takes about two minutes and must end with "Everything passed". Claude Code does not let you finish while the app has changes that it has not passed. GitHub does not merge without it.
-- When a part fails, fix the cause and repeat that part with the name after FAIL, such as `npm run check:rules`. `npm run test:e2e` needs both builds first.
+- When a part fails, fix the cause and repeat that part with the name after FAIL, such as `npm run check:rules`. `npm run test:e2e` needs `npm run build:web` first.
 - `npm run show pdf-merge image-convert`: builds the app, uses the named tools in a browser and saves pictures. Show the owner the pictures of the tools you changed.
 - `npm run test:valley`: the 3D home page, on a real graphics card. It pulls every object and fails on a slow frame. Run it after any change in `src/valley`. Tests with `@alone` in their name measure real time and need a quiet computer. The others do not: `npm run test:valley -- --grep-invert @alone`.
 - `npm run phone`: serves `dist-web` to a real phone over HTTPS and records its frames. `npm run phone:report` prints them.
@@ -18,6 +18,6 @@ Private PDF and image tools that run in the browser. React, Vite, TypeScript, pl
 - Start a branch from `origin/main` after `git fetch`. The local `main` may be old.
 - Speed on a phone is judged by `phone:report`, not by this laptop.
 - All text on the page is in `src/i18n/locales`, English and Indonesian.
-- Nothing may be sent off the device. The security policy in `index.html` and `ext/manifest.json` blocks it.
+- Nothing may be sent off the device. The security policy in `index.html` blocks it.
 - `studio/valley/*.bin` holds the crochet patterns. After a change to the scenery, the light or `materials.js`, run `node scripts/bake-valley.mjs`. It takes the pictures in `src/assets/valley` again. After any visible change to the valley at rest, also take `wide.webp`, `tall.webp` and `sun.webp` again.
 - The folder `../PDF fo you to test` is the owner's own files. Never commit it.
