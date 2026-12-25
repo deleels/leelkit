@@ -412,12 +412,12 @@ export function PdfOrganizerTool({
                   max={MOST_COPIES}
                   value={copies}
                   onChange={(e) => setCopies(Math.max(1, Math.min(MOST_COPIES, Math.floor(Number(e.target.value)) || 1)))}
-                  className="jk-input !w-16 !py-1"
+                  className="jk-input !w-14 !py-1"
                 />
               </label>
-              <select aria-label="Where the copies go" value={copyPlace} onChange={(e) => setCopyPlace(e.target.value as 'each' | 'end')} className="jk-input min-w-0 !w-auto !py-1">
+              <select aria-label="Where the copies go" value={copyPlace} onChange={(e) => setCopyPlace(e.target.value as 'each' | 'end')} className="jk-input min-w-0 !w-auto !py-1 !pl-2">
                 <option value="each">After each page</option>
-                <option value="end">After the last one</option>
+                <option value="end">After the last</option>
               </select>
               <button type="button" aria-label="Duplicate selected pages" title="Duplicate" onClick={duplicatePicked} disabled={pickedCount === 0} className={smallButton} style={smallRadius}>
                 <CopyPlus className="w-4 h-4" aria-hidden="true" />
