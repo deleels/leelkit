@@ -10,6 +10,7 @@ import {
   type ImageHeaderInfo
 } from '../../engines/image-convert';
 import { FileDrop } from '../../components/shell/FileDrop';
+import { usePageFiles } from '../../state/page-files';
 import { tx } from '../../i18n/ui';
 
 export const CHECKERBOARD_STYLE: CSSProperties = {
@@ -168,6 +169,8 @@ export function useMultiImageState(
     void addFiles([initialFile]);
     onClearInitialFile?.();
   }, [initialFile, addFiles, onClearInitialFile]);
+
+  usePageFiles((files) => void addFiles(files));
 
   const loadSampleSet = useCallback(
     async (count = 3) => {

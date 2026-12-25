@@ -9,7 +9,8 @@ import {
   setSavedLocale,
   usePreferences
 } from './state/preferences';
-import { getToolBySlug } from './tools/registry';
+import { givePageFiles } from './state/page-files';
+import { fileMatchesTool, getModeDefinition, getToolBySlug } from './tools/registry';
 import { isExtensionRuntime } from './utils/assets';
 import { buildHref, buildRoutePath, parseRoutePath, stripBasePath, withBasePath } from './utils/router';
 import { AppLayout } from './components/layout/AppLayout';
@@ -118,6 +119,16 @@ export default function App() {
     []
   );
 
+  const toolSlug = route.kind === 'tool' ? route.slug : '';
+  const takeFiles = useCallback(
+    (files: File[], source: 'drop' | 'paste') => {
+      const tool = getModeDefinition(toolSlug);
+      if (tool && files.some((file) => fileMatchesTool(file, tool)) && givePageFiles(files)) return;
+      openFileInRouter(files[0], source);
+    },
+    [toolSlug, openFileInRouter]
+  );
+
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       const isMod = e.metaKey || e.ctrlKey;
@@ -147,7 +158,7 @@ export default function App() {
       const files = e.clipboardData?.files;
       if (files && files.length > 0) {
         e.preventDefault();
-        openFileInRouter(files[0], 'paste');
+        takeFiles(Array.from(files), 'paste');
         return;
       }
       const text = e.clipboardData?.getData('text/plain');
@@ -164,7 +175,7 @@ export default function App() {
       window.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('paste', onPaste);
     };
-  }, [openFileInRouter]);
+  }, [openFileInRouter, takeFiles]);
 
   useEffect(() => {
     let dragCounter = 0;
@@ -197,10 +208,8 @@ export default function App() {
       dragCounter = 0;
       setGlobalDragOver(false);
       if (taken) return;
-      const dropped = e.dataTransfer?.files?.[0];
-      if (dropped) {
-        openFileInRouter(dropped, 'drop');
-      }
+      const dropped = Array.from(e.dataTransfer?.files ?? []);
+      if (dropped.length > 0) takeFiles(dropped, 'drop');
     };
 
     window.addEventListener('dragenter', onDragEnter);
@@ -213,7 +222,7 @@ export default function App() {
       window.removeEventListener('dragleave', onDragLeave);
       window.removeEventListener('drop', onDrop);
     };
-  }, [openFileInRouter]);
+  }, [takeFiles]);
 
   const activeTool = useMemo(() => {
     if (route.kind !== 'tool') return undefined;

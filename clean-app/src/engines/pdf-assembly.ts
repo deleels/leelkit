@@ -190,7 +190,7 @@ export async function renderPdfThumbnails(
       const baseViewport = page.getViewport({ scale: 1 });
       const toWidth = targetWidth / Math.max(1, baseViewport.width);
       const scale = options.targetHeight
-        ? Math.min(1.5, toWidth, options.targetHeight / Math.max(1, baseViewport.height))
+        ? Math.min(toWidth, options.targetHeight / Math.max(1, baseViewport.height))
         : Math.max(0.2, Math.min(1.5, toWidth));
       const viewport = page.getViewport({ scale });
 

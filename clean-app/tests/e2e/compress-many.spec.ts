@@ -25,7 +25,10 @@ test('a mixed batch does every good file and says why the others were not done',
     { name: 'photo.pdf', mimeType: 'application/pdf', buffer: Buffer.from('this is not a pdf') },
     upload('empty.pdf', new Uint8Array()), upload('report.pdf', second), upload('small.pdf', small)
   ]);
-  await button(page, 'Compress 7 PDFs').click();
+  await expect(row(page, 'locked.pdf')).toContainText('locked with a password');
+  await expect(row(page, 'damaged.pdf')).toContainText('damaged');
+  await expect(page.getByTestId('compress-total')).toHaveCount(0);
+  await button(page, 'Compress 3 PDFs').click();
   await finish(page, '3 of 7 PDFs done');
   await expect(page.getByTestId('compress-total')).toContainText('4 could not be done');
   await expect(row(page, 'locked.pdf')).toContainText('locked with a password');
@@ -94,6 +97,24 @@ test('the cover shows the first page as a reader does, also when it is turned or
   expect(cropped.width / cropped.height).toBeCloseTo(2, 1);
   expect(shareOf(cropped, [0, 0, 255])).toBeGreaterThan(0.95);
   await expect(row(page, 'locked.pdf').getByRole('img')).toHaveCount(0);
+});
+
+test('a single locked file says why at once and offers nothing to press', async ({ page }) => {
+  await choose(page, [upload('locked.pdf', await lockedPdf())]);
+  await expect(row(page, 'locked.pdf')).toContainText('Not done. This PDF is locked');
+  await expect(button(page, /^Compress/)).toHaveCount(0);
+  await expect(page.getByRole('main')).toContainText('None of these files can be opened');
+});
+
+test('a cover is large, sharp, and fills its frame for a tiny page too', async ({ page }) => {
+  await choose(page, [upload('tiny.pdf', smallPdf()), upload('normal.pdf', await photoPdf('Normal', 1, 1))]);
+  for (const name of ['tiny.pdf', 'normal.pdf']) {
+    const image = row(page, name).getByRole('img');
+    await expect(image).toBeVisible();
+    const size = await image.evaluate((el: HTMLImageElement) => ({ height: el.clientHeight, width: el.clientWidth, dots: el.naturalWidth }));
+    expect(size.height).toBeGreaterThan(115);
+    expect(size.dots).toBeGreaterThanOrEqual(size.width * 2);
+  }
 });
 
 test('works by keyboard alone and fits a small phone', async ({ page }) => {

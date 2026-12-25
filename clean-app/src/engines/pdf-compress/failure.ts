@@ -5,6 +5,7 @@ export const failure = (name: string, message: string) => Object.assign(new Erro
 const REASONS: Record<string, FailureReason> = {
   LockedPdfError: 'locked',
   PdfPasswordError: 'locked',
+  PasswordException: 'locked',
   DamagedPdfError: 'damaged',
   InvalidPDFException: 'damaged',
   RangeError: 'memory',

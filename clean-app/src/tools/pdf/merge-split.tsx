@@ -21,6 +21,7 @@ import {
   type PdfSplitOutput
 } from '../../engines/pdf-assembly';
 import { useToolShell } from '../../components/shell/ToolShell';
+import { usePageFiles } from '../../state/page-files';
 import {
   PdfOutputCard,
   PdfSourceToolbar,
@@ -89,6 +90,8 @@ export function PdfMergeTool({
     if (!initialFile) return;
     void appendFiles([initialFile]).then(() => onClearInitialFile?.());
   }, [initialFile, appendFiles, onClearInitialFile]);
+
+  usePageFiles((files) => void appendFiles(files));
 
   const loadSamplePair = async () => {
     setBusy(true);
@@ -481,6 +484,14 @@ export function PdfInterleaveTool({
     if (!initialFile) return;
     void loadSlot('A', initialFile).then(() => onClearInitialFile?.());
   }, [initialFile, loadSlot, onClearInitialFile]);
+
+  usePageFiles((files) => {
+    const free = (['A', 'B'] as const).filter((slot) => !(slot === 'A' ? fileA : fileB));
+    const slots = files.length > 1 || free.length === 0 ? (['A', 'B'] as const) : free;
+    void Promise.all(slots.slice(0, files.length).map((slot, index) => loadSlot(slot, files[index]))).then(() => {
+      if (files.length > 2) setError(tx('This tool takes two PDFs. The first two were added.'));
+    });
+  });
 
   const loadSamples = async () => {
     setBusy(true);

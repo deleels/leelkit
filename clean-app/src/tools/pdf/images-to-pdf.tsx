@@ -7,6 +7,7 @@ import {
   type ImagesToPdfOptions
 } from '../../engines/pdf-convert';
 import { useToolShell } from '../../components/shell/ToolShell';
+import { usePageFiles } from '../../state/page-files';
 import { readFileBytes } from './pages-shared';
 import {
   buildPreviewFromPdfBytes,
@@ -112,6 +113,8 @@ export function ImagesToPdfTool({
       void addFiles([initialFile]).finally(() => onClearInitialFile?.());
     }
   }, [initialFile, addFiles, onClearInitialFile]);
+
+  usePageFiles((files) => void addFiles(files));
 
   const loadSampleImages = async () => {
     const samples: Array<{ name: string; color: [number, number, number] }> = [

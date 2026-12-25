@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type DragEvent, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { Download, FileText, FileWarning, Lock, Minimize2, Plus, X } from 'lucide-react';
 import { renderPdfThumbnails } from '../../engines/pdf-assembly';
 import {
@@ -13,6 +13,7 @@ import { createStoredZip } from '../../engines/stored-zip';
 import { FileDrop } from '../../components/shell/FileDrop';
 import { SizeChart, savedLabel } from '../../components/shell/SizeChart';
 import { useToolShell } from '../../components/shell/ToolShell';
+import { usePageFiles } from '../../state/page-files';
 import { saveFile } from '../../state/save-file';
 import { useOfferResult } from '../../state/tool-result';
 import { tx } from '../../i18n/ui';
@@ -51,8 +52,11 @@ function stepView(step?: Step): { percent: number; text: string } {
   return { percent, text: text.includes('{done}') && total < 2 ? tx(text.split(',')[0]) : tx(text, { done, total }) };
 }
 
+const COVER = { width: 92, height: 120 };
+const coverSharpness = () => Math.min(3, Math.max(2, window.devicePixelRatio));
+
 const makeQueue = () => new CompressQueue({
-  cover: async (bytes) => (await renderPdfThumbnails(bytes, { maxPages: 1, targetWidth: 150, targetHeight: 200 }))[0].dataUrl,
+  cover: async (bytes) => (await renderPdfThumbnails(bytes, { maxPages: 1, targetWidth: COVER.width * coverSharpness(), targetHeight: COVER.height * coverSharpness() }))[0].dataUrl,
   compress: (bytes, settings, { signal, onProgress }) => compressPdf(bytes, settings.preset, {
     dpi: settings.dpi,
     jpegQuality: settings.jpegQuality,
@@ -79,7 +83,7 @@ function resultNotes(result: FinishedFile, before: number, settings?: CompressSe
 }
 
 function Cover({ item }: { item: QueuedFile }) {
-  const Icon = item.reason === 'locked' ? Lock : item.cover === null ? FileWarning : FileText;
+  const Icon = item.reason === 'locked' ? Lock : item.reason ? FileWarning : FileText;
   return (
     <div className="jk-cover">
       {item.cover
@@ -266,10 +270,10 @@ export function PdfCompressTool({ initialFile, onClearInitialFile }: { initialFi
   const quality = useQuality();
   const root = useRef<HTMLDivElement>(null);
   const picker = useRef<HTMLInputElement>(null);
-  const [dragOver, setDragOver] = useState(false);
 
   useEffect(warmCompression, []);
   useEffect(() => () => queue.clear(), [queue]);
+  usePageFiles((list) => queue.add(list));
   useEffect(() => {
     if (!initialFile) return;
     queue.add([initialFile]);
@@ -279,10 +283,13 @@ export function PdfCompressTool({ initialFile, onClearInitialFile }: { initialFi
   const only = files.length === 1 ? files[0].result : undefined;
   useOfferResult(only?.blob, only?.name ?? '', 'application/pdf');
 
-  const finished = files.filter(({ state }) => state === 'done' || state === 'failed').length;
+  const canOpen = files.filter(({ cannotOpen }) => !cannotOpen);
+  const finished = canOpen.filter(({ state }) => state === 'done' || state === 'failed').length;
+  const closed = files.length - canOpen.length;
   useEffect(() => {
-    setStatusText(finished === 0 ? '' : files.length === 1 ? tx('Finished.') : tx('{finished} of {total} finished.', { finished, total: files.length }));
-  }, [finished, files.length, setStatusText]);
+    const progress = finished === 0 ? '' : canOpen.length === 1 ? tx('Finished.') : tx('{finished} of {total} finished.', { finished, total: canOpen.length });
+    setStatusText(closed > 0 ? `${progress} ${tx('Files that cannot be opened: {closed}.', { closed })}`.trim() : progress);
+  }, [finished, canOpen.length, closed, setStatusText]);
 
   const wasRunning = useRef(false);
   useEffect(() => {
@@ -323,21 +330,10 @@ export function PdfCompressTool({ initialFile, onClearInitialFile }: { initialFi
   const label = todo.length === 1 && files.length === 1
     ? again ? tx('Compress again') : tx('Compress PDF')
     : again ? tx('Compress {count} PDFs again', { count: todo.length }) : todo.length === 1 ? tx('Compress 1 PDF') : tx('Compress {count} PDFs', { count: todo.length });
-  const position = Math.min(finished + 1, files.length);
-  const drag = (over: boolean) => (e: DragEvent) => { e.preventDefault(); setDragOver(over); };
+  const position = Math.min(finished + 1, canOpen.length);
 
   return (
-    <div
-      ref={root}
-      className="space-y-5 jk-drop-more"
-      data-drag-over={dragOver}
-      onDragOver={drag(true)}
-      onDragLeave={drag(false)}
-      onDrop={(e) => {
-        drag(false)(e);
-        queue.add(Array.from(e.dataTransfer.files));
-      }}
-    >
+    <div ref={root} className="space-y-5">
       <Results files={files} running={running} />
       <div className="p-4 jk-surface space-y-4">
         <QualityPanel quality={quality} disabled={running} />
@@ -345,14 +341,14 @@ export function PdfCompressTool({ initialFile, onClearInitialFile }: { initialFi
           {running ? (
             <>
               <button type="button" data-cancel onClick={() => queue.cancel()} className="jk-btn-glass">{tx('Cancel')}</button>
-              {files.length > 1 && <span className="text-sm">{tx('Working on {position} of {total}', { position, total: files.length })}</span>}
+              {canOpen.length > 1 && <span className="text-sm">{tx('Working on {position} of {total}', { position, total: canOpen.length })}</span>}
             </>
           ) : todo.length > 0 ? (
             <button type="button" data-start onClick={() => queue.start(quality.settings)} className="jk-btn-ink">
               <Minimize2 className="w-4 h-4" aria-hidden="true" />{label}
             </button>
           ) : (
-            <p className="text-sm text-[var(--ink-muted)]">{tx('To try again, pick another choice above.')}</p>
+            <p className="text-sm text-[var(--ink-muted)]">{canOpen.length > 0 ? tx('To try again, pick another choice above.') : tx('None of these files can be opened. Add another PDF.')}</p>
           )}
         </div>
       </div>

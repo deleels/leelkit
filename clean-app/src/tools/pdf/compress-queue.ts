@@ -26,6 +26,7 @@ export interface QueuedFile {
   step?: Step;
   result?: FinishedFile;
   reason?: FailureReason | 'not-pdf';
+  cannotOpen?: boolean;
 }
 
 export interface QueueWork {
@@ -38,7 +39,7 @@ export interface QueueView { files: readonly QueuedFile[]; running: boolean }
 const sameSettings = (a?: CompressSettings, b?: CompressSettings) => JSON.stringify(a) === JSON.stringify(b);
 
 export const needsWork = (item: QueuedFile, settings: CompressSettings) =>
-  item.state === 'waiting' || (item.state !== 'working' && !sameSettings(item.settings, settings));
+  item.state === 'waiting' || (item.state !== 'working' && !item.cannotOpen && !sameSettings(item.settings, settings));
 
 export const compressedName = (name: string) => `${name.replace(/\.pdf$/i, '') || 'document'}-compressed.pdf`;
 
@@ -122,8 +123,20 @@ export class CompressQueue {
     this.busy = false;
   }
 
-  private async makeCover({ id }: QueuedFile, bytes: Uint8Array | null): Promise<void> {
-    this.change(id, { cover: bytes && (await this.work.cover(bytes).catch(() => null)) });
+  private async makeCover({ id, file }: QueuedFile, bytes: Uint8Array | null): Promise<boolean> {
+    try {
+      this.change(id, { cover: bytes && (await this.work.cover(bytes)) });
+    } catch (error) {
+      const reason = failureReason(error);
+      const cannotOpen = reason === 'locked' || reason === 'damaged';
+      this.change(id, { cover: null, ...(cannotOpen && { state: 'failed', step: undefined, cannotOpen, reason: await this.exactReason(reason, file) }) });
+      return !cannotOpen;
+    }
+    return true;
+  }
+
+  private async exactReason(reason: FailureReason, file: File): Promise<QueuedFile['reason']> {
+    return reason !== 'unreadable' && !(await isPdf(file)) ? 'not-pdf' : reason;
   }
 
   private async compress(item: QueuedFile, settings: CompressSettings, signal: AbortSignal): Promise<void> {
@@ -132,7 +145,7 @@ export class CompressQueue {
     set({ state: 'working', settings });
     try {
       const bytes = new Uint8Array(await file.arrayBuffer());
-      if (item.cover === undefined) await this.makeCover(item, bytes);
+      if (item.cover === undefined && !(await this.makeCover(item, bytes))) return;
       signal.throwIfAborted();
       const out = await this.work.compress(bytes, settings, { signal, onProgress: (step) => set({ step }) });
       const keptOriginal = Boolean(out.keptOriginal);
@@ -151,8 +164,7 @@ export class CompressQueue {
       });
     } catch (error) {
       if (signal.aborted) return;
-      const reason = failureReason(error);
-      set({ state: 'failed', step: undefined, reason: reason !== 'unreadable' && !(await isPdf(file)) ? 'not-pdf' : reason });
+      set({ state: 'failed', step: undefined, reason: await this.exactReason(failureReason(error), file) });
     }
   }
 }

@@ -12,6 +12,7 @@ let covers: string[];
 let open: number;
 let mostOpen: number;
 let reads: string[];
+let coverError: Error | undefined;
 let queue: CompressQueue;
 
 const begin = () => { open++; mostOpen = Math.max(mostOpen, open); };
@@ -30,6 +31,7 @@ const work: QueueWork = {
     covers.push(new TextDecoder().decode(bytes));
     await new Promise((done) => { setTimeout(done, 1); });
     open--;
+    if (coverError) throw coverError;
     return 'data:cover';
   },
   compress: (bytes, settings, { signal, onProgress }) => new Promise((resolve, reject) => {
@@ -46,13 +48,14 @@ const work: QueueWork = {
   })
 };
 
-const settle = () => new Promise((done) => { setTimeout(done, 20); });
+const settle = () => new Promise((done) => { setTimeout(done, 60); });
 const states = () => queue.snapshot().files.map(({ file, state }) => `${file.name} ${state}`);
 
 beforeEach(() => {
   jobs = [];
   covers = [];
   reads = [];
+  coverError = undefined;
   open = 0;
   mostOpen = 0;
   queue = new CompressQueue(work);
@@ -84,6 +87,25 @@ it('compresses one file at a time and goes on after a locked or damaged one', as
   expect(queue.snapshot().files.map(({ reason }) => reason)).toEqual([undefined, 'locked', 'damaged', undefined]);
   expect(queue.snapshot().running).toBe(false);
   expect(mostOpen).toBe(1);
+});
+
+it('shows a file that cannot be opened before the visitor starts, and never tries it', async () => {
+  coverError = failure('PasswordException', 'No password given');
+  queue.add([pdf('locked.pdf')]);
+  await settle();
+  coverError = failure('InvalidPDFException', 'Invalid PDF structure.');
+  queue.add([pdf('damaged.pdf')]);
+  await settle();
+  queue.add([pdf('photo.pdf', 'a photo')]);
+  await settle();
+  coverError = new Error('the page could not be drawn');
+  queue.add([pdf('odd.pdf')]);
+  await settle();
+  expect(queue.snapshot().files.map(({ state, reason }) => `${state} ${reason}`)).toEqual(['failed locked', 'failed damaged', 'failed not-pdf', 'waiting undefined']);
+  expect(queue.snapshot().files.map((item) => needsWork(item, strong))).toEqual([false, false, false, true]);
+  queue.start(good);
+  await settle();
+  expect(jobs.map(({ name }) => name)).toEqual(['odd.pdf']);
 });
 
 it('says why a file could not be done', async () => {
