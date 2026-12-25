@@ -1,16 +1,10 @@
 import { FEATURES } from '../features/list';
-import { expect, test } from './site';
+import { expect, test, visitIsStored } from './site';
 
 const TRIED_OFFLINE = [
   'pdf-compress', 'pdf-merge', 'pdf-n-up', 'pdf-editor', 'pdf-remove-metadata', 'images-to-pdf',
   'image-convert', 'image-compress', 'image-combine', 'batch-convert'
 ];
-
-async function notStored(): Promise<string[]> {
-  const urls = performance.getEntriesByType('resource').map((entry) => entry.name).filter((url) => /^https?:/.test(url));
-  const found = await Promise.all(urls.map((url) => caches.match(url, { ignoreVary: true })));
-  return urls.filter((_, n) => !found[n]);
-}
 
 test('keeps the files that the compressor loads in the background, also when the offline helper starts late', async ({ page, site }) => {
   await page.addInitScript(() => {
@@ -37,9 +31,8 @@ test('keeps the files that the compressor loads in the background, also when the
 for (const slug of TRIED_OFFLINE) {
   test(`${slug} works without a connection after one visit`, async ({ page, site }) => {
     await page.goto(`/tools/${slug}/`);
-    await page.evaluate(async () => { await navigator.serviceWorker.ready; });
     await FEATURES[slug].run(page);
-    await expect.poll(() => page.evaluate(notStored), 'files that are missing without a connection').toEqual([]);
+    await visitIsStored(page);
     await site.goOffline(page);
     expect((await page.reload())?.status()).toBe(200);
     await FEATURES[slug].run(page);

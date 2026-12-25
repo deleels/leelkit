@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { expect, test, type Page } from './site';
+import { expect, test, visitIsStored, type Page } from './site';
 
 const ROUTES: string[] = JSON.parse(
   fs.readFileSync(path.resolve(process.cwd(), 'specs', 'routes.json'), 'utf8')
@@ -8,7 +8,7 @@ const ROUTES: string[] = JSON.parse(
 
 const fitsTheWidth = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 2);
 
-test('offline full crawl of all 67 routes, page width, and brand identity', async ({
+test('after the download, all 67 pages open without a connection, page width, and brand identity', async ({
   page,
   site
 }) => {
@@ -22,11 +22,9 @@ test('offline full crawl of all 67 routes, page width, and brand identity', asyn
 
   await expect(page.getByText('LeelKit').first()).toBeVisible();
 
-  await page.evaluate(async () => {
-    if ('serviceWorker' in navigator) {
-      await navigator.serviceWorker.ready;
-    }
-  });
+  await page.goto('/privacy/');
+  await page.getByRole('button', { name: 'Download all tools' }).click();
+  await expect(page.getByText('All tools are saved for offline use.')).toBeVisible({ timeout: 60_000 });
 
   await site.goOffline(page);
 
@@ -56,10 +54,8 @@ test('Compress PDF works offline after one online visit', async ({ page, site })
   };
 
   await page.goto('/tools/pdf-compress/');
-  await page.evaluate(async () => {
-    await navigator.serviceWorker.ready;
-  });
   await compress();
+  await visitIsStored(page);
 
   await site.goOffline(page);
   const reloadRes = await page.reload();

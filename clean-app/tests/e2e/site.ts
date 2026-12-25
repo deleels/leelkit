@@ -3,7 +3,7 @@ import http from 'node:http';
 import type { AddressInfo } from 'node:net';
 import path from 'node:path';
 import type { Page } from './guard';
-import { test as guarded } from './guard';
+import { expect, test as guarded } from './guard';
 
 const ROOT = path.resolve('dist-web');
 const TYPES: Record<string, string> = {
@@ -13,6 +13,18 @@ const TYPES: Record<string, string> = {
 
 const NEXT = '-next.js';
 const SCRIPTS = new RegExp(fs.existsSync(ROOT) ? fs.readdirSync(path.join(ROOT, 'assets')).filter((file) => file.endsWith('.js')).map((file) => file.replaceAll('.', '\\.')).join('|') : '$^', 'g');
+
+async function notStored(): Promise<string[]> {
+  const urls = performance.getEntriesByType('resource').map((entry) => entry.name).filter((url) => /^https?:/.test(url));
+  const found = await Promise.all(urls.map((url) => caches.match(url, { ignoreVary: true })));
+  return urls.filter((_, n) => !found[n]);
+}
+
+export async function visitIsStored(page: Page) {
+  await page.waitForLoadState('networkidle');
+  await page.evaluate(async () => { await navigator.serviceWorker.ready; });
+  await expect.poll(() => page.evaluate(notStored), { message: 'files that are missing without a connection', timeout: 30_000 }).toEqual([]);
+}
 
 class Site {
   private isUpdated = false;

@@ -1,4 +1,4 @@
-import { expect, test } from './site';
+import { expect, test, visitIsStored } from './site';
 
 test('boots LeelKit offline with zero external requests', async ({
   page,
@@ -9,11 +9,7 @@ test('boots LeelKit offline with zero external requests', async ({
   await expect(page.getByText('LeelKit').first()).toBeVisible();
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
 
-  await page.evaluate(async () => {
-    if ('serviceWorker' in navigator) {
-      await navigator.serviceWorker.ready;
-    }
-  });
+  await visitIsStored(page);
 
   await site.goOffline(page);
   const offlineRes = await page.reload();
