@@ -7,6 +7,7 @@ const PAGE_EXTRAS = ['PieceInfo', 'Thumb', 'B', 'AF', 'AA', 'Metadata'];
 const NOTE_LINKS = ['Parent', 'P', 'Popup', 'IRT', 'Dest', 'AA', 'PA', 'Kids'];
 const FIELD_PARTS = ['FT', 'Ff', 'V', 'DV', 'DA', 'Q', 'Opt', 'MaxLen'];
 const NAMED_PARTS = ['XObject', 'Pattern', 'ExtGState', 'Font', 'Shading', 'ColorSpace', 'Properties'];
+const USED_WITHOUT_NAME = ['DefaultGray', 'DefaultRGB', 'DefaultCMYK'].map(name);
 const HIDDEN_LAYER = name('LeelKitHidden');
 
 function dictOf(object: PDFObject | undefined): PDFDict | undefined {
@@ -19,7 +20,7 @@ const listOf = (object: PDFObject | undefined) => (object instanceof PDFArray ? 
 function namesIn(streams: PDFObject[]): Set<PDFName> | null {
   const text: string[] = [];
   for (const stream of streams) {
-    if (!(stream instanceof PDFRawStream)) return null;
+    if (!(stream instanceof PDFRawStream) || stream.dict.lookup(name('DecodeParms'))) return null;
     try {
       text.push('\n');
       const bytes = decodePDFRawStream(stream).decode();
@@ -28,7 +29,7 @@ function namesIn(streams: PDFObject[]): Set<PDFName> | null {
       return null;
     }
   }
-  return new Set([...text.join('').replaceAll('\0', ' ').matchAll(/\/([^\t\n\f\r /<>[\](){}%]+)/g)].map(([, found]) => name(found)));
+  return new Set([...text.join('').replaceAll('\0', ' ').matchAll(/\/([^\t\n\f\r /<>[\](){}%]*)/g)].map(([, found]) => name(found)));
 }
 
 function innerStreams(context: PDFContext, value: PDFDict | undefined): PDFObject[] {
@@ -36,10 +37,20 @@ function innerStreams(context: PDFContext, value: PDFDict | undefined): PDFObjec
   return (dictOf(value.lookup(name('CharProcs')))?.values() ?? []).map((entry) => context.lookup(entry)!);
 }
 
-function onlyUsed(context: PDFContext, streams: PDFObject[], resources: PDFDict, visited: Set<PDFObject>): PDFDict {
+function drawingsIn(value: PDFObject | undefined): PDFStream[] {
+  if (value instanceof PDFStream) return value.dict.lookup(name('Subtype')) === name('Form') || value.dict.has(name('PatternType')) ? [value] : [];
+  const mask = dictOf(dictOf(value)?.lookup(name('SMask')))?.lookup(name('G'));
+  return mask instanceof PDFStream ? [mask] : [];
+}
+
+type Borrowed = Map<PDFObject, PDFName[]>;
+
+function onlyUsed(context: PDFContext, streams: PDFObject[], resources: PDFDict, visited: Borrowed, extra: PDFName[] = []): { used: PDFDict; borrowed: PDFName[] } {
   const names = namesIn(streams);
-  if (!names) return resources;
-  const waiting = [...names];
+  if (!names) return { used: resources, borrowed: [] };
+  const waiting = [...names, ...extra, ...USED_WITHOUT_NAME];
+  const done = new Set<PDFName>();
+  const borrowed: PDFName[] = [];
   const result = context.obj({});
   for (const [key, value] of resources.entries()) result.set(key, value);
   const parts = NAMED_PARTS.flatMap((part) => {
@@ -50,45 +61,53 @@ function onlyUsed(context: PDFContext, streams: PDFObject[], resources: PDFDict,
     return [{ from, kept }];
   });
   for (let key = waiting.pop(); key; key = waiting.pop()) {
-    for (const { from, kept } of parts) {
-      const value = from.get(key);
-      if (!value || kept.has(key)) continue;
+    if (done.has(key)) continue;
+    done.add(key);
+    const holders = parts.filter(({ from }) => from.has(key));
+    if (holders.length === 0) borrowed.push(key);
+    for (const { from, kept } of holders) {
+      const value = from.get(key)!;
       kept.set(key, value);
-      const used = context.lookup(value);
-      const inside = innerStreams(context, dictOf(used));
-      if (used instanceof PDFStream && used.dict.lookup(name('Subtype')) === name('Form')) {
-        if (used.dict.lookup(name('Resources'))) trimDrawing(context, used, visited);
-        else inside.push(used);
+      const object = context.lookup(value);
+      const inside = innerStreams(context, dictOf(object));
+      for (const drawing of drawingsIn(object)) {
+        if (drawing.dict.lookup(name('Resources'))) waiting.push(...trimDrawing(context, drawing, visited));
+        else inside.push(drawing);
       }
       const more = namesIn(inside);
-      if (!more) return resources;
+      if (!more) return { used: resources, borrowed: [] };
       waiting.push(...more);
     }
   }
-  return result;
+  return { used: result, borrowed };
 }
 
-function trimDrawing(context: PDFContext, drawing: PDFStream, visited: Set<PDFObject>): void {
-  if (visited.has(drawing)) return;
-  visited.add(drawing);
+function trimDrawing(context: PDFContext, drawing: PDFStream, visited: Borrowed): PDFName[] {
+  const known = visited.get(drawing);
+  if (known) return known;
+  visited.set(drawing, []);
   const resources = dictOf(drawing.dict.lookup(name('Resources')));
-  if (resources) drawing.dict.set(name('Resources'), onlyUsed(context, [drawing], resources, visited));
+  const { used, borrowed } = onlyUsed(context, [drawing], resources ?? context.obj({}), visited);
+  if (resources) drawing.dict.set(name('Resources'), used);
+  visited.set(drawing, borrowed);
+  return borrowed;
 }
 
 function trimPage({ node }: PDFPage): void {
   const { context } = node;
-  const visited = new Set<PDFObject>();
-  const contents = node.Contents();
-  const streams = (contents instanceof PDFArray ? contents.asArray().map((entry) => context.lookup(entry)) : [contents]).filter((stream): stream is PDFStream => stream instanceof PDFStream);
-  const resources = node.Resources();
-  if (resources) node.set(name('Resources'), onlyUsed(context, streams, resources, visited));
+  const visited: Borrowed = new Map();
+  const borrowed: PDFName[] = [];
   for (const entry of node.Annots()?.asArray() ?? []) {
     const looks = dictOf(dictOf(context.lookup(entry))?.lookup(name('AP')))?.values() ?? [];
     for (const look of looks.map((ref) => context.lookup(ref))) {
       const drawings = look instanceof PDFStream ? [look] : (dictOf(look)?.values() ?? []).map((ref) => context.lookup(ref));
-      for (const drawing of drawings) if (drawing instanceof PDFStream) trimDrawing(context, drawing, visited);
+      for (const drawing of drawings) if (drawing instanceof PDFStream) borrowed.push(...trimDrawing(context, drawing, visited));
     }
   }
+  const contents = node.Contents();
+  const streams = (contents instanceof PDFArray ? contents.asArray().map((entry) => context.lookup(entry)) : [contents]).filter((stream): stream is PDFStream => stream instanceof PDFStream);
+  const resources = node.Resources();
+  if (resources) node.set(name('Resources'), onlyUsed(context, streams, resources, visited, borrowed).used);
 }
 
 function standAlone(field: PDFDict): void {

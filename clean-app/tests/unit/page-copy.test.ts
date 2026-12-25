@@ -170,15 +170,16 @@ it('keeps the answers of two merged forms apart', async () => {
   expect(hiddenLayers(saved)).toEqual(['Draft', 'Draft']);
 });
 
-it('keeps pictures and fonts whose names have letters of any language', async () => {
-  const names = ['Überschrift', 'Шрифт', '字体', 'voilà', 'plain'].map((text) => Buffer.from(text).toString('latin1'));
+it('keeps pictures, fonts and colour profiles that a page uses, with names in any language', async () => {
+  const names = ['Überschrift', 'Шрифт', '字体', 'voilà', 'plain', ''].map((text) => Buffer.from(text).toString('latin1'));
   const doc = await PDFDocument.create();
   const { context } = doc;
   const font = await doc.embedFont(StandardFonts.Helvetica);
   for (const page of [doc.addPage([300, 300]), doc.addPage([300, 300])]) {
     page.node.set(PDFName.of('Contents'), context.register(context.stream(Buffer.from(names.map((text) => `/${text} Do BT /${text} 12 Tf ET`).join('\n'), 'latin1'))));
     page.node.set(PDFName.of('Resources'), context.obj({
-      XObject: Object.fromEntries(names.map((text) => [text, drawing(context, font.ref, 'Shown')])), Font: Object.fromEntries(names.map((text) => [text, font.ref]))
+      XObject: Object.fromEntries(names.map((text) => [text, drawing(context, font.ref, 'Shown')])), Font: Object.fromEntries(names.map((text) => [text, font.ref])),
+      ColorSpace: { DefaultGray: 'DeviceGray', DefaultRGB: 'DeviceRGB', DefaultCMYK: 'DeviceCMYK', Unused: 'DeviceRGB' }
     }));
   }
   const source = await doc.save();
@@ -188,5 +189,29 @@ it('keeps pictures and fonts whose names have letters of any language', async ()
     for (const part of ['XObject', 'Font']) {
       expect(page.node.Resources()!.lookup(PDFName.of(part), PDFDict).keys().map(String).sort()).toEqual(names.map((text) => String(PDFName.of(text))).sort());
     }
+    expect(page.node.Resources()!.lookup(PDFName.of('ColorSpace'), PDFDict).keys().map(String).sort()).toEqual(['/DefaultCMYK', '/DefaultGray', '/DefaultRGB']);
+  }
+});
+
+it('keeps what a stamp, a mask, a pattern or an incomplete drawing borrows from its page', async () => {
+  const doc = await PDFDocument.create();
+  const { context } = doc;
+  const font = (await doc.embedFont(StandardFonts.Helvetica)).ref;
+  const text = (used: string, more = {}) => context.register(context.stream(`BT /${used} 12 Tf 5 5 Td (Shown) Tj ET`, { Type: 'XObject', Subtype: 'Form', BBox: [0, 0, 200, 40], ...more }));
+  for (const page of [doc.addPage([300, 300]), doc.addPage([300, 300])]) {
+    const incomplete = text('ByDrawing', { Resources: { Font: {} } });
+    page.node.set(PDFName.of('Contents'), context.register(context.stream('/Soft gs /Outer Do /Second Do /Pattern cs /Tiles scn 0 0 50 50 re f')));
+    page.node.set(PDFName.of('Annots'), context.obj([context.register(context.obj({ Type: 'Annot', Subtype: 'Stamp', Rect: [0, 0, 200, 40], AP: { N: text('ByStamp') } }))]));
+    page.node.set(PDFName.of('Resources'), context.obj({
+      Font: Object.fromEntries(['ByStamp', 'ByMask', 'ByPattern', 'ByDrawing', 'Unused'].map((key) => [key, font])),
+      ExtGState: { Soft: { SMask: { Type: 'Mask', S: 'Luminosity', G: text('ByMask') } } },
+      Pattern: { Tiles: context.register(context.stream('BT /ByPattern 12 Tf (Shown) Tj ET', { PatternType: 1, PaintType: 1, TilingType: 1, BBox: [0, 0, 9, 9], XStep: 9, YStep: 9 })) },
+      XObject: Object.fromEntries(['Outer', 'Second'].map((key) => [key, context.register(context.stream('/Inner Do', { Type: 'XObject', Subtype: 'Form', BBox: [0, 0, 200, 40], Resources: { XObject: { Inner: incomplete } } }))]))
+    }));
+  }
+  const source = await doc.save();
+  for (const bytes of [await deletePdfPages(source, [0]), await mergePdfs([{ bytes: source }]), await redactFirstPage(source)]) {
+    const page = (await PDFDocument.load(bytes)).getPages().at(-1)!;
+    expect(page.node.Resources()!.lookup(PDFName.of('Font'), PDFDict).keys().map(String).sort()).toEqual(['/ByDrawing', '/ByMask', '/ByPattern', '/ByStamp']);
   }
 });
