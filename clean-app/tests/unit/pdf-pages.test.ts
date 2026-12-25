@@ -120,6 +120,10 @@ describe('pdf-assembly engine', () => {
     expect(rotMeta.pages[0].rotation).toBe(90);
     expect(rotMeta.pages[1].rotation).toBe(0);
     expect(rotMeta.pages[2].rotation).toBe(180);
+    for (const order of [[0, 1, 2, 3], [2, 0]]) {
+      const again = await organizePdfPages(rotated, order.map((sourceIndex) => ({ sourceIndex, rotateDelta: 270 })));
+      expect((await inspectPdfMetadata(again)).pages.map(({ rotation }) => rotation)).toEqual(order.map((index) => [0, 270, 90, 270][index]));
+    }
 
     const organized = await organizePdfPages(std, [
       { sourceIndex: 3, rotateDelta: 90 },

@@ -360,7 +360,7 @@ export function PdfOrganizerTool({
 
       {session && (
         <div className="p-4 jk-surface space-y-4">
-          <fieldset disabled={busy} className="space-y-2.5">
+          <fieldset disabled={busy} className="space-y-2.5 min-w-0">
             <div className="flex flex-wrap items-center gap-2">
               <label className="flex items-center gap-2 text-xs font-medium w-full sm:w-auto sm:flex-1">
                 <span>Pages</span>
