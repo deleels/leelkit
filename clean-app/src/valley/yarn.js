@@ -1,12 +1,8 @@
-// Builds an 8 by 8 sheet of single crochet stitches as a height map. Each stitch is two plump legs of three-ply cotton
-// that leave the row below at one point and open towards the row above. Sizes, lean and bow differ from stitch to stitch.
 const N = 1024;
 const C = 128;
 const LAST = N - 1;
-/** How far to look for higher ground round a point, as steps in the sheet */
 const ROUND = [[18, 0], [-18, 0], [0, 18], [0, -18], [13, 13], [-13, 13], [13, -13], [-13, -13]];
 
-/** A function on 0 to 1 as a table with straight lines between its values. Much faster than sines and powers. */
 const FINE = 4096;
 const table = (f) => Float64Array.from({ length: FINE + 2 }, (_, i) => f(i / FINE));
 const PLUMP = table((t) => 0.8 + 0.2 * Math.sin(Math.PI * t));
@@ -38,7 +34,6 @@ export function yarnPixels() {
         const t = Math.max(0, Math.min(1, s / L));
         const d = -px * uy + py * ux - bow * 4 * t * (1 - t);
         const e = (s - t * L) * 1.1;
-        // It is never thicker than r0, so most points outside need no sine.
         if (d * d + e * e >= r0 * r0) continue;
         const [n, part] = [Math.floor(t * FINE), t * FINE - Math.floor(t * FINE)];
         const r = r0 * (PLUMP[n] + (PLUMP[n + 1] - PLUMP[n]) * part);
@@ -46,7 +41,6 @@ export function yarnPixels() {
         if (q >= 1) continue;
         const i = row + ((x + N) & LAST);
         const crown = r * (Math.sqrt(1 - q) * 0.92 + lift + CURVE[n] + (CURVE[n + 1] - CURVE[n]) * part);
-        // The strands only take height away, and the grain adds less than this.
         if (crown + 0.76 <= h[i]) continue;
         const tw = Math.asin(Math.max(-1, Math.min(1, d / r))) + t * 2.3 + ph;
         const gap = (1 - Math.abs(Math.sin(tw * 1.5))) * FINE;
@@ -81,7 +75,6 @@ export function yarnPixels() {
       const own = h[at + x];
       o[i] = lim((h[at + ((x + 1) & LAST)] - h[at + ((x - 1) & LAST)]) * 0.22 + (h[at + ((x + 4) & LAST)] - h[at + ((x - 4) & LAST)]) * 0.075);
       o[i + 1] = lim((h[up1 + x] - h[down1 + x]) * 0.22 + (h[up4 + x] - h[down4 + x]) * 0.075);
-      // how sunk this point is beside its surroundings: dark in the holes, light on the crowns
       let s = 0;
       for (let k = 0; k < 8; k++) {
         const over = h[((y + down[k]) & LAST) * N + ((x + right[k]) & LAST)] - own;

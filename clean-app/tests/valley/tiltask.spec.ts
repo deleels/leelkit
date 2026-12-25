@@ -2,12 +2,11 @@ import { expect, test, type Page } from '@playwright/test';
 
 type Answer = 'granted' | 'denied' | 'silent' | 'refused' | 'default';
 
-/** A phone whose browser has the question for the motion sensors. `free` sends turns without an answer. */
 async function open(page: Page, answers: Answer[], free = false) {
   await page.addInitScript(([list, open]) => {
-    const w = window as any;
+    const w = window;
     Object.assign(w, { asked: 0, allowed: open, ears: 0 });
-    (DeviceOrientationEvent as any).requestPermission = () => {
+    (DeviceOrientationEvent as unknown as { requestPermission: () => Promise<Answer> }).requestPermission = () => {
       const answer = list[Math.min(w.asked++, list.length - 1)];
       if (answer === 'silent') return new Promise(() => {});
       if (answer === 'refused') return Promise.reject(new Error('no tap'));
@@ -16,8 +15,8 @@ async function open(page: Page, answers: Answer[], free = false) {
     };
     const [add, remove] = [window.addEventListener.bind(window), window.removeEventListener.bind(window)];
     const ears = new Set();
-    window.addEventListener = (type: string, ear: any, how: any) => { if (type === 'deviceorientation') { ears.add(ear); w.ears = ears.size; } add(type, ear, how); };
-    window.removeEventListener = (type: string, ear: any, how: any) => { if (type === 'deviceorientation') { ears.delete(ear); w.ears = ears.size; } remove(type, ear, how); };
+    window.addEventListener = (type: string, ear: EventListenerOrEventListenerObject, how?: boolean | AddEventListenerOptions) => { if (type === 'deviceorientation') { ears.add(ear); w.ears = ears.size; } add(type, ear, how); };
+    window.removeEventListener = (type: string, ear: EventListenerOrEventListenerObject, how?: boolean | AddEventListenerOptions) => { if (type === 'deviceorientation') { ears.delete(ear); w.ears = ears.size; } remove(type, ear, how); };
     w.turn = async (side: number) => {
       for (let i = 0; i < 60; i++) {
         if (w.allowed) window.dispatchEvent(new DeviceOrientationEvent('deviceorientation', { alpha: 0, beta: 45, gamma: side * Math.min(1, i / 20) }));
@@ -29,8 +28,8 @@ async function open(page: Page, answers: Answer[], free = false) {
   await page.goto('/');
   await page.waitForFunction(() => window.__valley && !document.getElementById('jk-loader') && !window.__valley.arriving(), null, { timeout: 40_000 });
 }
-const turn = (page: Page, side: number) => page.evaluate((s) => (window as any).turn(s), side) as Promise<number>;
-const asked = (page: Page) => page.evaluate(() => (window as any).asked) as Promise<number>;
+const turn = (page: Page, side: number) => page.evaluate((s) => window.turn(s), side) as Promise<number>;
+const asked = (page: Page) => page.evaluate(() => window.asked) as Promise<number>;
 const tapValley = async (page: Page) => {
   await page.touchscreen.tap(180, 400);
   await page.waitForTimeout(400);
@@ -54,7 +53,7 @@ test('a first tap on a button asks', async ({ page }) => {
   await tapPlay(page);
   expect(await asked(page)).toBe(1);
   expect(Math.abs(await turn(page, 18))).toBeGreaterThan(1.2);
-  expect(await page.evaluate(() => (window as any).ears), 'one listener').toBe(1);
+  expect(await page.evaluate(() => window.ears), 'one listener').toBe(1);
   await tapValley(page);
   expect(await asked(page)).toBe(1);
 });
@@ -65,7 +64,7 @@ for (const nothing of ['silent', 'refused', 'default'] as const) test(`a tap tha
   await tapValley(page);
   expect(await asked(page)).toBe(2);
   expect(Math.abs(await turn(page, 18))).toBeGreaterThan(1.2);
-  expect(await page.evaluate(() => (window as any).ears), 'one listener').toBe(1);
+  expect(await page.evaluate(() => window.ears), 'one listener').toBe(1);
 });
 
 test('after a no it never asks again, also when the valley is made again', async ({ page }) => {

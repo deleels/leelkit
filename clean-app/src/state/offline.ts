@@ -15,6 +15,13 @@ async function getActiveWorker(): Promise<ServiceWorker | null> {
   return registration?.active ?? null;
 }
 
+export function keepFirstVisitForOffline(): void {
+  new PerformanceObserver((list) => {
+    const urls = list.getEntries().map((entry) => entry.name).filter((url) => url.startsWith(`${location.origin}/`));
+    void navigator.serviceWorker.ready.then(({ active }) => active?.postMessage({ type: 'cache-visited', urls }));
+  }).observe({ type: 'resource', buffered: true });
+}
+
 export async function getOfflineStatus(): Promise<{ cached: number; total: number } | null> {
   const worker = await getActiveWorker();
   if (!worker) return null;

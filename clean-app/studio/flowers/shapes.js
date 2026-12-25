@@ -3,8 +3,8 @@ import { formCore, formRounds } from '../../src/valley/balls.js';
 import { IDS, YARNS } from './yarns.js';
 
 const ROWS = 22;
-const PLUMP = 1.14; // stitches press against each other
-const FILLED = 0.42; // how far the filling reaches into the stitches, in mm
+const PLUMP = 1.14;
+const FILLED = 0.42;
 const { cos, sin, PI, max, min, abs } = Math;
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 
@@ -16,7 +16,6 @@ export function dice(seed) {
   };
 }
 
-/** Stuffs a shape that is worked in `rows` rounds. `form` gives a point of it in mm. `sunk` pulls in the stitches along the rim of a flat one. */
 export function worked(form, rows, yarn, sunk = 0) {
   const size = (rows / ROWS) ** 2;
   const pieces = [{ at: [0, 0], size, form }];
@@ -33,7 +32,6 @@ export function worked(form, rows, yarn, sunk = 0) {
   return [{ stitches, core, colour: YARNS[yarn(rows)][0] }];
 }
 
-/** Bends pieces. `bend` moves a point. */
 export function bent(pieces, bend) {
   const at = (x, y, z) => bend(V(x, y, z));
   return pieces.map(({ stitches, core, colour }) => {
@@ -70,7 +68,6 @@ export const moved = (pieces, [x, y, z], [a, b, c] = [0, 0, 0], size = 1) => {
   return bent(pieces, (p) => p.applyMatrix4(m));
 };
 
-/** A stuffed petal or leaf from the foot at 0 to its tip. `full` is where it is widest, `sharp` how pointed its tip is. */
 export function petal({ long, wide, thick = 1.5, full = 0.62, sharp = 0.5, notch = 0, yarn }) {
   const top = (y) => (y < full ? sin((y / full) * PI * 0.5) ** 0.8 : max(0, cos(((y - full) / (1 - full)) * PI * 0.5)) ** sharp);
   const form = (down, a) => {
@@ -81,7 +78,6 @@ export function petal({ long, wide, thick = 1.5, full = 0.62, sharp = 0.5, notch
   return worked(form, max(4, Math.round(long / 1.9)), (far) => yarn(far / long), 0.62);
 }
 
-/** A cord along `path`, which gives a point for a share from 0 to 1. */
 export function cord({ long, thick, thin = thick, path, yarn }) {
   const straight = worked((down, a) => {
     const y = (1 + cos(down)) / 2;

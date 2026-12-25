@@ -5,6 +5,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App';
 import { applyThemeToDom } from './state/preferences';
+import { keepFirstVisitForOffline } from './state/offline';
 import { resolveAssetUrl } from './utils/assets';
 
 applyThemeToDom();
@@ -14,6 +15,7 @@ if (import.meta.env.PROD && 'serviceWorker' in navigator) {
     navigator.serviceWorker.register(resolveAssetUrl('sw.js')).catch(() => {
     });
   });
+  if (!navigator.serviceWorker.controller) keepFirstVisitForOffline();
 }
 
 createRoot(document.getElementById('root') as HTMLElement).render(

@@ -2,7 +2,6 @@ import * as THREE from 'three/webgpu';
 
 const HAIRS = 9;
 
-/** Darkens the stitches that others press against, as wool does where two pieces are sewn together. */
 export function nestle(P, N) {
   const count = P.length / 4;
   const [reach, cells] = [5.5, new Map()];

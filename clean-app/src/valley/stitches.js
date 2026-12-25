@@ -1,11 +1,7 @@
-// Builds the real stitches of the valley from the numbers that the worker unpacked. The studio builds everything, and
-// the page builds only the animals.
 import * as THREE from 'three/webgpu';
 
-/** How high the viewer's eyes are above the nearest field. One unit is 100 mm. */
 export const EYE_HEIGHT = 4.5;
 
-/** One single crochet stitch: narrow at the foot, wide at the top. Far ones use fewer corners. */
 export function stitchShape(far) {
   const across = far ? [-0.5, 0, 0.5] : [-0.5, -0.27, 0, 0.27, 0.5];
   const bulge = far ? [0.02, 0.95, 0.02] : [0.02, 0.94, 0.7, 0.94, 0.02];
@@ -39,7 +35,6 @@ export const FIBRE = {
   index: [0, 1, 2, 2, 1, 3, 2, 3, 4]
 };
 
-/** Puts every piece under the node it belongs to. Groups in it move by themselves. */
 export function createStitches({ data, materials }) {
   const scene = new THREE.Scene();
   scene.matrixWorldAutoUpdate = false;
@@ -107,7 +102,6 @@ export function createStitches({ data, materials }) {
     keep(mesh, node, kind, sheet);
   }
 
-  // Eyes with a bright glint, and nostrils
   const bead = (who, hex, x, y, z, radius) => {
     const material = new THREE.MeshLambertNodeMaterial({ color: hex, emissive: hex, emissiveIntensity: hex === '#ffffff' ? 0.6 : 0.08 });
     const ball = new THREE.Mesh(new THREE.SphereGeometry(radius, 20, 14), material);
@@ -137,7 +131,6 @@ export function createStitches({ data, materials }) {
   };
 }
 
-/** The low sun behind the hills, and a weaker light in front that keeps faces readable */
 export function createLight(scene, wide) {
   scene.add(new THREE.HemisphereLight('#ffd3cf', '#6b4a9c', 1.45));
   const front = new THREE.DirectionalLight('#ffd9d0', 0.95);

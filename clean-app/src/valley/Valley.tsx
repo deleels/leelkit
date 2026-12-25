@@ -6,10 +6,8 @@ import { angle, arrived, dismiss, explain, follow, isLoading, settle, TURNING } 
 import type { Valley as Engine } from './scene';
 import { arrival } from './view';
 
-/** How far the torn edge reaches below the window and beside it, in pixels. The same as in tokens.css. */
 const EDGE = { below: 40, beside: 24 };
 
-/** Where the page starts on the screen. An address bar that hides moves it. A page that is zoomed in does not know. */
 function pageOnScreen(): [number, number] {
   const edge = (window.outerWidth - window.innerWidth) / 2;
   const full = Math.abs(window.innerWidth / window.innerHeight - window.screen.width / window.screen.height) < 0.005;
@@ -17,15 +15,9 @@ function pageOnScreen(): [number, number] {
   return [window.screenX + edge, window.screenY + window.outerHeight - window.innerHeight - edge];
 }
 
-/**
- * The home page landscape at dawn, crocheted. A picture of it is always underneath. The moving
- * scene loads after the page is ready and fades in over the picture. Upright screens get a taller
- * valley of their own.
- */
 export function Valley({ hidden = false, remakes = 0, explore: playing = false }: { hidden?: boolean; remakes?: number; explore?: boolean }) {
   const boxRef = useRef<HTMLDivElement>(null);
   const engine = useRef<Engine | null>(null);
-  // The buffalo comes to the window by itself and needs all of it, as when the visitor plays.
   const [visited, setVisited] = useState(false);
   const explore = playing || visited;
   const exploring = useRef(explore);
@@ -38,15 +30,12 @@ export function Valley({ hidden = false, remakes = 0, explore: playing = false }
     const box = boxRef.current!;
     if (keepStill()) return void dismiss();
     const stage = box.closest<HTMLElement>('.jk-scene') ?? box;
-    // While the valley opens and closes, its torn lower edge slides along with this and the canvas in it stays in place.
-    // So nothing has to be painted again on the way.
     const curtain = document.createElement('div');
     curtain.className = 'jk-curtain';
     const canvas = document.createElement('canvas');
     canvas.style.opacity = '0';
     curtain.append(canvas);
     box.append(curtain);
-    // `down` is how far the edge is above its lowest place. Measuring the page here would hold up every picture.
     const hang = (down: number, aside: number) => {
       const across = Math.max(-EDGE.beside, Math.min(EDGE.beside, aside));
       curtain.style.transform = `translate(${across}px, ${down}px)`;
@@ -78,7 +67,6 @@ export function Valley({ hidden = false, remakes = 0, explore: playing = false }
       canvas.style.opacity = '0';
       delete stage.dataset.live;
     };
-    // How much of a picture the text and the drop sheet cover
     const covered = (picture: DOMRect) => {
       const text = stage.querySelector('.jk-lede')?.getBoundingClientRect().bottom ?? picture.top;
       const sheet = stage.querySelector('.jk-drop-sheet')?.getBoundingClientRect().top ?? picture.bottom;
@@ -87,11 +75,9 @@ export function Valley({ hidden = false, remakes = 0, explore: playing = false }
     const aimAt = (own: DOMRect) => {
       const state = stage.dataset.explore;
       if (state === 'open') {
-        // Nothing covers it, so the whole valley fits, with more sky than field to spare.
         const spare = own.height - Math.min(own.height * 0.94, ((tall ? 1.9 : 0.86) * own.width) / 1.5);
         return { left: 0, top: 0, width: own.width, height: own.height, over: { top: spare * 0.6, bottom: spare * 0.4 }, cut: own.height + EDGE.below, glides: true, whole: true };
       }
-      // On its way back the canvas still fills the window, and the picture moves to its place on the page.
       if (state) delete stage.dataset.explore;
       const picture = box.getBoundingClientRect();
       const over = covered(picture);
@@ -115,7 +101,6 @@ export function Valley({ hidden = false, remakes = 0, explore: playing = false }
       valley?.resize([before.left - after.left, before.top - after.top]);
     };
 
-    // Where the sun of the valley is in the window when the loading screen goes
     const sun = () => {
       const picture = box.getBoundingClientRect();
       const { left, top, width, height } = picture;
@@ -125,20 +110,17 @@ export function Valley({ hidden = false, remakes = 0, explore: playing = false }
 
     const begin = async () => {
       try {
-        // Where the sun of the loading screen was sent. The text above the valley can still change its height.
         let sent = sun();
         if (isLoading()) settle(sent);
         const { engine: made, parts, release } = take(tall, leaving.signal);
         const making = made.then(({ createValley }) => createValley({
           canvas, stage, tall, aimAt, onMove, onSlow: giveUp, onVisit: setVisited, signal: leaving.signal, ...parts
         }));
-        // three.js does not turn off a device that it was given. The renderer needs it until the valley is gone.
         turnOff = () => void making.then((own) => own.destroy(), () => undefined).finally(release);
         valley = await making;
         if (leaving.signal.aborted) return;
         engine.current = valley;
         valley.explore(exploring.current);
-        // The first frames are drawn out of sight, until they come on time.
         valley.hold(true);
         await valley.settled();
         await arrived();
@@ -154,11 +136,9 @@ export function Valley({ hidden = false, remakes = 0, explore: playing = false }
         if (isLoading()) {
           canvas.style.transition = 'none';
           canvas.style.opacity = '1';
-          // The canvas shows the same sky and the same sun, so the loading screen can go without being missed.
           valley.arrive({ angle: angle(), speed: TURNING, top: box.getBoundingClientRect().top, whole: window.innerHeight, follow });
           document.documentElement.dataset.arriving = '';
           window.setTimeout(() => delete document.documentElement.dataset.arriving, 2200);
-          // The view stays still until the other sun is gone.
           const own = valley;
           void dismiss(480).then(() => own.hold(false));
         } else valley.hold(false);
@@ -174,12 +154,10 @@ export function Valley({ hidden = false, remakes = 0, explore: playing = false }
         });
       } catch (error) {
         if (import.meta.env.DEV && !leaving.signal.aborted) console.error(error);
-        // No graphics card, no connection, or the visitor left. The picture stays.
         giveUp();
         turnOff();
       }
     };
-    // Let the page settle first, so the buttons work before the scene starts to load.
     const timer = window.setTimeout(() => void begin(), isLoading() ? 50 : 300);
 
     return () => {
@@ -197,15 +175,12 @@ export function Valley({ hidden = false, remakes = 0, explore: playing = false }
   const waiting = 'Loading the valley. Press anywhere to skip.';
   useEffect(() => explain(waiting), [waiting]);
 
-  // Turning a phone changes which valley fits.
   useEffect(() => {
     const check = () => setTall(isTall());
     window.addEventListener('resize', check);
     return () => window.removeEventListener('resize', check);
   }, []);
 
-  // The valley opens from its place on the page to the whole window, and closes back into it. The canvas fills the window at
-  // once, and the picture in it starts where it was on the screen. A change of the window on the way only gives it a new goal.
   const wanted = useRef(explore);
   const stood = useRef<[number, number]>([0, 0]);
   useLayoutEffect(() => {

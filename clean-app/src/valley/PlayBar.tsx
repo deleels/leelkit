@@ -3,7 +3,6 @@ import { X } from 'lucide-react';
 
 const onPhone = () => window.matchMedia('(pointer: coarse)').matches;
 
-/** What lies over the valley while it fills the window: a way back. */
 export function PlayBar({ open, onClose }: { open: boolean; onClose: () => void }) {
   const back = useRef<HTMLButtonElement>(null);
   const close = useRef(onClose);
@@ -17,8 +16,6 @@ export function PlayBar({ open, onClose }: { open: boolean; onClose: () => void 
     const { signal } = leaving;
     for (const other of others) other.inert = true;
     back.current?.focus({ preventScroll: true });
-    // The valley fills the window only, because the browser covers a real full screen with a message. The back button closes
-    // the valley, so it gets a step of its own in the history.
     window.history.pushState({ valley: true }, '');
     window.addEventListener('popstate', () => close.current(), { signal });
     window.addEventListener('keydown', (e) => {

@@ -1,11 +1,10 @@
 import { expect, test, type Page } from '@playwright/test';
 
-/** Counts the graphics devices of the page, and those that are off. `wait` holds each new device back, in milliseconds. */
 async function watch(page: Page, wait = 0) {
   await page.addInitScript((wait) => {
-    const seen = ((window as any).devices = { asked: 0, made: 0, off: 0 });
+    const seen = (window.devices = { asked: 0, made: 0, off: 0 });
     if (!('gpu' in navigator)) return;
-    const { GPUAdapter } = window as any;
+    const { GPUAdapter } = window as unknown as { GPUAdapter: { prototype: { requestDevice(...args: unknown[]): Promise<{ lost: Promise<unknown> }> } } };
     const ask = GPUAdapter.prototype.requestDevice;
     GPUAdapter.prototype.requestDevice = async function (...args: unknown[]) {
       seen.asked++;
@@ -17,8 +16,8 @@ async function watch(page: Page, wait = 0) {
     };
   }, wait);
 }
-const devices = (page: Page) => page.evaluate(() => ({ ...(window as any).devices })) as Promise<{ asked: number; made: number; off: number }>;
-const asked = (page: Page, n: number) => page.waitForFunction((n) => (window as any).devices.asked >= n, n, { timeout: 20_000 });
+const devices = (page: Page) => page.evaluate(() => ({ ...window.devices })) as Promise<{ asked: number; made: number; off: number }>;
+const asked = (page: Page, n: number) => page.waitForFunction((n) => window.devices.asked >= n, n, { timeout: 20_000 });
 const shown = (page: Page) => page.waitForFunction(() => document.querySelector('[data-live] .jk-valley canvas') && !document.getElementById('jk-loader'), null, { timeout: 40_000 });
 async function go(page: Page, path: string) {
   await page.evaluate((path) => { document.querySelector<HTMLAnchorElement>(`a[href="${path}"]`)!.click(); }, path);
@@ -65,13 +64,13 @@ test('a visitor who leaves while the graphics card is still building does not wa
   page.on('pageerror', (e) => errors.push(e.message));
   await watch(page);
   await page.addInitScript(() => {
-    (window as any).GPUDevice.prototype.createRenderPipelineAsync = () => {
-      (window as any).building = true;
+    (window as unknown as { GPUDevice: { prototype: { createRenderPipelineAsync(): Promise<unknown> } } }).GPUDevice.prototype.createRenderPipelineAsync = () => {
+      window.building = true;
       return new Promise(() => undefined);
     };
   });
   await page.goto('/');
-  await page.waitForFunction(() => (window as any).building, null, { timeout: 40_000 });
+  await page.waitForFunction(() => window.building, null, { timeout: 40_000 });
   await go(page, '/pdf/');
   await allOff(page, 1);
   expect(errors).toEqual([]);
@@ -92,7 +91,7 @@ test('without a graphics device the valley is drawn with WebGL, and can be left 
   await page.goto('/');
   for (let visit = 0; visit < 2; visit++) {
     await shown(page);
-    expect(await page.evaluate(() => (window as any).__valley.renderer.backend.isWebGLBackend)).toBe(true);
+    expect(await page.evaluate(() => window.__valley.renderer.backend.isWebGLBackend)).toBe(true);
     await go(page, '/pdf/');
     await go(page, '/');
   }

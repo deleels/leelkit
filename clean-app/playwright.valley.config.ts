@@ -1,6 +1,7 @@
 import { defineConfig } from '@playwright/test';
 
-const url = process.env.VALLEY_URL ?? 'http://127.0.0.1:5197';
+const port = process.env.VALLEY_PORT;
+const url = process.env.VALLEY_URL ?? `http://127.0.0.1:${port ?? 5197}`;
 
 export default defineConfig({
   testDir: './tests/valley',
@@ -12,5 +13,5 @@ export default defineConfig({
     channel: 'chrome',
     launchOptions: { args: ['--no-proxy-server', '--enable-unsafe-webgpu', '--enable-gpu', '--ignore-gpu-blocklist'] }
   },
-  webServer: { command: 'npx vite --host 127.0.0.1 --port 5197 --strictPort', url, reuseExistingServer: true }
+  webServer: process.env.VALLEY_URL ? undefined : { command: `npx vite --host 127.0.0.1 --port ${port ?? 5197} --strictPort`, url, reuseExistingServer: !port }
 });

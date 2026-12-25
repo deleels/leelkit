@@ -1,8 +1,6 @@
-// How the buffalo eats: it stretches its neck to the tuft, sniffs, tears off three mouthfuls, and lifts its head to chew.
 import * as THREE from 'three/webgpu';
 import { cloth, ease, track } from './lick.js';
 
-/** Seconds after it begins: when each mouthful comes off, when the tuft starts to grow again, and when it is done */
 export const BITES = [2.15, 3.0, 3.85];
 export const GROWS = 5.6;
 export const DONE = 10.2;
@@ -11,10 +9,8 @@ const down = track([0, 0], [0.4, -0.1], [1.45, 1.03], [1.75, 1], [4.35, 1], [5.6
 const chews = track([5.1, 0], [5.6, 1], [9, 1], [9.7, 0]);
 const sniffs = track([1.3, 0], [1.55, 1], [1.8, 1], [2.05, 0]);
 const turns = track([5, 0], [6.1, 1], [8.6, 1], [9.8, 0]);
-/** Pushes its nose in, then pulls back */
 const bite = track([-0.34, 0], [-0.06, 1], [0.06, 1], [0.26, -1], [0.4, -0.85], [0.75, 0]);
 
-/** Where its head goes: mm forwards and up, and degrees that it nods, rolls and turns */
 export function mealAt(t) {
   if (t < 0 || t > DONE) return { x: 0, z: 0, nod: 0, roll: 0, look: 0, tear: 0 };
   const low = down(t);
@@ -35,7 +31,6 @@ export function mealAt(t) {
   };
 }
 
-/** The blades that hang out of its mouth. They get shorter while it chews. */
 export function createMouthful({ joint, material, yarn, rows }) {
   const blades = Array.from({ length: 7 }, (_, i) => {
     const side = (i / 6) * 2 - 1;
