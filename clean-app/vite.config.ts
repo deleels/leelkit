@@ -68,7 +68,8 @@ export default defineConfig({
   },
   server: {
     // Without this, every build reloads the page of a running dev server.
-    watch: { ignored: ['**/dist-*/**', '**/.phone/**', '**/test-results/**', '**/playwright-report/**'] }
+    // Every build makes the folder of pdf.js again. That sent the watcher round in circles, on more than one processor core.
+    watch: { ignored: ['**/public/pdfjs/**', '**/dist-*/**', '**/.phone/**', '**/test-results/**', '**/playwright-report/**'] }
   },
   build: {
     outDir: buildTarget === 'ext' ? 'dist-ext' : 'dist-web',
