@@ -1,9 +1,13 @@
 import fs from 'node:fs';
+import { OLD_ADDRESSES } from '../../src/utils/old-addresses';
 import { expect, test, type Page } from './guard';
 
+const OLD_PAGES = Object.keys(OLD_ADDRESSES);
+
 async function serveLikeGitHubPages(page: Page) {
-  expect(fs.existsSync('dist-web/id')).toBe(false);
-  await page.route('**/id/**', (route) => route.fulfill({ path: 'dist-web/404.html', contentType: 'text/html' }));
+  for (const old of ['/id/', ...OLD_PAGES]) expect(fs.existsSync(`dist-web${old}`), `${old} is still built`).toBe(false);
+  await page.route(({ pathname }) => pathname.startsWith('/id/') || OLD_PAGES.includes(pathname), (route) =>
+    route.fulfill({ path: 'dist-web/404.html', contentType: 'text/html' }));
 }
 
 const isEnglish = async (page: Page, heading: string) => {
@@ -16,12 +20,23 @@ test('an old Indonesian address opens the same English page', async ({ page, bas
   for (const [old, now, heading] of [
     ['/id/', '/', 'Your files stay put.'],
     ['/id/pdf/', '/pdf/', 'PDF'],
-    ['/id/settings/', '/settings/', 'Settings'],
     ['/id/tools/pdf-merge/?from=mail#top', '/tools/pdf-merge/?from=mail#top', 'Organize PDF']
   ]) {
     await page.goto(old);
     await isEnglish(page, heading);
     expect(page.url()).toBe(`${baseURL}${now}`);
+  }
+});
+
+test('the address of a removed page opens its replacement and keeps the rest of the address', async ({ page, baseURL }) => {
+  await serveLikeGitHubPages(page);
+  for (const [old, now] of Object.entries(OLD_ADDRESSES)) {
+    for (const asked of [old, `/id${old}`]) {
+      await page.goto(`${asked}?from=mail#top`);
+      await expect(page.locator('h1')).toBeVisible();
+      await expect(page.getByRole('heading', { name: 'Page not found' })).toHaveCount(0);
+      expect(page.url()).toBe(`${baseURL}${now}?from=mail#top`);
+    }
   }
 });
 
