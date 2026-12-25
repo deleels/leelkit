@@ -37,7 +37,7 @@ for (const [slug, button] of Object.entries(READERS)) {
     await page.getByRole('main').locator('input[type=file]').first().setInputFiles({ name: 'mine.pdf', mimeType: 'application/pdf', buffer: Buffer.from(locked) });
     const saved = await saveWith(page, button);
     if (slug === 'pdf-to-text') expect(Buffer.from(saved.bytes).toString('utf8')).toContain('LeelKit Local PDF Sample');
-    else for (const image of /zip$/.test(saved.name) ? readZip(saved) : [saved]) expect((await readImage(page, image)).colours).toBeGreaterThan(1);
+    else for (const image of saved.name.endsWith('zip') ? readZip(saved) : [saved]) expect((await readImage(page, image)).colours).toBeGreaterThan(1);
     await page.goto(`/tools/${slug}/`);
     await choose(page, 'pw-objstm');
     await expect(page.getByRole('main').getByRole('alert')).toHaveText(new LockedPdfError().message);
