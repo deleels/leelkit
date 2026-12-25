@@ -5,6 +5,7 @@ import {
   extractPdfPages, inspectPdfMetadata, parsePageRange, reversePdfPages,
   type PdfBlankPageReport, type PdfMetadataInfo
 } from '../../engines/pdf-assembly';
+import { useFileState } from '../../state/picked-file';
 import { useToolShell } from '../../components/shell/ToolShell';
 import {
   PdfOutputCard, PdfPageThumbPreview, PdfSourceToolbar, deriveOutputName,
@@ -24,15 +25,14 @@ function usePdfPageTool(
   opts?: { sampleVariant?: 'standard' | 'with-blanks'; sampleName?: string; onLoaded?: (s: LoadedPdfSession) => void }
 ) {
   const { setStatusText } = useToolShell();
-  const [busy, setBusy] = useState(false);
-  const [output, setOutput] = useState<PdfOutputState | null>(null);
+  const [busy, setBusy] = useFileState(false);
+  const [output, setOutput] = useFileState<PdfOutputState | null>(null);
   const loader = useSinglePdfLoader({
     initialFile: props.initialFile,
     onClearInitialFile: props.onClearInitialFile,
     sampleVariant: opts?.sampleVariant,
     sampleName: opts?.sampleName,
     onLoaded: (loaded) => {
-      setOutput(null);
       setStatusText(`Loaded ${loaded.fileName} (${loaded.meta.pageCount} pages)`);
       opts?.onLoaded?.(loaded);
     }
@@ -48,13 +48,13 @@ function usePdfPageTool(
     try {
       const res = await task(loader.session);
       const meta = await inspectPdfMetadata(res.bytes);
-      setOutput({
+      const isShown = setOutput({
         fileName: deriveOutputName(loader.session.fileName, res.suffix),
         bytes: res.bytes,
         pageCount: meta.pageCount,
         summary: res.summary(meta)
       });
-      setStatusText(res.status(meta));
+      if (isShown) setStatusText(res.status(meta));
     } catch (err) {
       loader.setError(err instanceof Error ? err.message : fallbackMsg);
     } finally {

@@ -8,6 +8,7 @@ import {
   usePdfBytesSource,
   type LoadedPdfDoc
 } from './convert-shared';
+import { useFileState } from '../../state/picked-file';
 import { saveFile } from '../../state/save-file';
 
 function PdfTextHtmlTool({
@@ -24,7 +25,7 @@ function PdfTextHtmlTool({
   const [includePageMarkers, setIncludePageMarkers] = useState(true);
   const [docTitle, setDocTitle] = useState('Converted PDF Document');
   const [viewMode, setViewMode] = useState<'primary' | 'secondary'>('primary');
-  const [result, setResult] = useState<PdfTextHtmlExtraction | null>(null);
+  const [result, setResult] = useFileState<PdfTextHtmlExtraction | null>(null);
   const [copied, setCopied] = useState(false);
 
   const runExtract = useCallback(
@@ -34,14 +35,13 @@ function PdfTextHtmlTool({
         includePageMarkers: markers,
         title: title.trim() || targetDoc.fileName.replace(/\.pdf$/i, '')
       });
-      setResult(extracted);
-      setStatusText(
+      if (setResult(extracted)) setStatusText(
         mode === 'html'
           ? `Reconstructed semantic HTML (${extracted.pages.length} page(s))`
           : `Extracted ${extracted.totalWords} words across ${extracted.pages.length} page(s)`
       );
     },
-    [mode, setStatusText]
+    [mode, setResult, setStatusText]
   );
 
   const source = usePdfBytesSource({

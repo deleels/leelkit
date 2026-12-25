@@ -10,8 +10,9 @@ import {
   type StampPosition
 } from '../../engines/pdf-editor-studio';
 import { useToolShell } from '../../components/shell/ToolShell';
-import { EmptyPdfDropPrompt, PdfPageCanvas, PdfUploadBar, usePdfInput } from './edit-shared';
-import { saveAndOffer } from '../../state/save-file';
+import { EmptyPdfDropPrompt, PdfPageCanvas, PdfUploadBar, RefusedPdfAlert, usePdfInput } from './edit-shared';
+import { useFileState } from '../../state/picked-file';
+import { useSaveAndOffer } from '../../state/save-file';
 import { localDay } from '../../utils/local-date';
 
 export type StampToolVariant = 'watermark' | 'page-numbers' | 'header-footer' | 'add-date';
@@ -105,8 +106,9 @@ export function PdfStampTool({ variant, initialFile, onClearInitialFile }: Stamp
 
   const [previewBytes, setPreviewBytes] = useState<Uint8Array | null>(null);
   const [previewBusy, setPreviewBusy] = useState(false);
-  const [busy, setBusy] = useState(false);
-  const [exportMsg, setExportMsg] = useState<string | null>(null);
+  const saveAndOffer = useSaveAndOffer();
+  const [busy, setBusy] = useFileState(false);
+  const [exportMsg, setExportMsg] = useFileState<string | null>(null);
 
   const dateStampPreview = useMemo(() => {
     const d = formatStampDate(dateValue || todayIso, dateFormat, dateCustom);
@@ -181,6 +183,9 @@ export function PdfStampTool({ variant, initialFile, onClearInitialFile }: Stamp
 
   useEffect(() => {
     setExportMsg(null);
+  }, [runStampEngine, setExportMsg]);
+
+  useEffect(() => {
     if (!pdf.bytes) {
       setPreviewBytes(null);
       return;
@@ -237,9 +242,7 @@ export function PdfStampTool({ variant, initialFile, onClearInitialFile }: Stamp
         downloadDisabled={busy}
       />
 
-      {pdf.error && (
-        <div role="alert" className="p-3 bg-[var(--accent-danger)] text-[var(--ink)] jk-surface text-xs font-medium">{pdf.error}</div>
-      )}
+      <RefusedPdfAlert pdf={pdf} />
 
       {!pdf.bytes ? (
         <EmptyPdfDropPrompt onPickFile={pdf.loadFromFile} onLoadSample={() => void pdf.loadSample('general')} />

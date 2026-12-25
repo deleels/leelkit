@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import {
   canvasToBlob,
   parseImageMetadata,
@@ -9,9 +9,11 @@ import { useToolShell } from '../../components/shell/ToolShell';
 import {
   EmptyImageDropPrompt,
   ImageUploadBar,
+  RefusedImageAlert,
   useImageInput
 } from './combine-protect-shared';
-import { saveAndOffer, saveFile } from '../../state/save-file';
+import { useFileState } from '../../state/picked-file';
+import { saveFile, useSaveAndOffer } from '../../state/save-file';
 
 export function ImageMetadataTool({
   initialFile,
@@ -21,16 +23,18 @@ export function ImageMetadataTool({
   onClearInitialFile?: () => void;
 }) {
   const { setStatusText } = useToolShell();
-  const imgState = useImageInput(initialFile, onClearInitialFile, 'photo');
-  const [meta, setMeta] = useState<ParsedImageMetadata | null>(null);
+  const imgState = useImageInput(initialFile, onClearInitialFile, { sampleVariant: 'photo', keepsWork: false });
+  const [meta, setMeta] = useFileState<ParsedImageMetadata | null>(null);
 
   useEffect(() => {
-    if (!imgState.bytes) return;
+    if (!imgState.bytes) {
+      setMeta(null);
+      return;
+    }
     void parseImageMetadata(imgState.bytes, imgState.fileName, imgState.mimeType).then((res) => {
-      setMeta(res);
-      setStatusText(`${res.format} · ${res.width ?? '?'}×${res.height ?? '?'} · ${res.byteSize} bytes`);
+      if (setMeta(res)) setStatusText(`${res.format} · ${res.width ?? '?'}×${res.height ?? '?'} · ${res.byteSize} bytes`);
     });
-  }, [imgState.bytes, imgState.fileName, imgState.mimeType, setStatusText]);
+  }, [imgState.bytes, imgState.fileName, imgState.mimeType, setMeta, setStatusText]);
 
   return (
     <div className="space-y-4">
@@ -52,6 +56,7 @@ export function ImageMetadataTool({
         }
       />
 
+      <RefusedImageAlert error={imgState.error} />
       {!meta ? (
         <EmptyImageDropPrompt
           onPickFile={imgState.loadFromFile}
@@ -108,17 +113,21 @@ export function RemoveMetadataTool({
   onClearInitialFile?: () => void;
 }) {
   const { setStatusText } = useToolShell();
-  const imgState = useImageInput(initialFile, onClearInitialFile, 'photo');
-  const [stripResult, setStripResult] = useState<StripMetadataResult | null>(null);
+  const imgState = useImageInput(initialFile, onClearInitialFile, { sampleVariant: 'photo', keepsWork: false });
+  const saveAndOffer = useSaveAndOffer();
+  const [stripResult, setStripResult] = useFileState<StripMetadataResult | null>(null);
 
   useEffect(() => {
-    if (!imgState.bytes) return;
+    if (!imgState.bytes) {
+      setStripResult(null);
+      return;
+    }
     const res = stripBinaryMetadata(imgState.bytes);
     setStripResult(res);
     setStatusText(
       `Cleaned ${res.format.toUpperCase()} · removed ${res.removedChunks.length} metadata chunk(s)`
     );
-  }, [imgState.bytes, setStatusText]);
+  }, [imgState.bytes, setStripResult, setStatusText]);
 
   const handleDownloadClean = async () => {
     if (!imgState.img || !stripResult) return;
@@ -148,6 +157,7 @@ export function RemoveMetadataTool({
         downloadLabel="Download Clean Image"
       />
 
+      <RefusedImageAlert error={imgState.error} />
       {!stripResult ? (
         <EmptyImageDropPrompt
           onPickFile={imgState.loadFromFile}

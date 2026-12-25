@@ -7,12 +7,13 @@ import {
   type ImagesToPdfOptions
 } from '../../engines/pdf-convert';
 import { useToolShell } from '../../components/shell/ToolShell';
+import { useFilePick } from '../../state/picked-file';
 import { readFileBytes } from './pages-shared';
 import {
   buildPreviewFromPdfBytes,
   ErrorAlertBanner,
   PdfOutputSection,
-  revokeThumbs,
+  releaseUrls,
   type BuiltPdfPreview
 } from './convert-shared';
 import { FileDrop } from '../../components/shell/FileDrop';
@@ -38,71 +39,65 @@ export function ImagesToPdfTool({
   const handledInitialRef = useRef<File | null>(null);
   const [items, setItems] = useState<QueuedImage[]>([]);
   const [opts, setOpts] = useState<ImagesToPdfOptions>({ pageSize: 'a4', orientation: 'auto', marginPt: 24 });
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const { loading: busy, error, pick } = useFilePick();
   const [preview, setPreview] = useState<BuiltPdfPreview | null>(null);
   const itemsRef = useRef<QueuedImage[]>([]);
   itemsRef.current = items;
-  const previewRef = useRef<BuiltPdfPreview | null>(null);
-  previewRef.current = preview;
 
   useEffect(() => {
     return () => {
-      itemsRef.current.forEach((it) => URL.revokeObjectURL(it.previewUrl));
-      if (previewRef.current) revokeThumbs(previewRef.current.thumbs);
+      releaseUrls(itemsRef.current);
     };
   }, []);
 
-  const buildPdf = useCallback(
-    async (list: QueuedImage[], currentOpts: ImagesToPdfOptions) => {
-      if (list.length === 0) return;
-      setBusy(true);
-      setError(null);
-      try {
-        const res = await convertImagesToPdf(
-          list.map((it) => ({ name: it.name, bytes: it.bytes, mime: it.mime })),
-          currentOpts
-        );
-        const nextPreview = await buildPreviewFromPdfBytes(
-          'images-bundle.pdf',
-          res.pdfBytes,
-          res.pageCount,
-          `${list.length} image(s) combined`
-        );
-        setPreview((prev) => {
-          if (prev) revokeThumbs(prev.thumbs);
-          return nextPreview;
-        });
-        setStatusText(`Built ${res.pageCount}-page PDF (${formatFileBytes(res.pdfBytes.byteLength)})`);
-      } catch (err) {
-        setError(err instanceof Error ? err.message : 'Failed to convert images to PDF.');
-      } finally {
-        setBusy(false);
-      }
+  const makePreview = useCallback(async (list: QueuedImage[], currentOpts: ImagesToPdfOptions) => {
+    const res = await convertImagesToPdf(
+      list.map((it) => ({ name: it.name, bytes: it.bytes, mime: it.mime })),
+      currentOpts
+    );
+    return buildPreviewFromPdfBytes('images-bundle.pdf', res.pdfBytes, res.pageCount, `${list.length} image(s) combined`);
+  }, []);
+
+  const showPreview = useCallback((built: BuiltPdfPreview) => {
+    setPreview(built);
+    setStatusText(`Built ${built.pageCount}-page PDF (${formatFileBytes(built.bytes.byteLength)})`);
+  }, [setStatusText]);
+
+  const rebuild = () => pick(() => makePreview(items, opts), showPreview);
+
+  const queue = useCallback(
+    (kept: QueuedImage[], read: () => Promise<Array<Omit<QueuedImage, 'previewUrl'>>>) => {
+      setPreview(null);
+      return pick(async () => {
+        const list: QueuedImage[] = [
+          ...kept,
+          ...(await read()).map((image) => ({
+            ...image,
+            previewUrl: URL.createObjectURL(new Blob([new Uint8Array(image.bytes)], { type: image.mime }))
+          }))
+        ];
+        try {
+          return { list, built: await makePreview(list, opts) };
+        } catch (problem) {
+          releaseUrls(list.slice(kept.length));
+          throw problem;
+        }
+      }, ({ list, built }) => {
+        setItems(list);
+        showPreview(built);
+      });
     },
-    [setStatusText]
+    [pick, makePreview, showPreview, opts]
   );
 
   const addFiles = useCallback(
-    async (files: File[]) => {
-      setError(null);
-      const next: QueuedImage[] = [];
-      for (const f of files) {
-        const bytes = await readFileBytes(f);
-        const mime = f.type || 'image/png';
-        next.push({
-          id: `${f.name}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-          name: f.name || 'image.png',
-          bytes,
-          mime,
-          previewUrl: URL.createObjectURL(new Blob([new Uint8Array(bytes)], { type: mime }))
-        });
-      }
-      const merged = [...itemsRef.current, ...next];
-      setItems(merged);
-      await buildPdf(merged, opts);
-    },
-    [buildPdf, opts]
+    (files: File[]) => queue(itemsRef.current, () => Promise.all(files.map(async (f) => ({
+      id: `${f.name}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+      name: f.name || 'image.png',
+      bytes: await readFileBytes(f),
+      mime: f.type || 'image/png'
+    })))),
+    [queue]
   );
 
   useEffect(() => {
@@ -118,21 +113,14 @@ export function ImagesToPdfTool({
       { name: 'sample-mint.png', color: [110, 231, 183] },
       { name: 'sample-coral.png', color: [255, 107, 94] }
     ];
-    const next: QueuedImage[] = samples.map((s, idx) => {
-      const bytes = createSolidSamplePngBytes(240, 160, s.color);
-      return {
-        id: `sample-${idx}`,
-        name: s.name,
-        bytes,
-        mime: 'image/png',
-        previewUrl: URL.createObjectURL(new Blob([new Uint8Array(bytes)], { type: 'image/png' }))
-      };
-    });
-    setItems((prev) => {
-      prev.forEach((p) => URL.revokeObjectURL(p.previewUrl));
-      return next;
-    });
-    await buildPdf(next, opts);
+    releaseUrls(items);
+    setItems([]);
+    await queue([], async () => samples.map((s, idx) => ({
+      id: `sample-${idx}`,
+      name: s.name,
+      bytes: createSolidSamplePngBytes(240, 160, s.color),
+      mime: 'image/png'
+    })));
   };
 
   const moveItem = (index: number, dir: -1 | 1) => {
@@ -141,12 +129,14 @@ export function ImagesToPdfTool({
     const copy = [...items];
     [copy[index], copy[target]] = [copy[target], copy[index]];
     setItems(copy);
+    setPreview(null);
   };
 
   const removeItem = (index: number) => {
     const target = items[index];
     if (target) URL.revokeObjectURL(target.previewUrl);
     setItems(items.filter((_, i) => i !== index));
+    setPreview(null);
   };
 
   return (
@@ -195,7 +185,7 @@ export function ImagesToPdfTool({
         {items.length > 0 && (
           <button
             type="button"
-            onClick={() => void buildPdf(items, opts)}
+            onClick={() => void rebuild()}
             disabled={busy}
             className="ms-auto inline-flex items-center gap-1.5 px-3.5 py-1.5 text-[0.8125rem] font-semibold bg-[var(--accent)] text-white jk-tactile-sm cursor-pointer"
             style={{ borderRadius: 'var(--radius-sm)' }}

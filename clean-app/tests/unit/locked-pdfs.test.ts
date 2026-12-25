@@ -163,3 +163,8 @@ it.each(['one list for all pages', 'one page listed twice'])('flattening a form 
   const [before, after] = await Promise.all([source, bytes].map(async (file) => (await drawPdf({ bytes: file })).map((page) => page.toBuffer('image/png').toString('base64'))));
   expect(after).toEqual(before);
 });
+
+it('Flatten pages in Compress names the lock of a PDF that needs a password', async () => {
+  const [, bytes] = locked.find(([name]) => name.startsWith('pw-'))!;
+  await expect(crypto.compressPdf(bytes, 'flatten', { rasterizer: drawPage })).rejects.toThrow(new LockedPdfError().message);
+});

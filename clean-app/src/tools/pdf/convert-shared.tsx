@@ -1,12 +1,14 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { AlertTriangle, CheckCircle2, Download, FileUp } from 'lucide-react';
 import {
+  checkPdfOpens,
   createSamplePdfBytes,
   formatFileBytes,
   renderPdfPagesToImages,
   type RenderedPdfPageImage
 } from '../../engines/pdf-convert';
 import { readFileBytes } from './pages-shared';
+import { useFilePick } from '../../state/picked-file';
 import { useOfferResult } from '../../state/tool-result';
 import { FileDrop } from '../../components/shell/FileDrop';
 import { saveFile } from '../../state/save-file';
@@ -24,8 +26,12 @@ export interface BuiltPdfPreview {
   thumbs: RenderedPdfPageImage[];
 }
 
-export function revokeThumbs(thumbs: RenderedPdfPageImage[]) {
-  thumbs.forEach((t) => URL.revokeObjectURL(t.previewUrl));
+export function releaseUrls(shown: Array<{ previewUrl: string }>) {
+  shown.forEach(({ previewUrl }) => URL.revokeObjectURL(previewUrl));
+}
+
+export function useReleasedUrls(shown: Array<{ previewUrl: string }>) {
+  useEffect(() => () => releaseUrls(shown), [shown]);
 }
 
 export async function buildPreviewFromPdfBytes(
@@ -57,49 +63,25 @@ export function usePdfBytesSource(options: {
 }) {
   const { initialFile, onClearInitialFile, onLoaded } = options;
   const [doc, setDoc] = useState<LoadedPdfDoc | null>(null);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const { loading, error, setLoading, setError, pick } = useFilePick();
   const handledInitialRef = useRef<File | null>(null);
   const onLoadedRef = useRef(onLoaded);
   onLoadedRef.current = onLoaded;
 
-  const loadBytes = useCallback(async (bytes: Uint8Array, fileName: string) => {
-    setLoading(true);
-    setError(null);
-    const next: LoadedPdfDoc = { bytes, fileName };
-    setDoc(next);
-    try {
+  const load = useCallback((read: () => Promise<Uint8Array>, fileName: string) => {
+    setDoc(null);
+    return pick(async () => {
+      const bytes = await read();
+      await checkPdfOpens(bytes);
+      return { bytes, fileName };
+    }, async (next) => {
+      setDoc(next);
       await onLoadedRef.current(next);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to process PDF document.');
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+    });
+  }, [pick]);
 
-  const loadFile = useCallback(
-    async (file: File) => {
-      try {
-        const bytes = await readFileBytes(file);
-        await loadBytes(bytes, file.name || 'document.pdf');
-      } catch (err) {
-        setError(err instanceof Error ? err.message : 'Unable to read PDF file.');
-      }
-    },
-    [loadBytes]
-  );
-
-  const loadSample = useCallback(async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const bytes = await createSamplePdfBytes();
-      await loadBytes(bytes, 'leelkit-sample.pdf');
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unable to generate sample PDF.');
-      setLoading(false);
-    }
-  }, [loadBytes]);
+  const loadFile = useCallback((file: File) => load(() => readFileBytes(file), file.name || 'document.pdf'), [load]);
+  const loadSample = useCallback(() => load(createSamplePdfBytes, 'leelkit-sample.pdf'), [load]);
 
   useEffect(() => {
     if (initialFile && initialFile !== handledInitialRef.current) {
@@ -203,6 +185,8 @@ export function FromPdfToolbar({
 }
 
 export function PdfOutputSection({ preview }: { preview: BuiltPdfPreview | null }) {
+  const thumbs = preview?.thumbs;
+  useEffect(() => () => releaseUrls(thumbs ?? []), [thumbs]);
   useOfferResult(preview?.bytes, preview?.fileName ?? '', 'application/pdf');
   if (!preview) return null;
   return (

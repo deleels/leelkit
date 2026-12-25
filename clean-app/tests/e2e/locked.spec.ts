@@ -13,7 +13,7 @@ const press = (page: Page, name: string) => page.getByRole('main').getByRole('bu
 
 const UNLOCKERS = ['pdf-unlock', 'pdf-change-password'];
 const READERS: Record<string, RegExp> = { 'pdf-to-images': /^Download ZIP/, 'pdf-images': /^Download /, 'pdf-to-text': /^Download .txt/ };
-const ASKS_ON_START: Record<string, string> = { 'pdf-compress': 'Compress PDF', 'pdf-remove-metadata': 'Remove All Metadata' };
+const ASKS_ON_START: Record<string, string> = { 'pdf-compress': 'Compress PDF' };
 const pdfModes = TOOL_GROUPS.filter(({ category }) => category === 'pdf').flatMap(modesOf).filter((slug) => slug !== 'images-to-pdf');
 
 for (const slug of pdfModes.filter((mode) => !UNLOCKERS.includes(mode) && !(mode in READERS))) {

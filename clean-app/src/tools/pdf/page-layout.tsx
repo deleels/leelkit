@@ -6,6 +6,7 @@ import {
   rasterizeFlattenPdf, resizePdfPages, resolvePageSizeDimensions, unitToPoints,
   type PageSizePreset, type PdfMetadataInfo, type PdfUnit
 } from '../../engines/pdf-assembly';
+import { useFileState } from '../../state/picked-file';
 import { useToolShell } from '../../components/shell/ToolShell';
 import {
   PdfOutputCard, PdfSourceToolbar, deriveOutputName,
@@ -26,15 +27,14 @@ function usePdfLayoutTool(
   opts?: { sampleVariant?: 'standard' | 'with-form'; sampleName?: string }
 ) {
   const { setStatusText } = useToolShell();
-  const [busy, setBusy] = useState(false);
-  const [output, setOutput] = useState<PdfOutputState | null>(null);
+  const [busy, setBusy] = useFileState(false);
+  const [output, setOutput] = useFileState<PdfOutputState | null>(null);
   const loader = useSinglePdfLoader({
     initialFile: props.initialFile,
     onClearInitialFile: props.onClearInitialFile,
     sampleVariant: opts?.sampleVariant,
     sampleName: opts?.sampleName,
     onLoaded: (loaded) => {
-      setOutput(null);
       setStatusText(`Loaded ${loaded.fileName} (${loaded.meta.pageCount} pages)`);
     }
   });
@@ -51,13 +51,13 @@ function usePdfLayoutTool(
     try {
       const res = await task(loader.session);
       const meta = await inspectPdfMetadata(res.bytes);
-      setOutput({
+      const isShown = setOutput({
         fileName: deriveOutputName(loader.session.fileName, res.suffix),
         bytes: res.bytes,
         pageCount: meta.pageCount,
         summary: res.summary(meta)
       });
-      setStatusText(res.status(meta));
+      if (isShown) setStatusText(res.status(meta));
     } catch (err) {
       loader.setError(err instanceof Error ? err.message : fallbackMsg);
     } finally {

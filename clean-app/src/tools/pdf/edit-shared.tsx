@@ -6,14 +6,13 @@ import {
   generateSamplePdfBytes,
   loadPdfJsDocument
 } from '../../engines/pdf-editor-studio';
+import { useFilePick } from '../../state/picked-file';
 import { FileDrop } from '../../components/shell/FileDrop';
 
-export interface LoadedPdfState {
+interface OpenedPdf {
   bytes: Uint8Array | null;
   fileName: string;
   numPages: number;
-  loading: boolean;
-  error: string | null;
 }
 
 export function usePdfInput(
@@ -21,67 +20,28 @@ export function usePdfInput(
   onClearInitialFile?: () => void,
   sampleVariant: 'general' | 'redact' | 'contract' = 'general'
 ) {
-  const [state, setState] = useState<LoadedPdfState>({
-    bytes: null,
-    fileName: 'document.pdf',
-    numPages: 0,
-    loading: false,
-    error: null
-  });
+  const [opened, setOpened] = useState<OpenedPdf>({ bytes: null, fileName: 'document.pdf', numPages: 0 });
   const [pageIndex, setPageIndex] = useState(0);
+  const { error, pick } = useFilePick();
   const loadedInitialRef = useRef<File | null>(null);
 
-  const loadBytes = useCallback(async (bytes: Uint8Array, fileName: string) => {
-    setState((prev) => ({ ...prev, loading: true, error: null }));
-    try {
-      const numPages = await countPagesToEdit(bytes);
-      setState({
-        bytes,
-        fileName,
-        numPages,
-        loading: false,
-        error: null
-      });
+  const load = useCallback((read: () => Promise<Uint8Array>, fileName: string) =>
+    pick(async () => {
+      const bytes = await read();
+      return { bytes, fileName, numPages: await countPagesToEdit(bytes) };
+    }, (next) => {
+      setOpened(next);
       setPageIndex(0);
-    } catch (err) {
-      setState((prev) => ({
-        ...prev,
-        loading: false,
-        error: err instanceof Error ? err.message : 'Unable to parse PDF file.'
-      }));
-    }
-  }, []);
+    }), [pick]);
 
   const loadFromFile = useCallback(
-    async (file: File) => {
-      try {
-        const buf = new Uint8Array(await file.arrayBuffer());
-        await loadBytes(buf, file.name || 'document.pdf');
-      } catch (err) {
-        setState((prev) => ({
-          ...prev,
-          loading: false,
-          error: err instanceof Error ? err.message : 'Unable to read PDF file.'
-        }));
-      }
-    },
-    [loadBytes]
+    (file: File) => load(async () => new Uint8Array(await file.arrayBuffer()), file.name || 'document.pdf'),
+    [load]
   );
 
   const loadSample = useCallback(
-    async (variant: 'general' | 'redact' | 'contract' = sampleVariant) => {
-      try {
-        const bytes = await generateSamplePdfBytes(variant);
-        await loadBytes(bytes, `sample-${variant}.pdf`);
-      } catch (err) {
-        setState((prev) => ({
-          ...prev,
-          loading: false,
-          error: err instanceof Error ? err.message : 'Unable to generate sample PDF.'
-        }));
-      }
-    },
-    [loadBytes, sampleVariant]
+    (variant: 'general' | 'redact' | 'contract' = sampleVariant) => load(() => generateSamplePdfBytes(variant), `sample-${variant}.pdf`),
+    [load, sampleVariant]
   );
 
   useEffect(() => {
@@ -92,13 +52,23 @@ export function usePdfInput(
   }, [initialFile, loadFromFile, onClearInitialFile]);
 
   return {
-    ...state,
+    ...opened,
+    error,
     pageIndex,
     setPageIndex,
     loadFromFile,
-    loadBytes,
     loadSample
   };
+}
+
+export function RefusedPdfAlert({ pdf: { error, bytes, fileName } }: { pdf: Pick<ReturnType<typeof usePdfInput>, 'error' | 'bytes' | 'fileName'> }) {
+  if (!error) return null;
+  return (
+    <div role="alert" className="p-3 bg-[var(--accent-danger)] text-[var(--ink)] jk-surface text-xs font-medium space-y-1">
+      <p>{error}</p>
+      {bytes && <p className="font-semibold break-all">{`"${fileName}" is still open with your changes.`}</p>}
+    </div>
+  );
 }
 
 export function PdfUploadBar({

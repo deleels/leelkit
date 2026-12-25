@@ -18,6 +18,7 @@ import {
   type PdfSplitOutput
 } from '../../engines/pdf-assembly';
 import { LockedPdfError } from '../../engines/open-pdf';
+import { useFilePick, useFileState } from '../../state/picked-file';
 import { useToolShell } from '../../components/shell/ToolShell';
 import {
   PdfOutputCard,
@@ -49,39 +50,33 @@ export function PdfMergeTool({
   const { setStatusText } = useToolShell();
   const inputRef = useRef<HTMLInputElement>(null);
   const [items, setItems] = useState<QueuedMergeItem[]>([]);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [output, setOutput] = useState<PdfOutputState | null>(null);
+  const [merging, setMerging] = useFileState(false);
+  const { loading, error, setError, pick } = useFilePick();
+  const busy = loading || merging;
+  const [output, setOutput] = useFileState<PdfOutputState | null>(null);
 
   const appendFiles = useCallback(
-    async (files: File[]) => {
-      setBusy(true);
-      setError(null);
-      try {
-        const added: QueuedMergeItem[] = [];
-        for (const f of files) {
-          const bytes = await readFileBytes(f);
-          const meta = await inspectPdfMetadata(bytes).catch((problem: unknown) => {
-            throw problem instanceof LockedPdfError ? new LockedPdfError(f.name) : problem;
-          });
-          added.push({
-            id: `${f.name}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-            name: f.name || 'document.pdf',
-            bytes,
-            pageCount: meta.pageCount,
-            pageRange: 'all'
-          });
-        }
-        setItems((prev) => [...prev, ...added]);
-        setOutput(null);
-        setStatusText(`Queued ${added.length} PDF file(s) for merging`);
-      } catch (err) {
-        setError(err instanceof Error ? err.message : 'Unable to load PDF file.');
-      } finally {
-        setBusy(false);
+    (files: File[]) => pick(async () => {
+      const added: QueuedMergeItem[] = [];
+      for (const f of files) {
+        const bytes = await readFileBytes(f);
+        const meta = await inspectPdfMetadata(bytes).catch((problem: unknown) => {
+          throw problem instanceof LockedPdfError ? new LockedPdfError(f.name) : problem;
+        });
+        added.push({
+          id: `${f.name}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+          name: f.name || 'document.pdf',
+          bytes,
+          pageCount: meta.pageCount,
+          pageRange: 'all'
+        });
       }
-    },
-    [setStatusText]
+      return added;
+    }, (added) => {
+      setItems((prev) => [...prev, ...added]);
+      setStatusText(`Queued ${added.length} PDF file(s) for merging`);
+    }),
+    [pick, setStatusText]
   );
 
   useEffect(() => {
@@ -89,28 +84,19 @@ export function PdfMergeTool({
     void appendFiles([initialFile]).then(() => onClearInitialFile?.());
   }, [initialFile, appendFiles, onClearInitialFile]);
 
-  const loadSamplePair = async () => {
-    setBusy(true);
-    setError(null);
-    try {
-      const [aBytes, bBytes] = await Promise.all([
-        generateSamplePdf('pair-a'),
-        generateSamplePdf('pair-b')
-      ]);
-      const [metaA, metaB] = await Promise.all([
-        inspectPdfMetadata(aBytes),
-        inspectPdfMetadata(bBytes)
-      ]);
-      setItems([
-        { id: 'sample-a', name: 'sample-part-1.pdf', bytes: aBytes, pageCount: metaA.pageCount, pageRange: 'all' },
-        { id: 'sample-b', name: 'sample-part-2.pdf', bytes: bBytes, pageCount: metaB.pageCount, pageRange: 'all' }
-      ]);
-      setOutput(null);
-      setStatusText('Loaded 2 sample PDFs (6 pages total)');
-    } finally {
-      setBusy(false);
-    }
-  };
+  const loadSamplePair = () => pick(async () => {
+    const samples = await Promise.all([generateSamplePdf('pair-a'), generateSamplePdf('pair-b')]);
+    return Promise.all(samples.map(async (bytes, n) => ({
+      id: `sample-${n}`,
+      name: `sample-part-${n + 1}.pdf`,
+      bytes,
+      pageCount: (await inspectPdfMetadata(bytes)).pageCount,
+      pageRange: 'all'
+    })));
+  }, (samples) => {
+    setItems(samples);
+    setStatusText('Loaded 2 sample PDFs (6 pages total)');
+  });
 
   const moveItem = (index: number, dir: -1 | 1) => {
     setItems((prev) => {
@@ -125,24 +111,24 @@ export function PdfMergeTool({
 
   const runMerge = async () => {
     if (items.length === 0) return;
-    setBusy(true);
+    setMerging(true);
     setError(null);
     try {
       const mergedBytes = await mergePdfs(
         items.map((it) => ({ bytes: it.bytes, pageRange: it.pageRange }))
       );
       const meta = await inspectPdfMetadata(mergedBytes);
-      setOutput({
+      const isShown = setOutput({
         fileName: 'merged-document.pdf',
         bytes: mergedBytes,
         pageCount: meta.pageCount,
         summary: `Merged ${items.length} PDF files`
       });
-      setStatusText(`Merged ${items.length} PDFs into ${meta.pageCount} pages`);
+      if (isShown) setStatusText(`Merged ${items.length} PDFs into ${meta.pageCount} pages`);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to merge PDFs.');
     } finally {
-      setBusy(false);
+      setMerging(false);
     }
   };
 
@@ -230,6 +216,7 @@ export function PdfMergeTool({
                   onChange={(e) => {
                     const val = e.target.value;
                     setItems((prev) => prev.map((it) => (it.id === item.id ? { ...it, pageRange: val } : it)));
+                    setOutput(null);
                   }}
                   placeholder="all or 1-2"
                   className="jk-input !w-28 !py-1 !text-xs"
@@ -259,7 +246,7 @@ export function PdfMergeTool({
                 <button
                   type="button"
                   aria-label={`Remove ${item.name}`}
-                  onClick={() => setItems((prev) => prev.filter((it) => it.id !== item.id))}
+                  onClick={() => { setItems((prev) => prev.filter((it) => it.id !== item.id)); setOutput(null); }}
                   className="p-1.5 bg-[var(--surface)] text-[var(--danger-text)] jk-tactile-sm cursor-pointer"
                   style={{ borderRadius: 'var(--radius-sm)' }}
                 >
@@ -287,14 +274,13 @@ export function PdfSplitTool({
   const [mode, setMode] = useState<'ranges' | 'every-n' | 'single'>('every-n');
   const [rangesText, setRangesText] = useState('1-2, 3-4');
   const [everyN, setEveryN] = useState(2);
-  const [outputs, setOutputs] = useState<PdfSplitOutput[]>([]);
-  const [busy, setBusy] = useState(false);
+  const [outputs, setOutputs] = useFileState<PdfSplitOutput[]>([]);
+  const [busy, setBusy] = useFileState(false);
 
   const { session, loading, error, setError, loadFile, loadSample } = useSinglePdfLoader({
     initialFile,
     onClearInitialFile,
     onLoaded: (loaded) => {
-      setOutputs([]);
       setStatusText(`Loaded ${loaded.fileName} (${loaded.meta.pageCount} pages)`);
     }
   });
@@ -310,8 +296,7 @@ export function PdfSplitTool({
         everyN,
         baseName: session.fileName
       });
-      setOutputs(res);
-      setStatusText(`Split into ${res.length} PDF file(s)`);
+      if (setOutputs(res)) setStatusText(`Split into ${res.length} PDF file(s)`);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Split failed.');
     } finally {

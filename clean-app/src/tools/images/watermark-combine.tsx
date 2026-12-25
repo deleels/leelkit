@@ -13,8 +13,11 @@ import {
   EmptyImageDropPrompt,
   exportCanvasDownload,
   ImageUploadBar,
+  RefusedImageAlert,
   useImageInput
 } from './combine-protect-shared';
+import { useFilePick } from '../../state/picked-file';
+import { useSaveAndOffer } from '../../state/save-file';
 import { FileDrop } from '../../components/shell/FileDrop';
 
 export function ImageWatermarkTool({
@@ -25,7 +28,8 @@ export function ImageWatermarkTool({
   onClearInitialFile?: () => void;
 }) {
   const { setStatusText } = useToolShell();
-  const imgState = useImageInput(initialFile, onClearInitialFile, 'photo');
+  const imgState = useImageInput(initialFile, onClearInitialFile, { sampleVariant: 'photo', keepsWork: true });
+  const saveAndOffer = useSaveAndOffer();
   const [text, setText] = useState('© LEELKIT LOCAL');
   const [mode, setMode] = useState<'tiled' | 'corner' | 'center'>('tiled');
   const [corner, setCorner] = useState<'br' | 'bl' | 'tr' | 'tl'>('br');
@@ -67,7 +71,7 @@ export function ImageWatermarkTool({
       angle,
       spacing
     });
-    await exportCanvasDownload(out, `${imgState.fileName}-watermarked`, 'image/png');
+    await exportCanvasDownload(saveAndOffer, out, `${imgState.fileName}-watermarked`, 'image/png');
   };
 
   return (
@@ -78,6 +82,7 @@ export function ImageWatermarkTool({
         onDownload={handleDownload}
         downloadLabel="Download Watermarked PNG"
       />
+      <RefusedImageAlert error={imgState.error} openName={imgState.img && imgState.fileName} />
       {!imgState.img ? (
         <EmptyImageDropPrompt
           onPickFile={imgState.loadFromFile}
@@ -162,6 +167,8 @@ export function MultiImageStitchTool({
 }) {
   const { setStatusText } = useToolShell();
   const [items, setItems] = useState<StitchItem[]>([]);
+  const { error, pick } = useFilePick();
+  const saveAndOffer = useSaveAndOffer();
   const [direction, setDirection] = useState<'horizontal' | 'vertical' | 'grid'>(defaultDirection);
   const [columns, setColumns] = useState(isContactSheet ? 3 : 2);
   const [gap, setGap] = useState(16);
@@ -177,15 +184,14 @@ export function MultiImageStitchTool({
     setShowLabels(isContactSheet);
   }, [defaultDirection, isContactSheet]);
 
-  const addFiles = useCallback(async (files: FileList | File[]) => {
-    const loaded: StitchItem[] = [];
-    for (const f of Array.from(files)) {
-      const url = await fileToDataUrl(f);
-      const img = await loadImageElement(url);
-      loaded.push({ id: `${f.name}-${Date.now()}-${Math.random()}`, name: f.name, img });
-    }
-    setItems((prev) => [...prev, ...loaded]);
-  }, []);
+  const addFiles = useCallback((files: FileList | File[]) => {
+    const picked = Array.from(files);
+    return pick(() => Promise.all(picked.map(async (f) => ({
+      id: `${f.name}-${Date.now()}-${Math.random()}`,
+      name: f.name,
+      img: await loadImageElement(await fileToDataUrl(f)).catch(() => { throw new Error(`Could not open: ${f.name}.`); })
+    }))), (loaded) => setItems((prev) => [...prev, ...loaded]));
+  }, [pick]);
 
   useEffect(() => {
     if (initialFile) {
@@ -193,7 +199,7 @@ export function MultiImageStitchTool({
     }
   }, [initialFile, addFiles, onClearInitialFile]);
 
-  const loadSampleSet = async () => {
+  const loadSampleSet = () => pick(async () => {
     const variants: Array<{ variant: 'dashboard' | 'photo' | 'after' | 'portrait'; name: string }> = [
       { variant: 'dashboard', name: 'screen-01.png' },
       { variant: 'photo', name: 'screen-02.png' },
@@ -205,8 +211,8 @@ export function MultiImageStitchTool({
       const img = await loadImageElement(createSampleSvgDataUrl(v.variant, 640, 420));
       loaded.push({ id: `${v.name}-${Date.now()}`, name: v.name, img });
     }
-    setItems(loaded);
-  };
+    return loaded;
+  }, setItems);
 
   useEffect(() => {
     const c = canvasRef.current;
@@ -237,7 +243,7 @@ export function MultiImageStitchTool({
       labelHeight: direction === 'grid' && showLabels ? 26 : 0,
       bgColor
     });
-    await exportCanvasDownload(out, isContactSheet ? 'contact-sheet' : `stitched-${direction}`, format);
+    await exportCanvasDownload(saveAndOffer, out, isContactSheet ? 'contact-sheet' : `stitched-${direction}`, format);
   };
 
   const moveItem = (idx: number, delta: -1 | 1) => {
@@ -252,6 +258,7 @@ export function MultiImageStitchTool({
 
   return (
     <div className="space-y-4">
+      <RefusedImageAlert error={error} />
       {items.length > 0 && (
       <div className="flex flex-wrap items-center justify-between gap-2 p-3 bg-[var(--surface)] jk-surface">
         <div className="flex flex-wrap items-center gap-2">

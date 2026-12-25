@@ -8,6 +8,7 @@ import {
   ImageDropBar,
   useSingleImageState
 } from './convert-edit-shared';
+import { useFileState } from '../../state/picked-file';
 import { useOfferResult } from '../../state/tool-result';
 import { saveFile } from '../../state/save-file';
 
@@ -57,14 +58,16 @@ export function ImageConvertTool({
   );
   const [quality, setQuality] = useState(0.9);
   const [bgColor, setBgColor] = useState('#ffffff');
-  const [result, setResult] = useState<{
+  const [result, setResult] = useFileState<{
     bytes: Uint8Array;
     mime: string;
     actualFormat: string;
     previewUrl: string;
     filename: string;
   } | null>(null);
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useFileState(false);
+  const shownUrl = result?.previewUrl;
+  useEffect(() => () => { if (shownUrl) URL.revokeObjectURL(shownUrl); }, [shownUrl]);
   useOfferResult(result?.bytes, result?.filename ?? '', result?.mime ?? '');
 
   useEffect(() => {
@@ -86,23 +89,24 @@ export function ImageConvertTool({
       const blob = new Blob([new Uint8Array(encoded.bytes)], { type: encoded.mime });
       const previewUrl = URL.createObjectURL(blob);
       const filename = replaceFileExtension(image.file.name, encoded.actualFormat);
-      setResult((prev) => {
-        if (prev?.previewUrl.startsWith('blob:')) URL.revokeObjectURL(prev.previewUrl);
-        return {
-          bytes: encoded.bytes,
-          mime: encoded.mime,
-          actualFormat: encoded.actualFormat,
-          previewUrl,
-          filename
-        };
+      const isShown = setResult({
+        bytes: encoded.bytes,
+        mime: encoded.mime,
+        actualFormat: encoded.actualFormat,
+        previewUrl,
+        filename
       });
+      if (!isShown) {
+        URL.revokeObjectURL(previewUrl);
+        return;
+      }
       setStatusText(
         `Converted ${image.file.name} → ${filename} (${formatSavingsLabel(image.bytes.length, encoded.bytes.length)})`
       );
     } finally {
       setBusy(false);
     }
-  }, [image, targetFormat, quality, bgColor, setStatusText]);
+  }, [image, targetFormat, quality, bgColor, setBusy, setResult, setStatusText]);
 
   useEffect(() => {
     void runConvert();
@@ -116,10 +120,7 @@ export function ImageConvertTool({
         }}
         onLoadSample={() => void loadSample(defaultSampleVariant(preset))}
         fileSummary={image ? `${image.file.name} · ${image.width}×${image.height} · ${formatBytes(image.bytes.length)}` : null}
-        onClear={() => {
-          clear();
-          setResult(null);
-        }}
+        onClear={clear}
       />
 
       <div className="p-4 jk-surface flex flex-wrap items-center gap-4">

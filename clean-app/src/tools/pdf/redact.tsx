@@ -12,9 +12,11 @@ import {
   EmptyPdfDropPrompt,
   PdfPageCanvas,
   PdfUploadBar,
+  RefusedPdfAlert,
   usePdfInput
 } from './edit-shared';
-import { saveAndOffer } from '../../state/save-file';
+import { useFileState } from '../../state/picked-file';
+import { useSaveAndOffer } from '../../state/save-file';
 
 export function PdfRedactTool({
   initialFile,
@@ -32,9 +34,10 @@ export function PdfRedactTool({
   const [rasterizeAllPages, setRasterizeAllPages] = useState(false);
   const [searchQuery, setSearchQuery] = useState('123-45-6789');
   const [caseSensitive, setCaseSensitive] = useState(false);
-  const [busy, setBusy] = useState(false);
-  const [verificationMsg, setVerificationMsg] = useState<string | null>(null);
-  const [lastExportedBytes, setLastExportedBytes] = useState<Uint8Array | null>(null);
+  const saveAndOffer = useSaveAndOffer();
+  const [busy, setBusy] = useFileState(false);
+  const [verificationMsg, setVerificationMsg] = useFileState<string | null>(null);
+  const [lastExportedBytes, setLastExportedBytes] = useFileState<Uint8Array | null>(null);
   const [pageDims, setPageDims] = useState<{ width: number; height: number }>({
     width: 612,
     height: 792
@@ -50,8 +53,6 @@ export function PdfRedactTool({
 
   useEffect(() => {
     setRects([]);
-    setVerificationMsg(null);
-    setLastExportedBytes(null);
   }, [pdf.bytes]);
 
   useEffect(() => {
@@ -224,11 +225,7 @@ export function PdfRedactTool({
         downloadDisabled={busy || rects.length === 0}
       />
 
-      {pdf.error && (
-        <div role="alert" className="p-3 bg-[var(--accent-danger)] text-[var(--ink)] jk-surface text-xs font-medium">
-          {pdf.error}
-        </div>
-      )}
+      <RefusedPdfAlert pdf={pdf} />
 
       {!pdf.bytes ? (
         <EmptyPdfDropPrompt

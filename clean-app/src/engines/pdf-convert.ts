@@ -121,6 +121,18 @@ async function canvasToBytesAndUrl(
   return { bytes, previewUrl };
 }
 
+export async function checkPdfOpens(pdfBytes: Uint8Array, mayNeedPassword = false): Promise<void> {
+  const task = pdfjsLib.getDocument(buildPdfJsLoadParams(pdfBytes));
+  try {
+    await task.promise;
+  } catch (problem) {
+    if (mayNeedPassword && problem instanceof Error && problem.name === 'PasswordException') return;
+    refusePassword(problem);
+  } finally {
+    await task.destroy();
+  }
+}
+
 export async function renderPdfPagesToImages(
   pdfBytes: Uint8Array,
   baseName: string,

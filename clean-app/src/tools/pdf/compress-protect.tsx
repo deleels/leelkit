@@ -25,6 +25,9 @@ import { inspectPdfMetadata, removePdfMetadata, type PdfMetadataSnapshot } from 
 import { useToolShell } from '../../components/shell/ToolShell';
 import { SizeChart } from '../../components/shell/SizeChart';
 import { EmptyPdfDropPrompt, PdfUploadBar, usePdfInput } from './compress-protect-shared';
+import { currentFile, useFileState } from '../../state/picked-file';
+import { checkPdfOpens } from '../../engines/pdf-convert';
+import { openPdf } from '../../engines/open-pdf';
 import { useOfferResult } from '../../state/tool-result';
 import { saveFile } from '../../state/save-file';
 
@@ -32,6 +35,9 @@ interface PdfToolProps {
   initialFile?: File | null;
   onClearInitialFile?: () => void;
 }
+
+const checkOpensWithPassword = (bytes: Uint8Array) => checkPdfOpens(bytes, true);
+const checkOpens = (bytes: Uint8Array) => checkPdfOpens(bytes);
 
 const BTN_PRIMARY = 'inline-flex items-center gap-1.5 px-4 py-2 text-[0.8125rem] font-semibold bg-[var(--accent)] text-white jk-tactile-sm cursor-pointer disabled:opacity-50';
 const SM = { borderRadius: 'var(--radius-sm)' } as const;
@@ -106,12 +112,14 @@ function ActionRow({ busy, disabled, busyLabel, label, icon, onRun, copyText }: 
 }
 
 function useAsyncOp(pdf: ReturnType<typeof usePdfInput>) {
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useFileState(false);
   const run = async <T,>(fn: () => Promise<T>, onSuccess: (res: T) => void, fallbackErr: string) => {
+    const file = currentFile();
     setBusy(true);
     pdf.setError(null);
     try {
-      onSuccess(await fn());
+      const res = await fn();
+      if (file === currentFile()) onSuccess(res);
     } catch (err) {
       pdf.setError(err instanceof Error ? err.message : fallbackErr);
     } finally {
@@ -157,12 +165,10 @@ function CryptoShell({
 
 export function PdfProtectTool({ initialFile, onClearInitialFile }: PdfToolProps) {
   const { setStatusText } = useToolShell();
-  const pdf = usePdfInput(initialFile, onClearInitialFile, true);
+  const pdf = usePdfInput(initialFile, onClearInitialFile, openPdf);
   const { busy, run } = useAsyncOp(pdf);
   const [password, setPassword] = useState('');
-  const [outBytes, setOutBytes] = useState<Uint8Array | null>(null);
-
-  useEffect(() => { setOutBytes(null); }, [pdf.bytes]);
+  const [outBytes, setOutBytes] = useFileState<Uint8Array | null>(null);
   const outName = deriveName(pdf.fileName, 'protected');
 
   return (
@@ -196,13 +202,11 @@ export function PdfProtectTool({ initialFile, onClearInitialFile }: PdfToolProps
 
 export function PdfUnlockTool({ initialFile, onClearInitialFile }: PdfToolProps) {
   const { setStatusText } = useToolShell();
-  const pdf = usePdfInput(initialFile, onClearInitialFile);
+  const pdf = usePdfInput(initialFile, onClearInitialFile, checkOpensWithPassword);
   const { busy, run } = useAsyncOp(pdf);
   const [password, setPassword] = useState('');
   const [scale, setScale] = useState(2);
-  const [result, setResult] = useState<{ bytes: Uint8Array; wasEncrypted: boolean; pageCount: number } | null>(null);
-
-  useEffect(() => { setResult(null); }, [pdf.bytes]);
+  const [result, setResult] = useFileState<{ bytes: Uint8Array; wasEncrypted: boolean; pageCount: number } | null>(null);
   const outName = deriveName(pdf.fileName, 'unlocked');
   useOfferResult(result?.bytes, outName, 'application/pdf');
 
@@ -244,13 +248,11 @@ export function PdfUnlockTool({ initialFile, onClearInitialFile }: PdfToolProps)
 
 export function PdfChangePasswordTool({ initialFile, onClearInitialFile }: PdfToolProps) {
   const { setStatusText } = useToolShell();
-  const pdf = usePdfInput(initialFile, onClearInitialFile);
+  const pdf = usePdfInput(initialFile, onClearInitialFile, checkOpensWithPassword);
   const { busy, run } = useAsyncOp(pdf);
   const [oldPw, setOldPw] = useState('');
   const [newPw, setNewPw] = useState('');
-  const [result, setResult] = useState<{ bytes: Uint8Array; wasEncrypted: boolean; pageCount: number } | null>(null);
-
-  useEffect(() => { setResult(null); }, [pdf.bytes]);
+  const [result, setResult] = useFileState<{ bytes: Uint8Array; wasEncrypted: boolean; pageCount: number } | null>(null);
   const outName = deriveName(pdf.fileName, 'reprotected');
 
   return (
@@ -306,17 +308,16 @@ function progressLabel(stage: string | undefined, unit: string, done: number, to
 
 export function PdfCompressTool({ initialFile, onClearInitialFile }: PdfToolProps) {
   const { setStatusText } = useToolShell();
-  const pdf = usePdfInput(initialFile, onClearInitialFile);
+  const pdf = usePdfInput(initialFile, onClearInitialFile, checkOpens);
   const { busy, run } = useAsyncOp(pdf);
   const [preset, setPreset] = useState<CompressPreset>('ebook');
   const [dpi, setDpi] = useState(COMPRESS_PRESET_DEFAULTS.ebook.dpi);
   const [quality, setQuality] = useState<number | null>(null);
   const [pruneMetadata, setPruneMetadata] = useState(false);
-  const [progress, setProgress] = useState('');
-  const [result, setResult] = useState<CompressPdfResult | null>(null);
+  const [progress, setProgress] = useFileState('');
+  const [result, setResult] = useFileState<CompressPdfResult | null>(null);
 
   useEffect(warmCompression, []);
-  useEffect(() => { setResult(null); }, [pdf.bytes]);
   const selectPreset = (next: CompressPreset) => {
     setPreset(next);
     if (next !== 'lossless') {
@@ -401,7 +402,7 @@ export function PdfCompressTool({ initialFile, onClearInitialFile }: PdfToolProp
                   dpi,
                   jpegQuality: quality ?? undefined,
                   cleanup: { metadata: pruneMetadata },
-                  onProgress: (done, total, stage) => setProgress(progressLabel(stage, unit, done, total))
+                  onProgress: (done, total, stage) => void setProgress(progressLabel(stage, unit, done, total))
                 }),
                 (res) => { setResult(res); setProgress(''); setStatusText(summary(res)); },
                 'Compression failed.'
@@ -429,14 +430,13 @@ export function PdfCompressTool({ initialFile, onClearInitialFile }: PdfToolProp
 
 export function PdfRemoveMetadataTool({ initialFile, onClearInitialFile }: PdfToolProps) {
   const { setStatusText } = useToolShell();
-  const pdf = usePdfInput(initialFile, onClearInitialFile);
+  const pdf = usePdfInput(initialFile, onClearInitialFile, openPdf);
   const { bytes: inputBytes, setError } = pdf;
   const { busy, run } = useAsyncOp(pdf);
   const [currentMeta, setCurrentMeta] = useState<PdfMetadataSnapshot | null>(null);
-  const [cleanResult, setCleanResult] = useState<{ bytes: Uint8Array; before: PdfMetadataSnapshot; after: PdfMetadataSnapshot; removedFields: string[] } | null>(null);
+  const [cleanResult, setCleanResult] = useFileState<{ bytes: Uint8Array; before: PdfMetadataSnapshot; after: PdfMetadataSnapshot; removedFields: string[] } | null>(null);
 
   useEffect(() => {
-    setCleanResult(null);
     if (!inputBytes) { setCurrentMeta(null); return; }
     let replaced = false;
     void inspectPdfMetadata(inputBytes)
@@ -458,7 +458,7 @@ export function PdfRemoveMetadataTool({ initialFile, onClearInitialFile }: PdfTo
             busyLabel="Stripping..."
             label="Remove All Metadata"
             icon={<Eraser className="w-3.5 h-3.5" />}
-            onRun={() => void run(() => removePdfMetadata(pdf.bytes!), (res) => { setCleanResult(res); setCurrentMeta(res.after); setStatusText(`Removed ${res.removedFields.length} metadata field(s)`); }, 'Failed to strip metadata.')}
+            onRun={() => void run(() => removePdfMetadata(pdf.bytes!), (res) => { setCleanResult(res); setStatusText(`Removed ${res.removedFields.length} metadata field(s)`); }, 'Failed to strip metadata.')}
             copyText={cleanResult ? JSON.stringify({ removedFields: cleanResult.removedFields, before: cleanResult.before, after: cleanResult.after }, null, 2) : undefined}
           />
           {cleanResult && <span className="jk-pill jk-pill-mint">Stripped {cleanResult.removedFields.length} field(s) · {formatBytes(cleanResult.bytes.byteLength)}</span>}

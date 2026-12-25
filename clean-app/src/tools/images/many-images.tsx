@@ -10,7 +10,7 @@ import {
 import { compressCanvas, type CompressFormat } from '../../engines/image-compress-client';
 import type { ImageLevel } from '../../engines/image-compress';
 import { useToolShell } from '../../components/shell/ToolShell';
-import { formatSavingsLabel, ImageDropBar, useMultiImageState } from './convert-edit-shared';
+import { formatSavingsLabel, ImageDropBar, useMultiImageState, type MultiImageItem } from './convert-edit-shared';
 import { IMAGE_LEVEL_LABELS } from './compress';
 import { saveFile } from '../../state/save-file';
 
@@ -37,7 +37,7 @@ export function BatchImagePipelineTool({
   onClearInitialFile?: () => void;
 }) {
   const { setStatusText } = useToolShell();
-  const { items, error, addFiles, loadSampleSet, clear } = useMultiImageState(
+  const { items, loading, error, addFiles, loadSampleSet, clear } = useMultiImageState(
     initialFile,
     onClearInitialFile
   );
@@ -52,7 +52,8 @@ export function BatchImagePipelineTool({
   const [cropRatio, setCropRatio] = useState<'1:1' | '4:3' | '16:9' | 'trim10'>('1:1');
   const [rotateDeg, setRotateDeg] = useState(90);
   const [flipH, setFlipH] = useState(false);
-  const [results, setResults] = useState<BatchResultRow[]>([]);
+  const [made, setMade] = useState<{ from: MultiImageItem[]; rows: BatchResultRow[] }>({ from: [], rows: [] });
+  const results = made.from === items && !loading ? made.rows : [];
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
 
@@ -61,7 +62,6 @@ export function BatchImagePipelineTool({
   const runBatch = useCallback(async () => {
     const run = ++latest.current;
     if (items.length === 0) {
-      setResults([]);
       setFailure(null);
       setBusy(false);
       return;
@@ -143,7 +143,7 @@ export function BatchImagePipelineTool({
         if (err instanceof Error) reasons.add(err.message);
       }
     }
-    setResults(out);
+    setMade({ from: items, rows: out });
     if (failed.length > 0) setFailure([`Could not process: ${failed.join(', ')}.`, ...reasons].join(' '));
     setStatusText(`Batch ${mode}: processed ${out.length} image(s)`);
     setBusy(false);
@@ -162,10 +162,7 @@ export function BatchImagePipelineTool({
         sampleLabel="Load Sample Image"
         uploadLabel={`Add Images (${items.length})`}
         fileSummary={items.length > 0 ? `${items.length} queued` : null}
-        onClear={() => {
-          clear();
-          setResults([]);
-        }}
+        onClear={clear}
       />
 
       <div className="p-4 jk-surface flex flex-wrap items-center gap-3">

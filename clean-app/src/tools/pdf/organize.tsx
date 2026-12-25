@@ -19,6 +19,7 @@ import {
   writePageRange
 } from '../../engines/pdf-assembly';
 import { OrganizerCardView, type CardActions, type OrganizerCard } from './organizer-card';
+import { useFileState } from '../../state/picked-file';
 import { useToolShell } from '../../components/shell/ToolShell';
 import {
   PdfOutputCard,
@@ -40,15 +41,14 @@ export function PdfReorderTool({
   const { setStatusText } = useToolShell();
   const [order, setOrder] = useState<number[]>([]);
   const [dragIdx, setDragIdx] = useState<number | null>(null);
-  const [busy, setBusy] = useState(false);
-  const [output, setOutput] = useState<PdfOutputState | null>(null);
+  const [busy, setBusy] = useFileState(false);
+  const [output, setOutput] = useFileState<PdfOutputState | null>(null);
 
   const { session, loading, error, setError, loadFile, loadSample } = useSinglePdfLoader({
     initialFile,
     onClearInitialFile,
     onLoaded: (loaded) => {
       setOrder(loaded.meta.pages.map((p) => p.index));
-      setOutput(null);
       setStatusText(`Loaded ${loaded.meta.pageCount} pages ready to reorder`);
     }
   });
@@ -71,13 +71,13 @@ export function PdfReorderTool({
     try {
       const bytes = await reorderPdfPages(session.bytes, order);
       const meta = await inspectPdfMetadata(bytes);
-      setOutput({
+      const isShown = setOutput({
         fileName: deriveOutputName(session.fileName, 'reordered'),
         bytes,
         pageCount: meta.pageCount,
         summary: `Reordered sequence: [${order.map((i) => i + 1).join(', ')}]`
       });
-      setStatusText(`Saved reordered PDF (${meta.pageCount} pages)`);
+      if (isShown) setStatusText(`Saved reordered PDF (${meta.pageCount} pages)`);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Reorder failed.');
     } finally {
@@ -254,8 +254,8 @@ export function PdfOrganizerTool({
   const [typed, setTyped] = useState<string | null>(null);
   const [copies, setCopies] = useState(1);
   const [copyPlace, setCopyPlace] = useState<'each' | 'end'>('each');
-  const [busy, setBusy] = useState(false);
-  const [output, setOutput] = useState<PdfOutputState | null>(null);
+  const [busy, setBusy] = useFileState(false);
+  const [output, setOutput] = useFileState<PdfOutputState | null>(null);
   const dragged = useRef<number | null>(null);
   const edits = useRef(0);
   const grid = useRef<HTMLDivElement>(null);
@@ -267,7 +267,7 @@ export function PdfOrganizerTool({
     setCards(next);
     setTyped(null);
     setOutput(null);
-  }, []);
+  }, [setOutput]);
 
   const pick = (uids: string[]) => {
     setPicked(new Set(uids));
@@ -349,13 +349,13 @@ export function PdfOrganizerTool({
         cards.map((c) => ({ sourceIndex: c.sourceIndex, rotateDelta: c.rotateDelta }))
       );
       if (edits.current !== started) return;
-      setOutput({
+      const isShown = setOutput({
         fileName: deriveOutputName(session.fileName, 'organized'),
         bytes,
         pageCount: cards.length,
         summary: `Organized ${cards.length} page(s)`
       });
-      setStatusText(`Saved organized PDF (${cards.length} pages)`);
+      if (isShown) setStatusText(`Saved organized PDF (${cards.length} pages)`);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to save organized PDF.');
     } finally {

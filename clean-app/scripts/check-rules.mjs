@@ -82,11 +82,16 @@ function checkPdfOpening(file, ast) {
   walk(ast.program, (node) => {
     if (node.type === 'FunctionDeclaration' && MAY_READ_LOCKED_PDFS[file]?.includes(node.id.name)) walk(node, (inner) => allowed.add(inner));
   });
+  const nameOf = (key) => key?.name ?? key?.value;
+  const isPdfDocument = (node) => node?.type === 'Identifier' ? node.name === 'PDFDocument' : node?.type === 'MemberExpression' && nameOf(node.property) === 'PDFDocument';
   walk(ast.program, (node) => {
-    const taken = node.type === 'MemberExpression' ? node.property.name ?? node.property.value
-      : node.type === 'VariableDeclarator' && node.id.type === 'ObjectPattern' && node.init?.name === 'PDFDocument' ? 'load' : null;
-    const isRenamed = node.type === 'ImportSpecifier' && node.imported.name === 'PDFDocument' && node.local.name !== 'PDFDocument';
-    if (!isRenamed && (taken !== 'load' || (node.object ?? node.init).name !== 'PDFDocument' || allowed.has(node))) return;
+    const [target, source] = node.type === 'VariableDeclarator' ? [node.id, node.init] : node.type === 'AssignmentExpression' ? [node.left, node.right] : [];
+    const isLoad = (node.type === 'MemberExpression' && nameOf(node.property) === 'load' && isPdfDocument(node.object))
+      || (target?.type === 'ObjectPattern' && isPdfDocument(source));
+    const isRenamed = (node.type === 'ImportSpecifier' && nameOf(node.imported) === 'PDFDocument' && node.local.name !== 'PDFDocument')
+      || (node.type === 'ObjectPattern' && node.properties.some(({ key, value }) => nameOf(key) === 'PDFDocument' && (value.left ?? value).name !== 'PDFDocument'))
+      || (target?.type === 'Identifier' && target.name !== 'PDFDocument' && isPdfDocument(source));
+    if (!isRenamed && (!isLoad || allowed.has(node))) return;
     report(file, node.loc.start.line, `Open a PDF with openPdf from ${PDF_OPENER}. PDFDocument.load saves blank or wrong pages when the file is locked.`);
   });
 }
@@ -108,7 +113,7 @@ function checkCode(file, ast) {
       report(file, line, 'This is the day in London, which is another day than that of the visitor for some hours. Use localDay from src/utils/local-date.ts.');
     }
     if (node.type === 'AssignmentExpression' && node.left.type === 'MemberExpression' && node.left.property.name === 'download' && file !== 'src/state/save-file.ts') {
-      report(file, line, 'Save files with saveFile or saveAndOffer from src/state/save-file.ts. Releasing the file too early breaks downloads in some browsers.');
+      report(file, line, 'Save files with saveFile or useSaveAndOffer from src/state/save-file.ts. Releasing the file too early breaks downloads in some browsers.');
     }
   });
 }

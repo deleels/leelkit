@@ -8,6 +8,7 @@ import {
   type PdfThumbnailItem,
   type SamplePdfVariant
 } from '../../engines/pdf-assembly';
+import { useFilePick } from '../../state/picked-file';
 import { useOfferResult } from '../../state/tool-result';
 import { FileDrop } from '../../components/shell/FileDrop';
 import { saveFile } from '../../state/save-file';
@@ -85,48 +86,26 @@ export function useSinglePdfLoader(options: {
   } = options;
 
   const [session, setSession] = useState<LoadedPdfSession | null>(null);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const { loading, error, setError, pick } = useFilePick();
 
-  const loadBytes = useCallback(
-    async (bytes: Uint8Array, name: string) => {
-      setLoading(true);
-      setError(null);
-      try {
-        const next = await buildPdfSession(bytes, name, renderThumbs);
+  const load = useCallback(
+    (read: () => Promise<Uint8Array>, name: string) =>
+      pick(async () => buildPdfSession(await read(), name, renderThumbs), (next) => {
         setSession(next);
         onLoaded?.(next);
-        return next;
-      } catch (err) {
-        const msg = err instanceof Error ? err.message : 'Unable to parse PDF document.';
-        setError(msg);
-        return null;
-      } finally {
-        setLoading(false);
-      }
-    },
-    [onLoaded, renderThumbs]
+      }),
+    [pick, onLoaded, renderThumbs]
   );
 
-  const loadFile = useCallback(
-    async (file: File) => {
-      const bytes = await readFileBytes(file);
-      return loadBytes(bytes, file.name || 'document.pdf');
-    },
-    [loadBytes]
-  );
-
-  const loadSample = useCallback(async () => {
-    const bytes = await generateSamplePdf(sampleVariant);
-    return loadBytes(bytes, sampleName);
-  }, [loadBytes, sampleName, sampleVariant]);
+  const loadFile = useCallback((file: File) => load(() => readFileBytes(file), file.name || 'document.pdf'), [load]);
+  const loadSample = useCallback(() => load(() => generateSamplePdf(sampleVariant), sampleName), [load, sampleName, sampleVariant]);
 
   useEffect(() => {
     if (!initialFile) return;
     void loadFile(initialFile).then(() => onClearInitialFile?.());
   }, [initialFile, loadFile, onClearInitialFile]);
 
-  return { session, loading, error, setError, loadFile, loadBytes, loadSample };
+  return { session, loading, error, setError, loadFile, loadSample };
 }
 
 export function PdfSourceToolbar({

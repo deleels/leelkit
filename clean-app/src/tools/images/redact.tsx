@@ -11,9 +11,10 @@ import { useToolShell } from '../../components/shell/ToolShell';
 import {
   EmptyImageDropPrompt,
   ImageUploadBar,
+  RefusedImageAlert,
   useImageInput
 } from './combine-protect-shared';
-import { saveAndOffer } from '../../state/save-file';
+import { useSaveAndOffer } from '../../state/save-file';
 
 export function ImageRedactTool({
   initialFile,
@@ -23,7 +24,8 @@ export function ImageRedactTool({
   onClearInitialFile?: () => void;
 }) {
   const { setStatusText } = useToolShell();
-  const imgState = useImageInput(initialFile, onClearInitialFile, 'dashboard');
+  const imgState = useImageInput(initialFile, onClearInitialFile, { sampleVariant: 'dashboard', keepsWork: true });
+  const saveAndOffer = useSaveAndOffer();
   const [boxes, setBoxes] = useState<RedactionBox[]>([]);
   const [redactMode, setRedactMode] = useState<RedactMode>('solid');
   const [solidColor, setSolidColor] = useState('#111111');
@@ -109,6 +111,7 @@ export function ImageRedactTool({
         downloadLabel="Export Redacted PNG"
       />
 
+      <RefusedImageAlert error={imgState.error} openName={imgState.img && imgState.fileName} />
       {!imgState.img ? (
         <EmptyImageDropPrompt
           onPickFile={imgState.loadFromFile}

@@ -26,10 +26,12 @@ import {
   EmptyPdfDropPrompt,
   PdfPageCanvas,
   PdfUploadBar,
+  RefusedPdfAlert,
   usePdfInput
 } from './edit-shared';
 import { SignaturePadPanel, type SignatureAsset } from './signature-pad';
-import { saveAndOffer } from '../../state/save-file';
+import { useFileState } from '../../state/picked-file';
+import { useSaveAndOffer } from '../../state/save-file';
 
 const PAGE_SCALE = 1.15;
 
@@ -76,8 +78,9 @@ export function PdfOverlayStudioTool({
   const [draftText, setDraftText] = useState('Approved locally');
   const [activeSig, setActiveSig] = useState<SignatureAsset | null>(null);
   const [sigWidthFrac, setSigWidthFrac] = useState(0.28);
-  const [busy, setBusy] = useState(false);
-  const [exportMessage, setExportMessage] = useState<string | null>(null);
+  const saveAndOffer = useSaveAndOffer();
+  const [busy, setBusy] = useFileState(false);
+  const [exportMessage, setExportMessage] = useFileState<string | null>(null);
   const [pageDims, setPageDims] = useState<{ width: number; height: number }>({
     width: 612,
     height: 792
@@ -109,7 +112,6 @@ export function PdfOverlayStudioTool({
     setItems([]);
     setHistory([]);
     setRedoStack([]);
-    setExportMessage(null);
   }, [pdf.bytes, pdf.numPages]);
 
   const effectivePages = pagePlan.length || pdf.numPages;
@@ -132,7 +134,7 @@ export function PdfOverlayStudioTool({
       setPagePlan(nextPlan);
       setExportMessage(null);
     },
-    [items, pagePlan]
+    [items, pagePlan, setExportMessage]
   );
 
   const handleUndo = () => {
@@ -400,9 +402,7 @@ export function PdfOverlayStudioTool({
         }
       />
 
-      {pdf.error && (
-        <div role="alert" className="p-3 bg-[var(--accent-danger)] text-[var(--ink)] jk-surface text-xs font-medium">{pdf.error}</div>
-      )}
+      <RefusedPdfAlert pdf={pdf} />
 
       {!pdf.bytes ? (
         <EmptyPdfDropPrompt
