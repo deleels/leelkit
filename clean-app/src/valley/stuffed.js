@@ -34,5 +34,5 @@ export function stuffed({ local, round, slope, slant, twist }) {
   const still = side.mul(0);
   const place = mix(turned(local, side, over, flat), turned(ball, still, still, flat), isBall);
   const faces = mix(turned(slope, side, over, flat), rolled, isBall);
-  return { place, light: faces.sub(slope).dot(vec3(-0.5, 0.75, 0.42)).mul(0.5) };
+  return { place, light: faces.sub(slope).dot(vec3(-0.5, 0.75, 0.42)).mul(0.28) };
 }
