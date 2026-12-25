@@ -24,6 +24,15 @@ export function setSeason(next: Season): void {
   listeners.forEach((listener) => listener());
 }
 
+export function forgetSeason(): void {
+  season = null;
+  try {
+    localStorage.removeItem(KEY);
+  } catch {
+  }
+  listeners.forEach((listener) => listener());
+}
+
 export function useSeason(): Season {
   return useSyncExternalStore((listener) => {
     listeners.add(listener);

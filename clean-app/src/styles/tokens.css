@@ -830,7 +830,7 @@
   .jk-card-link {
     position: relative;
     display: grid;
-    grid-template-columns: 50px minmax(0, 1fr) 38px;
+    grid-template-columns: 50px minmax(0, 1fr);
     gap: 1px 16px;
     align-items: center;
     align-content: center;
@@ -899,11 +899,6 @@
 
   .jk-card-link:is(:hover, :focus-within) .jk-card-name > span {
     background-size: 100% 100%;
-  }
-
-  .jk-card-star {
-    position: relative;
-    grid-area: 1 / 3 / span 2;
   }
 
   .jk-section {

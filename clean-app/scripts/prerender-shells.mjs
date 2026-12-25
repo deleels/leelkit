@@ -47,7 +47,7 @@ function getMetaForRoute(route) {
     const { name, shortDesc } = modes.find((mode) => mode.slug === page);
     return { title: `${name} | LeelKit`, description: shortDesc };
   }
-  const label = CATEGORY_METAS.find((category) => category.id === page)?.name ?? PAGE_TITLES[page] ?? PAGE_TITLES.saved;
+  const label = CATEGORY_METAS.find((category) => category.id === page)?.name ?? PAGE_TITLES[page];
   return {
     title: `${label} | LeelKit`,
     description: `${label} on LeelKit. Private tools that run in your browser.`

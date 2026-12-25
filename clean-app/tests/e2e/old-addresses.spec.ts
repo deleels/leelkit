@@ -30,6 +30,7 @@ test('an old Indonesian address opens the same English page', async ({ page, bas
 
 test('the address of a removed page opens its replacement and keeps the rest of the address', async ({ page, baseURL }) => {
   await serveLikeGitHubPages(page);
+  await page.addInitScript(() => localStorage.setItem('tb_season', 'winter'));
   for (const [old, now] of Object.entries(OLD_ADDRESSES)) {
     for (const asked of [old, `/id${old}`]) {
       await page.goto(`${asked}?from=mail#top`);
@@ -47,16 +48,4 @@ test('an old Indonesian address opens the English page without a connection', as
   await page.goto('/id/privacy/');
   await isEnglish(page, 'Privacy Policy');
   expect(page.url()).toBe(`${baseURL}/privacy/`);
-});
-
-test('a browser that saved Indonesian shows English and keeps its favorites', async ({ page, baseURL }) => {
-  await page.addInitScript(() => {
-    localStorage.setItem('tb_locale', 'id');
-    localStorage.setItem('tb_favorites', JSON.stringify(['pdf-organizer']));
-  });
-  await page.goto('/favorites/');
-  await isEnglish(page, 'Your tools');
-  await page.getByRole('main').getByRole('button', { name: 'Organize PDF' }).click();
-  await isEnglish(page, 'Organize PDF');
-  expect(page.url()).toBe(`${baseURL}/tools/pdf-organizer/`);
 });

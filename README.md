@@ -23,7 +23,7 @@ Each slug in a batch file under `clean-app/src/tools/<category>/batch-*.ts` is a
 - A tool splits its modes into sections. The tool page shows a tab for each section, and a picker for the modes in the open section.
 - 23 modes are presets: another mode already does the same job. The tool page does not list them. `/tools/png-to-jpg/` still opens the image converter with JPG selected, and search still finds it.
 - Every mode keeps its URL.
-- Favorites and recent tools saved under a mode slug move to the tool that holds the mode.
+- An old address opens the page that replaced it. `clean-app/src/utils/old-addresses.ts` lists both.
 - To add a mode, register the slug in a batch file, then add it to a section in `groups.ts`, or to `PRESETS` if another mode already does its job.
 - The name and description of a mode are in its batch file. Those of a tool, and the names of its sections, are in `groups.ts`.
 - All other text is written in the component that shows it.
@@ -88,14 +88,15 @@ Any repository name works. The workflow reads the base path from the Pages confi
 
 ## Offline use
 
-The service worker caches the app shell on the first visit, about 0.4 MB. Each tool is cached the first time it is opened. Settings has a "Download all tools" button that caches every tool, about 7 MB. A new deploy uses a new cache name and deletes the old cache.
+The service worker caches the app shell on the first visit, about 0.4 MB. Each tool is cached the first time it is opened. The Privacy page has a "Download all tools" button that caches every tool, about 7 MB. A new deploy uses a new cache name and deletes the old cache.
 
 ## Privacy and security
 
 - The tools make no network requests.
 - A Content-Security-Policy in `index.html` allows scripts only from the site itself and blocks `eval`.
 - HTML taken from user files passes through DOMPurify before display.
-- The app keeps preferences in `localStorage` under `tb_*` keys. Settings has a button that deletes them.
+- The app keeps one choice, the scene of the home page, in `localStorage` under `tb_season`. The Privacy page has a button that deletes it. `tb_painted` in `sessionStorage` lists the pictures that have already been painted, until the tab closes.
+- Entries of older versions are deleted at the start. `clean-app/src/state/old-entries.ts` lists them.
 
 ## Project layout
 

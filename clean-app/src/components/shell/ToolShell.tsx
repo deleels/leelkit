@@ -14,7 +14,6 @@ import { LoaderCircle } from 'lucide-react';
 import type { ToolComponentProps, ToolDefinition } from '../../types/tool';
 
 type ToolComponentType = React.ComponentType<ToolComponentProps>;
-import { recordRecentTool } from '../../state/favorites-recents';
 import {
   fileMatchesTool,
   getModeDefinition,
@@ -162,10 +161,6 @@ export function ToolShell({
     setCarriedFile(null);
     onClearInitialFile?.();
   }, [onClearInitialFile]);
-
-  useEffect(() => {
-    recordRecentTool(tool.slug);
-  }, [tool.slug]);
 
   useEffect(() => {
     setStatusText('');

@@ -16,8 +16,6 @@ import { CategoryPage } from './components/pages/CategoryPage';
 import { HomePage } from './components/pages/HomePage';
 import { NotFoundPage } from './components/pages/NotFoundPage';
 import { PrivacyPage } from './components/pages/PrivacyPage';
-import { SavedPage } from './components/pages/SavedPage';
-import { SettingsPage } from './components/pages/SettingsPage';
 import { ToolShell } from './components/shell/ToolShell';
 
 function readCurrentRawPath(): string {
@@ -211,12 +209,8 @@ export default function App() {
         );
       case 'category':
         return <CategoryPage category={route.category} onNavigate={navigate} />;
-      case 'saved':
-        return <SavedPage onNavigate={navigate} />;
       case 'privacy':
-        return <PrivacyPage onNavigate={navigate} />;
-      case 'settings':
-        return <SettingsPage />;
+        return <PrivacyPage />;
       case 'tool':
         if (activeTool) {
           return (

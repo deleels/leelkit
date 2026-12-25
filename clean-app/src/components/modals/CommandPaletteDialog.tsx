@@ -71,9 +71,7 @@ export function CommandPaletteDialog({
     });
     const staticPages: PaletteItem[] = [
       page('home', 'Home', '/'),
-      page('saved', PAGE_TITLES.saved, '/favorites/'),
       page('privacy', PAGE_TITLES.privacy, '/privacy/'),
-      page('settings', PAGE_TITLES.settings, '/settings/'),
       ...CATEGORY_METAS.map((cat) => ({
         id: `cat:${cat.id}`,
         kind: 'page' as const,

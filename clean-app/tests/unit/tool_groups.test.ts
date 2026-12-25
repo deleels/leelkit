@@ -58,10 +58,9 @@ describe('tool groups', () => {
     }
   });
 
-  it('shows not found for removed categories, and opens merged list pages', () => {
+  it('shows not found for removed categories', () => {
     expect(parseRoutePath('/data/').kind).toBe('not-found');
     expect(parseRoutePath('/media/').kind).toBe('not-found');
-    expect(parseRoutePath('/recent/')).toEqual(parseRoutePath('/favorites/'));
   });
 
   it('opens a mode slug in its group and keeps the mode definition', () => {
