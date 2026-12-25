@@ -22,7 +22,7 @@
     "check:catalog": "node scripts/check-catalog.mjs",
     "check:i18n": "node scripts/check-i18n.mjs",
     "test:unit": "vitest run",
-    "test:valley": "playwright test -c playwright.valley.config.ts",
+    "test:valley": "node scripts/test-valley.mjs",
     "test:e2e": "playwright test"
   },
   "dependencies": {
