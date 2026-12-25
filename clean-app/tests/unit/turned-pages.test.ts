@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { createCanvas } from '@napi-rs/canvas';
-import { PDFDocument } from 'pdf-lib';
+import { PDFDocument, PDFString, degrees } from 'pdf-lib';
 import { beforeAll, expect, it } from 'vitest';
 import { addPdfMargins, createBookletPdf, createNUpPdf, cropPdfPages, inspectPdfMetadata, organizePdfPages, resizePdfPages } from '../../src/engines/pdf-assembly';
 import {
@@ -81,4 +81,47 @@ it('reports the size that is seen', async () => {
   const { pages } = await inspectPdfMetadata(source);
   const pictures = await drawPdf({ bytes: source });
   expect(pages.map(({ width, height }) => [width, height])).toEqual(pictures.map(({ width, height }) => [width, height]));
+});
+
+async function withAnswers(asPicture: boolean) {
+  const doc = await PDFDocument.create();
+  const filled = await PDFDocument.create();
+  for (const turned of [0, 90]) {
+    const page = filled.addPage([240, 320]);
+    page.setRotation(degrees(turned));
+    page.drawRectangle({ x: 10, y: 270, width: 60, height: 30 });
+    const form = filled.getForm();
+    const answer = form.createTextField(`name ${turned}`);
+    answer.setText('Jane WWW');
+    answer.addToPage(page, { x: 30, y: 200, width: 120, height: 24 });
+    const box = form.createCheckBox(`yes ${turned}`);
+    box.addToPage(page, { x: 30, y: 150, width: 20, height: 20 });
+    box.check();
+    const { context } = filled;
+    const look = context.register(context.stream('0.8 0 0.4 rg 0 0 10 5 re f 0 0.5 0.8 rg 10 0 10 10 re f', { Type: 'XObject', Subtype: 'Form', BBox: [0, 0, 20, 10], Matrix: [0, 1, -1, 0, 5, 7] }));
+    const note = (extra: Record<string, number | number[]>) => context.register(context.obj({ Type: 'Annot', Subtype: 'Stamp', Contents: PDFString.of('x'), AP: { N: look }, ...extra }));
+    const notes = page.node.Annots()!;
+    notes.push(note({ Rect: [150, 40, 200, 140] }));
+    notes.push(note({ Rect: [20, 20, 90, 90], F: 2 }));
+  }
+  if (!asPicture) return filled.save();
+  for (const picture of await drawPdf({ bytes: await filled.save() }, 3)) {
+    const [width, height] = [picture.width / 3, picture.height / 3];
+    doc.addPage([width, height]).drawImage(await doc.embedPng(picture.toBuffer('image/png')), { x: 0, y: 0, width, height });
+  }
+  return doc.save();
+}
+
+for (const name of ['resize', 'margins', 'two on a sheet', 'booklet']) {
+  it(`${name}: filled answers and notes stay on the page`, async () => {
+    const [found, wanted] = await Promise.all([false, true].map(async (asPicture) => drawPdf({ bytes: await tools[name](await withAnswers(asPicture)) })));
+    expect(found).toHaveLength(wanted.length);
+    found.forEach((picture, n) => expect(worstDifference(picture, wanted[n], [], 1), `sheet ${n + 1}`).toBeLessThan(12));
+  });
+}
+
+it.each(['resize', 'margins', 'crop', 'two on a sheet', 'booklet'])('%s: a page without anything on it does not stop the tool', async (name) => {
+  const doc = await PDFDocument.create();
+  doc.addPage([240, 320]);
+  expect((await drawPdf({ bytes: await tools[name](await doc.save()) })).length).toBeGreaterThan(0);
 });

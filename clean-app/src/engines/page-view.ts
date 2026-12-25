@@ -1,4 +1,6 @@
-import { concatTransformationMatrix, popGraphicsState, pushGraphicsState, type PDFDocument, type PDFEmbeddedPage, type PDFPage } from 'pdf-lib';
+import {
+  PDFArray, PDFDict, PDFName, PDFNumber, PDFStream, concatTransformationMatrix, drawObject, popGraphicsState, pushGraphicsState, type PDFDocument, type PDFEmbeddedPage, type PDFPage
+} from 'pdf-lib';
 
 type Matrix = [number, number, number, number, number, number];
 
@@ -63,7 +65,57 @@ export function drawAsSeen(page: PDFPage, draw: (view: PageView) => void): void 
   page.pushOperators(popGraphicsState());
 }
 
+const HIDDEN_FLAGS = 2 | 32;
+
+function numbersIn(dict: PDFDict, key: string, count: number): number[] | null {
+  const list = dict.lookup(PDFName.of(key));
+  if (!(list instanceof PDFArray) || list.size() !== count) return null;
+  const numbers = list.asArray().map((_, n) => list.lookup(n));
+  return numbers.every((entry) => entry instanceof PDFNumber) ? numbers.map((entry) => (entry as PDFNumber).asNumber()) : null;
+}
+
+function lookOf(note: PDFDict): PDFStream | null {
+  const looks = note.lookup(PDFName.of('AP'));
+  const normal = looks instanceof PDFDict ? looks.lookup(PDFName.of('N')) : undefined;
+  const state = note.lookup(PDFName.of('AS'));
+  const look = normal instanceof PDFDict && state instanceof PDFName ? normal.lookup(state) : normal;
+  return look instanceof PDFStream ? look : null;
+}
+
+function drawNotesIntoPage(page: PDFPage): void {
+  const { node } = page;
+  const { context } = node;
+  for (const entry of node.Annots()?.asArray() ?? []) {
+    const note = context.lookup(entry);
+    if (!(note instanceof PDFDict) || note.lookup(PDFName.of('Subtype')) === PDFName.of('Popup')) continue;
+    const flags = note.lookup(PDFName.of('F'));
+    if (flags instanceof PDFNumber && flags.asNumber() & HIDDEN_FLAGS) continue;
+    const look = lookOf(note);
+    const rect = numbersIn(note, 'Rect', 4);
+    const box = look && numbersIn(look.dict, 'BBox', 4);
+    if (!look || !rect || !box) continue;
+    const [a, b, c, d, e, f] = numbersIn(look.dict, 'Matrix', 6) ?? [1, 0, 0, 1, 0, 0];
+    const corners = [[box[0], box[1]], [box[2], box[1]], [box[2], box[3]], [box[0], box[3]]].map(([x, y]) => [a * x + c * y + e, b * x + d * y + f]);
+    const [left, bottom] = [0, 1].map((axis) => Math.min(...corners.map((corner) => corner[axis])));
+    const [width, height] = [Math.max(...corners.map(([x]) => x)) - left, Math.max(...corners.map(([, y]) => y)) - bottom];
+    if (!width || !height) continue;
+    const [across, up] = [Math.abs(rect[2] - rect[0]) / width, Math.abs(rect[3] - rect[1]) / height];
+    look.dict.set(PDFName.of('Type'), PDFName.of('XObject'));
+    look.dict.set(PDFName.of('Subtype'), PDFName.of('Form'));
+    const drawing = node.newXObject('Note', context.getObjectRef(look) ?? context.register(look));
+    page.pushOperators(
+      pushGraphicsState(),
+      concatTransformationMatrix(across, 0, 0, up, Math.min(rect[0], rect[2]) - left * across, Math.min(rect[1], rect[3]) - bottom * up),
+      drawObject(drawing),
+      popGraphicsState()
+    );
+  }
+  node.delete(PDFName.of('Annots'));
+}
+
 export async function embedAsSeen(out: PDFDocument, page: PDFPage) {
+  page.pushOperators(pushGraphicsState(), popGraphicsState());
+  drawNotesIntoPage(page);
   const view = viewOf(page);
   const content: PDFEmbeddedPage = await out.embedPage(page, view.edges, fromPageToSeen(view));
   return {
