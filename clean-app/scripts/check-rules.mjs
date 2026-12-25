@@ -86,6 +86,10 @@ function checkCode(file, ast) {
     if ((NETWORK_NAMES.has(name) || name === 'sendBeacon') && !NETWORK_FILES.includes(file) && !file.startsWith(NETWORK_RULE_DOES_NOT_COVER_YET)) {
       report(file, line, `${name} can send data off the device. Files must never leave it. Only ${NETWORK_FILES.join(', ')} may load the app's own files.`);
     }
+    const isDay = (name === 'slice' && node.arguments[1]?.value === 10) || (name === 'split' && node.arguments[0]?.value === 'T');
+    if (isDay && called.object.type === 'CallExpression' && called.object.callee.property?.name === 'toISOString') {
+      report(file, line, 'This is the day in London, which is another day than that of the visitor for some hours. Use localDay from src/utils/local-date.ts.');
+    }
     if (node.type === 'AssignmentExpression' && node.left.type === 'MemberExpression' && node.left.property.name === 'download' && file !== 'src/state/save-file.ts') {
       report(file, line, 'Save files with saveFile or saveAndOffer from src/state/save-file.ts. Releasing the file too early breaks downloads in some browsers.');
     }
