@@ -5,7 +5,7 @@ import path from 'node:path';
 import { afterAll, beforeAll, describe, it } from 'vitest';
 
 const appDir = path.resolve(__dirname, '../..');
-const SCRIPTS = ['require-check.mjs', 'test-valley.mjs', 'valley-files.mjs', 'tree-hash.mjs', 'free-port.mjs'];
+const SCRIPTS = ['require-check.mjs', 'test-valley.mjs', 'valley-files.mjs', 'tree-hash.mjs', 'free-port.mjs', 'bench/check/stamp.mjs'];
 const PASSED = { expected: 4, unexpected: 0, flaky: 0, skipped: 0 };
 const FAKE_PLAYWRIGHT = `
 const fs = require('node:fs');
@@ -15,7 +15,7 @@ if (process.env.PLAYWRIGHT_JSON_OUTPUT_FILE && stats) fs.writeFileSync(process.e
 if (during) fs.writeFileSync(during, 'changed during the run');
 process.exit(exit);
 `;
-const lock = (three: string, vite: string, pdf: string) => JSON.stringify({ packages: { 'node_modules/three': { version: three }, 'node_modules/vite': { version: vite }, 'node_modules/pdf-lib': { version: pdf } } });
+const lock = (three: string, vite: string, react: string) => JSON.stringify({ packages: { 'node_modules/three': { version: three }, 'node_modules/vite': { version: vite }, 'node_modules/react': { version: react } } });
 
 let template = '';
 const copies: string[] = [];
@@ -69,7 +69,7 @@ beforeAll(async () => {
   await git('init', '-q');
   for (const name of SCRIPTS) write(`scripts/${name}`, fs.readFileSync(path.join(appDir, 'scripts', name), 'utf8'));
   write('.gitignore', 'node_modules\n');
-  write('package.json', JSON.stringify({ dependencies: { three: '1.0.0', 'pdf-lib': '1.0.0' }, devDependencies: { vite: '1.0.0' } }));
+  write('package.json', JSON.stringify({ dependencies: { three: '1.0.0', react: '1.0.0' }, devDependencies: { vite: '1.0.0' } }));
   write('package-lock.json', lock('1.0.0', '1.0.0', '1.0.0'));
   write('src/valley/scene.js', "import { still } from '../paint/scenes';\n");
   write('src/paint/scenes.ts', 'export const still = 1;\n');

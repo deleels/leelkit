@@ -1,10 +1,7 @@
-// Draws the valley from pictures that were taken in the studio. Each picture lies on a net that is as deep as the thing
-// itself, so near sides slide past far ones, pieces can turn, and a press can bend them. The whole valley takes a few
-// draws. Only the animals are real stitches, and they are photographed again for every frame.
 import * as THREE from 'three/webgpu';
 import {
   atan, attribute, cos, dot, exp, float, floor, Fn, fract, If, int, ivec2, Loop, max, min, mix, sin, smoothstep, step,
-  screenUV, select, texture, textureLoad, uniform, uniformArray, uv, vec2, vec3, vec4
+  screenUV, texture, textureLoad, uniform, uniformArray, uv, vec2, vec3, vec4
 } from 'three/tsl';
 import { createBalls, SPLASHED, SPLATS, STREAMS } from './balls.js';
 import { COLUMNS, coneOf } from './cone.js';
@@ -17,55 +14,31 @@ import { createSky } from './sky.js';
 import { stuffed } from './stuffed.js';
 import { EDGE, seamOf, SOFT, TURN, turning, turningNodes } from './turning.js';
 
-// How many points hold the shape of the fields, and how finely their distance is measured. Far rows are closer together.
 const GRID = [128, 64];
 const MEASURED = [256, 256];
 const BUNCHED = 1.5;
-// Points across the net of a round thing
 const NET = 32;
-// The fields are painted at -50, the animals at -35.
 const ORDER = { paper: -120, sky: -110, sun: -105, spinning: -104, under: -100, over: -45, behind: -40, herd: -35, before: -30 };
-// The height at which a leaf bends the most, in units of 100 mm
-const LEAF = 0.53;
-/** Seconds it takes to crochet the valley again */
+const LEAF_BEND_HEIGHT = 0.53;
 export const MAKING = 4.6;
-// Pictures on one sheet that can move by themselves
-const MOVING = 32;
-// The most pixels in a photograph that is taken again for every frame
-const LIVE = 1.4e6;
-// Squares along one side of its card, so that a press can dent it
-const FINE = 24;
+const LIVE_PHOTO_PIXELS = 1.4e6;
+const LIVE_CARD_SQUARES = 24;
 const STRIPS = 48;
 
-/** The picture is shrunk by up to a half. This keeps it as crisp as one of the right size. */
-const CRISP = -0.6;
+const SHRUNK_PICTURE_BIAS = -0.6;
 
-/**
- * @param nets      what the studio worked out. See studio/valley/pictures.js.
- * @param pictures  { things, scenery, field, sparkle, balls } as bitmaps, their colours multiplied by their opacity
- * @param studio    the scene with the animals and the light. Nothing in it is drawn on the page.
- * @param everything  every mesh in it
- * @param nodes     the groups that move by themselves, by name
- * @param sunAt     the middle of the sun, as shares of the distance
- * @param spread    half the width of the view, as a share of the distance
- * @param herdAt    how far away the animals stand
- * @param heightOf  (x, z) => how high the fields are
- * @param isWater   (x, z) => whether that place is flooded
- */
 export function createStills({ renderer, studio, jelly, nets, pictures, everything, nodes, eyeHeight, sunAt, spread, herdAt, heightOf, isWater, relief, tall }) {
   const cards = new THREE.Scene();
   cards.matrixWorldAutoUpdate = false;
   const darkroom = createDarkroom({ renderer, studio, everything, eyeHeight, sunAt, spread });
   const { store, album, develop, photograph, hide } = darkroom;
-  /** Seconds of work done. Everything worked later than this is hidden. */
   const build = uniform(99);
-  const over = { // Colours in the pictures are already multiplied by their opacity.
+  const over = {
     blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor,
     blendSrcAlpha: THREE.OneFactor, blendDstAlpha: THREE.OneMinusSrcAlphaFactor, fog: false
   };
-  const own = []; // everything to give back
+  const own = [];
   const keep = (thing) => { own.push(thing); return thing; };
-  /** A finished picture as a texture. Its colours are screen colours, so nothing converts them. */
   const shown = (image, small = true) => {
     const t = keep(new THREE.Texture(image));
     Object.assign(t, {
@@ -75,13 +48,9 @@ export function createStills({ renderer, studio, jelly, nets, pictures, everythi
     return t;
   };
   const maps = Object.fromEntries(Object.entries(pictures).map(([name, image]) => [name, shown(image, name !== 'sparkle')]));
-  const moving = []; // [the matrix the page reads, the node, the way back to where it was pictured]
-  const grass = uniform(1); // how much of the tuft is left
+  const moving = [];
+  const grass = uniform(1);
 
-  /**
-   * Shows only the stitches that are made. Rows are worked from side to side and back, each stitch swells from a point,
-   * and fresh yarn is bright. `when` is the time of a row, `across` runs from 0 to 1 along it.
-   */
   const knitted = (picture, when, across, pixels) => Fn(() => {
     const seen = picture.toVar();
     If(build.lessThan(90), () => {
@@ -100,7 +69,6 @@ export function createStills({ renderer, studio, jelly, nets, pictures, everythi
     return seen;
   })();
 
-  // The page behind the valley while it is made: the colours of the loading screen, with the sun turning on them
   const page = { top: uniform(0), height: uniform(1), whole: uniform(1) };
   const paper = keep(new THREE.MeshBasicNodeMaterial({ fog: false, depthTest: false, depthWrite: false }));
   const sheetOf = (hex) => { const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255); return vec3(r, g, b); };
@@ -113,18 +81,11 @@ export function createStills({ renderer, studio, jelly, nets, pictures, everythi
   backdrop.renderOrder = ORDER.paper;
   cards.add(backdrop);
 
-  /** Lava runs down the volcano wherever its yarn is orange, and lights the yarn beside it. */
-  const fury = uniform(0); // how close the volcano is to going off
-  // The streams on it: which strip of the cone, where they start and end, and how wide. Then how hot, how much is left, and their swing.
+  const fury = uniform(0);
   const streams = uniformArray(Array.from({ length: STREAMS * 2 }, () => new THREE.Vector4()), 'vec4');
-  const running = uniform(0); // how many there are
-  // The drops that have just hit it: where, how far they reach and which way they went, how long and wide and how far they
-  // slid, then how hot, how much is left, their number and their age, and last their size, how many droplets jumped out, and
-  // how much longer they are than wide
+  const running = uniform(0);
   const splats = uniformArray(Array.from({ length: SPLATS * 4 }, () => new THREE.Vector4()), 'vec4');
   const splashed = uniform(0, 'int');
-  // The mountain is cut into level strips. Each row of this picture says how many of them touch a strip, and which. So a pixel
-  // looks only at those.
   const strips = (() => {
     const { slope } = nets.scenery.values;
     let [low, top] = [9, -9];
@@ -135,7 +96,6 @@ export function createStills({ renderer, studio, jelly, nets, pictures, everythi
     const row = (v) => Math.max(0, Math.min(STRIPS - 1, Math.floor(((v - low) / (top - low)) * STRIPS)));
     return {
       get: (k, v) => textureLoad(map, ivec2(k, int(v.sub(low).div(top - low).mul(STRIPS).clamp(0, STRIPS - 1)))).r.mul(255).add(0.5).toInt(),
-      /** `all` are [height, how far it reaches] */
       sort(all) {
         for (let i = 0; i < STRIPS; i++) list[i * (SPLATS + 1)] = 0;
         all.forEach(([v, reach], n) => {
@@ -145,15 +105,10 @@ export function createStills({ renderer, studio, jelly, nets, pictures, everythi
       }
     };
   })();
-  const spun = uniform(0); // how far the mountain is turned, in radians
+  const spun = uniform(0);
   const bright = (c) => dot(c.rgb ?? c, vec3(0.4, 0.4, 0.2));
-  const seamAt = uniform(seamOf(0)); // the angle on the cone where the picture of the hidden side begins
+  const seamAt = uniform(seamOf(0));
   const round = turningNodes(nets.mountain.cone);
-  /**
-   * The cloth of the mountain that is at a place when it is turned: where it is seen at rest and on the sheet, and how much
-   * more light it gets there. The cloth that is hidden at rest was pictured beside the mountain. Every stitch has one place on
-   * the cone, and both pictures have it there.
-   */
   const wound = (() => {
     const { perShare, ends, sides, light, lit } = nets.mountain;
     const table = keep(new THREE.DataTexture(Uint16Array.from({ length: (light.length / 3) * 4 }, (_, i) => THREE.DataUtils.toHalfFloat(i % 4 === 3 ? 1 : light[Math.floor(i / 4) * 3 + (i % 4)])), ...lit, THREE.RGBAFormat, THREE.HalfFloatType));
@@ -164,7 +119,7 @@ export function createStills({ renderer, studio, jelly, nets, pictures, everythi
       const [angle, y] = (({ x, y }) => [x.toVar(), y.toVar()])(round.cloth(at).toVar());
       const way = spun.sign();
       const high = y.sub(cone.y).div(cone.rise).toVar();
-      const from = angle.sub(spun).toVar(); // where on the cone this cloth is at rest
+      const from = angle.sub(spun).toVar();
       const rest = round.seen(angle, y).toVar();
       const other = from.add(way.mul(TURN)).toVar();
       const [there, aside] = [round.facing(from).toVar(), round.facing(other).toVar()];
@@ -176,7 +131,6 @@ export function createStills({ renderer, studio, jelly, nets, pictures, everythi
       const where = uv().add(shift.mul(vec2(...perShare))).toVar();
       const beside = uv().add(hidden.mul(vec2(...perShare))).add(vec2(way.greaterThan(0).select(float(sides[0]), float(sides[1])), 0)).toVar();
       const now = shine(angle, high).toVar();
-      // Beside the outline many stitches of a picture fall on one pixel. A single look would hit and miss them, which flickers.
       const thin = angle.sub(round.front).cos().max(0.12).toVar();
       const look = (spot, seenAt) => {
         const packed = seenAt.sub(round.front).cos().div(thin).toVar();
@@ -190,11 +144,8 @@ export function createStills({ renderer, studio, jelly, nets, pictures, everythi
       return { colour, places: [where, beside], past, gain: bright(colour).add(0.01).div(bright(before).add(0.01)), seen: mix(a.a, b.a, past), shift, gone: side.lessThan(-1.5), around: mix(nearby.at(where), nearby.at(beside), past) };
     };
   })();
-  /** The colour of lava. `heat` runs from 0 to 1. `knit` is above 1 on the crown of a stitch and below 1 between two. */
   const lavaOf = (heat, knit) => mix(mix(mix(vec3(0.2, 0.09, 0.17), vec3(0.74, 0.1, 0.08), smoothstep(0.02, 0.32, heat)), vec3(1, 0.42, 0.08), smoothstep(0.3, 0.62, heat)), vec3(1, 0.9, 0.45), smoothstep(0.62, 1.02, heat)).mul(knit.pow(1.3));
   const heatOf = (c) => smoothstep(0.32, 0.6, c.r.sub(c.b)).mul(c.a);
-  // What lies round every place of the mountain never changes: how bright its yarn is, and how much of it is lava. It is
-  // worked out once for a size of the page, and kept beside the picture.
   const nearby = (() => {
     const { values: { uv: corners, slope } } = nets.scenery;
     const [from, to] = [new THREE.Vector2(1, 1), new THREE.Vector2(0, 0)];
@@ -204,8 +155,10 @@ export function createStills({ renderer, studio, jelly, nets, pictures, everythi
       from.min(at);
       to.max(at);
     }
-    for (const at of nets.mountain.box) [from.min(new THREE.Vector2(at[0], at[1])), to.max(new THREE.Vector2(at[2], at[3]))];
-    // When the mountain turns, its cloth runs a little over the edge.
+    for (const at of nets.mountain.box) {
+      from.min(new THREE.Vector2(at[0], at[1]));
+      to.max(new THREE.Vector2(at[2], at[3]));
+    }
     from.subScalar(0.02).max(new THREE.Vector2(0, 0));
     to.addScalar(0.02).min(new THREE.Vector2(1, 1));
     const [start, span] = [vec2(from.x, from.y), vec2(to.x - from.x, to.y - from.y)];
@@ -213,7 +166,6 @@ export function createStills({ renderer, studio, jelly, nets, pictures, everythi
     let target = null;
     let [last, printer] = ['', null];
     return {
-      /** x: how bright the yarn round a place is, y: how much lava there is a little further away */
       at: (where) => kept.sample(where.sub(start).div(span)).rg,
       take(map, size) {
         const now = `${size.value.x} ${size.value.y}`;
@@ -248,10 +200,9 @@ export function createStills({ renderer, studio, jelly, nets, pictures, everythi
     const out = cloth.toVar();
     const pixel = uv().dFdx().toVar();
     If(slope.z.greaterThan(1.5), () => {
-      const half = slope.z.sub(2); // half the width of the mountain at this height
+      const half = slope.z.sub(2);
       const [from, down, low, shift] = [cone.x.toVar(), cone.y.toVar(), slope.y.toVar(), float(0).toVar()];
       const [around, gain] = [nearby.at(uv()).toVar(), float(1).toVar()];
-      // When the mountain turns, its cloth runs over the front and goes away round the side. Its outline stays, for it is round.
       If(spun.abs().greaterThan(0.0005), () => {
         const cloth = wound(slope.xy, map, pixel);
         out.assign(mix(out, vec4(cloth.colour.mul(out.a), out.a), smoothstep(0.3, 0.7, cloth.seen)));
@@ -263,7 +214,6 @@ export function createStills({ renderer, studio, jelly, nets, pictures, everythi
         from.assign(cloth.gone.select(float(-9), cone.x.add(shift.div(half))));
       });
       out.assign(vec4(out.rgb.mul(tint), out.a));
-      // Above 1 on the crown of a stitch, below 1 between two
       const knit = bright(out).div(out.a.max(0.05)).div(around.x.max(0.0001)).div(gain).clamp(0.55, 1.5).toVar();
       const hot = heatOf(out).toVar();
       const side = slope.x.add(shift);
@@ -284,11 +234,9 @@ export function createStills({ renderer, studio, jelly, nets, pictures, everythi
           const a = streams.element(i.mul(2));
           If(from.sub(a.x).mul(half).abs().lessThan(a.w.mul(2.8)).and(down.greaterThan(a.y.sub(0.05))).and(down.lessThan(a.z.add(0.05))), () => {
             const b = streams.element(i.mul(2).add(1));
-            // It swings a little on its way down, but it always goes the way the slope goes.
             const swing = sin(down.mul(17).add(b.z)).mul(0.6).add(sin(down.mul(41).add(b.z.mul(3))).mul(0.25)).mul(a.w);
             const off = from.sub(a.x).mul(half).sub(swing).div(a.w);
             const [below, left] = [down.sub(a.y), a.z.sub(down)];
-            // It is narrow at its start and gathers in a round front.
             const end = left.div(a.w.mul(5)).clamp(0, 1);
             const front = exp(left.sub(a.w.mul(3.5)).div(a.w.mul(6)).pow2().negate()).mul(0.55);
             const broad = smoothstep(-0.02, 0.05, below).mul(end.mul(end.oneMinus().add(1)).max(0).sqrt()).mul(front.add(0.72));
@@ -312,7 +260,6 @@ export function createStills({ renderer, studio, jelly, nets, pictures, everythi
             const waves = sin(way.mul(2).add(c.z)).mul(0.07).add(sin(way.mul(3).add(c.z.mul(2.3))).mul(0.1)).add(sin(way.mul(5).add(c.z.mul(4.1))).mul(0.07));
             const gone = c.y.oneMinus().mul(3.4);
             const edge = waves.add(1).sub(near.length()).add(ragged.mul(0.5)).mul(2.6).sub(gone).toVar();
-            // Its droplets lie where they came down. Balls.js throws them there.
             const beside = turned(spot).div(own.x).toVar();
             for (let k = 0; k < SPLASHED; k++) {
               const turn = sin(c.z.mul(1.7 + k)).mul(0.3).add((k - 1) * 0.8);
@@ -321,7 +268,6 @@ export function createStills({ renderer, studio, jelly, nets, pictures, everythi
               const lies = size.mul(1.35).sub(beside.sub(vec2(cos(turn).mul(own.z), sin(turn)).mul(out)).length()).mul(6).sub(gone);
               edge.assign(max(edge, mix(float(-9), lies, step(k + 0.5, own.y))));
             }
-            // Where it touches other lava the two flow together.
             const inside = edge.clamp(0, 1);
             warmth.assign(mix(warmth, c.x.add(edge.clamp(0, 2).mul(0.06)), smoothstep(-1, 1, edge.sub(body))));
             const meets = edge.sub(body).abs().oneMinus().max(0);
@@ -339,16 +285,15 @@ export function createStills({ renderer, studio, jelly, nets, pictures, everythi
 
   const crater = (({ x, v, wide, distance: d }) => ({ x: x * d, y: eyeHeight + v * d, z: -d - 1.5, wide: wide * d }))(nets.crater);
   const smoke = jelly.things.get('smoke');
-  const { bulk } = nets; // On a narrow page the headline is close to the volcano.
+  const { bulk } = nets;
 
-  const burn = uniform(0); // how far the hut is burnt down. From 1 to 2 its ashes blow away.
-  const hut = uniform(jelly.things.get('hut')?.id ?? -9); // its number
-  /** Fire eats the hut from the roof down. The yarn gets black, glows at the edge, and is gone. A low heap stays. */
+  const burn = uniform(0);
+  const hut = uniform(jelly.things.get('hut')?.id ?? -9);
   const charred = (cloth, at) => Fn(() => {
     const out = cloth.toVar();
     If(burn.greaterThan(0.001).and(at.w.greaterThan(0.5)), () => {
       const worn = sin(at.x.mul(31).add(sin(at.y.mul(19)).mul(1.9))).mul(sin(at.y.mul(43).add(sin(at.x.mul(15)).mul(2.1)))).mul(0.5).add(0.5);
-      const own = worn.mul(0.6).add(bright(out).div(out.a.max(0.05)).mul(0.3)).clamp(0, 1).toVar(); // a stitch burns from its crown inwards
+      const own = worn.mul(0.6).add(bright(out).div(out.a.max(0.05)).mul(0.3)).clamp(0, 1).toVar();
       const ragged = sin(at.x.mul(6).add(at.y.mul(9))).mul(0.5).add(sin(at.x.mul(17).sub(at.y.mul(11))).mul(0.3)).add(own.mul(0.35)).mul(0.2);
       const reached = burn.min(1).mul(2.3).sub(at.z.oneMinus().mul(0.75)).sub(ragged).toVar();
       const black = smoothstep(0, 0.3, reached);
@@ -365,32 +310,29 @@ export function createStills({ renderer, studio, jelly, nets, pictures, everythi
   const skin = (solid, map, size, moves, bushes = false) => {
     const hang = attribute('hang', 'vec3');
     const m = new THREE.MeshBasicNodeMaterial({ ...over, depthTest: false, depthWrite: false, side: bushes ? THREE.FrontSide : THREE.DoubleSide });
-    const pin = attribute('pin', 'vec4'); // the matrix, when it is made, what dents it, what leans it
+    const pin = attribute('pin', 'vec4');
     const p = attribute('position', 'vec3');
     const fixed = attribute('foot', 'vec4');
     const slope = attribute('slope', 'vec3');
     const along = moves.element(int(pin.x.add(0.5)));
     let at = along.mul(vec4(p, 1)).xyz;
-    // A cloud may hang far from where it was pictured, and its string goes with it.
     const foot = solid ? fixed : vec4(along.mul(vec4(fixed.xyz, 1)).xyz, fixed.w);
     if (solid) {
-      // Blades of the tuft are bitten off one after the other, and grow back out of the ground.
       const turn = hang.y.sub(1).mul(0.45);
       const left = mix(float(1), smoothstep(turn, turn.add(0.55), grass), step(0.5, hang.y));
       at = vec3(mix(attribute('across', 'float'), at.x, max(left, step(hang.y, 0.5))), foot.y.add(at.y.sub(foot.y).mul(left)), at.z);
-      const tall = p.y.sub(foot.y).div(LEAF).clamp(0, 1);
+      const tall = p.y.sub(foot.y).div(LEAF_BEND_HEIGHT).clamp(0, 1);
       at = at.add(jelly.lean(vec3(foot.x, 0, foot.z)).mul(tall.mul(tall)).mul(step(pin.z, -0.5)));
     }
-    const hutAt = vec4(p.x.sub(foot.x), p.y.sub(foot.y), p.y.sub(foot.y).mul(foot.w), step(pin.w.sub(hut).abs(), 0.5)); // where on the hut, how high from 0 to 1, and whether it is the hut
+    const hutAt = vec4(p.x.sub(foot.x), p.y.sub(foot.y), p.y.sub(foot.y).mul(foot.w), step(pin.w.sub(hut).abs(), 0.5));
     if (solid) {
-      // Its roof falls in and the walls sink into a heap, one side before the other.
       const falls = smoothstep(0.34, 0.86, burn.add(sin(hutAt.x.mul(5)).mul(0.07))).mul(hutAt.w);
       at = vec3(at.x.add(hutAt.x.mul(falls).mul(0.22)), foot.y.add(at.y.sub(foot.y).mul(falls.mul(-0.6).add(1))), at.z);
     }
     const { place, light: turned, small = float(0) } = bushes ? jelly.mound(at.toVar(), pin.w, foot, slope, hang) : solid ? (() => {
       const ball = attribute('ball', 'vec4');
-      const own = step(0.0001, ball.w.abs()); // a petal or a ball, which turns about its joint
-      const shade = step(hang.y, -1.5); // the shadow of a flower. Its joint is the point of the flower that casts it.
+      const own = step(0.0001, ball.w.abs());
+      const shade = step(hang.y, -1.5);
       const joint = mix(at, ball.xyz, max(own, shade)).toVar();
       const leaning = jelly.shape(joint, pin.w, foot, slope);
       const piece = stuffed({ local: at.sub(ball.xyz), round: ball.w, slope, slant: leaning.slant, twist: leaning.twist });
@@ -398,18 +340,15 @@ export function createStills({ renderer, studio, jelly, nets, pictures, everythi
       const place = mix(leaning.place.add(piece.place.mul(leaning.grown).mul(own)), at.add(vec3(cast.x.add(cast.y.mul(CAST[0])), 0, cast.z.add(cast.y.mul(CAST[1])))), shade);
       return { place, light: mix(leaning.light, piece.light, own).mul(shade.oneMinus()).add(hang.y.clamp(-1, 0).mul(shade.oneMinus())) };
     })() : (() => {
-      // The mountain turns in its picture, and here it only leans.
       const cone = step(1.5, slope.z);
       const aside = hang.y.clamp(-1, 1);
       const { place, light, small } = jelly.shape(at.toVar(), pin.w, foot, mix(slope, vec3(aside, 0.35, aside.mul(aside).oneMinus().sqrt()).normalize(), cone), cone.oneMinus());
       return { place, light: light.mul(cone.mul(-0.65).add(1)), small };
     })();
-    // What is sewn down does not move, except while it is still coming up out of the ground.
     const stands = (solid || bushes ? place : mix(at, place, hang.x.max(small))).toVar();
     const { move, light } = jelly.bend(stands, pin.z, hang.x);
     let spot = stands.add(move);
     if (solid) {
-      // It stands on the ground, so it goes where the ground goes. The foot follows every fold, the top follows the foot.
       const high = p.y.sub(foot.y).mul(foot.w.abs()).clamp(0, 1);
       spot = spot.add(jelly.ride(vec3(mix(p.x, foot.x, high), foot.y, mix(p.z, foot.z, high)).toVar()).mul(hang.z));
     }
@@ -419,7 +358,6 @@ export function createStills({ renderer, studio, jelly, nets, pictures, everythi
     m.colorNode = solid ? charred(vec4(seen.rgb.mul(tint), seen.a), hutAt.toVarying()) : molten(seen, tint, slope.toVarying(), map, hang.yz.toVarying());
     return keep(m);
   };
-  /** For the tests: paints one thing by how far its picture is stretched, a quarter of red for each time, on black. */
   const gauges = [];
   const gauged = uniform(-1);
   const gauge = (map, size, m) => {
@@ -443,15 +381,13 @@ export function createStills({ renderer, studio, jelly, nets, pictures, everythi
   };
   const sky = createSky({ season: DAWN, tall, sunAt, relief, knitted, over });
   const SIZES = { position: 3, uv: 2, pin: 4, foot: 4, slope: 3, hang: 3, across: 1, ball: 4 };
-  /** All the cards of one sheet. They are drawn in one go for each place in the order. */
   const sheets = ['things', 'scenery'].map((name) => {
     const { values, index, moves: rows, size: whole } = nets[name];
-    const size = uniform(new THREE.Vector2(...whole)); // of the sheet, in pixels of the page
+    const size = uniform(new THREE.Vector2(...whole));
     const moves = uniformArray(Array.from({ length: rows.length + 1 }, () => new THREE.Matrix4()), 'mat4');
     rows.forEach(({ node, back }, i) => moving.push([moves.array[i + 1], nodes[node], new THREE.Matrix4().fromArray(back)]));
-    const map = texture(maps[name], uv()).bias(CRISP);
+    const map = texture(maps[name], uv()).bias(SHRUNK_PICTURE_BIAS);
     const material = skin(name === 'things', map, size, moves);
-    // The far side of a bush that turns is hidden by its front.
     const bushes = index.over && skin(false, map, size, moves, true);
     if (import.meta.env.DEV) for (const m of [material, bushes]) if (m) gauge(map, size, m);
     const shared = Object.entries(values).map(([key, list]) => [key, new THREE.BufferAttribute(list, SIZES[key])]);
@@ -467,10 +403,9 @@ export function createStills({ renderer, studio, jelly, nets, pictures, everythi
   });
   const targets = nets.found.map(({ one, node, tops, ...rest }) => ({ ...rest, one: jelly.things.get(one), node: nodes[node], tops }));
 
-  // The animals are photographed again for every frame, from where the eye is. So they are solid from every side.
   const live = (() => {
     const [box, eyeAt, used, dents] = [uniform(new THREE.Vector4()), uniform(new THREE.Vector2()), uniform(new THREE.Vector2(1, 1)), uniform(1)];
-    const g = keep(new THREE.PlaneGeometry(1, 1, FINE, FINE));
+    const g = keep(new THREE.PlaneGeometry(1, 1, LIVE_CARD_SQUARES, LIVE_CARD_SQUARES));
     g.deleteAttribute('normal');
     const m = keep(new THREE.MeshBasicNodeMaterial({ ...over, depthTest: false, depthWrite: false, side: THREE.DoubleSide }));
     const at = vec2(uv().x, uv().y.oneMinus());
@@ -492,22 +427,18 @@ export function createStills({ renderer, studio, jelly, nets, pictures, everythi
     };
     const open = (room) => {
       if (room.shot) return;
-      // The largest photograph is less than twice as sharp as the page, to save memory.
-      const more = Math.max(1, Math.min(most, Math.sqrt(LIVE / (room.w * room.h))));
+      const more = Math.max(1, Math.min(most, Math.sqrt(LIVE_PHOTO_PIXELS / (room.w * room.h))));
       room.to = album(room.w, room.h);
       room.shot = store(room.w * more, room.h * more, LIVE_FILM);
     };
     return {
       mesh, print,
-      /** Photographs are up to `times` as sharp as the page. */
       sharpen(times) {
         most = times;
         rooms.forEach(free);
       },
-      /** Makes room for photographs of these sizes, small ones first, in pixels of the page. */
       fit(sizes) {
         const old = rooms;
-        // A room that is large enough, and not much too large, is kept. Making one takes long enough to see.
         rooms = sizes.map(([w, h], i) => {
           const was = old[i];
           if (was?.shot && was.w >= w && was.h >= h && was.w * was.h < w * h * 1.6) return was;
@@ -515,21 +446,9 @@ export function createStills({ renderer, studio, jelly, nets, pictures, everythi
         });
         for (const was of old) if (!rooms.includes(was)) free(was);
       },
-      /** Makes the largest room before it is needed. */
       open: () => rooms.length && open(rooms[rooms.length - 1]),
       rest() { mesh.visible = false; },
-      /**
-       * @param shown   the meshes to photograph
-       * @param behind  meshes that hide a part of them
-       * @param box     what to show, as shares of the distance from the eye
-       * @param nearest how far away the nearest thing is
-       * @param glow    how much the sun shines on it
-       * @param pixels  screen pixels for one unit of view
-       * @param large   whether to use the largest room, for a box that changes its size
-       * @param soft    whether a press can dent it
-       */
       shoot({ shown, behind, large = false, box: around, nearest: close, eye, pixels, glow = 1, soft = true }) {
-        // It starts and ends on whole pixels of the page, so what stands still keeps its stitches and its fuzz still.
         const grid = { l: Math.floor(around.l * pixels), r: Math.ceil(around.r * pixels), t: Math.ceil(around.t * pixels), b: Math.floor(around.b * pixels) };
         const [w, h] = [grid.r - grid.l, grid.t - grid.b];
         mesh.visible = w > 1 && h > 1 && rooms.length > 0;
@@ -537,7 +456,6 @@ export function createStills({ renderer, studio, jelly, nets, pictures, everythi
         const room = (large ? null : rooms.find((r) => r.w >= w && r.h >= h)) ?? rooms[rooms.length - 1];
         const seenPart = Object.fromEntries(Object.entries(grid).map(([side, v]) => [side, v / pixels]));
         open(room);
-        // The first room is always needed. The others are given back after a while.
         for (const other of rooms) {
           other.idle = other === room ? 0 : other.idle + 1;
           if (other !== rooms[0] && other.idle > 1500) free(other);
@@ -559,7 +477,6 @@ export function createStills({ renderer, studio, jelly, nets, pictures, everythi
     };
   })();
   let wet = null;
-  /** The wet film on the glass. It is made when it is first needed. */
   const slobber = () => {
     if (!wet) {
       wet = createSlobber({ renderer, order: 201, over });
@@ -568,11 +485,10 @@ export function createStills({ renderer, studio, jelly, nets, pictures, everythi
     return wet;
   };
 
-  // The fields: one picture on their real shape
   const { l, r, t, b, size: fieldSize, upper, line, deep } = nets.field;
   const depth = (() => {
     const data = new Uint16Array(deep.length * 4);
-    const [none, full] = [0, 0x3c00]; // 0 and 1 as half floats
+    const [none, full] = [0, 0x3c00];
     deep.forEach((d, i) => { data.set([d, d, d, d ? full : none], i * 4); });
     const map = keep(new THREE.DataTexture(data, ...MEASURED, THREE.RGBAFormat, THREE.HalfFloatType));
     map.needsUpdate = true;
@@ -580,14 +496,12 @@ export function createStills({ renderer, studio, jelly, nets, pictures, everythi
   })();
   const field = { from: uniform(new THREE.Vector4(l, r, t, b)), size: uniform(new THREE.Vector2(...fieldSize)) };
   jelly.field.value.set(l, r, t, b);
-  /** Where a place in the view of the fields is on their picture, whose lower part is half as sharp */
   const onField = (at) => vec2(at.x, at.y.lessThan(upper).select(at.y.mul(line / upper), at.y.sub(upper).mul((1 - line) / Math.max(1e-6, 1 - upper)).add(line)));
-  const fieldMap = texture(maps.field, uv()).bias(CRISP);
+  const fieldMap = texture(maps.field, uv()).bias(SHRUNK_PICTURE_BIAS);
   const fieldSkin = (() => {
     const place = uv();
     const cell = ivec2(int(place.x.mul(MEASURED[0] - 1).add(0.5)), int(float(1).sub(place.y).pow(BUNCHED).mul(MEASURED[1] - 1).add(0.5)));
     const seen = textureLoad(depth, cell);
-    // A hair further away than it is, so feet and stems are never cut off
     const away = mix(float(36), seen.r, seen.a).mul(1.004);
     const at = vec2(cell.x.toFloat().add(0.5).div(MEASURED[0]), cell.y.toFloat().add(0.5).div(MEASURED[1]));
     const { x: l, y: r, z: t, w: b } = field.from;
@@ -605,7 +519,6 @@ export function createStills({ renderer, studio, jelly, nets, pictures, everythi
     return m;
   })();
 
-  // How far away the fields are where a splash lies. A bank in front of it hides it.
   const veil = (() => {
     const map = textureLoad(depth, ivec2(0, 0));
     return {
@@ -618,7 +531,6 @@ export function createStills({ renderer, studio, jelly, nets, pictures, everythi
       }
     };
   })();
-  /** The colour of the fields at a place, and how much a stitch stands out there */
   const yarn = (world) => {
     const far = world.z.negate();
     const { x: l, y: r, z: t, w: b } = field.from;
@@ -628,7 +540,7 @@ export function createStills({ renderer, studio, jelly, nets, pictures, everythi
     const around = [[6, 2], [-6, -2], [2, -6], [-2, 6]].reduce((sum, [x, y]) => sum.add(bright(seen(x, y))), float(0.02));
     return { cloth, knit: bright(cloth).mul(4).add(0.02).div(around).clamp(0.55, 1.5).toVar() };
   };
-  const peak = { ...nets.peak, cone: coneOf(nets.peak.tops, nets.peak.f.b, nets.crater.x) }; // the volcano as it is pictured
+  const peak = { ...nets.peak, cone: coneOf(nets.peak.tops, nets.peak.f.b, nets.crater.x) };
   const between = (list, k) => { const i = Math.max(0, Math.min(COLUMNS - 2, Math.floor(k))); return list[i] + (list[i + 1] - list[i]) * Math.max(0, Math.min(1, k - i)); };
   const hill = {
     distance: () => peak.distance,
@@ -660,11 +572,9 @@ export function createStills({ renderer, studio, jelly, nets, pictures, everythi
   Object.assign(fields, { frustumCulled: false, renderOrder: -50 });
   cards.add(fields);
 
-  /** The thing at a place in the view, given as shares of the distance: { one, name, distance }, or null. */
   function find(a, v, eye, extra = []) {
-    let [close, least] = [null, 0.007]; // a leaf is too thin to hit, so a press just beside it counts
+    let [close, least] = [null, 0.007];
     for (const { l, r, t, b, d, one, name, cover, deep, thin, tops, node, was } of [...extra, ...targets]) {
-      // The eye may have moved since the picture was taken.
       const [x, y] = [a + (eye.x - (node ? node.matrixWorld.elements[12] - was[0] : 0)) / d, v + (eye.y - (node ? node.matrixWorld.elements[13] - was[1] : 0)) / d];
       if (thin && !close) {
         const beside = Math.hypot(Math.max(l - x, x - r, 0), Math.max(b - y, y - t, 0));
@@ -688,21 +598,18 @@ export function createStills({ renderer, studio, jelly, nets, pictures, everythi
   }
 
   return {
-    /** Shows only how far the picture of thing `id` is stretched. There is no way back. */
     gauge(id) {
       if (gauged.value < 0) gauges.forEach((change) => change());
       gauged.value = id;
       for (const mesh of cards.children) if (!mesh.sheet) mesh.layers.disableAll();
     },
     cards, maps: Object.values(maps), find, build, live, slobber, balls, crater, sky, fury, grass, page, backdrop,
-    /** Fits what is measured in pixels to the sharpness of the page: `pixels` for one unit of view. */
     sharpen(pixels) {
       const share = pixels / nets.pixels;
       sky.sharpen(pixels);
       for (const { size, whole } of sheets) size.value.set(...whole).multiplyScalar(share);
       field.size.value.set(...fieldSize).multiplyScalar(share);
     },
-    /** Moves the pictures of things that move by themselves. */
     follow() {
       nearby.take(sheets[1].map, sheets[1].size);
       spun.value = jelly.turned(jelly.things.get('volcano'));

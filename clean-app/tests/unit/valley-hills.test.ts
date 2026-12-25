@@ -3,12 +3,11 @@ import path from 'node:path';
 import zlib from 'node:zlib';
 import { describe, expect, it } from 'vitest';
 
-const HILLS = ['foothills', 'range', 'range_far']; // from near to far
+const HILLS = ['foothills', 'range', 'range_far'];
 const folder = process.env.PATTERNS ?? path.resolve(__dirname, '../../studio/valley');
 
 const middle = (values: number[]) => values.sort((a, b) => a - b)[values.length >> 1];
 
-/** For each row of hills: how wide a stitch looks, as a share of its distance, and how steep its cloth is, in degrees */
 function hills(file: string) {
   const bytes = fs.readFileSync(path.join(folder, file));
   const long = bytes.readUInt32LE(0);

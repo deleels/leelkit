@@ -253,6 +253,7 @@ export async function recompressImages(doc: PDFDocument, options: ImageOptions):
     if (lookup(doc, dict.get(N('Mask'))) instanceof PDFArray || (num(dict.get(N('SMaskInData'))) ?? 0) > 0) { skip('colorKey'); return; }
     if (stream.contents.length < 600) { skip('small'); return; }
     const filters = filterNames(dict, doc);
+    if (filters.includes('CCITTFaxDecode') || filters.includes('JBIG2Decode')) { skip('bilevel'); return; }
     const isJpeg = filters.length === 1 && filters[0] === 'DCTDecode';
     if (!lossy && (isJpeg || bpc === 16)) return;
     const info = colorInfo(doc, dict.get(N('ColorSpace')));

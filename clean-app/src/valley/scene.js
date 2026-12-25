@@ -1,4 +1,3 @@
-// The crocheted valley on the home page. All sizes in the data are in mm, with z up.
 import * as THREE from 'three/webgpu';
 import { attribute, cos, float, sin, texture, uniform, uv, vec2, vec3, vec4 } from 'three/tsl';
 import { createMaterials } from './materials.js';
@@ -16,39 +15,19 @@ import { createTilt } from './tilt.js';
 import { arrival, eyeRoom, fitView, FRONT, widest } from './view.js';
 import sunPicture from '../assets/valley/sun.webp';
 
-/** The width of one point of the shadows, in units of 100 mm */
-const TEXEL = 0.0186;
-/** How fast a change of size goes */
-const GLIDE = 7.5;
-/** When the egret comes flying, in seconds after the start, and how long it takes to the back of the buffalo */
+const SHADOW_TEXEL = 0.0186;
+const GLIDE_SPEED = 7.5;
 const FLIGHT = { from: 3.6, long: 2.8 };
 const ease = (x) => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x));
 const pulse = (t, up, hold, down) => ease(t / up) * (1 - ease((t - up - hold) / down));
 
-/** Lets the page answer clicks and scrolling between two pieces of work. */
 const breathe = () => new Promise((resolve) => { setTimeout(resolve); });
 
-/** Waits for the next frame, so the loading screen gets its turn on the graphics card. Hidden pages have no frames. */
 const frame = () => new Promise((resolve) => {
   const timer = setTimeout(resolve, 100);
   requestAnimationFrame(() => { clearTimeout(timer); setTimeout(resolve); });
 });
 
-/**
- * Draws the valley on a canvas and keeps it moving.
- *
- * @param stage     the element the pointer moves over. It holds the canvas and the page's own controls.
- * @param card      a promise of the graphics device, or of nothing to draw with WebGL
- * @param stitches  a promise of the stitches of the animals and the nets of the pictures
- * @param pictures  a promise of the pictures the studio made
- * @param tall      true for the upright valley made for phones
- * @param aimAt     gives the place for the picture inside the box of the canvas: `left`, `top`, `width`, `height`, how many
- *                  pixels at its top and bottom other things cover, its lower edge, whether it `glides` there, and whether
- *                  it is the `whole` window
- * @param onMove    called for every frame in which the picture moves to another place
- * @param onSlow    called once if this device cannot keep up
- * @param onVisit   called with true when the buffalo comes to the window and needs all of it, and with false when it leaves
- */
 export async function createValley(options) {
   const undo = [];
   const clear = () => { while (undo.length) undo.pop()(); };
@@ -61,7 +40,6 @@ export async function createValley(options) {
   }
 }
 
-/** `later` takes the steps that give everything back. They run when the visitor leaves, also if that is during the work: `until` stops waiting for it then. */
 async function makeValley({ canvas, stage, card, stitches: preparing, pictures: picturing, tall, aimAt, onMove = () => {}, onSlow, onVisit = () => {}, signal }, later) {
   const left = new Promise((_, reject) => { signal.addEventListener('abort', () => reject(signal.reason), { once: true }); });
   left.catch(() => {});
@@ -77,15 +55,12 @@ async function makeValley({ canvas, stage, card, stitches: preparing, pictures: 
   sunny.catch(() => {});
   const renderer = new ValleyRenderer({ canvas, antialias: false, depth: false, device: await until(card) });
   later(() => renderer.dispose());
-  // What reaches the canvas is in screen colours already. That saves a full-size copy of every frame.
   renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
-  renderer.setClearColor(new THREE.Color().setRGB(0.98, 0.76, 0.64, THREE.LinearSRGBColorSpace), 1); // only seen while the valley is crocheted again
-  // The graphics card starts up while the worker unpacks the stitches.
+  renderer.setClearColor(new THREE.Color().setRGB(0.98, 0.76, 0.64, THREE.LinearSRGBColorSpace), 1);
   const [{ nets, ...data }, pictures] = await until(Promise.all([preparing, picturing, renderer.init()]));
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
 
-  // The neck has rows of its own, after those of all other things.
   const neckChart = data.charts.length;
   const bodyChart = (() => {
     const coat = data.ids.indexOf('buffalo_p2');
@@ -101,7 +76,6 @@ async function makeValley({ canvas, stage, card, stitches: preparing, pictures: 
   const jelly = createJelly({ eyeHeight: EYE_HEIGHT });
   for (const { name, ...about } of nets.jelly) jelly.thing(name, about);
 
-  // The animals are real stitches. Groups in them move by themselves.
   const { scene, root, buffalo, joints, parts, everything, shapes, eyes, nose, turn, part, dispose } = createStitches({ data, materials });
   later(dispose);
   const nodes = {};
@@ -117,7 +91,6 @@ async function makeValley({ canvas, stage, card, stitches: preparing, pictures: 
     return { long: some.map((i) => Math.hypot(hD.getX(i), hD.getY(i), hD.getZ(i))), bright: some.map((i) => hC.getX(i)) };
   })();
   const headChart = parts.head.find((m) => m.geometry.attributes.aM).geometry.attributes.aM.getW(0);
-  // A stitch is a few pixels wide on a phone, so a simple one looks the same there and is drawn faster.
   const herd = createHerd({ scene, everything, materials, simple: handheld ? [shapes.near, shapes.far] : [] });
   const inBird = new Set();
   joints.egret.g.traverse((node) => inBird.add(node));
@@ -130,7 +103,6 @@ async function makeValley({ canvas, stage, card, stitches: preparing, pictures: 
   const mouthful = createMouthful({ joint: joints.head.g, material: materials.fabric, yarn: part('rice'), rows: headChart });
   everything.push(...mouthful.meshes);
   later(() => mouthful.dispose());
-  // Light and sky
   scene.updateMatrixWorld();
   const disc = new THREE.Vector3(...nets.sun.at);
   const { sunAt, plume } = nets;
@@ -138,13 +110,11 @@ async function makeValley({ canvas, stage, card, stitches: preparing, pictures: 
   const sun = createLight(scene, 1);
   scene.updateMatrixWorld();
 
-  // The eye moves with the pointer. Things at FOCUS keep their place on the page, nearer things slide past them.
   const FOCUS = 32;
   const [reach, rise] = eyeRoom(tall);
-  const front = Math.max(FRONT, EYE_HEIGHT / -nets.field.b); // how far away the ground or its picture ends
+  const front = Math.max(FRONT, EYE_HEIGHT / -nets.field.b);
   const eye = { x: 0, y: 0 };
-  let held = false; // keeps the eye in the middle
-  // The edges of the view, as shares of the distance. The horizon is 0.
+  let held = false;
   const view = { side: 0.58, mid: 0, top: 0.36, bottom: 0.27 };
   const edges = () => {
     const [x, y] = [eye.x / FOCUS, eye.y / FOCUS];
@@ -160,22 +130,20 @@ async function makeValley({ canvas, stage, card, stitches: preparing, pictures: 
 
   const away = (g) => -g.getWorldPosition(new THREE.Vector3()).z;
   const [BUFFALO, EGRET] = ['buffalo', 'egret'];
-  const REACH = 260; // how far the head can be pulled, in mm
+  const REACH = 260;
   const stood = buffalo.getWorldPosition(new THREE.Vector3());
-  const hoof = stood.y + 2 * data.base[0] * 0.01; // where its feet are
-  const scale = data.base[0] * 0.01; // the size of one mm of the animals
+  const hoof = stood.y + 2 * data.base[0] * 0.01;
+  const scale = data.base[0] * 0.01;
   const herdAway = away(buffalo);
   const perch = joints.egret.g.getWorldPosition(new THREE.Vector3());
   {
-    // The shadows of the animals fall on the animals only. Those on the fields are in the pictures.
     const { camera: lens, mapSize } = sun.shadow;
     const across = [3.2 * scale / 0.0215, 2.6 * scale / 0.0215];
     const seen = new THREE.Vector3(stood.x, hoof + 45 * scale, stood.z).applyMatrix4(new THREE.Matrix4().lookAt(sun.position, sun.target.position, new THREE.Vector3(0, 1, 0)).setPosition(sun.position).invert());
     Object.assign(lens, { left: seen.x - across[0], right: seen.x + across[0], top: seen.y + across[1], bottom: seen.y - across[1] });
-    mapSize.set(Math.round((across[0] * 2) / TEXEL), Math.round((across[1] * 2) / TEXEL));
+    mapSize.set(Math.round((across[0] * 2) / SHADOW_TEXEL), Math.round((across[1] * 2) / SHADOW_TEXEL));
   }
 
-  // The height of the fields on a fine net, for whatever lands on them
   const { lands } = nets;
   const isWater = (x, z) => lands.wet[Math.max(0, Math.min(lands.h - 1, Math.round((z - lands.z) / lands.step))) * lands.w + Math.max(0, Math.min(lands.w - 1, Math.round((x - lands.x) / lands.step)))] === 1;
   function heightOf(x, z) {
@@ -185,8 +153,7 @@ async function makeValley({ canvas, stage, card, stitches: preparing, pictures: 
     return row(j) + (row(j + 1) - row(j)) * (v - j);
   }
 
-  const DRIFT = tall ? 0.03 : 0.05; // how far a cloud wanders to each side, as a share of its distance
-  /** Where a cloud hangs, as a share of the distance. It keeps clear of the smoke, on the side with more room. */
+  const DRIFT = tall ? 0.03 : 0.05;
   function hangAt({ share, sides }, side) {
     const at = share * 2 * side;
     const room = DRIFT + 0.01;
@@ -196,10 +163,8 @@ async function makeValley({ canvas, stage, card, stitches: preparing, pictures: 
   }
 
   const UP = new THREE.Vector3(0, 0, 1);
-  /** Turns the head of the buffalo to the side, on top of its nod. 0 is forwards, and -90 is towards the viewer. */
   const lookRound = (degrees) => joints.head.g.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(UP, (degrees * Math.PI) / 180));
 
-  // The cloth of the ground in front of the feet of the buffalo
   const banks = new THREE.Mesh(new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(nets.banks, 3)), new THREE.MeshBasicNodeMaterial());
   banks.frustumCulled = false;
   scene.add(banks);
@@ -208,16 +173,15 @@ async function makeValley({ canvas, stage, card, stitches: preparing, pictures: 
   const stills = createStills({ renderer, studio: scene, jelly, nets, pictures, everything, nodes, eyeHeight: EYE_HEIGHT, sunAt, spread: tall ? 0.3 : 0.58, herdAt: herdAway, heightOf, isWater, relief: materials.relief, tall });
   later(() => stills.dispose());
 
-  const sharp = Math.min(window.devicePixelRatio || 1, 1.5); // of the pictures
-  let ratio = sharp; // of the canvas, which drops if frames are late
+  const sharp = Math.min(window.devicePixelRatio || 1, 1.5);
+  let ratio = sharp;
   let box = host.getBoundingClientRect();
-  let stands = box.top + window.scrollY; // how far down the page the picture starts
-  let page = null; // { width, height, pixels } its size, and the size of one unit of the view when it is at rest
+  let stands = box.top + window.scrollY;
+  let page = null;
   let [fitted, sized] = ['', ''];
-  const room = { width: 0, height: 0 }; // the size of the canvas. It only grows, because making it anew stops the picture.
-  /** Moves to `to` in about 1.3 seconds, with a soft start and a soft stop, also when `to` changes on the way. */
+  const room = { width: 0, height: 0 };
   function glider(x = 0) {
-    const [lead, own] = [spring(GLIDE, 1), spring(GLIDE, 1)];
+    const [lead, own] = [spring(GLIDE_SPEED, 1), spring(GLIDE_SPEED, 1)];
     lead.x = lead.to = own.x = own.to = x;
     return {
       get x() { return own.x; },
@@ -229,14 +193,9 @@ async function makeValley({ canvas, stage, card, stitches: preparing, pictures: 
       rests: (close) => Math.abs(lead.to - own.x) < close && Math.abs(own.v) < close * 10,
     };
   }
-  /**
-   * Where the picture lies in the canvas, in pixels of the page: the size of one unit of the view, as a logarithm, the
-   * middle, the horizon, and the lower edge of what shows. Every change of size or place moves these, so nothing jumps.
-   */
   const lie = Object.fromEntries(['zoom', 'x', 'y', 'cut'].map((k) => [k, glider()]));
-  /** The window that the saliva lies on. It keeps its size when the valley gets smaller again. */
   const glass = { wide: 1, high: 1, x: glider(), y: glider(), zoom: glider(1) };
-  let coming = false; // whether the loading screen is about to go, and the sun has to be in the middle
+  let coming = false;
   let moving = false;
   function frameView() {
     const most = widest(tall);
@@ -255,14 +214,9 @@ async function makeValley({ canvas, stage, card, stitches: preparing, pictures: 
     frameView();
     onMove({ cut: lie.cut.x, aside: lie.x.x - box.width / 2, high: box.height, moving });
   }
-  let drawing = false; // whether the page is drawn already
-  // The buffalo comes to lick the window after three pops by tapping.
+  let drawing = false;
   const visit = { on: false, from: 0, pops: 0, last: -99, wet: 0, face: null };
   let sample = { frames: 0, time: 0, slow: 0 };
-  /**
-   * The pictures reach every edge that a page can show, so a page of another size only looks at another part of them.
-   * `shift` is how far the canvas has moved on the screen. The picture stays where it was, and then moves to its new place.
-   */
   function resize([dx, dy] = [0, 0]) {
     const was = box;
     box = host.getBoundingClientRect();
@@ -298,7 +252,6 @@ async function makeValley({ canvas, stage, card, stitches: preparing, pictures: 
       if (!page) c.x = c.goal;
     }
     page = { width, height, pixels };
-    // A phone gets room for the whole screen at once. The picture then lies in the upper left part of the canvas.
     room.width = Math.ceil(Math.max(room.width, width, handheld ? Math.min(screen.width, width * 1.5) : 0));
     room.height = Math.ceil(Math.max(room.height, height, handheld ? Math.min(screen.height, height * 1.5) : 0));
     if (sized !== [room.width, room.height, ratio].join()) {
@@ -319,46 +272,39 @@ async function makeValley({ canvas, stage, card, stitches: preparing, pictures: 
     if (drawing) draw(true);
   }
 
-  // Touch
   const clock = () => performance.now() / 1000;
   const pointer = { x: 0, y: 0, at: -9 };
   const played = { flap: -9 };
-  const meal = { from: -99, next: performance.now() / 1000 + 4, calm: 1, broken: false, at: mealAt(-1) }; // when it last began to graze, when it does again, how much of it shows, whether it was broken off, and where it takes the head
+  const meal = { from: -99, next: performance.now() / 1000 + 4, calm: 1, broken: false, at: mealAt(-1) };
   const swish = spring(6, 0.35);
   const locate = (e) => {
     box = host.getBoundingClientRect();
     pointer.x = ((e.clientX - box.left) / box.width) * 2 - 1;
     pointer.y = 1 - ((e.clientY - box.top) / box.height) * 2;
   };
-  /** The direction the pointer looks in, as shares of the distance. */
   const aim = () => {
     const { l, r, t, b } = edges();
     return [l + ((pointer.x + 1) / 2) * (r - l), b + ((pointer.y + 1) / 2) * (t - b)];
   };
-  /** Where the pointer meets the fields, or null above them. */
   const field = ([a, v]) => {
     const d = v < -0.05 ? (EYE_HEIGHT + eye.y - 0.15) / -v : 99;
     return d < 34 ? { x: eye.x + a * d, y: 0.15, z: -d, d } : null;
   };
   const look = { x: 0, y: 0, from: null, stay: false };
   const limit = (v) => Math.max(-1, Math.min(1, v));
-  // Joints that a press can turn, in degrees
   const limbs = Object.fromEntries(['head', 'ehead', 'tail', 'fl', 'fr', 'hl', 'hr'].map((name) => [name, spring(11, 0.2)]));
-  let limb = null; // the one that is held
-  // The head can be pulled far from the body. The neck grows between them, in mm.
+  let limb = null;
   const pulled = { x: spring(9, 0.2), z: spring(9, 0.2), look: spring(6, 0.5), out: false, taps: [], until: 0 };
-  const HARD = 85; // how far the head is pulled before the neck gives way, in mm
+  const HARD = 85;
   function popNeck() {
     pulled.out = true;
     pulled.x.v += 260;
     jelly.shake(stood.x, stood.z, 0.8);
   }
-  const shaken = { far: 0, way: 0 }; // the volcano: where the pointer last turned back, and which way it goes
+  const shaken = { far: 0, way: 0 };
   const quake = { at: -9 };
-  // Where the egret looks, in degrees from its place in the pictures
   const heading = Object.assign(spring(7, 0.62), { next: 4 });
   const flaps = () => { if (clock() - played.flap > 2.4) played.flap = clock(); };
-  /** What a press in this direction reaches: a thing, or else the ground. Neither of them in the sky. */
   function under([a, v]) {
     const grass = field([a, v]);
     const hit = stills.find(a, v, eye, animalsAt()) ?? touchSun([a, v]);
@@ -384,8 +330,6 @@ async function makeValley({ canvas, stage, card, stitches: preparing, pictures: 
     const name = hand.one?.name;
     if (name === 'sun' && rolling.from) rollSun(x, y);
     if (name === 'volcano') shakeVolcano(e.clientX);
-    // The body only leans a little when the neck gives way, and the sun when it is rolled.
-    // A light pull only turns the head. A hard one pops the neck out, and then the body barely leans.
     const far = Math.hypot(dx, dy) / scale;
     if (limb === 'head' && far > HARD && !pulled.out) popNeck();
     const share = limb === 'head' && pulled.out ? 0.25 : limb === 'head' ? 0.6 : name === 'sun' ? 0.3 : 1;
@@ -393,15 +337,12 @@ async function makeValley({ canvas, stage, card, stitches: preparing, pictures: 
     if (limb === 'head' && pulled.out) {
       const k = far > 1 ? (Math.tanh(far / REACH) * REACH) / far / scale : 0;
       [pulled.x.to, pulled.z.to] = [dx * k, dy * k];
-      // It looks where it is pulled: forwards, at the viewer, or back over its shoulder, and up or down.
       const [side, high] = [dx / scale, dy / scale];
-      // It looks all the way back when it is above the body or on its way over it. Pulled down, it looks ahead.
       const low = ease((high + 80) / 80);
       const most = 95 + 85 * Math.max(ease((high - 10) / 60), ease((-side - 30) / 70)) * low;
       pulled.look.to = -Math.min(most, 90 * (1 - Math.max(-1, Math.min(1, (side + 4) / 44)))) * ease((far - 8) / 40) * low;
       limbs.head.to = Math.max(-32, Math.min(32, high * 0.32)) * (0.4 + 0.6 * Math.abs(Math.cos((pulled.look.to * Math.PI) / 180)));
     }
-    // A held head, leg or tail also turns in its joint.
     if (limb && !(limb === 'head' && pulled.out)) limbs[limb].to = Math.max(-26, Math.min(26, (/^(head|ehead)$/.test(limb) ? y - hand.y : hand.x - x) * (limb === 'tail' ? -30 : 34)));
   });
   on(stage, 'pointerdown', (e) => {
@@ -410,11 +351,9 @@ async function makeValley({ canvas, stage, card, stitches: preparing, pictures: 
     const [a, v] = aim();
     const { hit, grass } = under([a, v]);
     if (!hit && !grass) {
-      // The sky is out of reach. A drag there looks around.
       look.from = [e.clientX, e.clientY, look.x, look.y];
       return;
     }
-    // On the ground, the spot under the pointer stays put while the view would move with the pointer.
     if (!hit) return jelly.press(null, grass, { x: 0, y: 1, z: 0 }, grass.d);
     const { one, distance } = hit;
     const name = hit.name === 'horns' ? 'head' : hit.name;
@@ -425,7 +364,6 @@ async function makeValley({ canvas, stage, card, stitches: preparing, pictures: 
       if (stills.balls.work(0.055)) goOff();
     }
     if (one.name === EGRET && clock() - played.flap > 2.4) heading.to += Math.random() < 0.5 ? 90 : -90;
-    // A poke in the side of the buffalo makes the egret jump too.
     if (one.name === EGRET || name === 'body') flaps();
     if (name in limbs) {
       limb = name;
@@ -434,7 +372,6 @@ async function makeValley({ canvas, stage, card, stitches: preparing, pictures: 
         const now = clock();
         pulled.taps = [...pulled.taps.filter((at) => now - at < 3), now];
         if (pulled.taps.length > 8) {
-          // Too many taps, and it shoots up by itself.
           popNeck();
           Object.assign(pulled, { taps: [], until: now + 0.9 });
           [pulled.x.to, pulled.z.to, pulled.z.v] = [48, 105, 700];
@@ -447,7 +384,6 @@ async function makeValley({ canvas, stage, card, stitches: preparing, pictures: 
       }
     }
   });
-  /** Makes the tongue and the eyelids, and their shaders, before they are needed. */
   function prepareVisit() {
     if (visit.face) return;
     visit.face = createLick({ materials, joint: joints.head.g, scene, scale, chart: tongueChart, part, lidChart: headChart, eyes, nose });
@@ -498,7 +434,6 @@ async function makeValley({ canvas, stage, card, stitches: preparing, pictures: 
   });
   for (const type of ['pointerup', 'pointercancel', 'blur']) on(window, type, letGo);
   on(document.documentElement, 'pointerleave', letGo);
-  /** Every turn of the pointer while the mountain is shaken works it up a little. A wide one counts for more. */
   function shakeVolcano(x) {
     const way = Math.sign(x - shaken.far);
     if (way === shaken.way || !shaken.way) {
@@ -515,19 +450,18 @@ async function makeValley({ canvas, stage, card, stitches: preparing, pictures: 
     jelly.shake(0, -46, 2.2);
   }
   const tilt = createTilt(stage, listening.signal);
-  const steady = { x: spring(9, 1), y: spring(9, 1) }; // follows the phone without shaking
+  const steady = { x: spring(9, 1), y: spring(9, 1) };
 
   const DRIFTING = 3;
   const born = clock();
   let before = born;
-  let worked = -99; // when the valley was started again
-  let made = new Set(); // the things that stand already
-  const spin = { angle: 0, speed: DRIFTING, way: 1, until: 0, follow: null }; // the sun: degrees, degrees a second, and which way it goes on turning: 1 is to the right
-  const rolling = { from: null, push: 0 }; // the sun under the pointer, and the push it has not taken up yet
-  const FASTEST = 110; // degrees a second
+  let worked = -99;
+  let made = new Set();
+  const spin = { angle: 0, speed: DRIFTING, way: 1, until: 0, follow: null };
+  const rolling = { from: null, push: 0 };
+  const FASTEST = 110;
 
-  /** Lowers the sharpness when frames are late, and gives up if that is not enough. */
-  let blurred = null; // how fast it was before the canvas lost sharpness, and whether that is over
+  let blurred = null;
   let watchSpeed = (dt) => {
     sample.frames++;
     sample.time += dt;
@@ -539,7 +473,6 @@ async function makeValley({ canvas, stage, card, stitches: preparing, pictures: 
       spare();
       sample.slow = 0;
     } else if (blurred && !blurred.done && rate < blurred.rate * 1.1) {
-      // Fewer pixels did not help, so the page gets its sharpness back.
       ratio = sharp;
       blurred.done = true;
       resize();
@@ -553,7 +486,6 @@ async function makeValley({ canvas, stage, card, stitches: preparing, pictures: 
     }
   };
 
-  /** `soon` is for a picture between two others, when the window has changed. The animals then keep the photograph they have. */
   function draw(soon) {
     if (!page) return;
     bodies = null;
@@ -581,8 +513,7 @@ async function makeValley({ canvas, stage, card, stitches: preparing, pictures: 
       const x = (turned ? steady.x.step(((steady.x.to = turned.x), dt)) : 0) + hand[0] + look.x + Math.sin(t * 0.35) * (tall ? 0.2 : 0.4) * drift;
       const y = (turned ? steady.y.step(((steady.y.to = turned.y), dt)) : 0) + hand[1] + look.y + Math.sin(t * 0.27) * (tall ? 0.125 : 0.25) * drift;
       const quick = turned || look.from ? 1 - Math.exp(-dt * 16) : follow;
-      // No side of the ground may show at the lower edge of the window, where the ground is nearest.
-      const below = Math.max(0, box.height + stands - window.scrollY - window.innerHeight); // pixels of the picture below the window
+      const below = Math.max(0, box.height + stands - window.scrollY - window.innerHeight);
       const low = Math.max(0.1, view.bottom - (below * 2 * view.side) / box.width);
       const sink = Math.max(0, Math.min(rise, EYE_HEIGHT - low * front));
       const nearest = Math.max(front, (EYE_HEIGHT + eye.y) / low);
@@ -598,8 +529,6 @@ async function makeValley({ canvas, stage, card, stitches: preparing, pictures: 
     jelly.step(dt);
     for (const name in limbs) limbs[name].step(dt);
     standOn();
-    // Buffalo: puts its nose in the tuft, tears off a mouthful, and lifts its head to chew
-    // It does not graze while its neck is out, and a meal that is broken off ends softly.
     const away = pulled.out || visit.on || Math.hypot(pulled.x.x, pulled.z.x) > 3 || Math.abs(pulled.look.x) > 3;
     meal.calm += ((away ? 0 : 1) - meal.calm) * (1 - Math.exp(-dt * 9));
     if (away) meal.next = Math.max(meal.next, now + 2.5);
@@ -613,19 +542,16 @@ async function makeValley({ canvas, stage, card, stitches: preparing, pictures: 
     turn('head', -10 + Math.sin(t * 0.8) * 2.2 + meal.at.nod + limbs.head.x);
     joints.head.g.quaternion.multiply(rolled.setFromAxisAngle(spotted.set(1, 0, 0), (meal.at.roll * Math.PI) / 180));
     joints.head.g.position.set(...joints.head.rest.o);
-    // The whole animal leans back when it tears.
     if (tear > 0.3) jelly.things.get(BUFFALO).x.v -= dt * 0.5 * tear;
     stretchNeck(dt);
     const grass = jelly.things.get('tuft');
     if (grass && age > MAKING) {
-      // Every bite takes some blades. They grow back out of the ground, one after the other.
       const bitten = eats && BITES.reduce((n, at) => n + ease((since - at) / 0.12), 0) / BITES.length;
       const grown = eats && since < GROWS ? 0 : dt / 4;
       stills.grass.value = Math.min(1, since < GROWS ? Math.min(1 - bitten, stills.grass.value + grown) : stills.grass.value + grown);
       if (tear > 0.5) grass.x.v -= 0.06;
     }
     turn('tail', Math.sin(t * 2.1) * 24 * (0.55 + 0.45 * Math.sin(t * 0.4)) + limbs.tail.x);
-    // Egret: flaps now and then, or when pressed. It stands on the buffalo, so it goes where that goes.
     const poked = now - played.flap;
     const flap = Math.max(pulse(poked, 0.35, 1.1, 0.6), pulse((t % 23) - 17, 0.35, 1, 0.6), flight ? 1 : 1 - ease((now - landed) / 0.7));
     const wing = flap * (96 + 44 * Math.sin(t * 13));
@@ -642,7 +568,6 @@ async function makeValley({ canvas, stage, card, stitches: preparing, pictures: 
     const looks = heading.step(dt) + 5 * Math.sin(t * 0.5);
     const [ex, ey, ez] = joints.egret.rest.o;
     const own = jelly.things.get(EGRET);
-    // It leans, twists and stretches about its feet, and its feet stay on the back.
     const tallest = 72 * scale;
     const [thin, stretched] = [1 / Math.sqrt(Math.max(0.3, 1 + own.long.x)), Math.max(0.001, 1 + own.long.x)];
     const { g: egg } = joints.egret;
@@ -682,8 +607,7 @@ async function makeValley({ canvas, stage, card, stitches: preparing, pictures: 
   const [planted, hip, straight, bow, twirl] = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3(), new THREE.Quaternion(), new THREE.Quaternion()];
   const home = buffalo.position.clone();
   const LEGS = ['fl', 'fr', 'hl', 'hr'];
-  const LEG = 31; // from its joint to the ground, in mm
-  /** Leans, turns and stretches the buffalo. Its feet stay where they are, and its legs reach for them. */
+  const LEG = 31;
   function standOn() {
     const { x: leanX, z: leanZ, twist, long } = jelly.things.get(BUFFALO);
     const [rx, ry, rz] = jelly.rideOf(stood.x, hoof, stood.z);
@@ -709,15 +633,13 @@ async function makeValley({ canvas, stage, card, stitches: preparing, pictures: 
     }
   }
   const spotted = new THREE.Vector3();
-  /** Where a ball about a place in a piece is in the view, as shares of the distance from the eye */
   const ballIn = (g, x, y, z, r) => {
     g.localToWorld(spotted.set(x, y, z));
     const d = -spotted.z;
     const [a, v] = [(spotted.x - eye.x) / d, (spotted.y - EYE_HEIGHT - eye.y) / d];
     return { l: a - (r * scale) / d, r: a + (r * scale) / d, b: v - (r * scale) / d, t: v + (r * scale) / d };
   };
-  /** Where the animals can be pressed. They move, so this is found anew, near parts first. */
-  let bodies = null; // found once for every picture
+  let bodies = null;
   const animalsAt = () => (bodies ??= [
     ...ballsAt(EGRET, [['ehead', 11, 0, 17, 15], ['egret', -2, 0, 28, 15], ['egret', 0, 0, 9, 9]]),
     ...ballsAt(BUFFALO, [
@@ -729,23 +651,17 @@ async function makeValley({ canvas, stage, card, stitches: preparing, pictures: 
     const one = jelly.things.get(who);
     return balls.map(([name, x, y, z, r]) => {
       const box = ballIn(joints[name].g, x, y, z, r);
-      // The search adds the place of the eye itself.
       const [dx, dy] = [eye.x / herdAway, eye.y / herdAway];
       return { l: box.l + dx, r: box.r + dx, t: box.t + dy, b: box.b + dy, d: herdAway - 0.3, one, name };
     });
   }
-  // The parts of the animals that move the most, in mm of their joint
   const FAR = [
     ['head', 39, 0, -8], ['head', 0, 41, 38], ['head', 0, -41, 38], ['head', -20, 0, 0], ['tail', -24, 0, -27], ['tail', 0, 0, -29],
     ['body', 24, 0, 66], ['body', -40, 0, 50], ['body', -34, 0, 12], ['fl', 0, 0, -30], ['fr', 0, 0, -30], ['hl', 0, 0, -30], ['hr', 0, 0, -30],
     ['egret', -16, 0, 25], ['egret', 12, 0, 38], ['ehead', 26, 0, 12], ['ehead', 0, 0, 33], ['wl', -14, 3, -10], ['wr', -14, -4, -9]
   ];
   const last = { at: new Float32Array((FAR.length + 5) * 2), as: '' };
-  const LEAST = 0.3; // pixels
-  /**
-   * Whether anything in the photograph of the animals has moved by `least` pixels since it was taken. Its card hangs in the
-   * valley, so it follows the eye by itself. Remembers the new places if so.
-   */
+  const LEAST = 0.3;
   function moved(dots, as, always, least) {
     let far = always || as !== last.as || dots !== last.dots;
     const now = [];
@@ -766,7 +682,6 @@ async function makeValley({ canvas, stage, card, stitches: preparing, pictures: 
     const [grazes, stands] = [up(BUFFALO), up(EGRET)];
     if (!grazes && !stands) return void stills.live.rest();
     const chews = mouthful.meshes.filter((blade) => blade.scale.x > 0.01);
-    // A slow device gets fewer pictures of an animal at rest, before the page loses any sharpness.
     const busy = visit.on || limb || pulled.until || Math.hypot(pulled.x.v, pulled.z.v, meal.at.x, meal.at.z) > 0.5 || clock() - worked < FLIGHT.from + FLIGHT.long + 1;
     const dots = page.pixels * sharp;
     if (!moved(dots, [grazes, stands, chews.length].join(), visit.on || chews.length, halved && !busy ? 1.2 : LEAST)) return;
@@ -781,9 +696,7 @@ async function makeValley({ canvas, stage, card, stitches: preparing, pictures: 
     }
     const side = (pick, k, most) => pick(most, (pick === Math.max ? Math.min : Math.max)(...seen.map((s) => s[k])));
     const around = { l: side(Math.max, 'l', all.l - 0.01), r: side(Math.min, 'r', all.r + 0.01), b: side(Math.max, 'b', all.b - 0.01), t: side(Math.min, 't', all.t + 0.01) };
-    // The tongue and the face reach every side of the window. Before that, only the place around the animals is pictured.
     const licks = visit.on && visit.open && visit.face.at(clock() - visit.from).tongue > 0;
-    // Its shadows are found again when it moves a lot. At rest it only breathes, so every tenth picture is enough.
     if (busy || ++shaded > 9) {
       shaded = 0;
       sun.shadow.needsUpdate = true;
@@ -795,26 +708,22 @@ async function makeValley({ canvas, stage, card, stitches: preparing, pictures: 
     });
   }
 
-  /** Lets things come up out of the ground when their turn comes, far ones first. The animals are last. */
-  let shaded = 99; // pictures since the shadows were found
+  let shaded = 99;
   let halved = false;
-  /** Draws the animals with less work: photographs as sharp as the page, half the hairs, and fewer pictures at rest. */
   function spare() {
     halved = true;
     stills.live.sharpen(1);
     herd.thin(0.5);
   }
-  let flight = null; // where the egret is on its way to the back of the buffalo, in mm from its place there
+  let flight = null;
   let landed = -9;
-  let hops = -9; // when the egret last hopped round
+  let hops = -9;
   const ends = [0, 1, 2, 3].map(() => new THREE.Vector3());
   const [there, facing, tilted, inBody] = [new THREE.Vector3(), new THREE.Quaternion(), new THREE.Quaternion(), new THREE.Matrix4()];
-  /** The part of the picture that the canvas shows: its middle, as shares of the distance from the eye, and half its height and width */
   function windowPart() {
     const all = edges();
     return { x: (all.l + all.r) / 2, y: (all.t + all.b) / 2, wide: (all.r - all.l) / 2, high: (all.t - all.b) / 2 };
   }
-  /** Takes the head from its long neck to the window, step by step as the story goes. */
   function comeCloser() {
     const t = clock() - visit.from;
     const { g } = joints.head;
@@ -831,7 +740,6 @@ async function makeValley({ canvas, stage, card, stitches: preparing, pictures: 
     if (t > LICK.leaves && pulled.until === Infinity) pulled.until = clock() + 0.75;
     const now = visit.face.at(t);
     const shown = windowPart();
-    // So close that the face fills the window
     const nearest = 0.34 + 0.585 / (1.21 * shown.wide ** 0.6 * shown.high ** 0.4);
     body.updateWorldMatrix(true, false);
     inBody.copy(body.matrixWorld).invert();
@@ -842,7 +750,6 @@ async function makeValley({ canvas, stage, card, stitches: preparing, pictures: 
     const [a, v] = [(there.x - eye.x) / d0, (there.y - EYE_HEIGHT - eye.y) / d0].map((k, i) => k + ([shown.x, shown.y + shown.high * (0.2 + 0.16 * lick)][i] - k) * now.near);
     there.set(eye.x + a * d, EYE_HEIGHT + eye.y + v * d, -d).applyMatrix4(inBody);
     g.position.copy(there);
-    // It turns to the eye of the viewer.
     spotted.set(eye.x, EYE_HEIGHT + eye.y, 0).applyMatrix4(inBody).sub(there);
     const flat = Math.hypot(spotted.x, spotted.y);
     facing.setFromAxisAngle(UP, Math.atan2(spotted.y, spotted.x)).multiply(tilted.setFromAxisAngle(joints.head.axis, Math.atan2(spotted.z, flat)));
@@ -863,7 +770,6 @@ async function makeValley({ canvas, stage, card, stitches: preparing, pictures: 
     }
     if (t > LICK.ends) endVisit();
   }
-  /** The saliva lies on the window, as large as it was at the first lick. */
   function coverGlass() {
     const slobber = stills.slobber();
     if (!slobber.mesh.visible) {
@@ -875,7 +781,6 @@ async function makeValley({ canvas, stage, card, stitches: preparing, pictures: 
     const [w, h] = [glass.wide * glass.zoom.x, glass.high * glass.zoom.x];
     slobber.over({ middle: [(glass.x.x + w / 2) / box.width, (glass.y.x + h / 2) / box.height], half: h / 2 / box.height, aspect: glass.wide / glass.high, canvas: box.width / box.height, used: [box.width / room.width, box.height / room.height] });
   }
-  /** It stays long after the buffalo has gone home, and sticks to the pointer. */
   function creep(dt) {
     if (!visit.face) return;
     const slobber = stills.slobber();
@@ -883,17 +788,12 @@ async function makeValley({ canvas, stage, card, stitches: preparing, pictures: 
     coverGlass();
     slobber.step(dt, !visit.on);
   }
-  /** Moves the head to where it is pulled, and lays the neck between it and the body. */
   function stretchNeck(dt) {
     if (pulled.until && clock() > pulled.until) relax();
     const grip = pulled.until ? 0.25 : limb === 'head' ? 0.5 : 0.62;
-    // It bends like an iron rod: never tighter than a round loop. So a head that is pulled back rises over the body.
-    // A head that is pulled down stays in front of the legs.
-    // It comes home slower than it goes out, so the eye can follow it.
     const pace = pulled.out || visit.on ? dt : dt * 0.6;
     const [across, down] = [pulled.x.step(pace, grip), pulled.z.step(pace, grip)];
     const turnsBack = across < 0 ? -7 * Math.tanh(-across / 7) + (across + 7 * Math.tanh(-across / 7)) * ease((down + 80) / 80) : across;
-    // On its way down it goes forwards round the chest first, as when it grazes.
     const dips = ease((-down - 4) / 56);
     const x = turnsBack + 46 * dips * ease((70 - turnsBack) / 70) + meal.at.x;
     const back = ease(-x / 60);
@@ -906,15 +806,12 @@ async function makeValley({ canvas, stage, card, stitches: preparing, pictures: 
     lookRound(look);
     g.position.x += x;
     g.position.z += z;
-    // Over the back it passes in front of the egret.
     g.position.y -= 46 * back + 8 * Math.sin((Math.abs(look) * Math.PI) / 180);
     if (visit.on) comeCloser(dt);
     const [from, out, into, to] = ends;
     from.set(SHOULDER.x, 0, SHOULDER.z);
     to.set(3, 0, -2).applyQuaternion(g.quaternion).add(g.position);
-    // It bends like a hose: it leaves the body forwards and comes into the head from behind and below.
     const long = from.distanceTo(to);
-    // A long neck comes forwards out of the chest before it turns up, so its rows do not fold.
     const swan = ease((long - 50) / 60) * (1 - back);
     out.subVectors(to, from).normalize().multiplyScalar(0.55 - 0.4 * swan);
     out.x += 0.7 + 0.6 * back + 0.5 * dips + 0.3 * swan;
@@ -950,7 +847,6 @@ async function makeValley({ canvas, stage, card, stitches: preparing, pictures: 
       jelly.things.get(BUFFALO).long.v -= 0.45;
     }
   }
-  /** It comes over the left edge of the picture, glides down in a curve, and stands up on its wings before it lands. */
   function flyIn(way) {
     const start = Math.min(-150, ((view.mid - view.side - eye.x / herdAway) * herdAway - perch.x) / scale - 50);
     const s = 1 - (1 - way) ** 1.7;
@@ -967,9 +863,8 @@ async function makeValley({ canvas, stage, card, stitches: preparing, pictures: 
     jelly.bury();
   }
 
-  // The sun turns by itself all day. When the loading screen goes, it is at the same angle as the sun there.
   const face = await until(sunny);
-  const SUN = nets.sun.radius * 2.66; // its width with all its rays
+  const SUN = nets.sun.radius * 2.66;
   const sunThing = jelly.thing('sun', { foot: [disc.x, disc.y - SUN / 2, disc.z], tall: SUN, stiff: 1.6, speed: 4 });
   const sunTurn = uniform(0);
   const spinning = new THREE.Mesh(new THREE.PlaneGeometry(1, 1, 20, 20), (() => {
@@ -993,7 +888,6 @@ async function makeValley({ canvas, stage, card, stitches: preparing, pictures: 
   stills.cards.add(spinning);
   function turnSun(now, dt) {
     const goal = now < spin.until ? spin.speed : DRIFTING * spin.way;
-    // It is heavy. A drag pushes it a little faster each time, and it takes a long while to run down again.
     const push = rolling.push * (1 - Math.exp(-dt * 3));
     rolling.push -= push;
     spin.speed = Math.max(-FASTEST, Math.min(FASTEST, spin.speed + push));
@@ -1003,7 +897,6 @@ async function makeValley({ canvas, stage, card, stitches: preparing, pictures: 
     sunTurn.value = (spin.angle * Math.PI) / 180;
     spin.follow?.(spin.angle);
   }
-  /** A drag pushes the rim of the sun, like a heavy wheel: to the right turns it clockwise. */
   function rollSun(x, y) {
     const [fromX, fromY] = rolling.from;
     const size = SUN * 0.3;
@@ -1025,7 +918,6 @@ async function makeValley({ canvas, stage, card, stitches: preparing, pictures: 
   function stop() {
     renderer.setAnimationLoop(null);
   }
-  // The page gets ready in small steps, so nothing on the loading screen stops: one picture at a time, and the shaders away from the page.
   await until(breathe());
   resize();
   for (const map of stills.maps) {
@@ -1060,7 +952,6 @@ async function makeValley({ canvas, stage, card, stitches: preparing, pictures: 
       renderer, stop, start, stills, jelly, eye, joints,
       visit, startVisit, prepareVisit, meal, spin, heading, pulled, played, clouds, hold(on) { held = on; },
       heightAt: heightOf, isWater, view, neck: () => ({ shown: Math.hypot(pulled.x.x, pulled.z.x) > 3 || Math.abs(pulled.look.x) > 3, eats: Math.hypot(meal.at.x, meal.at.z) > 0.05, tightest: neck.tightest(), roll: neck.roll(), ...neck.size() }),
-      /** The part of a thing at a place in the window, such as the head of the buffalo */
       piece(clientX, clientY) {
         const was = { ...pointer };
         locate({ clientX, clientY });
@@ -1068,7 +959,6 @@ async function makeValley({ canvas, stage, card, stitches: preparing, pictures: 
         Object.assign(pointer, was);
         return hit?.name;
       },
-      /** The name of the thing at a place in the window, 'ground', or 'sky' */
       at(clientX, clientY) {
         const was = { ...pointer };
         locate({ clientX, clientY });
@@ -1078,7 +968,6 @@ async function makeValley({ canvas, stage, card, stitches: preparing, pictures: 
       },
       eating: () => clock() - meal.from < 0.4, arriving: () => clock() - worked < FLIGHT.from + FLIGHT.long + 1, lies: () => ({ zoom: Math.exp(lie.zoom.x), x: lie.x.x, y: lie.y.x, moving, glass: [glass.x.x, glass.y.x, glass.wide * glass.zoom.x, glass.high * glass.zoom.x] }), api: () => api, clock,
       sharpness(r) { ratio = r; watchSpeed = () => {}; resize(); },
-      /** Milliseconds for one frame, with the graphics card emptied before and after. */
       async cost(n = 40) {
         stop();
         const done = () => renderer.backend.device.queue.onSubmittedWorkDone();
@@ -1097,10 +986,6 @@ async function makeValley({ canvas, stage, card, stitches: preparing, pictures: 
     start,
     stop,
     resize,
-    /**
-     * Makes the valley, stitch by stitch, behind the sun of the loading screen. Call it when `angle` degrees is where
-     * that sun is now, turning `speed` degrees a second. The canvas then shows just what the loading screen shows.
-     */
     arrive({ angle, speed, top, whole, follow }) {
       const { page: paper } = stills;
       coming = true;
@@ -1111,11 +996,9 @@ async function makeValley({ canvas, stage, card, stitches: preparing, pictures: 
       Object.assign(spin, { angle, speed, way: 1, until: clock() + 0.6, follow });
       start();
     },
-    /** Lets a drag on the sky turn the view and stay there. */
     explore(on) {
       look.stay = on;
     },
-    /** Resolves when the graphics card has caught up and frames come on time, or as fast as this device can draw them. */
     async settled() {
       let [last, good, best] = [performance.now(), 0, Infinity];
       for (let i = 0; i < 40 && good < 4; i++) {
@@ -1127,10 +1010,8 @@ async function makeValley({ canvas, stage, card, stitches: preparing, pictures: 
         last = now;
       }
     },
-    /** Keeps the view still and straight ahead. */
     hold(on) {
       held = on;
-      // The sun gives a small jump once the sun of the loading screen is gone.
       if (!on && spin.follow) sunThing.long.v = 0.7;
       if (!on) spin.follow = null;
       if (!on && coming) {
@@ -1138,7 +1019,6 @@ async function makeValley({ canvas, stage, card, stitches: preparing, pictures: 
         resize();
       }
     },
-    /** Takes everything away and crochets it again, stitch by stitch. */
     remake() { begin(); }
   };
   return api;

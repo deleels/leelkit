@@ -4,7 +4,6 @@ const { cos, sin, PI, abs } = Math;
 const TURN = PI * 2;
 const dyed = (low, high, at) => (far) => (far < at ? low : high);
 
-/** Petals worked around a ring that faces the viewer */
 function ring(any, { count, from, cup = 0, lean = 0, turn = 0, sway = 0.07, vary = 0.07, deep = 0, ...shape }) {
   return Array.from({ length: count }, (_, i) => {
     const own = petal({ ...shape, long: shape.long * any(1 - vary, 1 + vary), wide: shape.wide * any(1 - vary, 1 + vary) });
@@ -31,7 +30,6 @@ function plant({ high, path, head, tilt = [-0.25, 0, 0], leaves = [], thick = 1.
   ];
 }
 
-/** A leaf sewn to the stem at a share of its height */
 function leaf(line, { at, side, long, wide, up = 0.75, bow = 5, yarn = 'green', turn = 0.35, sharp = 0.95 }) {
   const flat = petal({ long, wide, thick: 1.5, full: 0.4, sharp, yarn: () => yarn });
   const curved = bent(flat, (p) => {
