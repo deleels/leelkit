@@ -242,6 +242,8 @@ self.addEventListener('activate', (event) => {
   );
 });
 
+const isStatic = (pathname) => CACHEABLE_PREFIXES.some((p) => pathname.startsWith(p)) || CACHEABLE_FILES.includes(pathname);
+
 async function cacheAll(port) {
   const cache = await caches.open(CACHE_NAME);
   let done = 0;
@@ -267,6 +269,16 @@ async function cacheAll(port) {
   if (port) port.postMessage({ type: 'complete', done, failed, total: FULL_URLS.length });
 }
 
+async function cacheVisited(urls) {
+  const cache = await caches.open(CACHE_NAME);
+  await Promise.all(urls.map(async (url) => {
+    const { origin, pathname } = new URL(url);
+    if (origin !== self.location.origin || !isStatic(pathname) || (await cache.match(url, { ignoreVary: true }))) return;
+    const res = await fetch(url);
+    if (res.ok) await cache.put(url, res);
+  }));
+}
+
 async function cacheStatus(port) {
   const cache = await caches.open(CACHE_NAME);
   const keys = await cache.keys();
@@ -280,6 +292,7 @@ self.addEventListener('message', (event) => {
   const port = event.ports && event.ports[0];
   if (!data || typeof data.type !== 'string') return;
   if (data.type === 'cache-all') event.waitUntil(cacheAll(port));
+  if (data.type === 'cache-visited') event.waitUntil(cacheVisited(data.urls));
   if (data.type === 'cache-status' && port) event.waitUntil(cacheStatus(port));
 });
 
@@ -289,10 +302,7 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
-  const isStatic =
-    CACHEABLE_PREFIXES.some((p) => url.pathname.startsWith(p)) || CACHEABLE_FILES.includes(url.pathname);
-
-  if (isStatic) {
+  if (isStatic(url.pathname)) {
     // Hashed or versioned files: serve from cache, fetch and store on a miss.
     // ignoreVary: a host that sends "Vary: Origin" would otherwise miss module scripts,
     // which the browser requests in CORS mode with an Origin header.
