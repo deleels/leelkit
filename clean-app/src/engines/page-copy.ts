@@ -1,0 +1,180 @@
+import {
+  PDFArray, PDFDict, PDFName, PDFObjectCopier, PDFRawStream, PDFRef, PDFStream, PDFString, PDFHexString, decodePDFRawStream, type PDFContext, type PDFDocument, type PDFObject, type PDFPage
+} from 'pdf-lib';
+
+const name = (text: string) => PDFName.of(text);
+const PAGE_EXTRAS = ['PieceInfo', 'Thumb', 'B', 'AF', 'AA', 'Metadata'];
+const NOTE_LINKS = ['Parent', 'P', 'Popup', 'IRT', 'Dest', 'AA', 'PA', 'Kids'];
+const FIELD_PARTS = ['FT', 'Ff', 'V', 'DV', 'DA', 'Q', 'Opt', 'MaxLen'];
+const NAMED_PARTS = ['XObject', 'Pattern', 'ExtGState', 'Font', 'Shading', 'ColorSpace', 'Properties'];
+const HIDDEN_LAYER = name('LeelKitHidden');
+
+function dictOf(object: PDFObject | undefined): PDFDict | undefined {
+  if (object instanceof PDFDict) return object;
+  return object instanceof PDFStream ? object.dict : undefined;
+}
+
+const listOf = (object: PDFObject | undefined) => (object instanceof PDFArray ? object.asArray() : []);
+
+function namesIn(streams: PDFObject[]): Set<PDFName> | null {
+  const text: string[] = [];
+  for (const stream of streams) {
+    if (!(stream instanceof PDFRawStream)) return null;
+    try {
+      text.push(new TextDecoder('latin1').decode(decodePDFRawStream(stream).decode()));
+    } catch {
+      return null;
+    }
+  }
+  return new Set([...text.join('\n').matchAll(/\/([^\s/<>[\](){}%]+)/g)].map(([, found]) => name(found)));
+}
+
+function innerStreams(context: PDFContext, value: PDFDict | undefined): PDFObject[] {
+  if (value?.lookup(name('Subtype')) !== name('Type3') || value.lookup(name('Resources'))) return [];
+  return (dictOf(value.lookup(name('CharProcs')))?.values() ?? []).map((entry) => context.lookup(entry)!);
+}
+
+function onlyUsed(context: PDFContext, streams: PDFObject[], resources: PDFDict, visited: Set<PDFObject>): PDFDict {
+  const names = namesIn(streams);
+  if (!names) return resources;
+  const waiting = [...names];
+  const result = context.obj({});
+  for (const [key, value] of resources.entries()) result.set(key, value);
+  const parts = NAMED_PARTS.flatMap((part) => {
+    const from = dictOf(resources.lookup(name(part)));
+    if (!from) return [];
+    const kept = context.obj({});
+    result.set(name(part), kept);
+    return [{ from, kept }];
+  });
+  for (let key = waiting.pop(); key; key = waiting.pop()) {
+    for (const { from, kept } of parts) {
+      const value = from.get(key);
+      if (!value || kept.has(key)) continue;
+      kept.set(key, value);
+      const used = context.lookup(value);
+      const inside = innerStreams(context, dictOf(used));
+      if (used instanceof PDFStream && used.dict.lookup(name('Subtype')) === name('Form')) {
+        if (used.dict.lookup(name('Resources'))) trimDrawing(context, used, visited);
+        else inside.push(used);
+      }
+      const more = namesIn(inside);
+      if (!more) return resources;
+      waiting.push(...more);
+    }
+  }
+  return result;
+}
+
+function trimDrawing(context: PDFContext, drawing: PDFStream, visited: Set<PDFObject>): void {
+  if (visited.has(drawing)) return;
+  visited.add(drawing);
+  const resources = dictOf(drawing.dict.lookup(name('Resources')));
+  if (resources) drawing.dict.set(name('Resources'), onlyUsed(context, [drawing], resources, visited));
+}
+
+function trimPage({ node }: PDFPage): void {
+  const { context } = node;
+  const visited = new Set<PDFObject>();
+  const contents = node.Contents();
+  const streams = (contents instanceof PDFArray ? contents.asArray().map((entry) => context.lookup(entry)) : [contents]).filter((stream): stream is PDFStream => stream instanceof PDFStream);
+  const resources = node.Resources();
+  if (resources) node.set(name('Resources'), onlyUsed(context, streams, resources, visited));
+  for (const entry of node.Annots()?.asArray() ?? []) {
+    const looks = dictOf(dictOf(context.lookup(entry))?.lookup(name('AP')))?.values() ?? [];
+    for (const look of looks.map((ref) => context.lookup(ref))) {
+      const drawings = look instanceof PDFStream ? [look] : (dictOf(look)?.values() ?? []).map((ref) => context.lookup(ref));
+      for (const drawing of drawings) if (drawing instanceof PDFStream) trimDrawing(context, drawing, visited);
+    }
+  }
+}
+
+function standAlone(field: PDFDict): void {
+  const names: string[] = [];
+  let level: PDFDict | undefined = field;
+  for (let steps = 0; level && steps < 50; steps++) {
+    const part = level.lookup(name('T'));
+    if (part instanceof PDFString || part instanceof PDFHexString) names.unshift(part.decodeText());
+    for (const key of FIELD_PARTS) {
+      const value = level.get(name(key));
+      if (value && !field.has(name(key))) field.set(name(key), value);
+    }
+    level = dictOf(level.lookup(name('Parent')));
+  }
+  if (names.length > 0) field.set(name('T'), PDFHexString.fromText(names.join('_')));
+}
+
+function cutTies(page: PDFPage): void {
+  const { node } = page;
+  const { context } = node;
+  for (const extra of PAGE_EXTRAS) node.delete(name(extra));
+  trimPage(page);
+  for (const entry of node.Annots()?.asArray() ?? []) {
+    const note = dictOf(context.lookup(entry));
+    if (!note) continue;
+    if (note.lookup(name('Subtype')) === name('Widget')) standAlone(note);
+    for (const link of NOTE_LINKS) note.delete(name(link));
+    const action = dictOf(note.lookup(name('A')));
+    if (action && action.lookup(name('S')) !== name('URI')) note.delete(name('A'));
+    action?.delete(name('Next'));
+  }
+}
+
+export function markHiddenLayers(source: PDFDocument): void {
+  const layers = dictOf(source.catalog.lookup(name('OCProperties')));
+  const settings = dictOf(layers?.lookup(name('D')));
+  if (!layers || !settings) return;
+  const shown = new Set(listOf(settings.lookup(name('ON'))));
+  const hidden = settings.lookup(name('BaseState')) === name('OFF')
+    ? listOf(layers.lookup(name('OCGs'))).filter((layer) => !shown.has(layer))
+    : listOf(settings.lookup(name('OFF')));
+  for (const layer of hidden) dictOf(source.context.lookup(layer))?.set(HIDDEN_LAYER, source.context.obj(true));
+}
+
+export function keepLayersAndFields(out: PDFDocument, source: PDFDocument): void {
+  const { context } = out;
+  const layers = context.enumerateIndirectObjects().filter(([, object]) => object instanceof PDFDict && object.get(name('Type')) === name('OCG'));
+  if (layers.length > 0) {
+    const hidden = layers.filter(([, layer]) => (layer as PDFDict).delete(HIDDEN_LAYER)).map(([ref]) => ref);
+    out.catalog.set(name('OCProperties'), context.obj({ OCGs: layers.map(([ref]) => ref), D: { Order: layers.map(([ref]) => ref), OFF: hidden } }));
+  }
+  const fields = out.getPages().flatMap(({ node }) => node.Annots()?.asArray() ?? []).filter((entry) => dictOf(context.lookup(entry))?.lookup(name('Subtype')) === name('Widget'));
+  if (fields.length === 0) return;
+  const form = context.obj({ Fields: fields });
+  const original = dictOf(source.catalog.lookup(name('AcroForm')));
+  const fonts = dictOf(dictOf(original?.lookup(name('DR')))?.lookup(name('Font')));
+  if (fonts) form.set(name('DR'), context.obj({ Font: PDFObjectCopier.for(source.context, context).copy(fonts) }));
+  const look = original?.lookup(name('DA'));
+  if (look instanceof PDFString || look instanceof PDFHexString) form.set(name('DA'), look.clone());
+  out.catalog.set(name('AcroForm'), context.register(form));
+}
+
+export async function copyPageAlone(out: PDFDocument, source: PDFDocument, index: number): Promise<PDFPage> {
+  cutTies(source.getPage(index));
+  const [copied] = await out.copyPages(source, [index]);
+  return out.addPage(copied);
+}
+
+export async function removeStrayObjects(doc: PDFDocument): Promise<void> {
+  await doc.flush();
+  const { context } = doc;
+  const pages = new Set(doc.getPages().map(({ ref }) => ref));
+  for (const [ref, object] of context.enumerateIndirectObjects()) {
+    if (object instanceof PDFDict && object.get(name('Type')) === name('Page') && !pages.has(ref)) context.delete(ref);
+  }
+  const used = new Set<PDFRef>();
+  const waiting: Array<PDFObject | undefined> = Object.values(context.trailerInfo);
+  while (waiting.length > 0) {
+    const object = waiting.pop();
+    if (object instanceof PDFRef) {
+      if (used.has(object)) continue;
+      used.add(object);
+      waiting.push(context.lookup(object));
+    } else if (object instanceof PDFArray) {
+      waiting.push(...object.asArray());
+    } else {
+      waiting.push(...(dictOf(object)?.values() ?? []));
+    }
+  }
+  for (const [ref] of context.enumerateIndirectObjects()) if (!used.has(ref)) context.delete(ref);
+}
