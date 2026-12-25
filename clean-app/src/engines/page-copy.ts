@@ -18,7 +18,7 @@ function dictOf(object: PDFObject | undefined): PDFDict | undefined {
 
 const listOf = (object: PDFObject | undefined) => (object instanceof PDFArray ? object.asArray() : []);
 
-function contentOf(stream: PDFRawStream): Uint8Array | null {
+export function contentOf(stream: PDFRawStream): Uint8Array | null {
   const content = decodePDFRawStream(stream).decode();
   const [filter, settings] = ['Filter', 'DecodeParms'].map((key) => stream.dict.lookup(name(key)));
   const inList = settings instanceof PDFArray;

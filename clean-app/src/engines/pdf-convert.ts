@@ -3,6 +3,7 @@ import { zipSync, zlibSync } from 'fflate';
 import { PDFDocument, StandardFonts, concatTransformationMatrix, popGraphicsState, pushGraphicsState, rgb } from 'pdf-lib';
 import * as pdfjsLib from 'pdfjs-dist';
 import { resolveAssetUrl } from '../utils/assets';
+import { stripJpegMetadata } from './photo-details';
 import { makePngChunk } from './png-chunk';
 import { jpegOrientation, uprightMatrix, type Orientation } from './photo-orientation';
 
@@ -818,7 +819,7 @@ export async function convertImagesToPdf(
     let orientation: Orientation = 1;
     if (isJpgMagic(img.bytes) || /jpe?g/i.test(img.mime)) {
       try {
-        embedded = await pdfDoc.embedJpg(img.bytes);
+        embedded = await pdfDoc.embedJpg(stripJpegMetadata(img.bytes).cleaned);
         orientation = jpegOrientation(img.bytes);
       } catch {
         const pngFallback = await transcodeImageToPngBytes(img.bytes, img.mime);
