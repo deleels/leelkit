@@ -18,15 +18,14 @@ import {
   createSampleEncryptedPdf,
   createSamplePdf,
   formatBytes,
-  inspectPdfMetadata,
   inspectPdfVersion,
   PdfPasswordError,
   protectPdf,
-  removePdfMetadata,
   restrictPdf,
   unlockPdf,
   type PageRasterizer
 } from '../../src/engines/pdf-inspect-crypto';
+import { inspectPdfMetadata, removePdfMetadata } from '../../src/engines/pdf-metadata';
 import { createSolidSamplePngBytes } from '../../src/engines/pdf-convert';
 
 const EXPECTED_SLUGS = [

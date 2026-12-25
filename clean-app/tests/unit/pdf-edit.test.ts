@@ -21,7 +21,8 @@ import {
   type PageRasterizer
 } from '../../src/engines/pdf-editor-studio';
 import { createSolidSamplePngBytes } from '../../src/engines/pdf-convert';
-import { extractPdfPagesText, inspectPdfMetadata } from '../../src/engines/pdf-inspect-crypto';
+import { extractPdfPagesText } from '../../src/engines/pdf-inspect-crypto';
+import { inspectPdfMetadata } from '../../src/engines/pdf-metadata';
 
 const EXPECTED_SLUGS = [
   'pdf-add-date',

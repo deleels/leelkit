@@ -3,7 +3,7 @@ import { PDFDocument, PDFName } from 'pdf-lib';
 import { beforeAll, expect, it } from 'vitest';
 import { stripJpegMetadata, stripPngMetadata } from '../../src/engines/photo-details';
 import { convertImagesToPdf } from '../../src/engines/pdf-convert';
-import { removePdfMetadata } from '../../src/engines/pdf-inspect-crypto';
+import { removePdfMetadata } from '../../src/engines/pdf-metadata';
 import { makePngChunk } from '../../src/engines/png-chunk';
 import { drawPdf, worstDifference } from '../features/pixels';
 import { PLACE, exif, photo, upright } from '../features/photos';
