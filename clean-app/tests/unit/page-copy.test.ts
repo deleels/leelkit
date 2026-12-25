@@ -169,3 +169,24 @@ it('keeps the answers of two merged forms apart', async () => {
   expect(saved.getForm().getFields().map((field) => field.getName())).toEqual(['person.name', 'agreed', 'person_2.name', 'agreed_2']);
   expect(hiddenLayers(saved)).toEqual(['Draft', 'Draft']);
 });
+
+it('keeps pictures and fonts whose names have letters of any language', async () => {
+  const names = ['Überschrift', 'Шрифт', '字体', 'voilà', 'plain'].map((text) => Buffer.from(text).toString('latin1'));
+  const doc = await PDFDocument.create();
+  const { context } = doc;
+  const font = await doc.embedFont(StandardFonts.Helvetica);
+  for (const page of [doc.addPage([300, 300]), doc.addPage([300, 300])]) {
+    page.node.set(PDFName.of('Contents'), context.register(context.stream(Buffer.from(names.map((text) => `/${text} Do BT /${text} 12 Tf ET`).join('\n'), 'latin1'))));
+    page.node.set(PDFName.of('Resources'), context.obj({
+      XObject: Object.fromEntries(names.map((text) => [text, drawing(context, font.ref, 'Shown')])), Font: Object.fromEntries(names.map((text) => [text, font.ref]))
+    }));
+  }
+  const source = await doc.save();
+  const saved = [await deletePdfPages(source, [0]), await extractPdfPages(source, [1]), await mergePdfs([{ bytes: source }]), await bakePdfAnnotations(source, []), await redactFirstPage(source)];
+  for (const bytes of saved) {
+    const page = (await PDFDocument.load(bytes)).getPages().at(-1)!;
+    for (const part of ['XObject', 'Font']) {
+      expect(page.node.Resources()!.lookup(PDFName.of(part), PDFDict).keys().map(String).sort()).toEqual(names.map((text) => String(PDFName.of(text))).sort());
+    }
+  }
+});

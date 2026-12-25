@@ -21,12 +21,14 @@ function namesIn(streams: PDFObject[]): Set<PDFName> | null {
   for (const stream of streams) {
     if (!(stream instanceof PDFRawStream)) return null;
     try {
-      text.push(new TextDecoder('latin1').decode(decodePDFRawStream(stream).decode()));
+      text.push('\n');
+      const bytes = decodePDFRawStream(stream).decode();
+      for (let at = 0; at < bytes.length; at += 8192) text.push(String.fromCharCode(...bytes.subarray(at, at + 8192)));
     } catch {
       return null;
     }
   }
-  return new Set([...text.join('\n').matchAll(/\/([^\s/<>[\](){}%]+)/g)].map(([, found]) => name(found)));
+  return new Set([...text.join('').replaceAll('\0', ' ').matchAll(/\/([^\t\n\f\r /<>[\](){}%]+)/g)].map(([, found]) => name(found)));
 }
 
 function innerStreams(context: PDFContext, value: PDFDict | undefined): PDFObject[] {
