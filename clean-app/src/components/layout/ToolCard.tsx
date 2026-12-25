@@ -8,11 +8,9 @@ import { ToolIcon } from './Icons';
 export interface ToolCardProps {
   tool: ToolDefinition;
   onNavigate: (canonicalPath: string) => void;
-  /** Leaves out the description. It stays as a tooltip. */
   brief?: boolean;
 }
 
-/** One line in a list of tools. The whole line opens the tool. */
 export function ToolCard({ tool, onNavigate, brief = false }: ToolCardProps) {
   const { t, toolMeta } = useT();
   const starred = useFavorites().includes(tool.slug);

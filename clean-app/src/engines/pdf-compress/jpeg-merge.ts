@@ -7,9 +7,9 @@
 interface Segment { marker: number; data: Uint8Array }
 
 interface Parsed {
-  head: Segment[]; // before the frame header
+  head: Segment[];
   sof: Segment;
-  tail: Segment[]; // after the frame header, scans with their entropy-coded data
+  tail: Segment[];
 }
 
 function parse(jpeg: Uint8Array): Parsed | null {
@@ -25,7 +25,6 @@ function parse(jpeg: Uint8Array): Parsed | null {
     const len = (jpeg[i + 2] << 8) | jpeg[i + 3];
     let end = i + 2 + len;
     if (marker === 0xda) {
-      // Entropy-coded data runs to the next marker that is not a stuffed 0xFF00 or RSTn.
       while (end < jpeg.length) {
         if (jpeg[end] === 0xff && jpeg[end + 1] !== 0 && !(jpeg[end + 1] >= 0xd0 && jpeg[end + 1] <= 0xd7)) break;
         end++;
@@ -59,7 +58,6 @@ export function mergeYcck(color: Uint8Array, gray: Uint8Array): Uint8Array | nul
   if (cc.length !== 3 || gc.length !== 1) return null;
   const cd = c.sof.data;
   const gd = g.sof.data;
-  // Same size, and full-resolution K so the frame sampling stays consistent.
   if (cd[5] !== gd[5] || cd[6] !== gd[6] || cd[7] !== gd[7] || cd[8] !== gd[8]) return null;
   // K gets the luma sampling factors. A single-component scan's block grid depends only on
   // the component's own size, which then equals the image size, as in the gray file.
@@ -88,7 +86,6 @@ export function mergeYcck(color: Uint8Array, gray: Uint8Array): Uint8Array | nul
   }
   if (!kDqt) return null;
   parts.push(kDqt);
-  // Frame header with four components; K takes id 4 and the K quantization table.
   const sof = new Uint8Array(2 + 2 + 6 + 12);
   sof.set(cd.subarray(0, 9));
   sof[2] = 0;

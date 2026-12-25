@@ -52,7 +52,6 @@ export function CommandPaletteDialog({
     const q = query.trim().toLowerCase();
     const matchedTools = searchToolHits(query, 18).map(({ tool, mode }) => {
       const toolName = toolMeta(tool.slug).name;
-      // When a mode matched, show it first so "png to jpg" reads as a hit, and open that tab.
       const title = mode === tool.slug ? toolName : `${modeMeta(mode).name} · ${toolName}`;
       return {
         id: `tool:${tool.slug}`,
@@ -94,7 +93,6 @@ export function CommandPaletteDialog({
         )
       : staticPages.slice(0, 8);
 
-    // A page whose name starts with the query ranks above tools that only match on keywords.
     const leadingPages = q ? filteredPages.filter((p) => p.title.toLowerCase().startsWith(q)) : [];
     const otherPages = filteredPages.filter((p) => !leadingPages.includes(p));
     return [...leadingPages, ...matchedTools, ...otherPages].slice(0, 24);

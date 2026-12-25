@@ -10,7 +10,6 @@ export interface SavedPageProps {
   onNavigate: (canonicalPath: string) => void;
 }
 
-/** Favorites and recent tools. /favorites/ and /recent/ both open it. */
 export function SavedPage({ onNavigate }: SavedPageProps) {
   const { t } = useT();
   const favorites = useFavorites();

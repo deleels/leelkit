@@ -1,6 +1,3 @@
-// Minimal TrueType/OpenType table reader: enough to map codes to glyphs (cmap) and to
-// compare glyph outlines and metrics between an original font and its subset.
-
 export interface SfntTables {
   data: Uint8Array;
   view: DataView;
@@ -11,7 +8,7 @@ export function readSfnt(data: Uint8Array): SfntTables | null {
   if (data.length < 12) return null;
   const view = new DataView(data.buffer, data.byteOffset, data.byteLength);
   const tag = view.getUint32(0);
-  if (tag !== 0x00010000 && tag !== 0x74727565 /* true */ && tag !== 0x4f54544f /* OTTO */) return null;
+  if (tag !== 0x00010000 && tag !== 0x74727565  && tag !== 0x4f54544f ) return null;
   const numTables = view.getUint16(4);
   if (12 + numTables * 16 > data.length) return null;
   const tables = new Map<string, { offset: number; length: number }>();
@@ -31,7 +28,6 @@ export function numGlyphs(font: SfntTables): number {
   return maxp ? font.view.getUint16(maxp.offset + 4) : 0;
 }
 
-/** Returns the raw glyf bytes of a glyph, or an empty array for an empty glyph. Null when unreadable. */
 export function glyphBytes(font: SfntTables, gid: number): Uint8Array | null {
   const head = font.tables.get('head');
   const loca = font.tables.get('loca');
@@ -54,7 +50,6 @@ export function glyphBytes(font: SfntTables, gid: number): Uint8Array | null {
   return font.data.subarray(glyf.offset + start, glyf.offset + end);
 }
 
-/** Advance width and left side bearing from hmtx. */
 export function hmetrics(font: SfntTables, gid: number): [number, number] | null {
   const hhea = font.tables.get('hhea');
   const hmtx = font.tables.get('hmtx');
@@ -70,7 +65,6 @@ export function hmetrics(font: SfntTables, gid: number): [number, number] | null
 
 export type CmapLookup = (code: number) => number;
 
-/** Reads one cmap subtable (formats 0, 4, 6, 12) for a platform/encoding pair. */
 export function cmapSubtable(font: SfntTables, platform: number, encoding: number): CmapLookup | null {
   const cmap = font.tables.get('cmap');
   if (!cmap) return null;
@@ -129,13 +123,11 @@ export function cmapSubtable(font: SfntTables, platform: number, encoding: numbe
   return null;
 }
 
-/** All code points in a cmap subtable that map to a glyph in the given set. */
 export function codepointsForGlyphs(font: SfntTables, platform: number, encoding: number, gids: Set<number>): number[] {
   const lookup = cmapSubtable(font, platform, encoding);
   if (!lookup) return [];
   const out: number[] = [];
   const limit = platform === 3 && encoding === 10 ? 0x10ffff : 0xffff;
-  // Scanning 64K code points is fast enough; full Unicode only for format 12 fonts.
   for (let c = 0; c <= Math.min(limit, 0x2ffff); c++) {
     const g = lookup(c);
     if (g && gids.has(g)) out.push(c);

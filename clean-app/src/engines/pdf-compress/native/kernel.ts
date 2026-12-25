@@ -1,7 +1,3 @@
-// Typed access to kernel.wasm (sources in /native): JPEG, Flate, pixel scaling and palettes.
-// Pixels stay in the module's memory between steps, so an image job copies its input in
-// once and its result out once.
-
 interface Exports {
   memory: WebAssembly.Memory;
   _initialize(): void;
@@ -25,19 +21,15 @@ interface Exports {
   jpeg_at_target(px: number, w: number, h: number, c: number, alpha: number, factor: number, target: number, min: number, max: number, guess: number, sub420: number, beat: number, len: number, quality: number): number;
 }
 
-/** An image in the kernel's memory, `c` bytes per pixel. CMYK (4) holds the samples as stored. */
 export interface Pixels { ptr: number; w: number; h: number; c: 1 | 3 | 4 }
 
-/** Flate data of PNG-filtered rows, for a PDF image with /Predictor 15. */
 export interface FlatData {
   data: Uint8Array;
-  /** 1 gray or palette indexes, 3 RGB. */
   colors: 1 | 3;
   depth: number;
   palette: Uint8Array | null;
 }
 
-/** Row filter strategies for flat_pack, as a bit mask. */
 export const FILTER = { none: 1, sums: 2, entropy: 4, up: 8, sub: 16, paeth: 32, pairs: 64 };
 
 /** Past this much memory the next job gets a new instance, since WebAssembly memory cannot shrink. */
@@ -62,7 +54,6 @@ export class Kernel {
     this.owned = [];
   }
 
-  /** Runs one job and frees its memory. A job that fails inside the module gets a new instance. */
   job<T>(work: () => T): T {
     try {
       const out = work();
@@ -81,7 +72,6 @@ export class Kernel {
     return ptr >>> 0;
   }
 
-  /** Frees an allocation before the job ends. */
   private drop(ptr: number): void {
     const i = this.owned.lastIndexOf(ptr);
     if (i >= 0) { this.owned.splice(i, 1); this.x.release(ptr); }
@@ -110,7 +100,6 @@ export class Kernel {
   read(img: Pixels): Uint8Array { return this.copy(img.ptr, img.w * img.h * img.c); }
   free(img: Pixels): void { this.drop(img.ptr); }
 
-  /** Decodes a JPEG that must be w x h, at tw x th. `adobe` is its Adobe transform, or null without the marker. */
   decodeJpeg(bytes: Uint8Array, size?: { w: number; h: number; tw: number; th: number }): (Pixels & { adobe: number | null }) | null {
     const src = this.put(bytes);
     const out = this.x.jpeg_decode(src, bytes.length, size?.w ?? 0, size?.h ?? 0, size?.tw ?? 0, size?.th ?? 0, this.info);
@@ -120,18 +109,15 @@ export class Kernel {
     return { ptr: this.own(out), w: size?.tw ?? w, h: size?.th ?? h, c: c as 1 | 3 | 4, adobe: adobe < 0 ? null : adobe };
   }
 
-  /** Progressive JPEG. `ycck` applies to CMYK: transformed with the Adobe marker, or stored as is without it. */
   encodeJpeg(img: Pixels, quality: number, subsample: '420' | '444', ycck = false): Uint8Array {
     return this.takeResult(this.x.jpeg_encode(img.ptr, img.w, img.h, img.c, Math.round(quality), subsample === '420' ? 1 : 0, 1, ycck ? 1 : 0, this.info));
   }
 
-  /** The smallest JPEG that reaches the target PSNR at `factor` times less resolution. Null when it cannot beat `beat` bytes. */
   jpegAtTarget(img: Pixels, alpha: Pixels | null, o: { factor: number; target: number; range: [number, number]; subsample: '420' | '444'; beat?: number }): Uint8Array | null {
     const out = this.x.jpeg_at_target(img.ptr, img.w, img.h, img.c, alpha?.ptr ?? 0, o.factor, o.target, o.range[0], o.range[1], 0, o.subsample === '420' ? 1 : 0, o.beat ?? 0, this.info, this.info + 4);
     return out ? this.takeResult(out) : null;
   }
 
-  /** Frees `img` when it makes a smaller copy. */
   downscale(img: Pixels, w: number, h: number): Pixels {
     if (w >= img.w && h >= img.h) return img;
     const out: Pixels = { ptr: this.own(this.x.alloc(w * h * img.c)), w, h, c: img.c };
@@ -140,12 +126,10 @@ export class Kernel {
     return out;
   }
 
-  /** A copy with another channel count: gray to RGB, CMYK to inverted C, M, Y, or to gray by one channel or by brightness. */
   convert(img: Pixels, to: 1 | 3, from: 'luma' | 0 | 3 = 0): Pixels {
     return { w: img.w, h: img.h, c: to, ptr: this.own(this.x.convert(img.ptr, img.w * img.h, img.c, to, from === 'luma' ? 1 : -1 - from)) };
   }
 
-  /** PDF samples of any bit depth to one byte each, through the palette when there is one. */
   unpack(raw: Uint8Array, w: number, h: number, comps: 1 | 3 | 4, bpc: number, o: { rowFilter?: boolean; indexed?: { n: 1 | 3 | 4; hival: number; lookup: Uint8Array } } = {}): Pixels | null {
     const row = Math.ceil((w * comps * bpc) / 8);
     if (raw.length < (row + (o.rowFilter ? 1 : 0)) * h) return null;
@@ -165,7 +149,6 @@ export class Kernel {
 
   fillHidden(img: Pixels, alpha: Pixels): void { this.x.fill_hidden(img.ptr, img.w, img.h, img.c, alpha.ptr); }
 
-  /** True for screenshots, charts and slides. `colors` is null when there are too many to count. */
   flatness(img: Pixels): { flat: boolean; colors: number | null } {
     const n = this.x.flatness(img.ptr, img.w, img.h, img.c);
     return { flat: n >= -1, colors: n >= 0 ? n : null };
@@ -173,9 +156,7 @@ export class Kernel {
 
   psnr(a: Pixels, b: Pixels): number { return this.x.psnr(a.ptr, b.ptr, a.w * a.h * a.c); }
 
-  /** The exact image as a Flat for `packFlat`. `palette` false keeps gray as gray. */
   exact(img: Pixels, palette = true): number { return this.x.flat_exact(img.ptr, img.w, img.h, img.c, palette ? 1 : 0); }
-  /** The image in 256 colours, or 0 when that leaves its PSNR below the floor. */
   quantized(img: Pixels, floor: number): number { return this.x.flat_quantized(img.ptr, img.w, img.h, floor); }
   freeFlat(flat: number): void { this.x.flat_free(flat); }
 
@@ -192,7 +173,6 @@ export class Kernel {
     return out;
   }
 
-  /** Null when the data is damaged. */
   inflate(bytes: Uint8Array, size = bytes.length * 4): Uint8Array | null {
     const p = this.put(bytes);
     const out = this.x.zlib_unpack(p, bytes.length, size, this.info);

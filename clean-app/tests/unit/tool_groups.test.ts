@@ -23,7 +23,6 @@ describe('tool groups', () => {
         if (mode !== group.slug) expect(shown.has(mode)).toBe(false);
       }
     }
-    // No registered slug is left outside a tool.
     expect(tools.length).toBe(TOOL_GROUPS.length);
     expect(tools.flatMap((t) => t.modes ?? []).sort()).toEqual(getAllModeDefinitions().map((d) => d.slug).sort());
   });

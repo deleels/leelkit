@@ -16,9 +16,6 @@ import {
 import { deflate, deflateAll } from './deflate';
 
 
-// Structure cleanup that never changes how a page looks.
-
-/** Every indirect object reachable from the trailer. */
 export function collectReachable(doc: PDFDocument): Set<PDFRef> {
   const seen = new Set<PDFRef>();
   const stack: PDFObject[] = [];
@@ -51,7 +48,6 @@ export function removeUnreachable(doc: PDFDocument): number {
   return removed;
 }
 
-/** Objects whose identity matters (page tree, fields, annotations), so they are never merged. */
 function isIdentityObject(obj: PDFObject): boolean {
   const dict = obj instanceof PDFStream ? obj.dict : obj instanceof PDFDict ? obj : undefined;
   if (!dict) return false;
@@ -61,11 +57,6 @@ function isIdentityObject(obj: PDFObject): boolean {
   return false;
 }
 
-/**
- * Merges indirect objects that are byte-identical (same dictionary and same stream data),
- * repeating until nothing changes, so that objects pointing at merged objects merge too.
- * Returns the number of objects removed.
- */
 export function dedupeObjects(doc: PDFDocument): number {
   const ctx = doc.context;
   let total = 0;
@@ -79,7 +70,6 @@ export function dedupeObjects(doc: PDFDocument): number {
       let h = 0;
       if (obj instanceof PDFStream) {
         data = streamData(obj);
-        // A sample is enough to separate different streams. Equal samples are compared in full.
         const step = Math.max(1, Math.floor(data.length / 64));
         h = fnv1a(Uint8Array.from({ length: Math.min(64, data.length) }, (_, i) => data![i * step]));
       }
@@ -106,7 +96,6 @@ export function dedupeObjects(doc: PDFDocument): number {
   return total;
 }
 
-/** Streams whose data we can decode and re-deflate without changing meaning. */
 function isRecompressible(stream: PDFRawStream, doc: PDFDocument): boolean {
   if (isOptimal(stream)) return false;
   const type = nameOf(stream.dict.get(N('Type')));
@@ -115,10 +104,6 @@ function isRecompressible(stream: PDFRawStream, doc: PDFDocument): boolean {
   return filters.every((f) => ['FlateDecode', 'LZWDecode', 'ASCII85Decode', 'ASCIIHexDecode', 'RunLengthDecode'].includes(f));
 }
 
-/**
- * Re-deflates every stream that uses general-purpose filters, or none, and keeps the result
- * when it is smaller. Predictor parameters are kept because the predicted bytes are kept.
- */
 export async function recompressStreams(doc: PDFDocument, onProgress?: (done: number, total: number) => void): Promise<number> {
   let saved = 0;
   const ctx = doc.context;

@@ -4,12 +4,10 @@ import { loadImage, prefersStill } from './scenes';
 
 interface Plant { x: number; h: number; row: number; kind: number; turned: number; lean: number; bend: number; speed: number }
 
-// The sheet has six pictures in a row: eight flowers, then a tuft, a reed, a fern and a dock. Each stands on the lower edge of its cell.
 const CELL = { columns: 6, rows: 2, aspect: 212 / 308 };
 const FLOWERS = [0, 1, 2, 3, 4, 5, 6, 7];
 const TALLEST = 172;
 const SOIL = '#143a3f';
-// Back to front. `gap` is the room between two plants in pixels. `shade` is how much of the footer's colour the top and the foot of a plant have, so the meadow grows out of it.
 const ROWS = [
   { kinds: [9, 10, 9, 8], tall: [96, 150], gap: 46, shade: [0.16, 0.9] },
   { kinds: FLOWERS, tall: [104, 168], gap: 62, shade: [0, 0.85] },
@@ -18,7 +16,6 @@ const ROWS = [
   { kinds: [8, 8, 11, 8], tall: [44, 78], gap: 19, shade: [0.46, 1.25] }
 ];
 
-/** The sheet at the size it is drawn, once for every row, with the foot of each plant in the shade. */
 function shaded(image: HTMLImageElement, height: number) {
   const width = Math.round(height * CELL.aspect);
   return ROWS.map(({ shade: [top, foot] }) => {
@@ -47,7 +44,6 @@ function planted(width: number, height: number): Plant[] {
   ROWS.forEach(({ kinds, tall: [low, high], gap }, row) => {
     for (let i = 0; i <= width / (gap * small); i++) {
       const x = (i + (Math.random() - 0.5) * 1.1) * gap * small;
-      // Two flowers of one kind never stand beside each other.
       const near = new Set(plants.filter((p) => FLOWERS.includes(p.kind) && Math.abs(p.x - x) < 130 * small).map((p) => p.kind));
       const free = kinds.filter((kind) => !near.has(kind));
       const kind = free[Math.floor(Math.random() * free.length)];
@@ -61,7 +57,6 @@ function planted(width: number, height: number): Plant[] {
   return plants;
 }
 
-/** Crocheted flowers and grass that sway in the wind and bend away from the pointer. */
 export function Grass() {
   const ref = useRef<HTMLCanvasElement>(null);
 
@@ -92,7 +87,6 @@ export function Grass() {
         }
         p.speed = (p.speed + (push - p.bend) * 0.07) * 0.84;
         p.bend += p.speed;
-        // One gust travels across the row, and each plant also trembles a little.
         const wind = Math.sin(t * 0.9 - p.x * 0.006) * 0.05 + Math.sin(t * 2.3 + p.x * 0.11) * 0.012;
         const turn = p.lean + wind * (0.5 + p.h / TALLEST) + p.bend;
         const [c, s] = [Math.cos(turn) * density, Math.sin(turn) * density];

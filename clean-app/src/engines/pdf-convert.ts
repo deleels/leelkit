@@ -4,10 +4,6 @@ import { PDFDocument, StandardFonts, rgb } from 'pdf-lib';
 import * as pdfjsLib from 'pdfjs-dist';
 import { resolveAssetUrl } from '../utils/assets';
 
-// ---------------------------------------------------------------------------
-// 1. PDF.js Offline Configuration & Shared Helpers
-// ---------------------------------------------------------------------------
-
 export function configurePdfJsWorker(): void {
   pdfjsLib.GlobalWorkerOptions.workerSrc = resolveAssetUrl('/pdfjs/pdf.worker.min.mjs');
 }
@@ -58,10 +54,9 @@ export function parsePageRangeSpec(spec: string, totalPages: number): number[] {
     if (!token) continue;
     const rangeMatch = token.match(/^(\d+)\s*-\s*(\d+)$/);
     if (rangeMatch) {
-      const a = Math.max(1, Math.min(totalPages, Number(rangeMatch[1])));
-      const b = Math.max(1, Math.min(totalPages, Number(rangeMatch[2])));
-      const lo = Math.min(a, b);
-      const hi = Math.max(a, b);
+      const [start, end] = [Number(rangeMatch[1]), Number(rangeMatch[2])];
+      const lo = Math.max(1, Math.min(start, end));
+      const hi = Math.min(totalPages, Math.max(start, end));
       for (let p = lo; p <= hi; p++) picked.add(p);
     } else if (/^\d+$/.test(token)) {
       const p = Number(token);
@@ -74,16 +69,12 @@ export function parsePageRangeSpec(spec: string, totalPages: number): number[] {
   return Array.from(picked).sort((a, b) => a - b);
 }
 
-// ---------------------------------------------------------------------------
-// 3. PDF -> Images / PNG / JPG / WebP / Screenshot
-// ---------------------------------------------------------------------------
-
 export type RenderImageFormat = 'png' | 'jpg' | 'webp';
 
 export interface RenderPdfOptions {
   format: RenderImageFormat;
-  scale?: number; // 1, 2, 3
-  quality?: number; // 0.1..1.0
+  scale?: number;
+  quality?: number;
   pageRange?: string;
   background?: 'white' | 'transparent';
   borderFrame?: boolean;
@@ -201,10 +192,6 @@ export async function renderPdfPagesToImages(
   }
 }
 
-// ---------------------------------------------------------------------------
-// 4. PDF Embedded Image Extractor (pdf-images)
-// ---------------------------------------------------------------------------
-
 export interface ExtractedPdfImage {
   id: string;
   pageNumber: number;
@@ -313,7 +300,6 @@ async function rawPdfJsImageToPng(raw: unknown): Promise<{ width: number; height
       rgba[d + 3] = 255;
     }
   } else {
-    // 1bpp bit-packed grayscale mask
     const rowBytes = Math.ceil(width / 8);
     for (let y = 0; y < height; y++) {
       for (let x = 0; x < width; x++) {
@@ -452,10 +438,6 @@ export async function extractPdfEmbeddedImages(
     await pdfDoc.destroy();
   }
 }
-
-// ---------------------------------------------------------------------------
-// 5. PDF -> Text & PDF -> HTML Reconstruction
-// ---------------------------------------------------------------------------
 
 export interface PdfReconstructedBlock {
   kind: 'h1' | 'h2' | 'h3' | 'p' | 'li';
@@ -698,7 +680,6 @@ export async function extractPdfTextAndHtml(
         textChunks.push(pageText);
       }
 
-      // Build semantic HTML for page
       const htmlParts: string[] = [];
       let inList = false;
       for (const b of blocks) {
@@ -764,10 +745,6 @@ export async function extractPdfTextAndHtml(
     await pdfDoc.destroy();
   }
 }
-
-// ---------------------------------------------------------------------------
-// 6. Images -> PDF (PNG, JPG, WebP, etc.)
-// ---------------------------------------------------------------------------
 
 export interface ImagePdfInput {
   name: string;
@@ -850,7 +827,6 @@ export async function convertImagesToPdf(
         embedded = await pdfDoc.embedPng(pngFallback);
       }
     } else {
-      // WebP, GIF, BMP, SVG, AVIF -> convert cleanly via Canvas to PNG
       const pngBytes = await transcodeImageToPngBytes(img.bytes, img.mime);
       embedded = await pdfDoc.embedPng(pngBytes);
     }
@@ -890,10 +866,6 @@ export async function convertImagesToPdf(
   return { pdfBytes, pageCount: pdfDoc.getPageCount() };
 }
 
-// ---------------------------------------------------------------------------
-// 10. Sample PDF Generator (with real embedded PNG XObject + 2 pages)
-// ---------------------------------------------------------------------------
-
 function crc32(buf: Uint8Array): number {
   let c = 0xffffffff;
   for (let i = 0; i < buf.length; i++) {
@@ -921,7 +893,7 @@ export function createSolidSamplePngBytes(width = 64, height = 64, rgbColor: [nu
   const raw = new Uint8Array(stride * height);
   for (let y = 0; y < height; y++) {
     const rowStart = y * stride;
-    raw[rowStart] = 0; // filter None
+    raw[rowStart] = 0;
     for (let x = 0; x < width; x++) {
       const px = rowStart + 1 + x * 3;
       const border = x < 3 || y < 3 || x >= width - 3 || y >= height - 3;
@@ -934,8 +906,8 @@ export function createSolidSamplePngBytes(width = 64, height = 64, rgbColor: [nu
   const ihdrView = new DataView(ihdr.buffer);
   ihdrView.setUint32(0, width, false);
   ihdrView.setUint32(4, height, false);
-  ihdr[8] = 8; // bit depth
-  ihdr[9] = 2; // RGB
+  ihdr[8] = 8;
+  ihdr[9] = 2;
   const idat = zlibSync(raw);
   const sig = new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10]);
   const c1 = makePngChunk('IHDR', ihdr);

@@ -23,7 +23,7 @@ vi.mock('../../src/components/shell/ToolShell', () => {
   const setStatusText = () => undefined;
   return { useToolShell: () => ({ setStatusText }) };
 });
-vi.mock('../../src/tools/images/m8-1-shared', async (load) => ({
+vi.mock('../../src/tools/images/convert-edit-shared', async (load) => ({
   ...(await load<object>()),
   useSingleImageState: () => ({ image: state.image, error: null, loadFile: () => undefined, loadSample: () => undefined, clear: () => undefined }),
   useMultiImageState: () => ({ items: state.items, error: null, addFiles: () => undefined, loadSampleSet: () => undefined, clear: () => undefined })
@@ -48,7 +48,7 @@ afterEach(() => act(() => root.unmount()));
 const download = () => [...box.querySelectorAll('button')].find((b) => /download/i.test(b.textContent ?? ''));
 
 it('does not offer the last output while a new image is compressed', async () => {
-  const { ImageCompressTool } = await import('../../src/tools/images/m8-1-compress');
+  const { ImageCompressTool } = await import('../../src/tools/images/compress');
   state.image = picture('first');
   await act(async () => root.render(<ImageCompressTool />));
   await jobs[0].finish();
@@ -61,7 +61,7 @@ it('does not offer the last output while a new image is compressed', async () =>
 });
 
 it('ignores an older batch that ends after a newer one, or after Clear', async () => {
-  const { BatchImagePipelineTool } = await import('../../src/tools/images/m8-1-batch');
+  const { BatchImagePipelineTool } = await import('../../src/tools/images/many-images');
   const show = (items: unknown[]) => {
     state.items = items;
     return act(async () => root.render(<BatchImagePipelineTool mode="compress" />));
@@ -81,7 +81,7 @@ it('ignores an older batch that ends after a newer one, or after Clear', async (
 });
 
 it('names each picture that fails in a batch and keeps the other results', async () => {
-  const { BatchImagePipelineTool } = await import('../../src/tools/images/m8-1-batch');
+  const { BatchImagePipelineTool } = await import('../../src/tools/images/many-images');
   const show = (items: unknown[]) => {
     state.items = items;
     return act(async () => root.render(<BatchImagePipelineTool mode="compress" />));

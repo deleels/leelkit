@@ -4,16 +4,20 @@ Private PDF and image tools that run in the browser. React, Vite, TypeScript, pl
 
 ## Commands (run here, in `clean-app`)
 
-- `npx tsc --noEmit`, `npm run test:unit`, `npm run check:progress`, `npm run check:i18n`: before every handover.
-- `npm run build:web` and `npm run build:ext`: both must pass. They need a POSIX shell.
-- `npm run test:e2e`: needs `dist-web` and `dist-ext`, and port 4179 free.
+- `npm run check`: before every handover. It takes about two minutes and must end with "Everything passed". Claude Code does not let you finish while the app has changes that it has not passed. GitHub does not merge without it.
+- When a part fails, fix the cause and repeat that part with the name after FAIL, such as `npm run check:rules`. `npm run test:e2e` needs both builds first.
+- `npm run show pdf-merge image-convert`: builds the app, uses the named tools in a browser and saves pictures. Show the owner the pictures of the tools you changed.
 - `npm run test:valley`: the 3D home page, on a real graphics card. It pulls every object and fails on a slow frame. Run it after any change in `src/valley`, with nothing else heavy running.
 - `npm run phone`: serves `dist-web` to a real phone over HTTPS and records its frames. `npm run phone:report` prints them.
 
 ## Rules
 
+- The code rules are in `scripts/check-rules.mjs` and `.oxlintrc.json`. Each error message says how to fix the cause. Do not weaken a rule, a test or a list of exceptions to make a change pass. Ask the owner.
+- When the owner corrects the same mistake twice, add a rule or a test for it instead of a line here.
+- `tests/features/list.ts` lists what every tool does and what proves it. A new or changed tool mode needs an entry that opens the saved file and looks inside.
+- Start a branch from `origin/main` after `git fetch`. The local `main` may be old.
 - Speed on a phone is judged by `phone:report`, not by this laptop.
 - All text on the page is in `src/i18n/locales`, English and Indonesian.
-- Nothing may be sent off the device. The end to end tests fail on any outside request.
+- Nothing may be sent off the device. The security policy in `index.html` and `ext/manifest.json` blocks it.
 - `studio/valley/*.bin` holds the crochet patterns. After a change to the scenery, the light or `materials.js`, run `node scripts/bake-valley.mjs`. It takes the pictures in `src/assets/valley` again. After any visible change to the valley at rest, also take `wide.webp`, `tall.webp` and `sun.webp` again.
 - The folder `../PDF fo you to test` is the owner's own files. Never commit it.

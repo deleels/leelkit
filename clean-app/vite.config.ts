@@ -8,8 +8,6 @@ import { defineConfig, type Plugin } from 'vite';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const buildTarget = process.env.BUILD_TARGET === 'ext' ? 'ext' : 'web';
 
-// Path the web app is served from, such as /leelkit/ for a GitHub Pages project site.
-// CI sets BASE_PATH from the Pages configuration. Locally it defaults to /.
 function normalizeBase(raw: string | undefined): string {
   const trimmed = (raw ?? '').trim().replace(/^\/+|\/+$/g, '');
   return trimmed ? `/${trimmed}/` : '/';
@@ -44,7 +42,6 @@ function copyExtFilesPlugin(): Plugin {
       fs.mkdirSync(outDir, { recursive: true });
       fs.copyFileSync(path.join(extDir, 'manifest.json'), path.join(outDir, 'manifest.json'));
       fs.copyFileSync(path.join(extDir, 'background.js'), path.join(outDir, 'background.js'));
-      // The picture for shared links is only for the website.
       fs.rmSync(path.join(outDir, 'og.png'), { force: true });
     }
   };
@@ -57,7 +54,6 @@ export default defineConfig({
     __BUILD_TARGET__: JSON.stringify(buildTarget)
   },
   resolve: {
-    // The ready-made files of three.js are one block each. Its sources leave out what nothing uses.
     alias: [
       { find: /^three\/webgpu$/, replacement: 'three/src/Three.WebGPU.js' },
       { find: /^three\/tsl$/, replacement: 'three/src/Three.TSL.js' }

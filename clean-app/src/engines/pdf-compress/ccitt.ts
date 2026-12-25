@@ -1,8 +1,5 @@
 import { runsOf, type Bitmap } from './jbig2';
 
-// CCITT Group 4 (T.6) encoder for PDF's CCITTFaxDecode filter with K = -1 and
-// BlackIs1 = false. Bitmap value 1 is black, which decodes to sample 0.
-
 const WHITE_TERM = [
   '00110101', '000111', '0111', '1000', '1011', '1100', '1110', '1111', '10011', '10100', '00111', '01000', '001000', '000011', '110100', '110101',
   '101010', '101011', '0100111', '0001100', '0001000', '0010111', '0000011', '0000100', '0101000', '0101011', '0010011', '0100100', '0011000', '00000010', '00000011', '00011010',
@@ -66,7 +63,7 @@ export function encodeCcittG4(bm: Bitmap): Uint8Array {
     // A run that reaches the right edge ends at the width, which is not a colour change.
     const nc = cur.length && cur[cur.length - 1] === width ? cur.length - 1 : cur.length;
     let a0 = -1;
-    let color = 0; // colour of a0: 0 white, 1 black
+    let color = 0;
     let ia = 0;
     let p = 0;
     while (a0 < width) {
@@ -99,7 +96,6 @@ export function encodeCcittG4(bm: Bitmap): Uint8Array {
     ref = cur;
     nr = nc;
   }
-  // EOFB
   w.put('000000000001000000000001');
   return w.finish();
 }

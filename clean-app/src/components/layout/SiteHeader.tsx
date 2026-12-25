@@ -31,7 +31,6 @@ export function SiteHeader({ route, onNavigate, onChangeLocale, onOpenSearch, on
   const link = (path: string) => ({
     href: withBasePath(buildRoutePath(path, locale)),
     onClick: (event: MouseEvent) => {
-      // Let modified clicks open a new tab.
       if (event.metaKey || event.ctrlKey || event.shiftKey) return;
       event.preventDefault();
       setMenuOpen(false);

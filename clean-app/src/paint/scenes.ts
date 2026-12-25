@@ -13,14 +13,12 @@ import winter from '../assets/art/winter.webp';
 import winterRegions from '../assets/art/winter-regions.webp';
 import shapes from '../assets/art/scenes.json';
 
-/** The home page landscape at four times. The visitor picks one and the page repaints itself. */
 export const SEASONS = ['dawn', 'night', 'autumn', 'winter'] as const;
 export type Season = (typeof SEASONS)[number];
 export type SceneName = CategoryId | Season;
 
 export interface SceneArt {
   art: string;
-  /** Red: sky. Red with blue: sun or moon. Green: fields and water. Black: land that stays still. */
   regions: string;
   aspect: number;
   sun: number[];
@@ -49,7 +47,6 @@ export function loadImage(src: string): Promise<HTMLImageElement> {
   return image;
 }
 
-/** The part of a picture that `object-fit: cover` shows, in shares of the picture. */
 export interface Crop { x: number; y: number; w: number; h: number }
 export function coverCrop(aspect: number, width: number, height: number, focusY: number): Crop {
   const box = width / height;

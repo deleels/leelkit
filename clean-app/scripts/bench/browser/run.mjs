@@ -1,6 +1,3 @@
-// Compress benchmark in a real browser, with the workers and WASM files of a production build.
-// Usage: node scripts/bench/browser/run.mjs <corpus-dir> <out.json> [--levels=recommended,strong]
-//          [--against=dir of an older build] [--filter=regex] [--repeat=1] [--no-score] [--dist=dir] [--no-build] [--channel=chrome]
 import { createReadStream, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { extname, join, resolve } from 'node:path';
@@ -41,14 +38,12 @@ const open = async (dist) => {
   page.on('pageerror', (e) => console.error('page error:', e.message));
   await page.goto(`http://127.0.0.1:${server.address().port}/`);
   await page.waitForFunction('window.benchReady');
-  // Choosing a file takes a person longer than this.
   await page.waitForTimeout(2000);
   return { server, page };
 };
 
 const browser = await chromium.launch({ channel: flag('channel', 'chrome') });
 const mine = await open(dist);
-// The older build runs each file right after this one, so both meet the same clock speed.
 const other = flag('against', '') && await open(resolve(flag('against', '')));
 
 const rows = [];

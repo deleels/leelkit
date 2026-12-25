@@ -47,7 +47,6 @@ if (/unsafe-inline|unsafe-eval(?!')/.test(extCsp.replace(/'wasm-unsafe-eval'/g, 
   process.exit(1);
 }
 
-// Check zero inline scripts in dist-ext/index.html
 const indexHtml = fs.readFileSync(path.join(distExt, 'index.html'), 'utf8');
 const scriptTags = [...indexHtml.matchAll(/<script\b([^>]*)>/gi)];
 for (const tag of scriptTags) {
@@ -57,7 +56,6 @@ for (const tag of scriptTags) {
   }
 }
 
-// Scan JS/MJS files for forbidden patterns
 function scanJs(dir) {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
     const full = path.join(dir, entry.name);
@@ -69,7 +67,6 @@ function scanJs(dir) {
         console.error(`[build-ext-zip] Forbidden blob: worker instantiation in ${full}`);
         process.exit(1);
       }
-      // Remote code is forbidden in MV3. Hosted scripts and fonts fail here.
       if (/fonts\.googleapis\.com/.test(code)) {
         console.error(`[build-ext-zip] Forbidden external CDN string in ${full}`);
         process.exit(1);

@@ -5,40 +5,24 @@ import type { ImageEncoding, ImageJob, ImageResult, ImageSource } from './image-
 import { N, decodeGeneric, markOptimal, filterNames, lastDecodeParms, lookup, nameOf, num } from './pdf-objects';
 import type { ImageTasks } from './tasks';
 
-// Image recompression. Colour spaces stay as they are: an RGB image stays RGB in the same
-// colour space object (ICC profiles kept), a CMYK image becomes a CMYK JPEG with the same
-// Adobe conventions and Decode array, and gray stays gray. Only the grayscale option converts.
-
-/** Pixels being worked on at once, which bounds memory across the workers. */
 const PIXELS_IN_FLIGHT = 80_000_000;
 
 export type ImageMode = 'lossless' | 'lossy';
 
-/** Renders a PDF (one image per page, page size = image size) and returns a JPEG per page. */
 export type PageRenderer = (pdfBytes: Uint8Array, quality: number) => Promise<Array<Uint8Array | null>>;
 
 export interface ImageOptions {
   mode: ImageMode;
   dpi: number;
-  /** JPEG quality, 1..100. */
   quality: number;
-  /** Lowest PSNR (dB) a palette-quantized candidate may have. */
   paletteFloor: number;
   grayscale?: boolean;
   pageRenderer?: PageRenderer;
-  /**
-   * When set, each image gets the lowest JPEG quality in qualityRange whose PSNR, measured
-   * after scaling to 100 DPI (what a reader sees at 100% zoom), reaches this many dB.
-   * `quality` is then only the fallback for images that cannot be measured.
-   */
   targetPsnr?: number;
   qualityRange?: [number, number];
-  /** Lossy levels: a soft mask may become a JPEG when it keeps at least this PSNR. */
   maskPsnr?: number;
-  /** CMYK images are print assets: their own resolution cap, quality and chroma sampling. */
   cmyk?: { dpi: number; quality: number; subsample: '420' | '444' };
   tasks: ImageTasks;
-  /** Images worked on at once. */
   concurrency: number;
   onProgress?: (done: number, total: number) => void;
 }
@@ -54,11 +38,8 @@ export interface ImageStats {
 
 interface ColorInfo {
   n: 1 | 3 | 4;
-  /** The colour space object to keep on the new image. */
   space: PDFObject;
-  /** Base space for Indexed images (what the decoded samples are in). */
   indexed?: { base: PDFObject; n: 1 | 3 | 4; hival: number; lookup: Uint8Array };
-  /** True for DeviceRGB/DeviceGray/DeviceCMYK, which may be swapped for each other exactly. */
   device: boolean;
 }
 
@@ -81,7 +62,6 @@ function colorInfo(doc: PDFDocument, csObj: PDFObject | undefined): ColorInfo | 
       if (n === 1 || n === 3 || n === 4) return { n, space: csObj, device: false };
       return null;
     }
-    // One ink: a gray image whose samples are tint values. DeviceN with one colorant is the same.
     if (fam === 'Separation') return { n: 1, space: csObj, device: false };
     if (fam === 'DeviceN') {
       const names = lookup(doc, cs.get(1));
@@ -110,7 +90,6 @@ function isDefaultDecode(doc: PDFDocument, dict: PDFDict, n: number, bpc: number
   return d.asArray().every((v, i) => num(lookup(doc, v)) === (i % 2 === 0 ? 0 : max));
 }
 
-/** Describes an image's samples for a worker, or null when only pdf.js may be able to read them. */
 function imageSource(doc: PDFDocument, stream: PDFRawStream, info: ColorInfo): ImageSource | null {
   const dict = stream.dict;
   const w = num(lookup(doc, dict.get(N('Width'))))!;
@@ -119,7 +98,6 @@ function imageSource(doc: PDFDocument, stream: PDFRawStream, info: ColorInfo): I
   const filters = filterNames(dict, doc);
   if (filters.length === 1 && filters[0] === 'DCTDecode') {
     if (info.indexed) return null;
-    // A CMYK JPEG keeps its Decode array, so any is fine there.
     if (info.n !== 4 && !isDefaultDecode(doc, dict, info.n, 8)) return null;
     return { kind: 'jpeg', bytes: stream.contents, w, h, n: info.n };
   }
@@ -140,7 +118,6 @@ function imageSource(doc: PDFDocument, stream: PDFRawStream, info: ColorInfo): I
   return bytes && { kind: 'flate', bytes, w, h, n, bpc, deflated: plain, rowFilter: predictor >= 10, indexed: info.indexed };
 }
 
-/** The 8-bit gray samples of a soft mask, or null when it has features this code does not handle. */
 function maskSource(doc: PDFDocument, mask: PDFObject | undefined): ImageSource | null {
   if (!(mask instanceof PDFRawStream)) return null;
   const dict = mask.dict;
@@ -150,7 +127,6 @@ function maskSource(doc: PDFDocument, mask: PDFObject | undefined): ImageSource 
   return imageSource(doc, mask, { n: 1, space: N('DeviceGray'), device: true });
 }
 
-/** Writes the colour space and filter entries for an encoding, in the given colour space of `n` components. */
 function setEncoding(dict: PDFDict, e: ImageEncoding, space: PDFObject, n: 1 | 3 | 4, width: number, doc: PDFDocument): void {
   const ctx = doc.context;
   if (e.kind !== 'flat') {
@@ -162,7 +138,6 @@ function setEncoding(dict: PDFDict, e: ImageEncoding, space: PDFObject, n: 1 | 3
   let colorSpace = space;
   let table = e.palette;
   if (!table && e.colors === 1 && n === 3) {
-    // A gray ramp, so a gray image can stay in its RGB space.
     const levels = 1 << e.depth;
     table = new Uint8Array(levels * 3).map((_, i) => Math.round((Math.floor(i / 3) * 255) / (levels - 1)));
   }
@@ -196,7 +171,6 @@ async function shrinkMask(doc: PDFDocument, ref: PDFRef, w: number, h: number, t
   doc.context.assign(ref, markOptimal(out));
 }
 
-/** Builds a PDF with one page per image, page size = target size, for the page renderer. */
 async function renderDocument(src: PDFDocument, batch: Array<{ stream: PDFRawStream; w: number; h: number }>): Promise<Uint8Array> {
   const out = await PDFDocument.create();
   const copier = PDFObjectCopier.for(src.context, out.context);
@@ -212,7 +186,6 @@ async function renderDocument(src: PDFDocument, batch: Array<{ stream: PDFRawStr
   return out.save({ useObjectStreams: false });
 }
 
-/** Runs work over items with at most `limit` at once and at most `budget` total cost (one item always runs). */
 async function runLimited<T>(items: T[], limit: number, budget: number, cost: (item: T) => number, work: (item: T) => Promise<void>): Promise<void> {
   const active = new Set<Promise<void>>();
   let load = 0;
@@ -263,7 +236,6 @@ export async function recompressImages(doc: PDFDocument, options: ImageOptions):
     }
   };
 
-  /** Runs a job, and once more with the Flate data read by a more tolerant decoder when the worker's fails. */
   const encode = async (stream: PDFRawStream, job: ImageJob): Promise<ImageResult> => {
     const res = await tasks.image(job);
     if (res.status !== 'inflate' || job.source.kind !== 'flate') return res;
@@ -282,7 +254,7 @@ export async function recompressImages(doc: PDFDocument, options: ImageOptions):
     if (stream.contents.length < 600) { skip('small'); return; }
     const filters = filterNames(dict, doc);
     const isJpeg = filters.length === 1 && filters[0] === 'DCTDecode';
-    if (!lossy && (isJpeg || bpc === 16)) return; // lossless mode keeps JPEG data and 16-bit samples as they are
+    if (!lossy && (isJpeg || bpc === 16)) return;
     const info = colorInfo(doc, dict.get(N('ColorSpace')));
     const baseCap = caps.get(ref.toString()) ?? fallback;
     const cmykScale = info?.n === 4 && options.cmyk && options.dpi > 0 ? options.cmyk.dpi / options.dpi : 1;
@@ -306,7 +278,6 @@ export async function recompressImages(doc: PDFDocument, options: ImageOptions):
     const source = imageSource(doc, stream, info);
     const original = stream.contents.length;
     const resized = tw !== width || th !== height;
-    // Re-encoding a JPEG at the same size must save at least 10% to be worth the generation loss.
     const needed = isJpeg && !resized ? original * 0.9 : original;
     const sm = dict.get(N('SMask'));
     const viewW = Math.max(1, (baseCap.w * 100) / Math.max(1, options.dpi));
@@ -334,10 +305,8 @@ export async function recompressImages(doc: PDFDocument, options: ImageOptions):
 
   if (targets.length) options.onProgress?.(1, targets.length);
   let done = 0;
-  // A JPEG is scaled as it decodes, so it needs less memory than other images of its size.
   const pixels = ([, s]: [PDFRef, PDFRawStream]) =>
     ((num(lookup(doc, s.dict.get(N('Width')))) ?? 0) * (num(lookup(doc, s.dict.get(N('Height')))) ?? 0)) / (filterNames(s.dict, doc)[0] === 'DCTDecode' ? 3 : 1);
-  // Largest first, so no big image is left to run alone at the end.
   targets.sort((a, b) => pixels(b) - pixels(a));
   await runLimited(targets, options.concurrency, PIXELS_IN_FLIGHT, pixels, async (t) => {
     await processImage(t);
@@ -345,7 +314,6 @@ export async function recompressImages(doc: PDFDocument, options: ImageOptions):
     options.onProgress?.(Math.min(done + 1, targets.length), targets.length);
   });
 
-  // Images no codec here can decode (JPEG 2000, unusual colour spaces): render with pdf.js.
   if (toRender.length && options.pageRenderer) {
     const BATCH = 40;
     for (let i = 0; i < toRender.length; i += BATCH) {
@@ -365,7 +333,6 @@ export async function recompressImages(doc: PDFDocument, options: ImageOptions):
 
   await runLimited([...maskSizes], options.concurrency, PIXELS_IN_FLIGHT, ([, m]) => m.w * m.h, ([ref, m]) => shrinkMask(doc, ref, m.w, m.h, tasks, options.maskPsnr));
 
-  // Lossless mode: soft masks are images too; optimize their Flate data.
   if (!lossy) {
     await runLimited([...smasks], options.concurrency, PIXELS_IN_FLIGHT, () => 0, async (ref) => {
       const m = ctx.lookup(ref);

@@ -91,7 +91,6 @@ export function detectBytes(
   const ext = extractExtension(options.name || '');
   const mimeHint = (options.mime || '').toLowerCase();
 
-  // 1. Binary magic-byte signatures (first 32 bytes)
   if (matchesBytes(bytes, [0x25, 0x50, 0x44, 0x46])) {
     return { kind: 'pdf', mime: 'application/pdf', extension: ext || 'pdf', confidence: 'magic', label: 'PDF Document', isText: false };
   }
@@ -151,7 +150,6 @@ export function detectBytes(
     return { kind: 'ico', mime: 'image/x-icon', extension: ext || 'ico', confidence: 'magic', label: 'ICO Icon', isText: false };
   }
 
-  // 2. Text & markup heuristics
   if (looksLikePrintableText(bytes)) {
     const sample = new TextDecoder('utf-8', { fatal: false }).decode(bytes).trim();
 
@@ -321,7 +319,6 @@ export function matchToolsForFile(
   const seen = new Set<string>();
   const kindRecs = FALLBACK_RECOMMENDATIONS[detected.kind] ?? [];
 
-  // 1. Registered tools from FALLBACK_RECOMMENDATIONS[detected.kind]
   for (const rec of kindRecs) {
     if (registeredBySlug.has(rec.slug) && !seen.has(rec.slug)) {
       seen.add(rec.slug);
@@ -332,7 +329,6 @@ export function matchToolsForFile(
     }
   }
 
-  // Collect tools matching by kind, extension, or MIME
   const matchingTools: ToolDefinition[] = [];
   for (const tool of tools) {
     const accepts = tool.accepts;
@@ -353,10 +349,8 @@ export function matchToolsForFile(
     }
   }
 
-  // Generic "Supports <kind>" entries show one mode per grouped tool.
   const seenGroups = new Set(results.map((r) => groupSlugOf(r.slug)));
 
-  // 2. Featured matching tools
   for (const tool of matchingTools) {
     if (!tool.featured || seen.has(tool.slug) || seenGroups.has(groupSlugOf(tool.slug))) continue;
     seen.add(tool.slug);
@@ -369,7 +363,6 @@ export function matchToolsForFile(
     });
   }
 
-  // 3. Remaining matching tools
   for (const tool of matchingTools) {
     if (seen.has(tool.slug) || seenGroups.has(groupSlugOf(tool.slug))) continue;
     seen.add(tool.slug);
@@ -382,7 +375,6 @@ export function matchToolsForFile(
     });
   }
 
-  // 4. Remaining FALLBACK_RECOMMENDATIONS
   for (const rec of kindRecs) {
     if (!seen.has(rec.slug)) {
       seen.add(rec.slug);
@@ -396,7 +388,6 @@ export function matchToolsForFile(
   return results.slice(0, 10);
 }
 
-// Pending handoff store
 let pendingHandoff: FileHandoffPayload | null = null;
 export function setPendingHandoff(payload: FileHandoffPayload): void {
   pendingHandoff = payload;

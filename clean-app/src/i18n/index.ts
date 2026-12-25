@@ -24,13 +24,12 @@ export type LocaleDict = typeof enDict & {
 
 const loadedLocales = new Map<LocaleCode, Partial<LocaleDict>>([['en', enDict as LocaleDict]]);
 
-// Auto-discover per-batch English tool metadata (./tools/*.json) without edit conflicts
 const discoveredToolLocaleModules = import.meta.glob<{
   default: Record<string, { name: string; shortDesc: string }>;
 }>('./tools/*.json', { eager: true });
 
 const mergedEnglishTools: Record<string, { name: string; shortDesc?: string }> = {
-  ...((enDict as LocaleDict).tools || {})
+  ...(enDict as LocaleDict).tools
 };
 
 for (const mod of Object.values(discoveredToolLocaleModules)) {
@@ -39,7 +38,6 @@ for (const mod of Object.values(discoveredToolLocaleModules)) {
   }
 }
 
-// Optional dynamic loader hook for M11.1 locale JSON files without breaking when absent
 const localeImporters = import.meta.glob('./locales/*.json', { eager: false }) as Record<
   string,
   () => Promise<{ default: Partial<LocaleDict> }>
@@ -55,7 +53,6 @@ export async function loadLocaleBundle(locale: LocaleCode): Promise<void> {
       loadedLocales.set(locale, mod.default);
     }
   } catch {
-    // Fallback gracefully to English
   }
 }
 
@@ -105,10 +102,6 @@ export function translate(
   );
 }
 
-/**
- * Name and description of one mode: the slug's own entry, as registered before tools were grouped.
- * Tool pages use this for mode tabs.
- */
 export function getModeMeta(
   slug: string,
   locale: LocaleCode = getLocale()
@@ -126,10 +119,6 @@ export function getModeMeta(
 
 type GroupMeta = { name: string; shortDesc: string };
 
-/**
- * Name and description of a tool as users see it. A grouped tool whose parent mode's name is too
- * narrow has its own entry under `toolGroups.<slug>` in each locale file.
- */
 export function getToolMeta(
   slug: string,
   locale: LocaleCode = getLocale()
@@ -142,7 +131,6 @@ export function getToolMeta(
   return group ? { name: group.name, shortDesc: group.shortDesc } : getModeMeta(slug, locale);
 }
 
-/** Name of one section of a tool, from `toolSections.<tool>.<section>`. */
 export function getSectionName(tool: string, section: string, locale: LocaleCode = getLocale()): string {
   return translate(locale, `toolSections.${tool}.${section}`);
 }

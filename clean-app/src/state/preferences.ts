@@ -31,7 +31,6 @@ function safeStorageSet(key: string, value: string): void {
       localStorage.setItem(key, value);
     }
   } catch {
-    // Ignore storage quota or private-mode failures
   }
 }
 
@@ -129,7 +128,6 @@ export async function clearAllLocalData(): Promise<void> {
       }
     }
   } catch {
-    // Ignore storage failures
   }
 
   if (typeof indexedDB !== 'undefined') {

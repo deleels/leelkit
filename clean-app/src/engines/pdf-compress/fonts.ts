@@ -18,12 +18,10 @@ const SETS_DROP_TABLE_TAG = 3;
 const tag = (s: string) => ((s.charCodeAt(0) << 24) | (s.charCodeAt(1) << 16) | (s.charCodeAt(2) << 8) | s.charCodeAt(3)) >>> 0;
 
 interface FontUse {
-  /** Raw string bytes shown with this font. */
   codes: Set<number>;
   twoByte: boolean;
 }
 
-/** Collects, per font dictionary ref, every code the document draws with it. */
 function collectFontUse(doc: PDFDocument): { use: Map<PDFRef, FontUse>; unsafe: Set<PDFRef> } {
   const use = new Map<PDFRef, FontUse>();
   const unsafe = new Set<PDFRef>();
@@ -127,7 +125,6 @@ function collectFontUse(doc: PDFDocument): { use: Map<PDFRef, FontUse>; unsafe: 
       datas.push(d, new Uint8Array([0x0a]));
     }
     visit(ok ? concatBytes(datas) : null, res, 0);
-    // Annotation appearance streams.
     const annots = lookup(doc, page.node.get(N('Annots')));
     if (annots instanceof PDFArray) {
       for (const a of annots.asArray()) {
@@ -157,7 +154,6 @@ function collectFontUse(doc: PDFDocument): { use: Map<PDFRef, FontUse>; unsafe: 
     const res = lookup(doc, obj.dict.get(N('Resources')));
     if (res instanceof PDFDict) markAllUnsafe(res);
   }
-  // Type 3 fonts carry their own resources.
   for (const [, obj] of ctx.enumerateIndirectObjects()) {
     if (obj instanceof PDFDict && nameOf(obj.get(N('Subtype'))) === 'Type3') {
       const res = lookup(doc, obj.get(N('Resources')));
@@ -170,7 +166,6 @@ function collectFontUse(doc: PDFDocument): { use: Map<PDFRef, FontUse>; unsafe: 
     const dr = lookup(doc, acro.get(N('DR')));
     if (dr instanceof PDFDict) markAllUnsafe(dr);
   }
-  // Pattern and annotation resources not covered above.
   for (const [, obj] of ctx.enumerateIndirectObjects()) {
     if (obj instanceof PDFDict && obj.has(N('DA'))) {
       // Annotations or fields with a default appearance string name fonts from /DR.
@@ -189,11 +184,9 @@ interface FontTarget {
   gids: Set<number>;
   unicodes: Set<number>;
   simple: boolean;
-  /** For simple fonts: each cmap route with the glyphs it gave in the original font. */
   routes: Array<{ route: (f: SfntTables) => number[]; expected: number[] }>;
 }
 
-/** Glyph IDs for a simple TrueType font's codes, through every cmap route a viewer may take. */
 function simpleGids(font: SfntTables, codes: Iterable<number>): { gids: Set<number>; routes: Array<(f: SfntTables) => number[]> } {
   const gids = new Set<number>();
   const routes: Array<(f: SfntTables) => number[]> = [];
@@ -215,7 +208,6 @@ function simpleGids(font: SfntTables, codes: Iterable<number>): { gids: Set<numb
   return { gids, routes };
 }
 
-/** Cid -> gid for a CIDFontType2 with Identity or stream CIDToGIDMap. */
 function cidToGid(doc: PDFDocument, cidFont: PDFDict): ((cid: number) => number) | null {
   const map = lookup(doc, cidFont.get(N('CIDToGIDMap')));
   if (map === undefined || nameOf(map) === 'Identity') return (cid) => cid;
@@ -285,7 +277,6 @@ function sameGlyphs(orig: SfntTables, sub: SfntTables, gids: Set<number>): boole
     const mb = hmetrics(sub, g);
     if (!ma || !mb || ma[0] !== mb[0] || ma[1] !== mb[1]) return false;
   }
-  // Header values that affect scaling and hinting must match.
   for (const [t, off, size] of [['head', 18, 2], ['head', 44, 2], ['hhea', 4, 6]] as const) {
     const ta = orig.tables.get(t);
     const tb = sub.tables.get(t);
@@ -302,7 +293,6 @@ function sameGlyphs(orig: SfntTables, sub: SfntTables, gids: Set<number>): boole
   return true;
 }
 
-/** Keeps only the W entries for CIDs that are shown. */
 function pruneW(doc: PDFDocument, cidFont: PDFDict, cids: Set<number>): void {
   const w = lookup(doc, cidFont.get(N('W')));
   if (!(w instanceof PDFArray)) return;
@@ -338,7 +328,6 @@ function pruneW(doc: PDFDocument, cidFont: PDFDict, cids: Set<number>): void {
   cidFont.set(N('W'), doc.context.obj(out));
 }
 
-/** Rewrites a ToUnicode CMap with only the codes that are shown. */
 function pruneToUnicode(doc: PDFDocument, font: PDFDict, codes: Set<number>, twoByte: boolean): void {
   const ref = font.get(N('ToUnicode'));
   const stream = lookup(doc, ref);
@@ -368,7 +357,6 @@ function pruneToUnicode(doc: PDFDocument, font: PDFDict, codes: Set<number>, two
       if (p[4] !== undefined) {
         const dst = p[4];
         if (dst.length > 8 && dst.length % 4 !== 0) return;
-        // Increment the last byte of the destination for each code.
         const prefix = dst.slice(0, -4);
         const lastVal = parseInt(dst.slice(-4) || '0', 16);
         for (let c = lo; c <= hi; c++) map.set(c, prefix + (lastVal + c - lo).toString(16).padStart(4, '0'));
@@ -409,7 +397,6 @@ export interface FontSubsetStats {
 }
 
 export async function subsetFonts(doc: PDFDocument): Promise<FontSubsetStats> {
-  // Reading every page for the glyphs it shows only pays off with a TrueType font to subset.
   const embedded = doc.context.enumerateIndirectObjects().some(([, o]) => o instanceof PDFDict && o.has(N('FontFile2')));
   if (!embedded) return { fontsSubset: 0, bytesSaved: 0 };
   const { use, unsafe } = collectFontUse(doc);
@@ -425,7 +412,6 @@ export async function subsetFonts(doc: PDFDocument): Promise<FontSubsetStats> {
     return sfntCache.get(ref)!;
   };
 
-  // Every font dict in the document that points at a font file must be analyzable.
   for (const [fontRef, fontObj] of ctx.enumerateIndirectObjects()) {
     if (!(fontObj instanceof PDFDict) || nameOf(fontObj.get(N('Type'))) !== 'Font') continue;
     const subtype = nameOf(fontObj.get(N('Subtype')));
@@ -460,7 +446,7 @@ export async function subsetFonts(doc: PDFDocument): Promise<FontSubsetStats> {
       targets.set(fileRef, t);
     }
     t.fonts.push({ ref: fontRef, dict: fontObj });
-    if (!u) continue; // embedded but never shown
+    if (!u) continue;
     if (subtype === 'Type0') {
       const encName = nameOf(lookup(doc, fontObj.get(N('Encoding'))));
       if (encName !== 'Identity-H' && encName !== 'Identity-V') { reject(); continue; }
@@ -484,11 +470,10 @@ export async function subsetFonts(doc: PDFDocument): Promise<FontSubsetStats> {
     const sfnt = sfntOf(t.fileRef, t.file)!;
     if (t.simple) {
       for (const [p, e] of [[3, 1], [3, 0], [1, 0], [3, 10], [0, 3], [0, 4]] as const) {
-        for (const c of codepointsForGlyphs(sfnt, p, e, new Set([...t.gids]))) t.unicodes.add(c);
+        for (const c of codepointsForGlyphs(sfnt, p, e, new Set(t.gids))) t.unicodes.add(c);
       }
     }
     if (!hb) {
-      // Without HarfBuzz the fonts stay whole. The rest of the file still gets compressed.
       try { hb = await (await getCodecs()).harfbuzz(); } catch { break; }
     }
     let subset: Uint8Array | null = null;
@@ -511,7 +496,6 @@ export async function subsetFonts(doc: PDFDocument): Promise<FontSubsetStats> {
     ctx.assign(t.fileRef, PDFRawStream.of(dict, subset));
     bytesSaved += t.file.contents.length;
     fontsSubset++;
-    // Tag the font names as subsets.
     const name = nameOf(t.descriptor.get(N('FontName')));
     if (name && !/^[A-Z]{6}\+/.test(name)) {
       const tagged = `${subsetTag(t.fileRef.objectNumber * 7919 + subset.length)}+${name}`;
@@ -523,7 +507,6 @@ export async function subsetFonts(doc: PDFDocument): Promise<FontSubsetStats> {
         if (d0 instanceof PDFDict) d0.set(N('BaseFont'), N(tagged));
       }
     }
-    // Trim per-glyph tables to the codes shown.
     for (const { ref: fRef, dict: f } of t.fonts) {
       const u = use.get(fRef);
       if (!u) continue;

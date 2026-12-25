@@ -1,9 +1,6 @@
 import type { TaskRunner } from './task-runner';
 import { localTasks, type ImageTasks } from './tasks';
 
-// Runs ImageTasks in a pool of workers. Workers start when there is work for them. When one
-// cannot start or crashes, its job runs in place and the pool goes on without it.
-
 type Method = keyof ImageTasks;
 export type TaskRequest = { method: Method; args: unknown[] };
 export type TaskReply = { ok: true; value: unknown } | { ok: false; name: string; message: string };
@@ -30,14 +27,12 @@ interface Job extends TaskRequest {
   reject: (err: Error) => void;
 }
 
-/** Leaves a core for the page, and stays small where memory is short. */
 export function poolSize(): number {
   const nav = navigator as Navigator & { deviceMemory?: number };
   const cores = (nav.hardwareConcurrency || 2) - 1;
   return Math.max(1, Math.min(cores, (nav.deviceMemory ?? 8) <= 4 ? 2 : 8));
 }
 
-/** `warm` starts the workers before there is work for them. */
 export function createTaskPool(size: number, spawn: () => Worker): TaskRunner & { warm(): void } {
   const local = localTasks();
   const queue: Job[] = [];

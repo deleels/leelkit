@@ -1,6 +1,5 @@
 import { useEffect, useSyncExternalStore } from 'react';
 
-/** The file a tool has just made, which the tool page offers to open in another tool. */
 export interface ToolResult { name: string; bytes: Uint8Array | Blob; mime: string }
 
 let current: ToolResult | null = null;
@@ -25,7 +24,6 @@ export function useToolResult(): ToolResult | null {
   );
 }
 
-/** Offers a result while the tool shows it. */
 export function useOfferResult(bytes: Uint8Array | null | undefined, name: string, mime: string): void {
   useEffect(() => {
     if (!bytes) return;

@@ -68,7 +68,6 @@ export function UniversalFileDialog({
 
   const suggestions = useMemo(() => {
     if (!detected) return [];
-    // A preset and the mode it belongs to are one choice.
     const modes = matchToolsForFile(detected, getAllModeDefinitions()).map((item) => modeOf(item.slug));
     return [...new Set(modes)].slice(0, 8);
   }, [detected]);

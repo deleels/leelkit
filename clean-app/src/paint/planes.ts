@@ -1,6 +1,5 @@
 interface Plane { el: HTMLElement; x: number; y: number; vx: number; vy: number; size: number; phase: number }
 
-/** Paper planes that glide across the sky and turn away from the pointer. */
 export function createPlanes(box: HTMLElement) {
   const planes: Plane[] = Array.from(box.children, (child, i) => {
     const el = child as HTMLElement;
@@ -19,7 +18,6 @@ export function createPlanes(box: HTMLElement) {
       for (const p of planes) {
         const t = now / 1000 + p.phase;
         const speed = 16 + p.size * 0.42;
-        // Glide right, and rise and sink like a paper plane.
         p.vx += (speed - p.vx) * dt * 0.8;
         p.vy += (Math.sin(t * 0.55) * 13 + (Number(p.el.dataset.y) - p.y) * H * 0.25 - p.vy) * dt * 0.8;
         if (pointer) {

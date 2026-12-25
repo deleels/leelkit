@@ -1,0 +1,143 @@
+{
+  "native/build.mjs": [
+    "native/trellis.c replaces this function, so mozjpeg's version gets another name.",
+    "A 64-bit bit buffer, which mozjpeg only picks by itself for 64-bit pointers."
+  ],
+  "scripts/build-ext-zip.mjs": [
+    "2 GiB CWS max"
+  ],
+  "scripts/import-paintings.mjs": [
+    "Points in pixels of a 1344 x 756 picture. The skyline is a rough line. The script moves it to the strongest edge nearby. `fields` is the line where the land starts to ripple."
+  ],
+  "scripts/paint-logo.mjs": [
+    "Halve in steps, which keeps small sizes sharp."
+  ],
+  "scripts/phone/serve.mjs": [
+    "Serves dist-web on the home network for a real phone, over HTTPS because tilt and WebGPU need that, and writes what the phone measures to .phone/measure.jsonl. The measuring script is added here, so the published site never has it."
+  ],
+  "scripts/prerender-shells.mjs": [
+    "BASE_PATH is the path the site is served from, such as /leelkit/ for a GitHub Pages project site. It must match the BASE_PATH given to vite build.",
+    "The cache name changes whenever the file list or the worker code changes."
+  ],
+  "src/App.tsx": [
+    "A drop area on the page already took the file."
+  ],
+  "src/engines/image-compress-client.ts": [
+    "A new worker downloads the kernel again after a failed download.",
+    "A JPEG shows transparent pixels over white."
+  ],
+  "src/engines/image-compress.ts": [
+    "The kernel's Flate rows carry PNG filters, so they are the IDAT data of a PNG file as they are."
+  ],
+  "src/engines/pdf-compress/browser-codecs.ts": [
+    "Raced against the download because a stalled service worker may ignore the abort signal."
+  ],
+  "src/engines/pdf-compress/ccitt.ts": [
+    "the imaginary first reference line is all white: no changes",
+    "A run that reaches the right edge ends at the width, which is not a colour change.",
+    "Changes at even index turn black, odd index turn white; b1 must have the colour opposite to a0's."
+  ],
+  "src/engines/pdf-compress/content.ts": [
+    "\"-\" or \".\" alone: readers treat these as 0.",
+    "Tokens are cut from one string. Bytes from 0x80 decode differently there, so tokens with them are read byte by byte.",
+    "An end-of-line in a literal string reads as a single LF.",
+    "Trailing operands with no operator: keep them so nothing is lost."
+  ],
+  "src/engines/pdf-compress/engine.ts": [
+    "The compression pipeline. Order matters: 1. merge duplicates first, so a repeated image or font is processed once, 2. images (1-bit images losslessly at every level), 3. fonts, then content streams, 4. merge again, drop unreachable objects, re-deflate, write compactly."
+  ],
+  "src/engines/pdf-compress/fonts.ts": [
+    "Font subsetting with HarfBuzz (hb-subset). Glyph IDs are kept (RETAIN_GIDS), so content streams, CIDToGIDMap and encodings stay valid. A subset is only used when every glyph the document shows has byte-identical outlines and metrics in the subset font.",
+    "An ExtGState can set a font; treat its fonts as unanalyzable.",
+    "Forms we never reached (for example only referenced from patterns or Type 3 glyphs): their fonts may draw anything, so mark them unsafe.",
+    "Form fields can render any character with their default resources.",
+    "Annotations or fields with a default appearance string name fonts from /DR.",
+    "Only rewrite when every shown code was readable, so text extraction cannot change.",
+    "A route that existed must give the same glyphs; a route that vanished is not allowed."
+  ],
+  "src/engines/pdf-compress/image-caps.ts": [
+    "User space includes /UserUnit when set; otherwise 1 unit = 1/72 inch."
+  ],
+  "src/engines/pdf-compress/image-job.ts": [
+    "Under a soft mask, fully hidden pixels are invisible: flatten them so JPEG spends no bytes there, and weight the quality search by opacity.",
+    "With an Adobe marker, a YCCK JPEG decodes to the same stored samples. The inverted C, M, Y samples go through mozjpeg as RGB, whose YCbCr transform is the YCCK one, and K as gray, because mozjpeg only optimizes the scans of files with one or three components."
+  ],
+  "src/engines/pdf-compress/images.ts": [
+    "Masks are shrunk after all images, because images can share one.",
+    "A reduction close to a whole factor (2x, 3x, ...) snaps to it, so each output pixel averages whole source pixels and the grid does not drift across the image."
+  ],
+  "src/engines/pdf-compress/jbig2.ts": [
+    "MQ arithmetic encoder (T.88 Annex E). The C register never exceeds 28 bits, so int32 math is exact.",
+    "out[0] is the dummy byte before the stream",
+    "Encodes a bitmap with generic region template 0 and the default AT pixels, using the given contexts (shared across symbols in a dictionary). Context bits follow the decoder's order: template pixels sorted by row, then column.",
+    "SLTP toggles LTP: encode 1 when the \"row equals previous row\" state changes.",
+    "Refinement coding, template 0 with default AT pixels (-1,-1). Context bits follow the decoder: coding pixels (0,-1) (1,-1) (-1,0) (-1,-1), then reference pixels (0,-1) (1,-1) (-1,0) (0,0) (1,0) (-1,1) (0,1) (1,1) (-1,-1), offset by (dx, dy).",
+    "Reference pixels outside the target box are not coded, so they do not count.",
+    "BOTTOMLEFT: T is the bottom row of the symbol, S its left column."
+  ],
+  "src/engines/pdf-compress/jpeg-merge.ts": [
+    "Builds a 4-component Adobe YCCK JPEG from two mozjpeg files: a 3-component JPEG of the inverted C, M, Y samples (mozjpeg's RGB to YCbCr step is the YCCK transform) and a 1-component JPEG of K. Scans of different components may follow each other in one progressive or baseline frame, and each DHT segment precedes the scan that uses it, so the segments can be concatenated once component ids and table ids are renumbered.",
+    "K gets the luma sampling factors. A single-component scan's block grid depends only on the component's own size, which then equals the image size, as in the gray file.",
+    "restart intervals would need one DRI for both"
+  ],
+  "src/engines/pdf-compress/native/kernel.ts": [
+    "Past this much memory the next job gets a new instance, since WebAssembly memory cannot shrink.",
+    "A system call that returns 0 without writing its results leaves the C code with random values."
+  ],
+  "src/engines/pdf-compress/pdf-objects.ts": [
+    "pdf-lib's decoder ignores predictors, which is what we want here.",
+    "No toString() here: on a stream it builds a string of the whole image."
+  ],
+  "src/engines/pdf-compress/structure.ts": [
+    "Predictor parameters only stay valid when Flate or LZW was the filter they belonged to.",
+    "Damaged zlib data: pdf-lib's decoder may still read it."
+  ],
+  "src/engines/pdf-compress/task-pool.ts": [
+    "Copies typed arrays that are views into a larger buffer (posting one would copy the whole buffer) and collects the buffers that are safe to transfer: the copies, and with `transferAll` every buffer."
+  ],
+  "src/engines/pdf-compress/tasks.ts": [
+    "CCITT G4 uses 0 = black with BlackIs1 false; our foreground is \"black\"."
+  ],
+  "src/engines/pdf-compress/writer.ts": [
+    "Object types that the spec keeps out of object streams, or that are better left outside."
+  ],
+  "src/engines/pdf-inspect-crypto.ts": [
+    "Node 20 compatibility for pdfjs-dist v4.10.38 Promise.withResolvers usage",
+    "With an owner password alone, the new file would open without any password."
+  ],
+  "src/paint/Painting.tsx": [
+    "React also runs this on a canvas that stays, in development. That one keeps its context.",
+    "A repaint swaps the picture through engine.current, so `name` does not restart the motion."
+  ],
+  "src/state/preferences.ts": [
+    "Older versions kept LaTeX projects and recent files here. \"Clear all local data\" deletes it.",
+    "The design has a light theme only."
+  ],
+  "src/tools/images/compress.tsx": [
+    "The output belongs to one image. Without this, the last one could be saved under the next one's name."
+  ],
+  "src/tools/pdf/edit-shared.tsx": [
+    "Draw off screen, then copy. pdf.js refuses to start on a canvas that an earlier, cancelled render still uses, which left the page blank."
+  ],
+  "src/utils/lazy-component.ts": [
+    "React's use() returns at once, without suspending, for a promise marked as fulfilled.",
+    "use() runs on every render, so the hook order stays the same before and after loading."
+  ],
+  "src/workers/compress-task.worker.ts": [
+    "One member of the compression pool: runs one task at a time. The worker that owns the pool compiles the kernel once and sends it here."
+  ],
+  "src/workers/compress.worker.ts": [
+    "Browsers without nested workers keep the default and run every step in this worker."
+  ],
+  "tests/unit/pdf-convert.test.ts": [
+    "Node 20 compatibility for pdfjs-dist v4.10.38 Promise.withResolvers usage"
+  ],
+  "tests/unit/pdf_compress_engine.test.ts": [
+    "Output pixel 0 covers source 0 and half of 1; pixel 1 the other half of 1 and source 2."
+  ],
+  "vite.config.ts": [
+    "Not for the dev server or unit tests, which would delete a finished build.",
+    "Empty the folder instead of replacing it. Windows refuses to rename or delete a folder that another program has open, such as Chrome with the unpacked extension loaded.",
+    "Without this, every build reloads the page of a running dev server."
+  ]
+}

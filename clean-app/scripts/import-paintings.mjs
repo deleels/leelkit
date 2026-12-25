@@ -1,6 +1,3 @@
-// Puts painted pictures into the app: node scripts/import-paintings.mjs <folder with dawn.png, night.png ...>
-// Gemini painted the current ones. For each picture this writes the WebP, a small map of its
-// regions, and the centre of the sun and the crater. src/paint moves each region its own way.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { chromium } from '@playwright/test';
 
@@ -31,7 +28,7 @@ const PICTURES = {
     fields: [[0, 520], [1344, 498]]
   }
 };
-const EDGE = 12; // The outer pixels show the edge of the canvas.
+const EDGE = 12;
 
 const browser = await chromium.launch({ channel: 'chrome' });
 const page = await browser.newPage();

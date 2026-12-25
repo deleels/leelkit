@@ -1,9 +1,6 @@
 import type { LocaleCode } from '../types/tool';
 import { getLocale } from './locale';
 
-// Text inside the tool screens. The English text is the key, and ui/<locale>.json holds the
-// translations. tests/unit/ui_text.test.ts fails when a text has no translation.
-
 const loaded = new Map<LocaleCode, Record<string, string>>();
 const importers = import.meta.glob<{ default: Record<string, string> }>('./ui/*.json');
 

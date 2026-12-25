@@ -1,4 +1,3 @@
-// Prints what real phones measured: npm run phone:report [number of visits]
 import fs from 'node:fs';
 
 const BINS = [9, 13, 18, 26, 35, 51, 101, Infinity];

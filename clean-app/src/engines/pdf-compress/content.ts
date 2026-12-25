@@ -1,15 +1,5 @@
 import { encodePdfString } from './bytes';
 
-// Content stream optimizer. Every rewrite here is exact: the page draws the same
-// operations with the same values, so rendering and text extraction do not change.
-//   - strings use the shorter of literal and hex form,
-//   - numbers lose redundant zeros and signs,
-//   - separators shrink to the minimum,
-//   - single-string TJ becomes Tj, adjacent text-show operators merge,
-//   - absolute text positioning (1 0 0 1 x y Tm) becomes relative Td when shorter,
-//   - state operators that repeat the current value are dropped,
-//   - empty q/Q and BT/ET pairs are dropped.
-
 export type Token =
   | { t: 'num'; s: string }
   | { t: 'name'; s: string }
@@ -21,7 +11,6 @@ export type Token =
 export interface Op {
   op: string;
   args: Token[];
-  /** Raw bytes for an inline image (BI ... EI), written back unchanged. */
   raw?: Uint8Array;
 }
 
@@ -30,7 +19,6 @@ const isDelim = (c: number) => c === 0x28 || c === 0x29 || c === 0x3c || c === 0
 
 export class ContentParseError extends Error {}
 
-/** Canonical exact text for a PDF number token, or null when the token is not a number. */
 export function canonicalNumber(tok: string): string | null {
   const m = /^([+-]?)(\d*)(?:\.(\d*))?$/.exec(tok);
   if (!m || (m[2] === '' && (m[3] === undefined || m[3] === ''))) {
@@ -54,7 +42,6 @@ function hexValue(c: number): number {
 
 const latin1 = new TextDecoder('latin1');
 
-/** Numbers already in canonical form, which is most of them: no sign of redundant zeros. */
 const CANONICAL = /^-?(?:[1-9]\d*)?(?:\.\d*[1-9])?$/;
 
 export function parseContent(data: Uint8Array): Op[] {
@@ -91,7 +78,7 @@ export function parseContent(data: Uint8Array): Op[] {
           case 0x62: out.push(0x08); break;
           case 0x66: out.push(0x0c); break;
           case 0x28: case 0x29: case 0x5c: out.push(d); break;
-          case 0x0d: if (data[i] === 0x0a) i++; break; // line continuation
+          case 0x0d: if (data[i] === 0x0a) i++; break;
           case 0x0a: break;
           default:
             if (d >= 0x30 && d <= 0x37) {
@@ -173,7 +160,6 @@ export function parseContent(data: Uint8Array): Op[] {
     if (j === i) throw new ContentParseError('Unexpected byte');
     const tok = token(i, j);
     i = j;
-    // '+' to '9' covers signs, the point and digits.
     const numText = c < 0x2b || c > 0x39 ? null : tok.length && tok !== '-' && CANONICAL.test(tok) ? tok : canonicalNumber(tok);
     if (numText !== null) { pushToken({ t: 'num', s: numText }); continue; }
     if (tok === 'true' || tok === 'false' || tok === 'null') { pushToken({ t: 'kw', s: tok }); continue; }
@@ -198,19 +184,13 @@ export function parseContent(data: Uint8Array): Op[] {
   return ops;
 }
 
-/**
- * Finds the end of an inline image (just past "EI"). Uses the computed data length when
- * the image is unfiltered, and otherwise looks for whitespace + EI + whitespace followed
- * by something that parses as content.
- */
 function findInlineImageEnd(data: Uint8Array, from: number): number {
   const n = data.length;
   let i = from;
-  // Find the ID operator.
   let idAt = -1;
   while (i < n - 1) {
     if (data[i] === 0x49 && data[i + 1] === 0x44 && isWs(data[i - 1]) && (i + 2 >= n || isWs(data[i + 2]))) { idAt = i; break; }
-    if (data[i] === 0x28) return -1; // strings in inline image dictionaries are unusual; give up
+    if (data[i] === 0x28) return -1;
     i++;
   }
   if (idAt < 0) return -1;
@@ -235,7 +215,6 @@ function findInlineImageEnd(data: Uint8Array, from: number): number {
   }
   for (let e = dataStart; e < n - 1; e++) {
     if (data[e] === 0x45 && data[e + 1] === 0x49 && isWs(data[e - 1]) && (e + 2 >= n || isWs(data[e + 2]))) {
-      // Check that what follows looks like content: printable ASCII for a short while.
       let ok = true;
       for (let k = e + 2; k < Math.min(n, e + 40); k++) {
         const b = data[k];
@@ -246,10 +225,6 @@ function findInlineImageEnd(data: Uint8Array, from: number): number {
   }
   return -1;
 }
-
-// ---------------------------------------------------------------------------
-// Writer
-// ---------------------------------------------------------------------------
 
 function tokenText(tok: Token): string {
   switch (tok.t) {
@@ -308,10 +283,6 @@ export function writeContent(ops: Op[]): Uint8Array {
   return out;
 }
 
-// ---------------------------------------------------------------------------
-// Exact decimal arithmetic for Tm -> Td.
-// ---------------------------------------------------------------------------
-
 function decParts(s: string): { v: bigint; scale: number } {
   const neg = s.startsWith('-');
   const body = neg ? s.slice(1) : s;
@@ -346,10 +317,6 @@ function decFormat(v: bigint, scale: number): string {
   return (neg ? '-' : '') + digits;
 }
 
-// ---------------------------------------------------------------------------
-// Optimizer
-// ---------------------------------------------------------------------------
-
 interface GState {
   [key: string]: string | null;
 }
@@ -371,12 +338,10 @@ function argsKey(op: Op): string {
 }
 
 export interface OptimizeOptions {
-  /** True for page content, where the initial graphics state is the default one. */
   pageDefaults?: boolean;
 }
 
 export function optimizeOps(input: Op[], options: OptimizeOptions = {}): Op[] {
-  // Pass 1: merge text-show operators and simplify TJ arrays.
   const ops: Op[] = [];
   for (const op of input) {
     if (op.op === 'TJ' && op.args.length === 1 && op.args[0].t === 'arr') {
@@ -396,7 +361,6 @@ export function optimizeOps(input: Op[], options: OptimizeOptions = {}): Op[] {
     }
     ops.push(op);
   }
-  // Merge consecutive Tj / TJ.
   const merged: Op[] = [];
   for (const op of ops) {
     const prev = merged[merged.length - 1];
@@ -422,11 +386,10 @@ export function optimizeOps(input: Op[], options: OptimizeOptions = {}): Op[] {
     merged.push(op);
   }
 
-  // Pass 2: state tracking.
   const out: Op[] = [];
   let gs: GState = options.pageDefaults ? { ...PAGE_DEFAULTS } : {};
   const stack: GState[] = [];
-  let tlm: { x: string; y: string } | null = null; // known translation-only line matrix
+  let tlm: { x: string; y: string } | null = null;
   let inText = false;
   for (const op of merged) {
     switch (op.op) {
@@ -479,7 +442,6 @@ export function optimizeOps(input: Op[], options: OptimizeOptions = {}): Op[] {
     out.push(op);
   }
 
-  // Pass 3: drop empty q/Q and BT/ET pairs.
   let changed = true;
   let list = out;
   while (changed) {
@@ -499,7 +461,6 @@ export function optimizeOps(input: Op[], options: OptimizeOptions = {}): Op[] {
   return list;
 }
 
-/** Parses, optimizes and rewrites a content stream. Returns null when the stream cannot be parsed safely. */
 export function optimizeContent(data: Uint8Array, options: OptimizeOptions = {}): Uint8Array | null {
   let ops: Op[];
   try {

@@ -15,13 +15,10 @@ export const CATEGORY_METAS: readonly CategoryMeta[] = [
   { id: 'images' }
 ] as const;
 
-// Every registered slug, grouped or not. A grouped slug is a "mode" of the tool that holds it.
 const modeMap = new Map<string, ToolDefinition>();
 
 interface Catalog {
-  /** Tools as users see them: groups and slugs that are in no group. */
   tools: ToolDefinition[];
-  /** Any registered slug to the tool that holds it. */
   toolBySlug: Map<string, ToolDefinition>;
 }
 
@@ -67,7 +64,6 @@ function buildCatalog(): Catalog {
     groupTools.set(group.slug, {
       ...parent,
       category: group.category,
-      // A tool is listed in one category only.
       secondaryCategories: undefined,
       keywords: Array.from(new Set(members.flatMap((def) => def.keywords))),
       accepts: unionAccepts(members),
@@ -77,14 +73,12 @@ function buildCatalog(): Catalog {
     });
   }
 
-  // Tools keep the order of groups.ts.
   const tools: ToolDefinition[] = [...groupTools.values()];
   const toolBySlug = new Map<string, ToolDefinition>();
   for (const def of modeMap.values()) {
     const ownerSlug = groupSlugOf(def.slug);
     const owner = groupTools.get(ownerSlug) ?? (ownerSlug === def.slug ? def : undefined);
     if (!owner) {
-      // The group's parent mode is not registered: show the mode on its own.
       tools.push(def);
       toolBySlug.set(def.slug, def);
       continue;
@@ -100,11 +94,10 @@ function catalog(): Catalog {
   return catalogCache;
 }
 
-// Auto-discover batch manifest modules (./*/batch-m*.ts) at startup without edit conflicts
 const discoveredBatchModules = import.meta.glob<{
   default?: readonly ToolDefinition[];
   TOOLS?: readonly ToolDefinition[];
-}>('./*/batch-m*.ts', { eager: true });
+}>('./*/batch-*.ts', { eager: true });
 
 for (const mod of Object.values(discoveredBatchModules)) {
   const batch = mod.default ?? mod.TOOLS;
@@ -113,33 +106,27 @@ for (const mod of Object.values(discoveredBatchModules)) {
   }
 }
 
-/** Tools as users see them. A grouped tool lists its member slugs in `modes`. */
 export function getAllTools(): ToolDefinition[] {
   return catalog().tools;
 }
 
-/** The tool that holds `slug`, whether `slug` names the tool itself or one of its modes. */
 export function getToolBySlug(slug: string): ToolDefinition | undefined {
   return catalog().toolBySlug.get(slug);
 }
 
-/** The original definition registered for `slug`. The tool page renders this for the active mode. */
 export function getModeDefinition(slug: string): ToolDefinition | undefined {
   return modeMap.get(slug);
 }
 
-/** Every registered slug, including modes inside groups. */
 export function getAllModeDefinitions(): ToolDefinition[] {
   return Array.from(modeMap.values());
 }
 
 type ToolComponent = ComponentType<ToolComponentProps>;
 
-// Many modes share one loader function, so caching by loader loads each code chunk once.
 const loadedComponents = new Map<ToolDefinition['load'], ToolComponent>();
 const pendingLoads = new Map<ToolDefinition['load'], Promise<ToolComponent>>();
 
-/** Loads a tool's component once and caches it. */
 export function loadToolComponent(def: ToolDefinition): Promise<ToolComponent> {
   const ready = loadedComponents.get(def.load);
   if (ready) return Promise.resolve(ready);
@@ -157,19 +144,16 @@ export function loadToolComponent(def: ToolDefinition): Promise<ToolComponent> {
   return pending;
 }
 
-/** The component of a tool whose code is already loaded, or null. */
 export function peekToolComponent(def: ToolDefinition): ToolComponent | null {
   return loadedComponents.get(def.load) ?? null;
 }
 
-/** Starts loading a tool's code in the background, for example when the pointer rests on a link. */
 export function prefetchTool(slug: string): void {
   const def = modeMap.get(slug) ?? getToolBySlug(slug);
   if (!def) return;
   loadToolComponent(def).catch(() => undefined);
 }
 
-/** Whether a file has a MIME type or extension that the tool lists in `accepts`. */
 export function fileMatchesTool(file: File, def: ToolDefinition): boolean {
   const accepts = def.accepts;
   if (!accepts) return false;
@@ -193,11 +177,9 @@ export function getToolsByCategory(category: CategoryId): ToolDefinition[] {
 
 export interface ToolSearchHit {
   tool: ToolDefinition;
-  /** The slug that matched best: the tool's own slug or one of its modes. */
   mode: string;
 }
 
-// Words that carry no meaning in a search such as "pdf to word" or "pdf ke word".
 const SEARCH_STOPWORDS = new Set(['to', 'and', 'the', 'a', 'of', 'for', 'ke', 'dan', 'untuk', 'dari']);
 
 function scoreDefinition(def: ToolDefinition, names: string[], q: string, extQuery: string): number {
@@ -217,8 +199,6 @@ function scoreDefinition(def: ToolDefinition, names: string[], q: string, extQue
 
   if (extsLower.some((e) => e === extQuery || e.includes(extQuery))) score += 50;
 
-  // A query of several words, such as "compress pdf" or "gabung pdf", matches when every word
-  // appears in a name, the slug, a keyword, the category or a file type, in any order.
   const words = q.split(/\s+/).filter((w) => w && !SEARCH_STOPWORDS.has(w));
   if (words.length > 1) {
     const splitWords = (f: string) => f.split(/[\s-]+/);
@@ -237,7 +217,6 @@ function scoreDefinition(def: ToolDefinition, names: string[], q: string, extQue
   return score;
 }
 
-/** Searches tools and their modes. Returns one hit per tool, pointing at the mode that matched best. */
 export function searchToolHits(query: string, limit = 40): ToolSearchHit[] {
   const q = query.trim().toLowerCase();
   const all = getAllTools();
