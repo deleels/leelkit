@@ -262,7 +262,11 @@ export function PdfDeleteBlankTool(props: ToolProps) {
   const state = usePdfPageTool(props, {
     sampleVariant: 'with-blanks',
     sampleName: 'sample-with-blanks.pdf',
-    onLoaded: (loaded) => { void runDetection(loaded.bytes, varianceThreshold, nonWhiteThreshold); }
+    onLoaded: (loaded) => {
+      setReports([]);
+      setDeleteIndices([]);
+      void runDetection(loaded.bytes, varianceThreshold, nonWhiteThreshold);
+    }
   });
 
   const session = state.session;

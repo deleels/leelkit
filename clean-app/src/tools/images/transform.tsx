@@ -81,14 +81,11 @@ export function ImageGeometryTool({
   } | null>(null);
 
   useEffect(() => {
+    if (!image) return;
     setRotateDeg(mode === 'rotate' ? 90 : 0);
     setFlipH(mode === 'flip');
     setFlipV(false);
-    setOutFormat('png');
-  }, [mode]);
-
-  useEffect(() => {
-    if (!image) return;
+    setCropPreset('custom');
     setTargetW(Math.max(1, Math.round(image.width / 2)));
     setTargetH(Math.max(1, Math.round(image.height / 2)));
     if (mode === 'circle') {

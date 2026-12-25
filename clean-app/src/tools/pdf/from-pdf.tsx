@@ -30,10 +30,11 @@ export function PdfRenderImagesTool({
   const fixedFormat: RenderImageFormat | null =
     mode === 'png' || mode === 'jpg' || mode === 'webp' ? mode : null;
 
+  const firstRange = mode === 'screenshot' ? '1' : '';
   const [format, setFormat] = useState<RenderImageFormat>(fixedFormat ?? 'png');
   const [scale, setScale] = useState<number>(2);
   const [quality, setQuality] = useState<number>(0.92);
-  const [pageRange, setPageRange] = useState<string>(mode === 'screenshot' ? '1' : '');
+  const [pageRange, setPageRange] = useState(firstRange);
   const [background, setBackground] = useState<'white' | 'transparent'>('white');
   const [borderFrame, setBorderFrame] = useState<boolean>(mode === 'screenshot');
   const [pages, setPages] = useFileState<RenderedPdfPageImage[]>([]);
@@ -74,11 +75,12 @@ export function PdfRenderImagesTool({
     initialFile,
     onClearInitialFile,
     onLoaded: async (loaded) => {
+      setPageRange(firstRange);
       await executeRender(loaded, {
         format: fixedFormat ?? format,
         scale,
         quality,
-        pageRange,
+        pageRange: firstRange,
         background,
         borderFrame
       });
@@ -356,7 +358,10 @@ export function PdfExtractImagesTool({
   const source = usePdfBytesSource({
     initialFile,
     onClearInitialFile,
-    onLoaded: async (loaded) => runExtract(loaded, pageRange, fallbackToSnapshot)
+    onLoaded: async (loaded) => {
+      setPageRange('');
+      await runExtract(loaded, '', fallbackToSnapshot);
+    }
   });
 
   const handleRerun = async () => {

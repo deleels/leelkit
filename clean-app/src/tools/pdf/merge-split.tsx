@@ -263,6 +263,8 @@ export function PdfMergeTool({
   );
 }
 
+const FIRST_RANGES = '1-2, 3-4';
+
 export function PdfSplitTool({
   initialFile,
   onClearInitialFile
@@ -272,7 +274,7 @@ export function PdfSplitTool({
 }) {
   const { setStatusText } = useToolShell();
   const [mode, setMode] = useState<'ranges' | 'every-n' | 'single'>('every-n');
-  const [rangesText, setRangesText] = useState('1-2, 3-4');
+  const [rangesText, setRangesText] = useState(FIRST_RANGES);
   const [everyN, setEveryN] = useState(2);
   const [outputs, setOutputs] = useFileState<PdfSplitOutput[]>([]);
   const [busy, setBusy] = useFileState(false);
@@ -281,6 +283,7 @@ export function PdfSplitTool({
     initialFile,
     onClearInitialFile,
     onLoaded: (loaded) => {
+      setRangesText(FIRST_RANGES);
       setStatusText(`Loaded ${loaded.fileName} (${loaded.meta.pageCount} pages)`);
     }
   });

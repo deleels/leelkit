@@ -35,6 +35,12 @@ export function ImageRedactTool({
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
+    setBoxes([]);
+    setDragBox(null);
+    dragOriginRef.current = null;
+  }, [imgState.img]);
+
+  useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas || !imgState.img) return;
     const allBoxes = dragBox ? [...boxes, dragBox] : boxes;

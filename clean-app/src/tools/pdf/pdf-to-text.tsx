@@ -50,7 +50,8 @@ function PdfTextHtmlTool({
     onLoaded: async (loaded) => {
       const nextTitle = loaded.fileName.replace(/\.pdf$/i, '') || 'Converted PDF Document';
       setDocTitle(nextTitle);
-      await runExtract(loaded, pageRange, includePageMarkers, nextTitle);
+      setPageRange('');
+      await runExtract(loaded, '', includePageMarkers, nextTitle);
     }
   });
 

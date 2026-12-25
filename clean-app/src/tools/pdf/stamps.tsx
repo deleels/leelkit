@@ -181,6 +181,8 @@ export function PdfStampTool({ variant, initialFile, onClearInitialFile }: Stamp
     dateValue, dateFormat, dateCustom, datePrefix, dateBoxBorder
   ]);
 
+  useEffect(() => setPageRange('all'), [pdf.bytes]);
+
   useEffect(() => {
     setExportMsg(null);
   }, [runStampEngine, setExportMsg]);

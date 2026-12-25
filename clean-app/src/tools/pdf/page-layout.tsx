@@ -24,7 +24,7 @@ const btnStyle = { borderRadius: 'var(--radius-sm)' };
 
 function usePdfLayoutTool(
   props: ToolProps,
-  opts?: { sampleVariant?: 'standard' | 'with-form'; sampleName?: string }
+  opts?: { sampleVariant?: 'standard' | 'with-form'; sampleName?: string; onLoaded?: () => void }
 ) {
   const { setStatusText } = useToolShell();
   const [busy, setBusy] = useFileState(false);
@@ -35,6 +35,7 @@ function usePdfLayoutTool(
     sampleVariant: opts?.sampleVariant,
     sampleName: opts?.sampleName,
     onLoaded: (loaded) => {
+      opts?.onLoaded?.();
       setStatusText(`Loaded ${loaded.fileName} (${loaded.meta.pageCount} pages)`);
     }
   });
@@ -93,15 +94,24 @@ function LayoutFrame({
   );
 }
 
+const FIRST_INSETS = { top: 36, right: 36, bottom: 36, left: 36 };
+
 function PdfBoxEdgesTool({ mode, ...props }: ToolProps & { mode: 'crop' | 'margins' }) {
   const [unit, setUnit] = useState<PdfUnit>('pt');
-  const [insets, setInsets] = useState({ top: 36, right: 36, bottom: 36, left: 36 });
+  const [insets, setInsets] = useState(FIRST_INSETS);
   const [pageRange, setPageRange] = useState('all');
   const [syncMediaBox, setSyncMediaBox] = useState(true);
   const [backgroundHex, setBackgroundHex] = useState('#ffffff');
-  const state = usePdfLayoutTool(props);
-
   const isCrop = mode === 'crop';
+  const state = usePdfLayoutTool(props, {
+    onLoaded: () => {
+      setPageRange('all');
+      if (!isCrop) return;
+      setInsets(FIRST_INSETS);
+      setUnit('pt');
+    }
+  });
+
   const session = state.session;
   const p0 = session?.meta.pages[0];
   const dxPt = unitToPoints(insets.left + insets.right, unit);
