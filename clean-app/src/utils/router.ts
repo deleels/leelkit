@@ -89,7 +89,3 @@ export function withBasePath(routePath: string): string {
   if (base === '/') return routePath;
   return `${base}${routePath.replace(/^\/+/, '')}`;
 }
-
-export function buildHref(canonicalRoute: string, locale: LocaleCode): string {
-  return buildRoutePath(canonicalRoute, locale);
-}
