@@ -2,10 +2,7 @@
 
 LeelKit is a set of 10 browser tools for PDFs and images. Every tool runs inside the browser tab. Files never leave the device, and the app has no accounts, ads or analytics.
 
-LeelKit builds two targets from one codebase in `clean-app/`:
-
-- a static web app with an offline service worker, for GitHub Pages or any static host
-- a Chrome Manifest V3 extension that declares no permissions
+It is a static web app in `clean-app/` that also works offline, for GitHub Pages or any static host.
 
 ## Tool categories
 
@@ -56,17 +53,11 @@ Build the web app into `clean-app/dist-web/`. Set `SITE_ORIGIN` to the public UR
 BASE_PATH=/leelkit/ SITE_ORIGIN=https://example.github.io/leelkit npm run build:web
 ```
 
-Build and package the Chrome extension into `clean-app/leelkit-ext.zip`:
-
-```bash
-npm run package:ext
-```
-
 The build downloads PDF.js files from npm.
 
 ## Checks and tests
 
-Run every check, both builds and all tests with one command. It takes about two minutes:
+Run every check, the build and all tests with one command. It takes about two minutes:
 
 ```bash
 npm run check
@@ -82,7 +73,7 @@ npm run check
 | `test:unit` | The engines work, also with hundreds of random inputs |
 | `test:e2e` | Every tool mode works in a real browser, and its saved file has the right content |
 
-`test:e2e` needs both builds first. The unit test for the PDF.js worker needs `npm run stage:pdfjs`.
+`test:e2e` needs `npm run build:web` first. The unit test for the PDF.js worker needs `npm run stage:pdfjs`.
 
 Use one or more tools in a browser and save pictures of them:
 
@@ -111,9 +102,8 @@ The service worker caches the app shell on the first visit, about 0.4 MB. Each t
 
 ```text
 clean-app/
-├── ext/        Chrome extension manifest and background worker
 ├── public/     Icons, web app manifest; the build stages pdfjs/ here
-├── scripts/    Asset staging, prerender and service worker generation, catalog and i18n checks, extension packaging
+├── scripts/    Asset staging, prerender and service worker generation, catalog and i18n checks
 ├── specs/      Route list, locale codes, tool catalog
 ├── src/        React app: components, engines, i18n, state, tools, utils
 └── tests/      Vitest unit tests and Playwright browser tests

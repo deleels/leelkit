@@ -7,11 +7,8 @@
   "scripts": {
     "dev": "vite",
     "stage:pdfjs": "node scripts/stage-pdfjs-assets.mjs",
-    "bundle:web": "node scripts/vite-build.mjs web && node scripts/prerender-shells.mjs",
-    "bundle:ext": "node scripts/vite-build.mjs ext",
+    "bundle:web": "vite build && node scripts/prerender-shells.mjs",
     "build:web": "npm run stage:pdfjs && npm run bundle:web",
-    "build:ext": "npm run stage:pdfjs && npm run bundle:ext",
-    "package:ext": "npm run build:ext && node scripts/build-ext-zip.mjs",
     "phone": "node scripts/phone/serve.mjs",
     "phone:report": "node scripts/phone/report.mjs",
     "check": "node scripts/check.mjs",

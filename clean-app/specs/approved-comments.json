@@ -3,9 +3,6 @@
     "native/trellis.c replaces this function, so mozjpeg's version gets another name.",
     "A 64-bit bit buffer, which mozjpeg only picks by itself for 64-bit pointers."
   ],
-  "scripts/build-ext-zip.mjs": [
-    "2 GiB CWS max"
-  ],
   "scripts/import-paintings.mjs": [
     "Points in pixels of a 1344 x 756 picture. The skyline is a rough line. The script moves it to the strongest edge nearby. `fields` is the line where the land starts to ripple."
   ],
@@ -137,7 +134,7 @@
   ],
   "vite.config.ts": [
     "Not for the dev server or unit tests, which would delete a finished build.",
-    "Empty the folder instead of replacing it. Windows refuses to rename or delete a folder that another program has open, such as Chrome with the unpacked extension loaded.",
+    "Empty the folder instead of replacing it. Windows refuses to rename or delete a folder that another program has open.",
     "Without this, every build reloads the page of a running dev server."
   ]
 }
