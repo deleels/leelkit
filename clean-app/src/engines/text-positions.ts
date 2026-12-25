@@ -4,7 +4,7 @@ import type { TextItem } from 'pdfjs-dist/types/src/display/api';
 
 type Matrix = number[];
 interface Point { x: number; y: number }
-interface PlacedGlyph { isSpace: boolean; isSoftHyphen: boolean; text: string; start: Point; end: Point; ink: Point[] }
+interface PlacedGlyph { isSpace: boolean; isSoftHyphen: boolean; text: string; start: Point; end: Point; ink: Point[]; size: number; isInNote: boolean }
 interface Drawing { fnArray: number[]; argsArray: unknown[][] }
 interface FontInfo { fontMatrix?: number[]; vertical?: boolean; loadedName?: string; name?: string; isType3Font?: boolean; charProcOperatorList?: Record<string, Drawing> }
 interface GlyphInfo { unicode: string; width: number; isSpace: boolean; vmetric?: number[]; fontChar: string; accent?: { fontChar: string; offset: { x: number; y: number } }; operatorListId?: string }
@@ -84,10 +84,12 @@ function inkOf(page: PDFPageProxy, font: FontInfo, glyph: GlyphInfo): Edges[] {
 }
 
 async function placedGlyphs(page: PDFPageProxy): Promise<PlacedGlyph[]> {
-  const { fnArray, argsArray } = await page.getOperatorList({ annotationMode: pdfjsLib.AnnotationMode.DISABLE });
+  const { fnArray, argsArray } = await page.getOperatorList({ annotationMode: pdfjsLib.AnnotationMode.ENABLE });
   const glyphs: PlacedGlyph[] = [];
   const saved: TextState[] = [];
-  let state: TextState = { matrix: UNTURNED, font: {}, size: 0, charSpace: 0, wordSpace: 0, stretch: 1, leading: 0, rise: 0, lineWidth: 1, mode: 0 };
+  const fresh: TextState = { matrix: UNTURNED, font: {}, size: 0, charSpace: 0, wordSpace: 0, stretch: 1, leading: 0, rise: 0, lineWidth: 1, mode: 0 };
+  let state = { ...fresh };
+  let isInNote = false;
   let textMatrix = UNTURNED;
   let line: Point = { x: 0, y: 0 };
   let pen: Point = { x: 0, y: 0 };
@@ -128,7 +130,7 @@ async function placedGlyphs(page: PDFPageProxy): Promise<PlacedGlyph[]> {
           const [low, high] = [pen.y - down + rise + bottom * size, pen.y - down + rise + top * size];
           return cornersOf([Math.min(from, to) - spread, Math.min(low, high) - spread, Math.max(from, to) + spread, Math.max(low, high) + spread], toPage);
         });
-        glyphs.push({ isSpace: !part.unicode.trim(), isSoftHyphen: part.unicode === '\u00ad', text, start: pointIn(toPage, pen.x, pen.y + rise), end: pointIn(toPage, next.x, next.y + rise), ink });
+        glyphs.push({ isSpace: !part.unicode.trim(), isSoftHyphen: part.unicode === '\u00ad', text, start: pointIn(toPage, pen.x, pen.y + rise), end: pointIn(toPage, next.x, next.y + rise), ink, size: Math.abs(size) * Math.hypot(toPage[2], toPage[3]), isInNote });
       }
       pen = next;
     }
@@ -149,6 +151,15 @@ async function placedGlyphs(page: PDFPageProxy): Promise<PlacedGlyph[]> {
       case OPS.endGroup:
       case OPS.paintFormXObjectEnd:
         state = saved.pop() ?? state;
+        break;
+      case OPS.beginAnnotation:
+        saved.push({ ...state });
+        state = { ...fresh, matrix: multiply(Array.from(args[2] as number[]), Array.from(args[3] as number[])) };
+        isInNote = true;
+        break;
+      case OPS.endAnnotation:
+        state = saved.pop() ?? state;
+        isInNote = false;
         break;
       case OPS.transform:
         state.matrix = multiply(state.matrix, args);
@@ -274,9 +285,7 @@ function patternFor(words: string[], caseSensitive: boolean, hyphen = '-'): RegE
   return new RegExp(parts.join('(?:-?\\s*\\n\\s*|\\s*)'), caseSensitive ? 'gu' : 'giu');
 }
 
-export async function findNotesOnPage(page: PDFPageProxy, query: string, caseSensitive: boolean): Promise<TextMatch[]> {
-  const words = wordsIn(query);
-  if (words.length === 0) return [];
+async function findNotesOnPage(page: PDFPageProxy, words: string[], caseSensitive: boolean): Promise<TextMatch[]> {
   const pattern = patternFor(words, caseSensitive);
   return (await page.getAnnotations()).flatMap((note) => {
     const texts = [note.fieldValue, note.contentsObj?.str, note.titleObj?.str, note.textContent, note.textContent?.join?.(' ')].flat();
@@ -285,9 +294,61 @@ export async function findNotesOnPage(page: PDFPageProxy, query: string, caseSen
   });
 }
 
-export async function findTextOnPage(page: PDFPageProxy, query: string, caseSensitive: boolean): Promise<TextMatch[]> {
+function isInside(point: Point, corners: Point[]): boolean {
+  const sides = corners.map((from, n) => {
+    const to = corners[(n + 1) % corners.length];
+    return ((to.x - from.x) * (point.y - from.y) - (to.y - from.y) * (point.x - from.x)) / (Math.hypot(to.x - from.x, to.y - from.y) || 1);
+  });
+  return sides.every((side) => side >= -0.5) || sides.every((side) => side <= 0.5);
+}
+
+function breakBetween(before: PlacedGlyph | undefined, after: PlacedGlyph): string {
+  if (!before) return '';
+  if (before.isInNote !== after.isInNote) return '\n\n';
+  const gap = Math.hypot(after.start.x - before.end.x, after.start.y - before.end.y);
+  const size = Math.max(before.size, after.size);
+  if (gap < size * 0.25) return '';
+  return gap < size * 2 ? ' ' : '\n';
+}
+
+function findDrawnText(glyphs: PlacedGlyph[], words: string[], caseSensitive: boolean, known: TextMatch[]): TextMatch[] {
+  const owners: number[] = [];
+  let drawnText = '';
+  let previous: PlacedGlyph | undefined;
+  glyphs.forEach((glyph, index) => {
+    const text = breakBetween(previous, glyph) + (glyph.isSpace ? ' ' : plain(glyph.text));
+    for (let k = 0; k < text.length; k++) owners.push(index);
+    drawnText += text;
+    previous = glyph;
+  });
+  const pattern = new RegExp(words.map((word) => letters(word).join('')).join('\\s*'), caseSensitive ? 'gu' : 'giu');
+  return [...drawnText.matchAll(pattern)].flatMap(({ 0: text, index }) => {
+    const lines: PlacedGlyph[][] = [];
+    for (const glyph of new Set(owners.slice(index, index + text.length))) {
+      const last = lines.at(-1)?.at(-1);
+      if (last && !breakBetween(last, glyphs[glyph]).includes('\n')) lines.at(-1)!.push(glyphs[glyph]);
+      else lines.push([glyphs[glyph]]);
+    }
+    return lines.flatMap((line) => {
+      const ink = line.flatMap((glyph) => glyph.ink);
+      const edges = edgesAround([...ink, ...line.flatMap(({ start, end }) => [start, end])]);
+      if (!edges || ink.length === 0 || known.some(({ corners }) => ink.every((point) => isInside(point, corners)))) return [];
+      const spare = Math.max(...line.map(({ size }) => size)) * 0.1;
+      const [left, bottom, right, top] = [edges[0] - spare, edges[1] - spare, edges[2] + spare, edges[3] + spare];
+      return [{ text: text.trim(), corners: cornersOf([left, bottom, right, top]) }];
+    });
+  });
+}
+
+export async function findOnPage(page: PDFPageProxy, query: string, caseSensitive: boolean): Promise<TextMatch[]> {
   const words = wordsIn(query);
   if (words.length === 0) return [];
+  const glyphs = await placedGlyphs(page);
+  const known = [...await findTextOnPage(page, words, caseSensitive, glyphs.filter(({ isInNote }) => !isInNote)), ...await findNotesOnPage(page, words, caseSensitive)];
+  return [...known, ...findDrawnText(glyphs, words, caseSensitive, known)];
+}
+
+async function findTextOnPage(page: PDFPageProxy, words: string[], caseSensitive: boolean, drawn: PlacedGlyph[]): Promise<TextMatch[]> {
   const content = await page.getTextContent();
   const items = content.items.filter((item): item is TextItem => 'str' in item);
   const places: Array<{ item: number; letter: number }> = [];
@@ -306,8 +367,7 @@ export async function findTextOnPage(page: PDFPageProxy, query: string, caseSens
     }
   });
 
-  const glyphs = words.join('').includes('-') ? await placedGlyphs(page) : null;
-  const hyphen = glyphs?.some(({ isSoftHyphen }) => isSoftHyphen) ? '-?' : '-';
+  const hyphen = drawn.some(({ isSoftHyphen }) => isSoftHyphen) ? '-?' : '-';
   const pattern = patternFor(words, caseSensitive, hyphen);
   const wordEnds = new Set(words.map((_, n) => Array.from(words.slice(0, n + 1).join('')).length));
   const found: Array<[from: number, to: number]> = [];
@@ -317,7 +377,6 @@ export async function findTextOnPage(page: PDFPageProxy, query: string, caseSens
   }
   if (found.length === 0) return [];
 
-  const drawn = glyphs ?? await placedGlyphs(page);
   const taken = new Set<number>();
   const runs = items.map((item) => {
     const vertical = Boolean(content.styles[item.fontName]?.vertical);
