@@ -5,38 +5,18 @@ import { useT } from '../i18n';
 import { isTall, keepStill, take } from './fetch';
 import { angle, arrived, dismiss, explain, follow, isLoading, settle, TURNING } from './loader';
 import type { Valley as Engine } from './scene';
-import { sunPlace } from './view';
+import { arrival } from './view';
 
-const OPENING = { duration: 520, easing: 'cubic-bezier(0.32, 0.72, 0, 1)', fill: 'both' } as const;
+/** How far the torn edge reaches below the window and beside it, in pixels. The same as in tokens.css. */
+const EDGE = { below: 40, beside: 24 };
 
-interface Part {
-  left: number;
-  top: number;
-  right: number;
-  bottom: number;
-  /** The middle and the top of the picture, and the size of one of its pixels, all in window pixels */
-  x: number;
-  head: number;
-  pixel: number;
+/** Where the page starts on the screen. An address bar that hides moves it. A page that is zoomed in does not know. */
+function pageOnScreen(): [number, number] {
+  const edge = (window.outerWidth - window.innerWidth) / 2;
+  const full = Math.abs(window.innerWidth / window.innerHeight - window.screen.width / window.screen.height) < 0.005;
+  if (full || edge < 0 || edge > 20) return [0, 0];
+  return [window.screenX + edge, window.screenY + window.outerHeight - window.innerHeight - edge];
 }
-
-/** What the window shows of the valley now, also halfway through an animation. */
-function shownPart(box: HTMLElement, canvas: HTMLCanvasElement | null): Part {
-  const outer = box.getBoundingClientRect();
-  const inner = canvas?.getBoundingClientRect() ?? outer;
-  const cut = /^inset\((.*)\)$/.exec(getComputedStyle(box).clipPath)?.[1].split(' ').map(parseFloat) ?? [0];
-  const [top, right = top, bottom = top, left = right] = cut;
-  return {
-    left: outer.left + left, top: outer.top + top, right: outer.right - right, bottom: outer.bottom - bottom,
-    x: (inner.left + inner.right) / 2,
-    head: inner.top,
-    pixel: canvas ? Math.max(inner.width / canvas.width, inner.height / canvas.height) : 1
-  };
-}
-const clip = (box: Part, part: Part) =>
-  `inset(${part.top - box.top}px ${box.right - part.right}px ${box.bottom - part.bottom}px ${part.left - box.left}px)`;
-const fit = (box: Part, part: Part) =>
-  `translate(${part.x - box.x}px, ${part.head - box.head}px) scale(${part.pixel / box.pixel})`;
 
 /**
  * The home page landscape at dawn, crocheted. A picture of it is always underneath. The moving
@@ -53,15 +33,31 @@ export function Valley({ hidden = false, remakes = 0, explore: playing = false }
   const exploring = useRef(explore);
   const away = useRef(hidden);
   const update = useRef<() => void>(() => undefined);
+  const refit = useRef<() => void>(() => undefined);
   const [tall, setTall] = useState(isTall);
 
   useEffect(() => {
     const box = boxRef.current!;
     if (keepStill()) return void dismiss();
     const stage = box.closest<HTMLElement>('.jk-scene') ?? box;
+    // While the valley opens and closes, its torn lower edge slides along with this and the canvas in it stays in place.
+    // So nothing has to be painted again on the way.
+    const curtain = document.createElement('div');
+    curtain.className = 'jk-curtain';
     const canvas = document.createElement('canvas');
     canvas.style.opacity = '0';
-    box.append(canvas);
+    curtain.append(canvas);
+    box.append(curtain);
+    // `down` is how far the edge is above its lowest place. Measuring the page here would hold up every picture.
+    const hang = (down: number, aside: number) => {
+      const across = Math.max(-EDGE.beside, Math.min(EDGE.beside, aside));
+      curtain.style.transform = `translate(${across}px, ${down}px)`;
+      canvas.style.transform = `translate(${EDGE.beside - across}px, ${-down}px)`;
+    };
+    const unhang = () => {
+      curtain.style.transform = '';
+      canvas.style.transform = '';
+    };
     const leaving = new AbortController();
     let valley: Engine | null = null;
     let turnOff = () => {};
@@ -78,38 +74,65 @@ export function Valley({ hidden = false, remakes = 0, explore: playing = false }
       visible = entry.isIntersecting;
       run();
     });
-    const resized = new ResizeObserver(() => valley?.resize());
+    const resized = new ResizeObserver(() => refit.current());
     const giveUp = () => {
       void dismiss();
       canvas.style.opacity = '0';
       delete stage.dataset.live;
     };
-    // How much of the picture the text and the drop sheet cover.
-    const covered = () => {
-      const picture = box.getBoundingClientRect();
-      if (exploring.current) {
-        // Nothing covers it, so the whole valley fits, with more sky than field to spare.
-        const spare = picture.height - Math.min(picture.height * 0.94, ((tall ? 1.9 : 0.86) * picture.width) / 1.5);
-        return { top: spare * 0.6, bottom: spare * 0.4 };
-      }
+    // How much of a picture the text and the drop sheet cover
+    const covered = (picture: DOMRect) => {
       const text = stage.querySelector('.jk-lede')?.getBoundingClientRect().bottom ?? picture.top;
       const sheet = stage.querySelector('.jk-drop-sheet')?.getBoundingClientRect().top ?? picture.bottom;
       return { top: Math.max(0, text - picture.top), bottom: Math.max(28, picture.bottom - sheet) };
     };
+    const aimAt = (own: DOMRect) => {
+      const state = stage.dataset.explore;
+      if (state === 'open') {
+        // Nothing covers it, so the whole valley fits, with more sky than field to spare.
+        const spare = own.height - Math.min(own.height * 0.94, ((tall ? 1.9 : 0.86) * own.width) / 1.5);
+        return { left: 0, top: 0, width: own.width, height: own.height, over: { top: spare * 0.6, bottom: spare * 0.4 }, cut: own.height + EDGE.below, glides: true, whole: true };
+      }
+      // On its way back the canvas still fills the window, and the picture moves to its place on the page.
+      if (state) delete stage.dataset.explore;
+      const picture = box.getBoundingClientRect();
+      const over = covered(picture);
+      if (state) stage.dataset.explore = state;
+      const { width, height } = picture;
+      return { left: picture.left - own.left, top: picture.top - own.top, width, height, over, cut: picture.bottom - own.top, glides: true, whole: false };
+    };
+    const onMove = ({ cut, aside, high, moving }: { cut: number; aside: number; high: number; moving: boolean }) => {
+      if (!stage.dataset.explore) return;
+      if (moving) {
+        if (stage.dataset.moving === undefined) stage.dataset.moving = '';
+        hang(Math.min(0, cut - high - EDGE.below), aside);
+        return;
+      }
+      delete stage.dataset.moving;
+      unhang();
+      if (stage.dataset.explore !== 'closing') return;
+      const before = box.getBoundingClientRect();
+      delete stage.dataset.explore;
+      const after = box.getBoundingClientRect();
+      valley?.resize([before.left - after.left, before.top - after.top]);
+    };
 
-    // Where the sun of the valley is in the window
+    // Where the sun of the valley is in the window when the loading screen goes
     const sun = () => {
-      const { left, top, width, height } = box.getBoundingClientRect();
-      const place = sunPlace({ width, height, ...covered(), tall });
+      const picture = box.getBoundingClientRect();
+      const { left, top, width, height } = picture;
+      const { sun: place } = arrival({ width, height, ...covered(picture), tall });
       return { x: left + place.x, y: top + place.y, size: place.size };
     };
 
     const begin = async () => {
       try {
-        if (isLoading()) settle(sun());
+        // Where the sun of the loading screen was sent. The text above the valley can still change its height.
+        let sent = sun();
+        if (isLoading()) settle(sent);
         const { engine: made, parts, release } = take(tall, leaving.signal);
         const making = made.then(({ createValley }) => createValley({
-          canvas, stage, tall, covered, onSlow: giveUp, onVisit: setVisited, signal: leaving.signal, ...parts
+          canvas, stage, tall, aimAt, onMove, onSlow: giveUp, onVisit: setVisited, signal: leaving.signal, ...parts
         }));
         // three.js does not turn off a device that it was given. The renderer needs it until the valley is gone.
         turnOff = () => void making.then((own) => own.destroy(), () => undefined).finally(release);
@@ -117,18 +140,20 @@ export function Valley({ hidden = false, remakes = 0, explore: playing = false }
         if (leaving.signal.aborted) return;
         engine.current = valley;
         valley.explore(exploring.current);
-        const before = sun();
         // The first frames are drawn out of sight, until they come on time.
         valley.hold(true);
         await valley.settled();
         await arrived();
         if (leaving.signal.aborted) return;
-        if (isLoading()) {
+        for (let i = 0; i < 4 && isLoading(); i++) {
           const now = sun();
-          if (Math.hypot(now.x - before.x, now.y - before.y) > 1) {
-            settle(now);
-            await arrived();
-          }
+          if (Math.hypot(now.x - sent.x, now.y - sent.y, now.size - sent.size) < 0.5) break;
+          sent = now;
+          settle(now);
+          await arrived();
+        }
+        if (leaving.signal.aborted) return;
+        if (isLoading()) {
           canvas.style.transition = 'none';
           canvas.style.opacity = '1';
           // The canvas shows the same sky and the same sun, so the loading screen can go without being missed.
@@ -167,7 +192,7 @@ export function Valley({ hidden = false, remakes = 0, explore: playing = false }
       engine.current = null;
       delete stage.dataset.live;
       turnOff();
-      canvas.remove();
+      curtain.remove();
     };
   }, [tall]);
 
@@ -181,47 +206,37 @@ export function Valley({ hidden = false, remakes = 0, explore: playing = false }
     return () => window.removeEventListener('resize', check);
   }, []);
 
-  // The valley opens from its place on the page to the whole window, and closes back into it.
-  const opening = useRef<Animation[]>([]);
+  // The valley opens from its place on the page to the whole window, and closes back into it. The canvas fills the window at
+  // once, and the picture in it starts where it was on the screen. A change of the window on the way only gives it a new goal.
   const wanted = useRef(explore);
+  const stood = useRef<[number, number]>([0, 0]);
   useLayoutEffect(() => {
-    if (wanted.current === explore) return;
-    wanted.current = explore;
     const box = boxRef.current!;
     const stage = box.closest<HTMLElement>('.jk-scene') ?? box;
-    const canvas = box.querySelector('canvas');
-    const shown = shownPart(box, canvas);
-    for (const animation of opening.current) animation.cancel();
-    if (explore) stage.dataset.explore = 'open';
-    else delete stage.dataset.explore;
-    // While it moves, the canvas is as large as its whole picture, so no part of that is cut off.
-    const size = (part: Part) => canvas && Object.assign(canvas.style, {
-      inset: '0 auto auto 50%', width: `${canvas.width * part.pixel}px`, height: `${canvas.height * part.pixel}px`, marginLeft: `${(-canvas.width * part.pixel) / 2}px`
-    });
-    const whole = () => canvas && Object.assign(canvas.style, { inset: '', width: '', height: '', marginLeft: '' });
-    whole();
-    const place = shownPart(box, canvas);
-    if (!explore) stage.dataset.explore = 'closing';
-    const here = shownPart(box, canvas);
-    size(here);
-    const [from, to] = explore ? [shown, here] : [shown, place];
-    opening.current = [box.animate({ clipPath: [clip(here, from), clip(here, to)] }, OPENING)];
-    if (canvas) opening.current.push(canvas.animate({ transform: [fit(here, from), fit(here, to)], transformOrigin: ['50% 0', '50% 0'] }, OPENING));
-    const done = () => {
-      for (const animation of opening.current) animation.cancel();
-      opening.current = [];
-      whole();
-      if (explore) return;
-      delete stage.dataset.explore;
-      exploring.current = false;
-      engine.current?.resize();
+    const spot = (): [number, number] => {
+      const [x, y] = pageOnScreen();
+      const { left, top } = box.getBoundingClientRect();
+      return [x + left, y + top];
     };
-    opening.current[0].onfinish = done;
-    if (explore) {
-      exploring.current = true;
-      engine.current?.resize();
-    }
+    refit.current = () => {
+      const now = spot();
+      const [x, y] = stage.dataset.explore ? [stood.current[0] - now[0], stood.current[1] - now[1]] : [0, 0];
+      stood.current = now;
+      engine.current?.resize([x, y]);
+    };
+    if (wanted.current === explore) return;
+    wanted.current = explore;
+    exploring.current = explore;
     engine.current?.explore(explore);
+    if (!stage.dataset.explore) {
+      if (!explore) return;
+      stood.current = spot();
+      document.documentElement.style.setProperty('--bar', `${window.innerWidth - document.documentElement.clientWidth}px`);
+      stage.dataset.moving = '';
+    }
+    stage.dataset.explore = explore ? 'open' : 'closing';
+    if (engine.current) refit.current();
+    else if (!explore) delete stage.dataset.explore;
   }, [explore]);
 
   useEffect(() => {

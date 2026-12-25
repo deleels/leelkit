@@ -315,7 +315,12 @@
     overflow: hidden;
   }
 
-  .jk-painting > :is(img, canvas) {
+  .jk-curtain {
+    position: absolute;
+    inset: 0;
+  }
+
+  .jk-painting :is(img, canvas) {
     position: absolute;
     inset: 0;
     width: 100%;
@@ -428,13 +433,9 @@
     background-color: #fabd9d;
   }
 
-  .jk-valley > :is(img, canvas) {
+  .jk-valley :is(img, canvas) {
     object-position: 50% 100%;
     transition: opacity 700ms ease;
-  }
-
-  .jk-valley > canvas {
-    object-position: 50% 0;
   }
 
   .jk-scene :is(.jk-title, .jk-lede) {
@@ -446,9 +447,29 @@
     transition: opacity 320ms ease;
   }
 
+  /* The text lies over the valley while that grows, and fades there. */
   .jk-scene[data-explore] > .jk-wrap {
+    z-index: 91;
     opacity: 0;
-    transition-duration: 0ms;
+    pointer-events: none;
+    transition-duration: 320ms;
+  }
+
+  .jk-scene[data-explore="closing"] > .jk-wrap {
+    opacity: 1;
+    transition: opacity 500ms ease 420ms;
+  }
+
+  .jk-header {
+    transition: transform 800ms cubic-bezier(0.45, 0, 0.15, 1);
+  }
+
+  html:has(.jk-scene[data-explore]) .jk-header {
+    z-index: 92;
+  }
+
+  html:has(.jk-scene[data-explore="open"]) .jk-header {
+    transform: translateY(-140%);
   }
 
   .jk-scene[data-explore] > .jk-painting {
@@ -461,16 +482,34 @@
     mask: none;
   }
 
+  /* The torn lower edge of the page goes along until it is out of the window. */
+  .jk-scene[data-explore][data-moving] > .jk-valley {
+    background: none;
+  }
+
+  .jk-scene[data-explore][data-moving] .jk-curtain {
+    background-color: #fabd9d;
+    inset: 0 -24px -40px;
+    will-change: transform;
+    -webkit-mask: linear-gradient(#000 0 0) 0 0 / 100% calc(100% - 28px) no-repeat, var(--torn-wide) 50% 100% / 1200px 30px repeat-x;
+    mask: linear-gradient(#000 0 0) 0 0 / 100% calc(100% - 28px) no-repeat, var(--torn-wide) 50% 100% / 1200px 30px repeat-x;
+  }
+
+  .jk-scene[data-explore][data-moving] .jk-curtain > canvas {
+    will-change: transform;
+  }
+
   .jk-scene[data-explore] > .jk-valley > img {
     visibility: hidden;
   }
 
   html:has(.jk-scene[data-explore="open"]) {
     overflow: hidden;
+    padding-inline-end: var(--bar, 0);
   }
 
   .jk-play,
-  .jk-play-bar > * {
+  .jk-play-bar button {
     display: inline-flex;
     align-items: center;
     gap: 8px;
@@ -527,13 +566,10 @@
     transition-delay: 0ms;
   }
 
-  .jk-play-bar > * {
+  .jk-play-bar button {
     position: absolute;
     opacity: 0;
     transition: opacity 260ms ease, transform 260ms cubic-bezier(0.32, 0.72, 0, 1);
-  }
-
-  .jk-play-bar button {
     inset-block-start: max(16px, env(safe-area-inset-top));
     inset-inline-end: max(16px, env(safe-area-inset-right));
     cursor: pointer;
@@ -541,19 +577,7 @@
     transform: translateY(-12px);
   }
 
-  .jk-play-bar p {
-    inset-block-end: max(24px, env(safe-area-inset-bottom));
-    inset-inline: 16px;
-    width: fit-content;
-    max-width: calc(100% - 32px);
-    margin-inline: auto;
-    text-align: center;
-    text-wrap: balance;
-    border-radius: 22px;
-    transform: translateY(12px);
-  }
-
-  .jk-play-bar[data-open] > :is(button, p[data-shown]) {
+  .jk-play-bar[data-open] > button {
     opacity: 1;
     transform: none;
     transition-delay: 240ms;

@@ -1,4 +1,5 @@
 // Unpacks the valley and works out every stitch and fibre, away from the page, so the page never freezes.
+import { apartFrom, fillBushes } from './bushes.js';
 import { unpack } from './pack.js';
 import { yarnPixels } from './yarn.js';
 
@@ -346,6 +347,10 @@ function sortApart(piece, matrix, kind, pad, gather, level) {
     });
   }
   const list = [...blades.values()];
+  if (kind === 'grove') {
+    for (const q of list) q.faces = [];
+    for (let t = 0; t < index.length; t += 3) blades.get(find(index[t])).faces.push([0, 1, 2].map((k) => [...p.subarray(index[t + k] * 3, index[t + k] * 3 + 3)]));
+  }
   for (const q of list) {
     q.x /= q.n;
     q.d /= q.n;
@@ -394,9 +399,18 @@ function sortApart(piece, matrix, kind, pad, gather, level) {
   });
   const ballAt = (x, y, z) => {
     let [best, ball] = [1e9, balls[0]];
+    if (gather) {
+      // A stitch belongs to the ball whose cloth it lies on, not to the one with the nearest middle.
+      const at = [x * size + ox, y * size + oy, z * size + oz];
+      for (const q of balls) {
+        if (at.some((v, k) => v < q.low[k] - 12 || v > q.high[k] + 12)) continue;
+        const far = apartFrom(q.faces, [x, y, z]);
+        if (far < best) [best, ball] = [far, q];
+      }
+      if (best < 1e9) return ball;
+    }
     for (const q of balls) {
       const at = [x * size + ox, y * size + oy, z * size + oz];
-      // A stitch belongs to the ball whose skin it lies on, not to the one with the nearest middle.
       const far = gather
         ? Math.abs(Math.hypot(...at.map((v, k) => (v * 2 - q.low[k] - q.high[k]) / (q.high[k] - q.low[k] || 1))) - 1) * (q.high[0] - q.low[0])
         : Math.abs(q.x - at[0]) + Math.abs(q.d - at[1]) + 0.3 * Math.abs((q.was ? q.was(q.y) : q.y) - at[2]);
@@ -410,45 +424,8 @@ function sortApart(piece, matrix, kind, pad, gather, level) {
 }
 
 /**
- * The pattern has no stitches where one bush hid another. Bushes can be pulled aside, so those places are filled in
- * with stitches from the same side of a bush of about the same size.
- */
-function fillBushes(group, { balls, ballAt, size, origin }) {
-  const place = group.arrays[0][1];
-  const own = new Map(balls.map((q) => [q, []]));
-  for (let i = 0; i < place.length / 4; i++) {
-    const spot = [0, 1, 2].map((k) => place[i * 4 + k]);
-    const q = ballAt(...spot);
-    own.get(q).push({ i, at: spot.map((v, k) => ((v * size + origin[k]) * 2 - q.low[k] - q.high[k]) / (q.high[k] - q.low[k])) });
-  }
-  const wide = (q) => q.high[0] - q.low[0];
-  const full = balls.map((q) => ({ q, dense: own.get(q).length / wide(q) ** 2 })).sort((a, b) => b.dense - a.dense).slice(0, 40).map(({ q }) => q);
-  const added = [];
-  for (const q of balls) {
-    const taken = own.get(q).map(({ at }) => at);
-    const apart = 34 / wide(q);
-    for (const donor of [...full].sort((a, b) => Math.abs(Math.log(wide(a) / wide(q))) - Math.abs(Math.log(wide(b) / wide(q))))) {
-      if (donor === q) continue;
-      for (const { i, at } of own.get(donor)) {
-        if (at[1] > 0.45 || taken.some((o) => Math.hypot(o[0] - at[0], o[1] - at[1], o[2] - at[2]) < apart)) continue;
-        taken.push(at);
-        const out = Math.max(1, 1.07 / Math.hypot(...at)); // clear of the cloth
-        added.push({ i, sheet: q.sheet, part: q.part, at: at.map((v, k) => ((v * out * (q.high[k] - q.low[k]) + q.low[k] + q.high[k]) / 2 - origin[k]) / size) });
-      }
-    }
-  }
-  const sheets = [...Array.from({ length: place.length / 4 }, (_, i) => ballAt(place[i * 4], place[i * 4 + 1], place[i * 4 + 2]).sheet), ...added.map(({ sheet }) => sheet)];
-  return { ...group, sheets, arrays: group.arrays.map(([name, values, n]) => {
-    const all = new Float32Array(values.length + added.length * n);
-    all.set(values);
-    added.forEach(({ i, at, part }, j) => all.set(name === 'sP' ? [...at, part] : values.slice(i * n, i * n + n), values.length + j * n));
-    return [name, all, n];
-  }) };
-}
-
-/**
- * The pattern has no stitches on the fields where a tree or the hut hid them. Trees can be pulled aside and the hut can
- * burn down, so those places are filled in with stitches of the same yarn from beside them.
+ * The pattern has no stitches on the fields where the hut hid them. The hut can burn down, so that place is filled in with
+ * stitches of the same yarn from beside it.
  */
 function fillFields(group, level, matrix, hiders) {
   const place = group.arrays[0][1];
@@ -551,7 +528,7 @@ async function prepare(file) {
       sorted.level = levelOf(piece.divided.find(({ kind }) => kind === 'land'));
     }
     const parts = node === 'grove' ? sorted.grove.cloth : node === 'head' ? divide(piece, heads, (i) => headAt(piece.K[i * 4], piece.position[i * 3 + 1])) : node !== 'land' ? [piece] : piece.divided.flatMap((part) => {
-      if (part.kind !== 'plants') return [part];
+      if (part.kind !== 'plants') return part.index.length ? [part] : [];
       sorted.plants = sortApart(part, data.nodes.land, 'plants', 0.0045, undefined, sorted.level);
       return sorted.plants.cloth;
     });
@@ -563,12 +540,9 @@ async function prepare(file) {
     return parts;
   });
   const { ids, charts, rows, sun, clouds, trees, face, joints, base, nodes } = data;
-  const hiders = pieces.flatMap((piece) => {
-    const matrix = piece.node === 'hut' ? nodes.hut : trees[Number(/^tree(\d+)$/.exec(piece.node)?.[1]) - 1];
-    return matrix ? [hiderOf(piece, matrix)] : [];
-  });
+  const hiders = pieces.filter((piece) => piece.node === 'hut').map((piece) => hiderOf(piece, nodes.hut));
   return {
-    ids, charts, rows, sun, clouds, trees, face, joints, base, nodes, ranges, pieces,
+    ids, charts, rows, sun, clouds, trees, face, joints, base, nodes, ranges, pieces, flowers: data.flowers ?? [],
     stitches: data.sg.filter((g) => g.node !== 'smoke').flatMap((g) => {
       const group = { node: g.node, far: g.far, arrays: stitchArrays(g, data) };
       if (g.node === 'head') return divideStitches(group, heads, headAt);

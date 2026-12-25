@@ -23,6 +23,7 @@ export function createSlobber({ renderer, order, over }) {
     touch: uniform(0.1), grips: uniform(0), load: uniform(0), size: uniform(1),
     clear: uniform(0)
   };
+  const share = uniform(new THREE.Vector2(1, 1)); // the part of the canvas that is used
   const canvasShape = uniform(1.6); // its width for its height
   const drops = uniformArray(Array.from({ length: DROPS }, () => new THREE.Vector4(0, 9, 0, 0)), 'vec4'); // x, y, half its width, how thick its trail is, or -1 for drool
   const shapes = uniformArray(Array.from({ length: DROPS }, () => new THREE.Vector4()), 'vec4'); // how each drop leans, how thin its neck is, how long it is, and its lumps
@@ -49,13 +50,17 @@ export function createSlobber({ renderer, order, over }) {
     const old = before.sample(whole).toVar(); // how thick it is, how much it was stirred, and whether its bubbles popped
     const own = old.r;
     // The thick parts creep down, faster in some channels than in others. The thin parts stick.
-    const slack = noise(vec2(p.x.mul(9), p.y.mul(1.3))).mul(0.8).add(0.2);
-    const creeps = own.sub(0.3).max(0).mul(slack).mul(0.075).mul(at.dt);
+    const creeps = float(0).toVar();
+    If(own.greaterThan(0.3), () => {
+      const slack = noise(vec2(p.x.mul(9), p.y.mul(1.3))).mul(0.8).add(0.2);
+      creeps.assign(own.sub(0.3).mul(slack).mul(0.075).mul(at.dt));
+    });
     // The finger drags what is around it along, and draws it in while it rests.
     const run = at.finger.sub(at.trail);
     const passed = dot(p.sub(at.trail), run).div(dot(run, run).max(0.000001)).clamp(0, 1);
     const q = p.sub(at.trail.add(run.mul(passed))).toVar();
-    const away = length(q).div(at.touch).mul(noise(p.mul(vec2(8, 7)).add(3)).sub(0.5).mul(0.85).add(noise(p.mul(19)).sub(0.5).mul(0.3)).add(1)).toVar();
+    const away = float(9).toVar();
+    If(at.grips.greaterThan(0), () => away.assign(length(q).div(at.touch).mul(noise(p.mul(vec2(8, 7)).add(3)).sub(0.5).mul(0.85).add(noise(p.mul(19)).sub(0.5).mul(0.3)).add(1))));
     const near = exp(away.mul(0.55).pow(2).negate()).mul(at.grips);
     const from = p.add(vec2(0, creeps)).sub(run.mul(near).mul(0.8)).add(q.mul(near).mul(at.dt).mul(0.5));
     const stirred = max(old.g.mul(exp(at.dt.mul(-0.14))), smoothstep(2.1, 1, away).mul(at.grips)).toVar();
@@ -109,27 +114,33 @@ export function createSlobber({ renderer, order, over }) {
   stands.colorNode = Fn(() => {
     const p = place();
     const base = layer.r;
-    const swells = noise(p.mul(vec2(8, 3)).add(7)).mul(0.6).add(noise(p.mul(vec2(19, 8))).mul(0.25)).add(0.35);
-    const thick = smoothstep(0.06, 0.95, base).mul(swells).mul(1.15).toVar();
+    const thick = float(0).toVar();
+    If(base.greaterThan(0.06), () => {
+      const swells = noise(p.mul(vec2(8, 3)).add(7)).mul(0.6).add(noise(p.mul(vec2(19, 8))).mul(0.25)).add(0.35);
+      thick.assign(smoothstep(0.06, 0.95, base).mul(swells).mul(1.15));
+    });
     const film = smoothstep(0.1, 0.35, base).toVar();
-    const foams = smoothstep(0.56, 0.72, noise(p.mul(vec2(3.1, 2.3)).add(40))).toVar();
     // Bubbles, large and small, in the thick parts
-    for (const [size, k, least] of [[9, 3, 0.8], [19, 11, 0.62], [34, 23, 0.55]]) {
+    // Most of the glass is dry or thin, and nothing of this shows there.
+    If(base.greaterThan(0.3), () => {
+      const foams = smoothstep(0.56, 0.72, noise(p.mul(vec2(3.1, 2.3)).add(40))).toVar();
+      for (const [size, k, least] of [[9, 3, 0.8], [19, 11, 0.62], [34, 23, 0.55]]) {
       const cell = p.mul(size).div(at.size).add(vec2(0, k));
       const id = floor(cell);
       const own = random(id);
       const spot = vec2(random(id.add(5)), random(id.add(9))).mul(0.4).add(0.3);
-      const pops = layer.sample(toUv(id.add(spot).sub(vec2(0, k)).mul(at.size).div(size))).b.toVar();
+      const pops = layer.sample(toUv(id.add(spot).sub(vec2(0, k)).mul(at.size).div(size))).level(0).b.toVar();
       const far = length(fract(cell).sub(spot)).div(own.mul(0.16).add(0.13).mul(pops.mul(0.6).add(1)));
       const dome = far.mul(far).oneMinus().max(0).sqrt();
       thick.addAssign(dome.mul(smoothstep(least, least + 0.05, own)).mul(smoothstep(0.3, 0.5, base)).mul(foams).mul(pops.oneMinus()).mul(0.42 / Math.sqrt(size / 8)));
-    }
+    } });
     // Drops: a heavy bulb with a neck that thins upwards
     const thin = float(0).toVar(); // how much of it is a string, which bends the picture less than a thick part
     const swell = (off) => off.mul(off).oneMinus().max(0).sqrt();
     for (let i = 0; i < DROPS; i++) {
       const d = drops.element(i);
-      If(d.z.greaterThan(0), () => {
+      // A drop with its neck is less than five times as long as it is wide.
+      If(length(p.sub(d.xy)).lessThan(d.z.mul(5)), () => {
         const own = shapes.element(i);
         const q = p.sub(d.xy).div(d.z.max(0.0001)).toVar();
         const up = q.y.max(0).toVar();
@@ -151,7 +162,8 @@ export function createSlobber({ renderer, order, over }) {
   m.vertexNode = vec4(positionGeometry.xy, 0, 1);
   const behind = viewportSharedTexture();
   m.colorNode = Fn(() => {
-    const spot = screenUV.sub(at.middle).div(at.half.mul(2)); // in heights of the window
+    const here = screenUV.div(share).toVar();
+    const spot = here.sub(at.middle).div(at.half.mul(2)); // in heights of the window
     const place = vec2(spot.x.mul(canvasShape).div(at.aspect), spot.y).add(0.5).toVar();
     const step = float(1.2 / FINE);
     const read = (x, y) => form.sample(place.add(vec2(x, y).mul(vec2(step.div(at.aspect), step))));
@@ -159,8 +171,8 @@ export function createSlobber({ renderer, order, over }) {
     const slope = vec2(l.sub(r), b.sub(t)).mul(6.5).toVar(); // which way its face leans, with y up
     const normal = vec3(slope, 1).normalize().toVar();
     const wet = smoothstep(0.03, own.b.mul(0.42).add(0.16), own.r).toVar();
-    const bent = screenUV.add(vec2(normal.x, normal.y.negate()).mul(at.half).mul(own.b.oneMinus().mul(-0.085)).mul(vec2(canvasShape.reciprocal(), 1)));
-    const seen = behind.sample(bent.clamp(0.001, 0.999)).rgb;
+    const bent = here.add(vec2(normal.x, normal.y.negate()).mul(at.half).mul(own.b.oneMinus().mul(-0.085)).mul(vec2(canvasShape.reciprocal(), 1)));
+    const seen = behind.sample(bent.clamp(0.001, 0.999).mul(share)).rgb;
     const shine = (x, y, z, hard) => pow(max(dot(normal, vec3(x, y, z).normalize()), 0), hard);
     const glint = shine(-0.42, 0.6, 0.68, mix(60, 12, own.b)).mul(own.b.mul(-0.65).add(1.15)).add(shine(0.5, 0.35, 0.78, 26).mul(0.3)).add(shine(0.1, -0.75, 0.6, 14).mul(0.24));
     const rim = float(1).sub(normal.z).pow(1.4);
@@ -475,8 +487,9 @@ export function createSlobber({ renderer, order, over }) {
     mesh,
     /** How wet the glass is: 0 when it is dry */
     left: () => (mesh.visible ? 1 - still / STICKS : 0),
-    /** Lies over the window. `middle` and `half` are its place on the canvas from the top left, and `aspect` its width for its height. */
-    over({ middle, half, aspect, canvas }) {
+    /** Lies over the window. `middle` and `half` are its place on the canvas from the top left, and `aspect` its width for its height. `used` is the part of the canvas that shows. */
+    over({ middle, half, aspect, canvas, used }) {
+      share.value.set(...used);
       at.middle.value.set(...middle);
       at.half.value = half;
       at.aspect.value = aspect;

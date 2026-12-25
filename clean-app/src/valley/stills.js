@@ -3,14 +3,19 @@
 // draws. Only the animals are real stitches, and they are photographed again for every frame.
 import * as THREE from 'three/webgpu';
 import {
-  atan, attribute, cos, dot, exp, float, floor, Fn, fract, If, int, ivec2, Loop, max, mix, sin, smoothstep, step,
+  atan, attribute, cos, dot, exp, float, floor, Fn, fract, If, int, ivec2, Loop, max, min, mix, sin, smoothstep, step,
   screenUV, select, texture, textureLoad, uniform, uniformArray, uv, vec2, vec3, vec4
 } from 'three/tsl';
 import { createBalls, SPLASHED, SPLATS, STREAMS } from './balls.js';
 import { COLUMNS, coneOf } from './cone.js';
-import { createDarkroom } from './darkroom.js';
+import { createDarkroom, LIVE_FILM } from './darkroom.js';
 import { GROUND } from './jelly.js';
+import { CAST } from './view.js';
 import { createSlobber } from './slobber.js';
+import { DAWN } from './dawn.js';
+import { createSky } from './sky.js';
+import { stuffed } from './stuffed.js';
+import { EDGE, seamOf, SOFT, TURN, turning, turningNodes } from './turning.js';
 
 // How many points hold the shape of the fields, and how finely their distance is measured. Far rows are closer together.
 const GRID = [128, 64];
@@ -47,7 +52,7 @@ const CRISP = -0.6;
  * @param heightOf  (x, z) => how high the fields are
  * @param isWater   (x, z) => whether that place is flooded
  */
-export function createStills({ renderer, studio, jelly, nets, pictures, everything, nodes, eyeHeight, sunAt, spread, herdAt, heightOf, isWater }) {
+export function createStills({ renderer, studio, jelly, nets, pictures, everything, nodes, eyeHeight, sunAt, spread, herdAt, heightOf, isWater, relief, tall }) {
   const cards = new THREE.Scene();
   cards.matrixWorldAutoUpdate = false;
   const darkroom = createDarkroom({ renderer, studio, everything, eyeHeight, sunAt, spread });
@@ -140,10 +145,51 @@ export function createStills({ renderer, studio, jelly, nets, pictures, everythi
       }
     };
   })();
-  const spun = uniform(0); // how far the mountain is turned: how far the front of it moves, as a share of half its width
-  const ends = uniform(new THREE.Vector2(...nets.mountain.ends)); // the left and right edge of its picture, as shares of the distance
-  const perShare = uniform(nets.mountain.perShare); // how much of the sheet one share of the distance is, on the picture of the mountain
-  const bright = (c) => dot(c.rgb, vec3(0.4, 0.4, 0.2));
+  const spun = uniform(0); // how far the mountain is turned, in radians
+  const bright = (c) => dot(c.rgb ?? c, vec3(0.4, 0.4, 0.2));
+  const seamAt = uniform(seamOf(0)); // the angle on the cone where the picture of the hidden side begins
+  const round = turningNodes(nets.mountain.cone);
+  /**
+   * The cloth of the mountain that is at a place when it is turned: where it is seen at rest and on the sheet, and how much
+   * more light it gets there. The cloth that is hidden at rest was pictured beside the mountain. Every stitch has one place on
+   * the cone, and both pictures have it there.
+   */
+  const wound = (() => {
+    const { perShare, ends, sides, light, lit } = nets.mountain;
+    const table = keep(new THREE.DataTexture(Uint16Array.from({ length: (light.length / 3) * 4 }, (_, i) => THREE.DataUtils.toHalfFloat(i % 4 === 3 ? 1 : light[Math.floor(i / 4) * 3 + (i % 4)])), ...lit, THREE.RGBAFormat, THREE.HalfFloatType));
+    Object.assign(table, { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, needsUpdate: true });
+    const { cone } = nets.mountain;
+    const shine = (angle, high) => texture(table, vec2(angle.div(3.2).add(0.5), high)).level(0).rgb;
+    return (at, map, pixel) => {
+      const [angle, y] = (({ x, y }) => [x.toVar(), y.toVar()])(round.cloth(at).toVar());
+      const way = spun.sign();
+      const high = y.sub(cone.y).div(cone.rise).toVar();
+      const from = angle.sub(spun).toVar(); // where on the cone this cloth is at rest
+      const rest = round.seen(angle, y).toVar();
+      const other = from.add(way.mul(TURN)).toVar();
+      const [there, aside] = [round.facing(from).toVar(), round.facing(other).toVar()];
+      const shift = round.seen(there, y).sub(rest).toVar();
+      const hidden = round.seen(aside, y).sub(rest);
+      const side = from.sub(round.front).mul(way).toVar();
+      const seam = side.sub(seamAt);
+      const past = max(smoothstep(SOFT, -SOFT, seam), smoothstep(ends[0] + EDGE[1], ends[0] + EDGE[0], at.x.add(shift.x))).toVar();
+      const where = uv().add(shift.mul(vec2(...perShare))).toVar();
+      const beside = uv().add(hidden.mul(vec2(...perShare))).add(vec2(way.greaterThan(0).select(float(sides[0]), float(sides[1])), 0)).toVar();
+      const now = shine(angle, high).toVar();
+      // Beside the outline many stitches of a picture fall on one pixel. A single look would hit and miss them, which flickers.
+      const thin = angle.sub(round.front).cos().max(0.12).toVar();
+      const look = (spot, seenAt) => {
+        const packed = seenAt.sub(round.front).cos().div(thin).toVar();
+        const apart = pixel.mul(packed.mul(smoothstep(1.2, 1.8, packed)).div(3)).toVar();
+        return map.sample(spot).add(map.sample(spot.add(apart))).add(map.sample(spot.sub(apart))).div(3).toVar();
+      };
+      const [a, b] = [look(where, there), look(beside, aside)];
+      const plain = (c) => c.rgb.div(c.a.max(0.05));
+      const before = mix(plain(a), plain(b), past).toVar();
+      const colour = mix(plain(a).mul(now.div(shine(from, high))), plain(b).mul(now.div(shine(other, high))), past).toVar();
+      return { colour, places: [where, beside], past, gain: bright(colour).add(0.01).div(bright(before).add(0.01)), seen: mix(a.a, b.a, past), shift, gone: side.lessThan(-1.5), around: mix(nearby.at(where), nearby.at(beside), past) };
+    };
+  })();
   /** The colour of lava. `heat` runs from 0 to 1. `knit` is above 1 on the crown of a stitch and below 1 between two. */
   const lavaOf = (heat, knit) => mix(mix(mix(vec3(0.2, 0.09, 0.17), vec3(0.74, 0.1, 0.08), smoothstep(0.02, 0.32, heat)), vec3(1, 0.42, 0.08), smoothstep(0.3, 0.62, heat)), vec3(1, 0.9, 0.45), smoothstep(0.62, 1.02, heat)).mul(knit.pow(1.3));
   const heatOf = (c) => smoothstep(0.32, 0.6, c.r.sub(c.b)).mul(c.a);
@@ -158,6 +204,7 @@ export function createStills({ renderer, studio, jelly, nets, pictures, everythi
       from.min(at);
       to.max(at);
     }
+    for (const at of nets.mountain.box) [from.min(new THREE.Vector2(at[0], at[1])), to.max(new THREE.Vector2(at[2], at[3]))];
     // When the mountain turns, its cloth runs a little over the edge.
     from.subScalar(0.02).max(new THREE.Vector2(0, 0));
     to.addScalar(0.02).min(new THREE.Vector2(1, 1));
@@ -199,49 +246,48 @@ export function createStills({ renderer, studio, jelly, nets, pictures, everythi
   })();
   const molten = (cloth, tint, slope, map, cone) => Fn(() => {
     const out = cloth.toVar();
+    const pixel = uv().dFdx().toVar();
     If(slope.z.greaterThan(1.5), () => {
       const half = slope.z.sub(2); // half the width of the mountain at this height
-      // The mountain is round. When it turns, its cloth runs over the front and goes away round the side.
-      const across = cone.x.clamp(-1, 1);
-      // The page may cut the mountain off. There is no picture beyond that edge, so the cloth stays put there.
-      const inner = smoothstep(ends.x, ends.x.add(0.13), slope.x).mul(smoothstep(ends.y, ends.y.sub(0.13), slope.x));
-      const from = cone.x.sub(across.mul(across).oneMinus().mul(spun).mul(inner)).toVar();
-      const shift = from.sub(cone.x).mul(half).toVar();
-      const where = uv().add(vec2(shift.mul(perShare), 0)).toVar();
+      const [from, down, low, shift] = [cone.x.toVar(), cone.y.toVar(), slope.y.toVar(), float(0).toVar()];
+      const [around, gain] = [nearby.at(uv()).toVar(), float(1).toVar()];
+      // When the mountain turns, its cloth runs over the front and goes away round the side. Its outline stays, for it is round.
       If(spun.abs().greaterThan(0.0005), () => {
-        const seen = map.sample(where).toVar();
-        // The light stays where it is, and the right side faces the sun.
-        const sunny = (u) => u.max(0).mul(0.5).add(u.min(0).mul(0.12)).add(1);
-        const shine = sunny(across).div(sunny(from));
-        out.assign(mix(out, vec4(seen.rgb.div(seen.a.max(0.05)).mul(out.a).mul(shine), out.a), smoothstep(0.3, 0.7, seen.a)));
+        const cloth = wound(slope.xy, map, pixel);
+        out.assign(mix(out, vec4(cloth.colour.mul(out.a), out.a), smoothstep(0.3, 0.7, cloth.seen)));
+        around.assign(cloth.around);
+        gain.assign(cloth.gain);
+        shift.assign(cloth.shift.x);
+        low.addAssign(cloth.shift.y);
+        down.subAssign(cloth.shift.y.div(nets.mountain.high));
+        from.assign(cloth.gone.select(float(-9), cone.x.add(shift.div(half))));
       });
       out.assign(vec4(out.rgb.mul(tint), out.a));
-      const round = nearby.at(where).toVar();
       // Above 1 on the crown of a stitch, below 1 between two
-      const knit = bright(out).div(out.a.max(0.05)).div(round.x.max(0.0001)).clamp(0.55, 1.5).toVar();
+      const knit = bright(out).div(out.a.max(0.05)).div(around.x.max(0.0001)).div(gain).clamp(0.55, 1.5).toVar();
       const hot = heatOf(out).toVar();
       const side = slope.x.add(shift);
-      const drop = slope.y.mul(150);
+      const drop = low.mul(150);
       const run = sin(drop.add(sin(side.mul(60)).mul(1.8)).add(jelly.time.mul(1.1))).mul(0.5).add(0.5);
       const slow = sin(drop.mul(0.34).add(side.mul(43)).add(jelly.time.mul(0.5))).mul(0.5).add(0.5);
       const heat = run.mul(0.5).add(slow.mul(0.5)).mul(0.75).add(knit.sub(1).mul(0.9)).add(0.12).add(fury.mul(0.45)).clamp(0, 1);
       const lava = mix(mix(vec3(0.72, 0.09, 0.1), vec3(1, 0.4, 0.09), smoothstep(0, 0.45, heat)), vec3(1, 0.88, 0.42), smoothstep(0.45, 1, heat)).mul(knit.pow(1.3)).mul(out.a);
-      const shade = sin(side.mul(37).add(sin(slope.y.mul(52)).mul(1.4))).mul(0.5).add(0.5);
+      const shade = sin(side.mul(37).add(sin(low.mul(52)).mul(1.4))).mul(0.5).add(0.5);
       const yarn = out.rgb.mul(knit.pow(1.6)).mul(mix(vec3(0.8, 0.76, 0.92), vec3(1.06, 0.98, 1), shade));
       const breath = sin(jelly.time.mul(1.1).add(slope.y.mul(30))).mul(0.16).add(0.84);
-      const lit = vec3(0.85, 0.27, 0.04).mul(round.y).mul(breath.add(fury.mul(1.3))).mul(knit.mul(knit)).mul(out.a);
+      const lit = vec3(0.85, 0.27, 0.04).mul(around.y).mul(breath.add(fury.mul(1.3))).mul(knit.mul(knit)).mul(out.a);
       out.assign(vec4(mix(yarn.add(lit), lava, hot), out.a));
       If(running.greaterThan(0.5).or(splashed.greaterThan(0)), () => {
         const [most, warmth, body] = [float(0).toVar(), float(0).toVar(), float(-9).toVar()];
         const ragged = knit.sub(1).mul(0.55);
         Loop(STREAMS, ({ i }) => {
           const a = streams.element(i.mul(2));
-          If(from.sub(a.x).mul(half).abs().lessThan(a.w.mul(2.8)).and(cone.y.greaterThan(a.y.sub(0.05))).and(cone.y.lessThan(a.z.add(0.05))), () => {
+          If(from.sub(a.x).mul(half).abs().lessThan(a.w.mul(2.8)).and(down.greaterThan(a.y.sub(0.05))).and(down.lessThan(a.z.add(0.05))), () => {
             const b = streams.element(i.mul(2).add(1));
             // It swings a little on its way down, but it always goes the way the slope goes.
-            const swing = sin(cone.y.mul(17).add(b.z)).mul(0.6).add(sin(cone.y.mul(41).add(b.z.mul(3))).mul(0.25)).mul(a.w);
+            const swing = sin(down.mul(17).add(b.z)).mul(0.6).add(sin(down.mul(41).add(b.z.mul(3))).mul(0.25)).mul(a.w);
             const off = from.sub(a.x).mul(half).sub(swing).div(a.w);
-            const [below, left] = [cone.y.sub(a.y), a.z.sub(cone.y)];
+            const [below, left] = [down.sub(a.y), a.z.sub(down)];
             // It is narrow at its start and gathers in a round front.
             const end = left.div(a.w.mul(5)).clamp(0, 1);
             const front = exp(left.sub(a.w.mul(3.5)).div(a.w.mul(6)).pow2().negate()).mul(0.55);
@@ -253,10 +299,10 @@ export function createStills({ renderer, studio, jelly, nets, pictures, everythi
             most.assign(max(most, edge.clamp(0, 1).mul(b.y)));
           });
         });
-        Loop({ start: 1, end: splashed.greaterThan(0).select(strips.get(int(0), slope.y), int(0)), condition: '<=', name: 'k' }, ({ k }) => {
-          const i = strips.get(k, slope.y).toVar();
+        Loop({ start: 1, end: splashed.greaterThan(0).select(strips.get(int(0), low), int(0)), condition: '<=', name: 'k' }, ({ k }) => {
+          const i = strips.get(k, low).toVar();
           const a = splats.element(i.mul(4)).toVar();
-          const spot = vec2(from.sub(a.x).mul(half), slope.y.sub(a.y)).toVar();
+          const spot = vec2(from.sub(a.x).mul(half), low.sub(a.y)).toVar();
           If(max(spot.x.abs(), spot.y.abs()).lessThan(a.z), () => {
             const [b, c, own] = [1, 2, 3].map((k) => splats.element(i.mul(4).add(k)));
             const [ahead, aside] = [cos(a.w).toVar(), sin(a.w).toVar()];
@@ -316,9 +362,9 @@ export function createStills({ renderer, studio, jelly, nets, pictures, everythi
     return out;
   })();
 
-  const skin = (solid, map, size, moves) => {
+  const skin = (solid, map, size, moves, bushes = false) => {
     const hang = attribute('hang', 'vec3');
-    const m = new THREE.MeshBasicNodeMaterial({ ...over, depthTest: false, depthWrite: false, side: THREE.DoubleSide });
+    const m = new THREE.MeshBasicNodeMaterial({ ...over, depthTest: false, depthWrite: false, side: bushes ? THREE.FrontSide : THREE.DoubleSide });
     const pin = attribute('pin', 'vec4'); // the matrix, when it is made, what dents it, what leans it
     const p = attribute('position', 'vec3');
     const fixed = attribute('foot', 'vec4');
@@ -341,7 +387,17 @@ export function createStills({ renderer, studio, jelly, nets, pictures, everythi
       const falls = smoothstep(0.34, 0.86, burn.add(sin(hutAt.x.mul(5)).mul(0.07))).mul(hutAt.w);
       at = vec3(at.x.add(hutAt.x.mul(falls).mul(0.22)), foot.y.add(at.y.sub(foot.y).mul(falls.mul(-0.6).add(1))), at.z);
     }
-    const { place, light: turned, small = float(0) } = solid ? jelly.shape(at.toVar(), pin.w, foot, slope) : (() => {
+    const { place, light: turned, small = float(0) } = bushes ? jelly.mound(at.toVar(), pin.w, foot, slope, hang) : solid ? (() => {
+      const ball = attribute('ball', 'vec4');
+      const own = step(0.0001, ball.w.abs()); // a petal or a ball, which turns about its joint
+      const shade = step(hang.y, -1.5); // the shadow of a flower. Its joint is the point of the flower that casts it.
+      const joint = mix(at, ball.xyz, max(own, shade)).toVar();
+      const leaning = jelly.shape(joint, pin.w, foot, slope);
+      const piece = stuffed({ local: at.sub(ball.xyz), round: ball.w, slope, slant: leaning.slant, twist: leaning.twist });
+      const cast = leaning.place.sub(joint).toVar();
+      const place = mix(leaning.place.add(piece.place.mul(leaning.grown).mul(own)), at.add(vec3(cast.x.add(cast.y.mul(CAST[0])), 0, cast.z.add(cast.y.mul(CAST[1])))), shade);
+      return { place, light: mix(leaning.light, piece.light, own).mul(shade.oneMinus()).add(hang.y.clamp(-1, 0).mul(shade.oneMinus())) };
+    })() : (() => {
       // The mountain turns in its picture, and here it only leans.
       const cone = step(1.5, slope.z);
       const aside = hang.y.clamp(-1, 1);
@@ -349,7 +405,7 @@ export function createStills({ renderer, studio, jelly, nets, pictures, everythi
       return { place, light: light.mul(cone.mul(-0.65).add(1)), small };
     })();
     // What is sewn down does not move, except while it is still coming up out of the ground.
-    const stands = (solid ? place : mix(at, place, hang.x.max(small))).toVar();
+    const stands = (solid || bushes ? place : mix(at, place, hang.x.max(small))).toVar();
     const { move, light } = jelly.bend(stands, pin.z, hang.x);
     let spot = stands.add(move);
     if (solid) {
@@ -363,7 +419,30 @@ export function createStills({ renderer, studio, jelly, nets, pictures, everythi
     m.colorNode = solid ? charred(vec4(seen.rgb.mul(tint), seen.a), hutAt.toVarying()) : molten(seen, tint, slope.toVarying(), map, hang.yz.toVarying());
     return keep(m);
   };
-  const SIZES = { position: 3, uv: 2, pin: 4, foot: 4, slope: 3, hang: 3, across: 1 };
+  /** For the tests: paints one thing by how far its picture is stretched, a quarter of red for each time, on black. */
+  const gauges = [];
+  const gauged = uniform(-1);
+  const gauge = (map, size, m) => {
+    gauges.push(() => {
+      const slope = attribute('slope', 'vec3').toVarying();
+      m.colorNode = Fn(() => {
+        const long = (at) => {
+          const [x, y] = [at.mul(size).dFdx().toVar(), at.mul(size).dFdy().toVar()];
+          const [sum, area] = [dot(x, x).add(dot(y, y)), x.x.mul(y.y).sub(x.y.mul(y.x))];
+          return sum.sub(sum.mul(sum).sub(area.mul(area).mul(4)).max(0).sqrt()).mul(0.5).max(0.0001).inverseSqrt();
+        };
+        const { places, past } = wound(slope.xy, map, uv().dFdx());
+        const side = mix(long(places[0]), long(places[1]), step(0.5, past));
+        const pin = attribute('pin', 'vec4');
+        const held = step(min(pin.z.sub(gauged).abs(), pin.w.sub(gauged).abs()).toVarying(), 0.5);
+        const whole = step(0.5, map.a);
+        return vec4(slope.z.greaterThan(1.5).select(side, long(uv())).div(4).min(1), 1, 0, 1).mul(vec4(held, held, 0, 1)).mul(whole);
+      })();
+      m.needsUpdate = true;
+    });
+  };
+  const sky = createSky({ season: DAWN, tall, sunAt, relief, knitted, over });
+  const SIZES = { position: 3, uv: 2, pin: 4, foot: 4, slope: 3, hang: 3, across: 1, ball: 4 };
   /** All the cards of one sheet. They are drawn in one go for each place in the order. */
   const sheets = ['things', 'scenery'].map((name) => {
     const { values, index, moves: rows, size: whole } = nets[name];
@@ -372,13 +451,16 @@ export function createStills({ renderer, studio, jelly, nets, pictures, everythi
     rows.forEach(({ node, back }, i) => moving.push([moves.array[i + 1], nodes[node], new THREE.Matrix4().fromArray(back)]));
     const map = texture(maps[name], uv()).bias(CRISP);
     const material = skin(name === 'things', map, size, moves);
+    // The far side of a bush that turns is hidden by its front.
+    const bushes = index.over && skin(false, map, size, moves, true);
+    if (import.meta.env.DEV) for (const m of [material, bushes]) if (m) gauge(map, size, m);
     const shared = Object.entries(values).map(([key, list]) => [key, new THREE.BufferAttribute(list, SIZES[key])]);
     for (const [order, list] of Object.entries(index)) {
       const g = keep(new THREE.BufferGeometry());
       for (const [key, value] of shared) g.setAttribute(key, value);
       g.setIndex(new THREE.BufferAttribute(list, 1));
-      const mesh = new THREE.Mesh(g, material);
-      Object.assign(mesh, { frustumCulled: false, renderOrder: ORDER[order], name: order });
+      const mesh = new THREE.Mesh(g, order === 'over' ? bushes : order === 'sky' ? sky.material : material);
+      Object.assign(mesh, { frustumCulled: false, renderOrder: ORDER[order], name: order, sheet: true });
       cards.add(mesh);
     }
     return { size, whole, map };
@@ -402,6 +484,7 @@ export function createStills({ renderer, studio, jelly, nets, pictures, everythi
     Object.assign(mesh, { frustumCulled: false, renderOrder: ORDER.herd, name: 'live', visible: false });
     cards.add(mesh);
     let rooms = [];
+    let most = 2;
     const free = (room) => {
       room.shot?.dispose();
       room.to?.dispose();
@@ -410,16 +493,27 @@ export function createStills({ renderer, studio, jelly, nets, pictures, everythi
     const open = (room) => {
       if (room.shot) return;
       // The largest photograph is less than twice as sharp as the page, to save memory.
-      const more = Math.max(1, Math.min(2, Math.sqrt(LIVE / (room.w * room.h))));
+      const more = Math.max(1, Math.min(most, Math.sqrt(LIVE / (room.w * room.h))));
       room.to = album(room.w, room.h);
-      room.shot = store(room.w * more, room.h * more, { samples: 4, type: THREE.HalfFloatType });
+      room.shot = store(room.w * more, room.h * more, LIVE_FILM);
     };
     return {
       mesh, print,
+      /** Photographs are up to `times` as sharp as the page. */
+      sharpen(times) {
+        most = times;
+        rooms.forEach(free);
+      },
       /** Makes room for photographs of these sizes, small ones first, in pixels of the page. */
       fit(sizes) {
-        rooms.forEach(free);
-        rooms = sizes.map(([w, h]) => ({ w: Math.ceil(w), h: Math.ceil(h), idle: 0 }));
+        const old = rooms;
+        // A room that is large enough, and not much too large, is kept. Making one takes long enough to see.
+        rooms = sizes.map(([w, h], i) => {
+          const was = old[i];
+          if (was?.shot && was.w >= w && was.h >= h && was.w * was.h < w * h * 1.6) return was;
+          return { w: Math.ceil(w), h: Math.ceil(h), idle: 0 };
+        });
+        for (const was of old) if (!rooms.includes(was)) free(was);
       },
       /** Makes the largest room before it is needed. */
       open: () => rooms.length && open(rooms[rooms.length - 1]),
@@ -431,15 +525,16 @@ export function createStills({ renderer, studio, jelly, nets, pictures, everythi
        * @param nearest how far away the nearest thing is
        * @param glow    how much the sun shines on it
        * @param pixels  screen pixels for one unit of view
+       * @param large   whether to use the largest room, for a box that changes its size
        * @param soft    whether a press can dent it
        */
-      shoot({ shown, behind, box: around, nearest: close, eye, pixels, glow = 1, soft = true }) {
+      shoot({ shown, behind, large = false, box: around, nearest: close, eye, pixels, glow = 1, soft = true }) {
         // It starts and ends on whole pixels of the page, so what stands still keeps its stitches and its fuzz still.
         const grid = { l: Math.floor(around.l * pixels), r: Math.ceil(around.r * pixels), t: Math.ceil(around.t * pixels), b: Math.floor(around.b * pixels) };
         const [w, h] = [grid.r - grid.l, grid.t - grid.b];
         mesh.visible = w > 1 && h > 1 && rooms.length > 0;
         if (!mesh.visible) return;
-        const room = rooms.find((r) => r.w >= w && r.h >= h) ?? rooms[rooms.length - 1];
+        const room = (large ? null : rooms.find((r) => r.w >= w && r.h >= h)) ?? rooms[rooms.length - 1];
         const seenPart = Object.fromEntries(Object.entries(grid).map(([side, v]) => [side, v / pixels]));
         open(room);
         // The first room is always needed. The others are given back after a while.
@@ -537,6 +632,7 @@ export function createStills({ renderer, studio, jelly, nets, pictures, everythi
   const between = (list, k) => { const i = Math.max(0, Math.min(COLUMNS - 2, Math.floor(k))); return list[i] + (list[i + 1] - list[i]) * Math.max(0, Math.min(1, k - i)); };
   const hill = {
     distance: () => peak.distance,
+    turned: turning(nets.mountain.cone).moved,
     cone: (a, v) => peak.cone.cone(a, v),
     top: (a) => between(peak.tops, ((a + 1) / 2) * COLUMNS),
     low: (a) => Math.max(peak.f.b, ...peak.nearer.map((tops) => between(tops, ((a + 1) / 2) * COLUMNS))) + 0.012,
@@ -586,23 +682,31 @@ export function createStills({ renderer, studio, jelly, nets, pictures, everythi
         continue;
       }
       const k = Math.round(j * (NET - 1)) * NET + Math.round(i * (NET - 1));
-      if (cover[k]) return { one, name, distance: deep[k] };
+      if (cover[k]) return { one, name, distance: deep ? deep[k] : d };
     }
     return close;
   }
 
   return {
-    cards, maps: Object.values(maps), find, build, live, slobber, balls, crater, fury, grass, page, backdrop,
+    /** Shows only how far the picture of thing `id` is stretched. There is no way back. */
+    gauge(id) {
+      if (gauged.value < 0) gauges.forEach((change) => change());
+      gauged.value = id;
+      for (const mesh of cards.children) if (!mesh.sheet) mesh.layers.disableAll();
+    },
+    cards, maps: Object.values(maps), find, build, live, slobber, balls, crater, sky, fury, grass, page, backdrop,
     /** Fits what is measured in pixels to the sharpness of the page: `pixels` for one unit of view. */
     sharpen(pixels) {
       const share = pixels / nets.pixels;
+      sky.sharpen(pixels);
       for (const { size, whole } of sheets) size.value.set(...whole).multiplyScalar(share);
       field.size.value.set(...fieldSize).multiplyScalar(share);
     },
     /** Moves the pictures of things that move by themselves. */
     follow() {
       nearby.take(sheets[1].map, sheets[1].size);
-      spun.value = jelly.turned(jelly.things.get('volcano')) * 0.62;
+      spun.value = jelly.turned(jelly.things.get('volcano'));
+      seamAt.value = seamOf(spun.value);
       const { gone, anew } = balls.burning();
       burn.value = gone;
       if (anew) {
@@ -630,6 +734,7 @@ export function createStills({ renderer, studio, jelly, nets, pictures, everythi
     },
     dispose() {
       balls.dispose();
+      sky.dispose();
       live.dispose();
       nearby.dispose();
       wet?.dispose();

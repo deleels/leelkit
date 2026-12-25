@@ -141,7 +141,7 @@ export const GARDEN = {
     const arms = [[-9, 34, 0.86, 0.22], [9.4, 40, 1, -0.2], [-1, 53, 0.95, 0.05]].map(([x, y, size, roll]) => {
       const path = (t) => [top[0] + (x - top[0]) * t ** 1.3, top[1] - 2 + (y - top[1] + 2) * t, t];
       const head = [
-        ...ring(any, { count: 5, from: 2, long: 7.6, wide: 7.8, full: 0.66, sharp: 0.36, cup: 1.4, yarn: dyed('sky_low', 'sky', 0.3) }),
+        ...ring(any, { count: 5, from: 2, long: 7.6, wide: 7.8, full: 0.66, sharp: 0.36, cup: 1.4, yarn: dyed('blue_low', 'blue', 0.3) }),
         ...moved(ball({ wide: 2.5, high: 2.1, rows: 4, yarn: () => 'gold' }), [0, 0, 1.4])
       ];
       return [...cord({ long: Math.hypot(x, y - top[1]) + 2, thick: 1.2, path, yarn: () => 'green_light' }), ...moved(head, [x, y, 2], [-0.24, roll, roll * 2], size)];

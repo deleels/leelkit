@@ -64,7 +64,7 @@ export default defineConfig({
   },
   server: {
     // Without this, every build reloads the page of a running dev server.
-    watch: { ignored: ['**/dist-*/**', '**/.phone/**', '**/test-results/**', '**/playwright-report/**'] }
+    watch: { ignored: ['**/public/pdfjs/**', '**/dist-*/**', '**/.phone/**', '**/test-results/**', '**/playwright-report/**'] }
   },
   build: {
     outDir: buildTarget === 'ext' ? 'dist-ext' : 'dist-web',

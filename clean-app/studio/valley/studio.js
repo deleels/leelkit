@@ -7,9 +7,11 @@ import { createMaterials } from '../../src/valley/materials.js';
 import { prepare } from '../../src/valley/gather.js';
 import { pack } from '../../src/valley/pack.js';
 import { createLight, createStitches, EYE_HEIGHT, instanced } from '../../src/valley/stitches.js';
-import { HILL_LINE } from '../../src/valley/view.js';
+import { apartFrom, ENDS, isInside } from '../../src/valley/bushes.js';
+import { eyeRoom, FRONT, HILL_LINE } from '../../src/valley/view.js';
 import { takePictures } from './pictures.js';
 import { cutAnimals } from './animals.js';
+import { clashes, IDS, plantFlowers, shadesOf, splitTree } from './plants.js';
 
 /** The edges of everything a page can show, as shares of the distance, and pixels for one unit of view */
 const PAGES = {
@@ -17,6 +19,7 @@ const PAGES = {
   tall: { reach: { side: 0.2632, top: 1.5, bottom: 0.81, split: [0.62, 0.62] }, pixels: 760 / (0.2632 * 2) }
 };
 const QUALITY = { field: 0.88, sparkle: 1 };
+const THINGS = { wide: 0.84, tall: 0.74 };
 
 async function build(name) {
   const tall = name === 'tall';
@@ -29,6 +32,8 @@ async function build(name) {
   renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
+  data.ids.push(...IDS);
+  data.ranges.push(...IDS.map(() => [0, 80]));
   const materials = createMaterials({ spread: tall ? 0.27 : 0.58, ids: data.ids, heights: data.charts, rows: data.rows, ranges: data.ranges, sun: data.sun, yarn: data.yarn });
   const { scene, root, nodes, parts, joints, buffalo, everything, shapes, blades, group, cloth, keep, part } = createStitches({ data, materials });
   // Clouds keep to the sides, clear of the headline. `share` is a share of the visible width, 0 is the middle.
@@ -110,24 +115,19 @@ async function build(name) {
     return { name, foot: [middle.x, cloud ? box.max.y : box.min.y, cloud ? -distance : middle.z], tall: cloud ? -tall : tall, stiff: name === 'hut' ? 4 : cloud ? 3 : 1, speed: name === 'hut' ? 11 : cloud ? 2.4 : tall > 2.5 ? 5 : 7 };
   };
   const ANIMALS = [...Object.keys(joints), 'horns'];
-  const layers = Object.keys(parts).filter((name) => name !== 'land' && name !== 'sun' && !ANIMALS.includes(name)).map((name) => {
-    const solid = /^(tree|hut|flowers|plants)/.test(name);
+  const scenery = Object.keys(parts).filter((name) => name !== 'land' && name !== 'sun' && !name.startsWith('tree') && !ANIMALS.includes(name)).map((name) => {
+    const solid = /^(hut|plants)/.test(name);
     const cloud = name.startsWith('cloud');
     const distance = away(nodes[name] ?? (name.startsWith('grove') ? nodes.grove : nodes.land));
     return {
-      name, meshes: parts[name], distance, room: solid && !/^(flowers|plants)/.test(name) || cloud, solid, many: name === 'flowers', blades: blades[name], floor: FLOOR[name], knot: cloud ? knot : 0,
-      kind: /^(grove|plants)/.exec(name)?.[1], body: bodyOf(name, parts[name], distance), node: cloud ? nodes[name] : null,
-      // Banks hide the foot of a tree.
+      name, meshes: parts[name], distance, room: name === 'hut' || cloud, solid, blades: blades[name], floor: FLOOR[name], knot: cloud ? knot : 0,
+      kind: /^(grove|plants)/.exec(name)?.[1], body: bodyOf(name, parts[name], distance), node: cloud ? nodes[name] : null, turner: nodes[name],
+      // A pull can bring in what is just outside the page.
+      beyond: name === 'volcano' ? 0.035 : name.startsWith('grove') ? 0.03 : 0,
+      // Banks hide the foot of the hut.
       behind: solid || name.startsWith('grove') ? wholeGround : undefined
     };
-  }).sort((a, b) => b.distance - a.distance);
-  // Nearer hills hide the lower part of the ones behind them.
-  const hills = layers.filter((l) => /^(range|volcano|foothills)/.test(l.name));
-  for (const l of layers) {
-    if (l.name !== 'sky' && !hills.includes(l)) continue;
-    l.hiddenBy = hills.filter((h) => h.distance < l.distance);
-  }
-
+  });
   /** How high the fields are at a place */
   let corners = null;
   function heightAt(x, z) {
@@ -187,6 +187,39 @@ async function build(name) {
     for (let i = 0; i < map.length; i++) if (map[i] < -8) map[i] = 0;
     return { map, wet };
   })();
+  /** The same without the bumps, for a shadow that lies on it */
+  const levelAt = (x, z, foot) => {
+    const [i, j] = [Math.round((x - LAND.x) / LAND.step), Math.round((z - LAND.z) / LAND.step)];
+    const near = [-1, 0, 1].flatMap((m) => [-1, 0, 1].map((n) => lands.map[(j + m) * LAND.w + i + n])).filter((v) => v && Math.abs(v - foot) < 0.5);
+    return near.length ? near.reduce((sum, v) => sum + v, 0) / near.length : foot;
+  };
+  const trees = Object.keys(parts).filter((name) => name.startsWith('tree')).map((name) => splitTree({ name, meshes: parts[name], ids: data.ids, cloth, body: bodyOf(name, parts[name], away(nodes[name])), everything, eyeHeight: EYE_HEIGHT }));
+  const flowers = plantFlowers({ list: data.flowers, data, root, materials, shapes, everything, eyeHeight: EYE_HEIGHT, heightAt });
+  scene.updateMatrixWorld();
+  const cornersOf = (name, keep = () => true) => parts[name].flatMap(({ geometry: { attributes: { position, aM, aK } }, matrixWorld }) => (aM ? Array.from({ length: position.count }, (_, i) => i).filter((i) => keep(aK.getX(i))).map((i) => new THREE.Vector3().fromBufferAttribute(position, i).applyMatrix4(matrixWorld).toArray()) : []));
+  const others = [
+    { name: 'a stone', all: cornersOf('land', (yarn) => yarn === part('pebble')) }, { name: 'the hut', all: cornersOf('hut') }, { name: 'the buffalo', all: Object.keys(joints).concat('buffalo').filter((name) => parts[name]).flatMap((name) => cornersOf(name)) },
+    ...Object.keys(parts).filter((name) => name.startsWith('plants')).map((name) => ({ name: 'grass', all: cornersOf(name) })),
+    ...trees.map(({ name, pieces }) => ({ name, all: pieces.flatMap(({ all }) => all) }))
+  ];
+  const touching = clashes(flowers, others);
+  console.info(`${flowers.length} flowers, ${touching.pairs} pairs measured, ${touching.found.length} overlap`);
+  if (touching.found.length) throw new Error(touching.found.join('\n'));
+  const layers = [
+    ...scenery, shadesOf(flowers, levelAt, EYE_HEIGHT),
+    ...[...trees, ...flowers].flatMap(({ name, pieces, d, hair, body, thick }) => pieces.map((piece, i) => ({
+      name: `${name}/${i}`, meshes: piece.meshes, distance: d, near: d - i * 1e-4, solid: true, piece, body, hair, thick,
+      // Banks hide the foot of a plant.
+      behind: /stem|leaf|trunk/.test(piece.role) ? wholeGround : undefined
+    })))
+  ].sort((a, b) => b.distance - a.distance);
+  // Nearer hills hide the lower part of the ones behind them.
+  const hills = layers.filter((l) => /^(range|volcano|foothills)/.test(l.name));
+  for (const l of layers) {
+    if (l.name !== 'sky' && !hills.includes(l)) continue;
+    l.hiddenBy = hills.filter((h) => h.distance < l.distance);
+  }
+
   // The tuft in front of the buffalo's nose
   const tuftAt = [stood.x + 54 * scale, 0, stood.z + 0.1];
   tuftAt[1] = heightAt(tuftAt[0], tuftAt[2]) - 0.03;
@@ -220,7 +253,7 @@ async function build(name) {
 
   const taken = await takePictures({
     renderer, studio: scene, materials, layers, land: ground, everything, eyeHeight: EYE_HEIGHT, sunAt, spread: tall ? 0.3 : 0.58, tuft, balled: studioBalls,
-    shadow: light.shadow, herdAt: away(buffalo), reach, sway: [tall ? 0.8 : 1.5, 0.6, 32], pixels, things, onStep: say
+    shadow: light.shadow, herdAt: away(buffalo), reach, sway: [...eyeRoom(tall), 32], near: tall ? FRONT : 13.3, pixels, things, onStep: say
   });
   for (const { x, d, foot, ground: level } of Object.values(blades).flat()) {
     const over = level / 100 - heightAt(x / 100, -d / 100);
@@ -269,7 +302,7 @@ async function build(name) {
     }
     const canvas = new OffscreenCanvas(width, height);
     canvas.getContext('2d').putImageData(new ImageData(plain, width, height), 0, 0);
-    files[`${name}.${key}.webp`] = await canvas.convertToBlob({ type: 'image/webp', quality: QUALITY[key] ?? 0.9 });
+    files[`${name}.${key}.webp`] = await canvas.convertToBlob({ type: 'image/webp', quality: key === 'things' ? THINGS[name] : QUALITY[key] ?? 0.9 });
   }
   files[`${name}.nets.bin`] = new Blob([await pack(nets)]);
   files[`${name}.animals.bin`] = new Blob([await cutAnimals(await (await fetch(url)).arrayBuffer())]);
@@ -278,4 +311,25 @@ async function build(name) {
   return files;
 }
 
-window.studio = { build };
+/** How far the foot of every leaf of the bushes is above the cloth of its bush, and how far its tip stands out, both in lengths of the leaf. Below 0 is inside the bush. */
+async function leaves(name) {
+  const { pieces, stitches } = await prepare(`/studio/valley/${name}.bin`, new AbortController().signal);
+  const faces = new Map(pieces.filter((q) => q.node === 'grove').map(({ sheet, position, index }) => [sheet, Array.from({ length: index.length / 3 }, (_, t) => [0, 1, 2].map((k) => [...position.subarray(index[t * 3 + k] * 3, index[t * 3 + k] * 3 + 3)]))]));
+  /** The triangles that come near a place, or lie above it */
+  const near = (all, [x, y, z], room) => all.filter((q) => q.some((c) => c[2] > z - room) && [x, y].every((v, k) => Math.min(q[0][k], q[1][k], q[2][k]) < v + room && Math.max(q[0][k], q[1][k], q[2][k]) > v - room));
+  return stitches.filter((q) => q.node === 'grove').flatMap(({ sheet, arrays }) => {
+    const { sP, sS } = Object.fromEntries(arrays);
+    return Array.from({ length: sP.length / 4 }, (_, i) => {
+      const along = [...sS.subarray(i * 4, i * 4 + 3)];
+      const long = Math.hypot(...along);
+      const [foot, tip] = [ENDS.foot, ENDS.tip].map((share) => {
+        const at = along.map((n, k) => sP[i * 4 + k] + n * share);
+        const own = near(faces.get(sheet), at, long);
+        return (isInside(own, at) ? -1 : 1) * Math.min(1, apartFrom(own, at) / long);
+      });
+      return { foot, tip };
+    });
+  });
+}
+
+window.studio = { build, leaves };

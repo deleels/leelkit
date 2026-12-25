@@ -176,6 +176,7 @@ export function createMaterials({ ids, heights, rows, ranges, sun, yarn, spread,
     const S = a.mul(gx.y).add(b.mul(gy.y));
     const scale = float(1).div(max(length(T), length(S)).add(1e-9));
     const d = relief.rg.sub(0.5).mul(1.75).mul(knitted);
+    if (pose) m.colorNode = m.colorNode.mul(pose.freed(p, M.x, DARK));
     m.normalNode = normalize(N.sub(T.mul(scale).mul(d.x)).sub(S.mul(scale).mul(d.y)));
     m.emissiveNode = colour.mul(edgeGlow(N, 2.5)).mul(knitted).mul(0.2).mul(M.x).add(colour.mul(isSun(K.x)));
     return m;
@@ -214,7 +215,7 @@ export function createMaterials({ ids, heights, rows, ranges, sun, yarn, spread,
     ).div(8));
     const relief = texture(stitches, tile);
     const knit = colour.mul(mix(vec3(0.4, 0.34, 0.4), vec3(1.12, 1.1, 1.07), smoothstep(0, 0.9, relief.b)));
-    m.colorNode = knit;
+    m.colorNode = pose === still ? knit : knit.mul(pose.freed(place.xyz, normal.w, DARK));
     const N = normalize(varying(pose.face(normal.xyz)));
     const T = normalize(varying(pose.face(normalize(across.xyz))));
     const S = normalize(varying(pose.face(normalize(along.xyz))));
@@ -255,6 +256,7 @@ export function createMaterials({ ids, heights, rows, ranges, sun, yarn, spread,
       .add(side.mul(sin(t.mul(3.4).add(size.mul(40))).mul(L).mul(0.16)))
       .add(side.mul(g.x).mul(L.mul(0.01).add(0.085)).mul(float(1).sub(t.mul(0.75)))));
     m.colorNode = colour.mul(t.mul(0.6).add(0.86)).mul(mix(vec3(0.3, 0.2, 0.36), vec3(1), varying(extra.y)));
+    if (pose !== still) m.colorNode = m.colorNode.mul(pose.freed(o, extra.y, [0.3, 0.2, 0.36]));
     m.normalNode = pose === still ? transformNormalToView(normal) : varying(pose.face(normal));
     m.emissiveNode = colour.mul(t.mul(0.22).add(varying(isSun(root.w))));
     return m;
@@ -279,6 +281,7 @@ export function createMaterials({ ids, heights, rows, ranges, sun, yarn, spread,
   const stitch = stitchMaterial();
   return {
     haze,
+    relief: stitches,
     fabric: fabricMaterial(),
     air: fabricMaterial('sky'),
     stitch,
@@ -286,12 +289,17 @@ export function createMaterials({ ids, heights, rows, ranges, sun, yarn, spread,
     fibre: fibreMaterial(),
     /** The same yarn on cloth that is bent on the graphics card */
     bent: (how) => ({ fabric: fabricMaterial(undefined, how), stitch: stitchMaterial(how), fibre: fibreMaterial(how) }),
-    /** The same yarn on pieces that share one mesh. `matrices` and `turns` hold the place and the slope of every piece, and `of` is the number of the piece. Every mesh of stitches or hairs has a material of its own, as it has colours of its own. */
-    posed({ matrices, turns, of }) {
+    /** The same yarn on pieces that share one mesh. `matrices` and `turns` hold the place and the slope of every piece, and `of` is the number of the piece. `free` says for every piece how far it is from the body whose shadow lies on its lower back. Every mesh of stitches or hairs has a material of its own, as it has colours of its own. */
+    posed({ matrices, turns, free, of }) {
       const mine = int(of.add(0.5));
       const pose = {
         place: (p) => matrices.element(mine).mul(vec4(p, 1)).xyz,
-        face: (n) => turns.element(mine).mul(vec4(n, 0)).xyz.transformNormalByViewMatrix(cameraViewMatrix)
+        face: (n) => turns.element(mine).mul(vec4(n, 0)).xyz.transformNormalByViewMatrix(cameraViewMatrix),
+        freed: (p, light, dark) => {
+          const there = smoothstep(16, 5, p.x).mul(smoothstep(14, 3, p.z)).mul(free.element(mine));
+          const shade = (k) => mix(vec3(...dark), vec3(1), k);
+          return varying(shade(mix(light, max(light, 0.93), there)).div(shade(light)));
+        }
       };
       const bead = new THREE.MeshLambertNodeMaterial();
       bead.positionNode = pose.place(attribute('position', 'vec3'));

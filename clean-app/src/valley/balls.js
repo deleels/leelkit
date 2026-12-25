@@ -180,7 +180,7 @@ export function createBalls({ cards, orders, over, crater: mouth, land, water, h
     const g = new THREE.BufferGeometry();
     const corners = (NET + 1) ** 2;
     const sizes = { position: 3, uv: 3, mid: 4, kind: 4 }; // `uv` is the place in the splash and how high the ground is there, `mid` where it hit and when, `kind` how long it stays, its number, how fast it runs, and whether it fell in water
-    for (const [name, size] of Object.entries(sizes)) g.setAttribute(name, new THREE.BufferAttribute(new Float32Array(count * corners * size), size).setUsage(THREE.DynamicDrawUsage));
+    for (const [name, size] of Object.entries(sizes)) g.setAttribute(name, new THREE.BufferAttribute(new Float32Array(count * corners * size), size)); // Dynamic ones are sent to the graphics card whole for every picture.
     g.attributes.mid.array.fill(-999);
     const index = [];
     for (let n = 0; n < count; n++) for (let j = 0; j < NET; j++) for (let i = 0; i < NET; i++) {
@@ -235,9 +235,9 @@ export function createBalls({ cards, orders, over, crater: mouth, land, water, h
       g.attributes[name].addUpdateRange(first * sizes[name], corners * sizes[name]);
       g.attributes[name].needsUpdate = true;
     };
-    /** Gives the place that is free the longest, and keeps some free for the next ones. */
+    /** Gives the first free place, so few places have to be drawn, and keeps some free for the next ones. */
     const place = () => {
-      const oldest = places.reduce((a, b) => (b.until < a.until ? b : a));
+      const oldest = places.find((p) => p.until <= clock) ?? places.reduce((a, b) => (b.until < a.until ? b : a));
       if (places.filter((p) => p.until <= clock).length <= SPARE) {
         const next = places.filter((p) => !p.fades).reduce((a, b) => (!a || b.from < a.from ? b : a), null);
         if (next) {
@@ -269,7 +269,10 @@ export function createBalls({ cards, orders, over, crater: mouth, land, water, h
         for (const name in sizes) changed(name, first);
         last = Math.max(last, clock + life);
       },
-      step() { mesh.visible = clock < last; },
+      step() {
+        mesh.visible = clock < last;
+        if (mesh.visible) g.setDrawRange(0, places.reduce((most, p) => (p.until > clock ? p.n + 1 : most), 0) * NET * NET * 6);
+      },
       wipe() { for (const p of places) p.until = -99; g.attributes.mid.array.fill(-999); for (const name in sizes) { g.attributes[name].clearUpdateRanges(); g.attributes[name].needsUpdate = true; } last = -99; }
     };
   };
@@ -349,7 +352,7 @@ export function createBalls({ cards, orders, over, crater: mouth, land, water, h
     way: (i - 1) * 0.8 + Math.sin(number * (1.7 + i)) * 0.3, out: 1.75 + Math.sin(number * (3.1 + i * 1.3)) * 0.3, size: 0.22 + Math.sin(number * (5.3 + i * 2.1)) * 0.05, lands: 0.34 + i * 0.05
   });
   /** How far a place on the mountain has moved while the mountain is pulled */
-  function moved({ aside, at: [x, y, z] }, { x: { x: leanX }, z: { x: leanZ }, long: { x: long }, id, foot, tall }, turned) {
+  function moved({ at: [x, y, z] }, { x: { x: leanX }, z: { x: leanZ }, long: { x: long }, id, foot, tall }, turned) {
     const [qx, qy, qz] = [x - foot[0], y - foot[1], z - foot[2]];
     const h = Math.min(1.25, Math.max(0, qy / tall));
     const wide = 1 + (1 / Math.sqrt(Math.max(0.5, 1 + long)) - 1) * Math.min(1, h * 3);
@@ -359,10 +362,10 @@ export function createBalls({ cards, orders, over, crater: mouth, land, water, h
     const less = (along * upright * upright) / (upright + 1);
     const [rx, ry, rz] = rideOf(x, y, z, id);
     // The cloth runs round the front. This is where the piece of cloth is that lay here.
-    const round = Math.abs(turned) > 0.0005 && Math.abs(aside) < 1 ? (Math.sqrt(1 + 4 * turned * (turned + aside)) - 1) / (2 * turned) - aside : 0;
+    const [round, sinks] = hill.turned(x / -z, (y - eyeHeight) / -z, turned);
     return [
-      qx * (wide - 1) - slantX * less + leanX * h * h + rx + round * halfAt(x / -z, (y - eyeHeight) / -z) * -z,
-      qy * long - ((leanX ** 2 + leanZ ** 2) * h * h * 0.67) / tall - along * upright + ry,
+      qx * (wide - 1) - slantX * less + leanX * h * h + rx + round * -z,
+      qy * long - ((leanX ** 2 + leanZ ** 2) * h * h * 0.67) / tall - along * upright + ry + sinks * -z,
       qz * (wide - 1) - slantZ * less + leanZ * h * h + rz
     ];
   }
@@ -559,7 +562,7 @@ export function createBalls({ cards, orders, over, crater: mouth, land, water, h
           size, q.cell, q.turn + q.age * q.roll + smoke.twist.x * high, Math.max(0, 0.55 - k * 3.4) * (0.75 + angry * 0.5));
       }
 
-      const turned = jelly.turned(mountain) * 0.62;
+      const turned = jelly.turned(mountain);
       for (let i = lava.length - 1; i >= 0; i--) {
         const q = lava[i];
         const { goal } = q;
