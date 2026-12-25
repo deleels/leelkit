@@ -1,40 +1,36 @@
 import { Lock, Settings } from 'lucide-react';
 import { Scene } from '../layout/Scene';
-import { translate, useT } from '../../i18n';
+
+const STORED = [
+  'tb_theme, tb_locale, and tb_sidebar_collapsed in localStorage, which older versions used for UI preferences.',
+  'tb_favorites and tb_recents (up to 50 recent slugs) in localStorage for quick navigation.',
+  'leelkit-local-db in IndexedDB, which older versions used for LaTeX projects. Clear all local data in Settings deletes it.'
+];
 
 export interface PrivacyPageProps {
   onNavigate: (canonicalPath: string) => void;
 }
 
 export function PrivacyPage({ onNavigate }: PrivacyPageProps) {
-  const { t, locale } = useT();
-  const rawItems = translate(locale, 'pages.privacy.storageItems');
-  const storageItems = Array.isArray(rawItems)
-    ? (rawItems as string[])
-    : [
-        'tb_theme, tb_locale, and tb_sidebar_collapsed in localStorage for UI preferences.',
-        'tb_favorites and tb_recents (up to 50 recent slugs) in localStorage for quick navigation.',
-        'leelkit-local-db in IndexedDB, which older versions used for LaTeX projects. Clear all local data in Settings deletes it.'
-      ];
 
   return (
     <>
-      <Scene name="home" title={t('pages.privacy.title')} lede={t('pages.privacy.subtitle')} />
+      <Scene name="home" title="Privacy Policy" lede="Your files stay on this device. No uploads, no analytics, no tracking." />
       <div className="jk-content" data-narrow>
         <section className="jk-section space-y-3">
           <div className="flex items-center gap-2">
             <Lock className="w-4 h-4" aria-hidden="true" />
-            <h2 className="jk-heading">{t('pages.privacy.promiseTitle')}</h2>
+            <h2 className="jk-heading">Your files never leave this device</h2>
           </div>
           <p className="text-sm text-[var(--ink-muted)] leading-relaxed">
-            {t('pages.privacy.promiseBody')}
+            LeelKit processes images and PDFs inside your browser tab with Web APIs and WebAssembly.
           </p>
         </section>
 
         <section className="jk-section space-y-3">
-          <h2 className="jk-heading">{t('pages.privacy.storageTitle')}</h2>
+          <h2 className="jk-heading">What is stored locally on your device</h2>
           <ul className="list-disc ps-5 space-y-2 text-sm text-[var(--ink-muted)]">
-            {storageItems.map((item) => (
+            {STORED.map((item) => (
               <li key={item}>{item}</li>
             ))}
           </ul>
@@ -46,7 +42,7 @@ export function PrivacyPage({ onNavigate }: PrivacyPageProps) {
               className="jk-btn-glass"
             >
               <Settings className="w-4 h-4" aria-hidden="true" />
-              <span>{t('pages.privacy.manageBtn')}</span>
+              <span>Manage or clear local data in Settings</span>
             </button>
           </div>
         </section>

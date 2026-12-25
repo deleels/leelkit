@@ -14,7 +14,6 @@ import { LoaderCircle } from 'lucide-react';
 import type { ToolComponentProps, ToolDefinition } from '../../types/tool';
 
 type ToolComponentType = React.ComponentType<ToolComponentProps>;
-import { useT } from '../../i18n';
 import { recordRecentTool } from '../../state/favorites-recents';
 import {
   fileMatchesTool,
@@ -101,7 +100,6 @@ export function ToolShell({
   onClearInitialFile,
   onNavigate
 }: ToolShellProps) {
-  const { t, toolMeta, modeMeta } = useT();
   const [statusText, setStatusText] = useState<string>('');
   const modeSlug = activeMode && tool.modes?.includes(activeMode) ? activeMode : tool.slug;
   const modeTool = useMemo(() => getModeDefinition(modeSlug) ?? tool, [modeSlug, tool]);
@@ -215,7 +213,6 @@ export function ToolShell({
     []
   );
 
-  const meta = toolMeta(tool.slug);
   const siblings = getToolsByCategory(tool.category).filter((other) => other.slug !== tool.slug);
 
   return (
@@ -223,12 +220,12 @@ export function ToolShell({
       <Scene
         still
         name={tool.category}
-        title={meta.name}
-        lede={modeTool.slug !== tool.slug ? modeMeta(modeTool.slug).shortDesc : meta.shortDesc}
+        title={tool.name}
+        lede={modeTool.slug !== tool.slug ? modeTool.shortDesc : tool.shortDesc}
       />
       <div className="jk-content">
         <section
-          aria-label={meta.name}
+          aria-label={tool.name}
           onChangeCapture={rememberInputFile}
           onDropCapture={rememberDroppedFile}
         >
@@ -236,13 +233,13 @@ export function ToolShell({
           <ToolErrorBoundary slug={modeTool.slug}>
             {loadError ? (
               <div className="p-6 jk-surface space-y-2">
-                <h2 className="text-base font-semibold">{t('toolShell.toolUnavailableTitle')}</h2>
+                <h2 className="text-base font-semibold">This tool did not load</h2>
                 <p className="text-sm text-[var(--ink-muted)]">{loadError}</p>
               </div>
             ) : ToolComponent ? (
               <Suspense
                 fallback={
-                  <Waiting label={t('toolShell.loadingTool')} />
+                  <Waiting label="Loading…" />
                 }
               >
                 <ToolComponent
@@ -253,7 +250,7 @@ export function ToolShell({
                 />
               </Suspense>
             ) : (
-              <Waiting label={t('toolShell.loadingTool')} />
+              <Waiting label="Loading…" />
             )}
           </ToolErrorBoundary>
           <ContinueBar activeMode={modeSlug} onContinue={(result, slug) => void continueWith(result, slug)} />
@@ -262,20 +259,20 @@ export function ToolShell({
         <div className="mt-6 text-xs flex flex-wrap items-center justify-between gap-x-6 gap-y-1 text-[var(--ink-muted)]">
           <span role="status">{statusText}</span>
           <span>
-            {acceptedTypes.length > 0 && `${t('toolShell.opensLabel')} ${acceptedTypes.join(', ')} · `}
-            {t('toolShell.statusFooter')}
+            {acceptedTypes.length > 0 && `Opens ${acceptedTypes.join(', ')} · `}
+            Runs in this browser · nothing uploaded
           </span>
         </div>
       </div>
 
         {siblings.length > 0 && (
-          <nav aria-label={t('toolShell.moreTools')} className="jk-more jk-wrap">
-            <h2 className="jk-heading">{t('toolShell.moreTools')}</h2>
+          <nav aria-label="More tools for this file type" className="jk-more jk-wrap">
+            <h2 className="jk-heading">More tools for this file type</h2>
             <div>
               {siblings.map((other) => (
                 <button key={other.slug} type="button" onClick={() => onNavigate(`/tools/${other.slug}/`)}>
                   <ToolIcon slug={other.slug} category={other.category} />
-                  {toolMeta(other.slug).name}
+                  {other.name}
                 </button>
               ))}
             </div>

@@ -16,21 +16,16 @@ import {
   recordRecentTool,
   toggleFavorite
 } from '../../src/state/favorites-recents';
-import {
-  applyLocaleToDom,
-  clearAllLocalData,
-  getSavedLocale,
-  setSavedLocale
-} from '../../src/state/preferences';
-import { getToolMeta, translate } from '../../src/i18n';
+import { clearAllLocalData } from '../../src/state/preferences';
 import {
   getAllModeDefinitions,
   getAllTools,
   getToolsByCategory,
+  modeName,
   registerToolBatch,
   searchToolHits
 } from '../../src/tools/registry';
-import { buildRoutePath, parseRoutePath } from '../../src/utils/router';
+import { englishPath, parseRoutePath } from '../../src/utils/router';
 
 describe('File Handoff & Magic-Byte Detector', () => {
   it('detects binary signatures accurately from magic bytes', () => {
@@ -93,19 +88,13 @@ describe('Preferences, Favorites & Recents State', () => {
     clearRecents();
   });
 
-  it('persists the locale and clears what older versions saved', async () => {
+  it('clears what older versions saved', async () => {
     localStorage.setItem('tb_theme', 'dark');
-
-    setSavedLocale('id');
-    expect(getSavedLocale()).toBe('id');
-    expect(document.documentElement.lang).toBe('id');
-    expect(document.documentElement.dir).toBe('ltr');
-
-    applyLocaleToDom('en');
-    expect(document.documentElement.dir).toBe('ltr');
+    localStorage.setItem('tb_locale', 'id');
 
     await clearAllLocalData();
     expect(localStorage.getItem('tb_theme')).toBeNull();
+    expect(localStorage.getItem('tb_locale')).toBeNull();
     expect(document.documentElement.dataset.theme).toBe('light');
   });
 
@@ -125,8 +114,8 @@ describe('Preferences, Favorites & Recents State', () => {
   });
 });
 
-describe('Router, Registry & i18n', () => {
-  it('parses all 7 non-tool routes, localized routes, and tool routes', () => {
+describe('Router & Registry', () => {
+  it('parses all 7 non-tool routes and tool routes', () => {
     const nonToolRoutes = [
       '/',
       '/images/',
@@ -137,24 +126,30 @@ describe('Router, Registry & i18n', () => {
       '/settings/'
     ];
     for (const r of nonToolRoutes) {
-      const parsed = parseRoutePath(r);
-      expect(parsed.kind).not.toBe('not-found');
-      expect(parsed.locale).toBe('en');
+      expect(parseRoutePath(r).kind).not.toBe('not-found');
     }
 
-    expect(parseRoutePath('/id/settings/')).toEqual({ kind: 'settings', locale: 'id' });
-    expect(parseRoutePath('/id/tools/pdf-merge/')).toEqual({
-      kind: 'tool',
-      slug: 'pdf-merge',
-      locale: 'id'
-    });
-    expect(buildRoutePath('/settings/', 'id')).toBe('/id/settings/');
+    expect(parseRoutePath('/settings/')).toEqual({ kind: 'settings' });
+    expect(parseRoutePath('/pdf/')).toEqual({ kind: 'category', category: 'pdf' });
+    expect(parseRoutePath('/tools/pdf-merge/')).toEqual({ kind: 'tool', slug: 'pdf-merge' });
+    expect(parseRoutePath('/es/').kind).toBe('not-found');
   });
 
-  it('supports lazy registry batch registration, search, and i18n fallback', () => {
+  it('turns an old /id/ address into the English one', () => {
+    expect(englishPath('/id/tools/pdf-merge/')).toBe('/tools/pdf-merge/');
+    expect(englishPath('/id/')).toBe('/');
+    expect(englishPath('/id')).toBe('/');
+    expect(englishPath('/id//example.com/')).toBe('/example.com/');
+    expect(englishPath('/ideas/')).toBe('/ideas/');
+    expect(englishPath('/tools/id/')).toBe('/tools/id/');
+  });
+
+  it('supports lazy registry batch registration, search, and the fallback name', () => {
     registerToolBatch([
       {
         slug: 'unit-test-json-helper',
+        name: 'Unit Test JSON Helper',
+        shortDesc: 'A tool that only this test registers.',
         category: 'pdf',
         secondaryCategories: ['images'],
         keywords: ['json', 'prettify'],
@@ -172,7 +167,6 @@ describe('Router, Registry & i18n', () => {
     expect(
       searchToolHits('unit-test-json-helper').some((hit) => hit.tool.slug === 'unit-test-json-helper')
     ).toBe(true);
-    expect(translate('en', 'nav.brand')).toBe('LeelKit');
-    expect(getToolMeta('unit-test-json-helper').name).toBe('Unit Test JSON Helper');
+    expect(modeName('not-registered-json')).toBe('Not Registered JSON');
   });
 });

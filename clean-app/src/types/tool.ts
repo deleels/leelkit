@@ -2,8 +2,6 @@ import type { ComponentType } from 'react';
 
 export type CategoryId = 'images' | 'pdf';
 
-export type LocaleCode = 'en' | 'id';
-
 export type DetectedFileKind =
   | 'pdf'
   | 'png'
@@ -50,6 +48,8 @@ export interface ToolComponentProps {
 
 export interface ToolDefinition {
   slug: string;
+  name: string;
+  shortDesc: string;
   category: CategoryId;
   secondaryCategories?: CategoryId[];
   accepts?: FileAcceptSpec;
@@ -62,6 +62,8 @@ export interface ToolDefinition {
 
 export interface CategoryMeta {
   id: CategoryId;
+  name: string;
+  description: string;
 }
 
 export interface RecentToolEntry {
@@ -86,10 +88,10 @@ export interface FileHandoffPayload {
 }
 
 export type ParsedRoute =
-  | { kind: 'home'; locale: LocaleCode }
-  | { kind: 'category'; category: CategoryId; locale: LocaleCode }
-  | { kind: 'saved'; locale: LocaleCode }
-  | { kind: 'privacy'; locale: LocaleCode }
-  | { kind: 'settings'; locale: LocaleCode }
-  | { kind: 'tool'; slug: string; locale: LocaleCode }
-  | { kind: 'not-found'; path: string; locale: LocaleCode };
+  | { kind: 'home' }
+  | { kind: 'category'; category: CategoryId }
+  | { kind: 'saved' }
+  | { kind: 'privacy' }
+  | { kind: 'settings' }
+  | { kind: 'tool'; slug: string }
+  | { kind: 'not-found'; path: string };

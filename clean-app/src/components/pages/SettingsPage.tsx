@@ -1,23 +1,10 @@
 import { useEffect, useState } from 'react';
 import { Download, Trash2 } from 'lucide-react';
-import type { LocaleCode } from '../../types/tool';
 import { Scene } from '../layout/Scene';
-import { SUPPORTED_LOCALES, useT } from '../../i18n';
-import {
-  clearAllLocalData,
-  usePreferences
-} from '../../state/preferences';
+import { clearAllLocalData } from '../../state/preferences';
 import { cacheAllForOffline, getOfflineStatus } from '../../state/offline';
 
-export interface SettingsPageProps {
-  onChangeLocale: (locale: LocaleCode) => void;
-}
-
-export function SettingsPage({
-  onChangeLocale
-}: SettingsPageProps) {
-  const { t } = useT();
-  const { locale } = usePreferences();
+export function SettingsPage() {
   const [cleared, setCleared] = useState(false);
   const [offline, setOffline] = useState<
     | { state: 'unavailable' }
@@ -57,50 +44,33 @@ export function SettingsPage({
 
   return (
     <>
-      <Scene name="home" title={t('pages.settings.title')} />
+      <Scene name="home" title="Settings" />
       <div className="jk-content" data-narrow>
-        <section className="jk-section space-y-3">
-          <h2 className="jk-heading">
-            {t('pages.settings.languageTitle')}
-          </h2>
-          <select
-            aria-label={t('pages.settings.languageTitle')}
-            value={locale}
-            onChange={(e) => onChangeLocale(e.target.value as LocaleCode)}
-            className="jk-select max-w-sm w-full"
-          >
-            {SUPPORTED_LOCALES.map((loc) => (
-              <option key={loc.code} value={loc.code}>
-                {loc.code.toUpperCase()} · {loc.nativeName} ({loc.englishName})
-              </option>
-            ))}
-          </select>
-        </section>
 
         {offline.state !== 'unavailable' && (
           <section className="jk-section space-y-3">
             <h2 className="jk-heading">
-              {t('pages.settings.offlineTitle')}
+              Offline access
             </h2>
-            <p className="text-[0.8125rem] text-[var(--ink-muted)]">{t('pages.settings.offlineDesc')}</p>
+            <p className="text-[0.8125rem] text-[var(--ink-muted)]">The app shell works offline after your first visit. Other tools are saved the first time you open them. Download them all now to use every tool without a connection.</p>
             <div className="flex flex-wrap items-center gap-3">
               <button
                 type="button"
                 onClick={() => void handleCacheAll()}
                 disabled={offline.state === 'working'}
-                aria-label={t('pages.settings.offlineBtn')}
-                title={t('pages.settings.offlineBtn')}
+                aria-label="Download all tools"
+                title="Download all tools"
                 className="jk-btn-ink"
               >
                 <Download className="w-5 h-5" aria-hidden="true" />
               </button>
               <span role="status" aria-live="polite" className="text-[0.8125rem]">
                 {offline.state === 'working' && offline.total > 0 &&
-                  t('pages.settings.offlineProgress', { done: offline.done, total: offline.total })}
+                  `Saving ${offline.done} of ${offline.total} files…`}
                 {offline.state === 'done' && (
-                  <span className="jk-pill jk-pill-mint">{t('pages.settings.offlineDone')}</span>
+                  <span className="jk-pill jk-pill-mint">All tools are saved for offline use.</span>
                 )}
-                {offline.state === 'error' && t('pages.settings.offlineError')}
+                {offline.state === 'error' && 'Some files failed to download. Check your connection and try again.'}
               </span>
             </div>
           </section>
@@ -108,9 +78,9 @@ export function SettingsPage({
 
         <section className="jk-section space-y-3">
           <h2 className="jk-heading">
-            {t('pages.settings.dataTitle')}
+            Local browser data
           </h2>
-          <p className="text-[0.8125rem] text-[var(--ink-muted)]">{t('pages.settings.dataDesc')}</p>
+          <p className="text-[0.8125rem] text-[var(--ink-muted)]">Wipes all tb_* localStorage keys and deletes the leelkit-local-db IndexedDB database.</p>
 
           <div className="flex flex-wrap items-center gap-3">
             <button
@@ -119,11 +89,11 @@ export function SettingsPage({
               className="jk-btn-glass !text-[var(--danger-text)]"
             >
               <Trash2 className="w-4 h-4" aria-hidden="true" />
-              <span>{t('pages.settings.clearDataBtn')}</span>
+              <span>Clear all local data</span>
             </button>
 
             {cleared && (
-              <span className="jk-pill jk-pill-mint">{t('pages.settings.clearedNotice')}</span>
+              <span className="jk-pill jk-pill-mint">All local preferences, favorites, recents, and IndexedDB data have been cleared.</span>
             )}
           </div>
         </section>

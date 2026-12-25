@@ -1,6 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
 import m81Tools from '../../src/tools/images/batch-convert-edit';
-import m81I18n from '../../src/i18n/tools/image-convert-edit.json';
 
 const mockSetStatusText = vi.fn();
 vi.mock('../../src/components/shell/ToolShell', () => ({
@@ -57,8 +56,8 @@ function makeRgbaPattern(w: number, h: number, r: number, g: number, b: number, 
   return out;
 }
 
-describe('Batch Manifest & i18n Coverage', () => {
-  it('registers all 22 images tools with unique slugs, lazy UI loader, and English i18n copy', () => {
+describe('Batch Manifest', () => {
+  it('registers all 22 images tools with unique slugs, lazy UI loader, and a name and description', () => {
     expect(m81Tools).toHaveLength(22);
     const slugs = m81Tools.map((t) => t.slug).sort();
     expect(slugs).toEqual([...EXPECTED_SLUGS].sort());
@@ -66,10 +65,8 @@ describe('Batch Manifest & i18n Coverage', () => {
     for (const tool of m81Tools) {
       expect(tool.category).toBe('images');
       expect(typeof tool.load).toBe('function');
-      const meta = (m81I18n as Record<string, { name: string; shortDesc: string }>)[tool.slug];
-      expect(meta).toBeDefined();
-      expect(meta.name.length).toBeGreaterThan(4);
-      expect(meta.shortDesc.length).toBeGreaterThan(20);
+      expect(tool.name.length).toBeGreaterThan(4);
+      expect(tool.shortDesc.length).toBeGreaterThan(20);
     }
   });
 });

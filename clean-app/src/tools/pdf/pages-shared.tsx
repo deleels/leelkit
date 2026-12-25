@@ -10,7 +10,6 @@ import {
 } from '../../engines/pdf-assembly';
 import { useOfferResult } from '../../state/tool-result';
 import { FileDrop } from '../../components/shell/FileDrop';
-import { tx } from '../../i18n/ui';
 import { saveFile } from '../../state/save-file';
 
 export interface LoadedPdfSession {
@@ -46,7 +45,7 @@ export async function readFileBytes(file: File): Promise<Uint8Array> {
   return new Promise<Uint8Array>((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = () => resolve(new Uint8Array((reader.result as ArrayBuffer) || new ArrayBuffer(0)));
-    reader.onerror = () => reject(reader.error ?? new Error(tx('Failed to read file')));
+    reader.onerror = () => reject(reader.error ?? new Error('Failed to read file'));
     reader.readAsArrayBuffer(file);
   });
 }
@@ -99,7 +98,7 @@ export function useSinglePdfLoader(options: {
         onLoaded?.(next);
         return next;
       } catch (err) {
-        const msg = err instanceof Error ? err.message : tx('Unable to parse PDF document.');
+        const msg = err instanceof Error ? err.message : 'Unable to parse PDF document.';
         setError(msg);
         return null;
       } finally {
@@ -153,13 +152,13 @@ export function PdfSourceToolbar({
     return (
       <div className="space-y-3" data-awaiting-file>
         <FileDrop
-          title={tx('Drop a PDF here')}
-          chooseLabel={tx('Choose PDF')}
-          inputLabel={tx('Choose PDF file')}
+          title="Drop a PDF here"
+          chooseLabel="Choose PDF"
+          inputLabel="Choose PDF file"
           accept=".pdf,application/pdf"
           disabled={loading}
           onFiles={([file]) => onPickFile(file)}
-          samples={[{ label: tx(sampleLabel), onClick: onLoadSample }]}
+          samples={[{ label: sampleLabel, onClick: onLoadSample }]}
         />
         {error && <p role="alert" className="p-3 rounded-lg bg-[var(--accent-danger)] text-[0.8125rem]">{error}</p>}
       </div>
@@ -172,7 +171,7 @@ export function PdfSourceToolbar({
         ref={inputRef}
         type="file"
         accept=".pdf,application/pdf"
-        aria-label={tx('Choose PDF file')}
+        aria-label="Choose PDF file"
         className="sr-only"
         onChange={(e) => {
           const file = e.target.files?.[0];
@@ -184,8 +183,8 @@ export function PdfSourceToolbar({
       <div className="p-4 jk-surface flex flex-wrap items-center gap-2.5">
         <button
           type="button"
-          aria-label={tx('Choose PDF')}
-          title={tx('Choose PDF')}
+          aria-label="Choose PDF"
+          title="Choose PDF"
           onClick={() => inputRef.current?.click()}
           disabled={loading}
           className="inline-flex items-center gap-1.5 px-3 py-1.5 text-[0.8125rem] font-semibold bg-white text-[var(--ink)] jk-tactile-sm cursor-pointer disabled:opacity-60"
@@ -198,7 +197,7 @@ export function PdfSourceToolbar({
           data-testid="pdf-source-meta"
           className="jk-pill bg-[var(--bg-subtle)] text-[var(--ink)]"
         >
-          {session.fileName} · {session.meta.pageCount} {tx('pages ·')} {formatPdfBytes(session.bytes.byteLength)}
+          {session.fileName} · {session.meta.pageCount} pages · {formatPdfBytes(session.bytes.byteLength)}
         </span>
 
         {extraActions && <div className="ms-auto flex flex-wrap items-center gap-2">{extraActions}</div>}
@@ -237,7 +236,7 @@ export function PdfOutputCard({
         <div className="space-y-0.5">
           <div className="text-sm font-semibold">{output.fileName}</div>
           <div className="text-xs text-[var(--ink-muted)]">
-            {output.summary} · {output.pageCount} {output.pageCount === 1 ? tx('page') : tx('pages')} ·{' '}
+            {output.summary} · {output.pageCount} {output.pageCount === 1 ? 'page' : 'pages'} ·{' '}
             {formatPdfBytes(output.bytes.byteLength)}
           </div>
         </div>
@@ -245,8 +244,8 @@ export function PdfOutputCard({
 
       <button
         type="button"
-        aria-label={tx('Download Output')}
-        title={tx('Download Output')}
+        aria-label="Download Output"
+        title="Download Output"
         onClick={() => saveFile(output.bytes, output.fileName, output.mime ?? 'application/pdf')}
         className="inline-flex items-center gap-1.5 px-3.5 py-2 text-[0.8125rem] font-semibold bg-[var(--accent)] text-white jk-tactile-sm cursor-pointer"
         style={{ borderRadius: 'var(--radius-sm)' }}
@@ -276,7 +275,7 @@ export function PdfPageThumbPreview({
       {thumb?.dataUrl ? (
         <img
           src={thumb.dataUrl}
-          alt={tx('Page {pageNumber}', { pageNumber })}
+          alt={`Page ${pageNumber}`}
           className="max-w-full max-h-full object-contain transition-transform duration-150"
           style={{ transform: `rotate(${rotation}deg)` }}
         />
@@ -285,7 +284,7 @@ export function PdfPageThumbPreview({
           className="text-xs font-semibold text-[var(--ink)] transition-transform duration-150"
           style={{ transform: `rotate(${rotation}deg)` }}
         >
-          {tx('PAGE')} {pageNumber}
+          PAGE {pageNumber}
         </div>
       )}
       {badge && (

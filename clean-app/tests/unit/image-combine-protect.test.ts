@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import TOOLS from '../../src/tools/images/batch-combine-protect';
-import m83Locale from '../../src/i18n/tools/image-combine-protect.json';
 import {
   applyRedactionsToPixels,
   computeStitchLayout,
@@ -65,8 +64,8 @@ function buildMinimalJpegWithApp1(): Uint8Array {
   return new Uint8Array([...soi, ...app0, ...app1, ...com, ...sof0, ...sos]);
 }
 
-describe('catalog and i18n registration', () => {
-  it('registers all 8 exact images slugs with locale metadata', () => {
+describe('catalog registration', () => {
+  it('registers all 8 exact images slugs with a name and a description', () => {
     expect(TOOLS).toHaveLength(8);
     const slugs = TOOLS.map((t) => t.slug).sort();
     expect(slugs).toEqual([...EXPECTED_SLUGS].sort());
@@ -74,10 +73,8 @@ describe('catalog and i18n registration', () => {
     for (const tool of TOOLS) {
       expect(tool.category).toBe('images');
       expect(typeof tool.load).toBe('function');
-      const entry = (m83Locale as Record<string, { name: string; shortDesc: string }>)[tool.slug];
-      expect(entry).toBeDefined();
-      expect(entry.name.trim().length).toBeGreaterThan(2);
-      expect(entry.shortDesc.trim().length).toBeGreaterThan(10);
+      expect(tool.name.trim().length).toBeGreaterThan(2);
+      expect(tool.shortDesc.trim().length).toBeGreaterThan(10);
     }
   });
 });

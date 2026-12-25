@@ -1,6 +1,6 @@
 import { ArrowRight } from 'lucide-react';
-import { useT } from '../../i18n';
 import { modeOf } from '../../tools/groups';
+import { modeName } from '../../tools/registry';
 import { useToolResult, type ToolResult } from '../../state/tool-result';
 
 const NEXT: Record<string, readonly string[]> = {
@@ -17,20 +17,19 @@ export function ContinueBar({ activeMode, onContinue }: {
   activeMode: string;
   onContinue: (result: ToolResult, slug: string) => void;
 }) {
-  const { t, modeMeta } = useT();
   const result = useToolResult();
   const modes = result ? nextModes(result.mime, activeMode) : [];
   if (!result || modes.length === 0) return null;
   return (
-    <section data-testid="continue-bar" aria-label={t('toolShell.continueTitle')} className="mt-5 p-4 rounded-xl bg-[var(--accent-soft)] flex flex-wrap items-center gap-x-5 gap-y-3">
+    <section data-testid="continue-bar" aria-label="Continue with this file:" className="mt-5 p-4 rounded-xl bg-[var(--accent-soft)] flex flex-wrap items-center gap-x-5 gap-y-3">
       <p className="text-sm min-w-0">
-        <span className="font-semibold">{t('toolShell.continueTitle')}</span>{' '}
+        <span className="font-semibold">Continue with this file:</span>{' '}
         <span className="text-[var(--ink-muted)] break-all">{result.name}</span>
       </p>
       <div className="flex flex-wrap gap-2">
         {modes.map((slug) => (
           <button key={slug} type="button" onClick={() => onContinue(result, slug)} className="jk-choice bg-white cursor-pointer">
-            {modeMeta(slug).name}
+            {modeName(slug)}
             <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
           </button>
         ))}

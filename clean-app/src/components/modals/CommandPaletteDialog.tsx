@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { FileText, Search, X } from 'lucide-react';
 import type { CategoryId } from '../../types/tool';
-import { useT } from '../../i18n';
-import { CATEGORY_METAS, searchToolHits } from '../../tools/registry';
+import { CATEGORY_METAS, categoryOf } from '../../tools/groups';
+import { modeName, searchToolHits } from '../../tools/registry';
+import { PAGE_TITLES } from '../../utils/page-texts';
 import { ToolIcon } from '../layout/Icons';
 
 export interface CommandPaletteDialogProps {
@@ -25,7 +26,6 @@ export function CommandPaletteDialog({
   onClose,
   onNavigate
 }: CommandPaletteDialogProps) {
-  const { t, toolMeta, modeMeta } = useT();
   const dialogRef = useRef<HTMLDialogElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState('');
@@ -51,35 +51,34 @@ export function CommandPaletteDialog({
   const items = useMemo<PaletteItem[]>(() => {
     const q = query.trim().toLowerCase();
     const matchedTools = searchToolHits(query, 18).map(({ tool, mode }) => {
-      const toolName = toolMeta(tool.slug).name;
-      const title = mode === tool.slug ? toolName : `${modeMeta(mode).name} · ${toolName}`;
+      const title = mode === tool.slug ? tool.name : `${modeName(mode)} · ${tool.name}`;
       return {
         id: `tool:${tool.slug}`,
         kind: 'tool' as const,
         title,
-        subtitle: t(`categories.${tool.category}.name`),
+        subtitle: categoryOf(tool.category).name,
         path: `/tools/${mode}/`,
         category: tool.category
       };
     });
 
-    const page = (id: string, path: string) => ({
+    const page = (id: string, title: string, path: string) => ({
       id: `page:${id}`,
       kind: 'page' as const,
-      title: t(`nav.${id}`),
+      title,
       subtitle: '',
       path
     });
     const staticPages: PaletteItem[] = [
-      page('home', '/'),
-      page('saved', '/favorites/'),
-      page('privacy', '/privacy/'),
-      page('settings', '/settings/'),
+      page('home', 'Home', '/'),
+      page('saved', PAGE_TITLES.saved, '/favorites/'),
+      page('privacy', PAGE_TITLES.privacy, '/privacy/'),
+      page('settings', PAGE_TITLES.settings, '/settings/'),
       ...CATEGORY_METAS.map((cat) => ({
         id: `cat:${cat.id}`,
         kind: 'page' as const,
-        title: t(`categories.${cat.id}.name`),
-        subtitle: t(`categories.${cat.id}.description`),
+        title: cat.name,
+        subtitle: cat.description,
         path: `/${cat.id}/`,
         category: cat.id
       }))
@@ -96,7 +95,7 @@ export function CommandPaletteDialog({
     const leadingPages = q ? filteredPages.filter((p) => p.title.toLowerCase().startsWith(q)) : [];
     const otherPages = filteredPages.filter((p) => !leadingPages.includes(p));
     return [...leadingPages, ...matchedTools, ...otherPages].slice(0, 24);
-  }, [query, t, toolMeta, modeMeta]);
+  }, [query]);
 
   useEffect(() => {
     setActiveIndex((idx) => (items.length === 0 ? 0 : Math.min(idx, items.length - 1)));
@@ -110,7 +109,7 @@ export function CommandPaletteDialog({
   return (
     <dialog
       ref={dialogRef}
-      aria-label={t('dialogs.commandPalette.title')}
+      aria-label="Search tools & pages"
       className="jk-dialog"
       {...({ closedby: 'any' } as Record<string, string>)}
       onCancel={(e) => {
@@ -151,15 +150,15 @@ export function CommandPaletteDialog({
                 handleSelect(items[activeIndex]);
               }
             }}
-            placeholder={t('dialogs.commandPalette.placeholder')}
-            aria-label={t('dialogs.commandPalette.title')}
+            placeholder="Search by tool name or file type"
+            aria-label="Search tools & pages"
             className="flex-1 bg-transparent text-base focus:outline-none"
           />
           <button
             type="button"
             onClick={onClose}
-            aria-label={t('dialogs.close')}
-            title={t('dialogs.close')}
+            aria-label="Close"
+            title="Close"
             className="jk-icon-btn"
           >
             <X className="w-4 h-4" aria-hidden="true" />
@@ -169,7 +168,7 @@ export function CommandPaletteDialog({
         <div className="overflow-y-auto jk-scroll-area p-2 ">
           {items.length === 0 ? (
             <div className="px-4 py-8 text-center text-sm text-[var(--ink-muted)]">
-              {t('dialogs.commandPalette.empty')}
+              No matching tools or pages found.
             </div>
           ) : (
             items.map((item, idx) => {

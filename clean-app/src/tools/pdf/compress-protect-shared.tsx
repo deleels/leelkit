@@ -6,7 +6,6 @@ import {
   formatBytes
 } from '../../engines/pdf-inspect-crypto';
 import { FileDrop } from '../../components/shell/FileDrop';
-import { tx } from '../../i18n/ui';
 
 export function usePdfInput(
   initialFile?: File | null,
@@ -26,7 +25,7 @@ export function usePdfInput(
       setBytes(buf);
       setFileName(file.name || 'document.pdf');
     } catch (err) {
-      setError(err instanceof Error ? err.message : tx('Unable to read PDF file.'));
+      setError(err instanceof Error ? err.message : 'Unable to read PDF file.');
     } finally {
       setIsLoading(false);
     }
@@ -41,7 +40,7 @@ export function usePdfInput(
         setBytes(sampleBytes);
         setFileName(`sample-${variant}.pdf`);
       } catch (err) {
-        setError(err instanceof Error ? err.message : tx('Failed to build sample PDF.'));
+        setError(err instanceof Error ? err.message : 'Failed to build sample PDF.');
       } finally {
         setIsLoading(false);
       }
@@ -57,7 +56,7 @@ export function usePdfInput(
       setBytes(encBytes);
       setFileName('sample-protected.pdf');
     } catch (err) {
-      setError(err instanceof Error ? err.message : tx('Failed to build encrypted sample PDF.'));
+      setError(err instanceof Error ? err.message : 'Failed to build encrypted sample PDF.');
     } finally {
       setIsLoading(false);
     }
@@ -121,8 +120,8 @@ export function PdfUploadBar({
           }}
         />
         <button
-          aria-label={tx('Choose PDF')}
-          title={tx('Choose PDF')}
+          aria-label="Choose PDF"
+          title="Choose PDF"
           type="button"
           onClick={() => inputRef.current?.click()}
           className="inline-flex items-center gap-1.5 px-3 py-1.5 text-[0.8125rem] font-semibold bg-white text-[var(--ink)] jk-tactile-sm cursor-pointer"
@@ -142,8 +141,8 @@ export function PdfUploadBar({
         {extraActions}
         {onDownload && (
           <button
-            aria-label={tx(downloadLabel)}
-            title={tx(downloadLabel)}
+            aria-label={downloadLabel}
+            title={downloadLabel}
             type="button"
             disabled={!hasPdf}
             onClick={onDownload}
@@ -173,13 +172,13 @@ export function EmptyPdfDropPrompt({
 }) {
   return (
     <FileDrop
-      title={tx('Drop a PDF here')}
-      chooseLabel={tx('Choose PDF')}
+      title="Drop a PDF here"
+      chooseLabel="Choose PDF"
       accept="application/pdf,.pdf"
       onFiles={([file]) => onPickFile(file)}
       samples={[
-        { label: tx(sampleLabel), onClick: onLoadSample },
-        ...(onLoadSampleEncrypted ? [{ label: tx(encryptedSampleLabel), onClick: onLoadSampleEncrypted }] : [])
+        { label: sampleLabel, onClick: onLoadSample },
+        ...(onLoadSampleEncrypted ? [{ label: encryptedSampleLabel, onClick: onLoadSampleEncrypted }] : [])
       ]}
     />
   );

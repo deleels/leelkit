@@ -14,7 +14,6 @@ import {
   PdfUploadBar,
   usePdfInput
 } from './edit-shared';
-import { tx } from '../../i18n/ui';
 import { saveAndOffer } from '../../state/save-file';
 
 export function PdfRedactTool({
@@ -57,12 +56,12 @@ export function PdfRedactTool({
 
   useEffect(() => {
     if (!pdf.bytes) {
-      setStatusText(tx('Load a PDF to mark private areas and remove them for good'));
+      setStatusText('Load a PDF to mark private areas and remove them for good');
       return;
     }
     const pageCount = rects.filter((r) => r.pageIndex === pdf.pageIndex).length;
     setStatusText(
-      tx('PDF Redact: {numPages} pages · {length} redaction box(es) ({pageCount} on page {v4}) · {dpi} DPI', { numPages: pdf.numPages, length: rects.length, pageCount, v4: pdf.pageIndex + 1, dpi })
+      `PDF Redact: ${pdf.numPages} pages · ${rects.length} redaction box(es) (${pageCount} on page ${pdf.pageIndex + 1}) · ${dpi} DPI`
     );
   }, [pdf.bytes, pdf.numPages, pdf.pageIndex, rects, dpi, setStatusText]);
 
@@ -127,15 +126,15 @@ export function PdfRedactTool({
         color: fillColor
       });
       if (matches.length === 0) {
-        setVerificationMsg(tx('No text matches found for "{v1}".', { v1: searchQuery.trim() }));
+        setVerificationMsg(`No text matches found for "${searchQuery.trim()}".`);
       } else {
         setRects((prev) => [...prev, ...matches]);
         setPageDims((d) => ({ ...d }));
         setPageIndexSafe(matches[0].pageIndex);
-        setVerificationMsg(tx('Marked {length} text match(es) for "{v2}".', { length: matches.length, v2: searchQuery.trim() }));
+        setVerificationMsg(`Marked ${matches.length} text match(es) for "${searchQuery.trim()}".`);
       }
     } catch (err) {
-      setVerificationMsg(err instanceof Error ? err.message : tx('Text search failed.'));
+      setVerificationMsg(err instanceof Error ? err.message : 'Text search failed.');
     } finally {
       setBusy(false);
     }
@@ -159,7 +158,7 @@ export function PdfRedactTool({
         width: 0.52,
         height: 0.06,
         color: fillColor,
-        label: tx('Manual region')
+        label: 'Manual region'
       }
     ]);
     setVerificationMsg(null);
@@ -199,11 +198,11 @@ export function PdfRedactTool({
       const base = pdf.fileName.replace(/\.pdf$/i, '') || 'document';
       saveAndOffer(outBytes, `${base}-redacted.pdf`);
       setVerificationMsg(
-        tx('Exported {v1} DPI bitmap PDF ({v2} B). ', { v1: Math.max(200, dpi), v2: outBytes.byteLength.toLocaleString() }) +
-          tx('Redacted page extractable text: {extractedChars} chars.', { extractedChars })
+        `Exported ${Math.max(200, dpi)} DPI bitmap PDF (${outBytes.byteLength.toLocaleString()} B). ` +
+          `Redacted page extractable text: ${extractedChars} chars.`
       );
     } catch (err) {
-      setVerificationMsg(err instanceof Error ? err.message : tx('Redaction export failed.'));
+      setVerificationMsg(err instanceof Error ? err.message : 'Redaction export failed.');
     } finally {
       setBusy(false);
     }
@@ -221,7 +220,7 @@ export function PdfRedactTool({
         numPages={pdf.numPages}
         onPageChange={pdf.setPageIndex}
         onDownload={() => void handleExportRedacted()}
-        downloadLabel={busy ? tx('Redacting…') : tx('Export Redacted PDF')}
+        downloadLabel={busy ? 'Redacting…' : 'Export Redacted PDF'}
         downloadDisabled={busy || rects.length === 0}
       />
 
@@ -269,7 +268,7 @@ export function PdfRedactTool({
                     opacity: 0.92,
                     pointerEvents: 'none'
                   }}
-                  title={tx(r.label) || tx('Redaction #{v1}', { v1: idx + 1 })}
+                  title={r.label || `Redaction #${idx + 1}`}
                 />
               ))}
 
@@ -293,15 +292,15 @@ export function PdfRedactTool({
           <aside className="p-4 bg-[var(--surface)] jk-surface space-y-4">
             <div className="flex items-center gap-2 text-xs font-semibold">
               <ShieldAlert className="w-4 h-4 text-[var(--danger-text)]" />
-              <span>{tx('True Bitmap Redaction')}</span>
+              <span>True Bitmap Redaction</span>
             </div>
             <p className="text-xs text-[var(--ink-muted)] leading-relaxed">
-              {tx('Redacted pages are rasterized at')} {Math.max(200, dpi)} {tx('DPI. The page becomes a picture, so the text under the boxes is gone.')}
+              Redacted pages are rasterized at {Math.max(200, dpi)} DPI. The page becomes a picture, so the text under the boxes is gone.
             </p>
 
             <div className="space-y-2 pt-2 border-t border-[var(--line)]/20">
               <label htmlFor="redact-search-input" className="block text-xs font-medium">
-                {tx('Find & Mark Text')}
+                Find & Mark Text
               </label>
               <div className="flex gap-1.5">
                 <input
@@ -309,7 +308,7 @@ export function PdfRedactTool({
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder={tx('e.g. SSN, secret, email...')}
+                  placeholder="e.g. SSN, secret, email..."
                   className="jk-input text-xs py-1.5"
                 />
                 <button
@@ -320,7 +319,7 @@ export function PdfRedactTool({
                   style={{ borderRadius: 'var(--radius-sm)' }}
                 >
                   <Search className="w-3.5 h-3.5" />
-                  <span>{tx('Mark')}</span>
+                  <span>Mark</span>
                 </button>
               </div>
               <label className="inline-flex items-center gap-1.5 text-xs cursor-pointer">
@@ -329,14 +328,14 @@ export function PdfRedactTool({
                   checked={caseSensitive}
                   onChange={(e) => setCaseSensitive(e.target.checked)}
                 />
-                <span>{tx('Case-sensitive search')}</span>
+                <span>Case-sensitive search</span>
               </label>
             </div>
 
             <div className="grid grid-cols-2 gap-2 pt-2 border-t border-[var(--line)]/20">
               <div>
                 <label htmlFor="redact-fill-select" className="block text-[11px] font-medium mb-1">
-                  {tx('Box Fill')}
+                  Box Fill
                 </label>
                 <select
                   id="redact-fill-select"
@@ -344,13 +343,13 @@ export function PdfRedactTool({
                   onChange={(e) => setFillColor(e.target.value as 'black' | 'white')}
                   className="jk-select w-full text-xs"
                 >
-                  <option value="black">{tx('Solid Black')}</option>
-                  <option value="white">{tx('Solid White')}</option>
+                  <option value="black">Solid Black</option>
+                  <option value="white">Solid White</option>
                 </select>
               </div>
               <div>
                 <label htmlFor="redact-dpi-select" className="block text-[11px] font-medium mb-1">
-                  {tx('Raster DPI')}
+                  Raster DPI
                 </label>
                 <select
                   id="redact-dpi-select"
@@ -358,9 +357,9 @@ export function PdfRedactTool({
                   onChange={(e) => setDpi(Number(e.target.value))}
                   className="jk-select w-full text-xs"
                 >
-                  <option value={200}>{tx('200 DPI')}</option>
-                  <option value={220}>{tx('220 DPI (Default)')}</option>
-                  <option value={300}>{tx('300 DPI (High)')}</option>
+                  <option value={200}>200 DPI</option>
+                  <option value={220}>220 DPI (Default)</option>
+                  <option value={300}>300 DPI (High)</option>
                 </select>
               </div>
             </div>
@@ -371,7 +370,7 @@ export function PdfRedactTool({
                 checked={rasterizeAllPages}
                 onChange={(e) => setRasterizeAllPages(e.target.checked)}
               />
-              <span>{tx('Rasterize all pages (even unmarked)')}</span>
+              <span>Rasterize all pages (even unmarked)</span>
             </label>
 
             <div className="flex flex-wrap gap-2">
@@ -381,12 +380,12 @@ export function PdfRedactTool({
                 className="px-2.5 py-1.5 text-[0.8125rem] font-medium bg-white jk-tactile-sm cursor-pointer"
                 style={{ borderRadius: 'var(--radius-sm)' }}
               >
-                {tx('Add Sample Redaction Box')}
+                Add Sample Redaction Box
               </button>
               <button
                 type="button"
-                aria-label={tx('Undo')}
-                title={tx('Undo')}
+                aria-label="Undo"
+                title="Undo"
                 disabled={rects.length === 0}
                 onClick={() => setRects((prev) => prev.slice(0, -1))}
                 className="inline-flex items-center gap-1 px-2.5 py-1.5 text-[0.8125rem] font-medium bg-white jk-tactile-sm cursor-pointer disabled:opacity-40"
@@ -396,8 +395,8 @@ export function PdfRedactTool({
               </button>
               <button
                 type="button"
-                aria-label={tx('Clear All')}
-                title={tx('Clear All')}
+                aria-label="Clear All"
+                title="Clear All"
                 disabled={rects.length === 0}
                 onClick={() => setRects([])}
                 className="inline-flex items-center gap-1 px-2.5 py-1.5 text-[0.8125rem] font-medium bg-white jk-tactile-sm cursor-pointer disabled:opacity-40"
@@ -409,7 +408,7 @@ export function PdfRedactTool({
 
             <div className="space-y-1.5 pt-2 border-t border-[var(--line)]/20">
               <div className="text-xs font-semibold">
-                {tx('Marked Regions (')}{rects.length})
+                Marked Regions ({rects.length})
               </div>
               <div
                 data-testid="pdf-redact-list"
@@ -417,7 +416,7 @@ export function PdfRedactTool({
               >
                 {rects.length === 0 ? (
                   <p className="text-[var(--ink-muted)]">
-                    {tx('Drag on the PDF page or use Find & Mark Text above.')}
+                    Drag on the PDF page or use Find & Mark Text above.
                   </p>
                 ) : (
                   rects.map((r, i) => (
@@ -435,7 +434,7 @@ export function PdfRedactTool({
                       </button>
                       <button
                         type="button"
-                        aria-label={tx('Remove redaction {v1}', { v1: i + 1 })}
+                        aria-label={`Remove redaction ${i + 1}`}
                         onClick={() => setRects((prev) => prev.filter((item) => item.id !== r.id))}
                         className="p-0.5 hover:text-[var(--danger-text)] cursor-pointer"
                       >
@@ -454,7 +453,7 @@ export function PdfRedactTool({
               className="w-full py-2.5 text-[0.8125rem] font-semibold bg-[var(--accent)] text-white jk-tactile-sm cursor-pointer disabled:opacity-50"
               style={{ borderRadius: 'var(--radius-sm)' }}
             >
-              {busy ? tx('Rasterizing & Baking…') : tx('Export Secure Redacted PDF')}
+              {busy ? 'Rasterizing & Baking…' : 'Export Secure Redacted PDF'}
             </button>
 
             {verificationMsg && (
@@ -477,7 +476,7 @@ export function PdfRedactTool({
                 className="w-full py-1.5 text-[0.8125rem] font-medium bg-white jk-tactile-sm cursor-pointer"
                 style={{ borderRadius: 'var(--radius-sm)' }}
               >
-                {tx('Download Again (')}{lastExportedBytes.byteLength.toLocaleString()} B)
+                Download Again ({lastExportedBytes.byteLength.toLocaleString()} B)
               </button>
             )}
           </aside>

@@ -17,7 +17,6 @@
     "check:lint": "oxlint --deny-warnings",
     "show": "node scripts/show.mjs",
     "check:catalog": "node scripts/check-catalog.mjs",
-    "check:i18n": "node scripts/check-i18n.mjs",
     "check:compress": "node scripts/bench/check/run.mjs --small",
     "test:compress": "node scripts/bench/check/run.mjs",
     "test:unit": "vitest run",

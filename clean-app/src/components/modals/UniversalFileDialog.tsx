@@ -1,13 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowRight, FileUp, X } from 'lucide-react';
 import type { FileDetectionResult } from '../../types/tool';
-import { useT } from '../../i18n';
 import {
   detectFileType,
   matchToolsForFile,
   setPendingHandoff
 } from '../../state/file-handoff';
-import { getAllModeDefinitions, getToolBySlug } from '../../tools/registry';
+import { getAllModeDefinitions, getToolBySlug, modeName } from '../../tools/registry';
 import { modeOf } from '../../tools/groups';
 import { ToolIcon } from '../layout/Icons';
 import { FileDrop } from '../shell/FileDrop';
@@ -37,7 +36,6 @@ export function UniversalFileDialog({
   onSelectFile,
   onNavigate
 }: UniversalFileDialogProps) {
-  const { t, modeMeta } = useT();
   const dialogRef = useRef<HTMLDialogElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const [detected, setDetected] = useState<FileDetectionResult | null>(null);
@@ -88,7 +86,7 @@ export function UniversalFileDialog({
   return (
     <dialog
       ref={dialogRef}
-      aria-label={t('dialogs.universalFile.title')}
+      aria-label="Open a file"
       className="jk-dialog"
       {...({ closedby: 'any' } as Record<string, string>)}
       onCancel={(e) => {
@@ -104,18 +102,18 @@ export function UniversalFileDialog({
           <div className="min-w-0">
             <div className="min-w-0">
               <h2 className="text-base font-semibold">
-                {t('dialogs.universalFile.title')}
+                Open a file
               </h2>
               <p className="text-[0.8125rem] text-[var(--ink-muted)]">
-                {t('dialogs.universalFile.subtitle')}
+                Choose a tool for this file. The file stays on this device.
               </p>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
-            aria-label={t('dialogs.close')}
-            title={t('dialogs.close')}
+            aria-label="Close"
+            title="Close"
             className="jk-icon-btn"
           >
             <X className="w-4 h-4" aria-hidden="true" />
@@ -145,8 +143,8 @@ export function UniversalFileDialog({
 
           {!file || !detected ? (
             <FileDrop
-              title={t('dialogs.universalFile.dropPrompt')}
-              chooseLabel={t('home.chooseFile')}
+              title="Drop any file here or pick one from disk."
+              chooseLabel="Choose file"
               onFiles={([picked]) => onSelectFile(picked, 'pick')}
             />
           ) : (
@@ -168,8 +166,8 @@ export function UniversalFileDialog({
                 <button
                   type="button"
                   onClick={() => inputRef.current?.click()}
-                  aria-label={t('dialogs.universalFile.chooseAnother')}
-                  title={t('dialogs.universalFile.chooseAnother')}
+                  aria-label="Choose another file"
+                  title="Choose another file"
                   className="jk-btn-glass"
                 >
                   <FileUp className="w-5 h-5" aria-hidden="true" />
@@ -178,7 +176,7 @@ export function UniversalFileDialog({
 
               <div className="space-y-2">
                 <div className="text-xs font-semibold text-[var(--ink-muted)]">
-                  {t(suggestions.length > 0 ? 'dialogs.universalFile.suggestedTools' : 'dialogs.universalFile.noTools')}
+                  {suggestions.length > 0 ? 'Tools for this file' : 'No tool in LeelKit opens this file type. Try a PDF or an image.'}
                 </div>
                 <div className="-mx-2.5">
                   {suggestions.map((slug) => {
@@ -191,7 +189,7 @@ export function UniversalFileDialog({
                         className="jk-dialog-row"
                       >
                         {tool && <ToolIcon slug={tool.slug} category={tool.category} />}
-                        <span className="text-sm font-medium">{modeMeta(slug).name}</span>
+                        <span className="text-sm font-medium">{modeName(slug)}</span>
                         <ArrowRight className="ms-auto w-4 h-4 shrink-0 text-[var(--ink-muted)]" aria-hidden="true" />
                       </button>
                     );

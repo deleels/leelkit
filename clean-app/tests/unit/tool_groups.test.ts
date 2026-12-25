@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import {
-  CATEGORY_METAS,
   getAllModeDefinitions,
   getAllTools,
   getModeDefinition,
@@ -8,8 +7,7 @@ import {
   getToolsByCategory,
   searchToolHits
 } from '../../src/tools/registry';
-import { PRESETS, TOOL_GROUPS, groupSlugOf, modeOf, modesOf } from '../../src/tools/groups';
-import { getModeMeta, getSectionName, getToolMeta } from '../../src/i18n';
+import { CATEGORY_METAS, PRESETS, TOOL_GROUPS, groupSlugOf, modeOf, modesOf } from '../../src/tools/groups';
 import { parseRoutePath } from '../../src/utils/router';
 
 describe('tool groups', () => {
@@ -46,11 +44,17 @@ describe('tool groups', () => {
     }
   });
 
-  it('names every section of a tool that shows tabs', () => {
+  it('names and describes every tool, mode and category, and names every section', () => {
+    for (const { slug, name, shortDesc } of [...TOOL_GROUPS, ...getAllModeDefinitions()]) {
+      expect(name.trim().length, slug).toBeGreaterThan(2);
+      expect(shortDesc.trim().length, slug).toBeGreaterThan(10);
+    }
+    for (const { id, name, description } of CATEGORY_METAS) {
+      expect(name.trim().length, id).toBeGreaterThan(2);
+      expect(description.trim().length, id).toBeGreaterThan(10);
+    }
     for (const group of TOOL_GROUPS) {
-      const sections = Object.keys(group.sections);
-      if (sections.length < 2) continue;
-      for (const id of sections) expect(getSectionName(group.slug, id, 'en')).not.toContain('toolSections');
+      for (const name of Object.keys(group.sections)) expect(name.trim().length, group.slug).toBeGreaterThan(2);
     }
   });
 
@@ -75,7 +79,7 @@ describe('tool groups', () => {
   });
 
   it('names the group and keeps mode names for tabs', () => {
-    expect(getToolMeta('image-transform', 'en').name).toBe('Edit Image');
-    expect(getModeMeta('image-transform', 'en').name).not.toBe('Edit Image');
+    expect(getToolBySlug('image-transform')?.name).toBe('Edit Image');
+    expect(getModeDefinition('image-transform')?.name).not.toBe('Edit Image');
   });
 });
