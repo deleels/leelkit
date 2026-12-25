@@ -40,13 +40,6 @@ export async function everythingIn(bytes: Uint8Array): Promise<string> {
 export const needsPassword = (file: SavedFile) =>
   getDocument({ data: file.bytes.slice(), verbosity: 0 }).promise.then(() => false, (error: Error) => error.name === 'PasswordException');
 
-export async function allowedIn(file: SavedFile, password?: string): Promise<number[] | null> {
-  const doc = await getDocument({ data: file.bytes.slice(), password, verbosity: 0 }).promise;
-  const allowed = await doc.getPermissions();
-  await doc.destroy();
-  return allowed && [...allowed].sort();
-}
-
 export const formFieldCount = async (file: SavedFile) => (await PDFDocument.load(file.bytes)).getForm().getFields().length;
 
 export function readZip(file: SavedFile): SavedFile[] {

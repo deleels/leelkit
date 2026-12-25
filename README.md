@@ -17,7 +17,7 @@ The interface is in English.
 
 ## How tools and modes are organized
 
-Each slug in a batch file under `clean-app/src/tools/<category>/batch-*.ts` is a mode. `clean-app/src/tools/groups.ts` joins the 68 modes into 10 tools in 2 categories.
+Each slug in a batch file under `clean-app/src/tools/<category>/batch-*.ts` is a mode. `clean-app/src/tools/groups.ts` joins the 63 modes into 10 tools in 2 categories.
 
 - The sidebar, home page, category pages and search list tools, not modes.
 - A tool splits its modes into sections. The tool page shows a tab for each section, and a picker for the modes in the open section.

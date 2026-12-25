@@ -17,15 +17,6 @@ const PDF_MULTI_ACCEPT = {
 
 const TOOLS: readonly ToolDefinition[] = [
   {
-    slug: 'pdf-booklet',
-    name: 'PDF Booklet Imposition',
-    shortDesc: 'Arrange PDF pages into saddle-stitch 2-up booklet signatures padded to multiples of four.',
-    category: 'pdf',
-    accepts: PDF_SINGLE_ACCEPT,
-    keywords: ['pdf', 'booklet', 'saddle stitch', 'imposition', 'print', 'signature', '2-up'],
-    load: loadUi
-  },
-  {
     slug: 'pdf-crop',
     name: 'Crop PDF Pages',
     shortDesc: 'Trim unwanted top, right, bottom, and left page margins cleanly in points, millimeters, or inches.',
@@ -55,15 +46,6 @@ const TOOLS: readonly ToolDefinition[] = [
     load: loadUi
   },
   {
-    slug: 'pdf-extract-odd-even',
-    name: 'Extract Odd or Even PDF Pages',
-    shortDesc: 'Separate odd-numbered and even-numbered PDF pages into individual files or a combined ZIP.',
-    category: 'pdf',
-    accepts: PDF_SINGLE_ACCEPT,
-    keywords: ['pdf', 'odd', 'even', 'extract', 'duplex', 'pages'],
-    load: loadUi
-  },
-  {
     slug: 'pdf-flatten',
     name: 'Flatten PDF Forms & Layers',
     shortDesc: 'Flatten interactive AcroForm fields or bake pages into static rasterized PDF sheets offline.',
@@ -71,15 +53,6 @@ const TOOLS: readonly ToolDefinition[] = [
     accepts: PDF_SINGLE_ACCEPT,
     keywords: ['pdf', 'flatten', 'forms', 'acroform', 'annotations', 'rasterize', 'bake'],
     featured: true,
-    load: loadUi
-  },
-  {
-    slug: 'pdf-interleave',
-    name: 'Interleave Two PDFs',
-    shortDesc: 'Alternate pages from two PDF files with optional reverse-order B stream for duplex scanner feeds.',
-    category: 'pdf',
-    accepts: PDF_MULTI_ACCEPT,
-    keywords: ['pdf', 'interleave', 'alternate', 'duplex', 'scan', 'merge', 'odd', 'even'],
     load: loadUi
   },
   {

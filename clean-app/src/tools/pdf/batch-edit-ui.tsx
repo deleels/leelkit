@@ -64,15 +64,6 @@ export default function BatchM94Ui({
           onClearInitialFile={onClearInitialFile}
         />
       );
-    case 'pdf-bates':
-      return (
-        <PdfStampTool
-          key={tool.slug}
-          variant="bates"
-          initialFile={initialFile}
-          onClearInitialFile={onClearInitialFile}
-        />
-      );
     case 'pdf-header-footer':
       return (
         <PdfStampTool
