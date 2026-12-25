@@ -20,7 +20,7 @@ async function notStored(): Promise<string[]> {
   return urls.filter((_, n) => !found[n]);
 }
 
-export async function visitIsStored(page: Page) {
+async function visitIsStored(page: Page) {
   await page.waitForLoadState('networkidle');
   await page.evaluate(async () => { await navigator.serviceWorker.ready; });
   await expect.poll(() => page.evaluate(notStored), { message: 'files that are missing without a connection', timeout: 30_000 }).toEqual([]);
@@ -58,6 +58,7 @@ class Site {
   }
 
   async goOffline(page: Page) {
+    await visitIsStored(page);
     await this.stop();
     await (await page.context().newCDPSession(page)).send('Network.clearBrowserCache');
   }

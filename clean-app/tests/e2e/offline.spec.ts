@@ -1,5 +1,5 @@
 import { FEATURES } from '../features/list';
-import { expect, test, visitIsStored } from './site';
+import { expect, test } from './site';
 
 const TRIED_OFFLINE = [
   'pdf-compress', 'pdf-merge', 'pdf-n-up', 'pdf-editor', 'pdf-remove-metadata', 'images-to-pdf',
@@ -32,7 +32,6 @@ for (const slug of TRIED_OFFLINE) {
   test(`${slug} works without a connection after one visit`, async ({ page, site }) => {
     await page.goto(`/tools/${slug}/`);
     await FEATURES[slug].run(page);
-    await visitIsStored(page);
     await site.goOffline(page);
     expect((await page.reload())?.status()).toBe(200);
     await FEATURES[slug].run(page);

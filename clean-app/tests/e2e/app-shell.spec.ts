@@ -1,4 +1,4 @@
-import { expect, test, visitIsStored } from './site';
+import { expect, test } from './site';
 
 const NON_TOOL_ROUTES = [
   '/',
@@ -56,8 +56,6 @@ test('verifies all 4 non-tool routes, Cmd+K search, a saved scene & zero network
 
   await page.reload();
   await expect(page.locator('.jk-scene')).toHaveAttribute('data-scene', 'night');
-  await visitIsStored(page);
-
   await site.goOffline(page);
   const offlineRes = await page.reload();
   expect(offlineRes?.status()).toBe(200);

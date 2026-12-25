@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { expect, test, visitIsStored, type Page } from './site';
+import { expect, test, type Page } from './site';
 
 const ROUTES: string[] = JSON.parse(
   fs.readFileSync(path.resolve(process.cwd(), 'specs', 'routes.json'), 'utf8')
@@ -55,8 +55,6 @@ test('Compress PDF works offline after one online visit', async ({ page, site })
 
   await page.goto('/tools/pdf-compress/');
   await compress();
-  await visitIsStored(page);
-
   await site.goOffline(page);
   const reloadRes = await page.reload();
   expect(reloadRes?.status()).toBe(200);

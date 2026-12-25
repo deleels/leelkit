@@ -109,6 +109,7 @@ test('a tool used after an update opens without a connection, also when the brow
   await open();
   site.publishUpdate();
   await page.goto('/privacy/');
+  await page.evaluate(async () => { await (await navigator.serviceWorker.ready).update(); });
   await expect.poll(async () => (await scripts()).filter((name) => !name.endsWith('-next.js'))).toEqual([]);
   await open();
   await open();
