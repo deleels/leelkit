@@ -8,15 +8,17 @@ export const TURN = 0.6;
 const HALF = Math.PI / 2;
 // An odd number of steps ends further off beside the outline.
 const STEPS = 4;
-// Cloth that would be stretched more than this comes from the picture of its own side.
-const STRETCHED = 1.08;
+// Cloth that would be stretched more than this comes from the picture of its own side: at the start of a turn, and from three quarters of it on.
+// With the last one from the start, the whole slope would go over to the other picture in the first moment of a pull.
+const STRETCHED = [1.2, 1.08];
 /** How softly one picture goes over into the other, as an angle on the cone, and beside the edge of the picture at rest */
 export const SOFT = 0.1;
 export const EDGE = [0.005, 0.035];
 /** The angle from the front, on the side that turns into view, where the picture of that side begins */
 export function seamOf(turned) {
   const far = Math.max(0.001, Math.abs(turned));
-  return Math.atan((1 / STRETCHED - Math.cos(far)) / Math.sin(far)) - far;
+  const stretched = STRETCHED[0] + (STRETCHED[1] - STRETCHED[0]) * Math.min(1, far / (0.75 * TURN)) ** 2;
+  return Math.atan((1 / stretched - Math.cos(far)) / Math.sin(far)) - far;
 }
 
 /** How far from its axis the cloth is, as a share of half its width. `t` is 0 at the foot and 1 at the rim. */

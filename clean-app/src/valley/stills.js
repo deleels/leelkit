@@ -160,22 +160,30 @@ export function createStills({ renderer, studio, jelly, nets, pictures, everythi
     Object.assign(table, { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, needsUpdate: true });
     const { cone } = nets.mountain;
     const shine = (angle, high) => texture(table, vec2(angle.div(3.2).add(0.5), high)).level(0).rgb;
-    return (at, map) => {
+    return (at, map, pixel) => {
       const [angle, y] = (({ x, y }) => [x.toVar(), y.toVar()])(round.cloth(at).toVar());
       const way = spun.sign();
       const high = y.sub(cone.y).div(cone.rise).toVar();
       const from = angle.sub(spun).toVar(); // where on the cone this cloth is at rest
       const rest = round.seen(angle, y).toVar();
-      const shift = round.seen(round.facing(from), y).sub(rest).toVar();
       const other = from.add(way.mul(TURN)).toVar();
-      const hidden = round.seen(round.facing(other), y).sub(rest);
+      const [there, aside] = [round.facing(from).toVar(), round.facing(other).toVar()];
+      const shift = round.seen(there, y).sub(rest).toVar();
+      const hidden = round.seen(aside, y).sub(rest);
       const side = from.sub(round.front).mul(way).toVar();
       const seam = side.sub(seamAt);
       const past = max(smoothstep(SOFT, -SOFT, seam), smoothstep(ends[0] + EDGE[1], ends[0] + EDGE[0], at.x.add(shift.x))).toVar();
       const where = uv().add(shift.mul(vec2(...perShare))).toVar();
       const beside = uv().add(hidden.mul(vec2(...perShare))).add(vec2(way.greaterThan(0).select(float(sides[0]), float(sides[1])), 0)).toVar();
       const now = shine(angle, high).toVar();
-      const [a, b] = [map.sample(where).toVar(), map.sample(beside).toVar()];
+      // Beside the outline many stitches of a picture fall on one pixel. A single look would hit and miss them, which flickers.
+      const thin = angle.sub(round.front).cos().max(0.12).toVar();
+      const look = (spot, seenAt) => {
+        const packed = seenAt.sub(round.front).cos().div(thin).toVar();
+        const apart = pixel.mul(packed.mul(smoothstep(1.2, 1.8, packed)).div(3)).toVar();
+        return map.sample(spot).add(map.sample(spot.add(apart))).add(map.sample(spot.sub(apart))).div(3).toVar();
+      };
+      const [a, b] = [look(where, there), look(beside, aside)];
       const plain = (c) => c.rgb.div(c.a.max(0.05));
       const before = mix(plain(a), plain(b), past).toVar();
       const colour = mix(plain(a).mul(now.div(shine(from, high))), plain(b).mul(now.div(shine(other, high))), past).toVar();
@@ -238,13 +246,14 @@ export function createStills({ renderer, studio, jelly, nets, pictures, everythi
   })();
   const molten = (cloth, tint, slope, map, cone) => Fn(() => {
     const out = cloth.toVar();
+    const pixel = uv().dFdx().toVar();
     If(slope.z.greaterThan(1.5), () => {
       const half = slope.z.sub(2); // half the width of the mountain at this height
       const [from, down, low, shift] = [cone.x.toVar(), cone.y.toVar(), slope.y.toVar(), float(0).toVar()];
       const [around, gain] = [nearby.at(uv()).toVar(), float(1).toVar()];
       // When the mountain turns, its cloth runs over the front and goes away round the side. Its outline stays, for it is round.
       If(spun.abs().greaterThan(0.0005), () => {
-        const cloth = wound(slope.xy, map);
+        const cloth = wound(slope.xy, map, pixel);
         out.assign(mix(out, vec4(cloth.colour.mul(out.a), out.a), smoothstep(0.3, 0.7, cloth.seen)));
         around.assign(cloth.around);
         gain.assign(cloth.gain);
@@ -422,7 +431,7 @@ export function createStills({ renderer, studio, jelly, nets, pictures, everythi
           const [sum, area] = [dot(x, x).add(dot(y, y)), x.x.mul(y.y).sub(x.y.mul(y.x))];
           return sum.sub(sum.mul(sum).sub(area.mul(area).mul(4)).max(0).sqrt()).mul(0.5).max(0.0001).inverseSqrt();
         };
-        const { places, past } = wound(slope.xy, map);
+        const { places, past } = wound(slope.xy, map, uv().dFdx());
         const side = mix(long(places[0]), long(places[1]), step(0.5, past));
         const pin = attribute('pin', 'vec4');
         const held = step(min(pin.z.sub(gauged).abs(), pin.w.sub(gauged).abs()).toVarying(), 0.5);
