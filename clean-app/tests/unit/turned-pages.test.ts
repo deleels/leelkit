@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { createCanvas } from '@napi-rs/canvas';
 import { PDFDocument } from 'pdf-lib';
-import { beforeAll, expect, it, vi } from 'vitest';
+import { beforeAll, expect, it } from 'vitest';
 import { addPdfMargins, createBookletPdf, createNUpPdf, cropPdfPages, inspectPdfMetadata, organizePdfPages, resizePdfPages } from '../../src/engines/pdf-assembly';
 import {
   applyBatesNumberingToPdf, applyDateStampToPdf, applyHeaderFooterToPdf, applyPageNumbersToPdf, applyWatermarkToPdf, bakePdfAnnotations, type PdfAnnotationItem
@@ -13,8 +13,6 @@ beforeAll(async () => {
   // @ts-expect-error pdfjs-dist worker module has no bundled .d.ts declaration
   (globalThis as Record<string, unknown>).pdfjsWorker = await import('pdfjs-dist/build/pdf.worker.mjs');
 });
-
-vi.setConfig({ testTimeout: 30_000 });
 
 const sides = { top: 10, right: 30, bottom: 50, left: 70 };
 const signature = () => {
