@@ -17,15 +17,14 @@ import {
   createSampleEncryptedPdf,
   createSamplePdf,
   formatBytes,
-  inspectPdfMetadata,
   inspectPdfVersion,
   openPdfJsDocument,
   PdfPasswordError,
   protectPdf,
-  removePdfMetadata,
   unlockPdf,
   type PageRasterizer
 } from '../../src/engines/pdf-inspect-crypto';
+import { inspectPdfMetadata, removePdfMetadata } from '../../src/engines/pdf-metadata';
 import { md5, RC4 } from '@pdfsmaller/pdf-encrypt-lite';
 import { createSolidSamplePngBytes } from '../../src/engines/pdf-convert';
 

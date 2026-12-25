@@ -12,6 +12,8 @@ import { resolveAssetUrl } from '../utils/assets';
 import { localDay } from '../utils/local-date';
 import { copyPageAlone, keepLayersAndFields, markHiddenLayers, removeStrayObjects, saveOnlyThesePages } from './page-copy';
 import { drawAsSeen } from './page-view';
+import { openPdf } from './open-pdf';
+import { cleanParts } from './pdf-metadata';
 import { findOnPage } from './text-positions';
 
 export interface PdfJsDocumentConfig {
@@ -383,7 +385,8 @@ export async function exportSecureRedactedPdf(
     rectsByPage.set(r.pageIndex, arr);
   }
 
-  const srcDoc = await PDFDocument.load(pdfBytes, { ignoreEncryption: true });
+  const srcDoc = await openPdf(pdfBytes);
+  if (opts.stripMetadata !== false) cleanParts(srcDoc);
   markHiddenLayers(srcDoc);
   const totalPages = srcDoc.getPageCount();
   const outDoc = await PDFDocument.create();

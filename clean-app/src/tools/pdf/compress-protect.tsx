@@ -15,15 +15,13 @@ import {
   compressPdf,
   COMPRESS_PRESET_DEFAULTS,
   formatBytes,
-  inspectPdfMetadata,
   protectPdf,
-  removePdfMetadata,
   unlockPdf,
   warmCompression,
   type CompressPdfResult,
-  type CompressPreset,
-  type PdfMetadataSnapshot
+  type CompressPreset
 } from '../../engines/pdf-inspect-crypto';
+import { inspectPdfMetadata, removePdfMetadata, type PdfMetadataSnapshot } from '../../engines/pdf-metadata';
 import { useToolShell } from '../../components/shell/ToolShell';
 import { SizeChart } from '../../components/shell/SizeChart';
 import { EmptyPdfDropPrompt, PdfUploadBar, usePdfInput } from './compress-protect-shared';
