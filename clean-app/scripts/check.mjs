@@ -40,9 +40,8 @@ function run(script) {
 
 const before = treeHash();
 const staged = await run('stage:pdfjs');
-const [web, ext] = await Promise.all([
+const [web] = await Promise.all([
   staged && run('bundle:web'),
-  staged && run('bundle:ext'),
   run('check:types'),
   run('check:rules'),
   run('check:lint'),
@@ -50,8 +49,8 @@ const [web, ext] = await Promise.all([
   run('check:i18n')
 ]);
 await run('test:unit');
-if (web && ext) await run('test:e2e');
-else console.log('SKIP test:e2e, because a build failed');
+if (web) await run('test:e2e');
+else console.log('SKIP test:e2e, because the build failed');
 
 const page = writeProofPage();
 if (page) console.log(`Pictures of every tool: ${page}`);

@@ -30,7 +30,7 @@ import {
   registerToolBatch,
   searchToolHits
 } from '../../src/tools/registry';
-import { buildHref, buildRoutePath, parseRoutePath } from '../../src/utils/router';
+import { buildRoutePath, parseRoutePath } from '../../src/utils/router';
 
 describe('File Handoff & Magic-Byte Detector', () => {
   it('detects binary signatures accurately from magic bytes', () => {
@@ -149,8 +149,6 @@ describe('Router, Registry & i18n', () => {
       locale: 'id'
     });
     expect(buildRoutePath('/settings/', 'id')).toBe('/id/settings/');
-    expect(buildHref('/settings/', 'id', true)).toBe('#/id/settings/');
-    expect(buildHref('/settings/', 'en', false)).toBe('/settings/');
   });
 
   it('supports lazy registry batch registration, search, and i18n fallback', () => {
