@@ -14,5 +14,5 @@
     "import/default": "off",
     "unicorn/no-new-array": "off"
   },
-  "ignorePatterns": ["src/valley/**", "studio/**", "tests/valley/**", "scripts/bake-valley.mjs", "dist-web", "dist-ext", "public", "src/engines/pdf-compress/native/*.js"]
+  "ignorePatterns": ["src/valley/**", "studio/**", "tests/valley/**", "scripts/bake-valley.mjs", "dist-web", "public", "src/engines/pdf-compress/native/*.js"]
 }
