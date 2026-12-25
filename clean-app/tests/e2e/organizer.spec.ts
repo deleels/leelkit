@@ -126,22 +126,30 @@ test('says which typed pages do not exist and never deletes every page', async (
   await expect(page.getByRole('textbox', { name: 'Pages' })).toHaveValue('2');
 });
 
-const longFile = () => makePdf(Array.from({ length: 120 }, (_, n) => ({ text: `Sheet ${n + 1}.` })));
+const longFile = (length = 120) => makePdf(Array.from({ length }, (_, n) => ({ text: `Sheet ${n + 1}.` })));
 
 test('locks the pages while a file is being saved, so the file is what the screen shows', async ({ page }) => {
-  await open(page, await longFile());
-  const box = (await button(page, 'Delete card 2').boundingBox())!;
-  await button(page, 'Export Organized PDF (120)').evaluate((el: HTMLButtonElement) => el.click());
-  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+  await open(page, await longFile(800));
+  await button(page, 'Delete card 1').click();
+  const remove = button(page, 'Delete card 2');
+  await remove.scrollIntoViewIfNeeded();
+  const box = (await remove.boundingBox())!;
+  const middle = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+  const save = page.getByRole('main').getByRole('button', { name: /^Export Organized PDF/ });
+  expect(await remove.evaluate((el, { x, y }) => el.contains(document.elementFromPoint(x, y)), middle)).toBe(true);
+  await save.evaluate((el: HTMLButtonElement) => el.click());
+  await page.mouse.click(middle.x, middle.y);
+  await expect(save).toBeDisabled();
   const { pages } = await readPdf(await saveWith(page, 'Download Output'));
-  expect(pages).toHaveLength(120);
-  await expect(button(page, 'Export Organized PDF (120)')).toBeEnabled();
-  await button(page, 'Delete card 2').click();
+  expect(pages).toHaveLength(799);
+  await expect(save).toHaveText('Export Organized PDF (799)');
+  await remove.click();
   await expect(page.getByTestId('pdf-result-summary')).toHaveCount(0);
 });
 
 test('drops a finished file when another one was opened during the save', async ({ page }) => {
-  await open(page, await longFile());
+  await open(page, await longFile(800));
+  await button(page, 'Delete card 1').click();
   await page.evaluate(() => {
     (window as unknown as { seen: string[] }).seen = [];
     new MutationObserver(() => {
