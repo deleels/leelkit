@@ -433,6 +433,7 @@ export async function extractPdfEmbeddedImages(
           });
         }
       }
+      page.cleanup();
     }
 
     return { totalPages: pdfDoc.numPages, images, usedFallbackCount };
