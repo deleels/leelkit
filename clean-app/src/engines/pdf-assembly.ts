@@ -3,7 +3,7 @@ import { zipSync } from 'fflate';
 import * as pdfjsLib from 'pdfjs-dist';
 import { resolveAssetUrl } from '../utils/assets';
 import { markHiddenLayers, saveOnlyThesePages } from './page-copy';
-import { embedAsSeen, seenBoxOnPage, viewOf } from './page-view';
+import { embedAsSeen, seenBoxOnPage, separatePage, viewOf } from './page-view';
 
 export type PdfUnit = 'pt' | 'mm' | 'in';
 
@@ -83,7 +83,7 @@ export function parsePageRange(
   totalPages: number,
   options: { unique?: boolean } = {}
 ): { indices: number[]; invalidTokens: string[]; pastEnd?: boolean } {
-  const clean = expr.trim().replace(/(?<=\w)\s*-\s*(?=\w)/g, '-');
+  const clean = expr.trim().replace(/(?<=\w)\s*[-\u2010-\u2015\u2212]\s*(?=\w)/g, '-');
   if (!clean || totalPages <= 0) {
     return { indices: [], invalidTokens: [] };
   }
@@ -809,6 +809,7 @@ export async function flattenPdfForms(bytes: Uint8Array): Promise<{
     flattenedFieldCount = fields.length;
     hadForms = flattenedFieldCount > 0;
     if (hadForms) {
+      doc.getPages().forEach(separatePage);
       form.flatten();
     }
   } catch {

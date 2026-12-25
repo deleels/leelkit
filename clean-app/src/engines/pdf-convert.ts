@@ -55,7 +55,7 @@ export function parsePageRangeSpec(spec: string, totalPages: number): number[] {
   for (const part of trimmed.split(',')) {
     const token = part.trim();
     if (!token) continue;
-    const rangeMatch = token.match(/^(\d+)\s*-\s*(\d+)$/);
+    const rangeMatch = token.match(/^(\d+)\s*[-\u2010-\u2015\u2212]\s*(\d+)$/);
     if (rangeMatch) {
       const [start, end] = [Number(rangeMatch[1]), Number(rangeMatch[2])];
       const lo = Math.max(1, Math.min(start, end));

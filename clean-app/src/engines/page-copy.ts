@@ -1,6 +1,7 @@
 import {
   PDFArray, PDFDict, PDFName, PDFNumber, PDFObjectCopier, PDFRawStream, PDFRef, PDFStream, PDFString, PDFHexString, decodePDFRawStream, type PDFContext, type PDFDocument, type PDFObject, type PDFPage
 } from 'pdf-lib';
+import { separatePage } from './page-view';
 import { undoPngPredictor } from './pdf-compress/predictor';
 
 const name = (text: string) => PDFName.of(text);
@@ -288,6 +289,7 @@ export async function removeStrayObjects(doc: PDFDocument): Promise<void> {
 export async function saveOnlyThesePages(doc: PDFDocument, sources: PDFDocument[]): Promise<Uint8Array> {
   for (const page of doc.getPages()) {
     page.node.delete(name('PieceInfo'));
+    separatePage(page);
     trimPage(page);
   }
   dropFieldsOfOtherPages(doc);

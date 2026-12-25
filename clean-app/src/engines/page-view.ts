@@ -58,7 +58,22 @@ export function seenBoxOnPage(view: PageView, box: { x: number; y: number; width
   return { x: Math.min(start.x, end.x), y: Math.min(start.y, end.y), width: Math.abs(end.x - start.x), height: Math.abs(end.y - start.y) };
 }
 
+export function separatePage({ node }: PDFPage): void {
+  for (const key of ['Contents', 'Annots']) {
+    const list = node.lookup(PDFName.of(key));
+    if (list instanceof PDFArray) node.set(PDFName.of(key), list.clone());
+  }
+  const resources = node.Resources()?.clone();
+  if (!resources) return;
+  node.set(PDFName.of('Resources'), resources);
+  for (const key of ['Font', 'XObject', 'ExtGState']) {
+    const part = resources.lookup(PDFName.of(key));
+    if (part instanceof PDFDict) resources.set(PDFName.of(key), part.clone());
+  }
+}
+
 export function drawAsSeen(page: PDFPage, draw: (view: PageView) => void): void {
+  separatePage(page);
   const view = viewOf(page);
   page.pushOperators(pushGraphicsState(), concatTransformationMatrix(...fromSeenToPage(view)));
   draw(view);
@@ -114,6 +129,7 @@ function drawNotesIntoPage(page: PDFPage): void {
 }
 
 export async function embedAsSeen(out: PDFDocument, page: PDFPage) {
+  separatePage(page);
   page.pushOperators(pushGraphicsState(), popGraphicsState());
   drawNotesIntoPage(page);
   const view = viewOf(page);

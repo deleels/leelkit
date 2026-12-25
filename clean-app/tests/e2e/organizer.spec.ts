@@ -194,6 +194,7 @@ test('shows the pages of a very long list when you scroll to them', async ({ pag
   const cards = page.getByTestId('pdf-organizer-grid').locator('> div');
   await expect(cards).toHaveCount(1200);
   await expect(button(page, 'Delete card 1200')).toHaveCount(0);
+  await expect(page.getByRole('img', { name: 'Page 1200', exact: true })).toHaveCount(1);
   await cards.last().scrollIntoViewIfNeeded();
   await button(page, 'Delete card 1200').click();
   await expect(cards).toHaveCount(1199);

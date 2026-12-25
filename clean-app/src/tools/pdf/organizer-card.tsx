@@ -36,6 +36,8 @@ export const OrganizerCardView = memo(function OrganizerCardView({ card, pos, is
   return (
     <div
       data-uid={card.uid}
+      role={isNear ? undefined : 'img'}
+      aria-label={isNear ? undefined : `Page ${pos + 1}`}
       draggable
       onDragStart={() => actions.drag(pos)}
       onDragOver={(e) => e.preventDefault()}

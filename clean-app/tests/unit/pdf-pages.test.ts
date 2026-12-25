@@ -69,6 +69,9 @@ describe('pdf-assembly engine', () => {
     });
     expect(parsePageRange('1, 99, bad', 4).invalidTokens).toEqual(['99', 'bad']);
     expect(parsePageRange('3 - 5, 1 -2', 8)).toEqual({ indices: [2, 3, 4, 0, 1], invalidTokens: [] });
+    for (const dash of ['\u2013', '\u2014', '\u2212']) {
+      expect(parsePageRange(`3 ${dash} 5, 7${dash}last`, 8)).toEqual({ indices: [2, 3, 4, 6, 7], invalidTokens: [] });
+    }
     expect(parsePageRange('last', 8)).toEqual({ indices: [7], invalidTokens: [] });
     expect(parsePageRange('first, last-7', 8)).toEqual({ indices: [0, 7, 6], invalidTokens: [] });
     expect(parsePageRange('7-99', 8)).toEqual({ indices: [6, 7], invalidTokens: [], pastEnd: true });
