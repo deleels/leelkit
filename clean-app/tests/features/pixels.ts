@@ -9,8 +9,8 @@ export type Colour = [red: number, green: number, blue: number];
 
 const fonts = `${path.resolve(import.meta.dirname, '../../node_modules/pdfjs-dist/standard_fonts').replaceAll('\\', '/')}/`;
 
-export async function drawPdf(file: Pick<SavedFile, 'bytes'>, scale = 1, password?: string): Promise<Picture[]> {
-  const doc = await getDocument({ data: file.bytes.slice(), password, verbosity: 0, standardFontDataUrl: fonts, disableFontFace: true }).promise;
+export async function drawPdf(file: Pick<SavedFile, 'bytes'>, scale = 1): Promise<Picture[]> {
+  const doc = await getDocument({ data: file.bytes.slice(), verbosity: 0, standardFontDataUrl: fonts, disableFontFace: true }).promise;
   const pictures = [];
   for (let n = 1; n <= doc.numPages; n++) {
     const page = await doc.getPage(n);
@@ -33,15 +33,9 @@ export async function drawImage(file: Pick<SavedFile, 'bytes'>): Promise<Picture
   return canvas;
 }
 
-export function cut(picture: Picture, box: Box, width = Math.round(box.width), height = Math.round(box.height)): Picture {
+export function cut(picture: Picture, { x, y, width, height }: Box): Picture {
   const canvas = createCanvas(width, height);
-  const context = canvas.getContext('2d');
-  if (width === box.width && height === box.height) {
-    context.putImageData(picture.getContext('2d').getImageData(box.x, box.y, width, height), 0, 0);
-    return canvas;
-  }
-  context.imageSmoothingQuality = 'high';
-  context.drawImage(picture, box.x, box.y, box.width, box.height, 0, 0, width, height);
+  canvas.getContext('2d').putImageData(picture.getContext('2d').getImageData(x, y, width, height), 0, 0);
   return canvas;
 }
 
@@ -80,18 +74,21 @@ function nearest(from: Picture, to: Picture, slip: number): Float32Array {
   return result;
 }
 
-export function worstDifference(first: Picture, second: Picture, except: Box[] = [], { tile = 32, slip = 0 } = {}): number {
+const tile = 32;
+
+export function worstDifference(first: Picture, second: Picture, except: Box[] = [], slip = 0): number {
   if (first.width !== second.width || first.height !== second.height) {
     throw new Error(`The pictures have different sizes: ${first.width}x${first.height} and ${second.width}x${second.height}.`);
   }
   const [gone, added] = [nearest(first, second, slip), nearest(second, first, slip)];
-  const across = Math.ceil(first.width / tile);
-  const sums = new Float64Array(across * Math.ceil(first.height / tile));
+  const across = Math.max(1, Math.floor(first.width / tile));
+  const down = Math.max(1, Math.floor(first.height / tile));
+  const sums = new Float64Array(across * down);
   const counts = new Float64Array(sums.length);
   for (let y = 0; y < first.height; y++) {
     for (let x = 0; x < first.width; x++) {
       if (except.some((box) => x >= box.x && x < box.x + box.width && y >= box.y && y < box.y + box.height)) continue;
-      const at = Math.floor(y / tile) * across + Math.floor(x / tile);
+      const at = Math.min(down - 1, Math.floor(y / tile)) * across + Math.min(across - 1, Math.floor(x / tile));
       sums[at] += Math.max(gone[y * first.width + x], added[y * first.width + x]);
       counts[at]++;
     }

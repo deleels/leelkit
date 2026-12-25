@@ -2,6 +2,7 @@ import { PDFDocument, PageSizes, StandardFonts, degrees, rgb, type PDFFont } fro
 import { zipSync } from 'fflate';
 import * as pdfjsLib from 'pdfjs-dist';
 import { resolveAssetUrl } from '../utils/assets';
+import { embedAsSeen, seenBoxOnPage, viewOf } from './page-view';
 
 export type PdfUnit = 'pt' | 'mm' | 'in';
 
@@ -149,13 +150,13 @@ export function parsePageRange(
 export async function inspectPdfMetadata(pdfBytes: Uint8Array): Promise<PdfMetadataInfo> {
   const doc = await PDFDocument.load(pdfBytes, { ignoreEncryption: true });
   const pages = doc.getPages().map((page, index) => {
-    const { width, height } = page.getSize();
+    const { width, height, turned } = viewOf(page);
     return {
       pageNumber: index + 1,
       index,
       width: Math.round(width * 100) / 100,
       height: Math.round(height * 100) / 100,
-      rotation: ((page.getRotation().angle % 360) + 360) % 360
+      rotation: turned
     };
   });
 
@@ -462,7 +463,7 @@ export async function organizePdfPages(
   }
   const src = await PDFDocument.load(bytes, { ignoreEncryption: true });
   const total = src.getPageCount();
-  const firstSize = total > 0 ? src.getPage(0).getSize() : { width: PageSizes.Letter[0], height: PageSizes.Letter[1] };
+  const firstSize = total > 0 ? viewOf(src.getPage(0)) : { width: PageSizes.Letter[0], height: PageSizes.Letter[1] };
 
   const out = await PDFDocument.create();
   for (const item of items) {
@@ -617,14 +618,16 @@ export async function cropPdfPages(
 
   pages.forEach((page, idx) => {
     if (targetSet && !targetSet.has(idx)) return;
-    const box = page.getMediaBox();
-    const newX = box.x + leftPt;
-    const newY = box.y + bottomPt;
-    const newW = Math.max(12, box.width - leftPt - rightPt);
-    const newH = Math.max(12, box.height - topPt - bottomPt);
-    page.setCropBox(newX, newY, newW, newH);
+    const view = viewOf(page);
+    const box = seenBoxOnPage(view, {
+      x: leftPt,
+      y: bottomPt,
+      width: Math.max(12, view.width - leftPt - rightPt),
+      height: Math.max(12, view.height - topPt - bottomPt)
+    });
+    page.setCropBox(box.x, box.y, box.width, box.height);
     if (options.syncMediaBox !== false) {
-      page.setMediaBox(newX, newY, newW, newH);
+      page.setMediaBox(box.x, box.y, box.width, box.height);
     }
   });
 
@@ -671,13 +674,13 @@ export async function addPdfMargins(
       continue;
     }
     const srcPage = src.getPage(i);
-    const { width, height } = srcPage.getSize();
-    const embedded = await out.embedPage(srcPage);
+    const seen = await embedAsSeen(out, srcPage);
+    const { width, height } = seen;
     const newW = width + leftPt + rightPt;
     const newH = height + topPt + bottomPt;
     const outPage = out.addPage([newW, newH]);
     outPage.drawRectangle({ x: 0, y: 0, width: newW, height: newH, color: rgb(br, bg, bb) });
-    outPage.drawPage(embedded, {
+    seen.drawOn(outPage, {
       x: leftPt,
       y: bottomPt,
       width,
@@ -737,7 +740,8 @@ export async function resizePdfPages(
 
   for (let i = 0; i < total; i++) {
     const srcPage = src.getPage(i);
-    const { width: srcW, height: srcH } = srcPage.getSize();
+    const seen = await embedAsSeen(out, srcPage);
+    const { width: srcW, height: srcH } = seen;
     const isSrcLandscape = srcW > srcH;
 
     let targetW = Math.min(baseW, baseH);
@@ -752,7 +756,6 @@ export async function resizePdfPages(
 
     const outPage = out.addPage([targetW, targetH]);
     outPage.drawRectangle({ x: 0, y: 0, width: targetW, height: targetH, color: rgb(1, 1, 1) });
-    const embedded = await out.embedPage(srcPage);
 
     let drawW = targetW;
     let drawH = targetH;
@@ -766,7 +769,7 @@ export async function resizePdfPages(
       drawH = srcH * scale;
     }
 
-    outPage.drawPage(embedded, {
+    seen.drawOn(outPage, {
       x: (targetW - drawW) / 2,
       y: (targetH - drawH) / 2,
       width: drawW,
@@ -837,8 +840,8 @@ export async function createNUpPdf(
 
     for (let slot = 0; slot < nUp && start + slot < total; slot++) {
       const srcPage = src.getPage(start + slot);
-      const { width: srcW, height: srcH } = srcPage.getSize();
-      const embedded = await out.embedPage(srcPage);
+      const seen = await embedAsSeen(out, srcPage);
+      const { width: srcW, height: srcH } = seen;
 
       const col = slot % cols;
       const rowFromTop = Math.floor(slot / cols);
@@ -849,7 +852,7 @@ export async function createNUpPdf(
       const drawW = srcW * scale;
       const drawH = srcH * scale;
 
-      sheet.drawPage(embedded, {
+      seen.drawOn(sheet, {
         x: cellX + (cellW - drawW) / 2,
         y: cellY + (cellH - drawH) / 2,
         width: drawW,
@@ -932,12 +935,12 @@ export async function createBookletPdf(
   ) => {
     if (!pageOneBased) return;
     const srcPage = src.getPage(pageOneBased - 1);
-    const { width: srcW, height: srcH } = srcPage.getSize();
-    const embedded = await out.embedPage(srcPage);
+    const seen = await embedAsSeen(out, srcPage);
+    const { width: srcW, height: srcH } = seen;
     const scale = Math.min(halfW / Math.max(1, srcW), slotH / Math.max(1, srcH));
     const drawW = srcW * scale;
     const drawH = srcH * scale;
-    outPage.drawPage(embedded, {
+    seen.drawOn(outPage, {
       x: xOrigin + (halfW - drawW) / 2,
       y: margin + (slotH - drawH) / 2,
       width: drawW,
