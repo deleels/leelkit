@@ -1,7 +1,9 @@
 // @vitest-environment node
+import { PDFDocument, PDFName } from 'pdf-lib';
 import { beforeAll, expect, it } from 'vitest';
-import { stripJpegMetadata, stripPngMetadata } from '../../src/engines/image-studio';
+import { stripJpegMetadata, stripPngMetadata } from '../../src/engines/photo-details';
 import { convertImagesToPdf } from '../../src/engines/pdf-convert';
+import { removePdfMetadata } from '../../src/engines/pdf-inspect-crypto';
 import { makePngChunk } from '../../src/engines/png-chunk';
 import { drawPdf, worstDifference } from '../features/pixels';
 import { PLACE, exif, photo, upright } from '../features/photos';
@@ -17,11 +19,30 @@ for (let orientation = 1; orientation <= 8; orientation++) {
     const { cleaned } = stripJpegMetadata(new Uint8Array(original));
     for (const bytes of [new Uint8Array(original), cleaned]) {
       const { pdfBytes } = await convertImagesToPdf([{ name: 'photo.jpg', bytes, mime: 'image/jpeg' }], { pageSize: 'fit', orientation: 'auto', marginPt: 0 });
+      expect(Buffer.from(pdfBytes).toString('latin1')).not.toContain('Secret');
       const [page] = await drawPdf({ bytes: pdfBytes });
       expect(worstDifference(page, upright(), [], { slip: 1 })).toBeLessThan(6);
     }
   });
 }
+
+it('removes the details of photos, pages and pictures from a PDF without changing its look', async () => {
+  const doc = await PDFDocument.create();
+  const page = doc.addPage([300, 300]);
+  const picture = await doc.embedJpg(new Uint8Array(photo(1)));
+  await picture.embed();
+  page.drawImage(picture, { x: 20, y: 20, width: 260, height: 260 });
+  const note = () => doc.context.register(doc.context.stream(`<x>${PLACE}</x>`, { Type: 'Metadata', Subtype: 'XML' }));
+  page.node.set(PDFName.of('Metadata'), note());
+  (doc.context.lookup(picture.ref) as unknown as { dict: Map<PDFName, unknown> }).dict.set(PDFName.of('Metadata'), note());
+  const source = await doc.save({ useObjectStreams: false });
+  expect(Buffer.from(source).toString('latin1').split(PLACE).length).toBeGreaterThan(4);
+  const { bytes, removedFields } = await removePdfMetadata(source);
+  expect(Buffer.from(bytes).toString('latin1')).not.toContain('Secret');
+  expect(removedFields).toEqual(expect.arrayContaining(['Details of pages and pictures', 'Details inside photos']));
+  const [[before], [after]] = [await drawPdf({ bytes: source }), await drawPdf({ bytes })];
+  expect(Buffer.compare(after.toBuffer('image/png'), before.toBuffer('image/png'))).toBe(0);
+});
 
 it('removes every detail of a photo but keeps its colours', () => {
   const { cleaned, removedChunks } = stripJpegMetadata(new Uint8Array(photo(6)));

@@ -5,9 +5,9 @@ import {
   applyRedactionsToPixels,
   computeStitchLayout,
   detectImageDimensionsFromBytes,
-  parseImageMetadata,
-  stripBinaryMetadata
+  parseImageMetadata
 } from '../../src/engines/image-studio';
+import { stripBinaryMetadata } from '../../src/engines/photo-details';
 
 const EXPECTED_SLUGS = [
   'contact-sheet',

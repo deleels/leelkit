@@ -9,11 +9,13 @@ import {
   PDFDocument,
   PDFName,
   PDFNumber,
+  PDFRawStream,
   PDFRef,
   PDFStream,
   StandardFonts,
   rgb
 } from 'pdf-lib';
+import { stripJpegMetadata } from './photo-details';
 import * as pdfjsLib from 'pdfjs-dist';
 import type { PDFDocumentProxy, PDFPageProxy } from 'pdfjs-dist';
 import { resolveAssetUrl } from '../utils/assets';
@@ -827,6 +829,27 @@ export async function inspectPdfMetadata(pdfBytes: Uint8Array): Promise<PdfMetad
   };
 }
 
+function cleanParts({ context }: PDFDocument): { notes: number; pictures: number } {
+  const metadata = PDFName.of('Metadata');
+  const removed = { notes: 0, pictures: 0 };
+  for (const [ref, object] of context.enumerateIndirectObjects()) {
+    const dict = object instanceof PDFStream ? object.dict : object;
+    if (!(dict instanceof PDFDict)) continue;
+    if (dict.has(metadata)) {
+      const note = dict.get(metadata);
+      dict.delete(metadata);
+      if (note instanceof PDFRef) context.delete(note);
+      removed.notes++;
+    }
+    if (!(object instanceof PDFRawStream) || dict.lookup(PDFName.of('Subtype')) !== PDFName.of('Image')) continue;
+    const { cleaned, removedChunks } = stripJpegMetadata(object.contents);
+    if (removedChunks.length === 0) continue;
+    context.assign(ref, PDFRawStream.of(dict, cleaned));
+    removed.pictures++;
+  }
+  return removed;
+}
+
 export async function removePdfMetadata(pdfBytes: Uint8Array): Promise<{
   bytes: Uint8Array;
   before: PdfMetadataSnapshot;
@@ -837,12 +860,11 @@ export async function removePdfMetadata(pdfBytes: Uint8Array): Promise<{
   const doc = await PDFDocument.load(pdfBytes, { ignoreEncryption: true, updateMetadata: false });
   const removedFields: string[] = [];
 
-  if (doc.catalog.has(PDFName.of('Metadata'))) {
-    const metaRef = doc.catalog.get(PDFName.of('Metadata'));
-    doc.catalog.delete(PDFName.of('Metadata'));
-    if (metaRef instanceof PDFRef) doc.context.delete(metaRef);
-    removedFields.push('XMP /Metadata');
-  }
+  const isMarked = doc.catalog.has(PDFName.of('Metadata'));
+  const { notes, pictures } = cleanParts(doc);
+  if (isMarked) removedFields.push('XMP /Metadata');
+  if (notes > Number(isMarked)) removedFields.push('Details of pages and pictures');
+  if (pictures > 0) removedFields.push('Details inside photos');
 
   const infoRef = doc.context.trailerInfo.Info;
   const infoObj = infoRef ? doc.context.lookup(infoRef) : undefined;

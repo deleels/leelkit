@@ -2,10 +2,9 @@ import { useEffect, useState } from 'react';
 import {
   canvasToBlob,
   parseImageMetadata,
-  stripBinaryMetadata,
-  type ParsedImageMetadata,
-  type StripMetadataResult
+  type ParsedImageMetadata
 } from '../../engines/image-studio';
+import { stripBinaryMetadata, type StripMetadataResult } from '../../engines/photo-details';
 import { useToolShell } from '../../components/shell/ToolShell';
 import {
   EmptyImageDropPrompt,

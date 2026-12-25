@@ -4,7 +4,7 @@ import { PDFDocument } from 'pdf-lib';
 import { crc32 } from 'node:zlib';
 import { describe, expect, it } from 'vitest';
 import { decodeBmpToRgba, decodePngWithUpng, encodeBmpRgba, encodePngWithUpng } from '../../src/engines/image-convert';
-import { stripPngMetadata } from '../../src/engines/image-studio';
+import { stripPngMetadata } from '../../src/engines/photo-details';
 import { mergePdfs, organizePdfPages, parsePageRange } from '../../src/engines/pdf-assembly';
 import { canonicalNumber } from '../../src/engines/pdf-compress/content';
 import { parsePageRangeSpec } from '../../src/engines/pdf-convert';
