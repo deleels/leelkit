@@ -9,6 +9,8 @@ import {
 import * as pdfjsLib from 'pdfjs-dist';
 import type { PDFDocumentProxy } from 'pdfjs-dist';
 import { resolveAssetUrl } from '../utils/assets';
+import { copyPageAlone, keepLayersAndFields, markHiddenLayers, removeStrayObjects } from './page-copy';
+import { findNotesOnPage, findTextOnPage } from './text-positions';
 
 export interface PdfJsDocumentConfig {
   workerSrc: string;
@@ -35,7 +37,7 @@ export function configurePdfJsWorker(): void {
   }
 }
 
-export async function loadPdfJsDocument(pdfBytes: Uint8Array): Promise<PDFDocumentProxy> {
+export async function loadPdfJsDocument(pdfBytes: Uint8Array, withOutlines = false): Promise<PDFDocumentProxy> {
   configurePdfJsWorker();
   const cfg = getPdfJsConfig();
   const params = {
@@ -43,7 +45,8 @@ export async function loadPdfJsDocument(pdfBytes: Uint8Array): Promise<PDFDocume
     cMapUrl: cfg.cMapUrl,
     cMapPacked: cfg.cMapPacked,
     standardFontDataUrl: cfg.standardFontDataUrl,
-    wasmUrl: cfg.wasmUrl
+    wasmUrl: cfg.wasmUrl,
+    ...(withOutlines ? { disableFontFace: true } : {})
   } as Parameters<typeof pdfjsLib.getDocument>[0] & { wasmUrl: string };
   return await pdfjsLib.getDocument(params).promise;
 }
@@ -284,69 +287,35 @@ export async function findTextRedactionMatches(
   query: string,
   opts: { caseSensitive?: boolean; color?: 'black' | 'white' } = {}
 ): Promise<RedactionRect[]> {
-  const needleRaw = query.trim();
-  if (!needleRaw) return [];
-  const needle = opts.caseSensitive ? needleRaw : needleRaw.toLowerCase();
+  if (!query.trim()) return [];
   const color = opts.color ?? 'black';
-
-  const pdfDoc = await loadPdfJsDocument(pdfBytes);
+  const padding = 2;
+  const pdfDoc = await loadPdfJsDocument(pdfBytes, true);
   const rects: RedactionRect[] = [];
 
   try {
     for (let pageNum = 1; pageNum <= pdfDoc.numPages; pageNum++) {
       const page = await pdfDoc.getPage(pageNum);
       const viewport = page.getViewport({ scale: 1 });
-      const textContent = await page.getTextContent();
-
-      for (let i = 0; i < textContent.items.length; i++) {
-        const item = textContent.items[i] as {
-          str?: string;
-          transform?: number[];
-          width?: number;
-          height?: number;
-        };
-        if (!item?.str || !item.transform) continue;
-        const hay = opts.caseSensitive ? item.str : item.str.toLowerCase();
-        let searchFrom = 0;
-        while (searchFrom < hay.length) {
-          const matchIdx = hay.indexOf(needle, searchFrom);
-          if (matchIdx === -1) break;
-
-          const tx = pdfjsLib.Util.transform(viewport.transform, item.transform);
-          const itemX = tx[4];
-          const baselineY = tx[5];
-          const fontH = Math.max(item.height || Math.hypot(tx[2], tx[3]) || 11, 8);
-          const itemW = Math.max(item.width || needle.length * fontH * 0.55, 6);
-
-          const totalChars = Math.max(1, item.str.length);
-          const startFrac = matchIdx / totalChars;
-          const lenFrac = needleRaw.length / totalChars;
-
-          const padX = 2.5;
-          const padY = 2;
-          const boxX = itemX + startFrac * itemW - padX;
-          const boxW = itemW * lenFrac + padX * 2;
-          const boxY = baselineY - fontH * 0.9 - padY;
-          const boxH = fontH * 1.2 + padY * 2;
-
-          const normX = clamp(boxX / Math.max(1, viewport.width), 0, 1);
-          const normY = clamp(boxY / Math.max(1, viewport.height), 0, 1);
-          const normW = clamp(boxW / Math.max(1, viewport.width), 0.008, 1 - normX);
-          const normH = clamp(boxH / Math.max(1, viewport.height), 0.01, 1 - normY);
-
-          rects.push({
-            id: `match-${pageNum - 1}-${i}-${matchIdx}-${Math.random().toString(36).slice(2, 6)}`,
-            pageIndex: pageNum - 1,
-            x: normX,
-            y: normY,
-            width: normW,
-            height: normH,
-            color,
-            label: item.str.slice(matchIdx, matchIdx + needleRaw.length)
-          });
-
-          searchFrom = matchIdx + Math.max(1, needle.length);
-        }
+      const caseSensitive = Boolean(opts.caseSensitive);
+      const matches = [...await findTextOnPage(page, query, caseSensitive), ...await findNotesOnPage(page, query, caseSensitive)];
+      for (const { text, corners } of matches) {
+        const points = corners.map(({ x, y }) => viewport.convertToViewportPoint(x, y));
+        const left = clamp((Math.min(...points.map(([x]) => x)) - padding) / viewport.width, 0, 1);
+        const top = clamp((Math.min(...points.map(([, y]) => y)) - padding) / viewport.height, 0, 1);
+        const right = clamp((Math.max(...points.map(([x]) => x)) + padding) / viewport.width, 0, 1);
+        const bottom = clamp((Math.max(...points.map(([, y]) => y)) + padding) / viewport.height, 0, 1);
+        if (right <= left || bottom <= top) continue;
+        rects.push({
+          id: `match-${pageNum - 1}-${rects.length}-${Math.random().toString(36).slice(2, 6)}`,
+          pageIndex: pageNum - 1,
+          x: left,
+          y: top,
+          width: right - left,
+          height: bottom - top,
+          color,
+          label: text
+        });
       }
     }
   } finally {
@@ -413,6 +382,7 @@ export async function exportSecureRedactedPdf(
   }
 
   const srcDoc = await PDFDocument.load(pdfBytes, { ignoreEncryption: true });
+  markHiddenLayers(srcDoc);
   const totalPages = srcDoc.getPageCount();
   const outDoc = await PDFDocument.create();
 
@@ -441,8 +411,7 @@ export async function exportSecureRedactedPdf(
       const shouldRasterize = Boolean(opts.rasterizeAllPages || pageRects.length > 0);
 
       if (!shouldRasterize) {
-        const [copied] = await outDoc.copyPages(srcDoc, [pageIndex]);
-        outDoc.addPage(copied);
+        await copyPageAlone(outDoc, srcDoc, pageIndex);
         continue;
       }
 
@@ -508,6 +477,8 @@ export async function exportSecureRedactedPdf(
     }
   }
 
+  keepLayersAndFields(outDoc, srcDoc);
+  await removeStrayObjects(outDoc);
   return await outDoc.save();
 }
 
