@@ -7,7 +7,7 @@ import { resolveAssetUrl } from '../../src/utils/assets';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, '../..');
 
-describe('Page list, extension manifest and assets', () => {
+describe('Page list and assets', () => {
   it('lists 78 pages, 71 of them tools, and one extra language', () => {
     const routes: string[] = JSON.parse(
       fs.readFileSync(path.join(rootDir, 'specs', 'routes.json'), 'utf8')
@@ -25,19 +25,6 @@ describe('Page list, extension manifest and assets', () => {
       .sort();
 
     expect(routeToolSlugs).toHaveLength(71);
-  });
-
-  it('contains approved MV3 manifest with zero permissions and strict CSP', () => {
-    const manifest = JSON.parse(
-      fs.readFileSync(path.join(rootDir, 'ext', 'manifest.json'), 'utf8')
-    );
-    expect(manifest.manifest_version).toBe(3);
-    expect(manifest.name).toBe('LeelKit Offline');
-    expect(manifest.permissions).toBeUndefined();
-    expect(manifest.host_permissions).toBeUndefined();
-    expect(manifest.sandbox).toBeUndefined();
-    expect(manifest.content_security_policy.extension_pages).not.toContain('unsafe-inline');
-    expect(manifest.background?.service_worker).toBe('background.js');
   });
 
   it('stages the PDF.js worker', () => {

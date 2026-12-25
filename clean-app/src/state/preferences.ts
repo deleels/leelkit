@@ -84,11 +84,7 @@ export function bootPreferences(): PreferencesSnapshot {
 
   let initialLocale = getSavedLocale();
   if (typeof window !== 'undefined') {
-    const raw =
-      window.location.hash && window.location.hash.startsWith('#/')
-        ? window.location.hash.slice(1)
-        : window.location.pathname;
-    const parsed = parseRoutePath(raw, initialLocale);
+    const parsed = parseRoutePath(window.location.pathname, initialLocale);
     if (parsed.locale !== initialLocale) {
       initialLocale = parsed.locale;
       safeStorageSet(STORAGE_KEYS.locale, initialLocale);

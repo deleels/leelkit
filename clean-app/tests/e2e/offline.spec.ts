@@ -2,7 +2,7 @@ import { FEATURES } from '../features/list';
 import { expect, test } from './guard';
 
 const TRIED_OFFLINE = [
-  'pdf-compress', 'pdf-n-up', 'pdf-editor', 'pdf-remove-metadata', 'images-to-pdf',
+  'pdf-compress', 'pdf-merge', 'pdf-n-up', 'pdf-editor', 'pdf-remove-metadata', 'images-to-pdf',
   'image-convert', 'image-compress', 'image-combine', 'batch-convert'
 ];
 
