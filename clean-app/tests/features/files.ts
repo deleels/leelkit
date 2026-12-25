@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import { crc32 } from 'node:zlib';
 import { expect, type Page } from '@playwright/test';
 import { unzipSync } from 'fflate';
-import { PDFDocument } from 'pdf-lib';
+import { PDFDocument, PDFName, PDFRawStream, decodePDFRawStream } from 'pdf-lib';
 import { getDocument } from 'pdfjs-dist/legacy/build/pdf.mjs';
 
 export interface SavedFile { name: string; bytes: Uint8Array }
@@ -27,6 +27,14 @@ export async function readPdf(file: SavedFile, password?: string) {
   const { info } = (await doc.getMetadata()) as unknown as { info: Record<string, unknown> };
   await doc.destroy();
   return { pages, info };
+}
+
+export async function everythingIn(bytes: Uint8Array): Promise<string> {
+  const doc = await PDFDocument.load(bytes);
+  const parts = doc.context.enumerateIndirectObjects().map(([, object]) =>
+    object.toString() + (object instanceof PDFRawStream && !object.dict.get(PDFName.of('Width')) ? Buffer.from(decodePDFRawStream(object).decode()).toString('latin1') : ''));
+  const text = parts.join('\n');
+  return text + [...text.matchAll(/<([0-9a-f]+)>/gi)].map(([, hex]) => Buffer.from(hex, 'hex').toString('latin1')).join('\n');
 }
 
 export const needsPassword = (file: SavedFile) =>

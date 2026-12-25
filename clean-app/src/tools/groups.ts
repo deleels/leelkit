@@ -34,8 +34,7 @@ export const TOOL_GROUPS: readonly ToolGroupSpec[] = [
     category: 'pdf',
     sections: {
       Pages: [
-        'pdf-organizer', 'pdf-rotate', 'pdf-delete-pages', 'pdf-delete-blank', 'pdf-extract',
-        'pdf-duplicate', 'pdf-reverse'
+        'pdf-organizer', 'pdf-delete-blank', 'pdf-extract', 'pdf-reverse'
       ],
       Merge: ['pdf-merge'],
       Split: ['pdf-split'],

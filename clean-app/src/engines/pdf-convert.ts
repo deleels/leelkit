@@ -3,6 +3,7 @@ import { zipSync, zlibSync } from 'fflate';
 import { PDFDocument, StandardFonts, concatTransformationMatrix, popGraphicsState, pushGraphicsState, rgb } from 'pdf-lib';
 import * as pdfjsLib from 'pdfjs-dist';
 import { resolveAssetUrl } from '../utils/assets';
+import { stripJpegMetadata } from './photo-details';
 import { makePngChunk } from './png-chunk';
 import { jpegOrientation, uprightMatrix, type Orientation } from './photo-orientation';
 
@@ -54,7 +55,7 @@ export function parsePageRangeSpec(spec: string, totalPages: number): number[] {
   for (const part of trimmed.split(',')) {
     const token = part.trim();
     if (!token) continue;
-    const rangeMatch = token.match(/^(\d+)\s*-\s*(\d+)$/);
+    const rangeMatch = token.match(/^(\d+)\s*[-\u2010-\u2015\u2212]\s*(\d+)$/);
     if (rangeMatch) {
       const [start, end] = [Number(rangeMatch[1]), Number(rangeMatch[2])];
       const lo = Math.max(1, Math.min(start, end));
@@ -818,7 +819,7 @@ export async function convertImagesToPdf(
     let orientation: Orientation = 1;
     if (isJpgMagic(img.bytes) || /jpe?g/i.test(img.mime)) {
       try {
-        embedded = await pdfDoc.embedJpg(img.bytes);
+        embedded = await pdfDoc.embedJpg(stripJpegMetadata(img.bytes).cleaned);
         orientation = jpegOrientation(img.bytes);
       } catch {
         const pngFallback = await transcodeImageToPngBytes(img.bytes, img.mime);

@@ -47,7 +47,7 @@ function getMetaForRoute(route) {
     const { name, shortDesc } = modes.find((mode) => mode.slug === page);
     return { title: `${name} | LeelKit`, description: shortDesc };
   }
-  const label = CATEGORY_METAS.find((category) => category.id === page)?.name ?? PAGE_TITLES[page] ?? PAGE_TITLES.saved;
+  const label = CATEGORY_METAS.find((category) => category.id === page)?.name ?? PAGE_TITLES[page];
   return {
     title: `${label} | LeelKit`,
     description: `${label} on LeelKit. Private tools that run in your browser.`
@@ -124,7 +124,7 @@ const CACHEABLE_FILES = ['favicon.ico', 'manifest.webmanifest', 'logo.png'].map(
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(CORE_URLS)).then(() => self.skipWaiting())
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(CORE_URLS.map((url) => new Request(url, { cache: isStatic(url) ? 'default' : 'reload' })))).then(() => self.skipWaiting())
   );
 });
 
@@ -249,22 +249,14 @@ self.addEventListener('fetch', (event) => {
 
   if (req.mode !== 'navigate') return;
 
-  // Pages: network first so a deploy shows up at once, cached shell when offline.
+  // Pages: network first so a deploy shows up at once. Offline, one stored page opens every address,
+  // so no address the visitor opened is kept. no-cache: a page the browser kept from an older version
+  // asks for files that this version does not have.
   event.respondWith(
-    fetch(req)
-      .then((res) => {
-        if (res && res.ok) {
-          const clone = res.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(req, clone));
-        }
-        return res;
-      })
-      .catch(async () => {
-        const cached = await caches.match(req, { ignoreSearch: true, ignoreVary: true });
-        if (cached) return cached;
-        const shell = await caches.match(BASE + 'index.html', { ignoreVary: true });
-        return shell || Response.error();
-      })
+    fetch(new Request(req, { cache: 'no-cache' })).catch(async () => {
+      const shell = await caches.match(BASE + (url.pathname === BASE ? 'index.html' : '404.html'), { ignoreVary: true });
+      return shell || Response.error();
+    })
   );
 });
 `;

@@ -1,6 +1,7 @@
 import {
   PDFArray, PDFDict, PDFName, PDFNumber, PDFObjectCopier, PDFRawStream, PDFRef, PDFStream, PDFString, PDFHexString, decodePDFRawStream, type PDFContext, type PDFDocument, type PDFObject, type PDFPage
 } from 'pdf-lib';
+import { separatePage } from './page-view';
 import { undoPngPredictor } from './pdf-compress/predictor';
 
 const name = (text: string) => PDFName.of(text);
@@ -18,7 +19,7 @@ function dictOf(object: PDFObject | undefined): PDFDict | undefined {
 
 const listOf = (object: PDFObject | undefined) => (object instanceof PDFArray ? object.asArray() : []);
 
-function contentOf(stream: PDFRawStream): Uint8Array | null {
+export function contentOf(stream: PDFRawStream): Uint8Array | null {
   const content = decodePDFRawStream(stream).decode();
   const [filter, settings] = ['Filter', 'DecodeParms'].map((key) => stream.dict.lookup(name(key)));
   const inList = settings instanceof PDFArray;
@@ -43,20 +44,30 @@ function contentOf(stream: PDFRawStream): Uint8Array | null {
   return undoPngPredictor(whole, step, across)?.subarray(0, content.length - rows) ?? null;
 }
 
-function namesIn(streams: PDFObject[]): Set<PDFName> | null {
+const namesOfStream = new WeakMap<PDFRawStream, PDFName[] | null>();
+
+function readNames(stream: PDFRawStream): PDFName[] | null {
   const text: string[] = [];
+  try {
+    const bytes = contentOf(stream);
+    if (!bytes) return null;
+    for (let at = 0; at < bytes.length; at += 8192) text.push(String.fromCharCode(...bytes.subarray(at, at + 8192)));
+  } catch {
+    return null;
+  }
+  return [...text.join('').replaceAll('\0', ' ').matchAll(/\/([^\t\n\f\r /<>[\](){}%]*)/g)].map(([, found]) => name(found));
+}
+
+function namesIn(streams: PDFObject[]): Set<PDFName> | null {
+  const all = new Set<PDFName>();
   for (const stream of streams) {
     if (!(stream instanceof PDFRawStream)) return null;
-    try {
-      text.push('\n');
-      const bytes = contentOf(stream);
-      if (!bytes) return null;
-      for (let at = 0; at < bytes.length; at += 8192) text.push(String.fromCharCode(...bytes.subarray(at, at + 8192)));
-    } catch {
-      return null;
-    }
+    if (!namesOfStream.has(stream)) namesOfStream.set(stream, readNames(stream));
+    const names = namesOfStream.get(stream);
+    if (!names) return null;
+    for (const each of names) all.add(each);
   }
-  return new Set([...text.join('').replaceAll('\0', ' ').matchAll(/\/([^\t\n\f\r /<>[\](){}%]*)/g)].map(([, found]) => name(found)));
+  return all;
 }
 
 function innerStreams(context: PDFContext, value: PDFDict | undefined): PDFObject[] {
@@ -278,6 +289,7 @@ export async function removeStrayObjects(doc: PDFDocument): Promise<void> {
 export async function saveOnlyThesePages(doc: PDFDocument, sources: PDFDocument[]): Promise<Uint8Array> {
   for (const page of doc.getPages()) {
     page.node.delete(name('PieceInfo'));
+    separatePage(page);
     trimPage(page);
   }
   dropFieldsOfOtherPages(doc);

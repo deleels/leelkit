@@ -85,25 +85,41 @@ export const FEATURES: Record<string, Feature> = {
     }
   },
   'pdf-organizer': {
-    does: 'Deletes, moves, turns and copies pages on one screen',
-    proof: 'After deleting the first page and moving the next one, the saved PDF has pages 3, 2 and 4',
+    does: 'Turns, deletes, copies and moves pages, one by one or many at once',
+    proof: 'Five saved PDFs. One has pages 3, 2 and 4. One has every page turned by 90 degrees. One is without page 4. One has page 1 twice. One has the whole file twice',
     run: async (page) => {
-      expect(numbers(await pagesAfter(page, 'Delete card 1', 'Move card 1 right', 'Export Organized PDF (3)'))).toEqual([3, 2, 4]);
-    }
-  },
-  'pdf-rotate': {
-    does: 'Turns pages',
-    proof: 'Every page of the saved PDF is turned by 90 degrees',
-    run: async (page) => {
-      const pages = await pagesAfter(page, 'Rotate All +90°', 'Save Rotated PDF');
-      expect(pages.map(({ rotate }) => rotate)).toEqual([90, 90, 90, 90]);
-    }
-  },
-  'pdf-delete-pages': {
-    does: 'Deletes chosen pages',
-    proof: 'The saved PDF has pages 1, 2 and 3, and not the marked page 4',
-    run: async (page) => {
-      expect(numbers(await pagesAfter(page, 'Delete 1 Selected'))).toEqual([1, 2, 3]);
+      const typed = page.getByRole('main').getByRole('textbox', { name: 'Pages' });
+      const save = async (count: number) => {
+        await press(page, `Export Organized PDF (${count})`);
+        return (await readPdf(await output(page))).pages;
+      };
+      await loadPdf(page);
+      await press(page, 'Delete card 1');
+      await press(page, 'Move card 1 right');
+      expect(numbers(await save(3))).toEqual([3, 2, 4]);
+
+      await press(page, 'Undo all changes');
+      await press(page, 'Select all');
+      await press(page, 'Rotate selected pages right');
+      const turned = await save(4);
+      expect(numbers(turned)).toEqual([1, 2, 3, 4]);
+      expect(turned.map(({ rotate }) => rotate)).toEqual([90, 90, 90, 90]);
+
+      await press(page, 'Undo all changes');
+      await typed.fill('4');
+      await press(page, 'Delete selected pages');
+      expect(numbers(await save(3))).toEqual([1, 2, 3]);
+
+      await press(page, 'Undo all changes');
+      await typed.fill('1');
+      await press(page, 'Duplicate selected pages');
+      expect(numbers(await save(5))).toEqual([1, 1, 2, 3, 4]);
+
+      await press(page, 'Undo all changes');
+      await press(page, 'Select all');
+      await page.getByLabel('Where the copies go').selectOption('end');
+      await press(page, 'Duplicate selected pages');
+      expect(numbers(await save(8))).toEqual([1, 2, 3, 4, 1, 2, 3, 4]);
     }
   },
   'pdf-delete-blank': {
@@ -122,15 +138,6 @@ export const FEATURES: Record<string, Feature> = {
     proof: 'The saved PDF has pages 1 and 2 only',
     run: async (page) => {
       expect(numbers(await pagesAfter(page, 'Extract 2 Selected'))).toEqual([1, 2]);
-    }
-  },
-  'pdf-duplicate': {
-    does: 'Repeats pages',
-    proof: 'The saved PDF has 5 pages, made from the 4 of the sample',
-    run: async (page) => {
-      const found = numbers(await pagesAfter(page, 'Build PDF (5 pages)'));
-      expect(found).toHaveLength(5);
-      expect(new Set(found)).toEqual(new Set([1, 2, 3, 4]));
     }
   },
   'pdf-reverse': {

@@ -10,7 +10,7 @@ Students and office workers. They open LeelKit to finish one document task: merg
 
 ## Product Purpose
 
-LeelKit is a set of 10 browser tools with 66 modes, for PDFs and images. Every tool runs inside the browser tab. Success means a user finds the right tool, finishes the task, and downloads the result without creating an account or sending a file anywhere.
+LeelKit is a set of 10 browser tools with 63 modes, for PDFs and images. Every tool runs inside the browser tab. Success means a user finds the right tool, finishes the task, and downloads the result without creating an account or sending a file anywhere.
 
 ## Positioning
 
@@ -21,7 +21,7 @@ Files never leave the device. The app has no accounts, ads or analytics, and wor
 - A static web app for GitHub Pages or any static host.
 - Tools are grouped in 2 categories: PDF and Images.
 - A tool page shows one tab per section, and a picker for the modes in a section. Every mode keeps its own URL, such as `/tools/png-to-jpg/`. Modes that repeat another mode are not listed.
-- Navigation: header, home page, footer, category pages and search. Favorites and recent tools share one page, Your tools, and are stored locally.
+- Navigation: header, home page, footer, category pages and search.
 
 ## Capabilities and Constraints
 

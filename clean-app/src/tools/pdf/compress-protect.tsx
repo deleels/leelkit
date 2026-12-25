@@ -12,12 +12,10 @@ import {
 import {
   changePdfPassword,
   formatBytes,
-  inspectPdfMetadata,
   protectPdf,
-  removePdfMetadata,
-  unlockPdf,
-  type PdfMetadataSnapshot
+  unlockPdf
 } from '../../engines/pdf-inspect-crypto';
+import { inspectPdfMetadata, removePdfMetadata, type PdfMetadataSnapshot } from '../../engines/pdf-metadata';
 import { useToolShell } from '../../components/shell/ToolShell';
 import { EmptyPdfDropPrompt, PdfUploadBar, usePdfInput } from './compress-protect-shared';
 import { useOfferResult } from '../../state/tool-result';
