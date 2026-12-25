@@ -205,7 +205,7 @@ async function makeValley({ canvas, stage, card, stitches: preparing, pictures: 
   scene.add(banks);
   everything.push(banks);
   later(() => banks.material.dispose());
-  const stills = createStills({ renderer, studio: scene, jelly, nets, pictures, everything, nodes, eyeHeight: EYE_HEIGHT, sunAt, spread: tall ? 0.3 : 0.58, herdAt: herdAway, heightOf, isWater });
+  const stills = createStills({ renderer, studio: scene, jelly, nets, pictures, everything, nodes, eyeHeight: EYE_HEIGHT, sunAt, spread: tall ? 0.3 : 0.58, herdAt: herdAway, heightOf, isWater, relief: materials.relief, tall });
   later(() => stills.dispose());
 
   const sharp = Math.min(window.devicePixelRatio || 1, 1.5); // of the pictures
@@ -662,6 +662,7 @@ async function makeValley({ canvas, stage, card, stitches: preparing, pictures: 
       c.g.position.z = c.high + Math.sin(t * 0.55 + c.i * 2.3) * c.distance * 0.004;
     }
     turnSun(now, dt);
+    stills.sky.step(dt, spin.speed, DRIFTING);
 
     const over = now - pointer.at < 0.6 && field(aim());
     if (over) jelly.brush.at.value.lerp(over, 1 - Math.exp(-dt * 14));

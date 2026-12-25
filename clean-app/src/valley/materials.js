@@ -281,6 +281,7 @@ export function createMaterials({ ids, heights, rows, ranges, sun, yarn, spread,
   const stitch = stitchMaterial();
   return {
     haze,
+    relief: stitches,
     fabric: fabricMaterial(),
     air: fabricMaterial('sky'),
     stitch,

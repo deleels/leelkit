@@ -12,6 +12,8 @@ import { createDarkroom, LIVE_FILM } from './darkroom.js';
 import { GROUND } from './jelly.js';
 import { CAST } from './view.js';
 import { createSlobber } from './slobber.js';
+import { DAWN } from './dawn.js';
+import { createSky } from './sky.js';
 import { stuffed } from './stuffed.js';
 import { EDGE, seamOf, SOFT, TURN, turning, turningNodes } from './turning.js';
 
@@ -50,7 +52,7 @@ const CRISP = -0.6;
  * @param heightOf  (x, z) => how high the fields are
  * @param isWater   (x, z) => whether that place is flooded
  */
-export function createStills({ renderer, studio, jelly, nets, pictures, everything, nodes, eyeHeight, sunAt, spread, herdAt, heightOf, isWater }) {
+export function createStills({ renderer, studio, jelly, nets, pictures, everything, nodes, eyeHeight, sunAt, spread, herdAt, heightOf, isWater, relief, tall }) {
   const cards = new THREE.Scene();
   cards.matrixWorldAutoUpdate = false;
   const darkroom = createDarkroom({ renderer, studio, everything, eyeHeight, sunAt, spread });
@@ -430,6 +432,7 @@ export function createStills({ renderer, studio, jelly, nets, pictures, everythi
       m.needsUpdate = true;
     });
   };
+  const sky = createSky({ season: DAWN, tall, sunAt, relief, knitted, over });
   const SIZES = { position: 3, uv: 2, pin: 4, foot: 4, slope: 3, hang: 3, across: 1, ball: 4 };
   /** All the cards of one sheet. They are drawn in one go for each place in the order. */
   const sheets = ['things', 'scenery'].map((name) => {
@@ -447,7 +450,7 @@ export function createStills({ renderer, studio, jelly, nets, pictures, everythi
       const g = keep(new THREE.BufferGeometry());
       for (const [key, value] of shared) g.setAttribute(key, value);
       g.setIndex(new THREE.BufferAttribute(list, 1));
-      const mesh = new THREE.Mesh(g, order === 'over' ? bushes : material);
+      const mesh = new THREE.Mesh(g, order === 'over' ? bushes : order === 'sky' ? sky.material : material);
       Object.assign(mesh, { frustumCulled: false, renderOrder: ORDER[order], name: order, sheet: true });
       cards.add(mesh);
     }
@@ -682,10 +685,11 @@ export function createStills({ renderer, studio, jelly, nets, pictures, everythi
       gauged.value = id;
       for (const mesh of cards.children) if (!mesh.sheet) mesh.layers.disableAll();
     },
-    cards, maps: Object.values(maps), find, build, live, slobber, balls, crater, fury, grass, page, backdrop,
+    cards, maps: Object.values(maps), find, build, live, slobber, balls, crater, sky, fury, grass, page, backdrop,
     /** Fits what is measured in pixels to the sharpness of the page: `pixels` for one unit of view. */
     sharpen(pixels) {
       const share = pixels / nets.pixels;
+      sky.sharpen(pixels);
       for (const { size, whole } of sheets) size.value.set(...whole).multiplyScalar(share);
       field.size.value.set(...fieldSize).multiplyScalar(share);
     },
@@ -721,6 +725,7 @@ export function createStills({ renderer, studio, jelly, nets, pictures, everythi
     },
     dispose() {
       balls.dispose();
+      sky.dispose();
       live.dispose();
       nearby.dispose();
       wet?.dispose();
