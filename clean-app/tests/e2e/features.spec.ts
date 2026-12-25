@@ -11,6 +11,7 @@ for (const [slug, feature] of Object.entries(FEATURES)) {
   test(`${slug}: ${feature.does}`, async ({ page }) => {
     await page.goto(`/tools/${slug}/`);
     await feature.run(page);
+    await page.evaluate(() => { window.scrollTo(0, 0); });
     await page.screenshot({ path: `test-results/proof/${slug}.png`, fullPage: true });
     fs.writeFileSync(`test-results/proof/${slug}.json`, JSON.stringify({ slug, does: feature.does, proof: feature.proof }));
   });
