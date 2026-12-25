@@ -20,8 +20,15 @@ export const YARNS = {
   rose_low: ['#d1436f', '#de5079', '#bd3767'],
   violet: ['#a884e4', '#bd9cf0', '#9270d4'],
   violet_low: ['#7352ae', '#8260bc', '#64469e'],
-  sky: ['#5aa0f4', '#74b2fa', '#4a8ce8'],
-  sky_low: ['#3c70d4', '#4a80de', '#3262c4']
+  blue: ['#5aa0f4', '#74b2fa', '#4a8ce8'],
+  blue_low: ['#3c70d4', '#4a80de', '#3262c4']
 };
-for (const [name, colours] of Object.entries(YARNS)) YARN[name] = [HEATHER, ...colours, 3];
+
+/** Puts more yarns beside the ones of the valley. A name that is taken stops the studio. */
+export function addYarns(yarns) {
+  const taken = Object.keys(yarns).filter((name) => Object.hasOwn(YARN, name));
+  if (taken.length) throw new Error(`The valley already has a yarn with this name: ${taken.join(', ')}. Give the new yarn another name.`);
+  for (const [name, colours] of Object.entries(yarns)) YARN[name] = [HEATHER, ...colours, 3];
+}
+addYarns(YARNS);
 export const IDS = Object.keys(YARNS);

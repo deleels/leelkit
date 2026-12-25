@@ -133,7 +133,7 @@ const BLOOMS = {
       ...arms.flatMap(({ at, turned }) => {
         const seat = (made) => moved(made, at, [tilt[0], tilt[1] + turned, turned]);
         return [
-          flat(seat(ring(any, { count: 5, from: 1, long: 4.4, wide: 4.8, thick: 1.6, full: 0.64, sharp: 0.36, cup: 0.8, yarn: dyed('sky_low', 'sky', 0.3) })), at),
+          flat(seat(ring(any, { count: 5, from: 1, long: 4.4, wide: 4.8, thick: 1.6, full: 0.64, sharp: 0.36, cup: 0.8, yarn: dyed('blue_low', 'blue', 0.3) })), at),
           eye(seat(moved(ball({ wide: 1.8, high: 1.6, rows: 4, yarn: () => 'gold' }), [0, 0, 1.3])), at)
         ];
       })
