@@ -26,9 +26,7 @@ export function parseRoutePath(rawPath: string): ParsedRoute {
     if (CATEGORY_SET.has(seg)) {
       return { kind: 'category', category: seg as CategoryId };
     }
-    if (seg === 'recent' || seg === 'favorites') return { kind: 'saved' };
     if (seg === 'privacy') return { kind: 'privacy' };
-    if (seg === 'settings') return { kind: 'settings' };
   }
 
   if (rest.length === 2 && rest[0] === 'tools' && rest[1]) {

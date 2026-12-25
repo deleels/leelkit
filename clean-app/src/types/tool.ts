@@ -66,11 +66,6 @@ export interface CategoryMeta {
   description: string;
 }
 
-export interface RecentToolEntry {
-  slug: string;
-  ts: number;
-}
-
 export interface FileDetectionResult {
   kind: DetectedFileKind;
   mime: string;
@@ -90,8 +85,6 @@ export interface FileHandoffPayload {
 export type ParsedRoute =
   | { kind: 'home' }
   | { kind: 'category'; category: CategoryId }
-  | { kind: 'saved' }
   | { kind: 'privacy' }
-  | { kind: 'settings' }
   | { kind: 'tool'; slug: string }
   | { kind: 'not-found'; path: string };

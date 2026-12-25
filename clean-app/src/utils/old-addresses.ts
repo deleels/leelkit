@@ -1,6 +1,9 @@
 import { normalizePathname } from './router';
 
 export const OLD_ADDRESSES: Record<string, string> = {
+  '/favorites/': '/',
+  '/recent/': '/',
+  '/settings/': '/',
   '/tools/pdf-bates/': '/tools/pdf-page-numbers/',
   '/tools/pdf-booklet/': '/tools/pdf-n-up/',
   '/tools/pdf-delete-pages/': '/tools/pdf-organizer/',
