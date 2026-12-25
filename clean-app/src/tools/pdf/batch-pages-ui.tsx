@@ -1,7 +1,6 @@
 import type { ToolComponentProps } from '../../types/tool';
 import { lazyComponent } from '../../utils/lazy-component';
 
-const PdfInterleaveTool = lazyComponent(() => import('./merge-split').then((m) => m.PdfInterleaveTool));
 const PdfMergeTool = lazyComponent(() => import('./merge-split').then((m) => m.PdfMergeTool));
 const PdfSplitTool = lazyComponent(() => import('./merge-split').then((m) => m.PdfSplitTool));
 const PdfOrganizerTool = lazyComponent(() => import('./organize').then((m) => m.PdfOrganizerTool));
@@ -10,10 +9,8 @@ const PdfRotateTool = lazyComponent(() => import('./organize').then((m) => m.Pdf
 const PdfDeleteBlankTool = lazyComponent(() => import('./pick-pages').then((m) => m.PdfDeleteBlankTool));
 const PdfDeletePagesTool = lazyComponent(() => import('./pick-pages').then((m) => m.PdfDeletePagesTool));
 const PdfDuplicateTool = lazyComponent(() => import('./pick-pages').then((m) => m.PdfDuplicateTool));
-const PdfExtractOddEvenTool = lazyComponent(() => import('./pick-pages').then((m) => m.PdfExtractOddEvenTool));
 const PdfExtractTool = lazyComponent(() => import('./pick-pages').then((m) => m.PdfExtractTool));
 const PdfReverseTool = lazyComponent(() => import('./pick-pages').then((m) => m.PdfReverseTool));
-const PdfBookletTool = lazyComponent(() => import('./page-layout').then((m) => m.PdfBookletTool));
 const PdfCropTool = lazyComponent(() => import('./page-layout').then((m) => m.PdfCropTool));
 const PdfFlattenTool = lazyComponent(() => import('./page-layout').then((m) => m.PdfFlattenTool));
 const PdfMarginsTool = lazyComponent(() => import('./page-layout').then((m) => m.PdfMarginsTool));
@@ -30,8 +27,6 @@ export default function BatchM91Ui({
       return <PdfMergeTool initialFile={initialFile} onClearInitialFile={onClearInitialFile} />;
     case 'pdf-split':
       return <PdfSplitTool initialFile={initialFile} onClearInitialFile={onClearInitialFile} />;
-    case 'pdf-interleave':
-      return <PdfInterleaveTool initialFile={initialFile} onClearInitialFile={onClearInitialFile} />;
     case 'pdf-rotate':
       return <PdfRotateTool initialFile={initialFile} onClearInitialFile={onClearInitialFile} />;
     case 'pdf-reorder':
@@ -42,8 +37,6 @@ export default function BatchM91Ui({
       return <PdfDeletePagesTool initialFile={initialFile} onClearInitialFile={onClearInitialFile} />;
     case 'pdf-extract':
       return <PdfExtractTool initialFile={initialFile} onClearInitialFile={onClearInitialFile} />;
-    case 'pdf-extract-odd-even':
-      return <PdfExtractOddEvenTool initialFile={initialFile} onClearInitialFile={onClearInitialFile} />;
     case 'pdf-reverse':
       return <PdfReverseTool initialFile={initialFile} onClearInitialFile={onClearInitialFile} />;
     case 'pdf-duplicate':
@@ -58,8 +51,6 @@ export default function BatchM91Ui({
       return <PdfResizeTool initialFile={initialFile} onClearInitialFile={onClearInitialFile} />;
     case 'pdf-n-up':
       return <PdfNUpTool initialFile={initialFile} onClearInitialFile={onClearInitialFile} />;
-    case 'pdf-booklet':
-      return <PdfBookletTool initialFile={initialFile} onClearInitialFile={onClearInitialFile} />;
     case 'pdf-flatten':
       return <PdfFlattenTool initialFile={initialFile} onClearInitialFile={onClearInitialFile} />;
     default:

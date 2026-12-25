@@ -2,9 +2,9 @@
 import { createCanvas } from '@napi-rs/canvas';
 import { PDFDocument, PDFString, degrees } from 'pdf-lib';
 import { beforeAll, expect, it } from 'vitest';
-import { addPdfMargins, createBookletPdf, createNUpPdf, cropPdfPages, inspectPdfMetadata, organizePdfPages, resizePdfPages } from '../../src/engines/pdf-assembly';
+import { addPdfMargins, createNUpPdf, cropPdfPages, inspectPdfMetadata, organizePdfPages, resizePdfPages } from '../../src/engines/pdf-assembly';
 import {
-  applyBatesNumberingToPdf, applyDateStampToPdf, applyHeaderFooterToPdf, applyPageNumbersToPdf, applyWatermarkToPdf, bakePdfAnnotations, type PdfAnnotationItem
+  applyDateStampToPdf, applyHeaderFooterToPdf, applyPageNumbersToPdf, applyWatermarkToPdf, bakePdfAnnotations, type PdfAnnotationItem
 } from '../../src/engines/pdf-editor-studio';
 import { drawPdf, worstDifference } from '../features/pixels';
 import { makePdf, type SamplePage } from '../features/samples';
@@ -42,13 +42,11 @@ const tools: Record<string, (bytes: Uint8Array) => Promise<Uint8Array>> = {
   'crop and keep the paper': (bytes) => cropPdfPages(bytes, { ...sides, syncMediaBox: false }),
   'margins': (bytes) => addPdfMargins(bytes, sides),
   'two on a sheet': (bytes) => createNUpPdf(bytes, { nUp: 2, drawBorders: true }),
-  'booklet': async (bytes) => (await createBookletPdf(bytes)).bytes,
   'blank page': (bytes) => organizePdfPages(bytes, [{ sourceIndex: 0 }, { sourceIndex: null }]),
   'watermark': (bytes) => applyWatermarkToPdf(bytes, { text: 'DRAFT', opacity: 1 }),
   'tiled watermark': (bytes) => applyWatermarkToPdf(bytes, { text: 'DRAFT', opacity: 1, layout: 'tiled', fontSize: 20, tileGap: 90 }),
   'page numbers': (bytes) => applyPageNumbersToPdf(bytes, { position: 'bottom-right', fontSize: 20 }),
   'header and footer': (bytes) => applyHeaderFooterToPdf(bytes, { headerLeft: 'Header', footerCenter: 'Footer', fontSize: 20, dividerLine: true }),
-  'document number': async (bytes) => (await applyBatesNumberingToPdf(bytes, { fontSize: 18 })).bytes,
   'date': async (bytes) => (await applyDateStampToPdf(bytes, { dateValue: '2026-01-02', fontSize: 18, boxBorder: true })).bytes,
   'editor': (bytes) => bakePdfAnnotations(bytes, looks.flatMap((_, n) => items(n)))
 };
@@ -112,7 +110,7 @@ async function withAnswers(asPicture: boolean) {
   return doc.save();
 }
 
-for (const name of ['resize', 'margins', 'two on a sheet', 'booklet']) {
+for (const name of ['resize', 'margins', 'two on a sheet']) {
   it(`${name}: filled answers and notes stay on the page`, async () => {
     const [found, wanted] = await Promise.all([false, true].map(async (asPicture) => drawPdf({ bytes: await tools[name](await withAnswers(asPicture)) })));
     expect(found).toHaveLength(wanted.length);
@@ -120,7 +118,7 @@ for (const name of ['resize', 'margins', 'two on a sheet', 'booklet']) {
   });
 }
 
-it.each(['resize', 'margins', 'crop', 'two on a sheet', 'booklet'])('%s: a page without anything on it does not stop the tool', async (name) => {
+it.each(['resize', 'margins', 'crop', 'two on a sheet'])('%s: a page without anything on it does not stop the tool', async (name) => {
   const doc = await PDFDocument.create();
   doc.addPage([240, 320]);
   expect((await drawPdf({ bytes: await tools[name](await doc.save()) })).length).toBeGreaterThan(0);

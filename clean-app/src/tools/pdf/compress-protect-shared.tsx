@@ -52,7 +52,7 @@ export function usePdfInput(
     setIsLoading(true);
     setError(null);
     try {
-      const encBytes = await createSampleEncryptedPdf('leelkit', 'leelkit-owner');
+      const encBytes = await createSampleEncryptedPdf('leelkit');
       setBytes(encBytes);
       setFileName('sample-protected.pdf');
     } catch (err) {

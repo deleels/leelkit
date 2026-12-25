@@ -1,7 +1,7 @@
 import { useCallback, useState, type ReactNode } from 'react';
-import { ArrowUpDown, Copy, FileOutput, FileSearch, ListFilter, Sparkles, Trash2 } from 'lucide-react';
+import { ArrowUpDown, Copy, FileOutput, FileSearch, Sparkles, Trash2 } from 'lucide-react';
 import {
-  deletePdfPages, detectBlankPdfPages, duplicatePdfPages, extractOddEvenPdf,
+  deletePdfPages, detectBlankPdfPages, duplicatePdfPages,
   extractPdfPages, inspectPdfMetadata, parsePageRange, reversePdfPages,
   type PdfBlankPageReport, type PdfMetadataInfo
 } from '../../engines/pdf-assembly';
@@ -198,70 +198,6 @@ export function PdfDeletePagesTool(props: ToolProps) {
 
 export function PdfExtractTool(props: ToolProps) {
   return <PdfPageSubsetTool mode="extract" {...props} />;
-}
-
-export function PdfExtractOddEvenTool(props: ToolProps) {
-  const [mode, setMode] = useState<'odd' | 'even'>('odd');
-  const state = usePdfPageTool(props);
-  const session = state.session;
-  const matchingCount = session
-    ? session.meta.pages.filter((p) => (mode === 'odd' ? p.pageNumber % 2 === 1 : p.pageNumber % 2 === 0)).length
-    : 0;
-
-  return (
-    <PagesFrame
-      state={state}
-      action={
-        session && (
-          <button
-            type="button"
-            disabled={state.busy || matchingCount === 0}
-            onClick={() => void state.runJob(async (s) => ({
-              bytes: await extractOddEvenPdf(s.bytes, mode),
-              suffix: mode,
-              summary: (m) => `Extracted ${mode} pages (${m.pageCount} total)`,
-              status: (m) => `Extracted ${m.pageCount} ${mode} page(s)`
-            }), 'Odd/even extraction failed.')}
-            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-[0.8125rem] font-semibold bg-[var(--accent)] text-white jk-tactile-sm cursor-pointer disabled:opacity-50"
-            style={btnStyle}
-          >
-            <ListFilter className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>Extract {mode === 'odd' ? 'Odd' : 'Even'} ({matchingCount})</span>
-          </button>
-        )
-      }
-    >
-      {session && (
-        <div className="p-4 jk-surface space-y-4">
-          <div className="flex flex-wrap items-center gap-2">
-            {(['odd', 'even'] as const).map((val) => (
-              <button
-                key={val}
-                type="button"
-                onClick={() => { setMode(val); state.setOutput(null); }}
-                className={` px-3 py-1.5 text-[0.8125rem] font-semibold jk-tactile-sm cursor-pointer ${ mode === val ? 'bg-[var(--accent-soft)] text-[var(--accent-hover)] border-[var(--accent)]' : 'bg-[var(--surface)]' }`}
-                style={btnStyle}
-              >
-                {val} Pages ({val === 'odd' ? '1, 3, 5…' : '2, 4, 6…'})
-              </button>
-            ))}
-            <span className="jk-pill bg-[var(--bg-subtle)] ms-auto">Matching: {matchingCount} of {session.meta.pageCount}</span>
-          </div>
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            {session.meta.pages.map((p) => {
-              const matched = mode === 'odd' ? p.pageNumber % 2 === 1 : p.pageNumber % 2 === 0;
-              return (
-                <div key={p.pageNumber} className={`p-2 space-y-1.5 ${matched ? 'bg-[var(--accent-success)]/30' : 'bg-[var(--bg-subtle)] opacity-45'}`} style={cardStyle}>
-                  <PdfPageThumbPreview thumb={session.thumbnails[p.index]} pageNumber={p.pageNumber} badge={matched ? mode.toUpperCase() : undefined} />
-                  <div className="text-xs font-medium text-center">Page {p.pageNumber}</div>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      )}
-    </PagesFrame>
-  );
 }
 
 export function PdfReverseTool(props: ToolProps) {

@@ -5,18 +5,14 @@ import TOOLS from '../../src/tools/pdf/batch-pages';
 import {
   addPdfMargins,
   analyzeCanvasBlankness,
-  computeBookletImposition,
-  createBookletPdf,
   createNUpPdf,
   cropPdfPages,
   deletePdfPages,
   duplicatePdfPages,
-  extractOddEvenPdf,
   extractPdfPages,
   flattenPdfForms,
   generateSamplePdf,
   inspectPdfMetadata,
-  interleavePdfs,
   mergePdfs,
   organizePdfPages,
   parsePageRange,
@@ -31,15 +27,12 @@ import {
 } from '../../src/engines/pdf-assembly';
 
 const EXPECTED_SLUGS = [
-  'pdf-booklet',
   'pdf-crop',
   'pdf-delete-blank',
   'pdf-delete-pages',
   'pdf-duplicate',
   'pdf-extract',
-  'pdf-extract-odd-even',
   'pdf-flatten',
-  'pdf-interleave',
   'pdf-margins',
   'pdf-merge',
   'pdf-n-up',
@@ -52,8 +45,8 @@ const EXPECTED_SLUGS = [
 ] as const;
 
 describe('catalog registration', () => {
-  it('registers all 18 exact pdf slugs with a name and a description', () => {
-    expect(TOOLS).toHaveLength(18);
+  it('registers all 15 exact pdf slugs with a name and a description', () => {
+    expect(TOOLS).toHaveLength(15);
     const slugs = TOOLS.map((t) => t.slug).sort();
     expect(slugs).toEqual([...EXPECTED_SLUGS].sort());
 
@@ -81,7 +74,7 @@ describe('pdf-assembly engine', () => {
     expect(parsePageRange('1, 99, bad', 4).invalidTokens).toEqual(['99', 'bad']);
   });
 
-  it('merges, splits, zips, and interleaves PDFs cleanly', async () => {
+  it('merges, splits, and zips PDFs cleanly', async () => {
     const sampleA = await generateSamplePdf('pair-a');
     const sampleB = await generateSamplePdf('pair-b');
 
@@ -106,10 +99,6 @@ describe('pdf-assembly engine', () => {
     const zipBytes = zipSplitOutputs(splitEvery2);
     const unzipped = unzipSync(zipBytes);
     expect(Object.keys(unzipped).sort()).toEqual(splitEvery2.map((s) => s.name).sort());
-
-    const interleaved = await interleavePdfs(sampleA, sampleB, { reverseB: true });
-    const interMeta = await inspectPdfMetadata(interleaved);
-    expect(interMeta.pageCount).toBe(6);
   });
 
   it('rotates, reorders, organizes, deletes, extracts, reverses, and duplicates pages', async () => {
@@ -141,11 +130,6 @@ describe('pdf-assembly engine', () => {
     const extracted = await extractPdfPages(std, [0, 2, 3]);
     expect((await inspectPdfMetadata(extracted)).pageCount).toBe(3);
 
-    const oddOnly = await extractOddEvenPdf(std, 'odd');
-    const evenOnly = await extractOddEvenPdf(std, 'even');
-    expect((await inspectPdfMetadata(oddOnly)).pageCount).toBe(2);
-    expect((await inspectPdfMetadata(evenOnly)).pageCount).toBe(2);
-
     const reversed = await reversePdfPages(std);
     expect((await inspectPdfMetadata(reversed)).pageCount).toBe(4);
 
@@ -156,7 +140,7 @@ describe('pdf-assembly engine', () => {
     expect((await inspectPdfMetadata(dupCounts)).pageCount).toBe(6);
   });
 
-  it('crops, expands margins, resizes, creates n-up & booklet layouts, and flattens AcroForms', async () => {
+  it('crops, expands margins, resizes, creates n-up layouts, and flattens AcroForms', async () => {
     const std = await generateSamplePdf('standard');
 
     const cropped = await cropPdfPages(std, { top: 36, right: 36, bottom: 36, left: 36, unit: 'pt' });
@@ -187,17 +171,6 @@ describe('pdf-assembly engine', () => {
 
     const fourUp = await createNUpPdf(std, { nUp: 4, sheetPreset: 'Letter' });
     expect((await inspectPdfMetadata(fourUp)).pageCount).toBe(1);
-
-    const plan = computeBookletImposition(5);
-    expect(plan.paddedCount).toBe(8);
-    expect(plan.sheetCount).toBe(2);
-    expect(plan.sides).toHaveLength(4);
-    expect(plan.sides[0]).toEqual({ sheet: 1, side: 'Front', leftPage: null, rightPage: 1 });
-    expect(plan.sides[1]).toEqual({ sheet: 1, side: 'Back', leftPage: 2, rightPage: null });
-
-    const booklet = await createBookletPdf(std, { sheetPreset: 'Letter', drawFoldLine: true });
-    expect(booklet.paddedCount).toBe(4);
-    expect((await inspectPdfMetadata(booklet.bytes)).pageCount).toBe(2);
 
     const formPdf = await generateSamplePdf('with-form');
     expect((await inspectPdfMetadata(formPdf)).formFieldCount).toBe(2);

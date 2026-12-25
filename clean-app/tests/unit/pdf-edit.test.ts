@@ -2,7 +2,6 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { PDFDocument } from 'pdf-lib';
 import TOOLS from '../../src/tools/pdf/batch-edit';
 import {
-  applyBatesNumberingToPdf,
   applyDateStampToPdf,
   applyHeaderFooterToPdf,
   applyPageNumbersToPdf,
@@ -10,7 +9,6 @@ import {
   bakePdfAnnotations,
   exportSecureRedactedPdf,
   findTextRedactionMatches,
-  formatBatesNumber,
   formatStampDate,
   generateSamplePdfBytes,
   hexToRgb01,
@@ -25,7 +23,6 @@ import { extractPdfPagesText, inspectPdfMetadata } from '../../src/engines/pdf-i
 const EXPECTED_SLUGS = [
   'pdf-add-date',
   'pdf-annotate',
-  'pdf-bates',
   'pdf-editor',
   'pdf-header-footer',
   'pdf-page-numbers',
@@ -42,8 +39,8 @@ beforeAll(async () => {
 });
 
 describe('catalog registration', () => {
-  it('registers all 10 exact pdf slugs with a name and a description', () => {
-    expect(TOOLS).toHaveLength(10);
+  it('registers all 9 exact pdf slugs with a name and a description', () => {
+    expect(TOOLS).toHaveLength(9);
     const slugs = TOOLS.map((t) => t.slug).sort();
     expect(slugs).toEqual([...EXPECTED_SLUGS].sort());
 
@@ -66,7 +63,7 @@ describe('pdf-editor-studio engine', () => {
     expect(safeWinAnsiText('“Hi” — • 🚀')).toBe('"Hi" -- * ??');
   });
 
-  it('applies watermark, page numbers, header/footer, Bates numbers, and date stamps into readable PDFs', async () => {
+  it('applies watermark, page numbers, header/footer, and date stamps into readable PDFs', async () => {
     const sample = await generateSamplePdfBytes('general');
 
     const wmBytes = await applyWatermarkToPdf(sample, {
@@ -101,19 +98,6 @@ describe('pdf-editor-studio engine', () => {
     expect(hfText[0].text).toContain('Audit Brief');
     expect(hfText[0].text).toContain('2026-12-07');
     expect(hfText[0].text).toContain('Page 1 of 2');
-
-    expect(formatBatesNumber(7, 'DOC-', 5, '-A')).toBe('DOC-00007-A');
-    const bates = await applyBatesNumberingToPdf(sample, {
-      prefix: 'EXHIBIT-',
-      digits: 4,
-      startNumber: 12
-    });
-    expect(bates.firstCode).toBe('EXHIBIT-0012');
-    expect(bates.lastCode).toBe('EXHIBIT-0013');
-    expect(bates.stampedPages).toBe(2);
-    const batesText = await extractPdfPagesText(bates.bytes);
-    expect(batesText[0].text).toContain('EXHIBIT-0012');
-    expect(batesText[1].text).toContain('EXHIBIT-0013');
 
     expect(formatStampDate('2026-12-07', 'MMM D, YYYY')).toBe('Dec 7, 2026');
     const dated = await applyDateStampToPdf(sample, {
