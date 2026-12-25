@@ -66,6 +66,7 @@ describe('pdf-convert engine', () => {
   it('parses page ranges and builds unique-named ZIP archives', () => {
     expect(parsePageRangeSpec('', 4)).toEqual([1, 2, 3, 4]);
     expect(parsePageRangeSpec('1, 3-4, 99', 4)).toEqual([1, 3, 4]);
+    expect(parsePageRangeSpec('1, 3 \u2013 4', 5)).toEqual([1, 3, 4]);
 
     const zipBytes = createZipFromEntries([
       { name: 'page.png', bytes: new Uint8Array([1, 2, 3]) },
