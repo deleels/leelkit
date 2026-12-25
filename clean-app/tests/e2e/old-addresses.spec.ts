@@ -46,7 +46,10 @@ for (const [old, button] of [
   ['/tools/pdf-booklet/', 'Create 4-Up (1 sheets)'],
   ['/tools/pdf-extract-odd-even/', 'Extract 2 Selected'],
   ['/tools/pdf-interleave/', 'Merge 2 PDFs'],
-  ['/tools/pdf-restrict/', 'Encrypt & Protect PDF']
+  ['/tools/pdf-restrict/', 'Encrypt & Protect PDF'],
+  ['/tools/pdf-delete-pages/', 'Export Organized PDF (4)'],
+  ['/tools/pdf-duplicate/', 'Export Organized PDF (4)'],
+  ['/tools/pdf-rotate/', 'Export Organized PDF (4)']
 ]) {
   test(`${old} opens a tool that takes a file`, async ({ page }) => {
     await serveLikeGitHubPages(page);

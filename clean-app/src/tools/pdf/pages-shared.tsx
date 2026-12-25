@@ -277,7 +277,7 @@ export function PdfPageThumbPreview({
           src={thumb.dataUrl}
           alt={`Page ${pageNumber}`}
           className="max-w-full max-h-full object-contain transition-transform duration-150"
-          style={{ transform: `rotate(${rotation}deg)` }}
+          style={{ transform: `rotate(${rotation}deg) scale(${rotation % 180 === 0 ? 1 : 0.75})` }}
         />
       ) : (
         <div

@@ -3,9 +3,12 @@ import { normalizePathname } from './router';
 export const OLD_ADDRESSES: Record<string, string> = {
   '/tools/pdf-bates/': '/tools/pdf-page-numbers/',
   '/tools/pdf-booklet/': '/tools/pdf-n-up/',
+  '/tools/pdf-delete-pages/': '/tools/pdf-organizer/',
+  '/tools/pdf-duplicate/': '/tools/pdf-organizer/',
   '/tools/pdf-extract-odd-even/': '/tools/pdf-extract/',
   '/tools/pdf-interleave/': '/tools/pdf-merge/',
-  '/tools/pdf-restrict/': '/tools/pdf-protect/'
+  '/tools/pdf-restrict/': '/tools/pdf-protect/',
+  '/tools/pdf-rotate/': '/tools/pdf-organizer/'
 };
 
 export function currentAddress(pathname: string): string {

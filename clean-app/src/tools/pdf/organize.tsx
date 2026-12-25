@@ -1,21 +1,24 @@
-import { useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from 'react';
+import { flushSync } from 'react-dom';
 import {
   ArrowLeft,
   ArrowRight,
   CopyPlus,
-  FilePlus,
   Layers,
   RotateCcw,
   RotateCw,
   Save,
-  Trash2
+  Trash2,
+  Undo2
 } from 'lucide-react';
 import {
   inspectPdfMetadata,
   organizePdfPages,
+  parsePageRange,
   reorderPdfPages,
-  rotatePdfPages
+  writePageRange
 } from '../../engines/pdf-assembly';
+import { OrganizerCardView, type CardActions, type OrganizerCard } from './organizer-card';
 import { useToolShell } from '../../components/shell/ToolShell';
 import {
   PdfOutputCard,
@@ -23,189 +26,9 @@ import {
   PdfSourceToolbar,
   deriveOutputName,
   useSinglePdfLoader,
+  type LoadedPdfSession,
   type PdfOutputState
 } from './pages-shared';
-
-export function PdfRotateTool({
-  initialFile,
-  onClearInitialFile
-}: {
-  initialFile?: File | null;
-  onClearInitialFile?: () => void;
-}) {
-  const { setStatusText } = useToolShell();
-  const [deltas, setDeltas] = useState<Record<number, number>>({});
-  const [busy, setBusy] = useState(false);
-  const [output, setOutput] = useState<PdfOutputState | null>(null);
-
-  const { session, loading, error, setError, loadFile, loadSample } = useSinglePdfLoader({
-    initialFile,
-    onClearInitialFile,
-    onLoaded: (loaded) => {
-      setDeltas({});
-      setOutput(null);
-      setStatusText(`Loaded ${loaded.fileName} (${loaded.meta.pageCount} pages)`);
-    }
-  });
-
-  const rotateAll = (deg: number) => {
-    if (!session) return;
-    setDeltas((prev) => {
-      const next: Record<number, number> = { ...prev };
-      for (let i = 0; i < session.meta.pageCount; i++) {
-        next[i] = (((next[i] ?? 0) + deg) % 360 + 360) % 360;
-      }
-      return next;
-    });
-    setOutput(null);
-  };
-
-  const rotateOne = (idx: number, deg: number) => {
-    setDeltas((prev) => ({
-      ...prev,
-      [idx]: (((prev[idx] ?? 0) + deg) % 360 + 360) % 360
-    }));
-    setOutput(null);
-  };
-
-  const applyRotation = async () => {
-    if (!session) return;
-    setBusy(true);
-    setError(null);
-    try {
-      const bytes = await rotatePdfPages(session.bytes, deltas);
-      const meta = await inspectPdfMetadata(bytes);
-      setOutput({
-        fileName: deriveOutputName(session.fileName, 'rotated'),
-        bytes,
-        pageCount: meta.pageCount,
-        summary: 'Applied page rotations'
-      });
-      setStatusText(`Saved rotated PDF (${meta.pageCount} pages)`);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Rotation failed.');
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  return (
-    <div className="space-y-4">
-      <PdfSourceToolbar
-        session={session}
-        loading={loading || busy}
-        error={error}
-        onPickFile={(f) => void loadFile(f)}
-        onLoadSample={() => void loadSample()}
-        extraActions={
-          session && (
-            <button
-              type="button"
-              onClick={() => void applyRotation()}
-              disabled={busy}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-[0.8125rem] font-semibold bg-[var(--accent)] text-white jk-tactile-sm cursor-pointer"
-              style={{ borderRadius: 'var(--radius-sm)' }}
-            >
-              <Save className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>Save Rotated PDF</span>
-            </button>
-          )
-        }
-      />
-
-      {session && (
-        <div className="p-4 jk-surface space-y-4">
-          <div className="flex flex-wrap items-center gap-2">
-            <button
-              aria-label="Rotate All -90°"
-              title="Rotate All -90°"
-              type="button"
-              onClick={() => rotateAll(-90)}
-              className="inline-flex items-center gap-1 px-3 py-1.5 text-[0.8125rem] font-semibold bg-[var(--surface)] jk-tactile-sm cursor-pointer"
-              style={{ borderRadius: 'var(--radius-sm)' }}
-            >
-              <RotateCcw className="w-4 h-4" aria-hidden="true" />
-            </button>
-            <button
-              aria-label="Rotate All +90°"
-              title="Rotate All +90°"
-              type="button"
-              onClick={() => rotateAll(90)}
-              className="inline-flex items-center gap-1 px-3 py-1.5 text-[0.8125rem] font-semibold bg-white text-[var(--ink)] jk-tactile-sm cursor-pointer"
-              style={{ borderRadius: 'var(--radius-sm)' }}
-            >
-              <RotateCw className="w-4 h-4" aria-hidden="true" />
-            </button>
-            <button
-              type="button"
-              onClick={() => rotateAll(180)}
-              className="inline-flex items-center gap-1 px-3 py-1.5 text-[0.8125rem] font-semibold bg-[var(--surface)] jk-tactile-sm cursor-pointer"
-              style={{ borderRadius: 'var(--radius-sm)' }}
-            >
-              <span>Rotate All 180°</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setDeltas({});
-                setOutput(null);
-              }}
-              className="px-3 py-1.5 text-[0.8125rem] font-medium bg-white jk-tactile-sm cursor-pointer"
-              style={{ borderRadius: 'var(--radius-sm)' }}
-            >
-              Reset
-            </button>
-          </div>
-
-          <div data-testid="pdf-rotate-grid" className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
-            {session.meta.pages.map((p) => {
-              const delta = deltas[p.index] ?? 0;
-              return (
-                <div
-                  key={p.pageNumber}
-                  className="p-2.5 bg-[var(--bg-subtle)] space-y-2"
-                  style={{ border: 'var(--border)', borderRadius: 'var(--radius-sm)' }}
-                >
-                  <PdfPageThumbPreview
-                    thumb={session.thumbnails[p.index]}
-                    pageNumber={p.pageNumber}
-                    rotation={delta}
-                    badge={delta !== 0 ? `+${delta}°` : undefined}
-                  />
-                  <div className="flex items-center justify-between gap-1">
-                    <span className="text-xs font-medium">Page {p.pageNumber}</span>
-                    <div className="flex items-center gap-1">
-                      <button
-                        type="button"
-                        aria-label={`Rotate page ${p.pageNumber} left`}
-                        onClick={() => rotateOne(p.index, -90)}
-                        className="p-1 bg-[var(--surface)] jk-tactile-sm cursor-pointer"
-                        style={{ borderRadius: 'var(--radius-sm)' }}
-                      >
-                        <RotateCcw className="w-3 h-3" aria-hidden="true" />
-                      </button>
-                      <button
-                        type="button"
-                        aria-label={`Rotate page ${p.pageNumber} right`}
-                        onClick={() => rotateOne(p.index, 90)}
-                        className="p-1 bg-[var(--surface)] jk-tactile-sm cursor-pointer"
-                        style={{ borderRadius: 'var(--radius-sm)' }}
-                      >
-                        <RotateCw className="w-3 h-3" aria-hidden="true" />
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      )}
-
-      <PdfOutputCard output={output} />
-    </div>
-  );
-}
 
 export function PdfReorderTool({
   initialFile,
@@ -372,10 +195,50 @@ export function PdfReorderTool({
   );
 }
 
-interface OrganizerCard {
-  uid: string;
-  sourceIndex: number | null;
-  rotateDelta: number;
+let lastUid = 0;
+const nextUid = () => `card-${++lastUid}`;
+
+const MOST_COPIES = 19;
+const FIRST_SCREEN = 12;
+const smallButton = 'inline-flex items-center justify-center min-w-10 min-h-10 px-2.5 text-[0.8125rem] font-medium bg-white jk-tactile-sm cursor-pointer disabled:opacity-40';
+const smallRadius = { borderRadius: 'var(--radius-sm)' };
+
+function choiceText(picked: number, total: number, typed: string): string {
+  const { invalidTokens, pastEnd } = parsePageRange(typed, total);
+  const parts = [picked === 0 && !typed ? 'Type page numbers or tap pages to select them.' : `${picked} of ${total} selected.`];
+  if (pastEnd) parts.push(`This file has ${total} ${total === 1 ? 'page' : 'pages'}.`);
+  if (invalidTokens.length > 0) parts.push(`Not a page here, so left out: ${invalidTokens.join(', ')}`);
+  if (parts.length === 1 && picked === total) parts.push('To delete, leave at least one page.');
+  return parts.join(' ');
+}
+
+const turnedCard = (card: OrganizerCard, deg: number) => ({ ...card, rotateDelta: (card.rotateDelta + deg + 360) % 360 });
+
+const copiesOf = (cards: OrganizerCard[], count: number) =>
+  Array.from({ length: count }, () => cards.map((card) => ({ ...card, uid: nextUid() }))).flat();
+
+const withAfter = (cards: OrganizerCard[], pos: number, added: OrganizerCard[]) =>
+  [...cards.slice(0, pos + 1), ...added, ...cards.slice(pos + 1)];
+
+function moved(cards: OrganizerCard[], from: number, to: number): OrganizerCard[] {
+  if (from === to || to < 0 || to >= cards.length) return cards;
+  const next = [...cards];
+  next.splice(to, 0, ...next.splice(from, 1));
+  return next;
+}
+
+function useCardsNear(grid: RefObject<HTMLDivElement | null>, cards: OrganizerCard[]): ReadonlySet<string> {
+  const [near, setNear] = useState<ReadonlySet<string>>(new Set());
+  useEffect(() => {
+    if (!grid.current) return;
+    const observer = new IntersectionObserver((entries) => {
+      const uids = entries.filter((entry) => entry.isIntersecting).map(({ target }) => (target as HTMLElement).dataset.uid!);
+      setNear((prev) => (uids.every((uid) => prev.has(uid)) ? prev : new Set([...prev, ...uids])));
+    }, { rootMargin: '1000px' });
+    for (const child of grid.current.children) observer.observe(child);
+    return () => observer.disconnect();
+  }, [grid, cards]);
+  return near;
 }
 
 export function PdfOrganizerTool({
@@ -387,79 +250,97 @@ export function PdfOrganizerTool({
 }) {
   const { setStatusText } = useToolShell();
   const [cards, setCards] = useState<OrganizerCard[]>([]);
-  const [dragPos, setDragPos] = useState<number | null>(null);
+  const [picked, setPicked] = useState<ReadonlySet<string>>(new Set());
+  const [typed, setTyped] = useState<string | null>(null);
+  const [copies, setCopies] = useState(1);
+  const [copyPlace, setCopyPlace] = useState<'each' | 'end'>('each');
   const [busy, setBusy] = useState(false);
   const [output, setOutput] = useState<PdfOutputState | null>(null);
+  const dragged = useRef<number | null>(null);
+  const edits = useRef(0);
+  const grid = useRef<HTMLDivElement>(null);
+  const selectAll = useRef<HTMLButtonElement>(null);
+  const near = useCardsNear(grid, cards);
+
+  const change = useCallback((next: (prev: OrganizerCard[]) => OrganizerCard[]) => {
+    edits.current++;
+    setCards(next);
+    setTyped(null);
+    setOutput(null);
+  }, []);
+
+  const pick = (uids: string[]) => {
+    setPicked(new Set(uids));
+    setTyped(null);
+  };
+
+  const showAsLoaded = ({ meta }: LoadedPdfSession) => {
+    change(() => meta.pages.map(({ index }) => ({ uid: `page-${index}`, sourceIndex: index, rotateDelta: 0 })));
+    pick([]);
+  };
 
   const { session, loading, error, setError, loadFile, loadSample } = useSinglePdfLoader({
     initialFile,
     onClearInitialFile,
     onLoaded: (loaded) => {
-      setCards(
-        loaded.meta.pages.map((p) => ({
-          uid: `orig-${p.index}`,
-          sourceIndex: p.index,
-          rotateDelta: 0
-        }))
-      );
-      setOutput(null);
+      showAsLoaded(loaded);
       setStatusText(`Loaded ${loaded.meta.pageCount} pages into visual organizer`);
     }
   });
 
-  const moveCard = (pos: number, dir: -1 | 1) => {
-    setCards((prev) => {
-      const target = pos + dir;
-      if (target < 0 || target >= prev.length) return prev;
-      const copy = [...prev];
-      [copy[pos], copy[target]] = [copy[target], copy[pos]];
-      return copy;
-    });
-    setOutput(null);
+  const pickTyped = (text: string) => {
+    setPicked(new Set(parsePageRange(text, cards.length).indices.map((pos) => cards[pos].uid)));
+    setTyped(text);
   };
 
-  const rotateCard = (uid: string, deg: number) => {
-    setCards((prev) =>
-      prev.map((c) =>
-        c.uid === uid ? { ...c, rotateDelta: (((c.rotateDelta + deg) % 360) + 360) % 360 } : c
-      )
-    );
-    setOutput(null);
+  const isPicked = ({ uid }: OrganizerCard) => picked.has(uid);
+  const pickedPositions = cards.flatMap((card, pos) => (isPicked(card) ? [pos] : []));
+  const pickedCount = pickedPositions.length;
+  const isAllPicked = pickedCount === cards.length;
+  const rangeText = typed ?? writePageRange(pickedPositions);
+  const isTypedWrong = parsePageRange(rangeText, cards.length).invalidTokens.length > 0;
+
+  const turnPicked = (deg: number) =>
+    change((prev) => prev.map((card) => (isPicked(card) ? turnedCard(card, deg) : card)));
+
+  const deletePicked = () => {
+    change((prev) => prev.filter((card) => !isPicked(card)));
+    pick([]);
+    selectAll.current?.focus();
   };
 
-  const duplicateCard = (pos: number) => {
-    setCards((prev) => {
-      const target = prev[pos];
-      const copy = [...prev];
-      copy.splice(pos + 1, 0, {
-        ...target,
-        uid: `dup-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`
-      });
-      return copy;
-    });
-    setOutput(null);
-  };
+  const duplicatePicked = () => change((prev) => {
+    if (copyPlace === 'each') return prev.flatMap((card) => (isPicked(card) ? [card, ...copiesOf([card], copies)] : [card]));
+    const chosen = prev.filter(isPicked);
+    return withAfter(prev, prev.indexOf(chosen[chosen.length - 1]), copiesOf(chosen, copies));
+  });
 
-  const insertBlankAfter = (pos: number) => {
-    setCards((prev) => {
-      const copy = [...prev];
-      copy.splice(pos + 1, 0, {
-        uid: `blank-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-        sourceIndex: null,
-        rotateDelta: 0
-      });
-      return copy;
-    });
-    setOutput(null);
-  };
-
-  const removeCard = (uid: string) => {
-    setCards((prev) => (prev.length <= 1 ? prev : prev.filter((c) => c.uid !== uid)));
-    setOutput(null);
-  };
+  const actions = useMemo<CardActions>(() => ({
+    toggle: (uid) => {
+      setPicked((prev) => new Set(prev.has(uid) ? [...prev].filter((other) => other !== uid) : [...prev, uid]));
+      setTyped(null);
+    },
+    move: (pos, dir) => change((prev) => moved(prev, pos, pos + dir)),
+    rotate: (uid) => change((prev) => prev.map((card) => (card.uid === uid ? turnedCard(card, 90) : card))),
+    duplicate: (pos) => change((prev) => withAfter(prev, pos, copiesOf([prev[pos]], 1))),
+    insertBlank: (pos) => change((prev) => withAfter(prev, pos, [{ uid: nextUid(), sourceIndex: null, rotateDelta: 0 }])),
+    remove: (pos) => {
+      flushSync(() => change((prev) => (prev.length <= 1 ? prev : prev.filter((_, at) => at !== pos))));
+      const left = grid.current?.children;
+      const next = left?.[Math.min(pos, left.length - 1)].querySelector<HTMLButtonElement>('[data-delete]:enabled');
+      (next ?? selectAll.current)?.focus();
+    },
+    drag: (pos) => { dragged.current = pos; },
+    drop: (pos) => {
+      const from = dragged.current;
+      dragged.current = null;
+      if (from !== null) change((prev) => moved(prev, from, pos));
+    }
+  }), [change]);
 
   const saveOrganized = async () => {
     if (!session || cards.length === 0) return;
+    const started = edits.current;
     setBusy(true);
     setError(null);
     try {
@@ -467,14 +348,14 @@ export function PdfOrganizerTool({
         session.bytes,
         cards.map((c) => ({ sourceIndex: c.sourceIndex, rotateDelta: c.rotateDelta }))
       );
-      const meta = await inspectPdfMetadata(bytes);
+      if (edits.current !== started) return;
       setOutput({
         fileName: deriveOutputName(session.fileName, 'organized'),
         bytes,
-        pageCount: meta.pageCount,
+        pageCount: cards.length,
         summary: `Organized ${cards.length} page(s)`
       });
-      setStatusText(`Saved organized PDF (${meta.pageCount} pages)`);
+      setStatusText(`Saved organized PDF (${cards.length} pages)`);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to save organized PDF.');
     } finally {
@@ -506,109 +387,87 @@ export function PdfOrganizerTool({
         }
       />
 
-      {session && (
-        <div data-testid="pdf-organizer-grid" className="p-4 jk-surface grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
-          {cards.map((card, pos) => (
-            <div
-              key={card.uid}
-              draggable
-              onDragStart={() => setDragPos(pos)}
-              onDragOver={(e) => e.preventDefault()}
-              onDrop={() => {
-                if (dragPos === null || dragPos === pos) return;
-                setCards((prev) => {
-                  const copy = [...prev];
-                  const [moved] = copy.splice(dragPos, 1);
-                  copy.splice(pos, 0, moved);
-                  return copy;
-                });
-                setDragPos(null);
-                setOutput(null);
-              }}
-              className="p-2.5 bg-[var(--bg-subtle)] space-y-2 cursor-grab"
-              style={{ border: 'var(--border)', borderRadius: 'var(--radius-sm)' }}
-            >
-              {card.sourceIndex !== null ? (
-                <PdfPageThumbPreview
-                  thumb={session.thumbnails[card.sourceIndex]}
-                  pageNumber={card.sourceIndex + 1}
-                  rotation={card.rotateDelta}
-                  badge={`#${pos + 1}${card.rotateDelta ? ` · ${card.rotateDelta}°` : ''}`}
-                />
-              ) : (
-                <div
-                  className="aspect-[3/4] w-full bg-white border-2 border-dashed border-[var(--line-strong)] flex items-center justify-center text-xs font-medium text-[var(--ink-muted)]"
-                  style={{ borderRadius: 'var(--radius-sm)' }}
-                >
-                  BLANK #{pos + 1}
-                </div>
-              )}
+      <PdfOutputCard output={output} />
 
-              <div className="flex flex-wrap items-center justify-between gap-1">
-                <button
-                  type="button"
-                  aria-label={`Move card ${pos + 1} left`}
-                  onClick={() => moveCard(pos, -1)}
-                  disabled={pos === 0}
-                  className="p-1 bg-[var(--surface)] jk-tactile-sm cursor-pointer disabled:opacity-40"
-                  style={{ borderRadius: 'var(--radius-sm)' }}
-                >
-                  <ArrowLeft className="w-3 h-3" aria-hidden="true" />
-                </button>
-                <button
-                  type="button"
-                  aria-label={`Move card ${pos + 1} right`}
-                  onClick={() => moveCard(pos, 1)}
-                  disabled={pos === cards.length - 1}
-                  className="p-1 bg-[var(--surface)] jk-tactile-sm cursor-pointer disabled:opacity-40"
-                  style={{ borderRadius: 'var(--radius-sm)' }}
-                >
-                  <ArrowRight className="w-3 h-3" aria-hidden="true" />
-                </button>
-                <button
-                  type="button"
-                  aria-label={`Rotate card ${pos + 1} right`}
-                  onClick={() => rotateCard(card.uid, 90)}
-                  className="p-1 bg-[var(--surface)] jk-tactile-sm cursor-pointer"
-                  style={{ borderRadius: 'var(--radius-sm)' }}
-                >
-                  <RotateCw className="w-3 h-3" aria-hidden="true" />
-                </button>
-                <button
-                  type="button"
-                  aria-label={`Duplicate card ${pos + 1}`}
-                  onClick={() => duplicateCard(pos)}
-                  className="p-1 bg-[var(--surface)] jk-tactile-sm cursor-pointer"
-                  style={{ borderRadius: 'var(--radius-sm)' }}
-                >
-                  <CopyPlus className="w-3 h-3" aria-hidden="true" />
-                </button>
-                <button
-                  type="button"
-                  aria-label={`Insert blank after card ${pos + 1}`}
-                  onClick={() => insertBlankAfter(pos)}
-                  className="p-1 bg-[var(--surface)] jk-tactile-sm cursor-pointer"
-                  style={{ borderRadius: 'var(--radius-sm)' }}
-                >
-                  <FilePlus className="w-3 h-3" aria-hidden="true" />
-                </button>
-                <button
-                  type="button"
-                  aria-label={`Delete card ${pos + 1}`}
-                  onClick={() => removeCard(card.uid)}
-                  disabled={cards.length <= 1}
-                  className="p-1 bg-[var(--surface)] text-[var(--danger-text)] jk-tactile-sm cursor-pointer disabled:opacity-40"
-                  style={{ borderRadius: 'var(--radius-sm)' }}
-                >
-                  <Trash2 className="w-3 h-3" aria-hidden="true" />
-                </button>
-              </div>
+      {session && (
+        <div inert={busy} className="p-4 jk-surface space-y-4">
+          <fieldset disabled={busy} className="space-y-2.5 min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
+              <label className="flex items-center gap-2 text-xs font-medium w-full sm:w-auto sm:flex-1">
+                <span>Pages</span>
+                <input
+                  type="text"
+                  value={rangeText}
+                  onChange={(e) => pickTyped(e.target.value)}
+                  placeholder="e.g. 1, 3-40, 45-last"
+                  aria-invalid={isTypedWrong}
+                  aria-describedby="organizer-choice"
+                  autoCapitalize="off"
+                  autoComplete="off"
+                  className="jk-input !py-1"
+                />
+              </label>
+              <button ref={selectAll} type="button" onClick={() => pick(isAllPicked ? [] : cards.map(({ uid }) => uid))} className={smallButton} style={smallRadius}>
+                {isAllPicked ? 'Clear' : 'Select all'}
+              </button>
+              <p id="organizer-choice" role="status" className={`text-xs flex-1 min-w-40 sm:basis-full ${isTypedWrong ? 'text-[var(--danger-text)]' : 'text-[var(--ink-muted)]'}`}>
+                {choiceText(pickedCount, cards.length, rangeText)}
+              </p>
             </div>
-          ))}
+            <div className="flex flex-wrap items-center gap-2">
+              <button type="button" aria-label="Rotate selected pages left" title="Rotate left" onClick={() => turnPicked(-90)} disabled={pickedCount === 0} className={smallButton} style={smallRadius}>
+                <RotateCcw className="w-4 h-4" aria-hidden="true" />
+              </button>
+              <button type="button" aria-label="Rotate selected pages right" title="Rotate right" onClick={() => turnPicked(90)} disabled={pickedCount === 0} className={smallButton} style={smallRadius}>
+                <RotateCw className="w-4 h-4" aria-hidden="true" />
+              </button>
+              <button type="button" aria-label="Delete selected pages" title="Delete" onClick={deletePicked} disabled={pickedCount === 0 || isAllPicked} className={`${smallButton} text-[var(--danger-text)]`} style={smallRadius}>
+                <Trash2 className="w-4 h-4" aria-hidden="true" />
+              </button>
+              <button type="button" aria-label="Undo all changes" title="Undo all changes" onClick={() => showAsLoaded(session)} className={smallButton} style={smallRadius}>
+                <Undo2 className="w-4 h-4" aria-hidden="true" />
+              </button>
+            </div>
+            <div className="flex items-center gap-2 text-xs font-medium">
+              <label className="flex items-center gap-2">
+                <span>Copies</span>
+                <input
+                  type="number"
+                  min={1}
+                  max={MOST_COPIES}
+                  value={copies}
+                  onChange={(e) => setCopies(Math.max(1, Math.min(MOST_COPIES, Math.floor(Number(e.target.value)) || 1)))}
+                  className="jk-input !w-14 !py-1"
+                />
+              </label>
+              {pickedCount > 1 && (
+                <select aria-label="Where the copies go" value={copyPlace} onChange={(e) => setCopyPlace(e.target.value as 'each' | 'end')} className="jk-input min-w-0 !w-auto !py-1 !pl-2">
+                  <option value="each">After each page</option>
+                  <option value="end">After the last</option>
+                </select>
+              )}
+              <button type="button" aria-label="Duplicate selected pages" title="Duplicate" onClick={duplicatePicked} disabled={pickedCount === 0} className={smallButton} style={smallRadius}>
+                <CopyPlus className="w-4 h-4" aria-hidden="true" />
+              </button>
+            </div>
+          </fieldset>
+
+          <div ref={grid} data-testid="pdf-organizer-grid" className={`grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 ${busy ? 'opacity-50' : ''}`}>
+            {cards.map((card, pos) => (
+              <OrganizerCardView
+                key={card.uid}
+                card={card}
+                pos={pos}
+                isLast={pos === cards.length - 1}
+                isPicked={isPicked(card)}
+                isNear={pos < FIRST_SCREEN || near.has(card.uid)}
+                thumb={card.sourceIndex === null ? undefined : session.thumbnails[card.sourceIndex]}
+                actions={actions}
+              />
+            ))}
+          </div>
         </div>
       )}
-
-      <PdfOutputCard output={output} />
     </div>
   );
 }

@@ -60,6 +60,7 @@ describe('pdf-editor-studio engine', () => {
     expect(toRoman(14, false)).toBe('xiv');
     expect(parsePageRanges('all', 4)).toEqual([1, 2, 3, 4]);
     expect(parsePageRanges('1, 3-4', 5)).toEqual([1, 3, 4]);
+    expect(parsePageRanges('1, 3 \u2013 4', 5)).toEqual([1, 3, 4]);
     expect(hexToRgb01('#ff0000')).toEqual({ r: 1, g: 0, b: 0 });
     expect(safeWinAnsiText('“Hi” — • 🚀')).toBe('"Hi" -- * ??');
   });
