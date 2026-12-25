@@ -12,7 +12,6 @@ import {
 import { useToolShell } from '../../components/shell/ToolShell';
 import { deriveOutputName } from './pages-shared';
 import { FromPdfToolbar, usePdfBytesSource, type LoadedPdfDoc } from './convert-shared';
-import { tx } from '../../i18n/ui';
 import { saveFile } from '../../state/save-file';
 
 export { PdfToTextTool } from './pdf-to-text';
@@ -91,7 +90,7 @@ export function PdfRenderImagesTool({
       setTotalPages(res.totalPages);
       setProgress(null);
       setStatusText(
-        tx('Rendered {length} of {totalPages} page(s) as {v3} ({scale}x)', { length: res.pages.length, totalPages: res.totalPages, v3: opts.format.toUpperCase(), scale: opts.scale })
+        `Rendered ${res.pages.length} of ${res.totalPages} page(s) as ${opts.format.toUpperCase()} (${opts.scale}x)`
       );
     },
     [setStatusText]
@@ -126,7 +125,7 @@ export function PdfRenderImagesTool({
         borderFrame
       });
     } catch (err) {
-      source.setError(err instanceof Error ? err.message : tx('Rendering failed.'));
+      source.setError(err instanceof Error ? err.message : 'Rendering failed.');
       setProgress(null);
     } finally {
       source.setLoading(false);
@@ -141,13 +140,13 @@ export function PdfRenderImagesTool({
       deriveOutputName(source.doc.fileName, `${mode}-${format}`, 'zip'),
       'application/zip'
     );
-    setStatusText(tx('Downloaded ZIP archive ({length} image(s))', { length: pages.length }));
+    setStatusText(`Downloaded ZIP archive (${pages.length} image(s))`);
   };
 
   const handleCopyImage = async (page: RenderedPdfPageImage) => {
     try {
       if (typeof ClipboardItem === 'undefined' || !navigator.clipboard?.write) {
-        setStatusText(tx('Image clipboard write is unavailable; use Download instead.'));
+        setStatusText('Image clipboard write is unavailable; use Download instead.');
         return;
       }
       let pngBlob: Blob;
@@ -168,9 +167,9 @@ export function PdfRenderImagesTool({
       await navigator.clipboard.write([new ClipboardItem({ 'image/png': pngBlob })]);
       setCopiedPage(page.pageNumber);
       setTimeout(() => setCopiedPage(null), 1800);
-      setStatusText(tx('Copied Page {pageNumber} snapshot to clipboard', { pageNumber: page.pageNumber }));
+      setStatusText(`Copied Page ${page.pageNumber} snapshot to clipboard`);
     } catch {
-      setStatusText(tx('Could not copy image to clipboard; use Download instead.'));
+      setStatusText('Could not copy image to clipboard; use Download instead.');
     }
   };
 
@@ -195,7 +194,7 @@ export function PdfRenderImagesTool({
                   style={{ borderRadius: 'var(--radius-sm)' }}
                 >
                   <Download className="w-3.5 h-3.5" aria-hidden="true" />
-                  <span>{tx('Download')} {activeFormat.toUpperCase()}</span>
+                  <span>Download {activeFormat.toUpperCase()}</span>
                 </button>
               )}
               <button
@@ -205,7 +204,7 @@ export function PdfRenderImagesTool({
                 style={{ borderRadius: 'var(--radius-sm)' }}
               >
                 <Archive className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>{tx('Download ZIP (')}{pages.length})</span>
+                <span>Download ZIP ({pages.length})</span>
               </button>
             </>
           )
@@ -217,28 +216,28 @@ export function PdfRenderImagesTool({
           <div className="p-4 jk-surface flex flex-wrap items-end gap-3">
             {!fixedFormat && (
               <label className="space-y-1 text-xs font-medium">
-                <span className="block text-xs text-[var(--ink-muted)]">{tx('Format')}</span>
+                <span className="block text-xs text-[var(--ink-muted)]">Format</span>
                 <select value={format} onChange={(e) => setFormat(e.target.value as RenderImageFormat)} className="jk-select">
-                  <option value="png">{tx('PNG (Lossless)')}</option>
-                  <option value="jpg">{tx('JPG (Compressed)')}</option>
-                  <option value="webp">{tx('WebP (Modern)')}</option>
+                  <option value="png">PNG (Lossless)</option>
+                  <option value="jpg">JPG (Compressed)</option>
+                  <option value="webp">WebP (Modern)</option>
                 </select>
               </label>
             )}
 
             <label className="space-y-1 text-xs font-medium">
-              <span className="block text-xs text-[var(--ink-muted)]">{tx('Resolution Scale')}</span>
+              <span className="block text-xs text-[var(--ink-muted)]">Resolution Scale</span>
               <select value={scale} onChange={(e) => setScale(Number(e.target.value))} className="jk-select">
-                <option value={1}>{tx('1x (72 DPI)')}</option>
-                <option value={2}>{tx('2x (144 DPI)')}</option>
-                <option value={3}>{tx('3x (216 DPI)')}</option>
+                <option value={1}>1x (72 DPI)</option>
+                <option value={2}>2x (144 DPI)</option>
+                <option value={3}>3x (216 DPI)</option>
               </select>
             </label>
 
             {(activeFormat === 'jpg' || activeFormat === 'webp') && (
               <label className="space-y-1 text-xs font-medium min-w-[140px]">
                 <span className="block text-xs text-[var(--ink-muted)]">
-                  {tx('Quality (')}{Math.round(quality * 100)}%)
+                  Quality ({Math.round(quality * 100)}%)
                 </span>
                 <input
                   type="range"
@@ -254,21 +253,21 @@ export function PdfRenderImagesTool({
 
             {activeFormat !== 'jpg' && (
               <label className="space-y-1 text-xs font-medium">
-                <span className="block text-xs text-[var(--ink-muted)]">{tx('Background')}</span>
+                <span className="block text-xs text-[var(--ink-muted)]">Background</span>
                 <select
                   value={background}
                   onChange={(e) => setBackground(e.target.value as 'white' | 'transparent')}
                   className="jk-select"
                 >
-                  <option value="white">{tx('Solid White')}</option>
-                  <option value="transparent">{tx('Transparent')}</option>
+                  <option value="white">Solid White</option>
+                  <option value="transparent">Transparent</option>
                 </select>
               </label>
             )}
 
             <label className="space-y-1 text-xs font-medium flex-1 min-w-[160px]">
               <span className="block text-xs text-[var(--ink-muted)]">
-                {tx('Pages (blank = all')} {totalPages || ''})
+                Pages (blank = all {totalPages || ''})
               </span>
               <input
                 type="text"
@@ -282,7 +281,7 @@ export function PdfRenderImagesTool({
             {(mode === 'screenshot' || mode === 'images') && (
               <label className="inline-flex items-center gap-2 px-3 py-2 text-xs font-medium bg-[var(--bg-subtle)] border border-[var(--line-strong)] rounded cursor-pointer">
                 <input type="checkbox" checked={borderFrame} onChange={(e) => setBorderFrame(e.target.checked)} />
-                <span>{tx('Framed Snapshot')}</span>
+                <span>Framed Snapshot</span>
               </label>
             )}
 
@@ -294,13 +293,13 @@ export function PdfRenderImagesTool({
               style={{ borderRadius: 'var(--radius-sm)' }}
             >
               {mode === 'screenshot' ? <Camera className="w-3.5 h-3.5" /> : <RefreshCw className="w-3.5 h-3.5" />}
-              <span>{mode === 'screenshot' ? tx('Capture Snapshot') : tx('Render Pages')}</span>
+              <span>{mode === 'screenshot' ? 'Capture Snapshot' : 'Render Pages'}</span>
             </button>
           </div>
 
           {progress && (
             <div className="p-3 jk-surface text-xs font-medium">
-              {tx('Rendering page')} {progress.done} {tx('of')} {progress.total}...
+              Rendering page {progress.done} of {progress.total}...
             </div>
           )}
 
@@ -309,19 +308,19 @@ export function PdfRenderImagesTool({
               {pages.map((p) => (
                 <div key={p.pageNumber} className="p-3 jk-surface space-y-2.5 flex flex-col">
                   <div className="flex items-center justify-between gap-2 text-xs">
-                    <span className="font-semibold">{tx('Page')} {p.pageNumber}</span>
+                    <span className="font-semibold">Page {p.pageNumber}</span>
                     <span className="text-[var(--ink-muted)]">
                       {p.width}×{p.height} · {formatFileBytes(p.bytes.byteLength)}
                     </span>
                   </div>
                   <div className="bg-[var(--bg-subtle)] border border-[var(--line-strong)] rounded p-2 flex items-center justify-center min-h-[200px]">
-                    <img src={p.previewUrl} alt={tx('Rendered page {pageNumber}', { pageNumber: p.pageNumber })} className="max-h-64 w-auto object-contain" />
+                    <img src={p.previewUrl} alt={`Rendered page ${p.pageNumber}`} className="max-h-64 w-auto object-contain" />
                   </div>
                   <div className="flex items-center gap-2 mt-auto pt-1">
                     <button
                       type="button"
-                      aria-label={tx('Download')}
-                      title={tx('Download')}
+                      aria-label="Download"
+                      title="Download"
                       onClick={() => saveFile(p.bytes, p.fileName, p.mime)}
                       className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-[0.8125rem] font-semibold bg-[var(--accent)] text-white jk-tactile-sm cursor-pointer"
                       style={{ borderRadius: 'var(--radius-sm)' }}
@@ -331,8 +330,8 @@ export function PdfRenderImagesTool({
                     {mode === 'screenshot' && (
                       <button
                         type="button"
-                        aria-label={copiedPage === p.pageNumber ? tx('Copied') : tx('Copy')}
-                        title={copiedPage === p.pageNumber ? tx('Copied') : tx('Copy')}
+                        aria-label={copiedPage === p.pageNumber ? 'Copied' : 'Copy'}
+                        title={copiedPage === p.pageNumber ? 'Copied' : 'Copy'}
                         onClick={() => void handleCopyImage(p)}
                         className="inline-flex items-center gap-1.5 px-3 py-1.5 text-[0.8125rem] font-semibold bg-[var(--surface-raised)] jk-tactile-sm cursor-pointer"
                         style={{ borderRadius: 'var(--radius-sm)' }}
@@ -383,7 +382,7 @@ export function PdfExtractImagesTool({
         return res.images;
       });
       setMetaSummary({ totalPages: res.totalPages, fallbackCount: res.usedFallbackCount });
-      setStatusText(tx('Extracted {length} image(s) from {totalPages} page(s)', { length: res.images.length, totalPages: res.totalPages }));
+      setStatusText(`Extracted ${res.images.length} image(s) from ${res.totalPages} page(s)`);
     },
     [setStatusText]
   );
@@ -401,7 +400,7 @@ export function PdfExtractImagesTool({
     try {
       await runExtract(source.doc, pageRange, fallbackToSnapshot);
     } catch (err) {
-      source.setError(err instanceof Error ? err.message : tx('Image extraction failed.'));
+      source.setError(err instanceof Error ? err.message : 'Image extraction failed.');
     } finally {
       source.setLoading(false);
     }
@@ -427,7 +426,7 @@ export function PdfExtractImagesTool({
               style={{ borderRadius: 'var(--radius-sm)' }}
             >
               <Archive className="w-3.5 h-3.5" />
-              <span>{tx('Download All ZIP (')}{images.length})</span>
+              <span>Download All ZIP ({images.length})</span>
             </button>
           )
         }
@@ -437,7 +436,7 @@ export function PdfExtractImagesTool({
         <>
           <div className="p-4 jk-surface flex flex-wrap items-end gap-3">
             <label className="space-y-1 text-xs font-medium flex-1 min-w-[160px]">
-              <span className="block text-xs text-[var(--ink-muted)]">{tx('Pages (blank = all)')}</span>
+              <span className="block text-xs text-[var(--ink-muted)]">Pages (blank = all)</span>
               <input
                 type="text"
                 value={pageRange}
@@ -449,7 +448,7 @@ export function PdfExtractImagesTool({
 
             <label className="inline-flex items-center gap-2 px-3 py-2 text-xs font-medium bg-[var(--bg-subtle)] border border-[var(--line-strong)] rounded cursor-pointer">
               <input type="checkbox" checked={fallbackToSnapshot} onChange={(e) => setFallbackToSnapshot(e.target.checked)} />
-              <span>{tx('Fallback to page snapshot if no embedded raster')}</span>
+              <span>Fallback to page snapshot if no embedded raster</span>
             </label>
 
             <button
@@ -460,27 +459,27 @@ export function PdfExtractImagesTool({
               style={{ borderRadius: 'var(--radius-sm)' }}
             >
               <ImageIcon className="w-3.5 h-3.5" />
-              <span>{tx('Extract Images')}</span>
+              <span>Extract Images</span>
             </button>
           </div>
 
           {metaSummary && (
             <div data-testid="extracted-images-summary" className="jk-pill bg-[var(--surface)]">
-              {tx('Found')} {images.length} {tx('image(s) across')} {metaSummary.totalPages} {tx('page(s)')}
-              {metaSummary.fallbackCount > 0 ? tx(' · {fallbackCount} page snapshot(s)', { fallbackCount: metaSummary.fallbackCount }) : ''}
+              Found {images.length} image(s) across {metaSummary.totalPages} page(s)
+              {metaSummary.fallbackCount > 0 ? ` · ${metaSummary.fallbackCount} page snapshot(s)` : ''}
             </div>
           )}
 
           {images.length === 0 ? (
             <div className="p-6 jk-surface text-sm text-[var(--ink-muted)]">
-              {tx('No embedded images found in the selected pages. Enable page snapshot fallback to capture vector pages.')}
+              No embedded images found in the selected pages. Enable page snapshot fallback to capture vector pages.
             </div>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
               {images.map((img) => (
                 <div key={img.id} className="p-3 jk-surface space-y-2.5 flex flex-col">
                   <div className="flex items-center justify-between gap-2 text-xs">
-                    <span className="font-semibold">{tx('Page')} {img.pageNumber}</span>
+                    <span className="font-semibold">Page {img.pageNumber}</span>
                     <span className="jk-pill bg-[var(--accent-primary)] text-[var(--ink)] py-0.5 px-1.5 text-[10px]">
                       {img.source}
                     </span>
@@ -493,8 +492,8 @@ export function PdfExtractImagesTool({
                   </div>
                   <button
                     type="button"
-                    aria-label={tx('Download PNG')}
-                    title={tx('Download PNG')}
+                    aria-label="Download PNG"
+                    title="Download PNG"
                     onClick={() => saveFile(img.bytes, img.fileName, 'image/png')}
                     className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-[0.8125rem] font-semibold bg-[var(--accent)] text-white jk-tactile-sm cursor-pointer mt-auto"
                     style={{ borderRadius: 'var(--radius-sm)' }}

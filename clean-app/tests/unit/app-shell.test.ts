@@ -17,11 +17,11 @@ import {
   toggleFavorite
 } from '../../src/state/favorites-recents';
 import { clearAllLocalData } from '../../src/state/preferences';
-import { getToolMeta, translate } from '../../src/i18n';
 import {
   getAllModeDefinitions,
   getAllTools,
   getToolsByCategory,
+  modeName,
   registerToolBatch,
   searchToolHits
 } from '../../src/tools/registry';
@@ -114,7 +114,7 @@ describe('Preferences, Favorites & Recents State', () => {
   });
 });
 
-describe('Router, Registry & i18n', () => {
+describe('Router & Registry', () => {
   it('parses all 7 non-tool routes and tool routes', () => {
     const nonToolRoutes = [
       '/',
@@ -148,6 +148,8 @@ describe('Router, Registry & i18n', () => {
     registerToolBatch([
       {
         slug: 'unit-test-json-helper',
+        name: 'Unit Test JSON Helper',
+        shortDesc: 'A tool that only this test registers.',
         category: 'pdf',
         secondaryCategories: ['images'],
         keywords: ['json', 'prettify'],
@@ -165,7 +167,6 @@ describe('Router, Registry & i18n', () => {
     expect(
       searchToolHits('unit-test-json-helper').some((hit) => hit.tool.slug === 'unit-test-json-helper')
     ).toBe(true);
-    expect(translate('nav.brand')).toBe('LeelKit');
-    expect(getToolMeta('unit-test-json-helper').name).toBe('Unit Test JSON Helper');
+    expect(modeName('not-registered-json')).toBe('Not Registered JSON');
   });
 });

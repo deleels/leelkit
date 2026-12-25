@@ -12,9 +12,8 @@ const MAY_IMPORT = {
   engines: ['engines', 'utils', 'types', 'workers'],
   workers: ['workers', 'engines', 'utils', 'types'],
   state: ['state', 'utils', 'types', 'tools/groups'],
-  i18n: ['i18n', 'state', 'utils', 'types'],
   paint: ['paint', 'assets', 'state', 'utils', 'types'],
-  tools: ['tools', 'components/shell', 'engines', 'i18n', 'state', 'utils', 'types']
+  tools: ['tools', 'components/shell', 'engines', 'state', 'utils', 'types']
 };
 
 const NETWORK_FILES = ['src/engines/pdf-compress/browser-codecs.ts'];
@@ -82,6 +81,7 @@ function checkCode(file, ast) {
     if (node.type === 'JSXText') checkText(file, line, node.value);
     if (node.type === 'StringLiteral' && IS_TEXT.test(node.value)) checkText(file, line, node.value);
     if (node.type === 'TemplateElement' && IS_TEXT.test(node.value.cooked ?? '')) checkText(file, line, node.value.cooked);
+    if (node.type === 'ObjectProperty' && node.key.type === 'Identifier') checkText(file, line, node.key.name);
     const called = (node.type === 'CallExpression' || node.type === 'NewExpression') ? node.callee : null;
     const name = called?.type === 'Identifier' ? called.name : called?.type === 'MemberExpression' ? called.property.name : null;
     if ((NETWORK_NAMES.has(name) || name === 'sendBeacon') && !NETWORK_FILES.includes(file)) {
@@ -105,12 +105,9 @@ for (const file of sources.filter((name) => !waiting(name))) {
 }
 for (const file of Object.keys(approved)) if (!sources.includes(file)) report('specs/approved-comments.json', 1, `${file} no longer exists. Delete its entry.`);
 
-const texts = [...list('src/i18n').filter((file) => file.endsWith('.json')), 'ext/manifest.json', 'public/manifest.webmanifest', 'index.html'];
+const texts = ['ext/manifest.json', 'public/manifest.webmanifest', 'index.html'];
 for (const file of texts) {
-  fs.readFileSync(path.join(rootDir, file), 'utf8').split('\n').forEach((text, index) => {
-    checkText(file, index + 1, text.replace(/\\u([0-9a-f]{4})/gi, (_, code) => String.fromCharCode(parseInt(code, 16))));
-    if (/:\s*"\s*"/.test(text)) report(file, index + 1, 'The text is empty. Write it or delete the line.');
-  });
+  fs.readFileSync(path.join(rootDir, file), 'utf8').split('\n').forEach((text, index) => checkText(file, index + 1, text.replace(/\\u([0-9a-f]{4})/gi, (_, code) => String.fromCharCode(parseInt(code, 16)))));
 }
 
 for (const file of ['index.html', 'ext/manifest.json']) {

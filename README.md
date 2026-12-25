@@ -28,8 +28,8 @@ Each slug in a batch file under `clean-app/src/tools/<category>/batch-*.ts` is a
 - Every mode keeps its URL.
 - Favorites and recent tools saved under a mode slug move to the tool that holds the mode.
 - To add a mode, register the slug in a batch file, then add it to a section in `groups.ts`, or to `PRESETS` if another mode already does its job.
-- Tool names are under `toolGroups` in `src/i18n/locales/en.json`. Section names are under `toolSections`.
-- Text inside a tool screen goes through `tx('English text')`.
+- The name and description of a mode are in its batch file. Those of a tool, and the names of its sections, are in `groups.ts`.
+- All other text is written in the component that shows it.
 - A tool offers its result to other tools with `useOfferResult`. `ContinueBar.tsx` lists the tools a result can go to.
 
 ## Build and run
@@ -114,7 +114,7 @@ clean-app/
 ├── public/     Icons, web app manifest; the build stages pdfjs/ here
 ├── scripts/    Asset staging, prerender and service worker generation, catalog and rule checks, extension packaging
 ├── specs/      Route list and approved comments
-├── src/        React app: components, engines, i18n, state, tools, utils
+├── src/        React app: components, engines, state, tools, utils
 └── tests/      Vitest unit tests and Playwright browser tests
 ```
 

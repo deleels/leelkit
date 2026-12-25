@@ -40,7 +40,7 @@ Files never leave the device. The app has no accounts, ads or analytics, works o
 
 ## Evidence on Hand
 
-- Real tool catalog and copy: `src/tools/`, `src/tools/groups.ts`, `src/i18n`.
+- Real tool catalog and copy: `src/tools/`, `src/tools/groups.ts`.
 - No testimonials, user counts, press or benchmarks exist. Do not invent them.
 
 ## Product Principles

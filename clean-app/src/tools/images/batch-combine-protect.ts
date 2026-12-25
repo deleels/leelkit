@@ -16,6 +16,8 @@ const MULTI_IMAGE: FileAcceptSpec = {
 const TOOLS: readonly ToolDefinition[] = [
   {
     slug: 'contact-sheet',
+    name: 'Photo Contact Sheet Maker',
+    shortDesc: 'Arrange multiple images into a labeled grid contact sheet with configurable columns, gaps, and backgrounds.',
     category: 'images',
     accepts: MULTI_IMAGE,
     keywords: ['contact sheet', 'grid', 'thumbnails', 'collage', 'gallery', 'batch'],
@@ -23,6 +25,8 @@ const TOOLS: readonly ToolDefinition[] = [
   },
   {
     slug: 'image-combine',
+    name: 'Combine Images',
+    shortDesc: 'Merge multiple images horizontally, vertically, or in a grid with alignment, spacing, and scale matching.',
     category: 'images',
     accepts: MULTI_IMAGE,
     keywords: ['combine', 'merge', 'join', 'stitch', 'grid', 'collage'],
@@ -31,6 +35,8 @@ const TOOLS: readonly ToolDefinition[] = [
   },
   {
     slug: 'image-metadata',
+    name: 'Image EXIF & Metadata Viewer',
+    shortDesc: 'Inspect camera, exposure, GPS, IPTC, XMP, and dimension metadata locally with zero file uploads.',
     category: 'images',
     accepts: SINGLE_IMAGE,
     keywords: ['exif', 'metadata', 'gps', 'camera', 'iptc', 'xmp', 'dimensions'],
@@ -39,6 +45,8 @@ const TOOLS: readonly ToolDefinition[] = [
   },
   {
     slug: 'image-redact',
+    name: 'Image Redact Tool',
+    shortDesc: 'Draw solid black, blur, or pixelate redaction boxes directly onto images and bake them permanently into PNG.',
     category: 'images',
     accepts: SINGLE_IMAGE,
     keywords: ['redact', 'censor', 'blur', 'pixelate', 'blackout', 'privacy'],
@@ -47,6 +55,8 @@ const TOOLS: readonly ToolDefinition[] = [
   },
   {
     slug: 'image-watermark',
+    name: 'Image Watermark Maker',
+    shortDesc: 'Protect images with tiled diagonal or corner text watermarks using custom opacity, angle, and spacing.',
     category: 'images',
     accepts: SINGLE_IMAGE,
     keywords: ['watermark', 'copyright', 'tiled', 'opacity', 'brand', 'stamp'],
@@ -54,6 +64,8 @@ const TOOLS: readonly ToolDefinition[] = [
   },
   {
     slug: 'remove-metadata',
+    name: 'Remove Image Metadata',
+    shortDesc: 'Strip EXIF, GPS, XMP, and PNG text chunks cleanly at the binary level or via fresh canvas re-encoding.',
     category: 'images',
     accepts: SINGLE_IMAGE,
     keywords: ['remove exif', 'strip metadata', 'privacy', 'clean', 'jpeg', 'png'],
@@ -62,6 +74,8 @@ const TOOLS: readonly ToolDefinition[] = [
   },
   {
     slug: 'screenshot-stitch-horizontal',
+    name: 'Stitch Screenshots Horizontally',
+    shortDesc: 'Join multiple screenshots side-by-side horizontally with optional height matching, spacing, and alignment.',
     category: 'images',
     accepts: MULTI_IMAGE,
     keywords: ['stitch', 'horizontal', 'side by side', 'screenshots', 'combine'],
@@ -69,6 +83,8 @@ const TOOLS: readonly ToolDefinition[] = [
   },
   {
     slug: 'screenshot-stitch-vertical',
+    name: 'Stitch Screenshots Vertically',
+    shortDesc: 'Combine scrolling or multi-part screenshots vertically into one seamless image with clean alignment.',
     category: 'images',
     accepts: MULTI_IMAGE,
     keywords: ['stitch', 'vertical', 'long screenshot', 'scrolling', 'combine'],

@@ -1,19 +1,13 @@
 import type { ComponentType } from 'react';
 import type {
   CategoryId,
-  CategoryMeta,
   DetectedFileKind,
   FileAcceptSpec,
   ToolComponentProps,
   ToolDefinition
 } from '../types/tool';
-import { getModeMeta, getToolMeta } from '../i18n';
+import { titleCaseSlug } from '../utils/title-case';
 import { PRESETS, TOOL_GROUPS, groupSlugOf, modesOf } from './groups';
-
-export const CATEGORY_METAS: readonly CategoryMeta[] = [
-  { id: 'pdf' },
-  { id: 'images' }
-] as const;
 
 const modeMap = new Map<string, ToolDefinition>();
 
@@ -63,6 +57,8 @@ function buildCatalog(): Catalog {
       .filter((def): def is ToolDefinition => Boolean(def));
     groupTools.set(group.slug, {
       ...parent,
+      name: group.name,
+      shortDesc: group.shortDesc,
       category: group.category,
       secondaryCategories: undefined,
       keywords: Array.from(new Set(members.flatMap((def) => def.keywords))),
@@ -116,6 +112,10 @@ export function getToolBySlug(slug: string): ToolDefinition | undefined {
 
 export function getModeDefinition(slug: string): ToolDefinition | undefined {
   return modeMap.get(slug);
+}
+
+export function modeName(slug: string): string {
+  return modeMap.get(slug)?.name ?? titleCaseSlug(slug);
 }
 
 export function getAllModeDefinitions(): ToolDefinition[] {
@@ -182,8 +182,8 @@ export interface ToolSearchHit {
 
 const SEARCH_STOPWORDS = new Set(['to', 'and', 'the', 'a', 'of', 'for']);
 
-function scoreDefinition(def: ToolDefinition, name: string, q: string, extQuery: string): number {
-  const nameLower = name.toLowerCase();
+function scoreDefinition(def: ToolDefinition, q: string, extQuery: string): number {
+  const nameLower = def.name.toLowerCase();
   const slugLower = def.slug.toLowerCase();
   const keywordsLower = def.keywords.map((k) => k.toLowerCase());
   const extsLower = (def.accepts?.extensions ?? []).map((e) => e.replace(/^\./, '').toLowerCase());
@@ -231,13 +231,13 @@ export function searchToolHits(query: string, limit = 40): ToolSearchHit[] {
   const scored: Array<ToolSearchHit & { score: number }> = [];
 
   for (const tool of all) {
-    let best = scoreDefinition(tool, getToolMeta(tool.slug).name, q, extQuery);
+    let best = scoreDefinition(tool, q, extQuery);
     let bestMode = tool.slug;
     for (const modeSlug of tool.modes ?? []) {
       if (modeSlug === tool.slug) continue;
       const def = modeMap.get(modeSlug);
       if (!def) continue;
-      const score = scoreDefinition(def, getModeMeta(modeSlug).name, q, extQuery);
+      const score = scoreDefinition(def, q, extQuery);
       if (score > best) {
         best = score;
         bestMode = modeSlug;

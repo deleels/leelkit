@@ -11,7 +11,6 @@ import {
   PdfOutputCard, PdfSourceToolbar, deriveOutputName,
   useSinglePdfLoader, type LoadedPdfSession, type PdfOutputState
 } from './pages-shared';
-import { tx } from '../../i18n/ui';
 
 interface ToolProps {
   initialFile?: File | null;
@@ -37,7 +36,7 @@ function usePdfLayoutTool(
     sampleName: opts?.sampleName,
     onLoaded: (loaded) => {
       setOutput(null);
-      setStatusText(tx('Loaded {fileName} ({pageCount} pages)', { fileName: loaded.fileName, pageCount: loaded.meta.pageCount }));
+      setStatusText(`Loaded ${loaded.fileName} (${loaded.meta.pageCount} pages)`);
     }
   });
 
@@ -84,7 +83,7 @@ function LayoutFrame({
         session={state.session}
         loading={state.loading || state.busy}
         error={state.error}
-        sampleLabel={tx(sampleLabel)}
+        sampleLabel={sampleLabel}
         onPickFile={(f) => void state.loadFile(f)}
         onLoadSample={() => void state.loadSample()}
         extraActions={action}
@@ -131,15 +130,15 @@ function PdfBoxEdgesTool({ mode, ...props }: ToolProps & { mode: 'crop' | 'margi
               return {
                 bytes,
                 suffix: isCrop ? 'cropped' : 'margins',
-                summary: (m) => m.pages[0] ? `${isCrop ? tx('Cropped') : tx('Expanded')} to ${Math.round(m.pages[0].width)}×${Math.round(m.pages[0].height)} pt` : tx('Updated PDF'),
-                status: (m) => `${isCrop ? tx('Cropped') : tx('Added margins to')} ${m.pageCount} page(s)`
+                summary: (m) => m.pages[0] ? `${isCrop ? 'Cropped' : 'Expanded'} to ${Math.round(m.pages[0].width)}×${Math.round(m.pages[0].height)} pt` : 'Updated PDF',
+                status: (m) => `${isCrop ? 'Cropped' : 'Added margins to'} ${m.pageCount} page(s)`
               };
-            }, tx('Page geometry operation failed.'))}
+            }, 'Page geometry operation failed.')}
             className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-[0.8125rem] font-semibold bg-[var(--accent)] text-white jk-tactile-sm cursor-pointer"
             style={btnStyle}
           >
             {isCrop ? <Crop className="w-3.5 h-3.5" aria-hidden="true" /> : <Expand className="w-3.5 h-3.5" aria-hidden="true" />}
-            <span>{isCrop ? tx('Apply Crop') : tx('Add Margins')}</span>
+            <span>{isCrop ? 'Apply Crop' : 'Add Margins'}</span>
           </button>
         )
       }
@@ -161,21 +160,21 @@ function PdfBoxEdgesTool({ mode, ...props }: ToolProps & { mode: 'crop' | 'margi
               ))}
             </div>
             <label className="flex items-center gap-2 text-xs font-medium">
-              <span>{tx('Pages:')}</span>
-              <input type="text" value={pageRange} onChange={(e) => setPageRange(e.target.value)} placeholder={tx('all or 1-2')} className="jk-input !w-28 !py-1" />
+              <span>Pages:</span>
+              <input type="text" value={pageRange} onChange={(e) => setPageRange(e.target.value)} placeholder="all or 1-2" className="jk-input !w-28 !py-1" />
             </label>
             {isCrop ? (
               <label className="inline-flex items-center gap-2 text-xs font-medium cursor-pointer">
                 <input type="checkbox" checked={syncMediaBox} onChange={(e) => setSyncMediaBox(e.target.checked)} className="w-4 h-4 accent-[var(--accent)]" />
-                <span>{tx('Sync MediaBox')}</span>
+                <span>Sync MediaBox</span>
               </label>
             ) : (
               <label className="flex items-center gap-2 text-xs font-medium">
-                <span>{tx('Fill:')}</span>
+                <span>Fill:</span>
                 <input type="color" value={backgroundHex} onChange={(e) => setBackgroundHex(e.target.value)} className="w-8 h-7 border border-[var(--line-strong)] rounded cursor-pointer" />
               </label>
             )}
-            <span className="jk-pill bg-[var(--bg-subtle)] ms-auto">{tx('Result:')} {previewW} × {previewH} {tx('pt')}</span>
+            <span className="jk-pill bg-[var(--bg-subtle)] ms-auto">Result: {previewW} × {previewH} pt</span>
           </div>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             {(['top', 'right', 'bottom', 'left'] as const).map((side) => (
@@ -231,14 +230,14 @@ export function PdfResizeTool(props: ToolProps) {
             onClick={() => void state.runJob(async (s) => ({
               bytes: await resizePdfPages(s.bytes, { preset, customWidthPt: customW, customHeightPt: customH, orientation, fit }),
               suffix: preset.toLowerCase(),
-              summary: () => tx('Resized to {preset} ({fit}, {orientation})', { preset, fit, orientation }),
-              status: (m) => tx('Resized {pageCount} pages to {preset}', { pageCount: m.pageCount, preset })
-            }), tx('Resize failed.'))}
+              summary: () => `Resized to ${preset} (${fit}, ${orientation})`,
+              status: (m) => `Resized ${m.pageCount} pages to ${preset}`
+            }), 'Resize failed.')}
             className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-[0.8125rem] font-semibold bg-[var(--accent)] text-white jk-tactile-sm cursor-pointer"
             style={btnStyle}
           >
             <Maximize2 className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>{tx('Resize to')} {tx(preset as string)}</span>
+            <span>Resize to {preset}</span>
           </button>
         )
       }
@@ -257,33 +256,33 @@ export function PdfResizeTool(props: ToolProps) {
                 {p}
               </button>
             ))}
-            <span className="jk-pill bg-[var(--bg-subtle)] ms-auto">{tx('Target:')} {Math.round(dimW)} × {Math.round(dimH)} {tx('pt')}</span>
+            <span className="jk-pill bg-[var(--bg-subtle)] ms-auto">Target: {Math.round(dimW)} × {Math.round(dimH)} pt</span>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
             <label className="space-y-1 text-xs font-medium">
-              <span>{tx('Orientation')}</span>
+              <span>Orientation</span>
               <select value={orientation} onChange={(e) => setOrientation(e.target.value as typeof orientation)} className="jk-input !py-1.5">
-                <option value="auto">{tx('Auto (match source)')}</option>
-                <option value="portrait">{tx('Portrait')}</option>
-                <option value="landscape">{tx('Landscape')}</option>
+                <option value="auto">Auto (match source)</option>
+                <option value="portrait">Portrait</option>
+                <option value="landscape">Landscape</option>
               </select>
             </label>
             <label className="space-y-1 text-xs font-medium">
-              <span>{tx('Fit Mode')}</span>
+              <span>Fit Mode</span>
               <select value={fit} onChange={(e) => setFit(e.target.value as typeof fit)} className="jk-input !py-1.5">
-                <option value="contain">{tx('Contain (fit inside)')}</option>
-                <option value="cover">{tx('Cover (fill page)')}</option>
-                <option value="stretch">{tx('Stretch')}</option>
+                <option value="contain">Contain (fit inside)</option>
+                <option value="cover">Cover (fill page)</option>
+                <option value="stretch">Stretch</option>
               </select>
             </label>
             {preset === 'Custom' && (
               <>
                 <label className="space-y-1 text-xs font-medium">
-                  <span>{tx('Width (pt)')}</span>
+                  <span>Width (pt)</span>
                   <input type="number" min={36} value={customW} onChange={(e) => setCustomW(Math.max(36, Number(e.target.value) || 36))} className="jk-input !py-1.5" />
                 </label>
                 <label className="space-y-1 text-xs font-medium">
-                  <span>{tx('Height (pt)')}</span>
+                  <span>Height (pt)</span>
                   <input type="number" min={36} value={customH} onChange={(e) => setCustomH(Math.max(36, Number(e.target.value) || 36))} className="jk-input !py-1.5" />
                 </label>
               </>
@@ -317,14 +316,14 @@ export function PdfNUpTool(props: ToolProps) {
             onClick={() => void state.runJob(async (s) => ({
               bytes: await createNUpPdf(s.bytes, { nUp, sheetPreset, orientation, marginPt, gutterPt, drawBorders }),
               suffix: `${nUp}up`,
-              summary: (m) => tx('{nUp}-up grid on {sheetPreset} ({pageCount} sheets)', { nUp, sheetPreset, pageCount: m.pageCount }),
-              status: (m) => tx('Created {nUp}-up PDF ({pageCount} sheets)', { nUp, pageCount: m.pageCount })
-            }), tx('N-up layout failed.'))}
+              summary: (m) => `${nUp}-up grid on ${sheetPreset} (${m.pageCount} sheets)`,
+              status: (m) => `Created ${nUp}-up PDF (${m.pageCount} sheets)`
+            }), 'N-up layout failed.')}
             className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-[0.8125rem] font-semibold bg-[var(--accent)] text-white jk-tactile-sm cursor-pointer"
             style={btnStyle}
           >
             <Grid2x2 className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>{tx('Create')} {nUp}{tx('-Up (')}{sheetCount} {tx('sheets)')}</span>
+            <span>Create {nUp}-Up ({sheetCount} sheets)</span>
           </button>
         )
       }
@@ -340,39 +339,39 @@ export function PdfNUpTool(props: ToolProps) {
                 className={`px-3 py-1.5 text-[0.8125rem] font-semibold jk-tactile-sm cursor-pointer ${ nUp === n ? 'bg-[var(--accent-soft)] text-[var(--accent-hover)] border-[var(--accent)]' : 'bg-[var(--surface)]' }`}
                 style={btnStyle}
               >
-                {n}{tx('-Up')}
+                {n}-Up
               </button>
             ))}
-            <span className="jk-pill bg-[var(--bg-subtle)] ms-auto">{session.meta.pageCount} {tx('pages →')} {sheetCount} {tx('sheet(s)')}</span>
+            <span className="jk-pill bg-[var(--bg-subtle)] ms-auto">{session.meta.pageCount} pages → {sheetCount} sheet(s)</span>
           </div>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             <label className="space-y-1 text-xs font-medium">
-              <span>{tx('Sheet Size')}</span>
+              <span>Sheet Size</span>
               <select value={sheetPreset} onChange={(e) => setSheetPreset(e.target.value as 'A4' | 'Letter')} className="jk-input !py-1.5">
-                <option value="Letter">{tx('Letter')}</option>
+                <option value="Letter">Letter</option>
                 <option value="A4">A4</option>
               </select>
             </label>
             <label className="space-y-1 text-xs font-medium">
-              <span>{tx('Orientation')}</span>
+              <span>Orientation</span>
               <select value={orientation} onChange={(e) => setOrientation(e.target.value as typeof orientation)} className="jk-input !py-1.5">
-                <option value="auto">{tx('Auto')}</option>
-                <option value="portrait">{tx('Portrait')}</option>
-                <option value="landscape">{tx('Landscape')}</option>
+                <option value="auto">Auto</option>
+                <option value="portrait">Portrait</option>
+                <option value="landscape">Landscape</option>
               </select>
             </label>
             <label className="space-y-1 text-xs font-medium">
-              <span>{tx('Margin (pt)')}</span>
+              <span>Margin (pt)</span>
               <input type="number" min={0} value={marginPt} onChange={(e) => setMarginPt(Math.max(0, Number(e.target.value) || 0))} className="jk-input !py-1.5" />
             </label>
             <label className="space-y-1 text-xs font-medium">
-              <span>{tx('Gutter (pt)')}</span>
+              <span>Gutter (pt)</span>
               <input type="number" min={0} value={gutterPt} onChange={(e) => setGutterPt(Math.max(0, Number(e.target.value) || 0))} className="jk-input !py-1.5" />
             </label>
           </div>
           <label className="inline-flex items-center gap-2 text-xs font-medium cursor-pointer">
             <input type="checkbox" checked={drawBorders} onChange={(e) => setDrawBorders(e.target.checked)} className="w-4 h-4 accent-[var(--accent)]" />
-            <span>{tx('Draw subtle cell borders')}</span>
+            <span>Draw subtle cell borders</span>
           </label>
         </div>
       )}
@@ -402,15 +401,15 @@ export function PdfBookletTool(props: ToolProps) {
                 bytes: res.bytes,
                 suffix: 'booklet',
                 pageCount: res.plan.length,
-                summary: () => tx('Saddle-stitch booklet ({v1} folded sheet(s), {paddedCount}-page signature)', { v1: res.plan.length / 2, paddedCount: res.paddedCount }),
-                status: () => tx('Built booklet ({length} printer sides)', { length: res.plan.length })
+                summary: () => `Saddle-stitch booklet (${res.plan.length / 2} folded sheet(s), ${res.paddedCount}-page signature)`,
+                status: () => `Built booklet (${res.plan.length} printer sides)`
               };
-            }, tx('Booklet imposition failed.'))}
+            }, 'Booklet imposition failed.')}
             className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-[0.8125rem] font-semibold bg-[var(--accent)] text-white jk-tactile-sm cursor-pointer"
             style={btnStyle}
           >
             <BookOpen className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>{tx('Generate Booklet PDF')}</span>
+            <span>Generate Booklet PDF</span>
           </button>
         )
       }
@@ -426,24 +425,24 @@ export function PdfBookletTool(props: ToolProps) {
                 className={`px-3 py-1.5 text-[0.8125rem] font-semibold jk-tactile-sm cursor-pointer ${ sheetPreset === preset ? 'bg-[var(--accent-soft)] text-[var(--accent-hover)] border-[var(--accent)]' : 'bg-[var(--surface)]' }`}
                 style={btnStyle}
               >
-                {tx(preset as string)} {tx('Landscape')}
+                {preset} Landscape
               </button>
             ))}
             <label className="flex items-center gap-2 text-xs font-medium">
-              <span>{tx('Margin (pt):')}</span>
+              <span>Margin (pt):</span>
               <input type="number" min={0} value={marginPt} onChange={(e) => setMarginPt(Math.max(0, Number(e.target.value) || 0))} className="jk-input !w-20 !py-1" />
             </label>
             <label className="inline-flex items-center gap-2 text-xs font-medium cursor-pointer">
               <input type="checkbox" checked={drawFoldLine} onChange={(e) => setDrawFoldLine(e.target.checked)} className="w-4 h-4 accent-[var(--accent)]" />
-              <span>{tx('Fold Line')}</span>
+              <span>Fold Line</span>
             </label>
-            <span className="jk-pill bg-[var(--bg-subtle)] ms-auto">{plan.sheetCount} {tx('folded sheet(s) ·')} {plan.paddedCount}{tx('-page signature')}</span>
+            <span className="jk-pill bg-[var(--bg-subtle)] ms-auto">{plan.sheetCount} folded sheet(s) · {plan.paddedCount}-page signature</span>
           </div>
           <div data-testid="pdf-booklet-plan" className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             {plan.sides.map((side) => (
               <div key={`${side.sheet}-${side.side}`} className="p-3 bg-[var(--bg-subtle)] flex items-center justify-between text-xs" style={boxStyle}>
-                <span className="font-semibold">{tx('Sheet')} {side.sheet} · {side.side}</span>
-                <span>[ {side.leftPage ? `P.${side.leftPage}` : tx('Blank')} | {side.rightPage ? `P.${side.rightPage}` : tx('Blank')} ]</span>
+                <span className="font-semibold">Sheet {side.sheet} · {side.side}</span>
+                <span>[ {side.leftPage ? `P.${side.leftPage}` : 'Blank'} | {side.rightPage ? `P.${side.rightPage}` : 'Blank'} ]</span>
               </div>
             ))}
           </div>
@@ -462,7 +461,7 @@ export function PdfFlattenTool(props: ToolProps) {
   return (
     <LayoutFrame
       state={state}
-      sampleLabel={tx('Load Sample Form PDF')}
+      sampleLabel="Load Sample Form PDF"
       action={
         session && (
           <button
@@ -474,22 +473,22 @@ export function PdfFlattenTool(props: ToolProps) {
                 return {
                   bytes: res.bytes,
                   suffix: 'flattened',
-                  summary: () => res.hadForms ? tx('Flattened {flattenedFieldCount} AcroForm field(s)', { flattenedFieldCount: res.flattenedFieldCount }) : tx('No interactive AcroForm fields found; saved clean copy'),
-                  status: () => tx('Flattened {flattenedFieldCount} form field(s)', { flattenedFieldCount: res.flattenedFieldCount })
+                  summary: () => res.hadForms ? `Flattened ${res.flattenedFieldCount} AcroForm field(s)` : 'No interactive AcroForm fields found; saved clean copy',
+                  status: () => `Flattened ${res.flattenedFieldCount} form field(s)`
                 };
               }
               return {
                 bytes: await rasterizeFlattenPdf(s.bytes, { dpi }),
                 suffix: 'raster-flat',
-                summary: () => tx('Rasterized all pages at {dpi} DPI', { dpi }),
-                status: (m) => tx('Rasterized {pageCount} pages at {dpi} DPI', { pageCount: m.pageCount, dpi })
+                summary: () => `Rasterized all pages at ${dpi} DPI`,
+                status: (m) => `Rasterized ${m.pageCount} pages at ${dpi} DPI`
               };
-            }, tx('Flatten failed.'))}
+            }, 'Flatten failed.')}
             className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-[0.8125rem] font-semibold bg-[var(--accent)] text-white jk-tactile-sm cursor-pointer"
             style={btnStyle}
           >
             <ShieldCheck className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>{mode === 'forms' ? tx('Flatten Form Fields') : tx('Bake at {dpi} DPI', { dpi })}</span>
+            <span>{mode === 'forms' ? 'Flatten Form Fields' : `Bake at ${dpi} DPI`}</span>
           </button>
         )
       }
@@ -497,7 +496,7 @@ export function PdfFlattenTool(props: ToolProps) {
       {session && (
         <div className="p-4 jk-surface space-y-3">
           <div className="flex flex-wrap items-center gap-2.5">
-            {([['forms', tx('Flatten AcroForm Fields (Vector)')], ['rasterize', tx('Full Rasterize Flatten (Image)')]] as const).map(([val, label]) => (
+            {([['forms', 'Flatten AcroForm Fields (Vector)'], ['rasterize', 'Full Rasterize Flatten (Image)']] as const).map(([val, label]) => (
               <button
                 key={val}
                 type="button"
@@ -505,12 +504,12 @@ export function PdfFlattenTool(props: ToolProps) {
                 className={`px-3 py-1.5 text-[0.8125rem] font-semibold jk-tactile-sm cursor-pointer ${ mode === val ? 'bg-[var(--accent-soft)] text-[var(--accent-hover)] border-[var(--accent)]' : 'bg-[var(--surface)]' }`}
                 style={btnStyle}
               >
-                {tx(label)}
+                {label}
               </button>
             ))}
             {mode === 'rasterize' && (
               <label className="flex items-center gap-2 text-xs font-medium ms-2">
-                <span>{tx('DPI:')}</span>
+                <span>DPI:</span>
                 <select value={dpi} onChange={(e) => setDpi(Number(e.target.value) || 150)} className="jk-input !w-24 !py-1">
                   <option value={72}>72</option>
                   <option value={150}>150</option>
@@ -519,12 +518,12 @@ export function PdfFlattenTool(props: ToolProps) {
                 </select>
               </label>
             )}
-            <span className="jk-pill bg-[var(--bg-subtle)] ms-auto">{tx('Detected Form Fields:')} {session.meta.formFieldCount}</span>
+            <span className="jk-pill bg-[var(--bg-subtle)] ms-auto">Detected Form Fields: {session.meta.formFieldCount}</span>
           </div>
           <p className="text-xs text-[var(--ink-muted)]">
             {mode === 'forms'
-              ? tx('Bakes interactive form inputs and widgets into static vector PDF content while keeping text sharp.')
-              : tx('Renders every page to a flat bitmap image at the chosen DPI so annotations, layers, and vector objects cannot be edited.')}
+              ? 'Bakes interactive form inputs and widgets into static vector PDF content while keeping text sharp.'
+              : 'Renders every page to a flat bitmap image at the chosen DPI so annotations, layers, and vector objects cannot be edited.'}
           </p>
         </div>
       )}

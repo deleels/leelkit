@@ -2,7 +2,6 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { unzipSync } from 'fflate';
 import { PDFDocument } from 'pdf-lib';
 import TOOLS from '../../src/tools/pdf/batch-convert';
-import m92Locale from '../../src/i18n/tools/pdf-convert.json';
 import {
   convertImagesToPdf,
   createSamplePdfBytes,
@@ -48,7 +47,7 @@ beforeAll(async () => {
   (globalThis as Record<string, unknown>).pdfjsWorker = workerMod;
 });
 
-describe('catalog and i18n registration', () => {
+describe('catalog registration', () => {
   it('registers all 7 exact pdf slugs with a name and a description', () => {
     expect(TOOLS).toHaveLength(7);
     const slugs = TOOLS.map((t) => t.slug).sort();
@@ -57,10 +56,8 @@ describe('catalog and i18n registration', () => {
     for (const tool of TOOLS) {
       expect(tool.category).toBe('pdf');
       expect(typeof tool.load).toBe('function');
-      const entry = (m92Locale as Record<string, { name: string; shortDesc: string }>)[tool.slug];
-      expect(entry).toBeDefined();
-      expect(entry.name.trim().length).toBeGreaterThan(2);
-      expect(entry.shortDesc.trim().length).toBeGreaterThan(10);
+      expect(tool.name.trim().length).toBeGreaterThan(2);
+      expect(tool.shortDesc.trim().length).toBeGreaterThan(10);
     }
   });
 });

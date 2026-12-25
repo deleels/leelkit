@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { ParsedRoute } from './types/tool';
-import { useT } from './i18n';
 import {
   consumePendingHandoff,
   createFileFromPastedText
 } from './state/file-handoff';
-import { getToolBySlug } from './tools/registry';
+import { categoryOf } from './tools/groups';
+import { getToolBySlug, modeName } from './tools/registry';
+import { HOME_TITLE, PAGE_TITLES } from './utils/page-texts';
 import { isExtensionRuntime } from './utils/assets';
 import { englishPath, parseRoutePath, stripBasePath, withBasePath } from './utils/router';
 import { AppLayout } from './components/layout/AppLayout';
@@ -42,7 +43,6 @@ function readCurrentRawPath(hashMode: boolean): string {
 
 export default function App() {
   const hashMode = useHashMode();
-  const { t, toolMeta, modeMeta } = useT();
 
   const [rawPath, setRawPath] = useState<string>(() => readCurrentRawPath(hashMode));
 
@@ -206,21 +206,18 @@ export default function App() {
 
   useEffect(() => {
     if (route.kind === 'home') {
-      document.title = t('meta.homeTitle');
+      document.title = HOME_TITLE;
     } else if (route.kind === 'tool') {
-      const titleName =
-        activeTool && activeTool.slug !== route.slug
-          ? modeMeta(route.slug).name
-          : toolMeta(route.slug).name;
+      const titleName = activeTool?.slug === route.slug ? activeTool.name : modeName(route.slug);
       document.title = `${titleName} | LeelKit`;
     } else if (route.kind === 'category') {
-      document.title = `${t(`categories.${route.category}.name`)} | LeelKit`;
+      document.title = `${categoryOf(route.category).name} | LeelKit`;
     } else if (route.kind !== 'not-found') {
-      document.title = `${t(`nav.${route.kind}`)} | LeelKit`;
+      document.title = `${PAGE_TITLES[route.kind]} | LeelKit`;
     } else {
       document.title = `404 | LeelKit`;
     }
-  }, [route, t, toolMeta, modeMeta, activeTool]);
+  }, [route, activeTool]);
 
   const renderPage = () => {
     switch (route.kind) {
@@ -303,7 +300,7 @@ export default function App() {
       {globalDragOver && (
         <div className="jk-global-drop-overlay">
           <div className="text-center space-y-1">
-            <div className="jk-display">{t('home.dropTitle')}</div>
+            <div className="jk-display">Drop a file anywhere</div>
           </div>
         </div>
       )}

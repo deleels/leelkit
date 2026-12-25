@@ -29,7 +29,6 @@ import {
   usePdfInput
 } from './edit-shared';
 import { SignaturePadPanel, type SignatureAsset } from './signature-pad';
-import { tx } from '../../i18n/ui';
 import { saveAndOffer } from '../../state/save-file';
 
 const PAGE_SCALE = 1.15;
@@ -117,11 +116,11 @@ export function PdfOverlayStudioTool({
 
   useEffect(() => {
     if (!pdf.bytes) {
-      setStatusText(tx('Load or generate a sample PDF to annotate, edit, or sign locally'));
+      setStatusText('Load or generate a sample PDF to annotate, edit, or sign locally');
       return;
     }
     setStatusText(
-      tx('PDF {v1}: {effectivePages} page(s) · {length} annotation(s) · mode: {mode}', { v1: variant.toUpperCase(), effectivePages, length: items.length, mode })
+      `PDF ${variant.toUpperCase()}: ${effectivePages} page(s) · ${items.length} annotation(s) · mode: ${mode}`
     );
   }, [pdf.bytes, variant, effectivePages, items.length, mode, setStatusText]);
 
@@ -340,9 +339,9 @@ export function PdfOverlayStudioTool({
       const base = pdf.fileName.replace(/\.pdf$/i, '') || 'document';
       const suffix = variant === 'sign' ? 'signed' : variant === 'annotate' ? 'annotated' : 'edited';
       saveAndOffer(outBytes, `${base}-${suffix}.pdf`);
-      setExportMessage(tx('Exported {v1} bytes with {length} baked item(s).', { v1: outBytes.byteLength.toLocaleString(), length: items.length }));
+      setExportMessage(`Exported ${outBytes.byteLength.toLocaleString()} bytes with ${items.length} baked item(s).`);
     } catch (err) {
-      setExportMessage(err instanceof Error ? err.message : tx('PDF export failed.'));
+      setExportMessage(err instanceof Error ? err.message : 'PDF export failed.');
     } finally {
       setBusy(false);
     }
@@ -352,13 +351,13 @@ export function PdfOverlayStudioTool({
   const pageItems = items.filter((it) => it.pageIndex === pdf.pageIndex);
 
   const toolButtons: Array<{ id: EditorToolMode; label: string; icon: typeof Type }> = [
-    { id: 'text', label: tx('Text'), icon: Type },
-    { id: 'ink', label: tx('Ink'), icon: PenTool },
-    { id: 'highlight', label: tx('Highlight'), icon: Highlighter },
-    { id: 'rect', label: tx('Rect'), icon: Square },
-    { id: 'circle', label: tx('Circle'), icon: Circle },
-    { id: 'arrow', label: tx('Arrow'), icon: ArrowUpRight },
-    { id: 'signature', label: tx('Sign'), icon: Signature }
+    { id: 'text', label: 'Text', icon: Type },
+    { id: 'ink', label: 'Ink', icon: PenTool },
+    { id: 'highlight', label: 'Highlight', icon: Highlighter },
+    { id: 'rect', label: 'Rect', icon: Square },
+    { id: 'circle', label: 'Circle', icon: Circle },
+    { id: 'arrow', label: 'Arrow', icon: ArrowUpRight },
+    { id: 'signature', label: 'Sign', icon: Signature }
   ];
 
   return (
@@ -371,14 +370,14 @@ export function PdfOverlayStudioTool({
         numPages={effectivePages}
         onPageChange={pdf.setPageIndex}
         onDownload={() => void handleExport()}
-        downloadLabel={busy ? tx('Baking…') : variant === 'sign' ? tx('Download Signed PDF') : tx('Download PDF')}
+        downloadLabel={busy ? 'Baking…' : variant === 'sign' ? 'Download Signed PDF' : 'Download PDF'}
         downloadDisabled={busy}
         extraActions={
           pdf.bytes ? (
             <div className="inline-flex items-center gap-1">
               <button
                 type="button"
-                aria-label={tx('Undo')}
+                aria-label="Undo"
                 disabled={history.length === 0}
                 onClick={handleUndo}
                 className="p-1.5 bg-[var(--surface)] jk-tactile-sm cursor-pointer disabled:opacity-40"
@@ -388,7 +387,7 @@ export function PdfOverlayStudioTool({
               </button>
               <button
                 type="button"
-                aria-label={tx('Redo')}
+                aria-label="Redo"
                 disabled={redoStack.length === 0}
                 onClick={handleRedo}
                 className="p-1.5 bg-[var(--surface)] jk-tactile-sm cursor-pointer disabled:opacity-40"
@@ -426,7 +425,7 @@ export function PdfOverlayStudioTool({
                       className={`inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium border border-[var(--line-strong)] rounded cursor-pointer ${ active ? 'bg-[var(--accent-soft)] text-[var(--accent-hover)] border-[var(--accent)]' : 'bg-[var(--bg-subtle)]' }`}
                     >
                       <Icon className="w-3.5 h-3.5" />
-                      <span>{tx(btn.label)}</span>
+                      <span>{btn.label}</span>
                     </button>
                   );
                 })}
@@ -436,8 +435,8 @@ export function PdfOverlayStudioTool({
                 <div className="flex items-center gap-1">
                   <button
                     type="button"
-                    aria-label={tx('Rotate')}
-                    title={tx('Rotate page 90° CW')}
+                    aria-label="Rotate"
+                    title="Rotate page 90° CW"
                     onClick={rotateCurrentPage}
                     className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium bg-[var(--bg-subtle)] border border-[var(--line-strong)] rounded cursor-pointer"
                   >
@@ -445,7 +444,7 @@ export function PdfOverlayStudioTool({
                   </button>
                   <button
                     type="button"
-                    title={tx('Move page earlier')}
+                    title="Move page earlier"
                     disabled={pdf.pageIndex <= 0}
                     onClick={() => moveCurrentPage(-1)}
                     className="p-1.5 bg-[var(--bg-subtle)] border border-[var(--line-strong)] rounded cursor-pointer disabled:opacity-40"
@@ -454,7 +453,7 @@ export function PdfOverlayStudioTool({
                   </button>
                   <button
                     type="button"
-                    title={tx('Move page later')}
+                    title="Move page later"
                     disabled={pdf.pageIndex >= pagePlan.length - 1}
                     onClick={() => moveCurrentPage(1)}
                     className="p-1.5 bg-[var(--bg-subtle)] border border-[var(--line-strong)] rounded cursor-pointer disabled:opacity-40"
@@ -463,7 +462,7 @@ export function PdfOverlayStudioTool({
                   </button>
                   <button
                     type="button"
-                    title={tx('Delete current page')}
+                    title="Delete current page"
                     disabled={pagePlan.length <= 1}
                     onClick={deleteCurrentPage}
                     className="p-1.5 bg-[var(--accent-danger)] text-[var(--ink)] border border-[var(--line-strong)] rounded cursor-pointer disabled:opacity-40"
@@ -642,7 +641,7 @@ export function PdfOverlayStudioTool({
                       <img
                         key={it.id}
                         src={it.dataUrl}
-                        alt={tx(it.label) || tx('Signature')}
+                        alt={it.label || 'Signature'}
                         style={{
                           position: 'absolute',
                           left: `${it.x * 100}%`,
@@ -665,7 +664,7 @@ export function PdfOverlayStudioTool({
             <div className="grid grid-cols-2 gap-2">
               <div>
                 <label htmlFor="editor-color" className="block text-[11px] font-medium mb-1">
-                  {tx('Color')}
+                  Color
                 </label>
                 <input
                   id="editor-color"
@@ -677,7 +676,7 @@ export function PdfOverlayStudioTool({
               </div>
               <div>
                 <label htmlFor="editor-stroke" className="block text-[11px] font-medium mb-1">
-                  {tx('Stroke (')}{strokeWidth}{tx('px)')}
+                  Stroke ({strokeWidth}px)
                 </label>
                 <input
                   id="editor-stroke"
@@ -694,20 +693,20 @@ export function PdfOverlayStudioTool({
             {mode === 'text' && (
               <div className="space-y-2 pt-2 border-t border-[var(--line)]/20">
                 <label htmlFor="editor-text-input" className="block text-xs font-semibold">
-                  {tx('Text Box Content')}
+                  Text Box Content
                 </label>
                 <input
                   id="editor-text-input"
                   type="text"
                   value={draftText}
                   onChange={(e) => setDraftText(e.target.value)}
-                  placeholder={tx('Click PDF page or Add button')}
+                  placeholder="Click PDF page or Add button"
                   className="jk-input text-xs py-1.5"
                 />
                 <div className="grid grid-cols-2 gap-2">
                   <div>
                     <label htmlFor="editor-font-size" className="block text-[11px] font-medium mb-1">
-                      {tx('Size (')}{fontSize}{tx('pt)')}
+                      Size ({fontSize}pt)
                     </label>
                     <input
                       id="editor-font-size"
@@ -721,7 +720,7 @@ export function PdfOverlayStudioTool({
                   </div>
                   <div>
                     <label htmlFor="editor-font-family" className="block text-[11px] font-medium mb-1">
-                      {tx('Font')}
+                      Font
                     </label>
                     <select
                       id="editor-font-family"
@@ -729,9 +728,9 @@ export function PdfOverlayStudioTool({
                       onChange={(e) => setFontFamily(e.target.value as 'sans' | 'serif' | 'mono')}
                       className="jk-select w-full text-xs"
                     >
-                      <option value="sans">{tx('Helvetica')}</option>
-                      <option value="serif">{tx('Times')}</option>
-                      <option value="mono">{tx('Courier')}</option>
+                      <option value="sans">Helvetica</option>
+                      <option value="serif">Times</option>
+                      <option value="mono">Courier</option>
                     </select>
                   </div>
                 </div>
@@ -741,7 +740,7 @@ export function PdfOverlayStudioTool({
                   className="w-full py-1.5 text-[0.8125rem] font-semibold bg-white text-[var(--ink)] jk-tactile-sm cursor-pointer"
                   style={{ borderRadius: 'var(--radius-sm)' }}
                 >
-                  {tx('Add Text Box to Page')}
+                  Add Text Box to Page
                 </button>
               </div>
             )}
@@ -753,7 +752,7 @@ export function PdfOverlayStudioTool({
                   onCreateSignature={(sig) => setActiveSig(sig)}
                 />
                 <label className="block text-[11px] font-medium">
-                  {tx('Signature Width (')}{Math.round(sigWidthFrac * 100)}{tx('% of page)')}
+                  Signature Width ({Math.round(sigWidthFrac * 100)}% of page)
                 </label>
                 <input
                   type="range"
@@ -770,7 +769,7 @@ export function PdfOverlayStudioTool({
                   className="w-full py-2 text-[0.8125rem] font-semibold bg-white text-[var(--ink)] jk-tactile-sm cursor-pointer disabled:opacity-50"
                   style={{ borderRadius: 'var(--radius-sm)' }}
                 >
-                  {tx('Place Signature on Page')} {pdf.pageIndex + 1}
+                  Place Signature on Page {pdf.pageIndex + 1}
                 </button>
               </div>
             )}
@@ -778,13 +777,13 @@ export function PdfOverlayStudioTool({
             <div className="space-y-1.5 pt-2 border-t border-[var(--line)]/20">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-semibold">
-                  {tx('Annotations (')}{items.length})
+                  Annotations ({items.length})
                 </span>
                 {items.length > 0 && (
                   <button
                     type="button"
-                    aria-label={tx('Clear All')}
-                    title={tx('Clear All')}
+                    aria-label="Clear All"
+                    title="Clear All"
                     onClick={() => commitState([])}
                     className="text-[11px] font-medium underline cursor-pointer"
                   >
@@ -798,7 +797,7 @@ export function PdfOverlayStudioTool({
               >
                 {items.length === 0 ? (
                   <p className="text-[var(--ink-muted)]">
-                    {tx('Click or drag on the page to add')} {tx(mode as string)} {tx('overlays.')}
+                    Click or drag on the page to add {mode} overlays.
                   </p>
                 ) : (
                   items.map((it, idx) => (
@@ -816,7 +815,7 @@ export function PdfOverlayStudioTool({
                       </button>
                       <button
                         type="button"
-                        aria-label={tx('Delete annotation {v1}', { v1: idx + 1 })}
+                        aria-label={`Delete annotation ${idx + 1}`}
                         onClick={() => commitState(items.filter((x) => x.id !== it.id))}
                         className="p-0.5 hover:text-[var(--danger-text)] cursor-pointer"
                       >
@@ -835,7 +834,7 @@ export function PdfOverlayStudioTool({
               className="w-full py-2.5 text-[0.8125rem] font-semibold bg-[var(--accent)] text-white jk-tactile-sm cursor-pointer disabled:opacity-50"
               style={{ borderRadius: 'var(--radius-sm)' }}
             >
-              {busy ? tx('Baking PDF…') : tx('Bake & Download PDF')}
+              {busy ? 'Baking PDF…' : 'Bake & Download PDF'}
             </button>
 
             {exportMessage && (
