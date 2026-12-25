@@ -188,3 +188,32 @@ it('covers the right end of a Hebrew line that reads the same in both directions
   const marks = widthsOf(await findTextRedactionMatches(await doc.save(), '\u05d0\u05d1'));
   expect(marks.right).toBeGreaterThanOrEqual(226);
 });
+
+it('covers words that only a stamp shows, and words that only shine through a gradient', async () => {
+  const doc = await PDFDocument.load(await pdfWith('BT /F1 12 Tf 40 400 Td (Open) Tj ET /Soft gs 1 0 0 rg 0 0 500 500 re f'));
+  const { context } = doc;
+  const page = doc.getPage(0);
+  const Resources = page.node.Resources()!;
+  const look = context.register(context.stream('BT /F1 20 Tf 5 5 Td (seen by Jane Smith) Tj ET', { Type: 'XObject', Subtype: 'Form', BBox: [0, 0, 200, 40], Resources }));
+  page.node.set(PDFName.of('Annots'), context.obj([context.register(context.obj({ Type: 'Annot', Subtype: 'Stamp', Rect: [100, 200, 500, 280], AP: { N: look } }))]));
+  const mask = context.register(context.stream('1 g BT /F1 40 Tf 60 300 Td (ab Smith cd) Tj ET', { Type: 'XObject', Subtype: 'Form', BBox: [0, 0, 500, 500], Resources: { Font: Resources.get(PDFName.of('Font'))! }, Group: { S: 'Transparency', CS: 'DeviceGray' } }));
+  Resources.set(PDFName.of('ExtGState'), context.obj({ Soft: { SMask: { Type: 'Mask', S: 'Luminosity', G: mask } } }));
+  const marks = await findTextRedactionMatches(await doc.save(), 'smith');
+  expect(marks.map(({ label }) => label).sort()).toEqual(['Smith', 'Smith']);
+  const [shining, stamp] = marks.sort((a, b) => a.y - b.y).map((mark) => ({ left: mark.x * 500, right: (mark.x + mark.width) * 500, top: 500 - mark.y * 500, bottom: 500 - (mark.y + mark.height) * 500 }));
+  const width = (text: string, size: number) => [...text].reduce((sum, letter) => sum + ({ m: 0.833, i: 0.222, t: 0.278, h: 0.556, S: 0.667, a: 0.556, b: 0.556, ' ': 0.278 } as Record<string, number>)[letter] * size, 0);
+  const start = 60 + width('ab ', 40);
+  expect(shining.left).toBeLessThan(start + 4);
+  expect(shining.left).toBeGreaterThan(start - 10);
+  expect(shining.right).toBeGreaterThan(start + width('Smith', 40) - 4);
+  expect(shining.top).toBeGreaterThan(328);
+  expect(shining.bottom).toBeLessThan(301);
+  expect(stamp.right).toBeGreaterThan(460);
+  expect(stamp.left).toBeGreaterThan(320);
+  expect(stamp.top).toBeGreaterThan(238);
+  expect(stamp.bottom).toBeLessThan(211);
+});
+
+it('does not mark a word that lies outside the page', async () => {
+  expect(await findTextRedactionMatches(await pdfWith('BT /F1 20 Tf 40 700 Td (Smith) Tj ET'), 'Smith')).toEqual([]);
+});
