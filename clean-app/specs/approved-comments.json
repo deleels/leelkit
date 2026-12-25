@@ -99,8 +99,7 @@
     "Object types that the spec keeps out of object streams, or that are better left outside."
   ],
   "src/engines/pdf-inspect-crypto.ts": [
-    "Node 20 compatibility for pdfjs-dist v4.10.38 Promise.withResolvers usage",
-    "With an owner password alone, the new file would open without any password."
+    "Node 20 compatibility for pdfjs-dist v4.10.38 Promise.withResolvers usage"
   ],
   "src/paint/Painting.tsx": [
     "React also runs this on a canvas that stays, in development. That one keeps its context.",

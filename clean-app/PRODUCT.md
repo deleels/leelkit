@@ -10,7 +10,7 @@ Students and office workers. They open LeelKit to finish one document task: merg
 
 ## Product Purpose
 
-LeelKit is a set of 10 browser tools with 71 modes, for PDFs and images. Every tool runs inside the browser tab. Success means a user finds the right tool, finishes the task, and downloads the result without creating an account or sending a file anywhere.
+LeelKit is a set of 10 browser tools with 66 modes, for PDFs and images. Every tool runs inside the browser tab. Success means a user finds the right tool, finishes the task, and downloads the result without creating an account or sending a file anywhere.
 
 ## Positioning
 

@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react';
-import { BookOpen, Crop, Expand, Grid2x2, Maximize2, ShieldCheck } from 'lucide-react';
+import { Crop, Expand, Grid2x2, Maximize2, ShieldCheck } from 'lucide-react';
 import {
-  addPdfMargins, computeBookletImposition, createBookletPdf, createNUpPdf,
+  addPdfMargins, createNUpPdf,
   cropPdfPages, flattenPdfForms, inspectPdfMetadata, parsePageRange,
   rasterizeFlattenPdf, resizePdfPages, resolvePageSizeDimensions, unitToPoints,
   type PageSizePreset, type PdfMetadataInfo, type PdfUnit
@@ -20,7 +20,6 @@ interface ToolProps {
 const UNITS: PdfUnit[] = ['pt', 'mm', 'in'];
 const PAGE_PRESETS: PageSizePreset[] = ['A4', 'Letter', 'Legal', 'A3', 'A5', 'Tabloid', 'Custom'];
 const btnStyle = { borderRadius: 'var(--radius-sm)' };
-const boxStyle = { border: 'var(--border)', borderRadius: 'var(--radius-sm)' };
 
 function usePdfLayoutTool(
   props: ToolProps,
@@ -42,7 +41,7 @@ function usePdfLayoutTool(
 
   const runJob = async (
     task: (session: LoadedPdfSession) => Promise<{
-      bytes: Uint8Array; suffix: string; summary: (m: PdfMetadataInfo) => string; status: (m: PdfMetadataInfo) => string; pageCount?: number;
+      bytes: Uint8Array; suffix: string; summary: (m: PdfMetadataInfo) => string; status: (m: PdfMetadataInfo) => string;
     }>,
     fallbackMsg: string
   ) => {
@@ -55,7 +54,7 @@ function usePdfLayoutTool(
       setOutput({
         fileName: deriveOutputName(loader.session.fileName, res.suffix),
         bytes: res.bytes,
-        pageCount: res.pageCount ?? meta.pageCount,
+        pageCount: meta.pageCount,
         summary: res.summary(meta)
       });
       setStatusText(res.status(meta));
@@ -373,79 +372,6 @@ export function PdfNUpTool(props: ToolProps) {
             <input type="checkbox" checked={drawBorders} onChange={(e) => setDrawBorders(e.target.checked)} className="w-4 h-4 accent-[var(--accent)]" />
             <span>Draw subtle cell borders</span>
           </label>
-        </div>
-      )}
-    </LayoutFrame>
-  );
-}
-
-export function PdfBookletTool(props: ToolProps) {
-  const [sheetPreset, setSheetPreset] = useState<'A4' | 'Letter'>('Letter');
-  const [marginPt, setMarginPt] = useState(12);
-  const [drawFoldLine, setDrawFoldLine] = useState(true);
-  const state = usePdfLayoutTool(props);
-  const session = state.session;
-  const plan = session ? computeBookletImposition(session.meta.pageCount) : null;
-
-  return (
-    <LayoutFrame
-      state={state}
-      action={
-        session && (
-          <button
-            type="button"
-            disabled={state.busy}
-            onClick={() => void state.runJob(async (s) => {
-              const res = await createBookletPdf(s.bytes, { sheetPreset, marginPt, drawFoldLine });
-              return {
-                bytes: res.bytes,
-                suffix: 'booklet',
-                pageCount: res.plan.length,
-                summary: () => `Saddle-stitch booklet (${res.plan.length / 2} folded sheet(s), ${res.paddedCount}-page signature)`,
-                status: () => `Built booklet (${res.plan.length} printer sides)`
-              };
-            }, 'Booklet imposition failed.')}
-            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-[0.8125rem] font-semibold bg-[var(--accent)] text-white jk-tactile-sm cursor-pointer"
-            style={btnStyle}
-          >
-            <BookOpen className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>Generate Booklet PDF</span>
-          </button>
-        )
-      }
-    >
-      {session && plan && (
-        <div className="p-4 jk-surface space-y-4">
-          <div className="flex flex-wrap items-center gap-3">
-            {(['Letter', 'A4'] as const).map((preset) => (
-              <button
-                key={preset}
-                type="button"
-                onClick={() => setSheetPreset(preset)}
-                className={`px-3 py-1.5 text-[0.8125rem] font-semibold jk-tactile-sm cursor-pointer ${ sheetPreset === preset ? 'bg-[var(--accent-soft)] text-[var(--accent-hover)] border-[var(--accent)]' : 'bg-[var(--surface)]' }`}
-                style={btnStyle}
-              >
-                {preset} Landscape
-              </button>
-            ))}
-            <label className="flex items-center gap-2 text-xs font-medium">
-              <span>Margin (pt):</span>
-              <input type="number" min={0} value={marginPt} onChange={(e) => setMarginPt(Math.max(0, Number(e.target.value) || 0))} className="jk-input !w-20 !py-1" />
-            </label>
-            <label className="inline-flex items-center gap-2 text-xs font-medium cursor-pointer">
-              <input type="checkbox" checked={drawFoldLine} onChange={(e) => setDrawFoldLine(e.target.checked)} className="w-4 h-4 accent-[var(--accent)]" />
-              <span>Fold Line</span>
-            </label>
-            <span className="jk-pill bg-[var(--bg-subtle)] ms-auto">{plan.sheetCount} folded sheet(s) · {plan.paddedCount}-page signature</span>
-          </div>
-          <div data-testid="pdf-booklet-plan" className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            {plan.sides.map((side) => (
-              <div key={`${side.sheet}-${side.side}`} className="p-3 bg-[var(--bg-subtle)] flex items-center justify-between text-xs" style={boxStyle}>
-                <span className="font-semibold">Sheet {side.sheet} · {side.side}</span>
-                <span>[ {side.leftPage ? `P.${side.leftPage}` : 'Blank'} | {side.rightPage ? `P.${side.rightPage}` : 'Blank'} ]</span>
-              </div>
-            ))}
-          </div>
         </div>
       )}
     </LayoutFrame>

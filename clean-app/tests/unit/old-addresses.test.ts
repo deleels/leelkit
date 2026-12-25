@@ -19,6 +19,11 @@ describe('old addresses', () => {
     (old) => expect(currentAddress(old)).toBe('/')
   );
 
+  it.each(['/tools/pdf-bates', '/tools/pdf-bates/', '/id/tools/pdf-bates', '/id/tools/pdf-bates/'])(
+    'opens the page numbers for %s',
+    (old) => expect(currentAddress(old)).toBe('/tools/pdf-page-numbers/')
+  );
+
   it('leads every address in the table from a page that is gone to a page that exists', () => {
     for (const [old, now] of Object.entries(OLD_ADDRESSES)) {
       expect(old).toMatch(/^\/.+\/$/);

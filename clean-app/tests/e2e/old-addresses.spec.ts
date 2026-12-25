@@ -41,6 +41,22 @@ test('the address of a removed page opens its replacement and keeps the rest of 
   }
 });
 
+for (const [old, button] of [
+  ['/tools/pdf-bates/', 'Download PDF'],
+  ['/tools/pdf-booklet/', 'Create 4-Up (1 sheets)'],
+  ['/tools/pdf-extract-odd-even/', 'Extract 2 Selected'],
+  ['/tools/pdf-interleave/', 'Merge 2 PDFs'],
+  ['/tools/pdf-restrict/', 'Encrypt & Protect PDF']
+]) {
+  test(`${old} opens a tool that takes a file`, async ({ page }) => {
+    await serveLikeGitHubPages(page);
+    await page.goto(old);
+    const main = page.getByRole('main');
+    await main.getByRole('button', { name: /^Load Sample PDFs?$/ }).click();
+    await expect(main.getByRole('button', { name: button, exact: true }).first()).toBeVisible();
+  });
+}
+
 test('an old Indonesian address opens the English page without a connection', async ({ page, context, baseURL }) => {
   await page.goto('/');
   await page.evaluate(async () => { await navigator.serviceWorker.ready; });
