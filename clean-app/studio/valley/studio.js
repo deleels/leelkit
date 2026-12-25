@@ -7,6 +7,7 @@ import { createMaterials } from '../../src/valley/materials.js';
 import { prepare } from '../../src/valley/gather.js';
 import { pack } from '../../src/valley/pack.js';
 import { createLight, createStitches, EYE_HEIGHT, instanced } from '../../src/valley/stitches.js';
+import { apartFrom, ENDS, isInside } from '../../src/valley/bushes.js';
 import { eyeRoom, FRONT, HILL_LINE } from '../../src/valley/view.js';
 import { takePictures } from './pictures.js';
 import { cutAnimals } from './animals.js';
@@ -395,4 +396,25 @@ async function build(name) {
   return files;
 }
 
-window.studio = { build };
+/** How far the foot of every leaf of the bushes is above the cloth of its bush, and how far its tip stands out, both in lengths of the leaf. Below 0 is inside the bush. */
+async function leaves(name) {
+  const { pieces, stitches } = await prepare(`/studio/valley/${name}.bin`, new AbortController().signal);
+  const faces = new Map(pieces.filter((q) => q.node === 'grove').map(({ sheet, position, index }) => [sheet, Array.from({ length: index.length / 3 }, (_, t) => [0, 1, 2].map((k) => [...position.subarray(index[t * 3 + k] * 3, index[t * 3 + k] * 3 + 3)]))]));
+  /** The triangles that come near a place, or lie above it */
+  const near = (all, [x, y, z], room) => all.filter((q) => q.some((c) => c[2] > z - room) && [x, y].every((v, k) => Math.min(q[0][k], q[1][k], q[2][k]) < v + room && Math.max(q[0][k], q[1][k], q[2][k]) > v - room));
+  return stitches.filter((q) => q.node === 'grove').flatMap(({ sheet, arrays }) => {
+    const { sP, sS } = Object.fromEntries(arrays);
+    return Array.from({ length: sP.length / 4 }, (_, i) => {
+      const along = [...sS.subarray(i * 4, i * 4 + 3)];
+      const long = Math.hypot(...along);
+      const [foot, tip] = [ENDS.foot, ENDS.tip].map((share) => {
+        const at = along.map((n, k) => sP[i * 4 + k] + n * share);
+        const own = near(faces.get(sheet), at, long);
+        return (isInside(own, at) ? -1 : 1) * Math.min(1, apartFrom(own, at) / long);
+      });
+      return { foot, tip };
+    });
+  });
+}
+
+window.studio = { build, leaves };

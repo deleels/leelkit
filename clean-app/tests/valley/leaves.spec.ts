@@ -41,3 +41,13 @@ for (const layout of ['wide', 'tall']) test(`every leaf of the bushes lies on it
   expect(bushes).toBeGreaterThan(12);
   expect(loose).toEqual([]);
 });
+
+for (const layout of ['wide', 'tall']) test(`every leaf is rooted in the cloth of its bush, and some stand out, ${layout}`, async ({ page }) => {
+  await page.goto('/studio/valley/index.html');
+  await page.waitForFunction(() => (window as any).studio);
+  const leaves: { foot: number; tip: number }[] = await page.evaluate((name) => (window as any).studio.leaves(name), layout);
+  const standing = leaves.filter(({ tip }) => tip > 0.25);
+  expect(standing.length / leaves.length).toBeGreaterThan(0.05);
+  // Below 0 is inside the bush. One that is above it by more than a twentieth of its length has come loose.
+  expect(leaves.filter(({ foot }) => foot > 0.05)).toEqual([]);
+});
