@@ -1,0 +1,103 @@
+import { expect, test, type Page } from '@playwright/test';
+
+type Answer = 'granted' | 'denied' | 'silent' | 'refused' | 'default';
+
+/** A phone whose browser has the question for the motion sensors. `free` sends turns without an answer. */
+async function open(page: Page, answers: Answer[], free = false) {
+  await page.addInitScript(([list, open]) => {
+    const w = window as any;
+    Object.assign(w, { asked: 0, allowed: open, ears: 0 });
+    (DeviceOrientationEvent as any).requestPermission = () => {
+      const answer = list[Math.min(w.asked++, list.length - 1)];
+      if (answer === 'silent') return new Promise(() => {});
+      if (answer === 'refused') return Promise.reject(new Error('no tap'));
+      w.allowed ||= answer === 'granted';
+      return Promise.resolve(answer);
+    };
+    const [add, remove] = [window.addEventListener.bind(window), window.removeEventListener.bind(window)];
+    const ears = new Set();
+    window.addEventListener = (type: string, ear: any, how: any) => { if (type === 'deviceorientation') { ears.add(ear); w.ears = ears.size; } add(type, ear, how); };
+    window.removeEventListener = (type: string, ear: any, how: any) => { if (type === 'deviceorientation') { ears.delete(ear); w.ears = ears.size; } remove(type, ear, how); };
+    w.turn = async (side: number) => {
+      for (let i = 0; i < 60; i++) {
+        if (w.allowed) window.dispatchEvent(new DeviceOrientationEvent('deviceorientation', { alpha: 0, beta: 45, gamma: side * Math.min(1, i / 20) }));
+        await new Promise(requestAnimationFrame);
+      }
+      return w.__valley.eye.x;
+    };
+  }, [answers, free] as const);
+  await page.goto('/');
+  await page.waitForFunction(() => window.__valley && !document.getElementById('jk-loader') && !window.__valley.arriving(), null, { timeout: 40_000 });
+}
+const turn = (page: Page, side: number) => page.evaluate((s) => (window as any).turn(s), side) as Promise<number>;
+const asked = (page: Page) => page.evaluate(() => (window as any).asked) as Promise<number>;
+const tapValley = async (page: Page) => {
+  await page.touchscreen.tap(180, 400);
+  await page.waitForTimeout(400);
+};
+const tapPlay = async (page: Page) => {
+  await page.locator('.jk-play').tap();
+  await page.waitForTimeout(1500);
+};
+
+test.use({ viewport: { width: 360, height: 730 }, hasTouch: true, isMobile: true });
+
+test('turns that come without a question move the view at once', async ({ page }) => {
+  await open(page, ['silent'], true);
+  expect(Math.abs(await turn(page, 18))).toBeGreaterThan(1.2);
+  await tapValley(page);
+  expect(await asked(page), 'no question is needed').toBe(0);
+});
+
+test('a first tap on a button asks', async ({ page }) => {
+  await open(page, ['granted']);
+  await tapPlay(page);
+  expect(await asked(page)).toBe(1);
+  expect(Math.abs(await turn(page, 18))).toBeGreaterThan(1.2);
+  expect(await page.evaluate(() => (window as any).ears), 'one listener').toBe(1);
+  await tapValley(page);
+  expect(await asked(page)).toBe(1);
+});
+
+for (const nothing of ['silent', 'refused', 'default'] as const) test(`a tap that gets no answer leaves the next one its chance, ${nothing}`, async ({ page }) => {
+  await open(page, [nothing, 'granted']);
+  await tapPlay(page);
+  await tapValley(page);
+  expect(await asked(page)).toBe(2);
+  expect(Math.abs(await turn(page, 18))).toBeGreaterThan(1.2);
+  expect(await page.evaluate(() => (window as any).ears), 'one listener').toBe(1);
+});
+
+test('after a no it never asks again, also when the valley is made again', async ({ page }) => {
+  await open(page, ['denied']);
+  await tapPlay(page);
+  await tapValley(page);
+  expect(await asked(page)).toBe(1);
+  await page.goBack();
+  await page.waitForTimeout(1500);
+  await page.locator('.jk-quick button').first().tap();
+  await page.waitForFunction(() => !document.querySelector('.jk-valley'));
+  await page.goBack();
+  await page.waitForFunction(() => document.querySelector('.jk-scene [data-live], .jk-scene[data-live]') && !window.__valley.arriving(), null, { timeout: 40_000 });
+  await tapPlay(page);
+  await tapValley(page);
+  expect(await asked(page)).toBe(1);
+});
+
+test('a phone that is held still stays tilted', async ({ page }) => {
+  await open(page, ['silent'], true);
+  await turn(page, 0);
+  const before = await turn(page, 15);
+  expect(Math.abs(before)).toBeGreaterThan(1);
+  await page.waitForTimeout(2500);
+  const still = await page.evaluate(() => window.__valley.eye.x);
+  expect(Math.abs(still - before), 'the view stays').toBeLessThan(0.15);
+  const after = await page.evaluate(async () => {
+    for (let i = 0; i < 40; i++) {
+      window.dispatchEvent(new DeviceOrientationEvent('deviceorientation', { alpha: 0, beta: 45, gamma: 15 }));
+      await new Promise(requestAnimationFrame);
+    }
+    return window.__valley.eye.x;
+  });
+  expect(Math.abs(after - before), 'the middle stays').toBeLessThan(0.15);
+});
