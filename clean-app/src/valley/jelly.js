@@ -25,6 +25,9 @@ export function spring(speed, damping) {
 // A new press starts in the next place, so the ones before it can finish swinging.
 const PRESSES = 3;
 const MOST = 400; // things
+// A layer of hills is many ridges deep. This much of a pull on it is the same for all its ridges, as if they lay equally far
+// away, so it moves as one soft body and no stitch is torn long between a crest and the ridge behind it.
+const JOINED = 0.85;
 const SHAKE = 13; // how fast a shake runs along the ground, in units a second
 /** The number of the ground, and of grass, which only the wind and the pointer bend */
 export const GROUND = 0;
@@ -37,6 +40,7 @@ export function createJelly({ eyeHeight }) {
   const at = uniformArray(vectors(PRESSES, 0, -99, 0, 1), 'vec4'); // where, and how wide
   const push = uniformArray(vectors(PRESSES, 0, 1, 0, 0), 'vec4'); // which way is out of the cloth, and how deep the dent is
   const pull = uniformArray(vectors(PRESSES, 0, 0, 0, -9), 'vec4'); // how far the ground is lifted, and which thing is pressed
+  const joined = uniformArray(new Array(PRESSES).fill(0), 'float'); // how much what is pressed moves as one body
   const soft = uniformArray(vectors(MOST, 0, 0, 0, 0), 'vec4'); // lean to the side, lean in depth, twist, stretch
   const time = uniform(0);
   const gust = uniform(0);
@@ -121,13 +125,15 @@ export function createJelly({ eyeHeight }) {
     let light = float(1);
     for (let i = 0; i < PRESSES; i++) {
       const [a, p, d] = [at.element(i), push.element(i), pull.element(i)];
-      const q = world.sub(a.xyz).div(a.w);
+      const share = mix(float(1), world.z.div(a.z.min(-0.01)), joined.element(i)).toVar();
+      const eye = vec3(0, eyeHeight, 0);
+      const q = world.sub(eye).div(share).add(eye).sub(a.xyz).div(a.w);
       const far = q.dot(q);
       const same = step(id.sub(d.w).abs(), 0.5).mul(loose);
       const near = exp(far.mul(-7.7)).mul(p.w).mul(same);
       const sideways = q.sub(p.xyz.mul(q.dot(p.xyz)));
       const lift = exp(far.mul(-2.4)).mul(same);
-      move = move.add(p.xyz.mul(near.mul(a.w).mul(p.y.mul(0.5).sub(1)))).add(sideways.mul(near.mul(a.w).mul(1.5))).add(d.xyz.mul(lift));
+      move = move.add(p.xyz.mul(near.mul(a.w).mul(p.y.mul(0.5).sub(1))).add(sideways.mul(near.mul(a.w).mul(1.5))).add(d.xyz.mul(lift)).mul(share));
       // Light comes from above and behind, so the upper side of a dent is dark and the far side of a lifted fold is lit.
       const shade = step(0.5, id).mul(-0.4).add(1);
       light = light.sub(near.mul(shade).mul(q.y.sub(q.z.mul(p.y)).mul(4.6).sub(q.x.mul(1.4)).add(0.75)))
@@ -201,6 +207,7 @@ export function createJelly({ eyeHeight }) {
       at.array[turn].set(point.x, point.y, point.z, size);
       push.array[turn].set(normal.x, normal.y, normal.z, 0);
       pull.array[turn].set(0, 0, 0, one ? one.id : GROUND);
+      joined.array[turn] = one?.cloth && !one.leans ? JOINED : 0;
       const s = slots[turn];
       for (const k of [s.deep, s.x, s.y, s.z]) k.x = k.v = k.to = 0;
       s.deep.to = 0.3;
