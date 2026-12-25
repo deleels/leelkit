@@ -15,35 +15,21 @@ export function PlayBar({ open, onClose }: { open: boolean; onClose: () => void 
     if (!open) return;
     const opener = document.activeElement as HTMLElement | null;
     const others = [...document.querySelectorAll<HTMLElement>('.jk-site > :not(main)')];
-    const page = document.documentElement;
     const leaving = new AbortController();
     const { signal } = leaving;
     for (const other of others) other.inert = true;
     back.current?.focus({ preventScroll: true });
-    // On a phone the valley fills the window only, because the browser covers a full screen with a message. The back
-    // button closes the valley there, so it gets a step of its own in the history.
-    const phone = onPhone();
-    let entered = false;
-    if (phone) {
-      window.history.pushState({ valley: true }, '');
-      window.addEventListener('popstate', () => close.current(), { signal });
-    } else {
-      page.requestFullscreen?.({ navigationUI: 'hide' }).then(() => {
-        entered = true;
-        if (signal.aborted) void document.exitFullscreen().catch(() => {});
-      }, () => {});
-      document.addEventListener('fullscreenchange', () => {
-        if (entered && !document.fullscreenElement) close.current();
-      }, { signal });
-    }
+    // The valley fills the window only, because the browser covers a real full screen with a message. The back button closes
+    // the valley, so it gets a step of its own in the history.
+    window.history.pushState({ valley: true }, '');
+    window.addEventListener('popstate', () => close.current(), { signal });
     window.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') close.current();
     }, { signal });
     return () => {
       leaving.abort();
       for (const other of others) other.inert = false;
-      if (phone && window.history.state?.valley) window.history.back();
-      if (document.fullscreenElement) void document.exitFullscreen().catch(() => {});
+      if (window.history.state?.valley) window.history.back();
       window.setTimeout(() => opener?.focus({ preventScroll: true }));
     };
   }, [open]);

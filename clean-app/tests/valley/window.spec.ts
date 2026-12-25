@@ -123,9 +123,9 @@ test('the egret flies in and lands, and no picture jumps', async ({ page }) => {
   expect(Math.max(...steps.map((v, i) => Math.abs(v - (steps[i - 1] ?? v))))).toBeLessThan(2);
 });
 
-test('on a phone the valley fills the window only, and the back button closes it', async ({ browser }) => {
-  const phone = await browser.newContext({ viewport: { width: 360, height: 708 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true });
-  const page = await phone.newPage();
+for (const phone of [true, false]) test(`the valley fills the window only, and the back button closes it, on a ${phone ? 'phone' : 'laptop'}`, async ({ browser }) => {
+  const device = await browser.newContext(phone ? { viewport: { width: 360, height: 708 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true } : { viewport: { width: 1440, height: 860 } });
+  const page = await device.newPage();
   await page.addInitScript(() => {
     (window as any).asked = 0;
     Element.prototype.requestFullscreen = () => { (window as any).asked++; return Promise.resolve(); };
@@ -158,18 +158,5 @@ test('on a phone the valley fills the window only, and the back button closes it
   // Nothing of it is left in the history, so one more step back leaves the page.
   await page.goBack();
   expect(new URL(page.url()).pathname).toBe('/privacy/');
-  await phone.close();
-});
-
-test('on a laptop the valley asks for the full screen', async ({ page }) => {
-  await page.addInitScript(() => {
-    (window as any).asked = 0;
-    Element.prototype.requestFullscreen = () => { (window as any).asked++; return Promise.resolve(); };
-  });
-  await page.goto('/');
-  await page.waitForFunction(() => window.__valley && !document.getElementById('jk-loader') && !window.__valley.arriving(), null, { timeout: 40_000 });
-  await page.click('.jk-play');
-  await expect(page.locator('.jk-scene').first()).toHaveAttribute('data-explore', 'open');
-  expect(await page.evaluate(() => (window as any).asked)).toBe(1);
-  expect(await page.evaluate(() => window.history.state?.valley ?? false)).toBe(false);
+  await device.close();
 });
