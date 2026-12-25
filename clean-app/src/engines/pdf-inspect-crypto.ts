@@ -566,10 +566,12 @@ const pdfJsPageJpegRenderer: PageRenderer = async (pdfBytes, quality) => {
         canvas.height = Math.max(1, Math.round(viewport.height));
         const ctx = canvas.getContext('2d');
         if (!ctx) { out.push(null); continue; }
+        await page.render({ canvasContext: ctx, viewport, background: 'rgba(0,0,0,0)' }).promise;
+        const pictureWasDrawn = ctx.getImageData(canvas.width >> 1, canvas.height >> 1, 1, 1).data[3] > 0;
+        ctx.globalCompositeOperation = 'destination-over';
         ctx.fillStyle = '#ffffff';
         ctx.fillRect(0, 0, canvas.width, canvas.height);
-        await page.render({ canvasContext: ctx, viewport }).promise;
-        const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/jpeg', quality));
+        const blob = pictureWasDrawn ? await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/jpeg', quality)) : null;
         out.push(blob ? new Uint8Array(await blob.arrayBuffer()) : null);
         canvas.width = 0;
         canvas.height = 0;

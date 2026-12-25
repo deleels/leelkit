@@ -46,6 +46,7 @@
   },
   "devDependencies": {
     "@babel/parser": "7.29.17",
+    "@napi-rs/canvas": "0.1.100",
     "@playwright/test": "1.56.1",
     "@tailwindcss/vite": "4.3.5",
     "@types/react": "19.3.3",
