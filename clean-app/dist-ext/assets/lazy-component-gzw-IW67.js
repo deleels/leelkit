@@ -1,1 +1,0 @@
-import{r as l}from"./index-ChkzbZwD.js";const s=new Set;function u(a){let n=null;const t=()=>{if(!n){const e=a();e.then(o=>{e.status="fulfilled",e.value=o}),n=e}return n};s.add(t);function r(e){const o=l.use(t());return l.createElement(o,e)}return r.preload=t,r}export{u as l};
