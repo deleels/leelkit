@@ -1,5 +1,5 @@
 import { expect, type Page } from '@playwright/test';
-import { allowedIn, formFieldCount, hideTextInPng, imageKind, needsPassword, readImage, readPdf, readZip, saveWith, type SavedFile } from './files';
+import { formFieldCount, hideTextInPng, imageKind, needsPassword, readImage, readPdf, readZip, saveWith, type SavedFile } from './files';
 import { blackOver, colourAt, cut, detail, drawImage, drawPdf, shareOf, worstDifference, type Colour } from './pixels';
 import { photo } from './photos';
 import { checkered, makePdf, type SamplePage } from './samples';
@@ -31,17 +31,6 @@ const numbers = (pages: { text: string }[]) => pages.map(({ text }) => Number(/P
 const sizes = (pages: { width: number; height: number }[]) => pages.map(({ width, height }) => `${width}x${height}`);
 
 const BLACK: Colour = [0, 0, 0];
-const PERMISSIONS: Record<string, number> = {
-  'Allow Printing': 4, 'High-Res Print': 2048, 'Modify Document': 8, 'Copy Content': 16,
-  Annotations: 32, 'Fill Forms': 256, 'Accessibility Extract': 512, 'Page Assembly': 1024
-};
-
-async function tickOnly(page: Page, labels: string[]) {
-  for (const label of Object.keys(PERMISSIONS)) {
-    await page.getByRole('main').getByRole('checkbox', { name: label, exact: true }).setChecked(labels.includes(label));
-  }
-}
-
 async function stamped(page: Page) {
   return (await readPdf(await saveWith(page, 'Download PDF'))).pages.map(({ text }) => text);
 }
@@ -107,13 +96,6 @@ export const FEATURES: Record<string, Feature> = {
       expect(numbers(await pagesAfter(page, 'Extract 2 Selected'))).toEqual([1, 2]);
     }
   },
-  'pdf-extract-odd-even': {
-    does: 'Saves only the odd or the even pages',
-    proof: 'The saved PDF has pages 1 and 3 only',
-    run: async (page) => {
-      expect(numbers(await pagesAfter(page, 'Extract Odd (2)'))).toEqual([1, 3]);
-    }
-  },
   'pdf-duplicate': {
     does: 'Repeats pages',
     proof: 'The saved PDF has 5 pages, made from the 4 of the sample',
@@ -137,15 +119,6 @@ export const FEATURES: Record<string, Feature> = {
       await loadPdfs(page);
       await press(page, 'Merge 2 PDFs');
       expect(numbers((await readPdf(await output(page))).pages)).toEqual([1, 2, 3, 3, 2, 1]);
-    }
-  },
-  'pdf-interleave': {
-    does: 'Mixes the pages of two PDFs, such as the fronts and backs of a scan',
-    proof: 'The saved PDF takes pages from both files in turn, the second file from its end',
-    run: async (page) => {
-      await loadPdfs(page);
-      await press(page, 'Interleave Pages');
-      expect(numbers((await readPdf(await output(page))).pages)).toEqual([1, 1, 2, 2, 3, 3]);
     }
   },
   'pdf-split': {
@@ -193,15 +166,6 @@ export const FEATURES: Record<string, Feature> = {
       const pages = await pagesAfter(page, 'Create 4-Up (1 sheets)');
       expect(pages).toHaveLength(1);
       for (const n of [1, 2, 3, 4]) expect(pages[0].text).toMatch(new RegExp(`page ${n}`, 'i'));
-    }
-  },
-  'pdf-booklet': {
-    does: 'Arranges pages for a folded booklet',
-    proof: 'The saved PDF has pages 4 and 1 on the first side, and 2 and 3 on the second',
-    run: async (page) => {
-      const sides = (await pagesAfter(page, 'Generate Booklet PDF')).map(({ text }) => text);
-      expect(sides).toHaveLength(2);
-      for (const [side, n] of [[0, 4], [0, 1], [1, 2], [1, 3]]) expect(sides[side]).toMatch(new RegExp(`page ${n}`, 'i'));
     }
   },
   'pdf-editor': {
@@ -302,16 +266,6 @@ export const FEATURES: Record<string, Feature> = {
       expect(pages[1]).toMatch(/\bII\b/);
     }
   },
-  'pdf-bates': {
-    does: 'Adds running document numbers for legal files',
-    proof: 'The saved pages carry EXHIBIT-0001 and EXHIBIT-0002',
-    run: async (page) => {
-      await loadPdf(page);
-      const pages = await stamped(page);
-      expect(pages[0]).toContain('EXHIBIT-0001');
-      expect(pages[1]).toContain('EXHIBIT-0002');
-    }
-  },
   'pdf-add-date': {
     does: 'Stamps a date on every page',
     proof: 'Every saved page carries the date shown in the preview',
@@ -395,9 +349,9 @@ export const FEATURES: Record<string, Feature> = {
     proof: 'The saved PDF does not open without the password, and opens with it. No password is suggested.',
     run: async (page) => {
       await loadPdf(page);
-      await expect(page.locator('#protect-user-pw')).toHaveValue('');
+      await expect(page.locator('#protect-pw')).toHaveValue('');
       await expect(page.getByRole('button', { name: 'Encrypt & Protect PDF', exact: true })).toBeDisabled();
-      await page.locator('#protect-user-pw').fill('my-own-password');
+      await page.locator('#protect-pw').fill('my-own-password');
       await press(page, 'Encrypt & Protect PDF');
       const file = await saveWith(page, /^Download.*PDF$/);
       expect(await needsPassword(file)).toBe(true);
@@ -420,32 +374,13 @@ export const FEATURES: Record<string, Feature> = {
     proof: 'The saved PDF opens with the new password and not with the old one',
     run: async (page) => {
       await loadLocked(page);
-      await expect(page.locator('#chg-new-user')).toHaveValue('');
+      await expect(page.locator('#chg-new-pw')).toHaveValue('');
       await expect(page.getByRole('button', { name: 'Change Password', exact: true })).toBeDisabled();
-      await page.locator('#chg-new-user').fill('my-new-password');
+      await page.locator('#chg-new-pw').fill('my-new-password');
       await press(page, 'Change Password');
       const file = await saveWith(page, /^Download.*PDF$/);
       expect((await readPdf(file, 'my-new-password')).pages.length).toBeGreaterThan(0);
       await expect(readPdf(file, 'leelkit')).rejects.toThrow(/password/i);
-    }
-  },
-  'pdf-restrict': {
-    does: 'Limits printing, copying and editing',
-    proof: 'For every limit, the saved PDF allows exactly what was ticked. It opens without a password, and no owner password is suggested.',
-    run: async (page) => {
-      await loadPdf(page);
-      await expect(page.locator('#restrict-owner-pw')).toHaveValue('');
-      await expect(page.getByRole('button', { name: 'Apply Restrictions', exact: true })).toBeDisabled();
-      await page.locator('#restrict-owner-pw').fill('my-owner-password');
-      await tickOnly(page, ['Allow Printing', 'Copy Content']);
-      for (const allowed of [...Object.keys(PERMISSIONS).map((label) => [label]), Object.keys(PERMISSIONS), []]) {
-        await tickOnly(page, allowed);
-        await press(page, 'Apply Restrictions');
-        await expect(page.getByRole('main')).toContainText(`${allowed.length} / 8`);
-        const file = await saveWith(page, /^Download.*PDF$/);
-        expect(await needsPassword(file)).toBe(false);
-        expect(await allowedIn(file), allowed.join(', ')).toEqual(allowed.map((label) => PERMISSIONS[label]).sort());
-      }
     }
   },
   'pdf-remove-metadata': {

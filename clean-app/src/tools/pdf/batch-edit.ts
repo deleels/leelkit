@@ -29,15 +29,6 @@ const TOOLS: readonly ToolDefinition[] = [
     load: loadUi
   },
   {
-    slug: 'pdf-bates',
-    name: 'PDF Bates Numbering',
-    shortDesc: 'Apply sequential legal Bates numbers with custom prefix, zero-padded digits, suffix, and corner placement across PDF pages.',
-    category: 'pdf',
-    accepts: PDF_ACCEPT,
-    keywords: ['pdf', 'bates', 'numbering', 'exhibit', 'legal', 'discovery', 'stamp'],
-    load: loadUi
-  },
-  {
     slug: 'pdf-editor',
     name: 'PDF Editor',
     shortDesc: 'Add text boxes, freehand drawings, shapes, highlights, and signatures onto any PDF page with full undo/redo and clean export.',

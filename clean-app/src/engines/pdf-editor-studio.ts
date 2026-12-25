@@ -197,7 +197,7 @@ export async function generateSamplePdfBytes(
             '',
             'Section 1: Overview',
             'Use this sample document to preview annotations, signatures,',
-            'watermarks, Bates numbering, headers, footers, and date stamps.',
+            'watermarks, page numbers, headers, footers, and date stamps.',
             '',
             'Reference Code: JELLY-1001',
             'Status: Ready for Local Editing'
@@ -254,7 +254,7 @@ export async function generateSamplePdfBytes(
         ]
       : [
           'Appendix A - Verification Checklist',
-          '- Multi-page stamping, numbering, and Bates sequences apply across pages.',
+          '- Multi-page stamping and numbering apply across pages.',
           '- Page rotation, reordering, and deletion preserve crisp output.',
           '- All PDF bytes remain exclusively on this device.'
         ];
@@ -1057,87 +1057,6 @@ export async function applyHeaderFooterToPdf(
   }
 
   return await doc.save();
-}
-
-export interface BatesOptions {
-  prefix?: string;
-  digits?: number;
-  startNumber?: number;
-  suffix?: string;
-  position?: StampPosition;
-  fontSize?: number;
-  color?: string;
-  marginX?: number;
-  marginY?: number;
-  pageRange?: string;
-}
-
-export interface BatesResult {
-  bytes: Uint8Array;
-  firstCode: string;
-  lastCode: string;
-  stampedPages: number;
-}
-
-export function formatBatesNumber(
-  num: number,
-  prefix = 'EXHIBIT-',
-  digits = 4,
-  suffix = ''
-): string {
-  const width = clamp(Math.floor(digits), 1, 10);
-  const padded = String(Math.max(0, Math.floor(num))).padStart(width, '0');
-  return `${prefix}${padded}${suffix}`;
-}
-
-export async function applyBatesNumberingToPdf(
-  pdfBytes: Uint8Array,
-  opts: BatesOptions = {}
-): Promise<BatesResult> {
-  const doc = await PDFDocument.load(pdfBytes, { ignoreEncryption: true });
-  const font = await doc.embedFont(StandardFonts.CourierBold);
-  const prefix = opts.prefix ?? 'EXHIBIT-';
-  const digits = clamp(opts.digits ?? 4, 1, 10);
-  const startNumber = Math.max(0, Math.floor(opts.startNumber ?? 1));
-  const suffix = opts.suffix ?? '';
-  const position = opts.position ?? 'bottom-right';
-  const fontSize = clamp(opts.fontSize ?? 11, 7, 36);
-  const c = hexToRgb01(opts.color ?? '#111111');
-  const marginX = clamp(opts.marginX ?? 32, 8, 160);
-  const marginY = clamp(opts.marginY ?? 22, 8, 160);
-
-  const total = doc.getPageCount();
-  const targetPages = parsePageRanges(opts.pageRange ?? 'all', total);
-  let seq = startNumber;
-  let firstCode = '';
-  let lastCode = '';
-
-  for (const pageNum of targetPages) {
-    const page = doc.getPage(pageNum - 1);
-    drawAsSeen(page, ({ width, height }) => {
-      const code = safeWinAnsiText(formatBatesNumber(seq, prefix, digits, suffix));
-      if (!firstCode) firstCode = code;
-      lastCode = code;
-      seq++;
-
-      const textW = font.widthOfTextAtSize(code, fontSize);
-      const { x, y } = computeStampCoords(position, width, height, textW, fontSize, marginX, marginY);
-      page.drawText(code, {
-        x,
-        y,
-        size: fontSize,
-        font,
-        color: rgb(c.r, c.g, c.b)
-      });
-    });
-  }
-
-  return {
-    bytes: await doc.save(),
-    firstCode,
-    lastCode,
-    stampedPages: targetPages.length
-  };
 }
 
 export type DateStampFormat =
