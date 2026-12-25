@@ -1,16 +1,12 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import type { LocaleCode, ParsedRoute } from './types/tool';
-import { loadLocaleBundle, setLocale, useT } from './i18n';
+import type { ParsedRoute } from './types/tool';
+import { useT } from './i18n';
 import {
   consumePendingHandoff,
   createFileFromPastedText
 } from './state/file-handoff';
-import {
-  setSavedLocale,
-  usePreferences
-} from './state/preferences';
 import { getToolBySlug } from './tools/registry';
-import { buildRoutePath, parseRoutePath, stripBasePath, withBasePath } from './utils/router';
+import { englishPath, parseRoutePath, stripBasePath, withBasePath } from './utils/router';
 import { AppLayout } from './components/layout/AppLayout';
 import { CommandPaletteDialog } from './components/modals/CommandPaletteDialog';
 import { UniversalFileDialog } from './components/modals/UniversalFileDialog';
@@ -24,27 +20,20 @@ import { ToolShell } from './components/shell/ToolShell';
 
 function readCurrentRawPath(): string {
   if (typeof window === 'undefined') return '/';
-  return stripBasePath(window.location.pathname || '/');
+  const asked = stripBasePath(window.location.pathname || '/');
+  const path = englishPath(asked);
+  if (path !== asked) {
+    window.history.replaceState(window.history.state, '', withBasePath(path) + window.location.search + window.location.hash);
+  }
+  return path;
 }
 
 export default function App() {
-  const { locale: savedLocale } = usePreferences();
   const { t, toolMeta, modeMeta } = useT();
 
   const [rawPath, setRawPath] = useState<string>(readCurrentRawPath);
-  const [catalogVersion, setCatalogVersion] = useState(0);
 
-  const route: ParsedRoute = useMemo(
-    () => parseRoutePath(rawPath, savedLocale),
-    [rawPath, savedLocale]
-  );
-
-  useEffect(() => {
-    if (route.locale !== savedLocale) {
-      void setLocale(route.locale);
-    }
-    void loadLocaleBundle(route.locale).then(() => setCatalogVersion((v) => v + 1));
-  }, [route.locale, savedLocale]);
+  const route: ParsedRoute = useMemo(() => parseRoutePath(rawPath), [rawPath]);
 
   useEffect(() => {
     const onPop = () => {
@@ -57,27 +46,15 @@ export default function App() {
   }, []);
 
   const navigate = useCallback(
-    (canonicalPath: string, overrideLocale?: LocaleCode) => {
-      const targetLocale = overrideLocale ?? route.locale;
-      const targetPath = buildRoutePath(canonicalPath, targetLocale);
-
-      const browserPath = withBasePath(targetPath);
+    (canonicalPath: string) => {
+      const browserPath = withBasePath(canonicalPath);
       if (window.location.pathname !== browserPath || window.location.search) {
         window.history.pushState(null, '', browserPath);
       }
-      setRawPath(targetPath);
+      setRawPath(canonicalPath);
       window.scrollTo({ top: 0, behavior: 'auto' });
     },
-    [route.locale]
-  );
-
-  const handleChangeLocale = useCallback(
-    async (nextLocale: LocaleCode) => {
-      await loadLocaleBundle(nextLocale);
-      setSavedLocale(nextLocale);
-      navigate(rawPath, nextLocale);
-    },
-    [navigate, rawPath]
+    []
   );
 
   const [commandOpen, setCommandOpen] = useState(false);
@@ -194,11 +171,7 @@ export default function App() {
     };
   }, [openFileInRouter]);
 
-  const activeTool = useMemo(() => {
-    if (route.kind !== 'tool') return undefined;
-    void catalogVersion;
-    return getToolBySlug(route.slug);
-  }, [route, catalogVersion]);
+  const activeTool = route.kind === 'tool' ? getToolBySlug(route.slug) : undefined;
 
   const [handoffFile, setHandoffFile] = useState<File | null>(null);
 
@@ -212,7 +185,6 @@ export default function App() {
   }, [route]);
 
   useEffect(() => {
-    void catalogVersion;
     if (route.kind === 'home') {
       document.title = t('meta.homeTitle');
     } else if (route.kind === 'tool') {
@@ -228,7 +200,7 @@ export default function App() {
     } else {
       document.title = `404 | LeelKit`;
     }
-  }, [route, t, toolMeta, modeMeta, activeTool, catalogVersion]);
+  }, [route, t, toolMeta, modeMeta, activeTool]);
 
   const renderPage = () => {
     switch (route.kind) {
@@ -246,11 +218,7 @@ export default function App() {
       case 'privacy':
         return <PrivacyPage onNavigate={navigate} />;
       case 'settings':
-        return (
-          <SettingsPage
-            onChangeLocale={(loc) => void handleChangeLocale(loc)}
-          />
-        );
+        return <SettingsPage />;
       case 'tool':
         if (activeTool) {
           return (
@@ -286,7 +254,6 @@ export default function App() {
       <AppLayout
         route={route}
         onNavigate={navigate}
-        onChangeLocale={(loc) => void handleChangeLocale(loc)}
         onOpenSearch={() => setCommandOpen(true)}
         onOpenFile={() => {
           setRoutedFile(null);

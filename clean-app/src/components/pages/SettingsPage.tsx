@@ -1,23 +1,12 @@
 import { useEffect, useState } from 'react';
 import { Download, Trash2 } from 'lucide-react';
-import type { LocaleCode } from '../../types/tool';
 import { Scene } from '../layout/Scene';
-import { SUPPORTED_LOCALES, useT } from '../../i18n';
-import {
-  clearAllLocalData,
-  usePreferences
-} from '../../state/preferences';
+import { useT } from '../../i18n';
+import { clearAllLocalData } from '../../state/preferences';
 import { cacheAllForOffline, getOfflineStatus } from '../../state/offline';
 
-export interface SettingsPageProps {
-  onChangeLocale: (locale: LocaleCode) => void;
-}
-
-export function SettingsPage({
-  onChangeLocale
-}: SettingsPageProps) {
+export function SettingsPage() {
   const { t } = useT();
-  const { locale } = usePreferences();
   const [cleared, setCleared] = useState(false);
   const [offline, setOffline] = useState<
     | { state: 'unavailable' }
@@ -59,23 +48,6 @@ export function SettingsPage({
     <>
       <Scene name="home" title={t('pages.settings.title')} />
       <div className="jk-content" data-narrow>
-        <section className="jk-section space-y-3">
-          <h2 className="jk-heading">
-            {t('pages.settings.languageTitle')}
-          </h2>
-          <select
-            aria-label={t('pages.settings.languageTitle')}
-            value={locale}
-            onChange={(e) => onChangeLocale(e.target.value as LocaleCode)}
-            className="jk-select max-w-sm w-full"
-          >
-            {SUPPORTED_LOCALES.map((loc) => (
-              <option key={loc.code} value={loc.code}>
-                {loc.code.toUpperCase()} · {loc.nativeName} ({loc.englishName})
-              </option>
-            ))}
-          </select>
-        </section>
 
         {offline.state !== 'unavailable' && (
           <section className="jk-section space-y-3">

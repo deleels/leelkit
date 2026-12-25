@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import type { LocaleCode, ParsedRoute } from '../../types/tool';
+import type { ParsedRoute } from '../../types/tool';
 import { getToolBySlug } from '../../tools/registry';
 import { SiteFooter } from './SiteFooter';
 import { SiteHeader } from './SiteHeader';
@@ -7,13 +7,12 @@ import { SiteHeader } from './SiteHeader';
 export interface AppLayoutProps {
   route: ParsedRoute;
   onNavigate: (canonicalPath: string) => void;
-  onChangeLocale: (locale: LocaleCode) => void;
   onOpenSearch: () => void;
   onOpenFile: () => void;
   children: ReactNode;
 }
 
-export function AppLayout({ route, onNavigate, onChangeLocale, onOpenSearch, onOpenFile, children }: AppLayoutProps) {
+export function AppLayout({ route, onNavigate, onOpenSearch, onOpenFile, children }: AppLayoutProps) {
   const tone =
     route.kind === 'category' ? route.category : route.kind === 'tool' ? getToolBySlug(route.slug)?.category : undefined;
 
@@ -22,7 +21,6 @@ export function AppLayout({ route, onNavigate, onChangeLocale, onOpenSearch, onO
       <SiteHeader
         route={route}
         onNavigate={onNavigate}
-        onChangeLocale={onChangeLocale}
         onOpenSearch={onOpenSearch}
         onOpenFile={onOpenFile}
       />

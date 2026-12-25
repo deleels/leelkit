@@ -49,7 +49,7 @@ const mockRasterizer: PageRasterizer = async (page) => {
 };
 
 describe('catalog and i18n registration', () => {
-  it('registers all 6 exact pdf slugs with locale metadata', () => {
+  it('registers all 6 exact pdf slugs with a name and a description', () => {
     expect(TOOLS).toHaveLength(6);
     const slugs = TOOLS.map((t) => t.slug).sort();
     expect(slugs).toEqual([...EXPECTED_SLUGS].sort());

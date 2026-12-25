@@ -1,15 +1,8 @@
-import type { CategoryId, LocaleCode, ParsedRoute } from '../types/tool';
-
-export const NON_EN_LOCALES: readonly LocaleCode[] = ['id'] as const;
+import type { CategoryId, ParsedRoute } from '../types/tool';
 
 export const CATEGORY_IDS: readonly CategoryId[] = ['pdf', 'images'] as const;
 
 const CATEGORY_SET = new Set<string>(CATEGORY_IDS);
-const NON_EN_SET = new Set<string>(NON_EN_LOCALES);
-
-export function isValidLocale(code: string | null | undefined): code is LocaleCode {
-  return Boolean(code && (code === 'en' || NON_EN_SET.has(code)));
-}
 
 export function normalizePathname(raw: string): string {
   const withoutHash = raw.split('#')[0] || '/';
@@ -20,55 +13,33 @@ export function normalizePathname(raw: string): string {
   return collapsed.endsWith('/') ? collapsed : `${collapsed}/`;
 }
 
-export function parseRoutePath(rawPath: string, fallbackLocale: LocaleCode = 'en'): ParsedRoute {
+export function parseRoutePath(rawPath: string): ParsedRoute {
   const normalized = normalizePathname(rawPath);
-  const segments = normalized.split('/').filter(Boolean);
-
-  let locale: LocaleCode = fallbackLocale;
-  let rest = segments;
-
-  if (segments.length > 0 && NON_EN_SET.has(segments[0])) {
-    locale = segments[0] as LocaleCode;
-    rest = segments.slice(1);
-  }
+  const rest = normalized.split('/').filter(Boolean);
 
   if (rest.length === 0) {
-    return { kind: 'home', locale };
+    return { kind: 'home' };
   }
 
   if (rest.length === 1) {
     const seg = rest[0];
     if (CATEGORY_SET.has(seg)) {
-      return { kind: 'category', category: seg as CategoryId, locale };
+      return { kind: 'category', category: seg as CategoryId };
     }
-    if (seg === 'recent' || seg === 'favorites') return { kind: 'saved', locale };
-    if (seg === 'privacy') return { kind: 'privacy', locale };
-    if (seg === 'settings') return { kind: 'settings', locale };
+    if (seg === 'recent' || seg === 'favorites') return { kind: 'saved' };
+    if (seg === 'privacy') return { kind: 'privacy' };
+    if (seg === 'settings') return { kind: 'settings' };
   }
 
   if (rest.length === 2 && rest[0] === 'tools' && rest[1]) {
-    return { kind: 'tool', slug: rest[1], locale };
+    return { kind: 'tool', slug: rest[1] };
   }
 
-  return { kind: 'not-found', path: normalized, locale };
+  return { kind: 'not-found', path: normalized };
 }
 
-export function stripLocalePrefix(rawPath: string): string {
-  const normalized = normalizePathname(rawPath);
-  const segments = normalized.split('/').filter(Boolean);
-  if (segments.length > 0 && NON_EN_SET.has(segments[0])) {
-    const rest = segments.slice(1);
-    return rest.length === 0 ? '/' : `/${rest.join('/')}/`;
-  }
-  return normalized;
-}
-
-export function buildRoutePath(canonicalRoute: string, locale: LocaleCode): string {
-  const clean = normalizePathname(stripLocalePrefix(canonicalRoute));
-  if (locale === 'en') {
-    return clean;
-  }
-  return clean === '/' ? `/${locale}/` : `/${locale}${clean}`;
+export function englishPath(pathname: string): string {
+  return /^\/+id(\/|$)/.test(pathname) ? normalizePathname(pathname.replace(/^\/+id/, '')) : pathname;
 }
 
 function appBase(): string {

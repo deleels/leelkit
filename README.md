@@ -13,7 +13,7 @@ It is a static web app in `clean-app/` that also works offline, for GitHub Pages
 
 A tool belongs here only if it handles a private file and does the job at least as well as the free app people already have. Calculators, developer utilities, audio and video editing, and Office conversion were removed for that reason.
 
-The interface is in English and Indonesian.
+The interface is in English.
 
 ## How tools and modes are organized
 
@@ -25,8 +25,8 @@ Each slug in a batch file under `clean-app/src/tools/<category>/batch-*.ts` is a
 - Every mode keeps its URL.
 - Favorites and recent tools saved under a mode slug move to the tool that holds the mode.
 - To add a mode, register the slug in a batch file, then add it to a section in `groups.ts`, or to `PRESETS` if another mode already does its job.
-- Tool names are under `toolGroups` in `en.json` and `id.json`. Section names are under `toolSections`.
-- Text inside a tool screen goes through `tx('English text')`. Its Indonesian translation is in `src/i18n/ui/id.json`, with the English text as the key. A unit test fails when a translation is missing.
+- Tool names are under `toolGroups` in `src/i18n/locales/en.json`. Section names are under `toolSections`.
+- Text inside a tool screen goes through `tx('English text')`.
 - A tool offers its result to other tools with `useOfferResult`. `ContinueBar.tsx` lists the tools a result can go to.
 
 ## Build and run
@@ -69,7 +69,6 @@ npm run check
 | `check:rules` | Folders import only what they may, nothing connects to another server, comments are approved, and text has no banned words or dashes |
 | `check:lint` | No common React and JavaScript mistakes |
 | `check:catalog` | Every page in `specs/routes.json` is registered, and `groups.ts` lists it exactly once |
-| `check:i18n` | The Indonesian texts have the same keys and placeholders as the English |
 | `test:unit` | The engines work, also with hundreds of random inputs |
 | `test:e2e` | Every tool mode works in a real browser, and its saved file has the right content |
 
@@ -103,8 +102,8 @@ The service worker caches the app shell on the first visit, about 0.4 MB. Each t
 ```text
 clean-app/
 ├── public/     Icons, web app manifest; the build stages pdfjs/ here
-├── scripts/    Asset staging, prerender and service worker generation, catalog and i18n checks
-├── specs/      Route list, locale codes, tool catalog
+├── scripts/    Asset staging, prerender and service worker generation, catalog and rule checks
+├── specs/      Route list and approved comments
 ├── src/        React app: components, engines, i18n, state, tools, utils
 └── tests/      Vitest unit tests and Playwright browser tests
 ```

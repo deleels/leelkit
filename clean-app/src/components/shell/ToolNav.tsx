@@ -3,7 +3,7 @@ import type { ToolDefinition } from '../../types/tool';
 import { getSectionName, useT } from '../../i18n';
 import { modeOf } from '../../tools/groups';
 import { prefetchTool } from '../../tools/registry';
-import { buildRoutePath, withBasePath } from '../../utils/router';
+import { withBasePath } from '../../utils/router';
 
 interface NavLinksProps {
   label: string;
@@ -14,7 +14,6 @@ interface NavLinksProps {
 }
 
 function NavLinks({ label, items, className, linkClassName, onNavigate }: NavLinksProps) {
-  const { locale } = useT();
   const listRef = useRef<HTMLUListElement>(null);
   const activeIndex = items.findIndex((item) => item.active);
 
@@ -50,7 +49,7 @@ function NavLinks({ label, items, className, linkClassName, onNavigate }: NavLin
         {items.map(({ slug, name, active }) => (
           <li key={slug} className="shrink-0">
             <a
-              href={withBasePath(buildRoutePath(`/tools/${slug}/`, locale))}
+              href={withBasePath(`/tools/${slug}/`)}
               aria-current={active ? 'page' : undefined}
               onMouseEnter={() => prefetchTool(slug)}
               onClick={(event) => {
@@ -78,7 +77,7 @@ export interface ToolNavProps {
 }
 
 export function ToolNav({ tool, activeMode, onNavigate }: ToolNavProps) {
-  const { t, modeMeta, toolMeta, locale } = useT();
+  const { t, modeMeta, toolMeta } = useT();
   const sections = Object.entries(tool.sections ?? {});
   const listedMode = modeOf(activeMode);
   const current = sections.find(([, modes]) => modes.includes(listedMode)) ?? sections[0];
@@ -93,7 +92,7 @@ export function ToolNav({ tool, activeMode, onNavigate }: ToolNavProps) {
           label={toolMeta(tool.slug).name}
           items={sections.map(([id, [first]]) => ({
             slug: first,
-            name: getSectionName(tool.slug, id, locale),
+            name: getSectionName(tool.slug, id),
             active: id === currentId
           }))}
           className="jk-tabs"

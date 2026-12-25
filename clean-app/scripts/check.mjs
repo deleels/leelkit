@@ -34,8 +34,7 @@ const [web] = await Promise.all([
   run('check:types'),
   run('check:rules'),
   run('check:lint'),
-  run('check:catalog'),
-  run('check:i18n')
+  run('check:catalog')
 ]);
 await run('test:unit');
 await run('check:compress');

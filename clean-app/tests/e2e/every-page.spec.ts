@@ -1,18 +1,14 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { expect, test } from './guard';
+import { expect, test, type Page } from './guard';
 
 const ROUTES: string[] = JSON.parse(
   fs.readFileSync(path.resolve(process.cwd(), 'specs', 'routes.json'), 'utf8')
 );
 
-const LOCALIZED_ROUTES = [
-  { path: '/id/tools/pdf-merge/', lang: 'id', dir: 'ltr' },
-  { path: '/id/', lang: 'id', dir: 'ltr' },
-  { path: '/id/pdf/', lang: 'id', dir: 'ltr' }
-] as const;
+const fitsTheWidth = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 2);
 
-test('offline full crawl of all 78 routes, localized/RTL routes, and brand identity', async ({
+test('offline full crawl of all 78 routes, page width, and brand identity', async ({
   page,
   context
 }) => {
@@ -38,32 +34,18 @@ test('offline full crawl of all 78 routes, localized/RTL routes, and brand ident
     const res = await page.goto(route, { waitUntil: 'domcontentloaded' });
     expect(res?.status(), `Expected HTTP 200 for ${route}`).toBe(200);
     await expect(page.locator('h1'), `Expected visible h1 for ${route}`).toBeVisible();
-  }
-
-  for (const loc of LOCALIZED_ROUTES) {
-    const res = await page.goto(loc.path, { waitUntil: 'domcontentloaded' });
-    expect(res?.status()).toBe(200);
-    await expect(page.locator('h1')).toBeVisible();
-    await expect(page.locator('html')).toHaveAttribute('lang', loc.lang);
-    await expect(page.locator('html')).toHaveAttribute('dir', loc.dir);
-
-    const noOverflow = await page.evaluate(
-      () => document.documentElement.scrollWidth <= window.innerWidth + 2
-    );
-    expect(noOverflow, `Horizontal overflow on ${loc.path}`).toBe(true);
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+    await expect(page.locator('html')).toHaveAttribute('dir', 'ltr');
+    expect(await fitsTheWidth(page), `${route} is wider than the window`).toBe(true);
   }
 
   await page.setViewportSize({ width: 390, height: 844 });
-  for (const rtlPath of ['/id/']) {
-    const res = await page.goto(rtlPath, { waitUntil: 'domcontentloaded' });
-    expect(res?.status()).toBe(200);
-    await expect(page.locator('html')).toHaveAttribute('lang', 'id');
-    const mobileNoOverflow = await page.evaluate(
-      () => document.documentElement.scrollWidth <= window.innerWidth + 2
-    );
-    expect(mobileNoOverflow, `Mobile horizontal overflow on ${rtlPath}`).toBe(true);
+  for (const route of ['/', '/pdf/', '/tools/pdf-merge/', '/tools/image-compress/']) {
+    await page.goto(route, { waitUntil: 'domcontentloaded' });
+    await expect(page.locator('h1')).toBeVisible();
+    expect(await fitsTheWidth(page), `${route} is wider than a phone`).toBe(true);
   }
-
+
 });
 
 test('Compress PDF works offline after one online visit', async ({ page, context }) => {

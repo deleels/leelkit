@@ -118,7 +118,7 @@ Schibsted Grotesk is the interface face. JetBrains Mono is for code and raw meta
 
 ## Words and icons
 
-A button that an icon explains has only the icon: close, open, search, language, download, copy, rotate, undo, delete. Its name is in `aria-label` and in `title`. Words stay on the main step of a tool, on tool names, on anything that deletes data for good, on form labels, on errors and on what is said about privacy.
+A button that an icon explains has only the icon: close, open, search, download, copy, rotate, undo, delete. Its name is in `aria-label` and in `title`. Words stay on the main step of a tool, on tool names, on anything that deletes data for good, on form labels, on errors and on what is said about privacy.
 
 ## Components
 

@@ -2,14 +2,14 @@ import type { MouseEvent } from 'react';
 import { useT } from '../../i18n';
 import { CATEGORY_METAS, getToolsByCategory } from '../../tools/registry';
 import { Grass } from '../../paint/Grass';
-import { buildRoutePath, withBasePath } from '../../utils/router';
+import { withBasePath } from '../../utils/router';
 
 export function SiteFooter({ onNavigate }: { onNavigate: (canonicalPath: string) => void }) {
-  const { t, toolMeta, locale } = useT();
+  const { t, toolMeta } = useT();
   const link = (path: string, label: string) => (
     <a
       key={path}
-      href={withBasePath(buildRoutePath(path, locale))}
+      href={withBasePath(path)}
       onClick={(event: MouseEvent) => {
         if (event.metaKey || event.ctrlKey || event.shiftKey) return;
         event.preventDefault();
