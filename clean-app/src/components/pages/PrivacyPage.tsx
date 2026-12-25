@@ -1,21 +1,19 @@
 import { Lock, Settings } from 'lucide-react';
 import { Scene } from '../layout/Scene';
-import { translate, useT } from '../../i18n';
+import { useT } from '../../i18n';
+
+const STORED = [
+  'tb_theme, tb_locale, and tb_sidebar_collapsed in localStorage, which older versions used for UI preferences.',
+  'tb_favorites and tb_recents (up to 50 recent slugs) in localStorage for quick navigation.',
+  'leelkit-local-db in IndexedDB, which older versions used for LaTeX projects. Clear all local data in Settings deletes it.'
+];
 
 export interface PrivacyPageProps {
   onNavigate: (canonicalPath: string) => void;
 }
 
 export function PrivacyPage({ onNavigate }: PrivacyPageProps) {
-  const { t, locale } = useT();
-  const rawItems = translate(locale, 'pages.privacy.storageItems');
-  const storageItems = Array.isArray(rawItems)
-    ? (rawItems as string[])
-    : [
-        'tb_theme, tb_locale, and tb_sidebar_collapsed in localStorage for UI preferences.',
-        'tb_favorites and tb_recents (up to 50 recent slugs) in localStorage for quick navigation.',
-        'leelkit-local-db in IndexedDB, which older versions used for LaTeX projects. Clear all local data in Settings deletes it.'
-      ];
+  const { t } = useT();
 
   return (
     <>
@@ -34,7 +32,7 @@ export function PrivacyPage({ onNavigate }: PrivacyPageProps) {
         <section className="jk-section space-y-3">
           <h2 className="jk-heading">{t('pages.privacy.storageTitle')}</h2>
           <ul className="list-disc ps-5 space-y-2 text-sm text-[var(--ink-muted)]">
-            {storageItems.map((item) => (
+            {STORED.map((item) => (
               <li key={item}>{item}</li>
             ))}
           </ul>

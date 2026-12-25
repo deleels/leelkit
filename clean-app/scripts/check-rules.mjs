@@ -21,6 +21,7 @@ const NETWORK_FILES = ['src/engines/pdf-compress/browser-codecs.ts'];
 const NETWORK_NAMES = new Set(['fetch', 'XMLHttpRequest', 'WebSocket', 'EventSource', 'WebTransport', 'RTCPeerConnection']);
 const BANNED_WORDS = /\b(additionally|crucial|delve|enhance[sd]?|foster|landscape of|pivotal|showcase|testament|underscore[sd]?|vibrant|leverage|utilize)\b/i;
 const BANNED_MARKS = /[\u2013\u2014\u2018\u2019\u201c\u201d]/;
+const IS_TEXT = /\s|[a-z]{3}/i;
 
 const approved = JSON.parse(fs.readFileSync(path.join(rootDir, 'specs', 'approved-comments.json'), 'utf8'));
 const problems = [];
@@ -79,8 +80,8 @@ function checkCode(file, ast) {
   walk(ast.program, (node) => {
     const line = node.loc?.start.line;
     if (node.type === 'JSXText') checkText(file, line, node.value);
-    if (node.type === 'StringLiteral' && /\s/.test(node.value)) checkText(file, line, node.value);
-    if (node.type === 'TemplateElement' && /\s/.test(node.value.cooked ?? '')) checkText(file, line, node.value.cooked);
+    if (node.type === 'StringLiteral' && IS_TEXT.test(node.value)) checkText(file, line, node.value);
+    if (node.type === 'TemplateElement' && IS_TEXT.test(node.value.cooked ?? '')) checkText(file, line, node.value.cooked);
     const called = (node.type === 'CallExpression' || node.type === 'NewExpression') ? node.callee : null;
     const name = called?.type === 'Identifier' ? called.name : called?.type === 'MemberExpression' ? called.property.name : null;
     if ((NETWORK_NAMES.has(name) || name === 'sendBeacon') && !NETWORK_FILES.includes(file)) {
@@ -92,30 +93,6 @@ function checkCode(file, ast) {
   });
 }
 
-const SHOWN = new Set(['aria-label', 'title', 'placeholder', 'alt', 'label', 'summary', 'description', 'hint', 'downloadLabel']);
-
-function shownLiterals(node) {
-  if (!node) return [];
-  if (node.type === 'StringLiteral') return [node];
-  if (node.type === 'JSXExpressionContainer') return shownLiterals(node.expression);
-  if (node.type === 'LogicalExpression') return [...shownLiterals(node.left), ...shownLiterals(node.right)];
-  if (node.type === 'ConditionalExpression') return [...shownLiterals(node.consequent), ...shownLiterals(node.alternate)];
-  return [];
-}
-
-function checkTranslated(file, ast) {
-  const flag = (literal) => {
-    if (/[a-z]{3}/i.test(literal.value)) report(file, literal.loc.start.line, `"${literal.value}" is shown in English on the Indonesian page. Write tx('${literal.value}') and add the translation to src/i18n/ui/id.json.`);
-  };
-  walk(ast.program, (node) => {
-    if (node.type === 'JSXAttribute' && SHOWN.has(node.name.name)) shownLiterals(node.value).forEach(flag);
-    if (node.type === 'JSXElement' || node.type === 'JSXFragment') {
-      for (const child of node.children) if (child.type === 'JSXExpressionContainer') shownLiterals(child).forEach(flag);
-    }
-    if (node.type === 'ObjectProperty' && ['label', 'value'].includes(node.key.name) && node.value.type !== 'StringLiteral') shownLiterals(node.value).forEach(flag);
-  });
-}
-
 const waiting = (file) => NOT_YET_CHECKED.some((start) => file.startsWith(start));
 const rootFiles = fs.readdirSync(rootDir).filter((name) => /\.(ts|mjs|js)$/.test(name));
 const sources = [...FOLDERS.flatMap(list), ...rootFiles].filter((file) => /\.(ts|tsx|js|mjs)$/.test(file));
@@ -124,14 +101,16 @@ for (const file of sources.filter((name) => !waiting(name))) {
   const ast = parseSource(source);
   checkComments(file, ast, source);
   checkImports(file, ast);
-  if (/^src\/(tools|components)\/.*\.tsx$/.test(file)) checkTranslated(file, ast);
   if (file.startsWith('src/') || file.startsWith('ext/') || file === 'scripts/prerender-shells.mjs') checkCode(file, ast);
 }
 for (const file of Object.keys(approved)) if (!sources.includes(file)) report('specs/approved-comments.json', 1, `${file} no longer exists. Delete its entry.`);
 
 const texts = [...list('src/i18n').filter((file) => file.endsWith('.json')), 'ext/manifest.json', 'public/manifest.webmanifest', 'index.html'];
 for (const file of texts) {
-  fs.readFileSync(path.join(rootDir, file), 'utf8').split('\n').forEach((text, index) => checkText(file, index + 1, text.replace(/\\u([0-9a-f]{4})/gi, (_, code) => String.fromCharCode(parseInt(code, 16)))));
+  fs.readFileSync(path.join(rootDir, file), 'utf8').split('\n').forEach((text, index) => {
+    checkText(file, index + 1, text.replace(/\\u([0-9a-f]{4})/gi, (_, code) => String.fromCharCode(parseInt(code, 16))));
+    if (/:\s*"\s*"/.test(text)) report(file, index + 1, 'The text is empty. Write it or delete the line.');
+  });
 }
 
 for (const file of ['index.html', 'ext/manifest.json']) {

@@ -49,7 +49,7 @@ beforeAll(async () => {
 });
 
 describe('catalog and i18n registration', () => {
-  it('registers all 7 exact pdf slugs with locale metadata', () => {
+  it('registers all 7 exact pdf slugs with a name and a description', () => {
     expect(TOOLS).toHaveLength(7);
     const slugs = TOOLS.map((t) => t.slug).sort();
     expect(slugs).toEqual([...EXPECTED_SLUGS].sort());

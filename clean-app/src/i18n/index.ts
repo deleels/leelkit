@@ -1,65 +1,12 @@
-import { useCallback } from 'react';
 import enDict from './locales/en.json';
-import type { LocaleCode } from '../types/tool';
-import { setSavedLocale, usePreferences } from '../state/preferences';
-import { getLocale } from './locale';
-import { loadUiText } from './ui';
 
-export { getLocale };
+type Meta = { name: string; shortDesc: string };
 
-export interface LocaleInfo {
-  code: LocaleCode;
-  nativeName: string;
-  englishName: string;
+const modeTexts: Record<string, Meta> = {};
+for (const mod of Object.values(import.meta.glob<{ default: Record<string, Meta> }>('./tools/*.json', { eager: true }))) {
+  Object.assign(modeTexts, mod.default);
 }
-
-export const SUPPORTED_LOCALES: readonly LocaleInfo[] = [
-  { code: 'en', nativeName: 'English', englishName: 'English' },
-  { code: 'id', nativeName: 'Bahasa Indonesia', englishName: 'Indonesian' }
-] as const;
-
-export type LocaleDict = typeof enDict & {
-  tools: Record<string, { name: string; shortDesc?: string }>;
-};
-
-const loadedLocales = new Map<LocaleCode, Partial<LocaleDict>>([['en', enDict as LocaleDict]]);
-
-const discoveredToolLocaleModules = import.meta.glob<{
-  default: Record<string, { name: string; shortDesc: string }>;
-}>('./tools/*.json', { eager: true });
-
-const mergedEnglishTools: Record<string, { name: string; shortDesc?: string }> = {
-  ...(enDict as LocaleDict).tools
-};
-
-for (const mod of Object.values(discoveredToolLocaleModules)) {
-  if (mod?.default && typeof mod.default === 'object') {
-    Object.assign(mergedEnglishTools, mod.default);
-  }
-}
-
-const localeImporters = import.meta.glob('./locales/*.json', { eager: false }) as Record<
-  string,
-  () => Promise<{ default: Partial<LocaleDict> }>
->;
-
-export async function loadLocaleBundle(locale: LocaleCode): Promise<void> {
-  if (loadedLocales.has(locale)) return;
-  const importer = localeImporters[`./locales/${locale}.json`];
-  if (!importer) return;
-  try {
-    const [mod] = await Promise.all([importer(), loadUiText(locale)]);
-    if (mod?.default) {
-      loadedLocales.set(locale, mod.default);
-    }
-  } catch {
-  }
-}
-
-export async function setLocale(locale: LocaleCode): Promise<void> {
-  await loadLocaleBundle(locale);
-  setSavedLocale(locale);
-}
+const groupTexts: Record<string, Meta> = enDict.toolGroups;
 
 export function titleCaseSlug(slug: string): string {
   return slug
@@ -85,79 +32,30 @@ function getNested(obj: unknown, keyPath: string): unknown {
   return curr;
 }
 
-export function translate(
-  locale: LocaleCode,
-  key: string,
-  vars?: Record<string, string | number>
-): string {
-  const activeDict = loadedLocales.get(locale);
-  const raw =
-    getNested(activeDict, key) ?? getNested(enDict, key) ?? key;
-
+export function translate(key: string, vars?: Record<string, string | number>): string {
+  const raw = getNested(enDict, key);
   if (typeof raw !== 'string') return key;
   if (!vars) return raw;
-
   return raw.replace(/\{(\w+)\}/g, (_, k: string) =>
     vars[k] !== undefined ? String(vars[k]) : `{${k}}`
   );
 }
 
-export function getModeMeta(
-  slug: string,
-  locale: LocaleCode = getLocale()
-): { name: string; shortDesc: string } {
-  const activeDict = loadedLocales.get(locale) as LocaleDict | undefined;
-  const localizedEntry = locale === 'en' ? undefined : activeDict?.tools?.[slug];
-  const fallbackEntry = mergedEnglishTools[slug];
-  const name = localizedEntry?.name || fallbackEntry?.name || titleCaseSlug(slug);
-  const shortDesc =
-    localizedEntry?.shortDesc ||
-    fallbackEntry?.shortDesc ||
-    `Run ${name} locally in your browser with zero uploads.`;
-  return { name, shortDesc };
+export function getModeMeta(slug: string): Meta {
+  const name = modeTexts[slug]?.name || titleCaseSlug(slug);
+  return { name, shortDesc: modeTexts[slug]?.shortDesc || `Run ${name} locally in your browser with zero uploads.` };
 }
 
-type GroupMeta = { name: string; shortDesc: string };
-
-export function getToolMeta(
-  slug: string,
-  locale: LocaleCode = getLocale()
-): { name: string; shortDesc: string } {
-  const activeDict = loadedLocales.get(locale) as
-    | (LocaleDict & { toolGroups?: Record<string, GroupMeta> })
-    | undefined;
-  const enGroups = (enDict as { toolGroups?: Record<string, GroupMeta> }).toolGroups;
-  const group = activeDict?.toolGroups?.[slug] ?? enGroups?.[slug];
-  return group ? { name: group.name, shortDesc: group.shortDesc } : getModeMeta(slug, locale);
+export function getToolMeta(slug: string): Meta {
+  return groupTexts[slug] ?? getModeMeta(slug);
 }
 
-export function getSectionName(tool: string, section: string, locale: LocaleCode = getLocale()): string {
-  return translate(locale, `toolSections.${tool}.${section}`);
+export function getSectionName(tool: string, section: string): string {
+  return translate(`toolSections.${tool}.${section}`);
 }
+
+const texts = { t: translate, toolMeta: getToolMeta, modeMeta: getModeMeta };
 
 export function useT() {
-  const { locale } = usePreferences();
-
-  const t = useCallback(
-    (key: string, vars?: Record<string, string | number>) => translate(locale, key, vars),
-    [locale]
-  );
-
-  const toolMeta = useCallback(
-    (slug: string) => getToolMeta(slug, locale),
-    [locale]
-  );
-
-  const modeMeta = useCallback(
-    (slug: string) => getModeMeta(slug, locale),
-    [locale]
-  );
-
-  return {
-    t,
-    locale,
-    toolMeta,
-    modeMeta,
-    setLocale
-  };
+  return texts;
 }

@@ -180,18 +180,18 @@ export interface ToolSearchHit {
   mode: string;
 }
 
-const SEARCH_STOPWORDS = new Set(['to', 'and', 'the', 'a', 'of', 'for', 'ke', 'dan', 'untuk', 'dari']);
+const SEARCH_STOPWORDS = new Set(['to', 'and', 'the', 'a', 'of', 'for']);
 
-function scoreDefinition(def: ToolDefinition, names: string[], q: string, extQuery: string): number {
-  const namesLower = names.map((n) => n.toLowerCase());
+function scoreDefinition(def: ToolDefinition, name: string, q: string, extQuery: string): number {
+  const nameLower = name.toLowerCase();
   const slugLower = def.slug.toLowerCase();
   const keywordsLower = def.keywords.map((k) => k.toLowerCase());
   const extsLower = (def.accepts?.extensions ?? []).map((e) => e.replace(/^\./, '').toLowerCase());
 
   let score = 0;
-  if (slugLower === q || namesLower.includes(q)) score += 100;
-  else if (slugLower.startsWith(q) || namesLower.some((n) => n.startsWith(q))) score += 60;
-  else if (slugLower.includes(q) || namesLower.some((n) => n.includes(q))) score += 35;
+  if (slugLower === q || nameLower === q) score += 100;
+  else if (slugLower.startsWith(q) || nameLower.startsWith(q)) score += 60;
+  else if (slugLower.includes(q) || nameLower.includes(q)) score += 35;
 
   if (def.category.includes(q)) score += 20;
   if (keywordsLower.some((k) => k === q)) score += 45;
@@ -202,7 +202,7 @@ function scoreDefinition(def: ToolDefinition, names: string[], q: string, extQue
   const words = q.split(/\s+/).filter((w) => w && !SEARCH_STOPWORDS.has(w));
   if (words.length > 1) {
     const splitWords = (f: string) => f.split(/[\s-]+/);
-    const nameFields = [...namesLower, slugLower.replace(/-/g, ' ')];
+    const nameFields = [nameLower, slugLower.replace(/-/g, ' ')];
     const otherFields = [...keywordsLower, def.category];
     let wordScore = 0;
     for (const word of words) {
@@ -231,14 +231,13 @@ export function searchToolHits(query: string, limit = 40): ToolSearchHit[] {
   const scored: Array<ToolSearchHit & { score: number }> = [];
 
   for (const tool of all) {
-    const toolNames = [getToolMeta(tool.slug).name, getToolMeta(tool.slug, 'en').name];
-    let best = scoreDefinition(tool, toolNames, q, extQuery);
+    let best = scoreDefinition(tool, getToolMeta(tool.slug).name, q, extQuery);
     let bestMode = tool.slug;
     for (const modeSlug of tool.modes ?? []) {
       if (modeSlug === tool.slug) continue;
       const def = modeMap.get(modeSlug);
       if (!def) continue;
-      const score = scoreDefinition(def, [getModeMeta(modeSlug).name, getModeMeta(modeSlug, 'en').name], q, extQuery);
+      const score = scoreDefinition(def, getModeMeta(modeSlug).name, q, extQuery);
       if (score > best) {
         best = score;
         bestMode = modeSlug;

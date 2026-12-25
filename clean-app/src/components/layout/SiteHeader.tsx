@@ -1,21 +1,20 @@
 import { useEffect, useState, type MouseEvent } from 'react';
-import { FolderOpen, Globe, Menu, Search, X } from 'lucide-react';
-import type { LocaleCode, ParsedRoute } from '../../types/tool';
-import { SUPPORTED_LOCALES, useT } from '../../i18n';
+import { FolderOpen, Menu, Search, X } from 'lucide-react';
+import type { ParsedRoute } from '../../types/tool';
+import { useT } from '../../i18n';
 import { CATEGORY_METAS, getToolBySlug, getToolsByCategory } from '../../tools/registry';
 import logo from '../../assets/art/logo.png';
-import { buildRoutePath, withBasePath } from '../../utils/router';
+import { withBasePath } from '../../utils/router';
 
 export interface SiteHeaderProps {
   route: ParsedRoute;
   onNavigate: (canonicalPath: string) => void;
-  onChangeLocale: (locale: LocaleCode) => void;
   onOpenSearch: () => void;
   onOpenFile: () => void;
 }
 
-export function SiteHeader({ route, onNavigate, onChangeLocale, onOpenSearch, onOpenFile }: SiteHeaderProps) {
-  const { t, toolMeta, locale } = useT();
+export function SiteHeader({ route, onNavigate, onOpenSearch, onOpenFile }: SiteHeaderProps) {
+  const { t, toolMeta } = useT();
   const [menuOpen, setMenuOpen] = useState(false);
   const category =
     route.kind === 'category' ? route.category : route.kind === 'tool' ? getToolBySlug(route.slug)?.category : undefined;
@@ -29,7 +28,7 @@ export function SiteHeader({ route, onNavigate, onChangeLocale, onOpenSearch, on
   }, [menuOpen]);
 
   const link = (path: string) => ({
-    href: withBasePath(buildRoutePath(path, locale)),
+    href: withBasePath(path),
     onClick: (event: MouseEvent) => {
       if (event.metaKey || event.ctrlKey || event.shiftKey) return;
       event.preventDefault();
@@ -56,19 +55,6 @@ export function SiteHeader({ route, onNavigate, onChangeLocale, onOpenSearch, on
         </nav>
 
         <div className="jk-header-end">
-          <span className="jk-icon-btn jk-lang">
-            <Globe aria-hidden="true" />
-            <select
-              aria-label={t('topBar.languageLabel')}
-              title={t('topBar.languageLabel')}
-              value={locale}
-              onChange={(e) => onChangeLocale(e.target.value as LocaleCode)}
-            >
-              {SUPPORTED_LOCALES.map((loc) => (
-                <option key={loc.code} value={loc.code}>{loc.nativeName}</option>
-              ))}
-            </select>
-          </span>
           <button type="button" onClick={onOpenSearch} aria-label={t('nav.searchPlaceholder')} title={`${t('nav.searchPlaceholder')} (Ctrl K)`} className="jk-icon-btn">
             <Search aria-hidden="true" />
           </button>

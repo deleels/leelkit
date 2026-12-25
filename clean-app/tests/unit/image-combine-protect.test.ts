@@ -66,7 +66,7 @@ function buildMinimalJpegWithApp1(): Uint8Array {
 }
 
 describe('catalog and i18n registration', () => {
-  it('registers all 8 exact images slugs with locale metadata', () => {
+  it('registers all 8 exact images slugs with a name and a description', () => {
     expect(TOOLS).toHaveLength(8);
     const slugs = TOOLS.map((t) => t.slug).sort();
     expect(slugs).toEqual([...EXPECTED_SLUGS].sort());

@@ -8,16 +8,11 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, '../..');
 
 describe('Page list, extension manifest and assets', () => {
-  it('lists 78 pages, 71 of them tools, and one extra language', () => {
+  it('lists 78 pages, 71 of them tools', () => {
     const routes: string[] = JSON.parse(
       fs.readFileSync(path.join(rootDir, 'specs', 'routes.json'), 'utf8')
     );
-    const locales: string[] = JSON.parse(
-      fs.readFileSync(path.join(rootDir, 'specs', 'locales.json'), 'utf8')
-    );
-
     expect(routes).toHaveLength(78);
-    expect(locales).toEqual(['id']);
 
     const routeToolSlugs = routes
       .filter((r) => r.startsWith('/tools/'))

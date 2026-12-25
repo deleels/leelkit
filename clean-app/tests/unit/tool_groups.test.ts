@@ -50,7 +50,7 @@ describe('tool groups', () => {
     for (const group of TOOL_GROUPS) {
       const sections = Object.keys(group.sections);
       if (sections.length < 2) continue;
-      for (const id of sections) expect(getSectionName(group.slug, id, 'en')).not.toContain('toolSections');
+      for (const id of sections) expect(getSectionName(group.slug, id)).not.toContain('toolSections');
     }
   });
 
@@ -75,7 +75,7 @@ describe('tool groups', () => {
   });
 
   it('names the group and keeps mode names for tabs', () => {
-    expect(getToolMeta('image-transform', 'en').name).toBe('Edit Image');
-    expect(getModeMeta('image-transform', 'en').name).not.toBe('Edit Image');
+    expect(getToolMeta('image-transform').name).toBe('Edit Image');
+    expect(getModeMeta('image-transform').name).not.toBe('Edit Image');
   });
 });

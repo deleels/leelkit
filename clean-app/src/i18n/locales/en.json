@@ -15,7 +15,6 @@
     "home": "Home"
   },
   "topBar": {
-    "languageLabel": "Select language",
     "openMenu": "Open navigation menu",
     "openFile": "Open file"
   },
@@ -63,16 +62,10 @@
       "promiseTitle": "Your files never leave this device",
       "promiseBody": "LeelKit processes images and PDFs inside your browser tab with Web APIs and WebAssembly.",
       "storageTitle": "What is stored locally on your device",
-      "storageItems": [
-        "tb_theme, tb_locale, and tb_sidebar_collapsed in localStorage for UI preferences.",
-        "tb_favorites and tb_recents (up to 50 recent slugs) in localStorage for quick navigation.",
-        "leelkit-local-db in IndexedDB, which older versions used for LaTeX projects. Clear all local data in Settings deletes it."
-      ],
       "manageBtn": "Manage or clear local data in Settings"
     },
     "settings": {
       "title": "Settings",
-      "languageTitle": "Language",
       "dataTitle": "Local browser data",
       "dataDesc": "Wipes all tb_* localStorage keys and deletes the leelkit-local-db IndexedDB database.",
       "clearDataBtn": "Clear all local data",
@@ -117,7 +110,6 @@
       "noTools": "No tool in LeelKit opens this file type. Try a PDF or an image."
     }
   },
-  "tools": {},
   "toolGroups": {
     "image-convert": {
       "name": "Convert and Compress Images",

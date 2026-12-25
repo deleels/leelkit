@@ -14,7 +14,7 @@ const BASE = (() => {
 })();
 const withBase = (p) => `${BASE}${p.replace(/^\/+/, '')}`;
 
-// Public URL of the site, base path included, for canonical, hreflang and og:image URLs.
+// Public URL of the site, base path included, for canonical and og:image URLs.
 // For example SITE_ORIGIN=https://you.github.io/leelkit. CI passes the GitHub Pages URL.
 const SITE_ORIGIN = (process.env.SITE_ORIGIN || `http://localhost:4173${BASE}`).replace(/\/+$/, '');
 
@@ -25,8 +25,6 @@ if (!fs.existsSync(path.join(distDir, 'index.html'))) {
 
 const template = fs.readFileSync(path.join(distDir, 'index.html'), 'utf8');
 const routes = JSON.parse(fs.readFileSync(path.join(rootDir, 'specs', 'routes.json'), 'utf8'));
-const extraLocales = JSON.parse(fs.readFileSync(path.join(rootDir, 'specs', 'locales.json'), 'utf8'));
-const allLocales = ['en', ...extraLocales];
 
 function loadEnglishToolMeta() {
   const toolsDir = path.join(rootDir, 'src', 'i18n', 'tools');
@@ -40,27 +38,8 @@ function loadEnglishToolMeta() {
   return merged;
 }
 
-function loadLocaleDict(locale) {
-  const p = path.join(rootDir, 'src', 'i18n', 'locales', `${locale}.json`);
-  if (!fs.existsSync(p)) return null;
-  try {
-    const dict = JSON.parse(fs.readFileSync(p, 'utf8'));
-    if (locale === 'en') {
-      return {
-        ...dict,
-        tools: {
-          ...loadEnglishToolMeta(),
-          ...dict.tools
-        }
-      };
-    }
-    return dict;
-  } catch {
-    return null;
-  }
-}
-
-const dicts = Object.fromEntries(allLocales.map((loc) => [loc, loadLocaleDict(loc)]));
+const texts = JSON.parse(fs.readFileSync(path.join(rootDir, 'src', 'i18n', 'locales', 'en.json'), 'utf8'));
+const toolTexts = loadEnglishToolMeta();
 
 function titleCaseSlug(slug) {
   return slug
@@ -77,19 +56,16 @@ function escapeHtml(str) {
     .replace(/"/g, '&quot;');
 }
 
-function getMetaForRoute(route, locale) {
-  const dict = dicts[locale] || dicts.en;
+function getMetaForRoute(route) {
   if (route === '/') {
     return {
-      title: dict?.meta?.homeTitle || 'LeelKit, private PDF and image tools',
-      description:
-        dict?.meta?.homeDescription ||
-        'Compress, merge, edit and protect PDFs and images in your browser. Files are never uploaded.'
+      title: texts.meta.homeTitle,
+      description: texts.meta.homeDescription
     };
   }
   if (route.startsWith('/tools/')) {
     const slug = route.slice('/tools/'.length, -1);
-    const toolEntry = dict?.tools?.[slug] || dicts.en?.tools?.[slug];
+    const toolEntry = toolTexts[slug];
     const name = toolEntry?.name || titleCaseSlug(slug);
     return {
       title: `${name} | LeelKit`,
@@ -101,10 +77,8 @@ function getMetaForRoute(route, locale) {
   const page = route.replace(/^\/|\/$/g, '');
   const pageKey = ['recent', 'favorites'].includes(page) ? 'saved' : page;
   const label =
-    dict?.categories?.[pageKey]?.name ||
-    dict?.nav?.[pageKey] ||
-    dicts.en?.categories?.[pageKey]?.name ||
-    dicts.en?.nav?.[pageKey] ||
+    texts.categories[pageKey]?.name ||
+    texts.nav[pageKey] ||
     titleCaseSlug(pageKey);
   return {
     title: `${label} | LeelKit`,
@@ -112,26 +86,13 @@ function getMetaForRoute(route, locale) {
   };
 }
 
-function buildHreflangs(route) {
-  const links = [`<link rel="alternate" hreflang="x-default" href="${SITE_ORIGIN}${route}" />`];
-  for (const loc of allLocales) {
-    const localizedRoute = loc === 'en' ? route : `/${loc}${route}`;
-    links.push(`<link rel="alternate" hreflang="${loc}" href="${SITE_ORIGIN}${localizedRoute}" />`);
-  }
-  return links.join('\n    ');
-}
-
 const withoutLoader = (html) => html.replace(/\s*<!-- loader:[\s\S]*?<!-- \/loader -->/, '');
 
-function renderShellHtml(route, locale) {
-  const dir = 'ltr';
-  const localizedPath = locale === 'en' ? route : `/${locale}${route}`;
-  const canonicalUrl = `${SITE_ORIGIN}${localizedPath}`;
-  const { title, description } = getMetaForRoute(route, locale);
-  const hreflangs = buildHreflangs(route);
+function renderShellHtml(route) {
+  const canonicalUrl = `${SITE_ORIGIN}${route}`;
+  const { title, description } = getMetaForRoute(route);
 
   let html = route === '/' ? template : withoutLoader(template);
-  html = html.replace(/<html[^>]*>/i, `<html lang="${locale}" dir="${dir}">`);
   html = html.replace(/<title>[\s\S]*?<\/title>/i, `<title>${escapeHtml(title)}</title>`);
 
   const seoBlock = [
@@ -141,8 +102,7 @@ function renderShellHtml(route, locale) {
     `<meta property="og:title" content="${escapeHtml(title)}" />`,
     `<meta property="og:description" content="${escapeHtml(description)}" />`,
     `<meta property="og:url" content="${escapeHtml(canonicalUrl)}" />`,
-    `<meta property="og:image" content="${SITE_ORIGIN}/og.png" />`,
-    hreflangs
+    `<meta property="og:image" content="${SITE_ORIGIN}/og.png" />`
   ].join('\n    ');
 
   html = html.replace(/<meta\s+name="description"[^>]*>/gi, '');
@@ -151,16 +111,10 @@ function renderShellHtml(route, locale) {
   return html;
 }
 
-let shellCount = 0;
-for (const locale of allLocales) {
-  for (const route of routes) {
-    const localizedRoute = locale === 'en' ? route : `/${locale}${route}`;
-    const relDir = localizedRoute.replace(/^\/|\/$/g, '');
-    const outFile = relDir ? path.join(distDir, relDir, 'index.html') : path.join(distDir, 'index.html');
-    fs.mkdirSync(path.dirname(outFile), { recursive: true });
-    fs.writeFileSync(outFile, renderShellHtml(route, locale), 'utf8');
-    shellCount++;
-  }
+for (const route of routes) {
+  const outFile = path.join(distDir, route, 'index.html');
+  fs.mkdirSync(path.dirname(outFile), { recursive: true });
+  fs.writeFileSync(outFile, renderShellHtml(route), 'utf8');
 }
 
 fs.writeFileSync(path.join(distDir, '404.html'), withoutLoader(fs.readFileSync(path.join(distDir, 'index.html'), 'utf8')), 'utf8');
@@ -342,7 +296,7 @@ const bytes = (list) =>
     .filter((u) => u.startsWith('/assets/') || u.startsWith('/pdfjs/'))
     .reduce((sum, u) => sum + fs.statSync(path.join(distDir, u)).size, 0);
 console.log(
-  `[prerender] Emitted ${shellCount} HTML shells, 404.html, .nojekyll, and sw.js ` +
+  `[prerender] Emitted ${routes.length} HTML shells, 404.html, .nojekyll, and sw.js ` +
     `(core ${coreUrls.length} files, ${(bytes(coreUrls) / 1048576).toFixed(2)} MB; ` +
     `full ${fullUrls.length} files, ${(bytes(fullUrls) / 1048576).toFixed(2)} MB; cache leelkit-${buildId}; base ${BASE}).`
 );

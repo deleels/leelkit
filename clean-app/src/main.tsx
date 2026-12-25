@@ -4,10 +4,10 @@ import './styles/tokens.css';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App';
-import { bootPreferences } from './state/preferences';
+import { applyThemeToDom } from './state/preferences';
 import { isExtensionRuntime, resolveAssetUrl } from './utils/assets';
 
-bootPreferences();
+applyThemeToDom();
 
 if (
   import.meta.env.PROD &&

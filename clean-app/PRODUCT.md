@@ -26,7 +26,7 @@ Files never leave the device. The app has no accounts, ads or analytics, works o
 
 ## Capabilities and Constraints
 
-- The interface is in English and Indonesian. Layouts must fit Indonesian strings, which run longer than English.
+- The interface is in English.
 - Heavy work runs in WebAssembly and workers: pdf.js, the compression kernel and Canvas.
 - The extension CSP allows only self-hosted scripts and fonts. No remote fonts or CDNs.
 - Binding constraint from the overhaul brief: the UI must work at Chrome extension popup size.
@@ -40,7 +40,7 @@ Files never leave the device. The app has no accounts, ads or analytics, works o
 
 ## Evidence on Hand
 
-- Real tool catalog and copy: `src/tools/`, `src/tools/groups.ts`, locale files `en.json` and `id.json`.
+- Real tool catalog and copy: `src/tools/`, `src/tools/groups.ts`, `src/i18n`.
 - No testimonials, user counts, press or benchmarks exist. Do not invent them.
 
 ## Product Principles
@@ -48,5 +48,4 @@ Files never leave the device. The app has no accounts, ads or analytics, works o
 1. The task comes first. A user who arrives with a file reaches the right tool and the drop zone in as few steps as possible.
 2. Privacy is shown by the mechanism, not claimed with badges: no upload step, no account prompt, local processing.
 3. One tool, many modes. Grouped modes share one input and one page instead of splitting into near-duplicate tools.
-4. Both languages are first-class. No layout assumes English string length.
-5. It works where users are: offline, on shared machines, and in the narrow extension viewport.
+4. It works where users are: offline, on shared machines, and in the narrow extension viewport.

@@ -46,8 +46,7 @@ const [web, ext] = await Promise.all([
   run('check:types'),
   run('check:rules'),
   run('check:lint'),
-  run('check:catalog'),
-  run('check:i18n')
+  run('check:catalog')
 ]);
 await run('test:unit');
 if (web && ext) await run('test:e2e');
