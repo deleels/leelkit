@@ -333,9 +333,13 @@ export async function takePictures({ renderer, studio, materials, layers, land, 
   function bushShape(q, box, d) {
     const [w, h] = SURVEY;
     const [deep, cover] = [new Float32Array(BUSH * BUSH), new Uint8Array(BUSH * BUSH)];
+    /** The number of the measured point at column i and row j of a net of n by n over the bush */
+    const pointAt = (i, j, n) => {
+      const [a, v] = [box.l + ((box.r - box.l) * i) / (n - 1), box.t - ((box.t - box.b) * j) / (n - 1)];
+      return Math.round(((q.f.t - v) / (q.f.t - q.f.b)) * (h - 1)) * w + Math.round(((a - q.f.l) / (q.f.r - q.f.l)) * (w - 1));
+    };
     for (let j = 0; j < BUSH; j++) for (let i = 0; i < BUSH; i++) {
-      const [a, v] = [box.l + ((box.r - box.l) * i) / (BUSH - 1), box.t - ((box.t - box.b) * j) / (BUSH - 1)];
-      const at = Math.round(((q.f.t - v) / (q.f.t - q.f.b)) * (h - 1)) * w + Math.round(((a - q.f.l) / (q.f.r - q.f.l)) * (w - 1));
+      const at = pointAt(i, j, BUSH);
       if (q.cover[at]) [deep[j * BUSH + i], cover[j * BUSH + i]] = [q.deep[at], 1];
     }
     const soft = smoothed(deep, cover, BUSH, d);
@@ -354,6 +358,7 @@ export async function takePictures({ renderer, studio, materials, layers, land, 
     const middle = [...sewn].sort((a, b) => a - b)[BUSH >> 1];
     return {
       shown: (box.t - middle) * d,
+      cover: Uint8Array.from({ length: NET * NET }, (_, k) => q.cover[pointAt(k % NET, Math.floor(k / NET), NET)]), // where it can be pressed
       loose: (a, v) => {
         const low = sewn[Math.max(0, Math.min(BUSH - 1, Math.round(((a - box.l) / wide) * (BUSH - 1))))];
         return Math.max(0, Math.min(1, (v - low) / (box.t - low)));
@@ -380,7 +385,7 @@ export async function takePictures({ renderer, studio, materials, layers, land, 
       // A wide bush rolls less, so its ends are not torn off the ground.
       rolls: shape && [Math.min(0.9, (0.6 * shape.shown) / wide), 1 / shape.shown]
     });
-    found.push({ ...box, d, near, one, name });
+    found.push({ ...box, d, near, one, name, ...(shape && { cover: shape.cover }) });
   }
 
   function clump(layer, i) {

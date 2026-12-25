@@ -188,6 +188,22 @@ for (const size of [{ width: 1600, height: 1000 }, { width: 412, height: 860 }])
       return pad.getImageData(Math.round(x - box.left) - 5, Math.round(y - box.top) - 5, 11, 11).data;
     };
     const apart = (a: Uint8ClampedArray, b: Uint8ClampedArray) => a.reduce((n, v, i) => n + Math.abs(v - b[i]), 0) / a.length;
+    /** How far a line of the picture has gone to the side, in pixels: where it fits its old self best. Its light may change. */
+    const slid = (was: Uint8ClampedArray, now: Uint8ClampedArray, wide: number, reach: number) => {
+      const off = (by: number) => {
+        let sum = 0;
+        for (let row = 0; row < was.length / 4 / wide; row++) for (let c = 0; c < 3; c++) {
+          const at = (data: Uint8ClampedArray, x: number) => data[(row * wide + x) * 4 + c];
+          const gaps = Array.from({ length: wide - reach * 2 }, (_, x) => at(now, x + reach + by) - at(was, x + reach));
+          const mean = gaps.reduce((n, v) => n + v, 0) / gaps.length;
+          sum += gaps.reduce((n, v) => n + Math.abs(v - mean), 0) / gaps.length;
+        }
+        return sum;
+      };
+      let best = 0;
+      for (let by = -reach; by <= reach; by++) if (off(by) < off(best) * (best ? 1 : 0.85)) best = by;
+      return Math.abs(best);
+    };
     return list.map(([name, [x, y]]) => {
       const one = valley.jelly.things.get(name);
       const still = around(x, y);
@@ -198,16 +214,16 @@ for (const size of [{ width: 1600, height: 1000 }, { width: 412, height: 860 }])
       let low = y;
       while (valley.at(x, low + 1) === name) low++;
       const rooted = /^(foothills|ground)$/.test(valley.at(x, low + 1)); // and not hidden by a nearer bush or tree
-      const line = () => pad.getImageData(Math.round(x - box.left) - 14, Math.round(low - box.top) - 2, 29, 2).data;
+      const line = () => pad.getImageData(Math.round(x - box.left) - 26, Math.round(low - box.top) - 2, 53, 2).data;
       const pulled = line();
       one.x.x = one.x.v = 0;
       shoot();
-      return { name, calm, moved, rooted, foot: apart(line(), pulled) };
+      return { name, calm, moved, rooted, foot: slid(line(), pulled, 53, 12) };
     });
   }, bushes);
   expect(seen.filter(({ calm, moved }) => moved < calm + 0.5)).toEqual([]);
   expect(seen.filter(({ rooted }) => rooted).length).toBeGreaterThan(size.width > 1000 ? 8 : 3);
-  expect(seen.filter(({ rooted, foot, moved }) => rooted && foot > Math.max(3, moved * 0.35))).toEqual([]);
+  expect(seen.filter(({ rooted, foot }) => rooted && foot > 1)).toEqual([]);
   const feet = await page.evaluate(() => [...window.__valley.jelly.things.values()].filter((o: any) => o.name.startsWith('grove')).map((o: any) => [o.stiff, o.give, o.turns, o.speed].join()));
   expect(new Set(feet).size).toBe(1);
 });

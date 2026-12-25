@@ -658,7 +658,7 @@ export function createStills({ renderer, studio, jelly, nets, pictures, everythi
         continue;
       }
       const k = Math.round(j * (NET - 1)) * NET + Math.round(i * (NET - 1));
-      if (cover[k]) return { one, name, distance: deep[k] };
+      if (cover[k]) return { one, name, distance: deep ? deep[k] : d };
     }
     return close;
   }
