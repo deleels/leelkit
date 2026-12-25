@@ -552,6 +552,11 @@ export interface CompressPdfResult {
   skipped?: Partial<Record<SkipReason, number>>;
 }
 
+function hasUnreadPicture(page: PDFPageProxy): boolean {
+  const loaded = [page.objs, page.commonObjs] as Array<Iterable<[string, unknown]>>;
+  return loaded.some((objects) => [...objects].some(([id, picture]) => id.includes('img_') && picture === null));
+}
+
 const pdfJsPageJpegRenderer: PageRenderer = async (pdfBytes, quality) => {
   if (typeof document === 'undefined') throw new Error('Rendering requires a browser DOM context.');
   const pdfDoc = await openPdfJsDocument(pdfBytes);
@@ -569,7 +574,7 @@ const pdfJsPageJpegRenderer: PageRenderer = async (pdfBytes, quality) => {
         ctx.fillStyle = '#ffffff';
         ctx.fillRect(0, 0, canvas.width, canvas.height);
         await page.render({ canvasContext: ctx, viewport }).promise;
-        const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/jpeg', quality));
+        const blob = hasUnreadPicture(page) ? null : await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/jpeg', quality));
         out.push(blob ? new Uint8Array(await blob.arrayBuffer()) : null);
         canvas.width = 0;
         canvas.height = 0;
@@ -668,6 +673,7 @@ export async function compressPdf(
       options.onProgress?.(pageNum, pdfDoc.numPages);
       const page = await pdfDoc.getPage(pageNum);
       const rendered = await rasterize(page, scale);
+      if (hasUnreadPicture(page)) throw new Error(`Page ${pageNum} has a damaged picture that Flatten pages cannot draw, so nothing was saved. Choose Recommended, Strong or Lossless. They keep the picture.`);
       const pdfPage = out.addPage([rendered.widthPt, rendered.heightPt]);
       const img = rendered.format === 'jpeg' ? await out.embedJpg(rendered.bytes) : await out.embedPng(rendered.bytes);
       pdfPage.drawImage(img, { x: 0, y: 0, width: rendered.widthPt, height: rendered.heightPt });

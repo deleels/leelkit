@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import { compressionProblem } from './bench/check/stamp.mjs';
 import { git, stampFile, treeHash } from './tree-hash.mjs';
 import { halvesNotPassed, valleyHash } from './valley-files.mjs';
 
@@ -21,6 +22,8 @@ const tree = treeHash();
 const messages = [];
 const passed = fs.existsSync(stampFile) ? fs.readFileSync(stampFile, 'utf8').trim() : '';
 if (passed !== tree) messages.push('The app has changes that "npm run check" has not passed yet. Run it in clean-app and fix what fails. It takes about two minutes.');
+const compression = compressionProblem();
+if (compression) messages.push(compression);
 
 const valley = valleyHash(tree);
 if (valley !== valleyHash(git(['rev-parse', `${base}:./`]))) {

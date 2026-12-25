@@ -1,0 +1,202 @@
+{
+ "01_photos_300dpi_q95.pdf": {
+  "lossless": { "bytes": 13965053, "psnr": 99, "ssim": 1, "region": 99 },
+  "recommended": { "bytes": 361757, "psnr": 35.79, "ssim": 0.9802, "region": 25.97 },
+  "strong": { "bytes": 118217, "psnr": 31.69, "ssim": 0.9653, "region": 21.15 }
+ },
+ "02_photos_200dpi_q85.pdf": {
+  "lossless": { "bytes": 2524107, "psnr": 99, "ssim": 1, "region": 99 },
+  "recommended": { "bytes": 260447, "psnr": 36.37, "ssim": 0.9782, "region": 27.83 },
+  "strong": { "bytes": 104347, "psnr": 31.81, "ssim": 0.9673, "region": 21.09 }
+ },
+ "03_photos_150dpi_q70_preoptimized.pdf": {
+  "lossless": { "bytes": 849514, "psnr": 99, "ssim": 1, "region": 99 },
+  "recommended": { "bytes": 217986, "psnr": 35.92, "ssim": 0.9682, "region": 27.48 },
+  "strong": { "bytes": 104948, "psnr": 31.49, "ssim": 0.9553, "region": 21.57 }
+ },
+ "04_photos_600dpi_q92.pdf": {
+  "lossless": { "bytes": 24095647, "psnr": 99, "ssim": 1, "region": 99 },
+  "recommended": { "bytes": 230691, "psnr": 35.64, "ssim": 0.9867, "region": 25.84 },
+  "strong": { "bytes": 77227, "psnr": 32.22, "ssim": 0.9685, "region": 20.07 }
+ },
+ "05_photos_png_lossless.pdf": {
+  "lossless": { "bytes": 29718231, "psnr": 99, "ssim": 1, "region": 99 },
+  "recommended": { "bytes": 232358, "psnr": 36.63, "ssim": 0.979, "region": 28.35 },
+  "strong": { "bytes": 102703, "psnr": 32.24, "ssim": 0.9702, "region": 21.74 }
+ },
+ "06_photos_grayscale.pdf": {
+  "lossless": { "bytes": 10130676, "psnr": 99, "ssim": 1, "region": 99 },
+  "recommended": { "bytes": 279740, "psnr": 41.91, "ssim": 0.9731, "region": 37.58 },
+  "strong": { "bytes": 57673, "psnr": 35.88, "ssim": 0.9385, "region": 26.97 }
+ },
+ "07_photos_cmyk.pdf": {
+  "lossless": { "bytes": 22427385, "psnr": 99, "ssim": 1, "region": 99 },
+  "recommended": { "bytes": 872262, "psnr": 43.65, "ssim": 0.9887, "region": 38.24 },
+  "strong": { "bytes": 246172, "psnr": 33.97, "ssim": 0.9674, "region": 23.73 }
+ },
+ "08_scan_gray_png_300dpi.pdf": {
+  "lossless": { "bytes": 31314790, "psnr": 99, "ssim": 1, "region": 99 },
+  "recommended": { "bytes": 1021273, "psnr": 33.48, "ssim": 0.9469, "region": 26.94 },
+  "strong": { "bytes": 366929, "psnr": 25.04, "ssim": 0.8963, "region": 17.6 }
+ },
+ "09_scan_color_jpeg_300dpi.pdf": {
+  "lossless": { "bytes": 13388863, "psnr": 99, "ssim": 1, "region": 99 },
+  "recommended": { "bytes": 1104962, "psnr": 32.85, "ssim": 0.971, "region": 26.23 },
+  "strong": { "bytes": 392318, "psnr": 25.22, "ssim": 0.9138, "region": 18.16 }
+ },
+ "10_scan_bw_1bit_10pages.pdf": {
+  "lossless": { "bytes": 97641, "psnr": 99, "ssim": 1, "region": 99 },
+  "recommended": { "bytes": 97641, "psnr": 99, "ssim": 1, "region": 99 },
+  "strong": { "bytes": 97641, "psnr": 99, "ssim": 1, "region": 99 }
+ },
+ "11_scan_gray_jpeg_600dpi.pdf": {
+  "lossless": { "bytes": 32416664, "psnr": 99, "ssim": 1, "region": 99 },
+  "recommended": { "bytes": 515394, "psnr": 33.82, "ssim": 0.9791, "region": 26.67 },
+  "strong": { "bytes": 185854, "psnr": 24.92, "ssim": 0.9225, "region": 17.76 }
+ },
+ "12_text_short_2pages.pdf": {
+  "lossless": { "bytes": 939, "psnr": 99, "ssim": 1, "region": 99 },
+  "recommended": { "bytes": 939, "psnr": 99, "ssim": 1, "region": 99 },
+  "strong": { "bytes": 939, "psnr": 99, "ssim": 1, "region": 99 }
+ },
+ "13_text_long_200pages.pdf": {
+  "lossless": { "bytes": 88961, "psnr": 99, "ssim": 1, "region": 99 },
+  "recommended": { "bytes": 88961, "psnr": 99, "ssim": 1, "region": 99 },
+  "strong": { "bytes": 88961, "psnr": 99, "ssim": 1, "region": 99 }
+ },
+ "14_text_full_embedded_fonts.pdf": {
+  "lossless": { "bytes": 44987, "psnr": 99, "ssim": 1, "region": 99 },
+  "recommended": { "bytes": 44987, "psnr": 99, "ssim": 1, "region": 99 },
+  "strong": { "bytes": 44987, "psnr": 99, "ssim": 1, "region": 99 }
+ },
+ "15_text_uncompressed_streams.pdf": {
+  "lossless": { "bytes": 1178, "psnr": 99, "ssim": 1, "region": 99 },
+  "recommended": { "bytes": 1178, "psnr": 99, "ssim": 1, "region": 99 },
+  "strong": { "bytes": 1178, "psnr": 99, "ssim": 1, "region": 99 }
+ },
+ "16_vector_charts.pdf": {
+  "lossless": { "bytes": 742755, "psnr": 99, "ssim": 1, "region": 99 },
+  "recommended": { "bytes": 742755, "psnr": 99, "ssim": 1, "region": 99 },
+  "strong": { "bytes": 742755, "psnr": 99, "ssim": 1, "region": 99 }
+ },
+ "17_screenshots_png.pdf": {
+  "lossless": { "bytes": 152876, "psnr": 99, "ssim": 1, "region": 99 },
+  "recommended": { "bytes": 77140, "psnr": 84.24, "ssim": 1, "region": 62 },
+  "strong": { "bytes": 57053, "psnr": 34.4, "ssim": 0.9805, "region": 24.73 }
+ },
+ "18_slides_16x9.pdf": {
+  "lossless": { "bytes": 7847402, "psnr": 99, "ssim": 1, "region": 99 },
+  "recommended": { "bytes": 618320, "psnr": 37.2, "ssim": 0.9829, "region": 27.16 },
+  "strong": { "bytes": 269491, "psnr": 32.3, "ssim": 0.972, "region": 20.15 }
+ },
+ "19_transparent_png.pdf": {
+  "lossless": { "bytes": 17684528, "psnr": 99, "ssim": 1, "region": 99 },
+  "recommended": { "bytes": 229399, "psnr": 39.48, "ssim": 0.9911, "region": 29.23 },
+  "strong": { "bytes": 77731, "psnr": 33.5, "ssim": 0.9797, "region": 21.25 }
+ },
+ "20_repeated_image_20pages.pdf": {
+  "lossless": { "bytes": 672137, "psnr": 99, "ssim": 1, "region": 99 },
+  "recommended": { "bytes": 41432, "psnr": 38.77, "ssim": 0.9869, "region": 28.6 },
+  "strong": { "bytes": 18096, "psnr": 33.67, "ssim": 0.9815, "region": 22.61 }
+ },
+ "21_many_small_icons.pdf": {
+  "lossless": { "bytes": 1141899, "psnr": 99, "ssim": 1, "region": 99 },
+  "recommended": { "bytes": 123848, "psnr": 36.58, "ssim": 0.9965, "region": 31.24 },
+  "strong": { "bytes": 81160, "psnr": 30.45, "ssim": 0.9851, "region": 16.12 }
+ },
+ "22_photobook_30pages.pdf": {
+  "lossless": { "bytes": 11496510, "psnr": 99, "ssim": 1, "region": 99 },
+  "recommended": { "bytes": 1219470, "psnr": 34.16, "ssim": 0.9414, "region": 26.34 },
+  "strong": { "bytes": 573737, "psnr": 30.06, "ssim": 0.9203, "region": 19.75 }
+ },
+ "23_mixed_report.pdf": {
+  "lossless": { "bytes": 1420736, "psnr": 99, "ssim": 1, "region": 99 },
+  "recommended": { "bytes": 122214, "psnr": 39.34, "ssim": 0.99, "region": 28.24 },
+  "strong": { "bytes": 57308, "psnr": 34.94, "ssim": 0.9844, "region": 22.04 }
+ },
+ "24_tiny_1page.pdf": {
+  "lossless": { "bytes": 887, "psnr": 99, "ssim": 1, "region": 99 },
+  "recommended": { "bytes": 887, "psnr": 99, "ssim": 1, "region": 99 },
+  "strong": { "bytes": 887, "psnr": 99, "ssim": 1, "region": 99 }
+ },
+ "damaged-index.pdf": {
+  "lossless": { "bytes": 24961, "psnr": 99, "ssim": 1, "region": 99 },
+  "recommended": { "bytes": 2418, "psnr": 40.58, "ssim": 0.9862, "region": 32.01 },
+  "strong": { "bytes": 1953, "psnr": 38.84, "ssim": 0.9813, "region": 29.7 }
+ },
+ "damaged-picture.pdf": {
+  "lossless": { "bytes": 46676, "psnr": 99, "ssim": 1, "region": 99 },
+  "recommended": { "bytes": 46676, "psnr": 99, "ssim": 1, "region": 99 },
+  "strong": { "bytes": 46676, "psnr": 99, "ssim": 1, "region": 99 }
+ },
+ "embedded-fonts.pdf": {
+  "lossless": { "bytes": 8823, "psnr": 99, "ssim": 1, "region": 99 },
+  "recommended": { "bytes": 8823, "psnr": 99, "ssim": 1, "region": 99 },
+  "strong": { "bytes": 8823, "psnr": 99, "ssim": 1, "region": 99 }
+ },
+ "many-pages.pdf": {
+  "lossless": { "bytes": 9352, "psnr": 99, "ssim": 1, "region": 99 },
+  "recommended": { "bytes": 9352, "psnr": 99, "ssim": 1, "region": 99 },
+  "strong": { "bytes": 9352, "psnr": 99, "ssim": 1, "region": 99 }
+ },
+ "not-a-pdf.pdf": {
+  "lossless": { "refused": "Failed to parse PDF document (line:2 col:0 offset=38): No PDF header found" },
+  "recommended": { "refused": "Failed to parse PDF document (line:2 col:0 offset=38): No PDF header found" },
+  "strong": { "refused": "Failed to parse PDF document (line:2 col:0 offset=38): No PDF header found" }
+ },
+ "odd-page-shapes.pdf": {
+  "lossless": { "bytes": 25407, "psnr": 99, "ssim": 1, "region": 99 },
+  "recommended": { "bytes": 2867, "psnr": 40.11, "ssim": 0.9847, "region": 31.88 },
+  "strong": { "bytes": 2397, "psnr": 38.38, "ssim": 0.9793, "region": 29.49 }
+ },
+ "photo-cmyk.pdf": {
+  "lossless": { "bytes": 84632, "psnr": 99, "ssim": 1, "region": 99 },
+  "recommended": { "bytes": 29107, "psnr": 49.09, "ssim": 0.9962, "region": 46.08 },
+  "strong": { "bytes": 6702, "psnr": 41.47, "ssim": 0.9875, "region": 34.71 }
+ },
+ "photo-colour.pdf": {
+  "lossless": { "bytes": 158883, "psnr": 99, "ssim": 1, "region": 99 },
+  "recommended": { "bytes": 9111, "psnr": 37.68, "ssim": 0.974, "region": 30.05 },
+  "strong": { "bytes": 3354, "psnr": 32.16, "ssim": 0.9664, "region": 22.13 }
+ },
+ "photo-png.pdf": {
+  "lossless": { "bytes": 201477, "psnr": 99, "ssim": 1, "region": 99 },
+  "recommended": { "bytes": 5358, "psnr": 35.58, "ssim": 0.9717, "region": 28.82 },
+  "strong": { "bytes": 3768, "psnr": 32.85, "ssim": 0.9685, "region": 25.63 }
+ },
+ "repeated-image.pdf": {
+  "lossless": { "bytes": 20138, "psnr": 99, "ssim": 1, "region": 99 },
+  "recommended": { "bytes": 3482, "psnr": 38.78, "ssim": 0.9786, "region": 30.18 },
+  "strong": { "bytes": 2690, "psnr": 34.41, "ssim": 0.9752, "region": 23.43 }
+ },
+ "scan-black-white.pdf": {
+  "lossless": { "bytes": 11092, "psnr": 99, "ssim": 1, "region": 99 },
+  "recommended": { "bytes": 11092, "psnr": 99, "ssim": 1, "region": 99 },
+  "strong": { "bytes": 11092, "psnr": 99, "ssim": 1, "region": 99 }
+ },
+ "scan-colour.pdf": {
+  "lossless": { "bytes": 146886, "psnr": 99, "ssim": 1, "region": 99 },
+  "recommended": { "bytes": 38660, "psnr": 34.67, "ssim": 0.9897, "region": 31.11 },
+  "strong": { "bytes": 13377, "psnr": 23.92, "ssim": 0.8927, "region": 20.3 }
+ },
+ "scan-grey.pdf": {
+  "lossless": { "bytes": 320114, "psnr": 99, "ssim": 1, "region": 99 },
+  "recommended": { "bytes": 25642, "psnr": 34.98, "ssim": 0.9866, "region": 31.08 },
+  "strong": { "bytes": 9408, "psnr": 23.21, "ssim": 0.8934, "region": 19.67 }
+ },
+ "screenshot.pdf": {
+  "lossless": { "bytes": 18076, "psnr": 99, "ssim": 1, "region": 99 },
+  "recommended": { "bytes": 10445, "psnr": 84.33, "ssim": 1, "region": 62.11 },
+  "strong": { "bytes": 8473, "psnr": 35, "ssim": 0.9818, "region": 26.53 }
+ },
+ "transparent.pdf": {
+  "lossless": { "bytes": 224164, "psnr": 99, "ssim": 1, "region": 99 },
+  "recommended": { "bytes": 25451, "psnr": 33.69, "ssim": 0.9938, "region": 26.21 },
+  "strong": { "bytes": 8180, "psnr": 28.12, "ssim": 0.9554, "region": 20.62 }
+ },
+ "vector-charts.pdf": {
+  "lossless": { "bytes": 189617, "psnr": 99, "ssim": 1, "region": 99 },
+  "recommended": { "bytes": 189617, "psnr": 99, "ssim": 1, "region": 99 },
+  "strong": { "bytes": 189617, "psnr": 99, "ssim": 1, "region": 99 }
+ }
+}

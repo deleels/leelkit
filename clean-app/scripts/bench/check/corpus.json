@@ -1,0 +1,29 @@
+{
+  "commit": "f1e804458cd73215b6f48b16b148ddf44475bd54",
+  "files": {
+    "01_photos_300dpi_q95.pdf": "2e8a74d95c0346657e1182f81b262aa8c0a297ee",
+    "02_photos_200dpi_q85.pdf": "bc87901d7263ae97d4eaa734cf741e379ccfc2f2",
+    "03_photos_150dpi_q70_preoptimized.pdf": "095d224f6e907588a24b2d6b86366cbb1e2abccb",
+    "04_photos_600dpi_q92.pdf": "213b62af8d58fe2fac38fb81444520e46458e3f6",
+    "05_photos_png_lossless.pdf": "81b40b5ff86fb99cda048f8552c3406400e71f39",
+    "06_photos_grayscale.pdf": "81b85446541167025c2fb4b71c86c69a0a0e3af6",
+    "07_photos_cmyk.pdf": "02432e51d3c4925b160a4516deecab3c7ad7d437",
+    "08_scan_gray_png_300dpi.pdf": "937cad5412491dbf095615cc92f277fb6b170f16",
+    "09_scan_color_jpeg_300dpi.pdf": "7a558121a2f4af52e3b0920b12a3e0af615571e6",
+    "10_scan_bw_1bit_10pages.pdf": "c20442206cd22aef32d616630d05aa9afe97bc41",
+    "11_scan_gray_jpeg_600dpi.pdf": "68856039810a9c3116a0a94cebfa987b95539b93",
+    "12_text_short_2pages.pdf": "7a350beb0540cc31f51bc2bcc27fe1f1056db6ad",
+    "13_text_long_200pages.pdf": "0275be333a057cc7f598c5598cf1b2ac5e9bfd30",
+    "14_text_full_embedded_fonts.pdf": "1b4af1892d00cb81dc73e2aa7c23c9f460498b42",
+    "15_text_uncompressed_streams.pdf": "bc6ea7585c9516bf649e83ff9dfea6a60c8985c9",
+    "16_vector_charts.pdf": "439d4565d781d3f3e1672862aa09881eb040bb73",
+    "17_screenshots_png.pdf": "b6a6a9a9d67d21bd0a6c7ed3f43cbfe8211f3f9a",
+    "18_slides_16x9.pdf": "cb03455f0cbfdca7709b3f763c2b67266f3e4b36",
+    "19_transparent_png.pdf": "5756b35bd8a97a7f8ff2085035e0bea42dc7ee90",
+    "20_repeated_image_20pages.pdf": "7f3a99c8ad9a88d59516c69599e1c7c03bd2ca98",
+    "21_many_small_icons.pdf": "5349268ac2800d5de5477ab706d33eac6ffe63f6",
+    "22_photobook_30pages.pdf": "cd8d580f00400246015d69e15831dac9f90e02a7",
+    "23_mixed_report.pdf": "b495532367272c6a0fd6851fe5a6010da7506fcd",
+    "24_tiny_1page.pdf": "861a3674458f4daeabfa78dad398b426cfd4e0a9"
+  }
+}
