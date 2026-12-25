@@ -93,6 +93,41 @@ function checkCode(file, ast) {
   });
 }
 
+const SHOWN = new Set(['title', 'aria-label', 'label', 'placeholder']);
+const NEEDS_CONTENT = /^(h[1-6]|button|a|label|option|legend|figcaption)$/;
+const attributeOf = (element, name) => element.openingElement.attributes.find((attribute) => attribute.name?.name === name);
+
+function canBeEmpty(value) {
+  if (value?.type === 'JSXExpressionContainer') return canBeEmpty(value.expression);
+  if (value?.type === 'StringLiteral') return !value.value.trim();
+  if (value?.type === 'TemplateLiteral') return value.expressions.length === 0 && !value.quasis[0].value.cooked.trim();
+  if (value?.type === 'ConditionalExpression') return canBeEmpty(value.consequent) || canBeEmpty(value.alternate);
+  if (value?.type === 'LogicalExpression') return canBeEmpty(value.right);
+  return false;
+}
+
+function saysSomething(node) {
+  if (node.type === 'JSXText') return Boolean(node.value.trim());
+  if (node.type === 'JSXExpressionContainer') return node.expression.type !== 'JSXEmptyExpression' && !canBeEmpty(node);
+  if (node.type === 'JSXFragment') return node.children.some(saysSomething);
+  if (node.type !== 'JSXElement') return true;
+  if (attributeOf(node, 'aria-hidden')) return false;
+  if (node.openingElement.name.name === 'img') return Boolean(attributeOf(node, 'alt')) && !canBeEmpty(attributeOf(node, 'alt').value);
+  if (['aria-label', 'aria-labelledby'].some((name) => attributeOf(node, name)) || /^[A-Z]/.test(node.openingElement.name.name ?? 'A')) return true;
+  return node.openingElement.selfClosing ? node.openingElement.name.name === 'input' : node.children.some(saysSomething);
+}
+
+function checkEmptyTexts(file, ast) {
+  walk(ast.program, (node) => {
+    const line = node.loc?.start.line;
+    if (node.type === 'JSXAttribute' && SHOWN.has(node.name.name) && canBeEmpty(node.value)) report(file, line, `The ${node.name.name} can be empty. Write the text, or use undefined when there is nothing to show.`);
+    if (node.type === 'ObjectProperty' && SHOWN.has(node.key.name ?? node.key.value) && canBeEmpty(node.value)) report(file, line, `The ${node.key.name ?? node.key.value} can be empty. Write the text, or use undefined when there is nothing to show.`);
+    if (node.type !== 'JSXElement' || !NEEDS_CONTENT.test(node.openingElement.name.name)) return;
+    const named = ['aria-label', 'aria-labelledby', 'title', 'label'].some((name) => attributeOf(node, name));
+    if (!named && !node.children.some(saysSomething)) report(file, line, `This ${node.openingElement.name.name} has no text. Write it inside, or give it an aria-label.`);
+  });
+}
+
 const rootFiles = fs.readdirSync(rootDir).filter((name) => /\.(ts|mjs|js)$/.test(name));
 const sources = [...FOLDERS.flatMap(list), ...rootFiles].filter((file) => /\.(ts|tsx|js|mjs)$/.test(file));
 for (const file of sources) {
@@ -100,6 +135,7 @@ for (const file of sources) {
   const ast = parseSource(source);
   checkComments(file, ast, source);
   checkImports(file, ast);
+  if (/^src\/.*\.tsx$/.test(file)) checkEmptyTexts(file, ast);
   if (file.startsWith('src/') || file === 'scripts/prerender-shells.mjs') checkCode(file, ast);
 }
 for (const file of Object.keys(approved)) if (!sources.includes(file)) report('specs/approved-comments.json', 1, `${file} no longer exists. Delete its entry.`);
