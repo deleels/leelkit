@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { expect, test, type Page } from './guard';
+import { expect, test, type Page } from './site';
 
 const ROUTES: string[] = JSON.parse(
   fs.readFileSync(path.resolve(process.cwd(), 'specs', 'routes.json'), 'utf8')
@@ -10,7 +10,7 @@ const fitsTheWidth = (page: Page) => page.evaluate(() => document.documentElemen
 
 test('offline full crawl of all 67 routes, page width, and brand identity', async ({
   page,
-  context
+  site
 }) => {
   test.setTimeout(300_000);
 
@@ -28,7 +28,7 @@ test('offline full crawl of all 67 routes, page width, and brand identity', asyn
     }
   });
 
-  await context.setOffline(true);
+  await site.goOffline(page);
 
   for (const route of ROUTES) {
     const res = await page.goto(route, { waitUntil: 'domcontentloaded' });
@@ -48,7 +48,7 @@ test('offline full crawl of all 67 routes, page width, and brand identity', asyn
 
 });
 
-test('Compress PDF works offline after one online visit', async ({ page, context }) => {
+test('Compress PDF works offline after one online visit', async ({ page, site }) => {
   const compress = async () => {
     await page.getByRole('button', { name: 'Load Sample PDF', exact: true }).click();
     await page.getByRole('main').getByRole('button', { name: 'Compress PDF', exact: true }).first().click();
@@ -61,7 +61,7 @@ test('Compress PDF works offline after one online visit', async ({ page, context
   });
   await compress();
 
-  await context.setOffline(true);
+  await site.goOffline(page);
   const reloadRes = await page.reload();
   expect(reloadRes?.status()).toBe(200);
   await compress();

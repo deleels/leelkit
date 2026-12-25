@@ -1,5 +1,5 @@
 import { FEATURES } from '../features/list';
-import { expect, test } from './guard';
+import { expect, test } from './site';
 
 const TRIED_OFFLINE = [
   'pdf-compress', 'pdf-merge', 'pdf-n-up', 'pdf-editor', 'pdf-remove-metadata', 'images-to-pdf',
@@ -12,7 +12,7 @@ async function notStored(): Promise<string[]> {
   return urls.filter((_, n) => !found[n]);
 }
 
-test('keeps the files that the compressor loads in the background, also when the offline helper starts late', async ({ page, context }) => {
+test('keeps the files that the compressor loads in the background, also when the offline helper starts late', async ({ page, site }) => {
   await page.addInitScript(() => {
     const register = navigator.serviceWorker.register.bind(navigator.serviceWorker);
     navigator.serviceWorker.register = async (...args) => {
@@ -29,18 +29,18 @@ test('keeps the files that the compressor loads in the background, also when the
     return requests.flat().map(({ url }) => url.split('/').pop()?.split('-').slice(0, -1).join('-'));
   });
   await expect.poll(stored).toEqual(expect.arrayContaining(['compress.worker', 'compress-task.worker', 'kernel', 'harfbuzz-subset']));
-  await context.setOffline(true);
+  await site.goOffline(page);
   await page.reload();
   await FEATURES['pdf-compress'].run(page);
 });
 
 for (const slug of TRIED_OFFLINE) {
-  test(`${slug} works without a connection after one visit`, async ({ page, context }) => {
+  test(`${slug} works without a connection after one visit`, async ({ page, site }) => {
     await page.goto(`/tools/${slug}/`);
     await page.evaluate(async () => { await navigator.serviceWorker.ready; });
     await FEATURES[slug].run(page);
     await expect.poll(() => page.evaluate(notStored), 'files that are missing without a connection').toEqual([]);
-    await context.setOffline(true);
+    await site.goOffline(page);
     expect((await page.reload())?.status()).toBe(200);
     await FEATURES[slug].run(page);
   });

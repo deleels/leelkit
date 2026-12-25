@@ -1,4 +1,4 @@
-import { expect, test, type Page } from './guard';
+import { expect, test, type Page } from './site';
 
 const OLD_ENTRIES = {
   tb_favorites: '["pdf-organizer"]',
@@ -27,7 +27,7 @@ async function downloadAllTools(page: Page) {
   await expect(page.getByText('All tools are saved for offline use.')).toBeVisible({ timeout: 60_000 });
 }
 
-test('the entries of an older version go at the next visit, and the offline copy stays', async ({ page, context }) => {
+test('the entries of an older version go at the next visit, and the offline copy stays', async ({ page, site }) => {
   await downloadAllTools(page);
   await page.evaluate(async (entries) => {
     for (const [key, value] of Object.entries(entries)) localStorage.setItem(key, value);
@@ -49,7 +49,7 @@ test('the entries of an older version go at the next visit, and the offline copy
   await expect.poll(() => databases(page)).toEqual([]);
   expect(await offlineCopy(page)).toEqual(before);
 
-  await context.setOffline(true);
+  await site.goOffline(page);
   await page.goto('/tools/image-convert/');
   await expect(page.locator('input[type="file"]').first()).toBeAttached();
   await page.goto('/settings/');
@@ -75,7 +75,7 @@ test('using the app stores nothing but the chosen scene, and the Privacy page de
   expect(await databases(page)).toEqual([]);
 });
 
-test('the offline copy keeps no address the visitor opened, and still opens it without a connection', async ({ page, context }) => {
+test('the offline copy keeps no address the visitor opened, and still opens it without a connection', async ({ page, site }) => {
   await page.goto('/pdf/');
   await page.evaluate(async () => { await navigator.serviceWorker.ready; });
   await page.goto('/tools/pdf-unlock/?from=mail');
@@ -84,7 +84,7 @@ test('the offline copy keeps no address the visitor opened, and still opens it w
   expect(kept.length).toBeGreaterThan(5);
   expect(kept.filter((url) => /\/tools\/|\/pdf\/$|\?/.test(url))).toEqual([]);
 
-  await context.setOffline(true);
+  await site.goOffline(page);
   await page.reload();
   await expect(page.locator('h1')).toHaveText('Protect PDF');
   await expect(page).toHaveTitle(/Unlock PDF/);
@@ -96,4 +96,22 @@ test('a search for offline finds the page with the download', async ({ page }) =
   await page.keyboard.type('offline');
   await page.getByRole('dialog').getByRole('button', { name: 'Privacy' }).click();
   await expect(page.getByRole('button', { name: 'Download all tools' })).toBeVisible();
+});
+
+test('a tool used after an update opens without a connection, also when the browser kept the old page', async ({ page, site }) => {
+  const open = async () => {
+    await page.goto('/tools/pdf-compress/');
+    await expect(page.getByRole('button', { name: 'Load Sample PDF', exact: true })).toBeVisible();
+  };
+  const scripts = async () => (await offlineCopy(page)).flat(2).filter((name) => name.endsWith('.js'));
+  await open();
+  await page.evaluate(async () => { await navigator.serviceWorker.ready; });
+  await open();
+  site.publishUpdate();
+  await page.goto('/privacy/');
+  await expect.poll(async () => (await scripts()).filter((name) => !name.endsWith('-next.js'))).toEqual([]);
+  await open();
+  await open();
+  await site.goOffline(page);
+  await open();
 });

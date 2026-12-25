@@ -1,4 +1,4 @@
-import { expect, test } from './guard';
+import { expect, test } from './site';
 
 const NON_TOOL_ROUTES = [
   '/',
@@ -9,7 +9,7 @@ const NON_TOOL_ROUTES = [
 
 test('verifies all 4 non-tool routes, Cmd+K search, a saved scene & zero network/console errors', async ({
   page,
-  context
+  site
 }) => {
   for (const route of NON_TOOL_ROUTES) {
     const res = await page.goto(route);
@@ -60,7 +60,7 @@ test('verifies all 4 non-tool routes, Cmd+K search, a saved scene & zero network
     }
   });
 
-  await context.setOffline(true);
+  await site.goOffline(page);
   const offlineRes = await page.reload();
   expect(offlineRes?.status()).toBe(200);
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');

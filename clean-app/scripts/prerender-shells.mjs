@@ -250,9 +250,10 @@ self.addEventListener('fetch', (event) => {
   if (req.mode !== 'navigate') return;
 
   // Pages: network first so a deploy shows up at once. Offline, one stored page opens every address,
-  // so no address the visitor opened is kept.
+  // so no address the visitor opened is kept. no-cache: a page the browser kept from an older version
+  // asks for files that this version does not have.
   event.respondWith(
-    fetch(req).catch(async () => {
+    fetch(new Request(req, { cache: 'no-cache' })).catch(async () => {
       const shell = await caches.match(BASE + (url.pathname === BASE ? 'index.html' : '404.html'), { ignoreVary: true });
       return shell || Response.error();
     })

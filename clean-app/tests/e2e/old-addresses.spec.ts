@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import { OLD_ADDRESSES } from '../../src/utils/old-addresses';
 import { expect, test, type Page } from './guard';
+import { test as testOnSite } from './site';
 
 const OLD_PAGES = Object.keys(OLD_ADDRESSES);
 
@@ -60,10 +61,10 @@ for (const [old, button] of [
   });
 }
 
-test('an old Indonesian address opens the English page without a connection', async ({ page, context, baseURL }) => {
+testOnSite('an old Indonesian address opens the English page without a connection', async ({ page, site, baseURL }) => {
   await page.goto('/');
   await page.evaluate(async () => { await navigator.serviceWorker.ready; });
-  await context.setOffline(true);
+  await site.goOffline(page);
   await page.goto('/id/privacy/');
   await isEnglish(page, 'Privacy Policy');
   expect(page.url()).toBe(`${baseURL}/privacy/`);
