@@ -424,8 +424,8 @@ function sortApart(piece, matrix, kind, pad, gather, level) {
 }
 
 /**
- * The pattern has no stitches on the fields where a tree or the hut hid them. Trees can be pulled aside and the hut can
- * burn down, so those places are filled in with stitches of the same yarn from beside them.
+ * The pattern has no stitches on the fields where the hut hid them. The hut can burn down, so that place is filled in with
+ * stitches of the same yarn from beside it.
  */
 function fillFields(group, level, matrix, hiders) {
   const place = group.arrays[0][1];
@@ -528,7 +528,7 @@ async function prepare(file) {
       sorted.level = levelOf(piece.divided.find(({ kind }) => kind === 'land'));
     }
     const parts = node === 'grove' ? sorted.grove.cloth : node === 'head' ? divide(piece, heads, (i) => headAt(piece.K[i * 4], piece.position[i * 3 + 1])) : node !== 'land' ? [piece] : piece.divided.flatMap((part) => {
-      if (part.kind !== 'plants') return [part];
+      if (part.kind !== 'plants') return part.index.length ? [part] : [];
       sorted.plants = sortApart(part, data.nodes.land, 'plants', 0.0045, undefined, sorted.level);
       return sorted.plants.cloth;
     });
@@ -540,12 +540,9 @@ async function prepare(file) {
     return parts;
   });
   const { ids, charts, rows, sun, clouds, trees, face, joints, base, nodes } = data;
-  const hiders = pieces.flatMap((piece) => {
-    const matrix = piece.node === 'hut' ? nodes.hut : trees[Number(/^tree(\d+)$/.exec(piece.node)?.[1]) - 1];
-    return matrix ? [hiderOf(piece, matrix)] : [];
-  });
+  const hiders = pieces.filter((piece) => piece.node === 'hut').map((piece) => hiderOf(piece, nodes.hut));
   return {
-    ids, charts, rows, sun, clouds, trees, face, joints, base, nodes, ranges, pieces,
+    ids, charts, rows, sun, clouds, trees, face, joints, base, nodes, ranges, pieces, flowers: data.flowers ?? [],
     stitches: data.sg.filter((g) => g.node !== 'smoke').flatMap((g) => {
       const group = { node: g.node, far: g.far, arrays: stitchArrays(g, data) };
       if (g.node === 'head') return divideStitches(group, heads, headAt);

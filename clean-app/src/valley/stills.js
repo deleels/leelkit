@@ -10,7 +10,9 @@ import { createBalls, SPLASHED, SPLATS, STREAMS } from './balls.js';
 import { COLUMNS, coneOf } from './cone.js';
 import { createDarkroom, LIVE_FILM } from './darkroom.js';
 import { GROUND } from './jelly.js';
+import { CAST } from './view.js';
 import { createSlobber } from './slobber.js';
+import { stuffed } from './stuffed.js';
 import { EDGE, seamOf, SOFT, TURN, turning, turningNodes } from './turning.js';
 
 // How many points hold the shape of the fields, and how finely their distance is measured. Far rows are closer together.
@@ -374,7 +376,17 @@ export function createStills({ renderer, studio, jelly, nets, pictures, everythi
       const falls = smoothstep(0.34, 0.86, burn.add(sin(hutAt.x.mul(5)).mul(0.07))).mul(hutAt.w);
       at = vec3(at.x.add(hutAt.x.mul(falls).mul(0.22)), foot.y.add(at.y.sub(foot.y).mul(falls.mul(-0.6).add(1))), at.z);
     }
-    const { place, light: turned, small = float(0) } = bushes ? jelly.mound(at.toVar(), pin.w, foot, slope, hang) : solid ? jelly.shape(at.toVar(), pin.w, foot, slope) : (() => {
+    const { place, light: turned, small = float(0) } = bushes ? jelly.mound(at.toVar(), pin.w, foot, slope, hang) : solid ? (() => {
+      const ball = attribute('ball', 'vec4');
+      const own = step(0.0001, ball.w.abs()); // a petal or a ball, which turns about its joint
+      const shade = step(hang.y, -1.5); // the shadow of a flower. Its joint is the point of the flower that casts it.
+      const joint = mix(at, ball.xyz, max(own, shade)).toVar();
+      const leaning = jelly.shape(joint, pin.w, foot, slope);
+      const piece = stuffed({ local: at.sub(ball.xyz), round: ball.w, slope, slant: leaning.slant, twist: leaning.twist });
+      const cast = leaning.place.sub(joint).toVar();
+      const place = mix(leaning.place.add(piece.place.mul(leaning.grown).mul(own)), at.add(vec3(cast.x.add(cast.y.mul(CAST[0])), 0, cast.z.add(cast.y.mul(CAST[1])))), shade);
+      return { place, light: mix(leaning.light, piece.light, own).mul(shade.oneMinus()).add(hang.y.clamp(-1, 0).mul(shade.oneMinus())) };
+    })() : (() => {
       // The mountain turns in its picture, and here it only leans.
       const cone = step(1.5, slope.z);
       const aside = hang.y.clamp(-1, 1);
@@ -418,7 +430,7 @@ export function createStills({ renderer, studio, jelly, nets, pictures, everythi
       m.needsUpdate = true;
     });
   };
-  const SIZES = { position: 3, uv: 2, pin: 4, foot: 4, slope: 3, hang: 3, across: 1 };
+  const SIZES = { position: 3, uv: 2, pin: 4, foot: 4, slope: 3, hang: 3, across: 1, ball: 4 };
   /** All the cards of one sheet. They are drawn in one go for each place in the order. */
   const sheets = ['things', 'scenery'].map((name) => {
     const { values, index, moves: rows, size: whole } = nets[name];

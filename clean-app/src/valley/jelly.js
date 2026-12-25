@@ -64,7 +64,7 @@ export function createJelly({ eyeHeight }) {
 
   /**
    * Leans, twists and stretches a point of thing `id`. `foot` is where it is fixed, with 1 / its height in w, and
-   * `slope` is the way its surface faces. Returns the new place and how much brighter the turn makes it.
+   * `slope` is the way its surface faces. Returns the new place, how much brighter the turn makes it, and how the thing leans there.
    */
   function shape(point, id, foot, slope, turns = float(1)) {
     const s = soft.element(int(id.max(0).add(0.5)));
@@ -93,7 +93,7 @@ export function createJelly({ eyeHeight }) {
     const tip = h.mul(2).mul(foot.w.abs());
     const facing = vec3(slope.x.mul(c).add(slope.z.mul(k)), slope.y.sub(s.x.mul(tip).mul(slope.x)), slope.z.mul(c).sub(slope.x.mul(k)));
     const light = facing.sub(slope).dot(vec3(-0.5, 0.75, 0.42)).mul(0.6);
-    return { place, light, small: s.w.mul(-1).sub(0.5).mul(2).clamp(0, 1) };
+    return { place, light, slant, twist: turned, grown: tall.mul(2.4).clamp(0, 1), small: s.w.mul(-1).sub(0.5).mul(2).clamp(0, 1) };
   }
 
   /**
