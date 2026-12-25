@@ -1,7 +1,9 @@
 import { expect, type Page } from '@playwright/test';
-import { formFieldCount, hideTextInPng, imageKind, needsPassword, readImage, readPdf, readZip, saveWith, type SavedFile } from './files';
 import { photoPdf, smallPdf, upload } from './compress-samples';
-import { drawPdf, worstDifference } from './pixels';
+import { allowedIn, formFieldCount, hideTextInPng, imageKind, needsPassword, readImage, readPdf, readZip, saveWith, type SavedFile } from './files';
+import { blackOver, colourAt, cut, detail, drawImage, drawPdf, shareOf, worstDifference, type Colour } from './pixels';
+import { photo } from './photos';
+import { checkered, makePdf, type SamplePage } from './samples';
 
 export interface Feature {
   does: string;
@@ -15,6 +17,9 @@ const loadPdfs = (page: Page) => press(page, 'Load Sample PDFs');
 const loadImage = (page: Page) => press(page, 'Load Sample Image');
 const loadImages = (page: Page) => press(page, 'Load Sample Images');
 const loadLocked = (page: Page) => press(page, 'Load Sample Encrypted PDF');
+const choose = (page: Page, bytes: Uint8Array, name: string, mimeType: string) =>
+  page.getByRole('main').locator('input[type=file]').first().setInputFiles({ name, mimeType, buffer: Buffer.from(bytes) });
+const choosePdf = (page: Page, bytes: Uint8Array) => choose(page, bytes, 'mine.pdf', 'application/pdf');
 const output = (page: Page) => saveWith(page, 'Download Output');
 
 async function pagesAfter(page: Page, ...buttons: string[]) {
@@ -25,6 +30,18 @@ async function pagesAfter(page: Page, ...buttons: string[]) {
 
 const numbers = (pages: { text: string }[]) => pages.map(({ text }) => Number(/PAGE (\d+)/i.exec(text)?.[1]));
 const sizes = (pages: { width: number; height: number }[]) => pages.map(({ width, height }) => `${width}x${height}`);
+
+const BLACK: Colour = [0, 0, 0];
+const PERMISSIONS: Record<string, number> = {
+  'Allow Printing': 4, 'High-Res Print': 2048, 'Modify Document': 8, 'Copy Content': 16,
+  Annotations: 32, 'Fill Forms': 256, 'Accessibility Extract': 512, 'Page Assembly': 1024
+};
+
+async function tickOnly(page: Page, labels: string[]) {
+  for (const label of Object.keys(PERMISSIONS)) {
+    await page.getByRole('main').getByRole('checkbox', { name: label, exact: true }).setChecked(labels.includes(label));
+  }
+}
 
 async function stamped(page: Page) {
   return (await readPdf(await saveWith(page, 'Download PDF'))).pages.map(({ text }) => text);
@@ -244,16 +261,50 @@ export const FEATURES: Record<string, Feature> = {
   },
   'pdf-redact': {
     does: 'Permanently removes private text',
-    proof: 'The marked number is in no page text and nowhere in the raw saved file',
+    proof: 'The marked words are completely black in the saved PDF, also on a turned and cropped page, the rest of the page is unchanged, and the words are nowhere in the raw file',
     run: async (page) => {
+      const size: SamplePage['size'] = [400, 300];
+      const pages: SamplePage[] = [
+        { text: 'iiiillll iiii ', secret: 'Jane Smith', after: ' WWWWMMMM', size },
+        { text: 'illi ', secret: 'jane smith', after: ' WWWWMM', size, turned: 90, visible: [50, 70, 330, 160] },
+        { text: 'Nothing private here', size }
+      ];
+      const source = await makePdf(pages);
+      await choosePdf(page, source);
+      await page.locator('#redact-search-input').fill('Jane Smith');
+      await press(page, 'Mark');
+      await expect(page.getByTestId('pdf-redact-list')).toContainText('#2 P2');
+      const covered = await saveWith(page, 'Export Secure Redacted PDF');
+      const text = (await readPdf(covered)).pages.map((saved) => saved.text.trim());
+      expect(text).toEqual(['', '', 'Nothing private here']);
+      const [before, marks, after] = await Promise.all([source, await makePdf(pages, { paintSecret: true }), covered.bytes].map((bytes) => drawPdf({ bytes }, 2)));
+      after.forEach((picture, n) => {
+        const { uncovered, around } = blackOver(marks[n], picture);
+        expect(uncovered, `uncovered dots on page ${n + 1}`).toBe(0);
+        expect(worstDifference(before[n], picture, around, { slip: 1 }), `change next to the box on page ${n + 1}`).toBeLessThan(12);
+      });
+
+      await page.reload();
       await loadPdf(page);
       await press(page, 'Mark');
       await expect(page.getByTestId('pdf-redact-list')).toContainText('123-45-6789');
+      const stage = page.getByTestId('pdf-redact-stage');
+      await stage.scrollIntoViewIfNeeded();
+      const place = (await stage.boundingBox())!;
+      await page.mouse.move(place.x + place.width * 0.3, place.y + place.height * 0.5);
+      await page.mouse.down();
+      await page.mouse.move(place.x + place.width * 0.6, place.y + place.height * 0.6, { steps: 4 });
+      await page.mouse.up();
+      await expect(page.getByTestId('pdf-redact-list')).toContainText('#2 P1');
       const file = await saveWith(page, 'Export Secure Redacted PDF');
-      const { pages } = await readPdf(file);
-      expect(pages[0].text.trim()).toBe('');
-      expect(pages.map(({ text }) => text).join(' ')).not.toContain('123-45-6789');
+      const saved = await readPdf(file);
+      expect(saved.pages[0].text.trim()).toBe('');
       expect(Buffer.from(file.bytes).toString('latin1')).not.toContain('123-45-6789');
+      const [drawn] = await drawPdf(file);
+      const number = { x: 219, y: 174, width: 72, height: 9 };
+      expect(shareOf(cut(drawn, number), BLACK)).toBe(1);
+      expect(shareOf(cut(drawn, { x: 190, y: 404, width: 171, height: 63 }), BLACK)).toBe(1);
+      expect(colourAt(drawn, 60, 40)).toEqual([255, 216, 77]);
     }
   },
   'pdf-header-footer': {
@@ -408,16 +459,21 @@ export const FEATURES: Record<string, Feature> = {
   },
   'pdf-restrict': {
     does: 'Limits printing, copying and editing',
-    proof: 'The saved PDF opens without a password and is encrypted. No owner password is suggested.',
+    proof: 'For every limit, the saved PDF allows exactly what was ticked. It opens without a password, and no owner password is suggested.',
     run: async (page) => {
       await loadPdf(page);
       await expect(page.locator('#restrict-owner-pw')).toHaveValue('');
       await expect(page.getByRole('button', { name: 'Apply Restrictions', exact: true })).toBeDisabled();
       await page.locator('#restrict-owner-pw').fill('my-owner-password');
-      await press(page, 'Apply Restrictions');
-      const file = await saveWith(page, /^Download.*PDF$/);
-      expect(await needsPassword(file)).toBe(false);
-      expect((await readPdf(file)).info.EncryptFilterName).toBe('Standard');
+      await tickOnly(page, ['Allow Printing', 'Copy Content']);
+      for (const allowed of [...Object.keys(PERMISSIONS).map((label) => [label]), Object.keys(PERMISSIONS), []]) {
+        await tickOnly(page, allowed);
+        await press(page, 'Apply Restrictions');
+        await expect(page.getByRole('main')).toContainText(`${allowed.length} / 8`);
+        const file = await saveWith(page, /^Download.*PDF$/);
+        expect(await needsPassword(file)).toBe(false);
+        expect(await allowedIn(file), allowed.join(', ')).toEqual(allowed.map((label) => PERMISSIONS[label]).sort());
+      }
     }
   },
   'pdf-remove-metadata': {
@@ -533,15 +589,25 @@ export const FEATURES: Record<string, Feature> = {
   },
   'image-redact': {
     does: 'Covers private parts of an image',
-    proof: 'The saved image differs from the same image saved without the box',
+    proof: 'Every dot in the box has the cover colour and every dot outside is unchanged. Blur and pixelate remove the detail in the box.',
     run: async (page) => {
-      await loadImage(page);
-      const plain = await saveWith(page, 'Export Redacted PNG');
-      await press(page, 'Add Sample Redaction Box');
-      await expect(page.getByTestId('redact-box-list')).toContainText('#1 solid');
-      const covered = await saveWith(page, 'Export Redacted PNG');
-      expect((await readImage(page, covered)).kind).toBe('png');
-      expect(Buffer.from(plain.bytes).equals(Buffer.from(covered.bytes))).toBe(false);
+      const source = checkered(500, 400);
+      await choose(page, source, 'mine.png', 'image/png');
+      const before = await drawImage({ bytes: source });
+      const box = { x: 210, y: 124, width: 220, height: 56 };
+      for (const mode of ['solid', 'blur', 'pixelate']) {
+        await press(page, mode);
+        await press(page, 'Add Sample Redaction Box');
+        await expect(page.getByTestId('redact-box-list')).toContainText(`#1 ${mode}`);
+        const file = await saveWith(page, 'Export Redacted PNG');
+        expect(imageKind(file)).toBe('png');
+        const after = await drawImage(file);
+        expect(worstDifference(before, after, [box]), `outside the ${mode} box`).toBe(0);
+        const inside = cut(after, box);
+        if (mode === 'solid') expect(shareOf(inside, [17, 17, 17], 0)).toBe(1);
+        else expect(detail(inside)).toBeLessThan(detail(cut(before, box)) / 5);
+        await press(page, 'Clear All');
+      }
     }
   },
   'image-combine': {
@@ -571,7 +637,7 @@ export const FEATURES: Record<string, Feature> = {
   },
   'remove-metadata': {
     does: 'Removes the hidden details of an image',
-    proof: 'A place name hidden in the photo is not in the saved file, and the picture is the same size',
+    proof: 'Place names hidden in a PNG and in a phone photo are not in the saved files, and the phone photo is still upright',
     run: async (page) => {
       await loadImage(page);
       await expect(page.getByTestId('remove-metadata-report')).toContainText('Stripped chunks');
@@ -582,6 +648,11 @@ export const FEATURES: Record<string, Feature> = {
       const cleaned = await saveWith(page, 'Download Clean Image');
       expect(Buffer.from(cleaned.bytes).toString('latin1')).not.toContain('Private Street');
       expect(await readImage(page, cleaned)).toMatchObject({ width: 960, height: 600 });
+      await choose(page, photo(6), 'phone.jpg', 'image/jpeg');
+      await expect(page.getByTestId('remove-metadata-report')).toContainText('jpeg');
+      const shot = await saveWith(page, 'Download Clean Image');
+      expect(Buffer.from(shot.bytes).toString('latin1')).not.toContain('Secret');
+      expect(await readImage(page, shot)).toMatchObject({ kind: 'jpg', width: 160, height: 96 });
     }
   }
 };
