@@ -1,7 +1,5 @@
-// Yarn for each part: pattern, three colours, and the size of the pattern in mm.
 export const HEATHER = 0, STRIPE = 1, ZIGZAG = 2, GLOW = 3, TINTS = 4, GROUND = 5, DRIFT = 6, WATER = 7, SKY = 8;
 
-/** The haze over the hills: beside the sun, around it, and at the sides */
 export const HAZE = ['#ffb54a', '#ff7a66', '#8a4fc4'];
 
 export const YARN = {

@@ -1,10 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
 
-declare global {
-  interface Window { __valley: any; go: (frames: number) => void }
-}
-
-/** Opens the page. The clock of the valley then only moves with `go`, one picture at a time. */
 async function open(page: Page) {
   await page.addInitScript(() => { Element.prototype.requestFullscreen = undefined as never; });
   await page.goto('/');
@@ -19,13 +14,11 @@ async function open(page: Page) {
     window.go(1);
   });
 }
-/** Where the picture is in the window: the size of one unit of the view, its middle, its horizon and the edges of the saliva */
 const place = (page: Page) => page.evaluate(() => {
   const { left, top } = document.querySelector('.jk-valley canvas')!.getBoundingClientRect();
   const { zoom, x, y, glass } = window.__valley.lies();
   return { zoom, x: left + x, y: top + y, glass: [left + glass[0], top + glass[1], glass[2], glass[3]] };
 });
-/** Draws one picture after the other and gives the longest way a corner of the picture goes, and the largest change of that. `speed` is how fast it went before. */
 async function film(page: Page, frames: number, speed = 0) {
   const seen = [await place(page)];
   for (let i = 0; i < frames; i++) {
@@ -44,7 +37,6 @@ for (const size of [{ width: 1440, height: 900 }, { width: 412, height: 860 }]) 
   const out = await film(page, 110);
   await expect(page.locator('.jk-scene').first()).toHaveAttribute('data-explore', 'open');
   expect(out.end.y).not.toBeCloseTo(home.y, 0);
-  // Escape halfway, when it moves the most
   await page.keyboard.press('Escape');
   const some = await film(page, 24, out.speed);
   await page.evaluate(() => document.querySelector<HTMLButtonElement>('.jk-play')!.click());
@@ -127,8 +119,8 @@ for (const phone of [true, false]) test(`the valley fills the window only, and t
   const device = await browser.newContext(phone ? { viewport: { width: 360, height: 708 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true } : { viewport: { width: 1440, height: 860 } });
   const page = await device.newPage();
   await page.addInitScript(() => {
-    (window as any).asked = 0;
-    Element.prototype.requestFullscreen = () => { (window as any).asked++; return Promise.resolve(); };
+    window.asked = 0;
+    Element.prototype.requestFullscreen = () => { window.asked++; return Promise.resolve(); };
   });
   await page.goto('/privacy/');
   await page.goto('/');
@@ -154,8 +146,7 @@ for (const phone of [true, false]) test(`the valley fills the window only, and t
   await open();
   await page.keyboard.press('Escape');
   await closed();
-  expect(await page.evaluate(() => (window as any).asked)).toBe(0);
-  // Nothing of it is left in the history, so one more step back leaves the page.
+  expect(await page.evaluate(() => window.asked)).toBe(0);
   await page.goBack();
   expect(new URL(page.url()).pathname).toBe('/privacy/');
   await device.close();

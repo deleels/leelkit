@@ -12,8 +12,8 @@ const CELL = [212, 308];
 const FINE = 4;
 const HIGH = 76;
 const STEP = 17;
-const EMPTY = 3; // pixels around a picture, so its neighbour never shows when it is drawn smaller
-const HALO = [[2, 0.26], [0.9, 0.4]]; // how far the finest hairs reach in pixels, and how dense they are
+const EMPTY = 3;
+const HALO = [[2, 0.26], [0.9, 0.4]];
 const names = [...FLOWERS, ...GREENS];
 
 const across = [-0.5, -0.27, 0, 0.27, 0.5];
@@ -104,7 +104,6 @@ async function photograph() {
     paper.restore();
     scene.traverse((o) => o.geometry?.dispose());
   }
-  // Fewer steps of opacity make a much smaller file.
   const print = paper.getImageData(0, 0, sheet.width, sheet.height);
   for (let i = 3; i < print.data.length; i += 4) print.data[i] = Math.round(print.data[i] / STEP) * STEP;
   paper.putImageData(print, 0, 0);
