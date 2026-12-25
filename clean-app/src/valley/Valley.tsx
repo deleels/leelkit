@@ -10,7 +10,7 @@ import { arrival } from './view';
 /** How far the torn edge reaches below the window and beside it, in pixels. The same as in tokens.css. */
 const EDGE = { below: 40, beside: 24 };
 
-/** Where the page starts on the screen. Going to full screen moves it. A page that is zoomed in does not know. */
+/** Where the page starts on the screen. An address bar that hides moves it. A page that is zoomed in does not know. */
 function pageOnScreen(): [number, number] {
   const edge = (window.outerWidth - window.innerWidth) / 2;
   const full = Math.abs(window.innerWidth / window.innerHeight - window.screen.width / window.screen.height) < 0.005;

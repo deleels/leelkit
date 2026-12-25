@@ -13,7 +13,7 @@ import { createLight, createStitches, EYE_HEIGHT, FIBRE } from './stitches.js';
 import { LIVE_FILM } from './darkroom.js';
 import { createStills, MAKING } from './stills.js';
 import { createTilt } from './tilt.js';
-import { arrival, fitView, widest } from './view.js';
+import { arrival, eyeRoom, fitView, FRONT, widest } from './view.js';
 import sunPicture from '../assets/valley/sun.webp';
 
 /** The width of one point of the shadows, in units of 100 mm */
@@ -140,7 +140,8 @@ async function makeValley({ canvas, stage, card, stitches: preparing, pictures: 
 
   // The eye moves with the pointer. Things at FOCUS keep their place on the page, nearer things slide past them.
   const FOCUS = 32;
-  const reach = tall ? 0.8 : 1.5;
+  const [reach, rise] = eyeRoom(tall);
+  const front = Math.max(FRONT, EYE_HEIGHT / -nets.field.b); // how far away the ground or its picture ends
   const eye = { x: 0, y: 0 };
   let held = false; // keeps the eye in the middle
   // The edges of the view, as shares of the distance. The horizon is 0.
@@ -210,6 +211,7 @@ async function makeValley({ canvas, stage, card, stitches: preparing, pictures: 
   const sharp = Math.min(window.devicePixelRatio || 1, 1.5); // of the pictures
   let ratio = sharp; // of the canvas, which drops if frames are late
   let box = host.getBoundingClientRect();
+  let stands = box.top + window.scrollY; // how far down the page the picture starts
   let page = null; // { width, height, pixels } its size, and the size of one unit of the view when it is at rest
   let [fitted, sized] = ['', ''];
   const room = { width: 0, height: 0 }; // the size of the canvas. It only grows, because making it anew stops the picture.
@@ -266,6 +268,7 @@ async function makeValley({ canvas, stage, card, stitches: preparing, pictures: 
     box = host.getBoundingClientRect();
     const { width, height } = box;
     if (!width || !height) return void (box = was);
+    stands = box.top + window.scrollY;
     const goal = aimAt(box);
     const fitting = fitView({ width: goal.width, height: goal.height, top: goal.over.top, bottom: goal.over.bottom, tall });
     const pixels = goal.width / 2 / fitting.side;
@@ -575,11 +578,17 @@ async function makeValley({ canvas, stage, card, stitches: preparing, pictures: 
       const hand = turned || look.stay || look.from || idle ? [0, 0] : [pointer.x, limit(pointer.y)];
       if (!look.from && !look.stay) for (const k of ['x', 'y']) look[k] *= Math.exp(-dt * 2.5);
       const drift = turned ? 0 : idle && !look.from ? 1 : 0;
-      const x = (turned ? steady.x.step(((steady.x.to = turned.x), dt)) : 0) + hand[0] + look.x + Math.sin(t * 0.35) * 0.4 * drift;
-      const y = (turned ? steady.y.step(((steady.y.to = turned.y), dt)) : 0) + hand[1] + look.y + Math.sin(t * 0.27) * 0.25 * drift;
+      const x = (turned ? steady.x.step(((steady.x.to = turned.x), dt)) : 0) + hand[0] + look.x + Math.sin(t * 0.35) * (tall ? 0.2 : 0.4) * drift;
+      const y = (turned ? steady.y.step(((steady.y.to = turned.y), dt)) : 0) + hand[1] + look.y + Math.sin(t * 0.27) * (tall ? 0.125 : 0.25) * drift;
       const quick = turned || look.from ? 1 - Math.exp(-dt * 16) : follow;
-      eye.x += (limit(x) * reach - eye.x) * quick;
-      eye.y += (limit(y) * 0.6 - eye.y) * quick;
+      // No side of the ground may show at the lower edge of the window, where the ground is nearest.
+      const below = Math.max(0, box.height + stands - window.scrollY - window.innerHeight); // pixels of the picture below the window
+      const low = Math.max(0.1, view.bottom - (below * 2 * view.side) / box.width);
+      const sink = Math.max(0, Math.min(rise, EYE_HEIGHT - low * front));
+      const nearest = Math.max(front, (EYE_HEIGHT + eye.y) / low);
+      const beside = Math.min(reach, Math.max(0, nets.field.r - view.side - Math.abs(view.mid)) * nearest);
+      eye.x += (limit(x) * beside - eye.x) * quick;
+      eye.y += (limit(y) * (y > 0 ? rise : sink) - eye.y) * quick;
     }
     const tremble = held ? 0 : Math.exp(-(now - quake.at) * 2.2) * 0.14;
     camera.position.set(eye.x + Math.sin(now * 61) * tremble, EYE_HEIGHT + eye.y + Math.sin(now * 47) * tremble, 0);

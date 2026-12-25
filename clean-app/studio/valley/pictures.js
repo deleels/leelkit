@@ -7,6 +7,7 @@ import { COLUMNS as COLUMNS_OF_BALLS, ROWS as ROWS_OF_BALLS, SHAPES } from '../.
 import { COLUMNS, coneOf, craterOf } from '../../src/valley/cone.js';
 import { createDarkroom } from '../../src/valley/darkroom.js';
 import { GRASS, GROUND } from '../../src/valley/jelly.js';
+import { FRONT } from '../../src/valley/view.js';
 
 // How finely the distance of the fields is measured
 const MEASURED = [256, 256];
@@ -43,13 +44,14 @@ const TILE = 2048;
 /**
  * @param layers    [{ name, meshes, distance, node, sharp }], the parts to picture. `node` carries a part that moves.
  * @param land      the meshes of the fields
+ * @param near      how far away the ground is that still has room to move when the eye is at the side
  * @param reach     { side, top, bottom, split } the edges of everything a page can show, as shares of the distance.
  *                  Beyond `split` above and below, only tall pages look, so the pictures there are half as sharp.
  * @param pixels    pixels for one unit of view
  * @param balled    { at, size, meshes } the real smoke and lava of the volcano
  * @param tuft      { at, blades } the grass the buffalo eats: copies of blades, each at its own place
  */
-export async function takePictures({ renderer, studio, materials, layers, land, everything, eyeHeight, sunAt, spread, tuft, balled, shadow, herdAt, reach: view, sway, pixels, things: jellies, onStep = () => {} }) {
+export async function takePictures({ renderer, studio, materials, layers, land, everything, eyeHeight, sunAt, spread, tuft, balled, shadow, herdAt, reach: view, sway, near, pixels, things: jellies, onStep = () => {} }) {
   const darkroom = createDarkroom({ renderer, studio, everything, eyeHeight, sunAt, spread });
   const { LARGEST, store, album, hide } = darkroom;
   const { backend } = renderer;
@@ -691,8 +693,9 @@ export async function takePictures({ renderer, studio, materials, layers, land, 
 
   // The fields. Their lower part is half as sharp.
   onStep('fields');
-  const slack = sway[0] * 0.075 + 0.012;
-  const f = { l: -view.side - slack, r: view.side + slack, t: -0.075, b: -view.bottom - sway[1] * 0.075 - 0.012 };
+  // The nearest ground moves the most when the eye moves, so it needs the most room.
+  const slack = sway[0] / near + 0.012;
+  const f = { l: -view.side - slack, r: view.side + slack, t: -0.075, b: Math.max(-view.bottom - sway[1] / near, -eyeHeight / FRONT) - 0.012 };
   const upper = Math.min(1, (f.t + view.split[1]) / (f.t - f.b));
   const [w, h] = [Math.ceil((f.r - f.l) * pixels), Math.ceil((f.t - f.b) * pixels * (upper + (1 - upper) / 2))];
   const line = Math.round((h * upper) / (upper + (1 - upper) / 2));

@@ -5,6 +5,10 @@ export const HILL_LINE = 0.06;
 /** Where the sun is, and its width with all its rays, as shares of the distance */
 const SUN = { wide: { x: 0, y: 0.022, size: 0.3405 }, tall: { x: 0.035, y: 0.04, size: 0.3325 } };
 
+/** How far away the ground ends in front of the viewer */
+export const FRONT = 5.5;
+/** How far the eye can move to each side, and up or down, in units of the valley. The pictures are made with this much room. */
+export const eyeRoom = (tall) => (tall ? [1.6, 1.1] : [1.5, 0.6]);
 /** How far the pictures reach to each side of the middle, as a share of the distance */
 export const widest = (tall) => 0.5 / (tall ? 1.9 : 0.86);
 

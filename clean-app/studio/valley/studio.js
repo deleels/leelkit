@@ -7,7 +7,7 @@ import { createMaterials } from '../../src/valley/materials.js';
 import { prepare } from '../../src/valley/gather.js';
 import { pack } from '../../src/valley/pack.js';
 import { createLight, createStitches, EYE_HEIGHT, instanced } from '../../src/valley/stitches.js';
-import { HILL_LINE } from '../../src/valley/view.js';
+import { eyeRoom, FRONT, HILL_LINE } from '../../src/valley/view.js';
 import { takePictures } from './pictures.js';
 import { cutAnimals } from './animals.js';
 
@@ -330,7 +330,7 @@ async function build(name) {
 
   const taken = await takePictures({
     renderer, studio: scene, materials, layers, land: ground, everything, eyeHeight: EYE_HEIGHT, sunAt, spread: tall ? 0.3 : 0.58, tuft, balled: studioBalls,
-    shadow: light.shadow, herdAt: away(buffalo), reach, sway: [tall ? 0.8 : 1.5, 0.6, 32], pixels, things, onStep: say
+    shadow: light.shadow, herdAt: away(buffalo), reach, sway: [...eyeRoom(tall), 32], near: tall ? FRONT : 13.3, pixels, things, onStep: say
   });
   for (const { x, d, foot, ground: level } of Object.values(blades).flat()) {
     const over = level / 100 - heightAt(x / 100, -d / 100);
