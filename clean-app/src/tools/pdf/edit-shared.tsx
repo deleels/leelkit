@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { ChevronLeft, ChevronRight, Download, FileUp } from 'lucide-react';
 import type { PDFDocumentProxy } from 'pdfjs-dist';
 import {
+  countPagesToEdit,
   generateSamplePdfBytes,
   loadPdfJsDocument
 } from '../../engines/pdf-editor-studio';
@@ -32,10 +33,8 @@ export function usePdfInput(
 
   const loadBytes = useCallback(async (bytes: Uint8Array, fileName: string) => {
     setState((prev) => ({ ...prev, loading: true, error: null }));
-    let doc: PDFDocumentProxy | null = null;
     try {
-      doc = await loadPdfJsDocument(bytes);
-      const numPages = doc.numPages;
+      const numPages = await countPagesToEdit(bytes);
       setState({
         bytes,
         fileName,
@@ -50,8 +49,6 @@ export function usePdfInput(
         loading: false,
         error: err instanceof Error ? err.message : 'Unable to parse PDF file.'
       }));
-    } finally {
-      if (doc) await doc.destroy();
     }
   }, []);
 

@@ -400,6 +400,10 @@ export function PdfOverlayStudioTool({
         }
       />
 
+      {pdf.error && (
+        <div role="alert" className="p-3 bg-[var(--accent-danger)] text-[var(--ink)] jk-surface text-xs font-medium">{pdf.error}</div>
+      )}
+
       {!pdf.bytes ? (
         <EmptyPdfDropPrompt
           onPickFile={pdf.loadFromFile}

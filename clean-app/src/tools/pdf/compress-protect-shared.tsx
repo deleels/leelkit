@@ -5,11 +5,13 @@ import {
   createSamplePdf,
   formatBytes
 } from '../../engines/pdf-inspect-crypto';
+import { openPdf } from '../../engines/open-pdf';
 import { FileDrop } from '../../components/shell/FileDrop';
 
 export function usePdfInput(
   initialFile?: File | null,
-  onClearInitialFile?: () => void
+  onClearInitialFile?: () => void,
+  refuseLocked = false
 ) {
   const [bytes, setBytes] = useState<Uint8Array | null>(null);
   const [fileName, setFileName] = useState('document.pdf');
@@ -22,6 +24,7 @@ export function usePdfInput(
     setError(null);
     try {
       const buf = new Uint8Array(await file.arrayBuffer());
+      if (refuseLocked) await openPdf(buf);
       setBytes(buf);
       setFileName(file.name || 'document.pdf');
     } catch (err) {
@@ -29,7 +32,7 @@ export function usePdfInput(
     } finally {
       setIsLoading(false);
     }
-  }, []);
+  }, [refuseLocked]);
 
   const loadSample = useCallback(
     async (variant: 'report' | 'deck' | 'metadata' | 'modified' = 'report') => {

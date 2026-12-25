@@ -3,6 +3,7 @@ import { zipSync, zlibSync } from 'fflate';
 import { PDFDocument, StandardFonts, concatTransformationMatrix, popGraphicsState, pushGraphicsState, rgb } from 'pdf-lib';
 import * as pdfjsLib from 'pdfjs-dist';
 import { resolveAssetUrl } from '../utils/assets';
+import { refusePassword } from './open-pdf';
 import { stripJpegMetadata } from './photo-details';
 import { makePngChunk } from './png-chunk';
 import { jpegOrientation, uprightMatrix, type Orientation } from './photo-orientation';
@@ -130,7 +131,7 @@ export async function renderPdfPagesToImages(
   const mime = formatToMime(opts.format);
   const stem = baseName.replace(/\.pdf$/i, '') || 'document';
 
-  const pdfDoc = await pdfjsLib.getDocument(buildPdfJsLoadParams(pdfBytes)).promise;
+  const pdfDoc = await pdfjsLib.getDocument(buildPdfJsLoadParams(pdfBytes)).promise.catch(refusePassword);
   try {
     const selected = parsePageRangeSpec(opts.pageRange ?? '', pdfDoc.numPages);
     const results: RenderedPdfPageImage[] = [];
@@ -335,7 +336,7 @@ export async function extractPdfEmbeddedImages(
   opts: { pageRange?: string; fallbackToPageSnapshot?: boolean; snapshotScale?: number } = {}
 ): Promise<{ totalPages: number; images: ExtractedPdfImage[]; usedFallbackCount: number }> {
   const stem = baseName.replace(/\.pdf$/i, '') || 'document';
-  const pdfDoc = await pdfjsLib.getDocument(buildPdfJsLoadParams(pdfBytes)).promise;
+  const pdfDoc = await pdfjsLib.getDocument(buildPdfJsLoadParams(pdfBytes)).promise.catch(refusePassword);
   const images: ExtractedPdfImage[] = [];
   let usedFallbackCount = 0;
 
@@ -630,7 +631,7 @@ export async function extractPdfTextAndHtml(
   pdfBytes: Uint8Array,
   opts: { pageRange?: string; includePageMarkers?: boolean; title?: string } = {}
 ): Promise<PdfTextHtmlExtraction> {
-  const pdfDoc = await pdfjsLib.getDocument(buildPdfJsLoadParams(pdfBytes)).promise;
+  const pdfDoc = await pdfjsLib.getDocument(buildPdfJsLoadParams(pdfBytes)).promise.catch(refusePassword);
   try {
     const selected = parsePageRangeSpec(opts.pageRange ?? '', pdfDoc.numPages);
     const rawPageLines: Array<{ pageNumber: number; lines: VisualTextLine[] }> = [];

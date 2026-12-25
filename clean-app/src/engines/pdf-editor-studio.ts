@@ -12,7 +12,7 @@ import { resolveAssetUrl } from '../utils/assets';
 import { localDay } from '../utils/local-date';
 import { copyPageAlone, keepLayersAndFields, markHiddenLayers, removeStrayObjects, saveOnlyThesePages } from './page-copy';
 import { drawAsSeen } from './page-view';
-import { openPdf } from './open-pdf';
+import { LockedPdfError, openPdf, refusePassword } from './open-pdf';
 import { cleanParts } from './pdf-metadata';
 import { findOnPage } from './text-positions';
 
@@ -52,7 +52,18 @@ export async function loadPdfJsDocument(pdfBytes: Uint8Array, withOutlines = fal
     wasmUrl: cfg.wasmUrl,
     ...(withOutlines ? { disableFontFace: true } : {})
   } as Parameters<typeof pdfjsLib.getDocument>[0] & { wasmUrl: string };
-  return await pdfjsLib.getDocument(params).promise;
+  return await pdfjsLib.getDocument(params).promise.catch(refusePassword);
+}
+
+export async function countPagesToEdit(pdfBytes: Uint8Array): Promise<number> {
+  const doc = await loadPdfJsDocument(pdfBytes);
+  try {
+    const { info } = await doc.getMetadata();
+    if ((info as { EncryptFilterName?: string | null }).EncryptFilterName) throw new LockedPdfError();
+    return doc.numPages;
+  } finally {
+    await doc.destroy();
+  }
 }
 
 export function clamp(val: number, min: number, max: number): number {
@@ -615,7 +626,7 @@ export async function bakePdfAnnotations(
   items: PdfAnnotationItem[],
   pagePlan?: PdfStudioPageState[]
 ): Promise<Uint8Array> {
-  const srcDoc = await PDFDocument.load(pdfBytes, { ignoreEncryption: true });
+  const srcDoc = await openPdf(pdfBytes);
   markHiddenLayers(srcDoc);
   const srcCount = srcDoc.getPageCount();
 
@@ -839,7 +850,7 @@ export async function applyWatermarkToPdf(
   pdfBytes: Uint8Array,
   opts: WatermarkOptions
 ): Promise<Uint8Array> {
-  const doc = await PDFDocument.load(pdfBytes, { ignoreEncryption: true });
+  const doc = await openPdf(pdfBytes);
   const font = await doc.embedFont(StandardFonts.HelveticaBold);
   const text = safeWinAnsiText(opts.text.trim() || 'CONFIDENTIAL');
   const layout = opts.layout ?? 'diagonal';
@@ -911,7 +922,7 @@ export async function applyPageNumbersToPdf(
   pdfBytes: Uint8Array,
   opts: PageNumberOptions = {}
 ): Promise<Uint8Array> {
-  const doc = await PDFDocument.load(pdfBytes, { ignoreEncryption: true });
+  const doc = await openPdf(pdfBytes);
   const font = await doc.embedFont(StandardFonts.Helvetica);
   const total = doc.getPageCount();
   const startNumber = Math.max(1, Math.floor(opts.startNumber ?? 1));
@@ -988,7 +999,7 @@ export async function applyHeaderFooterToPdf(
   pdfBytes: Uint8Array,
   opts: HeaderFooterOptions
 ): Promise<Uint8Array> {
-  const doc = await PDFDocument.load(pdfBytes, { ignoreEncryption: true });
+  const doc = await openPdf(pdfBytes);
   const font = await doc.embedFont(StandardFonts.Helvetica);
   const total = doc.getPageCount();
   const fontSize = clamp(opts.fontSize ?? 10, 7, 28);
@@ -1112,7 +1123,7 @@ export async function applyDateStampToPdf(
   pdfBytes: Uint8Array,
   opts: AddDateOptions = {}
 ): Promise<{ bytes: Uint8Array; stampText: string; stampedPages: number }> {
-  const doc = await PDFDocument.load(pdfBytes, { ignoreEncryption: true });
+  const doc = await openPdf(pdfBytes);
   const font = await doc.embedFont(StandardFonts.HelveticaBold);
   const dateText = formatStampDate(
     opts.dateValue || localDay(),

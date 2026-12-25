@@ -18,6 +18,8 @@ const MAY_IMPORT = {
 const NETWORK_FILES = ['src/engines/pdf-compress/browser-codecs.ts'];
 const NETWORK_RULE_DOES_NOT_COVER_YET = 'src/valley/';
 const NETWORK_NAMES = new Set(['fetch', 'XMLHttpRequest', 'WebSocket', 'EventSource', 'WebTransport', 'RTCPeerConnection']);
+const PDF_OPENER = 'src/engines/open-pdf.ts';
+const MAY_READ_LOCKED_PDFS = { 'src/engines/pdf-inspect-crypto.ts': ['inspectPdfVersion'] };
 const BANNED_WORDS = /\b(additionally|crucial|delve|enhance[sd]?|foster|landscape of|pivotal|showcase|testament|underscore[sd]?|vibrant|leverage|utilize)\b/i;
 const BANNED_MARKS = /[\u2013\u2014\u2018\u2019\u201c\u201d]/;
 const IS_TEXT = /\s|[a-z]{3}/i;
@@ -73,6 +75,20 @@ function checkImports(file, ast) {
     const [own, other] = [category.exec(file.slice(4))?.[1], category.exec(target)?.[1]];
     if (own && other && own !== other) report(file, loc.start.line, `The ${own} tools may not import from the ${other} tools. Move the shared part to src/components/shell or src/engines.`);
   }
+}
+
+function checkPdfOpening(file, ast) {
+  const allowed = new Set();
+  walk(ast.program, (node) => {
+    if (node.type === 'FunctionDeclaration' && MAY_READ_LOCKED_PDFS[file]?.includes(node.id.name)) walk(node, (inner) => allowed.add(inner));
+  });
+  walk(ast.program, (node) => {
+    const taken = node.type === 'MemberExpression' ? node.property.name ?? node.property.value
+      : node.type === 'VariableDeclarator' && node.id.type === 'ObjectPattern' && node.init?.name === 'PDFDocument' ? 'load' : null;
+    const isRenamed = node.type === 'ImportSpecifier' && node.imported.name === 'PDFDocument' && node.local.name !== 'PDFDocument';
+    if (!isRenamed && (taken !== 'load' || (node.object ?? node.init).name !== 'PDFDocument' || allowed.has(node))) return;
+    report(file, node.loc.start.line, `Open a PDF with openPdf from ${PDF_OPENER}. PDFDocument.load saves blank or wrong pages when the file is locked.`);
+  });
 }
 
 function checkCode(file, ast) {
@@ -140,6 +156,7 @@ for (const file of sources) {
   checkComments(file, ast, source);
   checkImports(file, ast);
   if (/^src\/.*\.tsx$/.test(file)) checkEmptyTexts(file, ast);
+  if (file.startsWith('src/') && file !== PDF_OPENER) checkPdfOpening(file, ast);
   if (file.startsWith('src/') || file === 'scripts/prerender-shells.mjs') checkCode(file, ast);
 }
 for (const file of Object.keys(approved)) if (!sources.includes(file)) report('specs/approved-comments.json', 1, `${file} no longer exists. Delete its entry.`);

@@ -157,7 +157,7 @@ function CryptoShell({
 
 export function PdfProtectTool({ initialFile, onClearInitialFile }: PdfToolProps) {
   const { setStatusText } = useToolShell();
-  const pdf = usePdfInput(initialFile, onClearInitialFile);
+  const pdf = usePdfInput(initialFile, onClearInitialFile, true);
   const { busy, run } = useAsyncOp(pdf);
   const [password, setPassword] = useState('');
   const [outBytes, setOutBytes] = useState<Uint8Array | null>(null);

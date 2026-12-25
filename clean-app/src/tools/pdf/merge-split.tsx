@@ -17,6 +17,7 @@ import {
   zipSplitOutputs,
   type PdfSplitOutput
 } from '../../engines/pdf-assembly';
+import { LockedPdfError } from '../../engines/open-pdf';
 import { useToolShell } from '../../components/shell/ToolShell';
 import {
   PdfOutputCard,
@@ -60,7 +61,9 @@ export function PdfMergeTool({
         const added: QueuedMergeItem[] = [];
         for (const f of files) {
           const bytes = await readFileBytes(f);
-          const meta = await inspectPdfMetadata(bytes);
+          const meta = await inspectPdfMetadata(bytes).catch((problem: unknown) => {
+            throw problem instanceof LockedPdfError ? new LockedPdfError(f.name) : problem;
+          });
           added.push({
             id: `${f.name}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
             name: f.name || 'document.pdf',
