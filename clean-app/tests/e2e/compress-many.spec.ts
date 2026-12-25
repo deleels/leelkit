@@ -1,0 +1,113 @@
+import { croppedPdf, damagedPdf, lockedPdf, photoPdf, smallPdf, turnedPdf, upload, type Upload } from '../features/compress-samples';
+import { readPdf, readZip, saveWith } from '../features/files';
+import { drawImage, drawPdf, shareOf, worstDifference } from '../features/pixels';
+import { expect, test } from './guard';
+
+type Page = Parameters<typeof saveWith>[0];
+
+const rows = (page: Page) => page.getByTestId('pdf-row');
+const row = (page: Page, name: string) => rows(page).filter({ hasText: name });
+const button = (page: Page, name: string | RegExp) => page.getByRole('main').getByRole('button', { name, exact: true });
+const choose = (page: Page, files: Upload[]) => page.locator('section input[type=file]').first().setInputFiles(files);
+const compressWorkers = (page: Page) => page.workers().filter((worker) => /compress(-task)?\.worker/.test(worker.url())).length;
+
+const finish = async (page: Page, text: string) => {
+  await expect(button(page, 'Cancel')).toHaveCount(0, { timeout: 25_000 });
+  await expect(page.getByTestId('compress-total')).toContainText(text);
+};
+
+test.beforeEach(async ({ page }) => { await page.goto('/tools/pdf-compress/'); });
+
+test('a mixed batch does every good file and says why the others were not done', async ({ page }) => {
+  const [first, second, small] = [await photoPdf('First', 1), await photoPdf('Second', 2), smallPdf()];
+  await choose(page, [
+    upload('report.pdf', first), upload('locked.pdf', await lockedPdf()), upload('damaged.pdf', await damagedPdf()),
+    { name: 'photo.pdf', mimeType: 'application/pdf', buffer: Buffer.from('this is not a pdf') },
+    upload('empty.pdf', new Uint8Array()), upload('report.pdf', second), upload('small.pdf', small)
+  ]);
+  await button(page, 'Compress 7 PDFs').click();
+  await finish(page, '3 of 7 PDFs done');
+  await expect(page.getByTestId('compress-total')).toContainText('4 could not be done');
+  await expect(row(page, 'locked.pdf')).toContainText('locked with a password');
+  await expect(row(page, 'damaged.pdf')).toContainText('damaged');
+  await expect(row(page, 'photo.pdf')).toContainText('not a PDF');
+  await expect(row(page, 'empty.pdf')).toContainText('not a PDF');
+  await expect(row(page, 'small.pdf')).toContainText('your original file is kept');
+
+  const files = readZip(await saveWith(page, 'Download all (ZIP)'));
+  expect(files.map(({ name }) => name)).toEqual(['report-compressed.pdf', 'report-compressed-2.pdf', 'small.pdf']);
+  expect(Buffer.from(files[2].bytes).equals(Buffer.from(small))).toBe(true);
+  for (const [index, original] of [first, second].entries()) {
+    const file = files[index];
+    expect(file.bytes.length).toBeLessThan(original.length * 0.6);
+    expect((await readPdf(file)).pages.map(({ text }) => text)).toEqual([1, 2].map((n) => `${['First', 'Second'][index]} page ${n} of 2`));
+    const [before, after] = [await drawPdf({ bytes: original }), await drawPdf(file)];
+    for (const [n, picture] of before.entries()) expect(worstDifference(picture, after[n])).toBeLessThan(15);
+  }
+});
+
+test('cancel stops the worker, keeps finished files, and the rest can go on later', async ({ page }) => {
+  await choose(page, [upload('one.pdf', await photoPdf('One', 1, 1)), upload('long.pdf', await photoPdf('Long', 2, 40)), upload('last.pdf', await photoPdf('Last', 3, 1))]);
+  await button(page, 'Compress 3 PDFs').click();
+  await expect(row(page, 'one.pdf')).toHaveAttribute('data-state', 'done');
+  await expect(row(page, 'long.pdf').getByRole('progressbar')).toBeVisible();
+  await expect.poll(() => compressWorkers(page)).toBeGreaterThan(1);
+  await button(page, 'Cancel').click();
+  await expect.poll(() => compressWorkers(page), { timeout: 10_000 }).toBe(0);
+  await expect(button(page, 'Compress 2 PDFs')).toBeFocused();
+  await expect(row(page, 'one.pdf')).toHaveAttribute('data-state', 'done');
+  await expect(row(page, 'long.pdf')).toHaveAttribute('data-state', 'waiting');
+  await page.waitForTimeout(500);
+  await expect(row(page, 'last.pdf')).toHaveAttribute('data-state', 'waiting');
+  await button(page, 'Remove long.pdf').click();
+  await button(page, 'Compress 1 PDF').click();
+  await finish(page, '2 of 2 PDFs done');
+});
+
+test('files can be removed and added while others are worked on', async ({ page }) => {
+  await choose(page, [upload('long.pdf', await photoPdf('Long', 2, 40)), upload('waiting.pdf', await photoPdf('Waiting', 3, 1)), upload('next.pdf', await photoPdf('Next', 4, 1))]);
+  await button(page, 'Compress 3 PDFs').click();
+  await expect(row(page, 'long.pdf').getByRole('progressbar')).toBeVisible();
+  await button(page, 'Remove waiting.pdf').click();
+  await choose(page, [upload('late.pdf', await photoPdf('Late', 5, 1))]);
+  await expect(rows(page)).toHaveCount(3);
+  await button(page, 'Remove long.pdf').click();
+  await expect(button(page, 'Remove next.pdf')).toBeFocused();
+  await finish(page, '2 of 2 PDFs done');
+  expect(readZip(await saveWith(page, 'Download all (ZIP)')).map(({ name }) => name)).toEqual(['next-compressed.pdf', 'late-compressed.pdf']);
+});
+
+test('the cover shows the first page as a reader does, also when it is turned or cropped', async ({ page }) => {
+  await choose(page, [upload('turned.pdf', await turnedPdf()), upload('cropped.pdf', await croppedPdf()), upload('locked.pdf', await lockedPdf())]);
+  const cover = async (name: string) => {
+    const image = row(page, name).getByRole('img', { name: `First page of ${name}` });
+    await expect(image).toBeVisible();
+    const source = (await image.getAttribute('src'))!;
+    return drawImage({ bytes: new Uint8Array(Buffer.from(source.split(',')[1], 'base64')) });
+  };
+  const turned = await cover('turned.pdf');
+  expect(turned.width / turned.height).toBeCloseTo(1.5, 1);
+  const part = turned.getContext('2d').getImageData(turned.width - 5, turned.height >> 1, 1, 1).data;
+  expect([...part.slice(0, 3)]).toEqual([255, 0, 0]);
+  expect(shareOf(turned, [255, 0, 0])).toBeCloseTo(1 / 3, 1);
+  const cropped = await cover('cropped.pdf');
+  expect(cropped.width / cropped.height).toBeCloseTo(2, 1);
+  expect(shareOf(cropped, [0, 0, 255])).toBeGreaterThan(0.95);
+  await expect(row(page, 'locked.pdf').getByRole('img')).toHaveCount(0);
+});
+
+test('works by keyboard alone and fits a small phone', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await choose(page, [upload(`${'a_very_long_file_name_'.repeat(5)}.pdf`, await photoPdf('Long name', 1, 1)), upload('b.pdf', smallPdf())]);
+  await page.getByRole('radio', { name: 'Good quality, smaller file' }).focus();
+  await page.keyboard.press('ArrowDown');
+  await expect(page.getByRole('radio', { name: 'Smallest file, pictures less sharp' })).toBeChecked();
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('slider')).toHaveCount(2);
+  await button(page, 'Compress 2 PDFs').focus();
+  await page.keyboard.press('Enter');
+  await finish(page, '2 of 2 PDFs done');
+  await expect(button(page, 'Download all (ZIP)')).toBeFocused();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+});

@@ -2,6 +2,7 @@ import { PDFDocument } from 'pdf-lib';
 import { recompressBilevel } from './bilevel';
 import { optimizeContentStreams } from './content-pass';
 import { applyCleanup, type CleanupOptions } from './cleanup';
+import { failure } from './failure';
 import { subsetFonts } from './fonts';
 import { recompressImages, type ImageStats, type PageRenderer } from './images';
 import { dedupeObjects, recompressStreams, removeUnreachable } from './structure';
@@ -54,9 +55,16 @@ export async function finishDocument(doc: PDFDocument, onProgress?: EngineOption
 }
 
 export async function loadForCompression(pdfBytes: Uint8Array): Promise<PDFDocument> {
-  const doc = await PDFDocument.load(pdfBytes, { updateMetadata: false, ignoreEncryption: true });
+  let doc: PDFDocument;
+  try {
+    doc = await PDFDocument.load(pdfBytes, { updateMetadata: false, ignoreEncryption: true });
+    doc.getPageCount();
+  } catch (err) {
+    if (err instanceof RangeError) throw err;
+    throw failure('DamagedPdfError', err instanceof Error ? err.message : String(err));
+  }
   if (doc.isEncrypted) {
-    throw new Error('This PDF is password protected. Unlock it first with the Unlock PDF tool, then compress it.');
+    throw failure('LockedPdfError', 'This PDF is password protected. Unlock it first with the Unlock PDF tool, then compress it.');
   }
   return doc;
 }

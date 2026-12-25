@@ -5,6 +5,7 @@ import { GIFEncoder, quantize, applyPalette } from 'gifenc';
 import * as omggifModule from 'omggif';
 // @ts-expect-error upng-js ships CommonJS JS without .d.ts declarations
 import UPNGDefault from 'upng-js';
+import { distinctNames } from './stored-zip';
 
 interface UpngDecoded {
   width: number;
@@ -688,20 +689,8 @@ export function createImagesZip(
   level: 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 = 6
 ): Uint8Array {
   const tree: Zippable = {};
-  const seen = new Set<string>();
-  for (const entry of entries) {
-    let cleanPath = entry.path.replace(/^\/+/, '') || 'image.png';
-    if (seen.has(cleanPath)) {
-      const dot = cleanPath.lastIndexOf('.');
-      const stem = dot > 0 ? cleanPath.slice(0, dot) : cleanPath;
-      const ext = dot > 0 ? cleanPath.slice(dot) : '';
-      let n = 2;
-      while (seen.has(`${stem}-${n}${ext}`)) n++;
-      cleanPath = `${stem}-${n}${ext}`;
-    }
-    seen.add(cleanPath);
-    tree[cleanPath] = [entry.data, { level }];
-  }
+  const names = distinctNames(entries.map(({ path }) => path.replace(/^\/+/, '') || 'image.png'));
+  for (const [index, { data }] of entries.entries()) tree[names[index]] = [data, { level }];
   return zipSync(tree);
 }
 

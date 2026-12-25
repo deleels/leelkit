@@ -20,7 +20,7 @@ const TOOLS: readonly ToolDefinition[] = [
     slug: 'pdf-compress',
     category: 'pdf',
     accepts: SINGLE_PDF,
-    keywords: ['pdf', 'compress', 'reduce size', 'optimize', 'dpi', 'lossless'],
+    keywords: ['pdf', 'compress', 'reduce size', 'optimize', 'dpi', 'lossless', 'batch', 'many', 'several', 'zip'],
     featured: true,
     load: loadUi
   },

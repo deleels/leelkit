@@ -552,12 +552,13 @@ export interface CompressPdfResult {
   skipped?: Partial<Record<SkipReason, number>>;
 }
 
-const pdfJsPageJpegRenderer: PageRenderer = async (pdfBytes, quality) => {
+const pdfJsPageJpegRenderer = async (pdfBytes: Uint8Array, quality: number, signal?: AbortSignal): Promise<Array<Uint8Array | null>> => {
   if (typeof document === 'undefined') throw new Error('Rendering requires a browser DOM context.');
   const pdfDoc = await openPdfJsDocument(pdfBytes);
   const out: Array<Uint8Array | null> = [];
   try {
     for (let i = 1; i <= pdfDoc.numPages; i++) {
+      signal?.throwIfAborted();
       try {
         const page = await pdfDoc.getPage(i);
         const viewport = page.getViewport({ scale: 1 });
@@ -630,6 +631,7 @@ export async function compressPdf(
     rasterizer?: PageRasterizer;
     pageRenderer?: PageRenderer;
     onProgress?: (done: number, total: number, stage?: EngineStage) => void;
+    signal?: AbortSignal;
   } = {}
 ): Promise<CompressPdfResult> {
   if (preset !== 'flatten') {
@@ -644,7 +646,8 @@ export async function compressPdf(
         cleanup: options.cleanup
       },
       {
-        pageRenderer: options.pageRenderer ?? pdfJsPageJpegRenderer,
+        pageRenderer: options.pageRenderer ?? ((pdf, quality) => pdfJsPageJpegRenderer(pdf, quality, options.signal)),
+        signal: options.signal,
         onProgress: (stage, done, total) => options.onProgress?.(done, total, stage)
       }
     );
@@ -667,7 +670,8 @@ export async function compressPdf(
     const out = await PDFDocument.create();
     const rasterize = options.rasterizer ?? ((p, s) => defaultBrowserRasterizer(p, s, quality));
     for (let pageNum = 1; pageNum <= pdfDoc.numPages; pageNum++) {
-      options.onProgress?.(pageNum, pdfDoc.numPages);
+      options.signal?.throwIfAborted();
+      options.onProgress?.(pageNum - 1, pdfDoc.numPages);
       const page = await pdfDoc.getPage(pageNum);
       const rendered = await rasterize(page, scale);
       const pdfPage = out.addPage([rendered.widthPt, rendered.heightPt]);
