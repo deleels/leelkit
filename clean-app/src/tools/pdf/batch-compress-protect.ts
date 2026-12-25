@@ -12,7 +12,7 @@ const TOOLS: readonly ToolDefinition[] = [
   {
     slug: 'pdf-change-password',
     name: 'Change PDF Password',
-    shortDesc: 'Unlock an encrypted PDF with its current password and re-encrypt it with updated credentials and permissions.',
+    shortDesc: 'Unlock an encrypted PDF with its current password and re-encrypt it with a new one.',
     category: 'pdf',
     accepts: SINGLE_PDF,
     keywords: ['pdf', 'change password', 're-encrypt', 'security', 'unlock'],
@@ -31,7 +31,7 @@ const TOOLS: readonly ToolDefinition[] = [
   {
     slug: 'pdf-protect',
     name: 'Protect PDF with Password',
-    shortDesc: 'Encrypt any PDF locally with an open user password, optional owner password, and permission flags.',
+    shortDesc: 'Encrypt any PDF locally. It opens only with the password you choose.',
     category: 'pdf',
     accepts: SINGLE_PDF,
     keywords: ['pdf', 'protect', 'encrypt', 'password', 'lock', 'security'],
@@ -46,15 +46,6 @@ const TOOLS: readonly ToolDefinition[] = [
     accepts: SINGLE_PDF,
     keywords: ['pdf', 'remove metadata', 'strip', 'xmp', 'info', 'privacy', 'clean'],
     featured: true,
-    load: loadUi
-  },
-  {
-    slug: 'pdf-restrict',
-    name: 'Restrict PDF Permissions',
-    shortDesc: 'Lock printing, copying, editing, and form-filling permissions with an owner password and zero open prompt.',
-    category: 'pdf',
-    accepts: SINGLE_PDF,
-    keywords: ['pdf', 'restrict', 'permissions', 'disable printing', 'disable copying', 'owner password'],
     load: loadUi
   },
   {

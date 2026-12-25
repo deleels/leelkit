@@ -7,20 +7,16 @@ import {
   EyeOff,
   KeyRound,
   Lock,
-  ShieldAlert,
   Unlock
 } from 'lucide-react';
 import {
-  DEFAULT_PDF_PERMISSIONS,
   changePdfPassword,
   formatBytes,
   inspectPdfMetadata,
   protectPdf,
   removePdfMetadata,
-  restrictPdf,
   unlockPdf,
-  type PdfMetadataSnapshot,
-  type PdfPermissionsOptions
+  type PdfMetadataSnapshot
 } from '../../engines/pdf-inspect-crypto';
 import { useToolShell } from '../../components/shell/ToolShell';
 import { EmptyPdfDropPrompt, PdfUploadBar, usePdfInput } from './compress-protect-shared';
@@ -31,17 +27,6 @@ interface PdfToolProps {
   initialFile?: File | null;
   onClearInitialFile?: () => void;
 }
-
-const PERM_LABELS: Array<{ key: keyof PdfPermissionsOptions; label: string }> = [
-  { key: 'allowPrinting', label: 'Allow Printing' },
-  { key: 'allowHighQualityPrint', label: 'High-Res Print' },
-  { key: 'allowModifying', label: 'Modify Document' },
-  { key: 'allowCopying', label: 'Copy Content' },
-  { key: 'allowAnnotating', label: 'Annotations' },
-  { key: 'allowFillingForms', label: 'Fill Forms' },
-  { key: 'allowExtraction', label: 'Accessibility Extract' },
-  { key: 'allowAssembly', label: 'Page Assembly' }
-];
 
 const BTN_PRIMARY = 'inline-flex items-center gap-1.5 px-4 py-2 text-[0.8125rem] font-semibold bg-[var(--accent)] text-white jk-tactile-sm cursor-pointer disabled:opacity-50';
 const SM = { borderRadius: 'var(--radius-sm)' } as const;
@@ -81,19 +66,6 @@ function PasswordInput({ id, label, value, onChange, placeholder }: {
           {show ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
         </button>
       </div>
-    </div>
-  );
-}
-
-function PermissionGrid({ perms, onChange }: { perms: PdfPermissionsOptions; onChange: (next: PdfPermissionsOptions) => void }) {
-  return (
-    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-      {PERM_LABELS.map(({ key, label }) => (
-        <label key={key} className="flex items-center gap-2 p-2 bg-[var(--bg-subtle)] text-xs font-medium cursor-pointer select-none" style={{ border: 'var(--border)', ...SM }}>
-          <input type="checkbox" checked={perms[key]} onChange={(e) => onChange({ ...perms, [key]: e.target.checked })} className="w-3.5 h-3.5 accent-[var(--accent)]" />
-          <span className="truncate">{label}</span>
-        </label>
-      ))}
     </div>
   );
 }
@@ -182,9 +154,7 @@ export function PdfProtectTool({ initialFile, onClearInitialFile }: PdfToolProps
   const { setStatusText } = useToolShell();
   const pdf = usePdfInput(initialFile, onClearInitialFile);
   const { busy, run } = useAsyncOp(pdf);
-  const [userPw, setUserPw] = useState('');
-  const [ownerPw, setOwnerPw] = useState('');
-  const [perms, setPerms] = useState<PdfPermissionsOptions>({ ...DEFAULT_PDF_PERMISSIONS });
+  const [password, setPassword] = useState('');
   const [outBytes, setOutBytes] = useState<Uint8Array | null>(null);
 
   useEffect(() => { setOutBytes(null); }, [pdf.bytes]);
@@ -194,83 +164,25 @@ export function PdfProtectTool({ initialFile, onClearInitialFile }: PdfToolProps
     <CryptoShell pdf={pdf} onDownload={outBytes ? () => saveFile(outBytes, outName) : undefined} downloadLabel="Download Protected PDF">
       <div className="space-y-4">
         <div className="p-4 bg-[var(--surface)] jk-surface space-y-4">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <PasswordInput id="protect-user-pw" label="User Open Password (Required)" value={userPw} onChange={setUserPw} placeholder="Password required to open PDF" />
-            <PasswordInput id="protect-owner-pw" label="Owner Permissions Password (Optional)" value={ownerPw} onChange={setOwnerPw} placeholder="Optional owner password" />
-          </div>
-          <PermissionGrid perms={perms} onChange={setPerms} />
+          <PasswordInput id="protect-pw" label="Password (Required)" value={password} onChange={setPassword} placeholder="Password required to open PDF" />
           <ActionRow
             busy={busy}
-            disabled={!userPw}
+            disabled={!password}
             busyLabel="Encrypting..."
             label="Encrypt & Protect PDF"
             icon={<Lock className="w-3.5 h-3.5" />}
-            onRun={() => void run(() => protectPdf(pdf.bytes!, userPw, { ownerPassword: ownerPw || undefined, permissions: perms }), (res) => { setOutBytes(res); setStatusText(`Protected ${pdf.fileName} (${formatBytes(res.byteLength)})`); }, 'Encryption failed.')}
+            onRun={() => void run(() => protectPdf(pdf.bytes!, password), (res) => { setOutBytes(res); setStatusText(`Protected ${pdf.fileName} (${formatBytes(res.byteLength)})`); }, 'Encryption failed.')}
             copyText={outBytes ? `File: ${outName}\nEncryption: RC4 128-bit\nInput: ${formatBytes(pdf.sizeBytes)}\nOutput: ${formatBytes(outBytes.byteLength)}` : undefined}
           />
         </div>
         {outBytes && (
           <MetricRow
-            cols="grid-cols-2 sm:grid-cols-4"
             items={[
               { label: 'Status', value: 'Encrypted (RC4-128)', accent: 'var(--accent-success)' },
               { label: 'Original Size', value: formatBytes(pdf.sizeBytes) },
-              { label: 'Protected Size', value: formatBytes(outBytes.byteLength) },
-              { label: 'Permissions', value: `${PERM_LABELS.filter((p) => perms[p.key]).length} / 8 Allowed` }
+              { label: 'Protected Size', value: formatBytes(outBytes.byteLength) }
             ]}
           />
-        )}
-      </div>
-    </CryptoShell>
-  );
-}
-
-export function PdfRestrictTool({ initialFile, onClearInitialFile }: PdfToolProps) {
-  const { setStatusText } = useToolShell();
-  const pdf = usePdfInput(initialFile, onClearInitialFile);
-  const { busy, run } = useAsyncOp(pdf);
-  const [ownerPw, setOwnerPw] = useState('');
-  const [perms, setPerms] = useState<PdfPermissionsOptions>({
-    ...DEFAULT_PDF_PERMISSIONS, allowModifying: false, allowCopying: false, allowAnnotating: false, allowAssembly: false
-  });
-  const [outBytes, setOutBytes] = useState<Uint8Array | null>(null);
-
-  useEffect(() => { setOutBytes(null); }, [pdf.bytes]);
-  const applyPreset = (mode: 'readonly' | 'printonly' | 'formsonly') => {
-    const base: PdfPermissionsOptions = { allowPrinting: false, allowHighQualityPrint: false, allowModifying: false, allowCopying: false, allowAnnotating: false, allowFillingForms: false, allowExtraction: false, allowAssembly: false };
-    setPerms(mode === 'readonly' ? { ...base, allowExtraction: true } : mode === 'printonly' ? { ...base, allowPrinting: true, allowHighQualityPrint: true } : { ...base, allowFillingForms: true, allowPrinting: true });
-  };
-  const outName = deriveName(pdf.fileName, 'restricted');
-  const allowedList = PERM_LABELS.filter((p) => perms[p.key]).map((p) => p.label);
-
-  return (
-    <CryptoShell pdf={pdf} onDownload={outBytes ? () => saveFile(outBytes, outName) : undefined} downloadLabel="Download Restricted PDF">
-      <div className="space-y-4">
-        <div className="p-4 bg-[var(--surface)] jk-surface space-y-4">
-          <PasswordInput id="restrict-owner-pw" label="Owner Password (Required to Change Permissions)" value={ownerPw} onChange={setOwnerPw} placeholder="Enter owner password" />
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="text-xs font-medium">Presets:</span>
-            {([['readonly', 'Read-Only'], ['printonly', 'Print Only'], ['formsonly', 'Forms + Print']] as const).map(([id, text]) => (
-              <button key={id} type="button" onClick={() => applyPreset(id)} className="px-2.5 py-1 text-[0.8125rem] font-medium bg-white jk-tactile-sm cursor-pointer" style={SM}>{text}</button>
-            ))}
-          </div>
-          <PermissionGrid perms={perms} onChange={setPerms} />
-          <ActionRow
-            busy={busy}
-            disabled={!ownerPw}
-            busyLabel="Applying..."
-            label="Apply Restrictions"
-            icon={<ShieldAlert className="w-3.5 h-3.5" />}
-            onRun={() => void run(() => restrictPdf(pdf.bytes!, ownerPw, perms), (res) => { setOutBytes(res); setStatusText(`Restricted permissions on ${pdf.fileName}`); }, 'Failed to restrict PDF.')}
-            copyText={outBytes ? `File: ${outName}\nOpen Password: None\nAllowed: ${allowedList.join(', ') || 'None'}` : undefined}
-          />
-        </div>
-        {outBytes && (
-          <MetricRow items={[
-            { label: 'Open Access', value: 'No Open Password', accent: 'var(--accent-success)' },
-            { label: 'Allowed Actions', value: `${allowedList.length} / 8` },
-            { label: 'Output Size', value: formatBytes(outBytes.byteLength) }
-          ]} />
         )}
       </div>
     </CryptoShell>
@@ -294,7 +206,7 @@ export function PdfUnlockTool({ initialFile, onClearInitialFile }: PdfToolProps)
       <div className="space-y-4">
         <div className="p-4 bg-[var(--surface)] jk-surface space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-[1fr_180px] gap-3">
-            <PasswordInput id="unlock-pw" label="PDF Password (Sample encrypted: leelkit)" value={password} onChange={setPassword} placeholder="User or owner password" />
+            <PasswordInput id="unlock-pw" label="PDF Password (Sample encrypted: leelkit)" value={password} onChange={setPassword} placeholder="Password of this PDF" />
             <div className="space-y-1">
               <label htmlFor="unlock-scale" className="block text-xs font-medium">Decrypt Render Scale</label>
               <select id="unlock-scale" value={scale} onChange={(e) => setScale(Number(e.target.value))} className="jk-select w-full">
@@ -330,9 +242,7 @@ export function PdfChangePasswordTool({ initialFile, onClearInitialFile }: PdfTo
   const pdf = usePdfInput(initialFile, onClearInitialFile);
   const { busy, run } = useAsyncOp(pdf);
   const [oldPw, setOldPw] = useState('');
-  const [newUserPw, setNewUserPw] = useState('');
-  const [newOwnerPw, setNewOwnerPw] = useState('');
-  const [perms, setPerms] = useState<PdfPermissionsOptions>({ ...DEFAULT_PDF_PERMISSIONS });
+  const [newPw, setNewPw] = useState('');
   const [result, setResult] = useState<{ bytes: Uint8Array; wasEncrypted: boolean; pageCount: number } | null>(null);
 
   useEffect(() => { setResult(null); }, [pdf.bytes]);
@@ -342,19 +252,17 @@ export function PdfChangePasswordTool({ initialFile, onClearInitialFile }: PdfTo
     <CryptoShell pdf={pdf} onEncryptedSample={() => setOldPw('leelkit')} onDownload={result ? () => saveFile(result.bytes, outName) : undefined} downloadLabel="Download Re-encrypted PDF">
       <div className="space-y-4">
         <div className="p-4 bg-[var(--surface)] jk-surface space-y-4">
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <PasswordInput id="chg-old-pw" label="Current Password" value={oldPw} onChange={setOldPw} placeholder="User or owner password" />
-            <PasswordInput id="chg-new-user" label="New User Password" value={newUserPw} onChange={setNewUserPw} placeholder="New open password" />
-            <PasswordInput id="chg-new-owner" label="New Owner Password" value={newOwnerPw} onChange={setNewOwnerPw} placeholder="Optional" />
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <PasswordInput id="chg-old-pw" label="Current Password" value={oldPw} onChange={setOldPw} placeholder="Password of this PDF" />
+            <PasswordInput id="chg-new-pw" label="New Password" value={newPw} onChange={setNewPw} placeholder="Password required to open PDF" />
           </div>
-          <PermissionGrid perms={perms} onChange={setPerms} />
           <ActionRow
             busy={busy}
-            disabled={!newUserPw}
+            disabled={!newPw}
             busyLabel="Re-encrypting..."
             label="Change Password"
             icon={<KeyRound className="w-3.5 h-3.5" />}
-            onRun={() => void run(() => changePdfPassword(pdf.bytes!, { oldPassword: oldPw, newUserPassword: newUserPw, newOwnerPassword: newOwnerPw || undefined, permissions: perms }), (res) => { setResult(res); setStatusText(`Updated password on ${pdf.fileName} (${res.pageCount} pages)`); }, 'Failed to change password.')}
+            onRun={() => void run(() => changePdfPassword(pdf.bytes!, { oldPassword: oldPw, newPassword: newPw }), (res) => { setResult(res); setStatusText(`Updated password on ${pdf.fileName} (${res.pageCount} pages)`); }, 'Failed to change password.')}
             copyText={result ? `File: ${outName}\nPages: ${result.pageCount}\nWas Encrypted: ${result.wasEncrypted}\nOutput: ${formatBytes(result.bytes.byteLength)}` : undefined}
           />
         </div>

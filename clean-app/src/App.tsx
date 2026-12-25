@@ -8,7 +8,8 @@ import { givePageFiles } from './state/page-files';
 import { categoryOf } from './tools/groups';
 import { fileMatchesTool, getModeDefinition, getToolBySlug, modeName } from './tools/registry';
 import { HOME_TITLE, PAGE_TITLES } from './utils/page-texts';
-import { englishPath, parseRoutePath, stripBasePath, withBasePath } from './utils/router';
+import { currentAddress } from './utils/old-addresses';
+import { parseRoutePath, stripBasePath, withBasePath } from './utils/router';
 import { AppLayout } from './components/layout/AppLayout';
 import { CommandPaletteDialog } from './components/modals/CommandPaletteDialog';
 import { UniversalFileDialog } from './components/modals/UniversalFileDialog';
@@ -23,7 +24,7 @@ import { ToolShell } from './components/shell/ToolShell';
 function readCurrentRawPath(): string {
   if (typeof window === 'undefined') return '/';
   const asked = stripBasePath(window.location.pathname || '/');
-  const path = englishPath(asked);
+  const path = currentAddress(asked);
   if (path !== asked) {
     window.history.replaceState(window.history.state, '', withBasePath(path) + window.location.search + window.location.hash);
   }

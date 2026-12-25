@@ -40,13 +40,6 @@ export interface PdfBlankPageReport {
   reason: string;
 }
 
-export interface BookletSheetPlan {
-  sheet: number;
-  side: 'Front' | 'Back';
-  leftPage: number | null;
-  rightPage: number | null;
-}
-
 export interface PdfThumbnailItem {
   pageNumber: number;
   index: number;
@@ -316,7 +309,7 @@ export async function generateSamplePdf(variant: SamplePdfVariant = 'standard'):
   if (variant === 'pair-a') {
     const accents: Array<[number, number, number]> = [[1, 0.85, 0.3], [0.43, 0.91, 0.72], [0.5, 0.85, 1]];
     for (let i = 0; i < 3; i++) {
-      drawDecoratedPage(`DOC A · PAGE ${i + 1}`, 'Front-side scan stream', accents[i], i + 1, 3, fontBold, fontReg);
+      drawDecoratedPage(`DOC A · PAGE ${i + 1}`, 'First sample file', accents[i], i + 1, 3, fontBold, fontReg);
     }
     return doc.save();
   }
@@ -324,7 +317,7 @@ export async function generateSamplePdf(variant: SamplePdfVariant = 'standard'):
   if (variant === 'pair-b') {
     const accents: Array<[number, number, number]> = [[1, 0.42, 0.37], [0.77, 0.71, 0.99], [1, 0.66, 0.3]];
     for (let i = 3; i >= 1; i--) {
-      drawDecoratedPage(`DOC B · PAGE ${i}`, 'Reverse-side scan stream', accents[i - 1], 4 - i, 3, fontBold, fontReg);
+      drawDecoratedPage(`DOC B · PAGE ${i}`, 'Second sample file, last page first', accents[i - 1], 4 - i, 3, fontBold, fontReg);
     }
     return doc.save();
   }
@@ -520,21 +513,6 @@ export async function extractPdfPages(bytes: Uint8Array, extractIndices0Based: n
   return reorderPdfPages(bytes, extractIndices0Based);
 }
 
-export async function extractOddEvenPdf(bytes: Uint8Array, mode: 'odd' | 'even'): Promise<Uint8Array> {
-  const src = await PDFDocument.load(bytes, { ignoreEncryption: true });
-  const total = src.getPageCount();
-  const indices: number[] = [];
-  for (let i = 0; i < total; i++) {
-    const pageNum = i + 1;
-    if (mode === 'odd' && pageNum % 2 === 1) indices.push(i);
-    if (mode === 'even' && pageNum % 2 === 0) indices.push(i);
-  }
-  if (indices.length === 0) {
-    throw new Error(`Document has no ${mode} pages to extract.`);
-  }
-  return reorderPdfPages(bytes, indices);
-}
-
 export async function reversePdfPages(bytes: Uint8Array): Promise<Uint8Array> {
   const src = await PDFDocument.load(bytes, { ignoreEncryption: true });
   const total = src.getPageCount();
@@ -571,38 +549,6 @@ export async function duplicatePdfPages(
     throw new Error('Total output page count must be at least 1.');
   }
   return reorderPdfPages(bytes, indices);
-}
-
-export async function interleavePdfs(
-  bytesA: Uint8Array,
-  bytesB: Uint8Array,
-  options: { reverseB?: boolean } = {}
-): Promise<Uint8Array> {
-  const docA = await PDFDocument.load(bytesA, { ignoreEncryption: true });
-  const docB = await PDFDocument.load(bytesB, { ignoreEncryption: true });
-  markHiddenLayers(docA);
-  markHiddenLayers(docB);
-  const countA = docA.getPageCount();
-  const countB = docB.getPageCount();
-
-  const indicesB = Array.from({ length: countB }, (_, i) => i);
-  if (options.reverseB) {
-    indicesB.reverse();
-  }
-
-  const out = await PDFDocument.create();
-  const maxLen = Math.max(countA, countB);
-  for (let i = 0; i < maxLen; i++) {
-    if (i < countA) {
-      const [pA] = await out.copyPages(docA, [i]);
-      out.addPage(pA);
-    }
-    if (i < countB) {
-      const [pB] = await out.copyPages(docB, [indicesB[i]]);
-      out.addPage(pB);
-    }
-  }
-  return saveOnlyThesePages(out, [docA, docB]);
 }
 
 export async function cropPdfPages(
@@ -884,102 +830,6 @@ export async function createNUpPdf(
   }
 
   return out.save();
-}
-
-export function computeBookletImposition(sourcePageCount: number): {
-  paddedCount: number;
-  sheetCount: number;
-  sides: BookletSheetPlan[];
-} {
-  const safeCount = Math.max(1, sourcePageCount);
-  const paddedCount = Math.max(4, Math.ceil(safeCount / 4) * 4);
-  const sheetCount = paddedCount / 4;
-  const sides: BookletSheetPlan[] = [];
-
-  for (let s = 0; s < sheetCount; s++) {
-    const frontLeft = paddedCount - 2 * s;
-    const frontRight = 2 * s + 1;
-    const backLeft = 2 * s + 2;
-    const backRight = paddedCount - 2 * s - 1;
-
-    sides.push({
-      sheet: s + 1,
-      side: 'Front',
-      leftPage: frontLeft <= sourcePageCount ? frontLeft : null,
-      rightPage: frontRight <= sourcePageCount ? frontRight : null
-    });
-    sides.push({
-      sheet: s + 1,
-      side: 'Back',
-      leftPage: backLeft <= sourcePageCount ? backLeft : null,
-      rightPage: backRight <= sourcePageCount ? backRight : null
-    });
-  }
-
-  return { paddedCount, sheetCount, sides };
-}
-
-export async function createBookletPdf(
-  bytes: Uint8Array,
-  options: {
-    sheetPreset?: 'A4' | 'Letter';
-    marginPt?: number;
-    drawFoldLine?: boolean;
-  } = {}
-): Promise<{ bytes: Uint8Array; plan: BookletSheetPlan[]; paddedCount: number }> {
-  const src = await PDFDocument.load(bytes, { ignoreEncryption: true });
-  const sourceCount = src.getPageCount();
-  const { paddedCount, sides } = computeBookletImposition(sourceCount);
-  const out = await PDFDocument.create();
-
-  const [baseW, baseH] = resolvePageSizeDimensions(options.sheetPreset ?? 'Letter');
-  const sheetW = Math.max(baseW, baseH);
-  const sheetH = Math.min(baseW, baseH);
-  const margin = Math.max(0, options.marginPt ?? 12);
-  const halfW = (sheetW - margin * 2) / 2;
-  const slotH = sheetH - margin * 2;
-
-  const drawHalf = async (
-    outPage: ReturnType<PDFDocument['addPage']>,
-    pageOneBased: number | null,
-    xOrigin: number
-  ) => {
-    if (!pageOneBased) return;
-    const srcPage = src.getPage(pageOneBased - 1);
-    const seen = await embedAsSeen(out, srcPage);
-    const { width: srcW, height: srcH } = seen;
-    const scale = Math.min(halfW / Math.max(1, srcW), slotH / Math.max(1, srcH));
-    const drawW = srcW * scale;
-    const drawH = srcH * scale;
-    seen.drawOn(outPage, {
-      x: xOrigin + (halfW - drawW) / 2,
-      y: margin + (slotH - drawH) / 2,
-      width: drawW,
-      height: drawH
-    });
-  };
-
-  for (const side of sides) {
-    const outPage = out.addPage([sheetW, sheetH]);
-    outPage.drawRectangle({ x: 0, y: 0, width: sheetW, height: sheetH, color: rgb(1, 1, 1) });
-    await drawHalf(outPage, side.leftPage, margin);
-    await drawHalf(outPage, side.rightPage, margin + halfW);
-
-    if (options.drawFoldLine) {
-      outPage.drawLine({
-        start: { x: sheetW / 2, y: 8 },
-        end: { x: sheetW / 2, y: sheetH - 8 },
-        thickness: 0.6,
-        color: rgb(0.78, 0.78, 0.78)
-      });
-    }
-  }
-
-  return {
-    bytes: await out.save(),
-    plan: sides,
-    paddedCount
-  };
 }
 
 export async function flattenPdfForms(bytes: Uint8Array): Promise<{

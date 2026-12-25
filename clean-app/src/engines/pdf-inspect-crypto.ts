@@ -1,8 +1,7 @@
 import {
   AlreadyEncryptedError,
   PasswordEncodingError,
-  encryptPDF,
-  type EncryptPDFOptions
+  encryptPDF
 } from '@pdfsmaller/pdf-encrypt-lite';
 import {
   PDFDict,
@@ -57,28 +56,6 @@ export class PdfPasswordError extends Error {
   }
 }
 
-export interface PdfPermissionsOptions {
-  allowPrinting: boolean;
-  allowHighQualityPrint: boolean;
-  allowModifying: boolean;
-  allowCopying: boolean;
-  allowAnnotating: boolean;
-  allowFillingForms: boolean;
-  allowExtraction: boolean;
-  allowAssembly: boolean;
-}
-
-export const DEFAULT_PDF_PERMISSIONS: PdfPermissionsOptions = {
-  allowPrinting: true,
-  allowHighQualityPrint: true,
-  allowModifying: true,
-  allowCopying: true,
-  allowAnnotating: true,
-  allowFillingForms: true,
-  allowExtraction: true,
-  allowAssembly: true
-};
-
 export function configurePdfJsWorker(): void {
   if (typeof Worker !== 'undefined') {
     pdfjsLib.GlobalWorkerOptions.workerSrc = resolveAssetUrl('/pdfjs/pdf.worker.min.mjs');
@@ -129,23 +106,6 @@ export function formatBytes(bytes: number): string {
   const idx = Math.min(units.length - 1, Math.floor(Math.log(bytes) / Math.log(1024)));
   const value = bytes / 1024 ** idx;
   return `${idx === 0 ? value : value.toFixed(value >= 100 ? 0 : 1)} ${units[idx]}`;
-}
-
-function normalizeEncryptOptions(
-  ownerPassword?: string | null,
-  perms: Partial<PdfPermissionsOptions> = {}
-): EncryptPDFOptions {
-  return {
-    ownerPassword: ownerPassword || undefined,
-    allowPrinting: perms.allowPrinting ?? true,
-    allowHighQualityPrint: perms.allowHighQualityPrint ?? true,
-    allowModifying: perms.allowModifying ?? true,
-    allowCopying: perms.allowCopying ?? true,
-    allowAnnotating: perms.allowAnnotating ?? true,
-    allowFillingForms: perms.allowFillingForms ?? true,
-    allowExtraction: perms.allowExtraction ?? true,
-    allowAssembly: perms.allowAssembly ?? true
-  };
 }
 
 function mapEncryptError(err: unknown): Error {
@@ -216,7 +176,7 @@ export async function createSamplePdf(
         title: 'Inspect, Compress & Protect',
         subtitle: 'Slide 2. Pure TypeScript + WebAssembly Engines',
         bullets: [
-          'RC4 128-bit user & owner permission encryption',
+          'RC4 128-bit password encryption',
           'Stream-level size breakdown across fonts & images',
           'Visual pixel diff + line-by-line text comparison'
         ],
@@ -312,7 +272,7 @@ export async function createSamplePdf(
           '1. Executive Summary',
           'All document pipelines run 100% locally in browser memory.',
           'Compression presets include Screen 72dpi, Ebook 150dpi, and Lossless.',
-          'Password protection uses RC4 128-bit permission flags.',
+          'Password protection uses RC4 128-bit encryption.',
           'Zero telemetry or server uploads occur during inspection.'
         ];
 
@@ -369,50 +329,20 @@ export async function createSamplePdf(
 }
 
 export async function createSampleEncryptedPdf(
-  userPassword = 'leelkit',
-  ownerPassword = 'leelkit-owner'
+  password = 'leelkit'
 ): Promise<Uint8Array> {
-  const base = await createSamplePdf('report');
-  return encryptPDF(base, userPassword, {
-    ownerPassword,
-    allowPrinting: true,
-    allowCopying: false,
-    allowModifying: false
-  });
+  return protectPdf(await createSamplePdf('report'), password);
 }
 
 export async function protectPdf(
   pdfBytes: Uint8Array,
-  userPassword: string,
-  options: {
-    ownerPassword?: string | null;
-    permissions?: Partial<PdfPermissionsOptions>;
-  } = {}
+  password: string
 ): Promise<Uint8Array> {
-  if (!userPassword) {
-    throw new Error('User open password is required to password-protect a PDF.');
+  if (!password) {
+    throw new Error('Enter a password to protect the PDF.');
   }
   try {
-    return await encryptPDF(
-      pdfBytes,
-      userPassword,
-      normalizeEncryptOptions(options.ownerPassword, options.permissions)
-    );
-  } catch (err) {
-    throw mapEncryptError(err);
-  }
-}
-
-export async function restrictPdf(
-  pdfBytes: Uint8Array,
-  ownerPassword: string,
-  permissions: Partial<PdfPermissionsOptions>
-): Promise<Uint8Array> {
-  if (!ownerPassword) {
-    throw new Error('Owner password is required to enforce PDF permission restrictions.');
-  }
-  try {
-    return await encryptPDF(pdfBytes, '', normalizeEncryptOptions(ownerPassword, permissions));
+    return await encryptPDF(pdfBytes, password);
   } catch (err) {
     throw mapEncryptError(err);
   }
@@ -507,34 +437,22 @@ export async function changePdfPassword(
   pdfBytes: Uint8Array,
   options: {
     oldPassword?: string;
-    newUserPassword: string;
-    newOwnerPassword?: string;
-    permissions?: Partial<PdfPermissionsOptions>;
+    newPassword: string;
     rasterizer?: PageRasterizer;
   }
 ): Promise<{ bytes: Uint8Array; wasEncrypted: boolean; pageCount: number }> {
-  // With an owner password alone, the new file would open without any password.
-  if (!options.newUserPassword) {
-    throw new Error('Provide a new user password.');
+  if (!options.newPassword) {
+    throw new Error('Enter a new password.');
   }
   const unlocked = await unlockPdf(pdfBytes, options.oldPassword ?? '', {
     scale: 2,
     rasterizer: options.rasterizer
   });
-  try {
-    const encrypted = await encryptPDF(
-      unlocked.bytes,
-      options.newUserPassword,
-      normalizeEncryptOptions(options.newOwnerPassword, options.permissions)
-    );
-    return {
-      bytes: encrypted,
-      wasEncrypted: unlocked.wasEncrypted,
-      pageCount: unlocked.pageCount
-    };
-  } catch (err) {
-    throw mapEncryptError(err);
-  }
+  return {
+    bytes: await protectPdf(unlocked.bytes, options.newPassword),
+    wasEncrypted: unlocked.wasEncrypted,
+    pageCount: unlocked.pageCount
+  };
 }
 
 export type CompressPreset = 'lossless' | 'ebook' | 'screen' | 'flatten';

@@ -38,7 +38,6 @@ test('Compress PDF opens the tool chooser for a file it cannot use', async ({ pa
 
 for (const { slug, files, shown } of [
   { slug: 'pdf-merge', files: () => pdfs('a.pdf', 'b.pdf'), shown: ['a.pdf', 'b.pdf'] },
-  { slug: 'pdf-interleave', files: () => pdfs('a.pdf', 'b.pdf'), shown: ['a.pdf', 'b.pdf'] },
   { slug: 'images-to-pdf', files: async () => pictures('a.jpg', 'b.jpg'), shown: ['a.jpg', 'b.jpg'] },
   { slug: 'image-combine', files: async () => pictures('a.jpg', 'b.jpg'), shown: ['a.jpg', 'b.jpg'] },
   { slug: 'batch-convert', files: async () => pictures('a.jpg', 'b.jpg'), shown: ['a.jpg', 'b.jpg'] }

@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
 import {
-  PDFDocument, PDFName, PDFNumber, PDFRawStream, StandardFonts,
+  PDFDict, PDFDocument, PDFHexString, PDFName, PDFNumber, PDFRawStream, StandardFonts,
   concatTransformationMatrix, drawObject, popGraphicsState, pushGraphicsState
 } from 'pdf-lib';
 import { smallPdf } from '../features/compress-samples';
@@ -20,13 +20,14 @@ import {
   formatBytes,
   inspectPdfMetadata,
   inspectPdfVersion,
+  openPdfJsDocument,
   PdfPasswordError,
   protectPdf,
   removePdfMetadata,
-  restrictPdf,
   unlockPdf,
   type PageRasterizer
 } from '../../src/engines/pdf-inspect-crypto';
+import { md5, RC4 } from '@pdfsmaller/pdf-encrypt-lite';
 import { createSolidSamplePngBytes } from '../../src/engines/pdf-convert';
 
 const EXPECTED_SLUGS = [
@@ -34,7 +35,6 @@ const EXPECTED_SLUGS = [
   'pdf-compress',
   'pdf-protect',
   'pdf-remove-metadata',
-  'pdf-restrict',
   'pdf-unlock'
 ] as const;
 
@@ -48,9 +48,20 @@ const mockRasterizer: PageRasterizer = async (page) => {
   };
 };
 
+const PADDING = Buffer.from('28bf4e5e4e758a4164004e56fffa01082e2e00b6d0683e802f0ca9fe6453697a', 'hex');
+const padded = (password: string) => Buffer.concat([Buffer.from(password, 'latin1'), PADDING]).subarray(0, 32);
+
+function ownerPasswordOpens(lock: PDFDict, owner: string, user: string): boolean {
+  let key: Uint8Array = padded(owner);
+  for (let i = 0; i < 51; i++) key = md5(key);
+  let found = lock.lookup(PDFName.of('O'), PDFHexString).asBytes();
+  for (let i = 19; i >= 0; i--) found = new RC4(key.map((byte) => byte ^ i)).process(found);
+  return Buffer.from(found).equals(padded(user));
+}
+
 describe('catalog registration', () => {
-  it('registers all 6 exact pdf slugs with a name and a description', () => {
-    expect(TOOLS).toHaveLength(6);
+  it('registers all 5 exact pdf slugs with a name and a description', () => {
+    expect(TOOLS).toHaveLength(5);
     const slugs = TOOLS.map((t) => t.slug).sort();
     expect(slugs).toEqual([...EXPECTED_SLUGS].sort());
 
@@ -64,24 +75,15 @@ describe('catalog registration', () => {
 });
 
 describe('pdf-inspect-crypto engine', () => {
-  it('protects, restricts, unlocks, and changes PDF passwords cleanly', async () => {
+  it('protects, unlocks, and changes PDF passwords cleanly', async () => {
     expect(formatBytes(0)).toBe('0 B');
     expect(formatBytes(2048)).toBe('2.0 KB');
 
     const basePdf = await createSamplePdf('report');
 
-    const protectedBytes = await protectPdf(basePdf, 'open123', {
-      ownerPassword: 'owner456',
-      permissions: { allowPrinting: true, allowCopying: false }
-    });
+    const protectedBytes = await protectPdf(basePdf, 'open123');
     const protVersion = await inspectPdfVersion(protectedBytes);
     expect(protVersion.isEncrypted).toBe(true);
-
-    const restrictedBytes = await restrictPdf(basePdf, 'owner789', {
-      allowPrinting: true,
-      allowModifying: false
-    });
-    expect((await inspectPdfVersion(restrictedBytes)).isEncrypted).toBe(true);
 
     await expect(
       unlockPdf(protectedBytes, 'wrong-password', { rasterizer: mockRasterizer })
@@ -96,10 +98,10 @@ describe('pdf-inspect-crypto engine', () => {
     expect(fastUnlock.wasEncrypted).toBe(false);
     expect(fastUnlock.pageCount).toBe(2);
 
-    const sampleEnc = await createSampleEncryptedPdf('leelkit', 'leelkit-owner');
+    const sampleEnc = await createSampleEncryptedPdf('leelkit');
     const changed = await changePdfPassword(sampleEnc, {
       oldPassword: 'leelkit',
-      newUserPassword: 'rotated-pw',
+      newPassword: 'rotated-pw',
       rasterizer: mockRasterizer
     });
     expect(changed.wasEncrypted).toBe(true);
@@ -109,11 +111,36 @@ describe('pdf-inspect-crypto engine', () => {
     expect(reunlocked.pageCount).toBe(2);
   });
 
-  it('refuses to change to an owner password alone, which would leave the file open to anyone', async () => {
-    const sample = await createSampleEncryptedPdf('leelkit', 'leelkit-owner');
-    await expect(changePdfPassword(sample, {
-      oldPassword: 'leelkit', newUserPassword: '', newOwnerPassword: 'owner-only', rasterizer: mockRasterizer
-    })).rejects.toThrow('new user password');
+  it('refuses an empty password, which would leave the file open to anyone', async () => {
+    await expect(protectPdf(await createSamplePdf('report'), '')).rejects.toThrow('Enter a password');
+    await expect(changePdfPassword(await createSampleEncryptedPdf('leelkit'), {
+      oldPassword: 'leelkit', newPassword: '', rasterizer: mockRasterizer
+    })).rejects.toThrow('Enter a new password');
+  });
+
+  it.each([
+    ['protect', async () => protectPdf(await createSamplePdf('report'), 'My own passw0rd')],
+    ['change password', async () => (await changePdfPassword(await createSampleEncryptedPdf('leelkit'), {
+      oldPassword: 'leelkit', newPassword: 'My own passw0rd', rasterizer: mockRasterizer
+    })).bytes]
+  ])('%s: only the chosen password opens the file or removes its protection', async (_name, make) => {
+    const bytes = await make();
+    await expect(openPdfJsDocument(bytes)).rejects.toMatchObject({ code: 'NEED_PASSWORD' });
+    for (const guess of ['', ' ', 'owner', 'password', 'null', 'undefined', 'leelkit', 'leelkit-owner', 'my own passw0rd', 'My own passw0r']) {
+      await expect(openPdfJsDocument(bytes, guess), guess).rejects.toBeInstanceOf(PdfPasswordError);
+    }
+    const opened = await openPdfJsDocument(bytes, 'My own passw0rd');
+    expect(opened.numPages).toBe(2);
+    await opened.destroy();
+
+    const { context } = await PDFDocument.load(bytes, { ignoreEncryption: true });
+    const lock = context.lookup(context.trailerInfo.Encrypt, PDFDict);
+    const number = (key: string) => lock.lookup(PDFName.of(key), PDFNumber).asNumber();
+    expect([number('V'), number('R'), number('Length'), number('P')]).toEqual([2, 3, 128, -4]);
+    expect(ownerPasswordOpens(lock, 'My own passw0rd', 'My own passw0rd')).toBe(true);
+    for (const guess of ['', 'owner', 'leelkit', 'leelkit-owner']) {
+      expect(ownerPasswordOpens(lock, guess, 'My own passw0rd'), guess).toBe(false);
+    }
   });
 
   it('compresses PDFs in lossless and rasterized preset modes', async () => {
