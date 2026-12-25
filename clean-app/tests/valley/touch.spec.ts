@@ -149,7 +149,7 @@ test('the sky is the only thing out of reach', async ({ page }) => {
   await page.mouse.up();
 });
 
-test('the grass is eaten and grows back', async ({ page }) => {
+test('the grass is eaten and grows back @alone', async ({ page }) => {
   await open(page, false);
   const seen = await page.evaluate(async () => {
     const { stills } = window.__valley;
@@ -188,21 +188,27 @@ for (const size of [{ width: 1600, height: 1000 }, { width: 412, height: 860 }])
       return pad.getImageData(Math.round(x - box.left) - 5, Math.round(y - box.top) - 5, 11, 11).data;
     };
     const apart = (a: Uint8ClampedArray, b: Uint8ClampedArray) => a.reduce((n, v, i) => n + Math.abs(v - b[i]), 0) / a.length;
-    /** How far a line of the picture has gone to the side, in pixels: where it fits its old self best. Its light may change. */
-    const slid = (was: Uint8ClampedArray, now: Uint8ClampedArray, wide: number, reach: number) => {
-      const off = (by: number) => {
+    /**
+     * How far the lower edge has gone, in pixels: to the side, and up or down. `was` is two rows of it at rest and `now` those
+     * rows with six more on each side. It is where the old rows fit best. Their light may change.
+     */
+    const [WIDE, SIDE, UP] = [53, 12, 6];
+    const slid = (was: Uint8ClampedArray, now: Uint8ClampedArray) => {
+      const off = (by: number, down: number) => {
         let sum = 0;
-        for (let row = 0; row < was.length / 4 / wide; row++) for (let c = 0; c < 3; c++) {
-          const at = (data: Uint8ClampedArray, x: number) => data[(row * wide + x) * 4 + c];
-          const gaps = Array.from({ length: wide - reach * 2 }, (_, x) => at(now, x + reach + by) - at(was, x + reach));
+        for (let row = 0; row < 2; row++) for (let c = 0; c < 3; c++) {
+          const gaps = Array.from({ length: WIDE - SIDE * 2 }, (_, x) => now[((row + UP + down) * WIDE + x + SIDE + by) * 4 + c] - was[(row * WIDE + x + SIDE) * 4 + c]);
           const mean = gaps.reduce((n, v) => n + v, 0) / gaps.length;
           sum += gaps.reduce((n, v) => n + Math.abs(v - mean), 0) / gaps.length;
         }
         return sum;
       };
-      let best = 0;
-      for (let by = -reach; by <= reach; by++) if (off(by) < off(best) * (best ? 1 : 0.85)) best = by;
-      return Math.abs(best);
+      let [least, side, up] = [off(0, 0) * 0.85, 0, 0];
+      for (let down = -UP; down <= UP; down++) for (let by = -SIDE; by <= SIDE; by++) {
+        const own = off(by, down);
+        if (own < least) [least, side, up] = [own, Math.abs(by), Math.abs(down)];
+      }
+      return Math.max(side, up);
     };
     return list.map(([name, [x, y]]) => {
       const one = valley.jelly.things.get(name);
@@ -214,11 +220,11 @@ for (const size of [{ width: 1600, height: 1000 }, { width: 412, height: 860 }])
       let low = y;
       while (valley.at(x, low + 1) === name) low++;
       const rooted = /^(foothills|ground)$/.test(valley.at(x, low + 1)); // and not hidden by a nearer bush or tree
-      const line = () => pad.getImageData(Math.round(x - box.left) - 26, Math.round(low - box.top) - 2, 53, 2).data;
-      const pulled = line();
+      const line = (more = 0) => pad.getImageData(Math.round(x - box.left) - 26, Math.round(low - box.top) - 2 - more, WIDE, 2 + more * 2).data;
+      const pulled = line(UP);
       one.x.x = one.x.v = 0;
       shoot();
-      return { name, calm, moved, rooted, foot: slid(line(), pulled, 53, 12) };
+      return { name, calm, moved, rooted, foot: slid(line(), pulled) };
     });
   }, bushes);
   expect(seen.filter(({ calm, moved }) => moved < calm + 0.5)).toEqual([]);
@@ -245,7 +251,7 @@ test('pressing the egret again and again does not start its flight over', async 
   expect(lean).toBeLessThan(0.6);
 });
 
-test('the egret turns round by itself', async ({ page }) => {
+test('the egret turns round by itself @alone', async ({ page }) => {
   await open(page, false);
   const seen = await page.evaluate(async () => {
     const heads = new Set<number>();
@@ -416,7 +422,7 @@ test('the sun goes on turning the way it was turned', async ({ page }) => {
   }
 });
 
-test('the neck grows with the pull and its stitches keep their size', async ({ page }) => {
+test('the neck grows with the pull and its stitches keep their size @alone', async ({ page }) => {
   await page.setViewportSize({ width: 1600, height: 1000 });
   await open(page);
   const [x, y] = await headAt(page);
@@ -451,7 +457,7 @@ test('the neck grows with the pull and its stitches keep their size', async ({ p
   expect((await neck()).shown).toBe(false);
 });
 
-test('the head goes back in one smooth move', async ({ page }) => {
+test('the head goes back in one smooth move @alone', async ({ page }) => {
   await page.setViewportSize({ width: 1600, height: 1000 });
   await open(page);
   const [x, y] = await headAt(page);
@@ -506,7 +512,7 @@ test('the head looks where it is pulled, and only goes over the body in a round 
   }
 });
 
-test('a pull to the feet takes the head down, and it never jumps on the way', async ({ page }) => {
+test('a pull to the feet takes the head down, and it never jumps on the way @alone', async ({ page }) => {
   await page.setViewportSize({ width: 1600, height: 1000 });
   await open(page);
   const [x, y] = await headAt(page);
@@ -635,7 +641,7 @@ test('the buffalo stretches its neck to eat, and no picture jumps', async ({ pag
   expect(errors).toEqual([]);
 });
 
-test('after three pops by tapping, the buffalo licks the window and goes home', async ({ page }) => {
+test('after three pops by tapping, the buffalo licks the window and goes home @alone', async ({ page }) => {
   test.setTimeout(120_000);
   await page.setViewportSize({ width: 1280, height: 800 });
   const errors = await open(page, false);
@@ -713,7 +719,7 @@ test('clouds drift to and fro by themselves', async ({ page }) => {
   expect(new Set(gone.map(Math.sign)).size).toBe(2);
 });
 
-test('frames come on time while the ground and a tree are pulled', async ({ page }) => {
+test('frames come on time while the ground and a tree are pulled @alone', async ({ page }) => {
   await open(page);
   const spots = await places(page);
   await page.evaluate(() => {

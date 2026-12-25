@@ -7,7 +7,7 @@ Private PDF and image tools that run in the browser. React, Vite, TypeScript, pl
 - `npx tsc --noEmit`, `npm run test:unit`, `npm run check:progress`, `npm run check:i18n`: before every handover.
 - `npm run build:web` and `npm run build:ext`: both must pass. They need a POSIX shell.
 - `npm run test:e2e`: needs `dist-web` and `dist-ext`, and port 4179 free.
-- `npm run test:valley`: the 3D home page, on a real graphics card. It pulls every object and fails on a slow frame. Run it after any change in `src/valley`, with nothing else heavy running.
+- `npm run test:valley`: the 3D home page, on a real graphics card. It pulls every object and fails on a slow frame. Run it after any change in `src/valley`. Tests with `@alone` in their name measure real time and need a quiet computer. The others do not: `npm run test:valley -- --grep-invert @alone`.
 - `npm run phone`: serves `dist-web` to a real phone over HTTPS and records its frames. `npm run phone:report` prints them.
 
 ## Rules
