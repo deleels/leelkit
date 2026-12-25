@@ -7,7 +7,7 @@ import { OfflineDownload } from './OfflineDownload';
 const STORED = [
   'The scene you choose on the home page, such as Night or Winter. It stays until you delete it.',
   'Which pictures have already been painted, so they do not paint again. This is gone when you close the tab.',
-  'The app itself, so it works without a connection. Your files are not in it.'
+  'The app itself and the parts of it you used, so they work without a connection. Your files are not in it.'
 ];
 
 export function PrivacyPage() {

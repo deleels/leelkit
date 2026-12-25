@@ -74,3 +74,26 @@ test('using the app stores nothing but the chosen scene, and the Privacy page de
   expect(await storedKeys(page)).toEqual([]);
   expect(await databases(page)).toEqual([]);
 });
+
+test('the offline copy keeps no address the visitor opened, and still opens it without a connection', async ({ page, context }) => {
+  await page.goto('/pdf/');
+  await page.evaluate(async () => { await navigator.serviceWorker.ready; });
+  await page.goto('/tools/pdf-unlock/?from=mail');
+  await expect(page.locator('h1')).toHaveText('Protect PDF');
+  const kept = (await offlineCopy(page)).flat(2);
+  expect(kept.length).toBeGreaterThan(5);
+  expect(kept.filter((url) => /\/tools\/|\/pdf\/$|\?/.test(url))).toEqual([]);
+
+  await context.setOffline(true);
+  await page.reload();
+  await expect(page.locator('h1')).toHaveText('Protect PDF');
+  await expect(page).toHaveTitle(/Unlock PDF/);
+});
+
+test('a search for offline finds the page with the download', async ({ page }) => {
+  await page.goto('/pdf/');
+  await page.keyboard.press('Control+k');
+  await page.keyboard.type('offline');
+  await page.getByRole('dialog').getByRole('button', { name: 'Privacy' }).click();
+  await expect(page.getByRole('button', { name: 'Download all tools' })).toBeVisible();
+});

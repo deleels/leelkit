@@ -18,6 +18,7 @@ interface PaletteItem {
   title: string;
   subtitle: string;
   path: string;
+  words?: string;
   category?: CategoryId;
 }
 
@@ -71,7 +72,7 @@ export function CommandPaletteDialog({
     });
     const staticPages: PaletteItem[] = [
       page('home', 'Home', '/'),
-      page('privacy', PAGE_TITLES.privacy, '/privacy/'),
+      { ...page('privacy', PAGE_TITLES.privacy, '/privacy/'), words: 'offline download' },
       ...CATEGORY_METAS.map((cat) => ({
         id: `cat:${cat.id}`,
         kind: 'page' as const,
@@ -86,7 +87,8 @@ export function CommandPaletteDialog({
       ? staticPages.filter(
           (p) =>
             p.title.toLowerCase().includes(q) ||
-            p.path.toLowerCase().includes(q)
+            p.path.toLowerCase().includes(q) ||
+            p.words?.includes(q)
         )
       : staticPages.slice(0, 8);
 
