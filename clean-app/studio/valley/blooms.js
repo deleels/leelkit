@@ -1,5 +1,3 @@
-// The flowers of the valley: the eight of the loading screen, with fewer and thicker stitches, as their neighbours have.
-// Each is made of pieces that are pictured apart, so they slide past each other when the flower turns. A length of 2 is one stitch.
 import { ball, bent, cord, dice, moved, petal } from '../flowers/shapes.js';
 
 const { abs, cos, sin, PI } = Math;
@@ -19,7 +17,6 @@ function ring(any, { count, from, cup = 0, turn = 0, deep = 0, ...shape }) {
   }).flat();
 }
 
-/** Petals that stand around the middle as a cup */
 const shell = (any, { count, long, wide, radius, open = 0, yarn, turn, low = 0 }) => Array.from({ length: count }, (_, i) => moved(bent(petal({ long, wide, thick: 1.3, full: 0.45, sharp: 0.75, yarn }), (p) => {
   const y = p.y / long;
   const out = radius * (0.35 + sin(Math.min(1, 0.12 + y * 0.95) * PI * 0.64)) + open * y * y;
@@ -43,7 +40,6 @@ const flat = (made, joint) => ({ role: 'flat', joint, made });
 const eye = (made, joint) => ({ role: 'eye', joint, made });
 const full = (made, joint) => ({ role: 'round', joint, made });
 
-/** A stem with leaves, and a face of petals that looks along `tilt` */
 function faced({ flip, tall, line, thick = 1.5, green, tilt, leaves, rings, middle, knob = 2.4 }) {
   const [x, y] = line(1);
   const at = [x, y, 1.6];
@@ -156,5 +152,4 @@ const BLOOMS = {
   }
 };
 
-/** The pieces of one flower, from far to near. `turn` is how far its face looks aside, `nod` how far up, `tall` how long its stem is. `flip` is -1 for one whose stem and leaves are the other way round. */
 export const grown = ({ kind, seed, turn, nod, tall, flip }) => BLOOMS[kind](dice(seed), [-0.24 - nod, turn, turn * -0.3], tall, flip);

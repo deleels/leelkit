@@ -2,14 +2,9 @@ import { expect, test, type Page } from '@playwright/test';
 // @ts-expect-error upng-js has no types
 import UPNG from 'upng-js';
 
-declare global {
-  interface Window { __valley: any; go: (frames: number) => void; still: (frames: number) => void }
-}
-
 const SIZES = { wide: { width: 1280, height: 720 }, tall: { width: 390, height: 800 } };
 const WAYS = { right: [1, 0], left: [-1, 0], up: [0, -1], down: [0, 1], 'up right': [1, -1], 'up left': [-1, -1], 'down right': [1, 1], 'down left': [-1, 1] };
 
-/** The valley with a clock that only moves when the test says so */
 async function open(page: Page, layout: keyof typeof SIZES) {
   await page.setViewportSize(SIZES[layout]);
   await page.addInitScript(() => { Element.prototype.requestFullscreen = undefined as never; });
@@ -32,10 +27,9 @@ async function open(page: Page, layout: keyof typeof SIZES) {
   await page.addStyleTag({ content: '.jk-play-bar, .jk-explore-close { display: none !important }' });
 }
 
-/** The middle of every hill and bush that can be pressed */
 const middles = (page: Page) => page.evaluate(() => {
   const found: Record<string, [number, number][]> = {};
-  const sizes: Record<string, number> = ((window as any).sizes = {});
+  const sizes: Record<string, number> = (window.sizes = {});
   for (let y = 40; y < innerHeight - 4; y += 3) for (let x = 3; x < innerWidth - 3; x += 3) {
     const name = window.__valley.at(x, y);
     if (/^(grove|volcano|range|foothills)/.test(name)) (found[name] ??= []).push([x, y]);
@@ -53,7 +47,6 @@ async function pixels(page: Page, clip?: { x: number; y: number; width: number; 
   return { data: new Uint8Array(UPNG.toRGBA8(image)[0]), width: image.width, height: image.height };
 }
 
-/** How far the picture of a thing is stretched, and where its top is at each edge of the page */
 async function gauge(page: Page) {
   const { data, width, height } = await pixels(page);
   const stretch: number[] = [];
@@ -80,25 +73,20 @@ const settle = (page: Page) => page.evaluate(() => {
   window.go(45);
 });
 
-/** Pulls what is at a place as far as it goes, and takes it straight to where the pull ends */
 async function pullTo(page: Page, layout: keyof typeof SIZES, [x, y]: [number, number], [right, down]: number[]) {
   const { width, height } = SIZES[layout];
   await page.mouse.move(x, y);
   await page.mouse.down();
   await page.mouse.move(Math.max(2, Math.min(width - 2, x + right * 500)), Math.max(2, Math.min(height - 2, y + down * 500)), { steps: 4 });
   await page.evaluate(() => {
-    const { one, slot } = window.__valley.jelly.held();
-    for (const s of [one.x, one.z, one.twist, one.long, slot.deep, slot.x, slot.y, slot.z] as any[]) Object.assign(s, { x: s.to, v: 0 });
+    const { one, slot } = window.__valley.jelly.held()!;
+    for (const s of [one!.x, one!.z, one!.twist, one!.long, slot.deep, slot.x, slot.y, slot.z] as Spring[]) Object.assign(s, { x: s.to, v: 0 });
   });
 }
 
-/**
- * What is wrong at the edges of the page when a hill is pulled. A bush in front that sways in the wind also makes a step in
- * what is seen of the hill, so the bushes and trees are left out, and no time passes between the picture at rest and the pulled ones.
- */
 async function edgesOf(page: Page, layout: keyof typeof SIZES, name: string, spot: [number, number]) {
   const front = (visible: boolean) => page.evaluate((on) => {
-    const cards = window.__valley.stills.cards.children.filter((one: any) => /^(over|behind|before)$/.test(one.name));
+    const cards = window.__valley.stills.cards.children.filter((one) => /^(over|behind|before)$/.test(one.name));
     for (const one of cards) one.visible = on;
     window.still(1);
     return cards.length;
@@ -115,9 +103,9 @@ async function edgesOf(page: Page, layout: keyof typeof SIZES, name: string, spo
     wrong.push(...cuts(name, way, rest, seen));
     await page.evaluate(() => {
       const { jelly } = window.__valley;
-      const { one, slot } = jelly.held();
+      const { one, slot } = jelly.held()!;
       jelly.release();
-      for (const s of [one.x, one.z, one.twist, one.long, slot.deep, slot.x, slot.y, slot.z] as any[]) s.x = s.v = s.to = 0;
+      for (const s of [one!.x, one!.z, one!.twist, one!.long, slot.deep, slot.x, slot.y, slot.z] as Spring[]) s.x = s.v = s.to = 0;
       window.still(1);
     });
     await page.mouse.up();
@@ -146,7 +134,7 @@ for (const layout of ['wide', 'tall'] as const) for (const kind of ['hills', 'bu
       await page.evaluate(() => window.go(3));
       const { held, others } = await page.evaluate((own) => {
         const { jelly } = window.__valley;
-        return { held: jelly.held()?.one?.name, others: [...jelly.things.values()].filter((o: any) => o.name !== own && /^(grove|volcano)/.test(o.name) && Math.abs(o.twist.x) > 0.02).map((o: any) => o.name) };
+        return { held: jelly.held()?.one?.name, others: [...jelly.things.values()].filter((o) => o.name !== own && /^(grove|volcano)/.test(o.name) && Math.abs(o.twist.x) > 0.02).map((o) => o.name) };
       }, name);
       if (others.length) wrong.push(`${name} pulled ${way}: ${others} turned too`);
       const seen = await gauge(page);
@@ -165,7 +153,7 @@ for (const layout of ['wide', 'tall'] as const) for (const kind of ['hills', 'bu
 for (const layout of ['wide', 'tall'] as const) test(`a slow pull changes the picture evenly, there and back, ${layout}`, async ({ page }) => {
   await open(page, layout);
   const spots = await middles(page);
-  const sizes: Record<string, number> = await page.evaluate(() => (window as any).sizes);
+  const sizes: Record<string, number> = await page.evaluate(() => window.sizes);
   const bush = Object.keys(spots).filter((name) => name.startsWith('grove')).sort((a, b) => sizes[b] - sizes[a])[0];
   for (const name of ['volcano', bush]) for (const way of [1, -1]) {
     const [x, y] = spots[name];

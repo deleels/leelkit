@@ -1,11 +1,8 @@
-// The colour of a stitch or a hair never changes, and working it out takes most of the time of a point. So every colour is
-// painted once, into one pixel of a small picture, and a point only looks it up.
 import * as THREE from 'three/webgpu';
 import { attribute, float, instanceIndex, int, ivec2, textureLoad, varying, vec2, vec4 } from 'three/tsl';
 
 const WIDE = 1024;
 
-/** Where the colours of one kind of yarn end up. `read` gives the colour to a point of the yarn. */
 export function dyeBath() {
   const empty = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1);
   empty.needsUpdate = true;
@@ -13,7 +10,6 @@ export function dyeBath() {
   return { read: varying(read.rgb), bath: read, empty };
 }
 
-/** Paints the colours of all stitches or hairs of a mesh. Its material says how in `userData`. Returns the step that gives the picture back. */
 export async function dip(renderer, mesh) {
   const { geometry, material: { userData: { paint, bath } } } = mesh;
   const count = geometry.instanceCount;

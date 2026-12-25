@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 // @ts-expect-error the valley is plain JavaScript
 import { seamOf, TURN } from '../../src/valley/turning.js';
 
-/** How much of the slope that turns into view is shown from the picture of its side, as a share of half the mountain */
 const handedOver = (turned: number) => 1 - Math.abs(Math.sin(Math.min(0, seamOf(turned) + turned)));
 
 describe('the mountain when it turns', () => {

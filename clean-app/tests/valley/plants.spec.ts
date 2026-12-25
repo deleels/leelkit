@@ -3,9 +3,7 @@ import { expect, test, type Page } from '@playwright/test';
 import UPNG from 'upng-js';
 
 const SIZES = { wide: { width: 1440, height: 860 }, tall: { width: 390, height: 800 } };
-/** The least room between the roots of a flower and of anything else that stands there. One unit is 100 mm. */
 const ROOM = 0.3;
-/** How much darker the ground behind a plant may be than the same cloth beside it, from 0 to 255 */
 const DARKER = 24;
 
 async function open(page: Page, layout: keyof typeof SIZES) {
@@ -32,10 +30,10 @@ for (const layout of ['wide', 'tall'] as const) {
   test(`no flower grows into another plant, ${layout}`, async ({ page }) => {
     await open(page, layout);
     const { flowers, close } = await page.evaluate((room) => {
-      const all = [...window.__valley.jelly.things.values()].filter(({ name }: any) => /^(flower|plant|tree|hut|buffalo)/.test(name));
-      const flowers = all.filter(({ name }: any) => name.startsWith('flower'));
-      const far = (a: any, b: any) => Math.hypot(a.foot[0] - b.foot[0], a.foot[2] - b.foot[2]);
-      return { flowers: flowers.length, close: flowers.flatMap((a: any) => all.filter((b: any) => a !== b && far(a, b) < room).map((b: any) => `${a.name} and ${b.name}: ${far(a, b).toFixed(2)}`)) };
+      const all = [...window.__valley.jelly.things.values()].filter(({ name }) => /^(flower|plant|tree|hut|buffalo)/.test(name));
+      const flowers = all.filter(({ name }) => name.startsWith('flower'));
+      const far = (a: Thing, b: Thing) => Math.hypot(a.foot[0] - b.foot[0], a.foot[2] - b.foot[2]);
+      return { flowers: flowers.length, close: flowers.flatMap((a) => all.filter((b) => a !== b && far(a, b) < room).map((b) => `${a.name} and ${b.name}: ${far(a, b).toFixed(2)}`)) };
     }, ROOM);
     expect(flowers).toBeGreaterThan(5);
     expect(close).toEqual([]);
@@ -63,7 +61,6 @@ for (const layout of ['wide', 'tall'] as const) {
     const all: number[] = [];
     for (const [name, { l, r, t, b }] of Object.entries(spots)) {
       const wide = Math.max(12, r - l);
-      // Grass, water and rice are compared with their own kind.
       const sums = { in: {} as Record<string, number[]>, out: {} as Record<string, number[]> };
       for (let y = Math.max(0, Math.round((t + b) / 2)); y < Math.min(height, b + 4); y++) for (let x = Math.max(0, l - wide * 2); x < Math.min(width, r + wide * 2); x++) {
         const [red, green, blue] = data.subarray((y * width + x) * 4, (y * width + x) * 4 + 3);
