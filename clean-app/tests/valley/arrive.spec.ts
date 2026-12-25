@@ -1,14 +1,16 @@
 import { expect, test, type Page } from '@playwright/test';
 
+interface Seen { at: number; arriving: boolean; clear: number; loader: number[] | null; valley: number[] | null; room: number }
+type Watched = Window & { seen: Seen[] };
+
 const SUN = { wide: [0, 0.022], tall: [0.035, 0.04] };
 
-/** Notes in every picture where the sun of the loading screen and the sun of the valley are in the window, and how far the view is from the edge of the pictures. */
 async function watch(page: Page, [x, y]: number[], widest: number) {
   await page.addInitScript(({ x, y, widest }) => {
-    const seen: any[] = ((window as any).seen = []);
+    const seen: Seen[] = ((window as unknown as Watched).seen = []);
     const note = () => {
       const sun = document.querySelector('#jk-loader img')?.getBoundingClientRect();
-      const valley = (window as any).__valley;
+      const valley = window.__valley;
       const canvas = document.querySelector('.jk-valley canvas')?.getBoundingClientRect();
       const own = valley && canvas ? valley.lies() : null;
       seen.push({
@@ -32,25 +34,23 @@ for (const [width, height] of [[320, 568], [360, 730], [430, 932], [768, 1024], 
   await watch(page, SUN[tall ? 'tall' : 'wide'], 0.5 / (tall ? 1.9 : 0.86));
   await page.goto('/');
   await ready(page);
-  const seen: any[] = await page.evaluate(() => (window as any).seen);
+  const seen = await page.evaluate(() => (window as unknown as Watched).seen);
   const loading = seen.filter((s) => s.loader);
   expect(loading.length).toBeGreaterThan(20);
-  for (const { loader } of loading) expect(Math.abs(loader[0] - width / 2)).toBeLessThan(1);
-  // Both suns are on the page while one fades into the other. The view moves after that.
+  for (const { loader } of loading) expect(Math.abs(loader![0] - width / 2)).toBeLessThan(1);
   const both = seen.filter((s) => s.loader && s.arriving && s.valley);
   expect(both.length).toBeGreaterThan(3);
   const fading = both.filter((s) => s.clear > 0);
   expect(fading.length).toBeGreaterThan(3);
-  for (const { loader, valley } of fading) expect(Math.hypot(loader[0] - valley[0], loader[1] - valley[1])).toBeLessThan(1);
+  for (const { loader, valley } of fading) expect(Math.hypot(loader![0] - valley![0], loader![1] - valley![1])).toBeLessThan(1);
   const after = seen.slice(seen.indexOf(both[0]));
   for (const { room } of after) expect(room).toBeGreaterThan(-1e-6);
-  // It moves one way, without a jump, to where the valley is at rest.
-  const end = after[after.length - 1].valley;
+  const end = after[after.length - 1].valley!;
   after.slice(1).forEach((now, i) => {
     const was = after[i];
     const time = Math.max(1, (now.at - was.at) / 16.7);
-    expect(Math.hypot(now.valley[0] - was.valley[0], (now.valley[2] - was.valley[2]) * 0.26) / time).toBeLessThan(4);
-    expect(now.valley[0]).toBeGreaterThan(was.valley[0] - 0.3);
+    expect(Math.hypot(now.valley![0] - was.valley![0], (now.valley![2] - was.valley![2]) * 0.26) / time).toBeLessThan(4);
+    expect(now.valley![0]).toBeGreaterThan(was.valley![0] - 0.3);
   });
   await page.evaluate(() => window.dispatchEvent(new Event('resize')));
   const rest = await page.evaluate(() => window.__valley.lies());

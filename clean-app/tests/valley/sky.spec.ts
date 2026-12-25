@@ -17,11 +17,10 @@ for (const layout of ['wide', 'tall'] as const) for (const graphics of ['WebGPU'
     let now = performance.now();
     performance.now = () => now;
     document.querySelector<HTMLButtonElement>('.jk-play')!.click();
-    (window as any).pass = (seconds: number) => { for (let i = 0; i < seconds * 30; i++) { now += 1000 / 30; valley.draw(); } };
+    window.pass = (seconds: number) => { for (let i = 0; i < seconds * 30; i++) { now += 1000 / 30; valley.draw(); } };
   });
-  // The page gives the canvas its new size on its own time, and the picture then moves with the clock of the test.
   await expect.poll(async () => {
-    await page.evaluate(() => (window as any).pass(0.5));
+    await page.evaluate(() => window.pass(0.5));
     return page.evaluate(() => { const box = document.querySelector('.jk-valley canvas')!.getBoundingClientRect(); return !window.__valley.lies().moving && box.top <= 0 && box.left <= 0 && box.right >= innerWidth && box.bottom >= innerHeight; });
   }, { timeout: 20_000 }).toBe(true);
   const times = await page.evaluate((sun) => {
@@ -30,7 +29,7 @@ for (const layout of ['wide', 'tall'] as const) for (const graphics of ['WebGPU'
     const box = canvas.getBoundingClientRect();
     const pad = Object.assign(document.createElement('canvas'), { width: innerWidth, height: innerHeight }).getContext('2d', { willReadFrequently: true })!;
     return Array.from({ length: 7 }, () => {
-      (window as any).pass(3);
+      window.pass(3);
       pad.drawImage(canvas, box.left, box.top, box.width, box.height);
       const own = valley.lies();
       const [x, y] = [box.left + own.x + sun[0] * own.zoom, box.top + own.y - sun[1] * own.zoom];

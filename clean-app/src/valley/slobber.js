@@ -1,32 +1,28 @@
-// What a tongue leaves on the glass: thick, sticky saliva. It clings, creeps down, hangs in drips and in strings,
-// and follows the pointer without ever coming off. It bends the picture behind it. The drool that hangs from the
-// mouth is drawn here too, because the fuzz of the yarn would flicker on something so thin.
 import * as THREE from 'three/webgpu';
 import { atan, dot, exp, float, floor, Fn, fract, If, length, max, min, mix, pow, positionGeometry, screenUV, sin, smoothstep, texture, uniform, uniformArray, vec2, vec3, vec4, viewportSharedTexture } from 'three/tsl';
 import { createStrings } from './strings.js';
 
 const DROPS = 16;
 const STRINGS = 11;
-const STRANDS = 3; // the first strings hang from the mouth, and later from the pointer
-const CELLS = [24, 16]; // a rough map of where the glass is wet
-const FINE = 420; // how many cells high the film is
-export const STICKS = 80; // seconds that it stays after the last lick
+const STRANDS = 3;
+const CELLS = [24, 16];
+const FILM_CELLS_HIGH = 420;
+export const STICKS = 80;
 const ease = (x) => { const k = Math.max(0, Math.min(1, x)); return k * k * (3 - 2 * k); };
 
 export function createSlobber({ renderer, order, over }) {
-  // Places on the glass are in halves of the window's height from its middle, with y up.
   const at = {
-    middle: uniform(new THREE.Vector2(0.5, 0.5)), half: uniform(0.5), aspect: uniform(1.6), // the window on the canvas
+    middle: uniform(new THREE.Vector2(0.5, 0.5)), half: uniform(0.5), aspect: uniform(1.6),
     tongue: [0, 1, 2].map(() => uniform(new THREE.Vector2())), width: uniform(0.5), wets: uniform(0), way: uniform(new THREE.Vector2(0, 1)),
     dt: uniform(0), dry: uniform(0),
-    finger: uniform(new THREE.Vector2(9, 9)), trail: uniform(new THREE.Vector2(9, 9)), ahead: uniform(new THREE.Vector2()), // where it touches, where it touched before, and which way it goes
+    finger: uniform(new THREE.Vector2(9, 9)), trail: uniform(new THREE.Vector2(9, 9)), ahead: uniform(new THREE.Vector2()),
     touch: uniform(0.1), grips: uniform(0), load: uniform(0), size: uniform(1),
     clear: uniform(0)
   };
-  const share = uniform(new THREE.Vector2(1, 1)); // the part of the canvas that is used
-  const canvasShape = uniform(1.6); // its width for its height
-  const drops = uniformArray(Array.from({ length: DROPS }, () => new THREE.Vector4(0, 9, 0, 0)), 'vec4'); // x, y, half its width, how thick its trail is, or -1 for drool
-  const shapes = uniformArray(Array.from({ length: DROPS }, () => new THREE.Vector4()), 'vec4'); // how each drop leans, how thin its neck is, how long it is, and its lumps
+  const share = uniform(new THREE.Vector2(1, 1));
+  const canvasShape = uniform(1.6);
+  const drops = uniformArray(Array.from({ length: DROPS }, () => new THREE.Vector4(0, 9, 0, 0)), 'vec4');
+  const shapes = uniformArray(Array.from({ length: DROPS }, () => new THREE.Vector4()), 'vec4');
 
   const random = (p) => fract(sin(dot(p, vec2(127.1, 311.7))).mul(43758.5453));
   const noise = (p) => {
@@ -39,23 +35,20 @@ export function createSlobber({ renderer, order, over }) {
   let [film, next, relief] = [room(), room(), room()];
   const whole = positionGeometry.xy.mul(vec2(0.5, -0.5)).add(0.5).toVarying();
   const flat = () => Object.assign(new THREE.MeshBasicNodeMaterial({ fog: false, blending: THREE.NoBlending, depthTest: false, depthWrite: false }), { vertexNode: vec4(positionGeometry.xy, 0, 1) });
-  const place = () => whole.sub(0.5).mul(vec2(at.aspect, -1)).mul(2).toVar(); // rows of a target run down
+  const place = () => whole.sub(0.5).mul(vec2(at.aspect, -1)).mul(2).toVar();
   const toUv = (p) => p.div(vec2(at.aspect, -1)).mul(0.5).add(0.5);
 
-  // The film: what is on the glass, a moment later
   const before = texture(film.texture, whole);
   const flows = flat();
   flows.colorNode = Fn(() => {
     const p = place();
-    const old = before.sample(whole).toVar(); // how thick it is, how much it was stirred, and whether its bubbles popped
+    const old = before.sample(whole).toVar();
     const own = old.r;
-    // The thick parts creep down, faster in some channels than in others. The thin parts stick.
     const creeps = float(0).toVar();
     If(own.greaterThan(0.3), () => {
       const slack = noise(vec2(p.x.mul(9), p.y.mul(1.3))).mul(0.8).add(0.2);
       creeps.assign(own.sub(0.3).mul(slack).mul(0.075).mul(at.dt));
     });
-    // The finger drags what is around it along, and draws it in while it rests.
     const run = at.finger.sub(at.trail);
     const passed = dot(p.sub(at.trail), run).div(dot(run, run).max(0.000001)).clamp(0, 1);
     const q = p.sub(at.trail.add(run.mul(passed))).toVar();
@@ -64,11 +57,9 @@ export function createSlobber({ renderer, order, over }) {
     const near = exp(away.mul(0.55).pow(2).negate()).mul(at.grips);
     const from = p.add(vec2(0, creeps)).sub(run.mul(near).mul(0.8)).add(q.mul(near).mul(at.dt).mul(0.5));
     const stirred = max(old.g.mul(exp(at.dt.mul(-0.14))), smoothstep(2.1, 1, away).mul(at.grips)).toVar();
-    // Where it was stirred it flows together again.
-    const cell = stirred.mul(1.6).add(1).div(FINE);
+    const cell = stirred.mul(1.6).add(1).div(FILM_CELLS_HIGH);
     const read = (x, y) => before.sample(toUv(from).add(vec2(x, y).mul(vec2(cell.div(at.aspect), cell)))).r;
     const h = mix(read(0, 0), read(1, 0).add(read(-1, 0)).add(read(0, 1)).add(read(0, -1)).mul(0.25), stirred.mul(at.dt).mul(3.5).add(0.006)).toVar();
-    // It is scraped off under the finger, and piles up in front of it and at both sides.
     const lumps = noise(p.mul(vec2(12, 9))).mul(1.15).add(0.3);
     If(at.grips.greaterThan(0), () => {
       h.assign(mix(h, h.mul(0.12), smoothstep(1, 0.7, away).mul(at.grips).mul(at.dt.mul(26).min(1))));
@@ -76,7 +67,6 @@ export function createSlobber({ renderer, order, over }) {
       const ridge = exp(away.sub(1.2).div(0.24).pow(2).negate()).mul(front).mul(lumps).mul(at.load).mul(1.25);
       h.assign(max(h, mix(h, ridge, at.dt.mul(30).min(1)).mul(ridge.greaterThan(0.02).select(1, 0))));
     });
-    // The tongue wipes the old streaks away and leaves new ones along its way, with a ridge at its edge.
     const wiped = float(0).toVar();
     const along = (a, b) => {
       const [to, way] = [p.sub(a), b.sub(a)];
@@ -92,10 +82,8 @@ export function createSlobber({ renderer, order, over }) {
       h.assign(mix(h, max(lays, h.mul(0.5)), wiped.mul(at.dt.mul(14).min(1))));
     });
     stirred.mulAssign(wiped.oneMinus());
-    // A bubble that is touched swells and pops.
     const popped = old.b.add(old.b.greaterThan(0.01).select(at.dt.mul(6), 0)).min(1).toVar();
     popped.assign(max(popped, away.lessThan(1.3).select(at.grips.mul(0.05), 0)).mul(wiped.oneMinus()));
-    // Trails of the drops
     for (let i = 0; i < DROPS; i++) {
       const d = drops.element(i);
       If(d.w.greaterThan(0), () => {
@@ -103,12 +91,10 @@ export function createSlobber({ renderer, order, over }) {
         h.assign(max(h, smoothstep(1, 0.2, off).mul(d.w)));
       });
     }
-    // It dries from the thin parts on, so the last of it stands in beads.
     h.subAssign(at.dry.mul(at.dt).mul(noise(p.mul(14)).mul(0.24).add(0.03)));
     return vec4(vec3(h.clamp(0, 1.4), stirred, popped).mul(at.clear.oneMinus()), 1);
   })();
 
-  // Its relief: the film with everything that stands out of it
   const layer = texture(film.texture, whole);
   const stands = flat();
   stands.colorNode = Fn(() => {
@@ -120,8 +106,6 @@ export function createSlobber({ renderer, order, over }) {
       thick.assign(smoothstep(0.06, 0.95, base).mul(swells).mul(1.15));
     });
     const film = smoothstep(0.1, 0.35, base).toVar();
-    // Bubbles, large and small, in the thick parts
-    // Most of the glass is dry or thin, and nothing of this shows there.
     If(base.greaterThan(0.3), () => {
       const foams = smoothstep(0.56, 0.72, noise(p.mul(vec2(3.1, 2.3)).add(40))).toVar();
       for (const [size, k, least] of [[9, 3, 0.8], [19, 11, 0.62], [34, 23, 0.55]]) {
@@ -134,12 +118,10 @@ export function createSlobber({ renderer, order, over }) {
       const dome = far.mul(far).oneMinus().max(0).sqrt();
       thick.addAssign(dome.mul(smoothstep(least, least + 0.05, own)).mul(smoothstep(0.3, 0.5, base)).mul(foams).mul(pops.oneMinus()).mul(0.42 / Math.sqrt(size / 8)));
     } });
-    // Drops: a heavy bulb with a neck that thins upwards
-    const thin = float(0).toVar(); // how much of it is a string, which bends the picture less than a thick part
+    const thin = float(0).toVar();
     const swell = (off) => off.mul(off).oneMinus().max(0).sqrt();
     for (let i = 0; i < DROPS; i++) {
       const d = drops.element(i);
-      // A drop with its neck is less than five times as long as it is wide.
       If(length(p.sub(d.xy)).lessThan(d.z.mul(5)), () => {
         const own = shapes.element(i);
         const q = p.sub(d.xy).div(d.z.max(0.0001)).toVar();
@@ -148,7 +130,7 @@ export function createSlobber({ renderer, order, over }) {
         const turn = atan(q.x, q.y.negate());
         const lumps = sin(turn.mul(2).add(own.w)).mul(0.09).add(sin(turn.mul(3).add(own.w.mul(1.7))).mul(0.07)).mul(own.x.abs().mul(2).min(1)).add(1);
         const off = length(vec2(q.x.mul(up.mul(own.y).add(1)), q.y.greaterThan(0).select(q.y.mul(own.z), q.y))).mul(lumps);
-        const bulb = swell(off).mul(1.3).mul(smoothstep(0, 0.012, d.z)).mul(smoothstep(0, 5 / FINE, off.oneMinus().mul(d.z))).toVar();
+        const bulb = swell(off).mul(1.3).mul(smoothstep(0, 0.012, d.z)).mul(smoothstep(0, 5 / FILM_CELLS_HIGH, off.oneMinus().mul(d.z))).toVar();
         thin.assign(max(thin, bulb.mul(2).min(1).mul(d.w.lessThan(0).select(0.92, 0))));
         thick.assign(max(thick, bulb));
       });
@@ -156,19 +138,18 @@ export function createSlobber({ renderer, order, over }) {
     return vec4(thick, film, thin, 1);
   })();
 
-  // What the eye sees through it
   const form = texture(relief.texture, whole);
   const m = new THREE.MeshBasicNodeMaterial({ ...over, transparent: true, depthTest: false, depthWrite: false });
   m.vertexNode = vec4(positionGeometry.xy, 0, 1);
   const behind = viewportSharedTexture();
   m.colorNode = Fn(() => {
     const here = screenUV.div(share).toVar();
-    const spot = here.sub(at.middle).div(at.half.mul(2)); // in heights of the window
+    const spot = here.sub(at.middle).div(at.half.mul(2));
     const place = vec2(spot.x.mul(canvasShape).div(at.aspect), spot.y).add(0.5).toVar();
-    const step = float(1.2 / FINE);
+    const step = float(1.2 / FILM_CELLS_HIGH);
     const read = (x, y) => form.sample(place.add(vec2(x, y).mul(vec2(step.div(at.aspect), step))));
     const [l, r, t, b, own] = [read(-1, 0).r, read(1, 0).r, read(0, -1).r, read(0, 1).r, read(0, 0)];
-    const slope = vec2(l.sub(r), b.sub(t)).mul(6.5).toVar(); // which way its face leans, with y up
+    const slope = vec2(l.sub(r), b.sub(t)).mul(6.5).toVar();
     const normal = vec3(slope, 1).normalize().toVar();
     const wet = smoothstep(0.03, own.b.mul(0.42).add(0.16), own.r).toVar();
     const bent = here.add(vec2(normal.x, normal.y.negate()).mul(at.half).mul(own.b.oneMinus().mul(-0.085)).mul(vec2(canvasShape.reciprocal(), 1)));
@@ -182,11 +163,10 @@ export function createSlobber({ renderer, order, over }) {
     const inside = smoothstep(0, 0.002, place.x).mul(smoothstep(1, 0.998, place.x)).mul(smoothstep(0, 0.002, place.y)).mul(smoothstep(1, 0.998, place.y));
     return vec4(lit.mul(wet).mul(inside), wet.mul(inside));
   })();
-  const strings = createStrings({ count: STRINGS, aspect: at.aspect, finest: 3 / FINE });
+  const strings = createStrings({ count: STRINGS, aspect: at.aspect, finest: 3 / FILM_CELLS_HIGH });
   const sheet = new THREE.PlaneGeometry(2, 2);
   const mesh = new THREE.Mesh(sheet, m);
   Object.assign(mesh, { frustumCulled: false, renderOrder: order, visible: false, name: 'slobber' });
-  // A QuadMesh would change its shader when it is drawn, so that could not be built before the first lick.
   const camera = new THREE.OrthographicCamera();
   const [flow, stand] = [flows, stands].map((material) => {
     const quad = new THREE.Scene();
@@ -219,12 +199,11 @@ export function createSlobber({ renderer, order, over }) {
   };
   const hand = { x: 0, y: 0, here: false, down: false, moved: -99 };
   const finger = { x: 0, y: 0, vx: 0, vy: 0, on: false, load: 0, force: 0, held: 0, gone: 0, flung: 0 };
-  let [age, still, falls, hangs] = [0, 0, 0, 0]; // seconds since the first lick, since the last, until the next drop, until the next string
+  let [age, still, falls, hangs] = [0, 0, 0, 0];
   let [hanging, thread, licked] = [[], null, false];
   let way = [0, 1];
   let last = null;
   const between = (a, b) => a + Math.random() * (b - a);
-  /** Moves [place, speed] towards `to`. It stays calm at any length of a frame. */
   const swing = (x, v, to, quick, damping, dt) => {
     const [w, z] = [quick, damping];
     const d = w * Math.sqrt(1 - z * z);
@@ -254,7 +233,6 @@ export function createSlobber({ renderer, order, over }) {
   });
   listen('blur', () => Object.assign(hand, { down: false, here: false }));
   document.documentElement.addEventListener('pointerleave', () => Object.assign(hand, { down: false, here: false }), { passive: true, signal: listening.signal });
-  /** Where the pointer is on the glass */
   const touched = () => {
     const { x, y } = at.middle.value;
     return [((hand.x - x) * canvasShape.value) / at.half.value, (y - hand.y) / at.half.value];
@@ -270,7 +248,6 @@ export function createSlobber({ renderer, order, over }) {
     Object.assign(finger, { on: false, force: 0, load: 0 });
     at.grips.value = 0;
   };
-  /** Lets go of a strand. One that was pulled too far tears, and another one stays on the glass for a while. */
   const letGo = (one) => {
     if (one.kind !== 'held') return;
     const i = strands.indexOf(one);
@@ -280,7 +257,6 @@ export function createSlobber({ renderer, order, over }) {
     if (k >= 0) [strands[i], ropes[k]] = [ropes[k], one];
   };
 
-  /** Drool hangs from the mouth in strings that grow until their drop falls off. */
   const drool = (dt) => {
     strands.forEach((one, i) => {
       const from = hanging[i];
@@ -291,7 +267,6 @@ export function createSlobber({ renderer, order, over }) {
       if (one.kind !== 'drool') strings.begin(one, { kind: 'drool', a: [from.x, from.y], b: [from.x, from.y - 0.01], wide: 0.4 * from.mm, plain: true });
       const { mm, much } = from;
       const falling = bead.state === 'falls';
-      // The heavier the drop, the faster it runs down.
       const goal = much * (5 + 13 * drip.full ** 2);
       [drip.long, drip.v] = swing(drip.long, drip.v, goal, falling ? 11 : 6, falling ? 0.42 : 0.75, dt);
       if (!falling) drip.full += dt * much * (0.42 + i * 0.05);
@@ -308,7 +283,6 @@ export function createSlobber({ renderer, order, over }) {
     });
   };
 
-  /** The thread between the mouth and the glass thins while the head goes away, and snaps. */
   const pullThread = () => {
     const one = strands[2];
     if (thread) {
@@ -317,7 +291,6 @@ export function createSlobber({ renderer, order, over }) {
     } else if (one.kind === 'held' && !finger.on) letGo(one);
   };
 
-  /** What the pointer does to the saliva */
   const handle = (dt, open) => {
     const size = at.size.value;
     const here = open && licked && hand.here && age - hand.moved < (hand.down ? 99 : 6);
@@ -325,7 +298,6 @@ export function createSlobber({ renderer, order, over }) {
     const before = [finger.x, finger.y];
     if (goal && !finger.on) Object.assign(finger, { on: true, x: goal[0], y: goal[1], vx: 0, vy: 0, held: 0, gone: 0 });
     if (finger.on && goal) {
-      // It lags behind the pointer as if it were stuck.
       const lag = 1 - Math.exp(-dt * 19);
       finger.x += (goal[0] - finger.x) * lag;
       finger.y += (goal[1] - finger.y) * lag;
@@ -340,7 +312,6 @@ export function createSlobber({ renderer, order, over }) {
     finger.vy += (dy / dt - finger.vy) * k;
     const speed = Math.hypot(finger.vx, finger.vy);
     finger.force += ((goal ? 1 : 0) - finger.force) * (1 - Math.exp(-dt * (goal ? 18 : 30)));
-    // What it scraped off gathers in front of it. While it rests, more is drawn in.
     finger.held = goal && speed < 0.12 ? finger.held + dt : 0;
     const most = wet ? Math.min(1, 0.45 + finger.gone * 2.4 + Math.min(0.5, finger.held * 0.4)) * calm : 0;
     finger.load += (most - finger.load) * (1 - Math.exp(-dt * (wet ? 16 : 3)));
@@ -354,7 +325,6 @@ export function createSlobber({ renderer, order, over }) {
     if (speed > 0.05) at.ahead.value.lerp(ahead.set(finger.vx / speed, finger.vy / speed), k);
     else at.ahead.value.multiplyScalar(1 - k * 0.4);
 
-    // It keeps up to three strands to where it has been.
     if (goal && wet && calm > 0.2) {
       const held = strands.filter((one) => one.kind === 'held');
       const newest = held.reduce((a, b) => (!a || b.since < a.since ? b : a), null);
@@ -365,13 +335,12 @@ export function createSlobber({ renderer, order, over }) {
         strings.begin(spare, { kind: 'held', a: [finger.x + x, finger.y + y], b: [finger.x, finger.y], wide: between(0.007, 0.024) * size, long: between(0.45, 1.1) * size });
       }
     }
-    for (const one of [...strands]) {
+    for (const one of strands) {
       if (one.kind !== 'held' || thread) continue;
       one.b = goal ? [goal[0], goal[1]] : one.b;
       if (!goal || Math.hypot(one.b[0] - one.a[0], one.b[1] - one.a[1]) > one.long) letGo(one);
     }
 
-    // A fast swipe flings drops, and a finger that lets go leaves a drop that wobbles.
     finger.flung -= dt;
     if (goal && wet && speed > 2.2 && finger.flung < 0 && calm > 0.1) {
       finger.flung = 0.03;
@@ -388,7 +357,6 @@ export function createSlobber({ renderer, order, over }) {
   };
   const ahead = new THREE.Vector2();
 
-  /** A wet place at some distance, in any direction */
   const wetNear = ([x, y], least, most) => {
     for (let k = 0; k < 16; k++) {
       const [turn, d] = [between(0, Math.PI * 2), between(least, most)];
@@ -398,9 +366,7 @@ export function createSlobber({ renderer, order, over }) {
     return null;
   };
   const apart = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
-  /** Four ways for strings to hang on the glass. Each starts as many as it needs, and gives false when there is no room. */
   const WAYS = [
-    // One from place to place
     (from, spare, size) => {
       const to = wetNear(from, 0.15, 0.75);
       if (!to) return false;
@@ -408,7 +374,6 @@ export function createSlobber({ renderer, order, over }) {
       spare[0].rest = apart(from, to) * between(1.02, 1.6);
       return true;
     },
-    // A fork: a second one grows out of the first
     (from, spare, size) => {
       const [to, third] = [wetNear(from, 0.3, 0.8), wetNear(from, 0.2, 0.7)];
       if (!to || !third || spare.length < 2 || apart(to, third) < 0.15) return false;
@@ -421,7 +386,6 @@ export function createSlobber({ renderer, order, over }) {
       Object.assign(spare[1], { b: null, joint: { to: spare[0], node }, rest: apart(third, on) * between(0.85, 1.15) });
       return true;
     },
-    // A bundle that starts close together and spreads out
     (from, spare, size) => {
       const to = wetNear(from, 0.25, 0.7);
       if (!to || spare.length < 3) return false;
@@ -434,7 +398,6 @@ export function createSlobber({ renderer, order, over }) {
       }
       return true;
     },
-    // One that hangs free, gets longer, and drips
     (from, spare, size) => {
       strings.begin(spare[0], { a: from, wide: between(0.006, 0.014) * size, lasts: between(8, 16), grows: between(0.02, 0.06) });
       spare[0].lumps = [{ u: 1, size: spare[0].wide * between(0.9, 1.6) }];
@@ -462,7 +425,6 @@ export function createSlobber({ renderer, order, over }) {
         return;
       }
       if (one.kind === 'held') {
-        // It hangs low while it is short, and gets thin and straight when it is pulled.
         const far = apart(one.a, one.b);
         const taut = Math.min(1, far / one.long);
         one.rest = Math.max(0.01, far * (1 + 0.45 * (1 - taut)));
@@ -473,7 +435,6 @@ export function createSlobber({ renderer, order, over }) {
       const gone = one.cut >= 0 ? ease((one.torn - 0.9) / 1.6) : 0;
       const goal = one.wide * ease(one.since / 0.5) * (1 - gone) * calm;
       one.shown += (goal - one.shown) * (1 - Math.exp(-dt * 9));
-      // Its feet creep down with the film.
       for (const foot of [one.a, one.b]) if (foot) foot[1] -= dt * 0.006 * (1 + 5 * gone);
       if (one.torn > 2.5) strings.clear(one);
     });
@@ -485,9 +446,7 @@ export function createSlobber({ renderer, order, over }) {
 
   return {
     mesh,
-    /** How wet the glass is: 0 when it is dry */
     left: () => (mesh.visible ? 1 - still / STICKS : 0),
-    /** Lies over the window. `middle` and `half` are its place on the canvas from the top left, and `aspect` its width for its height. `used` is the part of the canvas that shows. */
     over({ middle, half, aspect, canvas, used }) {
       share.value.set(...used);
       at.middle.value.set(...middle);
@@ -495,10 +454,8 @@ export function createSlobber({ renderer, order, over }) {
       at.aspect.value = aspect;
       canvasShape.value = canvas;
       at.size.value = Math.min(1, 0.5 + aspect * 0.4);
-      // The film keeps its size while there is some, so nothing is lost when the page changes its shape.
-      if (!mesh.visible) for (const one of [film, next, relief]) one.setSize(Math.round(FINE * aspect), FINE);
+      if (!mesh.visible) for (const one of [film, next, relief]) one.setSize(Math.round(FILM_CELLS_HIGH * aspect), FILM_CELLS_HIGH);
     },
-    /** Builds the shaders in the background, before the first lick. */
     prepare() {
       for (const [quad, to] of [[flow, next], [stand, relief]]) {
         renderer.setRenderTarget(to);
@@ -506,7 +463,6 @@ export function createSlobber({ renderer, order, over }) {
         renderer.setRenderTarget(null);
       }
     },
-    /** The tongue lies on the glass along three places, `width` wide to both sides. */
     lick({ lies, width }) {
       wake();
       licked = true;
@@ -517,7 +473,6 @@ export function createSlobber({ renderer, order, over }) {
         const [dx, dy] = [tip[0] - last[0], tip[1] - last[1]];
         const d = Math.hypot(dx, dy);
         if (d > 0.002) {
-          // To and fro is the same way for a streak.
           const same = dx * way[0] + dy * way[1] < 0 ? -1 : 1;
           const k = Math.min(1, d * 9);
           way = [way[0] + ((dx / d) * same - way[0]) * k, way[1] + ((dy / d) * same - way[1]) * k];
@@ -534,13 +489,11 @@ export function createSlobber({ renderer, order, over }) {
         if (lies.some((spot) => Math.hypot(x - spot[0], y - spot[1]) < width)) map[j * CELLS[0] + i] = 1;
       }
     },
-    /** Drool hangs from places on the glass. `mm` is the size of 1 mm there, and `string` goes from the mouth to the glass. */
     drool(list, string) {
       if (list.some((one) => one.much > 0)) wake();
       [hanging, thread] = [list, string];
       if (mesh.visible) still = 0;
     },
-    /** Moves it on. The pointer can touch it while it is `open`. */
     step(dt, open) {
       if (!mesh.visible) return;
       age += dt;
@@ -558,7 +511,6 @@ export function createSlobber({ renderer, order, over }) {
       }
       moveStrands(dt);
 
-      // Drops swell, let go, slip a little, stick, and slip again.
       falls -= dt;
       const fresh = licked && falls < 0 && calm > 0.05 && beads.slice(open ? 0 : STRANDS).find((one) => one.state === 'gone');
       const start = fresh && wetPlace(-0.7, 0.9);
@@ -586,10 +538,8 @@ export function createSlobber({ renderer, order, over }) {
           const gone = one.fast * slips * ease((one.since - 0.9) / 0.8) * (one.full / 0.035 / size) ** 1.5 * dt * 2.2;
           one.y -= gone;
           one.x += Math.sin(one.y * 11 + one.late) * gone * 0.16;
-          // It leaves a part of itself on its way.
           one.full = Math.max(0, one.full - gone * 0.011 * size - (calm < 0.4 ? dt * 0.003 : 0));
           if (one.full < 0.008 * size || one.y < -1.1) one.full = 0;
-          // One that has just landed wobbles.
           if (one.v) {
             [one.r, one.v] = swing(one.r, one.v, one.full, 17, 0.16, dt);
             if (one.since > 1) one.v = 0;
