@@ -8,6 +8,8 @@ Private PDF and image tools that run in the browser. React, Vite, TypeScript, pl
 - When a part fails, fix the cause and repeat that part with the name after FAIL, such as `npm run check:rules`. `npm run test:e2e` needs both builds first.
 - `npm run show pdf-merge image-convert`: builds the app, uses the named tools in a browser and saves pictures. Show the owner the pictures of the tools you changed.
 - `npm run test:valley`: the 3D home page, on a real graphics card. It pulls every object and fails on a slow frame. Run it after any change in `src/valley`. Tests with `@alone` in their name measure real time and need a quiet computer. The others do not: `npm run test:valley -- --grep-invert @alone`.
+- `npm run test:compress`: compresses 16 small and 24 big difficult PDFs and compares size, pictures, text and pages with recorded limits. Claude Code asks for it after a change in the compression code. The first run downloads 240 MB. Add a folder name to use a copy you have. `-- --only=cmyk` runs some files. `npm run check` runs the small files.
+- The limits are in `scripts/bench/check/limits.json`. `-- --record` writes limits for new files and better results. `-- --replace` can loosen them. Ask the owner first. `npx vite-node scripts/bench/check/make-small-files.ts .compress-corpus tests/fixtures/compress` makes the small files again.
 - `npm run phone`: serves `dist-web` to a real phone over HTTPS and records its frames. `npm run phone:report` prints them.
 
 ## Rules

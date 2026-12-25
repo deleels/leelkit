@@ -50,6 +50,7 @@ const [web, ext] = await Promise.all([
   run('check:i18n')
 ]);
 await run('test:unit');
+await run('check:compress');
 if (web && ext) await run('test:e2e');
 else console.log('SKIP test:e2e, because a build failed');
 

@@ -6,8 +6,8 @@ import path from 'node:path';
 export const appDir = path.resolve(import.meta.dirname, '..');
 export const stampFile = path.join(appDir, 'node_modules', '.leelkit-last-check');
 
-export function git(args, env = {}) {
-  return execFileSync('git', args, { cwd: appDir, env: { ...process.env, ...env }, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
+export function git(args, env = {}, folder = appDir) {
+  return execFileSync('git', args, { cwd: folder, env: { ...process.env, ...env }, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
 }
 
 export function treeHash() {
