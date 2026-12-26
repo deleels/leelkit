@@ -124,7 +124,7 @@ for (const slug of ['pdf-merge', 'images-to-pdf', 'batch-convert', 'image-conver
       });
     });
     await page.goto(`/tools/${slug}/`);
-    const choose = main(page).getByRole('button', { name: /^(Add|Choose) (PDFs?|Images?)/ }).first();
+    const choose = main(page).locator('button').and(page.getByRole('button', { name: /^(Add|Choose) (PDFs?|Images?)/ })).first();
     const pick = async (name: string) => {
       const [picker] = await Promise.all([page.waitForEvent('filechooser'), choose.click()]);
       await picker.setFiles(await good(slug, name));
