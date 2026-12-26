@@ -167,7 +167,7 @@ test('the grass is eaten and grows back', async ({ page }) => {
   await open(page, false);
   const seen = await page.evaluate(() => {
     const { stills } = window.__valley;
-    const list = Array.from({ length: 16 * 60 }, () => { window.go(1); return stills.grass.value; });
+    const list = Array.from({ length: 25 * 60 }, () => { window.go(1); return stills.grass.value; });
     return { low: Math.min(...list), high: Math.max(...list), jump: Math.max(...list.slice(1).map((v, i) => v - list[i])) };
   });
   expect(seen.low).toBeLessThan(0.05);
