@@ -20,15 +20,15 @@ const loadImages = (page: Page) => press(page, 'Load Sample Images');
 const loadLocked = (page: Page) => press(page, 'Load Sample Encrypted PDF');
 const choose = (page: Page, bytes: Uint8Array, name: string, mimeType: string) =>
   page.getByRole('main').locator('input[type=file]').first().setInputFiles({ name, mimeType, buffer: Buffer.from(bytes) });
-const choosePdf = (page: Page, bytes: Uint8Array) => choose(page, bytes, 'mine.pdf', 'application/pdf');
+const choosePdf = (page: Page, bytes: Uint8Array, name = 'mine.pdf') => choose(page, bytes, name, 'application/pdf');
 const output = (page: Page) => saveWith(page, 'Download Output');
 
 const png = (picture: Picture) => picture.toBuffer('image/png');
 
-async function mine(page: Page, pages: SamplePage[]) {
+async function mine(page: Page, pages: SamplePage[], name = 'mine.pdf') {
   const bytes = await makePdf(pages);
-  await choosePdf(page, bytes);
-  await expect(page.getByRole('main')).toContainText('mine.pdf');
+  await choosePdf(page, bytes, name);
+  await expect(page.getByRole('main')).toContainText(name);
   return bytes;
 }
 
@@ -99,7 +99,7 @@ export const FEATURES: Record<string, Feature> = {
       before.forEach((picture, n) => expectSame(after[n], picture, `page ${n + 1}`));
 
       const box = { x: 0, y: 0, width: 144, height: 96 };
-      const heavy = await mine(page, [{ bytes: softPhoto(600, 400), ...box }, { bytes: withTurnMark(softPhoto(600, 400), 6), lab: true, ...box }].map((picture) => ({ text: '', bare: true, size: [144, 96] as [number, number], pictures: [picture] })));
+      const heavy = await mine(page, [{ bytes: softPhoto(600, 400), ...box }, { bytes: withTurnMark(softPhoto(600, 400), 6), lab: true, ...box }].map((picture) => ({ text: '', bare: true, size: [144, 96] as [number, number], pictures: [picture] })), 'photos.pdf');
       await press(page, 'Compress PDF');
       const light = await saveWith(page, 'Download Compressed PDF');
       expect(light.bytes.length).toBeLessThan(heavy.length / 2);
