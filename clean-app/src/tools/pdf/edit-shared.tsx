@@ -189,16 +189,18 @@ export function EmptyPdfDropPrompt({
   );
 }
 
-type Touch = Pick<ReactPointerEvent, 'pointerId' | 'pointerType'>;
+type Touch = Pick<ReactPointerEvent<Element>, 'pointerId' | 'pointerType'>;
 
 export function useOnePointer() {
   const [pointer] = useState(() => {
-    let active: Touch | null = null;
+    let active: (Touch & { area: Element }) | null = null;
     return {
-      take: ({ pointerId, pointerType }: Touch) => {
+      take: ({ pointerId, pointerType, currentTarget }: ReactPointerEvent<Element>) => {
         const isPenOverPalm = pointerType === 'pen' && active?.pointerType === 'touch';
-        if (active && active.pointerId !== pointerId && !isPenOverPalm) return false;
-        active = { pointerId, pointerType };
+        const isHeld = active?.area.isConnected && active.area.hasPointerCapture(active.pointerId);
+        if (isHeld && active?.pointerId !== pointerId && !isPenOverPalm) return false;
+        currentTarget.setPointerCapture(pointerId);
+        active = { pointerId, pointerType, area: currentTarget };
         return true;
       },
       isDrawing: ({ pointerId }: Touch) => active?.pointerId === pointerId,

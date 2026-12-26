@@ -242,7 +242,6 @@ export function PdfOverlayStudioTool({
     }
 
     if (!pointer.take(e)) return;
-    e.currentTarget.setPointerCapture(e.pointerId);
     screen.hold();
     draw({ mode, seen, points: [pt], color, strokeWidth });
   };

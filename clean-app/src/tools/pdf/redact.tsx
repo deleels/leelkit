@@ -87,7 +87,6 @@ export function PdfRedactTool({
     if (!screen.look()?.bytes || !pointer.take(e)) return;
     const seen = screen.hold();
     if (!seen?.bytes) return;
-    e.currentTarget.setPointerCapture(e.pointerId);
     const pt = getNormPoint(e);
     dragStartRef.current = { ...pt, bytes: seen.bytes, pageIndex: seen.pageNumber - 1 };
     setDraftBox({ x: pt.x, y: pt.y, width: 0, height: 0 });

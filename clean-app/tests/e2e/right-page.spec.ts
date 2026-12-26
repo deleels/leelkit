@@ -285,3 +285,49 @@ test('the signature box draws one line when a second finger touches it', async (
   expect(painted[1]).toBeGreaterThan(0.38);
   expect(painted[1]).toBeLessThan(0.45);
 });
+
+const inkIn = (page: Page) => page.getByTestId('signature-draw-canvas').evaluate((canvas: HTMLCanvasElement) =>
+  canvas.getContext('2d')!.getImageData(0, 0, canvas.width, canvas.height).data.reduce((count, value, n) => count + (n % 4 === 3 && value ? 1 : 0), 0));
+
+test('the signature box takes the next finger after the box was closed during a stroke, and offers no empty signature', async ({ page }) => {
+  await open(page, 'pdf-sign');
+  const pad = page.getByTestId('signature-draw-canvas');
+  const use = main(page).getByRole('button', { name: 'Use Drawn Signature' });
+  const session = await page.context().newCDPSession(page);
+  const touch = async (type: 'touchStart' | 'touchMove' | 'touchEnd', left?: number) => {
+    const box = left === undefined ? null : (await pad.boundingBox())!;
+    await session.send('Input.dispatchTouchEvent', { type, touchPoints: box ? [{ x: box.x + box.width * left!, y: box.y + box.height / 2 }] : [] });
+  };
+  await pad.scrollIntoViewIfNeeded();
+  await touch('touchStart', 0.2);
+  await touch('touchMove', 0.4);
+  expect(await inkIn(page)).toBeGreaterThan(0);
+  await press(page, 'Type');
+  await expect(pad).toHaveCount(0);
+  await touch('touchEnd');
+  await press(page, 'Draw');
+  await pad.scrollIntoViewIfNeeded();
+  await expect(use).toBeDisabled();
+  await touch('touchStart', 0.3);
+  await touch('touchMove', 0.6);
+  await touch('touchEnd');
+  expect(await inkIn(page)).toBeGreaterThan(0);
+  await expect(use).toBeEnabled();
+});
+
+test('the signature box draws only while the button is down, and takes a finger after the mouse', async ({ page }) => {
+  await open(page, 'pdf-sign');
+  const pad = page.getByTestId('signature-draw-canvas');
+  await pad.scrollIntoViewIfNeeded();
+  const { x, y, width, height } = (await pad.boundingBox())!;
+  const at = (left: number, top: number): Point => [x + width * left, y + height * top];
+  await page.mouse.move(...at(0.2, 0.3));
+  await page.mouse.down();
+  await page.mouse.move(...at(0.4, 0.3));
+  await page.mouse.up();
+  const drawn = await inkIn(page);
+  await page.mouse.move(...at(0.8, 0.8));
+  expect(await inkIn(page)).toBe(drawn);
+  await drawWithASecondTouch(page, at);
+  expect(await inkIn(page)).toBeGreaterThan(drawn);
+});
