@@ -126,7 +126,7 @@ for (const { slug, mode, made } of TOOLS) {
     await page.mouse.move(...at(0.2, 0.2));
     await page.mouse.down();
     await page.mouse.move(...at(0.4, 0.4));
-    await page.getByTestId(slug === 'pdf-redact' ? 'pdf-redact-stage' : 'pdf-editor-stage').dispatchEvent('pointercancel');
+    await page.getByTestId(slug === 'pdf-redact' ? 'pdf-redact-stage' : 'pdf-editor-stage').dispatchEvent('pointercancel', { pointerId: 1 });
     await page.mouse.move(...at(0.5, 0.5));
     await page.mouse.up();
     await expect(main(page).getByRole('button', { name: made })).toHaveCount(0);
@@ -235,4 +235,53 @@ test('pdf-editor stays on a page that exists after Redo, and adds a text only wh
   await pictures(page, 'go-on-with-pictures');
   await add.click();
   await expect(marks(page)).toHaveText([/P1 · text/]);
+});
+
+type Point = [number, number];
+
+async function drawWithASecondTouch(page: Page, at: (x: number, y: number) => Point) {
+  const session = await page.context().newCDPSession(page);
+  const touch = (type: 'touchStart' | 'touchMove' | 'touchEnd', ...points: Point[]) =>
+    session.send('Input.dispatchTouchEvent', { type, touchPoints: points.map(([x, y], id) => ({ x, y, id })) });
+  await touch('touchStart', at(0.2, 0.2));
+  await touch('touchMove', at(0.3, 0.25));
+  await touch('touchStart', at(0.3, 0.25), at(0.8, 0.05));
+  await touch('touchMove', at(0.4, 0.3), at(0.85, 0.08));
+  await touch('touchMove', at(0.5, 0.35));
+  await touch('touchMove', at(0.6, 0.4));
+  await touch('touchEnd');
+}
+
+for (const { slug, mode, made } of TOOLS) {
+  const name = mode ? `${slug} (${mode})` : slug;
+
+  test(`${name} keeps drawing with the first finger when a second one touches the page`, async ({ page }) => {
+    await open(page, slug);
+    if (mode) await press(page, mode);
+    const at = await stagePoint(page, slug);
+    await drawWithASecondTouch(page, at);
+    await expect(main(page).getByRole('button', { name: made })).toHaveCount(1);
+    const mark = page.locator(slug === 'pdf-redact' ? '[data-testid=pdf-redact-stage] > div' : `[data-testid=pdf-editor-stage] svg > ${mode === 'Ink' ? 'path' : 'rect'}`);
+    await expect(mark).toHaveCount(1);
+    const box = (await mark.boundingBox())!;
+    const [left, top] = at(0.2, 0.2);
+    const [right, bottom] = at(0.6, 0.4);
+    for (const [found, wanted] of [[box.x, left], [box.y, top], [box.x + box.width, right], [box.y + box.height, bottom]]) expect(Math.abs(found - wanted)).toBeLessThan(8);
+  });
+}
+
+test('the signature box draws one line when a second finger touches it', async ({ page }) => {
+  await open(page, 'pdf-sign');
+  const pad = page.getByTestId('signature-draw-canvas');
+  await pad.scrollIntoViewIfNeeded();
+  const { x, y, width, height } = (await pad.boundingBox())!;
+  await drawWithASecondTouch(page, (left, top) => [x + width * left, y + height * top]);
+  const painted = await pad.evaluate((canvas: HTMLCanvasElement) => {
+    const { data } = canvas.getContext('2d')!.getImageData(0, 0, canvas.width, canvas.height);
+    const rows = Array.from({ length: canvas.height }, (_, row) => row).filter((row) => data.subarray(row * canvas.width * 4, (row + 1) * canvas.width * 4).some(Boolean));
+    return [rows[0] / canvas.height, rows[rows.length - 1] / canvas.height];
+  });
+  expect(painted[0]).toBeGreaterThan(0.15);
+  expect(painted[1]).toBeGreaterThan(0.38);
+  expect(painted[1]).toBeLessThan(0.45);
 });

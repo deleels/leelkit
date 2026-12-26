@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import { Eraser, PenTool, Type, Upload } from 'lucide-react';
+import { useOnePointer } from './edit-shared';
 import { renderTypedSignatureToPngBytes } from '../../engines/pdf-editor-studio';
 
 export interface SignatureAsset {
@@ -22,7 +23,7 @@ export function SignaturePadPanel({
   const [hasInk, setHasInk] = useState(false);
 
   const drawCanvasRef = useRef<HTMLCanvasElement>(null);
-  const drawingRef = useRef(false);
+  const pointer = useOnePointer();
   const lastMade = useRef(0);
   const uploadInputRef = useRef<HTMLInputElement>(null);
 
@@ -39,9 +40,8 @@ export function SignaturePadPanel({
     const canvas = drawCanvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
-    if (!ctx) return;
+    if (!ctx || !pointer.take(e)) return;
     e.currentTarget.setPointerCapture(e.pointerId);
-    drawingRef.current = true;
     const pt = getCanvasPt(e);
     ctx.strokeStyle = penColor;
     ctx.lineWidth = 4;
@@ -53,7 +53,7 @@ export function SignaturePadPanel({
   };
 
   const onPointerMove = (e: React.PointerEvent<HTMLCanvasElement>) => {
-    if (!drawingRef.current) return;
+    if (!pointer.isDrawing(e)) return;
     const canvas = drawCanvasRef.current;
     const ctx = canvas?.getContext('2d');
     if (!canvas || !ctx) return;
@@ -62,8 +62,8 @@ export function SignaturePadPanel({
     ctx.stroke();
   };
 
-  const onPointerUp = () => {
-    drawingRef.current = false;
+  const onPointerEnd = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    if (pointer.isDrawing(e)) pointer.free();
   };
 
   const clearPad = () => {
@@ -167,7 +167,9 @@ export function SignaturePadPanel({
             data-testid="signature-draw-canvas"
             onPointerDown={onPointerDown}
             onPointerMove={onPointerMove}
-            onPointerUp={onPointerUp}
+            onPointerUp={onPointerEnd}
+            onPointerCancel={onPointerEnd}
+            onLostPointerCapture={onPointerEnd}
             className="w-full h-28 bg-white border border-[var(--line-strong)] rounded cursor-crosshair touch-none"
           />
           <div className="flex gap-2">

@@ -14,6 +14,7 @@ import {
   PdfUploadBar,
   RefusedPdfAlert,
   type ExportedPdf,
+  useOnePointer,
   usePageOnScreen,
   usePdfInput
 } from './edit-shared';
@@ -55,6 +56,7 @@ export function PdfRedactTool({
     width: number;
     height: number;
   } | null>(null);
+  const pointer = useOnePointer();
   const dragStartRef = useRef<{ x: number; y: number; bytes: Uint8Array; pageIndex: number } | null>(null);
 
   useEffect(() => {
@@ -82,6 +84,7 @@ export function PdfRedactTool({
   };
 
   const onPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!screen.look()?.bytes || !pointer.take(e)) return;
     const seen = screen.hold();
     if (!seen?.bytes) return;
     e.currentTarget.setPointerCapture(e.pointerId);
@@ -91,7 +94,7 @@ export function PdfRedactTool({
   };
 
   const onPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (!dragStartRef.current) return;
+    if (!dragStartRef.current || !pointer.isDrawing(e)) return;
     const pt = getNormPoint(e);
     const x = Math.min(dragStartRef.current.x, pt.x);
     const y = Math.min(dragStartRef.current.y, pt.y);
@@ -102,11 +105,17 @@ export function PdfRedactTool({
 
   const stopDragging = () => {
     dragStartRef.current = null;
+    pointer.free();
     setDraftBox(null);
     screen.release();
   };
 
-  const onPointerUp = () => {
+  const onPointerCancel = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (pointer.isDrawing(e)) stopDragging();
+  };
+
+  const onPointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!pointer.isDrawing(e)) return;
     const start = dragStartRef.current;
     stopDragging();
     if (!start || !draftBox || start.bytes !== pdf.bytes) return;
@@ -238,7 +247,8 @@ export function PdfRedactTool({
               onPointerDown={onPointerDown}
               onPointerMove={onPointerMove}
               onPointerUp={onPointerUp}
-              onPointerCancel={stopDragging}
+              onPointerCancel={onPointerCancel}
+              onLostPointerCapture={onPointerCancel}
             >
               <PdfPageCanvas
                 pdfBytes={pdf.bytes}

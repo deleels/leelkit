@@ -29,6 +29,7 @@ import {
   RefusedPdfAlert,
   type DrawnPage,
   type ExportedPdf,
+  useOnePointer,
   usePageOnScreen,
   usePdfInput
 } from './edit-shared';
@@ -52,6 +53,8 @@ interface Drawing {
   mode: EditorToolMode;
   seen: DrawnPage;
   points: Array<{ x: number; y: number }>;
+  color: string;
+  strokeWidth: number;
 }
 
 interface EditorSnapshot {
@@ -101,6 +104,7 @@ export function PdfOverlayStudioTool({
   };
 
   const [drawing, setDrawing] = useState<Drawing | null>(null);
+  const pointer = useOnePointer();
   const latestDrawing = useRef<Drawing | null>(null);
   const draw = (next: Drawing | null) => {
     latestDrawing.current = next;
@@ -156,6 +160,7 @@ export function PdfOverlayStudioTool({
 
   const stopDrawing = () => {
     draw(null);
+    pointer.free();
     screen.release();
   };
 
@@ -236,25 +241,30 @@ export function PdfOverlayStudioTool({
       return;
     }
 
+    if (!pointer.take(e)) return;
     e.currentTarget.setPointerCapture(e.pointerId);
     screen.hold();
-    draw({ mode, seen, points: [pt] });
+    draw({ mode, seen, points: [pt], color, strokeWidth });
   };
 
   const onStagePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
     const now = latestDrawing.current;
-    if (!now) return;
+    if (!now || !pointer.isDrawing(e)) return;
     const pt = getNormPt(e);
     draw({ ...now, points: now.mode === 'ink' ? [...now.points, pt] : [now.points[0], pt] });
   };
 
-  const onStagePointerUp = () => {
+  const onStagePointerCancel = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (pointer.isDrawing(e)) stopDrawing();
+  };
+
+  const onStagePointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
     const done = latestDrawing.current;
-    if (!done) return;
+    if (!done || !pointer.isDrawing(e)) return;
     stopDrawing();
     const pageIndex = pageToDrawOn(done.seen);
     if (pageIndex === null || done.points.length < 2) return;
-    const { mode: type, points } = done;
+    const { mode: type, points, color, strokeWidth } = done;
     const id = `${type}-${Date.now()}`;
     if (type === 'ink') {
       commitState([...items, { id, type, pageIndex, points, color, strokeWidth }]);
@@ -457,7 +467,8 @@ export function PdfOverlayStudioTool({
                 onPointerDown={onStagePointerDown}
                 onPointerMove={onStagePointerMove}
                 onPointerUp={onStagePointerUp}
-                onPointerCancel={stopDrawing}
+                onPointerCancel={onStagePointerCancel}
+                onLostPointerCapture={onStagePointerCancel}
               >
                 <PdfPageCanvas
                   pdfBytes={pdf.bytes}
@@ -559,8 +570,8 @@ export function PdfOverlayStudioTool({
                     <path
                       d={inkPath(draft.points)}
                       fill="none"
-                      stroke={color}
-                      strokeWidth={strokeWidth * 1.4}
+                      stroke={draft.color}
+                      strokeWidth={draft.strokeWidth * 1.4}
                       strokeLinecap="round"
                       strokeLinejoin="round"
                     />
@@ -571,8 +582,8 @@ export function PdfOverlayStudioTool({
                       y1={draftStart.y * 1000}
                       x2={draftEnd.x * 1000}
                       y2={draftEnd.y * 1000}
-                      stroke={color}
-                      strokeWidth={strokeWidth * 1.6}
+                      stroke={draft.color}
+                      strokeWidth={draft.strokeWidth * 1.6}
                       strokeDasharray="6 4"
                     />
                   )}
@@ -582,7 +593,7 @@ export function PdfOverlayStudioTool({
                       y={Math.min(draftStart.y, draftEnd.y) * 1000}
                       width={Math.abs(draftEnd.x - draftStart.x) * 1000}
                       height={Math.abs(draftEnd.y - draftStart.y) * 1000}
-                      fill={draft.mode === 'highlight' ? color : 'none'}
+                      fill={draft.mode === 'highlight' ? draft.color : 'none'}
                       fillOpacity={0.35}
                       stroke="#111111"
                       strokeDasharray="6 4"

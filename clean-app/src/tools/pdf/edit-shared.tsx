@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
 import { ChevronLeft, ChevronRight, Download, FileUp } from 'lucide-react';
 import type { PDFDocumentProxy } from 'pdfjs-dist';
 import {
@@ -187,6 +187,25 @@ export function EmptyPdfDropPrompt({
       samples={[{ label: sampleLabel, onClick: onLoadSample }]}
     />
   );
+}
+
+type Touch = Pick<ReactPointerEvent, 'pointerId' | 'pointerType'>;
+
+export function useOnePointer() {
+  const [pointer] = useState(() => {
+    let active: Touch | null = null;
+    return {
+      take: ({ pointerId, pointerType }: Touch) => {
+        const isPenOverPalm = pointerType === 'pen' && active?.pointerType === 'touch';
+        if (active && active.pointerId !== pointerId && !isPenOverPalm) return false;
+        active = { pointerId, pointerType };
+        return true;
+      },
+      isDrawing: ({ pointerId }: Touch) => active?.pointerId === pointerId,
+      free: () => { active = null; }
+    };
+  });
+  return pointer;
 }
 
 export interface DrawnPage {
