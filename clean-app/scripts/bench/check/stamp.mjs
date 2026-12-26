@@ -11,6 +11,7 @@ export const COMPRESSION_PATHS = [
   'src/workers/compress.worker.ts',
   'src/workers/compress-task.worker.ts',
   'src/workers/image.worker.ts',
+  'src/engines/open-with-pdfjs.ts',
   'native',
   'scripts/bench',
   'tests/fixtures/compress'

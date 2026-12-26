@@ -2,9 +2,9 @@ import { encryptPDF } from '@pdfsmaller/pdf-encrypt-lite';
 import { expect, type Page } from '@playwright/test';
 import { everythingIn, formFieldCount, hideTextInPng, imageKind, needsPassword, readImage, readPdf, readZip, saveWith, type SavedFile } from './files';
 import { blackOver, colourAt, cut, detail, drawImage, drawPdf, pixelsOf, shareOf, worstDifference, type Box, type Colour, type Picture } from './pixels';
-import { PLACE, photo, photoTakenAt, upright } from './photos';
+import { PLACE, photo, photoTakenAt, upright, withTurnMark } from './photos';
 import { changeBetween, expectAt, expectSame, onPaper, scaled, turnedRight, wordsOn } from './places';
-import { checkered, makePdf, type SamplePage } from './samples';
+import { checkered, makePdf, softPhoto, type SamplePage } from './samples';
 
 export interface Feature {
   does: string;
@@ -33,7 +33,7 @@ async function mine(page: Page, pages: SamplePage[]) {
 }
 
 const COLOURED: SamplePage[] = [{ text: 'Page 1', band: [0, 0.8, 0.8] }, { text: 'Page 2', band: [0.8, 0, 0.8] }, { text: 'Page 3', band: [0.4, 0.2, 0] }, { text: 'Page 4', band: [0.5, 0.5, 0.5] }];
-const SHARP = COLOURED.slice(0, 3).map((page) => ({ ...page, pictures: [{ bytes: checkered(200, 200, 2), x: 150, y: 100, width: 100, height: 100 }] }));
+const SHARP = COLOURED.slice(0, 3).map((page) => ({ ...page, pictures: [{ bytes: checkered(200, 200, 2), x: 150, y: 100, width: 100, height: 100 }, { bytes: photo(6), x: 290, y: 340, width: 96, height: 160 }] }));
 const pageOf = (picture: Picture, x: number, y: number, width: number, height: number): [Picture, Box] => [picture, { x, y, width, height }];
 
 async function cutEdges(page: Page) {
@@ -87,7 +87,7 @@ async function batchOfTwo(page: Page, expected: Picture[]) {
 export const FEATURES: Record<string, Feature> = {
   'pdf-compress': {
     does: 'Makes a PDF smaller',
-    proof: 'The saved PDF has the same pages and text, and the page reports a smaller size. A sharp colour picture is still sharp and coloured.',
+    proof: 'The saved PDF has the same pages and text, and the page reports a smaller size. A sharp colour picture is still sharp and coloured. Two JPEG photos, one in a rare colour format and with a turn mark, are much smaller and still look the same.',
     run: async (page) => {
       await loadPdf(page);
       await press(page, 'Compress PDF');
@@ -103,6 +103,15 @@ export const FEATURES: Record<string, Feature> = {
       expect((await readPdf(small)).pages.map(({ text }) => text)).toEqual(['', 'Last page']);
       const [before, after] = await Promise.all([source, small.bytes].map((bytes) => drawPdf({ bytes }, 300 / 72)));
       before.forEach((picture, n) => expectSame(after[n], picture, `page ${n + 1}`));
+
+      const box = { x: 0, y: 0, width: 144, height: 96 };
+      const heavy = await mine(page, [{ bytes: softPhoto(600, 400), ...box }, { bytes: withTurnMark(softPhoto(600, 400), 6), lab: true, ...box }].map((picture) => ({ text: '', bare: true, size: [144, 96] as [number, number], pictures: [picture] })));
+      await press(page, 'Compress PDF');
+      const light = await saveWith(page, 'Download Compressed PDF');
+      expect(light.bytes.length).toBeLessThan(heavy.length / 2);
+      const [photos, compressed] = await Promise.all([heavy, light.bytes].map((bytes) => drawPdf({ bytes }, 300 / 72)));
+      console.log(heavy.length, light.bytes.length, photos.map((picture, n) => [worstDifference(picture, compressed[n]), worstDifference(picture, compressed[n], [], { slip: 1 })]));
+      photos.forEach((picture, n) => expect(worstDifference(picture, compressed[n]), `photo ${n + 1}`).toBeLessThan(6));
     }
   },
   'pdf-organizer': {
@@ -324,7 +333,7 @@ export const FEATURES: Record<string, Feature> = {
     run: async (page) => {
       const size: SamplePage['size'] = [400, 300];
       const pages: SamplePage[] = [
-        { text: 'iiiillll ', secret: 'Jane Smith', after: ' WWMM Jane Smith WM', size },
+        { text: 'iiiillll ', secret: 'Jane Smith', after: ' WWMM Jane Smith WM', size, pictures: [{ bytes: photo(6), x: 90, y: 185, width: 60, height: 100 }] },
         { text: 'illi ', secret: 'jane smith', after: ' WWWWMM', size, turned: 90, visible: [50, 70, 330, 160] },
         { text: 'Nothing private here', size }
       ];
@@ -457,7 +466,7 @@ export const FEATURES: Record<string, Feature> = {
   },
   'pdf-to-images': {
     does: 'Saves each page as an image',
-    proof: 'The saved ZIP has 2 PNG images, and neither is blank. Each page of another file is an image of 144 dots per inch that looks like that page.',
+    proof: 'The saved ZIP has 2 PNG images, and neither is blank. Each page of another file is an image of 144 dots per inch that looks like that page, also with a photo that has a turn mark.',
     run: async (page) => {
       await loadPdf(page);
       const files = readZip(await saveWith(page, 'Download ZIP (2)'));

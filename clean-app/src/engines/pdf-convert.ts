@@ -2,26 +2,10 @@ import DOMPurify from 'dompurify';
 import { zipSync, zlibSync } from 'fflate';
 import { PDFDocument, StandardFonts, concatTransformationMatrix, popGraphicsState, pushGraphicsState, rgb } from 'pdf-lib';
 import * as pdfjsLib from 'pdfjs-dist';
-import { resolveAssetUrl } from '../utils/assets';
+import { openWithPdfJs } from './open-with-pdfjs';
 import { stripJpegMetadata } from './photo-details';
 import { makePngChunk } from './png-chunk';
 import { jpegOrientation, uprightMatrix, type Orientation } from './photo-orientation';
-
-export function configurePdfJsWorker(): void {
-  pdfjsLib.GlobalWorkerOptions.workerSrc = resolveAssetUrl('/pdfjs/pdf.worker.min.mjs');
-}
-
-export function buildPdfJsLoadParams(data: Uint8Array, password?: string) {
-  configurePdfJsWorker();
-  return {
-    data: data.slice(0),
-    password,
-    cMapUrl: resolveAssetUrl('/pdfjs/cmaps/'),
-    cMapPacked: true,
-    standardFontDataUrl: resolveAssetUrl('/pdfjs/standard_fonts/'),
-    wasmUrl: resolveAssetUrl('/pdfjs/wasm/')
-  } as Parameters<typeof pdfjsLib.getDocument>[0] & { wasmUrl: string };
-}
 
 export function formatFileBytes(bytes: number): string {
   if (!Number.isFinite(bytes) || bytes <= 0) return '0 B';
@@ -130,7 +114,7 @@ export async function renderPdfPagesToImages(
   const mime = formatToMime(opts.format);
   const stem = baseName.replace(/\.pdf$/i, '') || 'document';
 
-  const pdfDoc = await pdfjsLib.getDocument(buildPdfJsLoadParams(pdfBytes)).promise;
+  const pdfDoc = await openWithPdfJs(pdfBytes).promise;
   try {
     const selected = parsePageRangeSpec(opts.pageRange ?? '', pdfDoc.numPages);
     const results: RenderedPdfPageImage[] = [];
@@ -335,7 +319,7 @@ export async function extractPdfEmbeddedImages(
   opts: { pageRange?: string; fallbackToPageSnapshot?: boolean; snapshotScale?: number } = {}
 ): Promise<{ totalPages: number; images: ExtractedPdfImage[]; usedFallbackCount: number }> {
   const stem = baseName.replace(/\.pdf$/i, '') || 'document';
-  const pdfDoc = await pdfjsLib.getDocument(Object.assign(buildPdfJsLoadParams(pdfBytes), { isImageDecoderSupported: false })).promise;
+  const pdfDoc = await openWithPdfJs(pdfBytes).promise;
   const images: ExtractedPdfImage[] = [];
   let usedFallbackCount = 0;
 
@@ -630,7 +614,7 @@ export async function extractPdfTextAndHtml(
   pdfBytes: Uint8Array,
   opts: { pageRange?: string; includePageMarkers?: boolean; title?: string } = {}
 ): Promise<PdfTextHtmlExtraction> {
-  const pdfDoc = await pdfjsLib.getDocument(buildPdfJsLoadParams(pdfBytes)).promise;
+  const pdfDoc = await openWithPdfJs(pdfBytes).promise;
   try {
     const selected = parsePageRangeSpec(opts.pageRange ?? '', pdfDoc.numPages);
     const rawPageLines: Array<{ pageNumber: number; lines: VisualTextLine[] }> = [];

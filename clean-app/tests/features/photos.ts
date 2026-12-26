@@ -61,6 +61,9 @@ export function exif(orientation: number, little = true) {
   return Buffer.concat([tiff, Buffer.from(PLACE)]);
 }
 
+export const withTurnMark = (jpeg: Buffer, orientation: number) =>
+  Buffer.concat([jpeg.subarray(0, 2), segment(0xe1, Buffer.concat([Buffer.from('Exif\0\0'), exif(orientation)])), jpeg.subarray(2)]);
+
 export function photo(orientation: number, little?: boolean): Buffer {
   const plain = asStored(orientation).toBuffer('image/jpeg', 95);
   return Buffer.concat([

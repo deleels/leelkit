@@ -6,9 +6,8 @@ import {
   type PDFFont,
   type PDFPage
 } from 'pdf-lib';
-import * as pdfjsLib from 'pdfjs-dist';
 import type { PDFDocumentProxy } from 'pdfjs-dist';
-import { resolveAssetUrl } from '../utils/assets';
+import { openWithPdfJs } from './open-with-pdfjs';
 import { localDay } from '../utils/local-date';
 import { copyPageAlone, keepLayersAndFields, markHiddenLayers, removeStrayObjects, saveOnlyThesePages } from './page-copy';
 import { drawAsSeen } from './page-view';
@@ -16,43 +15,8 @@ import { openPdf } from './open-pdf';
 import { cleanParts } from './pdf-metadata';
 import { findOnPage } from './text-positions';
 
-export interface PdfJsDocumentConfig {
-  workerSrc: string;
-  cMapUrl: string;
-  cMapPacked: true;
-  standardFontDataUrl: string;
-  wasmUrl: string;
-}
-
-export function getPdfJsConfig(): PdfJsDocumentConfig {
-  return {
-    workerSrc: resolveAssetUrl('/pdfjs/pdf.worker.min.mjs'),
-    cMapUrl: resolveAssetUrl('/pdfjs/cmaps/'),
-    cMapPacked: true,
-    standardFontDataUrl: resolveAssetUrl('/pdfjs/standard_fonts/'),
-    wasmUrl: resolveAssetUrl('/pdfjs/wasm/')
-  };
-}
-
-export function configurePdfJsWorker(): void {
-  const cfg = getPdfJsConfig();
-  if (pdfjsLib.GlobalWorkerOptions.workerSrc !== cfg.workerSrc) {
-    pdfjsLib.GlobalWorkerOptions.workerSrc = cfg.workerSrc;
-  }
-}
-
 export async function loadPdfJsDocument(pdfBytes: Uint8Array, withOutlines = false): Promise<PDFDocumentProxy> {
-  configurePdfJsWorker();
-  const cfg = getPdfJsConfig();
-  const params = {
-    data: pdfBytes.slice(0),
-    cMapUrl: cfg.cMapUrl,
-    cMapPacked: cfg.cMapPacked,
-    standardFontDataUrl: cfg.standardFontDataUrl,
-    wasmUrl: cfg.wasmUrl,
-    ...(withOutlines ? { disableFontFace: true } : {})
-  } as Parameters<typeof pdfjsLib.getDocument>[0] & { wasmUrl: string };
-  return await pdfjsLib.getDocument(params).promise;
+  return await openWithPdfJs(pdfBytes, withOutlines ? { disableFontFace: true } : {}).promise;
 }
 
 export function clamp(val: number, min: number, max: number): number {
