@@ -8,13 +8,13 @@ const ROUTES: string[] = JSON.parse(
 
 const fitsTheWidth = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 2);
 
-test('after the download, all 67 pages open without a connection, page width, and brand identity', async ({
+test('after the download, all 65 pages open without a connection, page width, and brand identity', async ({
   page,
   site
 }) => {
   test.setTimeout(300_000);
 
-  expect(ROUTES).toHaveLength(67);
+  expect(ROUTES).toHaveLength(65);
 
   const homeRes = await page.goto('/');
   expect(homeRes?.status()).toBe(200);

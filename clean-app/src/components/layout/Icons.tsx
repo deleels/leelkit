@@ -9,7 +9,7 @@ const TOOL_ICONS: Record<string, LucideIcon> = {
   'pdf-editor': FilePen,
   'images-to-pdf': FileImage,
   'pdf-to-images': FileOutput,
-  'pdf-protect': FileLock2,
+  'pdf-unlock': FileLock2,
   'image-convert': Image,
   'image-transform': ImageUpscale,
   'image-combine': Images,
