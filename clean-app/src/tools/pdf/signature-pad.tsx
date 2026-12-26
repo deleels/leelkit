@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import { Eraser, PenTool, Type, Upload } from 'lucide-react';
+import { useOnePointer } from './edit-shared';
 import { renderTypedSignatureToPngBytes } from '../../engines/pdf-editor-studio';
 
 export interface SignatureAsset {
@@ -22,9 +23,14 @@ export function SignaturePadPanel({
   const [hasInk, setHasInk] = useState(false);
 
   const drawCanvasRef = useRef<HTMLCanvasElement>(null);
-  const drawingRef = useRef(false);
+  const pointer = useOnePointer();
   const lastMade = useRef(0);
   const uploadInputRef = useRef<HTMLInputElement>(null);
+
+  const openTab = (next: typeof tab) => {
+    if (next !== tab) setHasInk(false);
+    setTab(next);
+  };
 
   const getCanvasPt = (e: React.PointerEvent<HTMLCanvasElement>) => {
     const canvas = e.currentTarget;
@@ -39,9 +45,7 @@ export function SignaturePadPanel({
     const canvas = drawCanvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-    e.currentTarget.setPointerCapture(e.pointerId);
-    drawingRef.current = true;
+    if (!ctx || !pointer.take(e)) return;
     const pt = getCanvasPt(e);
     ctx.strokeStyle = penColor;
     ctx.lineWidth = 4;
@@ -53,7 +57,7 @@ export function SignaturePadPanel({
   };
 
   const onPointerMove = (e: React.PointerEvent<HTMLCanvasElement>) => {
-    if (!drawingRef.current) return;
+    if (!pointer.isDrawing(e)) return;
     const canvas = drawCanvasRef.current;
     const ctx = canvas?.getContext('2d');
     if (!canvas || !ctx) return;
@@ -62,8 +66,8 @@ export function SignaturePadPanel({
     ctx.stroke();
   };
 
-  const onPointerUp = () => {
-    drawingRef.current = false;
+  const onPointerEnd = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    if (pointer.isDrawing(e)) pointer.free();
   };
 
   const clearPad = () => {
@@ -134,7 +138,7 @@ export function SignaturePadPanel({
       <div className="grid grid-cols-3 gap-1">
         <button
           type="button"
-          onClick={() => setTab('draw')}
+          onClick={() => openTab('draw')}
           className={`inline-flex items-center justify-center gap-1 py-1.5 text-[11px] font-medium border border-[var(--line-strong)] rounded cursor-pointer ${ tab === 'draw' ? 'bg-[var(--accent-soft)] text-[var(--accent-hover)] border-[var(--accent)]' : 'bg-[var(--surface)]' }`}
         >
           <PenTool className="w-3 h-3" />
@@ -142,7 +146,7 @@ export function SignaturePadPanel({
         </button>
         <button
           type="button"
-          onClick={() => setTab('type')}
+          onClick={() => openTab('type')}
           className={`inline-flex items-center justify-center gap-1 py-1.5 text-[11px] font-medium border border-[var(--line-strong)] rounded cursor-pointer ${ tab === 'type' ? 'bg-[var(--accent-soft)] text-[var(--accent-hover)] border-[var(--accent)]' : 'bg-[var(--surface)]' }`}
         >
           <Type className="w-3 h-3" />
@@ -150,7 +154,7 @@ export function SignaturePadPanel({
         </button>
         <button
           type="button"
-          onClick={() => setTab('upload')}
+          onClick={() => openTab('upload')}
           className={`inline-flex items-center justify-center gap-1 py-1.5 text-[11px] font-medium border border-[var(--line-strong)] rounded cursor-pointer ${ tab === 'upload' ? 'bg-[var(--accent-soft)] text-[var(--accent-hover)] border-[var(--accent)]' : 'bg-[var(--surface)]' }`}
         >
           <Upload className="w-3 h-3" />
@@ -167,7 +171,9 @@ export function SignaturePadPanel({
             data-testid="signature-draw-canvas"
             onPointerDown={onPointerDown}
             onPointerMove={onPointerMove}
-            onPointerUp={onPointerUp}
+            onPointerUp={onPointerEnd}
+            onPointerCancel={onPointerEnd}
+            onLostPointerCapture={onPointerEnd}
             className="w-full h-28 bg-white border border-[var(--line-strong)] rounded cursor-crosshair touch-none"
           />
           <div className="flex gap-2">

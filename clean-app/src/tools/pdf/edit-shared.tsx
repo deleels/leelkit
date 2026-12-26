@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
 import { ChevronLeft, ChevronRight, Download, FileUp } from 'lucide-react';
 import type { PDFDocumentProxy } from 'pdfjs-dist';
 import {
@@ -189,19 +189,82 @@ export function EmptyPdfDropPrompt({
   );
 }
 
+type Touch = Pick<ReactPointerEvent<Element>, 'pointerId' | 'pointerType'>;
+
+export function useOnePointer() {
+  const [pointer] = useState(() => {
+    let active: (Touch & { area: Element }) | null = null;
+    return {
+      take: ({ pointerId, pointerType, currentTarget }: ReactPointerEvent<Element>) => {
+        const isPenOverPalm = pointerType === 'pen' && active?.pointerType === 'touch';
+        const isHeld = active?.area.isConnected && active.area.hasPointerCapture(active.pointerId);
+        if (isHeld && active?.pointerId !== pointerId && !isPenOverPalm) return false;
+        currentTarget.setPointerCapture(pointerId);
+        active = { pointerId, pointerType, area: currentTarget };
+        return true;
+      },
+      isDrawing: ({ pointerId }: Touch) => active?.pointerId === pointerId,
+      free: () => { active = null; }
+    };
+  });
+  return pointer;
+}
+
+export interface DrawnPage {
+  bytes: Uint8Array | null;
+  pageNumber: number;
+  rotation: number;
+  width: number;
+  height: number;
+}
+
+const EMPTY_PAGE = { width: 612, height: 792 };
+
+export function usePageOnScreen(bytes: Uint8Array | null, pageNumber: number, rotation = 0) {
+  const [drawn, setDrawn] = useState<DrawnPage | null>(null);
+  const [held, setHeld] = useState<DrawnPage | null>(null);
+  const latest = useRef<DrawnPage | null>(null);
+  const onDrawn = useCallback((page: DrawnPage) => {
+    latest.current = page;
+    setDrawn(page);
+  }, []);
+  const wanted: DrawnPage = { bytes, pageNumber, rotation, ...EMPTY_PAGE };
+  const target = held?.bytes === bytes ? held : wanted;
+
+  const look = () => {
+    const seen = latest.current ?? wanted;
+    return seen.bytes === bytes ? seen : null;
+  };
+  const hold = () => {
+    const seen = look();
+    setHeld(seen);
+    return seen;
+  };
+
+  return {
+    page: drawn?.bytes === bytes ? drawn : wanted,
+    size: drawn ?? EMPTY_PAGE,
+    isCurrent: drawn?.bytes === bytes && drawn?.pageNumber === pageNumber && drawn?.rotation === rotation,
+    canvas: { pageNumber: target.pageNumber, rotationDelta: target.rotation, onDrawn },
+    look,
+    hold,
+    release: () => setHeld(null)
+  };
+}
+
 export function PdfPageCanvas({
   pdfBytes,
   pageNumber,
   scale = 1.25,
   rotationDelta = 0,
-  onDimensions,
+  onDrawn,
   testId = 'pdf-render-canvas'
 }: {
   pdfBytes: Uint8Array;
   pageNumber: number;
   scale?: number;
   rotationDelta?: number;
-  onDimensions?: (dims: { width: number; height: number }) => void;
+  onDrawn?: (page: DrawnPage) => void;
   testId?: string;
 }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -244,10 +307,15 @@ export function PdfPageCanvas({
       canvas.style.maxWidth = '100%';
       canvas.style.height = 'auto';
       canvas.getContext('2d')?.drawImage(buffer, 0, 0);
-      onDimensions?.({ width: cssW, height: cssH });
+      onDrawn?.({ bytes: pdfBytes, pageNumber, rotation: rotationDelta, width: cssW, height: cssH });
     }
 
-    void render().catch(() => undefined);
+    void render().catch(() => {
+      const canvas = canvasRef.current;
+      if (cancelled || !canvas || !onDrawn) return;
+      canvas.getContext('2d')?.clearRect(0, 0, canvas.width, canvas.height);
+      onDrawn({ bytes: pdfBytes, pageNumber, rotation: rotationDelta, ...EMPTY_PAGE });
+    });
 
     return () => {
       cancelled = true;
@@ -255,7 +323,7 @@ export function PdfPageCanvas({
         void doc.destroy();
       }
     };
-  }, [pdfBytes, pageNumber, scale, rotationDelta, onDimensions]);
+  }, [pdfBytes, pageNumber, scale, rotationDelta, onDrawn]);
 
   return (
     <canvas

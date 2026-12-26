@@ -27,7 +27,10 @@ import {
   PdfPageCanvas,
   PdfUploadBar,
   RefusedPdfAlert,
+  type DrawnPage,
   type ExportedPdf,
+  useOnePointer,
+  usePageOnScreen,
   usePdfInput
 } from './edit-shared';
 import { SignaturePadPanel, type SignatureAsset } from './signature-pad';
@@ -45,6 +48,14 @@ export type EditorToolMode =
   | 'circle'
   | 'arrow'
   | 'signature';
+
+interface Drawing {
+  mode: EditorToolMode;
+  seen: DrawnPage;
+  points: Array<{ x: number; y: number }>;
+  color: string;
+  strokeWidth: number;
+}
 
 interface EditorSnapshot {
   items: PdfAnnotationItem[];
@@ -83,19 +94,22 @@ export function PdfOverlayStudioTool({
   const { busy, result: exported, error: exportProblem, run } = useJob<ExportedPdf>(pdf.bytes, [items, pagePlan]);
   useOfferResult(exported?.bytes, exported?.name ?? '', 'application/pdf');
   const exportMessage = exported?.summary ?? exportProblem;
-  const [pageDims, setPageDims] = useState<{ width: number; height: number }>({
-    width: 612,
-    height: 792
-  });
+  const activePageEntry = pagePlan[pdf.pageIndex] ?? { sourcePageIndex: pdf.pageIndex, rotationDelta: 0 };
+  const screen = usePageOnScreen(pdf.bytes, activePageEntry.sourcePageIndex + 1, activePageEntry.rotationDelta);
+  const planOf = ({ pageNumber }: DrawnPage) => pagePlan.findIndex(({ sourcePageIndex }) => sourcePageIndex === pageNumber - 1);
+  const pageToDrawOn = (seen: DrawnPage | null) => {
+    if (!seen?.bytes || seen.bytes !== pdf.bytes) return null;
+    const index = planOf(seen);
+    return pagePlan[index]?.rotationDelta === seen.rotation ? index : null;
+  };
 
-  const [draftShape, setDraftShape] = useState<{
-    x1: number;
-    y1: number;
-    x2: number;
-    y2: number;
-  } | null>(null);
-  const activeInkRef = useRef<Extract<PdfAnnotationItem, { type: 'ink' }> | null>(null);
-  const dragStartRef = useRef<{ x: number; y: number } | null>(null);
+  const [drawing, setDrawing] = useState<Drawing | null>(null);
+  const pointer = useOnePointer();
+  const latestDrawing = useRef<Drawing | null>(null);
+  const draw = (next: Drawing | null) => {
+    latestDrawing.current = next;
+    setDrawing(next);
+  };
 
   useEffect(() => {
     if (!pdf.bytes || pdf.numPages <= 0) {
@@ -138,31 +152,43 @@ export function PdfOverlayStudioTool({
     [items, pagePlan]
   );
 
+  const restore = (snapshot: EditorSnapshot) => {
+    setItems(snapshot.items);
+    setPagePlan(snapshot.pagePlan);
+    pdf.setPageIndex(Math.min(pdf.pageIndex, snapshot.pagePlan.length - 1));
+  };
+
+  const stopDrawing = () => {
+    draw(null);
+    pointer.free();
+    screen.release();
+  };
+
   const handleUndo = () => {
+    if (drawing) {
+      stopDrawing();
+      return;
+    }
     if (history.length === 0) return;
-    const prev = history[history.length - 1];
     setRedoStack((r) => [...r, { items, pagePlan }]);
     setHistory((h) => h.slice(0, -1));
-    setItems(prev.items);
-    setPagePlan(prev.pagePlan);
+    restore(history[history.length - 1]);
   };
 
   const handleRedo = () => {
     if (redoStack.length === 0) return;
-    const next = redoStack[redoStack.length - 1];
     setHistory((h) => [...h, { items, pagePlan }]);
     setRedoStack((r) => r.slice(0, -1));
-    setItems(next.items);
-    setPagePlan(next.pagePlan);
+    restore(redoStack[redoStack.length - 1]);
   };
 
-  const placeTextAt = (x: number, y: number) => {
+  const placeTextAt = (pageIndex: number, x: number, y: number) => {
     const clean = draftText.trim();
     if (!clean) return;
     const item: PdfAnnotationItem = {
       id: `txt-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
       type: 'text',
-      pageIndex: pdf.pageIndex,
+      pageIndex,
       x: clamp(x, 0.02, 0.9),
       y: clamp(y, 0.04, 0.95),
       text: clean,
@@ -173,14 +199,14 @@ export function PdfOverlayStudioTool({
     commitState([...items, item]);
   };
 
-  const placeSignatureAt = (x: number, y: number) => {
+  const placeSignatureAt = (pageIndex: number, x: number, y: number) => {
     if (!activeSig) return;
     const w = clamp(sigWidthFrac, 0.12, 0.65);
     const h = w * 0.32;
     const item: PdfAnnotationItem = {
       id: `sig-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
       type: 'signature',
-      pageIndex: pdf.pageIndex,
+      pageIndex,
       x: clamp(x - w / 2, 0.02, 0.98 - w),
       y: clamp(y - h / 2, 0.02, 0.98 - h),
       width: w,
@@ -201,103 +227,57 @@ export function PdfOverlayStudioTool({
   };
 
   const onStagePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (!pdf.bytes) return;
+    const seen = screen.look();
+    const pageIndex = pageToDrawOn(seen);
+    if (!seen || pageIndex === null) return;
     const pt = getNormPt(e);
 
     if (mode === 'text') {
-      placeTextAt(pt.x, pt.y);
+      placeTextAt(pageIndex, pt.x, pt.y);
       return;
     }
     if (mode === 'signature') {
-      placeSignatureAt(pt.x, pt.y);
+      placeSignatureAt(pageIndex, pt.x, pt.y);
       return;
     }
 
-    e.currentTarget.setPointerCapture(e.pointerId);
-    if (mode === 'ink') {
-      setHistory((prev) => [...prev.slice(-29), { items, pagePlan }]);
-      setRedoStack([]);
-      const stroke: Extract<PdfAnnotationItem, { type: 'ink' }> = {
-        id: `ink-${Date.now()}`,
-        type: 'ink',
-        pageIndex: pdf.pageIndex,
-        points: [pt],
-        color,
-        strokeWidth
-      };
-      activeInkRef.current = stroke;
-      setItems((prev) => [...prev, stroke]);
-    } else {
-      dragStartRef.current = pt;
-      setDraftShape({ x1: pt.x, y1: pt.y, x2: pt.x, y2: pt.y });
-    }
+    if (!pointer.take(e)) return;
+    screen.hold();
+    draw({ mode, seen, points: [pt], color, strokeWidth });
   };
 
   const onStagePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    const now = latestDrawing.current;
+    if (!now || !pointer.isDrawing(e)) return;
     const pt = getNormPt(e);
-    if (mode === 'ink' && activeInkRef.current) {
-      activeInkRef.current.points.push(pt);
-      setItems((prev) => [...prev.slice(0, -1), { ...activeInkRef.current! }]);
-      return;
-    }
-    if (dragStartRef.current) {
-      setDraftShape({
-        x1: dragStartRef.current.x,
-        y1: dragStartRef.current.y,
-        x2: pt.x,
-        y2: pt.y
-      });
-    }
+    draw({ ...now, points: now.mode === 'ink' ? [...now.points, pt] : [now.points[0], pt] });
   };
 
-  const onStagePointerUp = () => {
-    if (mode === 'ink') {
-      activeInkRef.current = null;
+  const onStagePointerCancel = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (pointer.isDrawing(e)) stopDrawing();
+  };
+
+  const onStagePointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
+    const done = latestDrawing.current;
+    if (!done || !pointer.isDrawing(e)) return;
+    stopDrawing();
+    const pageIndex = pageToDrawOn(done.seen);
+    if (pageIndex === null || done.points.length < 2) return;
+    const { mode: type, points, color, strokeWidth } = done;
+    const id = `${type}-${Date.now()}`;
+    if (type === 'ink') {
+      commitState([...items, { id, type, pageIndex, points, color, strokeWidth }]);
       return;
     }
-    if (!dragStartRef.current || !draftShape) return;
-    const x = Math.min(draftShape.x1, draftShape.x2);
-    const y = Math.min(draftShape.y1, draftShape.y2);
-    const w = Math.abs(draftShape.x2 - draftShape.x1);
-    const h = Math.abs(draftShape.y2 - draftShape.y1);
-    const dist = Math.hypot(draftShape.x2 - draftShape.x1, draftShape.y2 - draftShape.y1);
-
-    if (mode === 'arrow' && dist >= 0.02) {
-      commitState([
-        ...items,
-        {
-          id: `arr-${Date.now()}`,
-          type: 'arrow',
-          pageIndex: pdf.pageIndex,
-          x1: draftShape.x1,
-          y1: draftShape.y1,
-          x2: draftShape.x2,
-          y2: draftShape.y2,
-          color,
-          strokeWidth
-        }
-      ]);
-    } else if ((mode === 'highlight' || mode === 'rect' || mode === 'circle') && w >= 0.015 && h >= 0.012) {
-      const id = `${mode}-${Date.now()}`;
-      if (mode === 'highlight') {
-        commitState([
-          ...items,
-          { id, type: 'highlight', pageIndex: pdf.pageIndex, x, y, width: w, height: h, color, opacity: 0.35 }
-        ]);
-      } else if (mode === 'rect') {
-        commitState([
-          ...items,
-          { id, type: 'rect', pageIndex: pdf.pageIndex, x, y, width: w, height: h, color, strokeWidth }
-        ]);
-      } else {
-        commitState([
-          ...items,
-          { id, type: 'circle', pageIndex: pdf.pageIndex, x, y, width: w, height: h, color, strokeWidth }
-        ]);
-      }
+    const [{ x: x1, y: y1 }, { x: x2, y: y2 }] = [points[0], points[points.length - 1]];
+    if (type === 'arrow') {
+      if (Math.hypot(x2 - x1, y2 - y1) >= 0.02) commitState([...items, { id, type, pageIndex, x1, y1, x2, y2, color, strokeWidth }]);
+      return;
     }
-    dragStartRef.current = null;
-    setDraftShape(null);
+    const box = { x: Math.min(x1, x2), y: Math.min(y1, y2), width: Math.abs(x2 - x1), height: Math.abs(y2 - y1) };
+    if (box.width < 0.015 || box.height < 0.012) return;
+    if (type === 'highlight') commitState([...items, { id, type, pageIndex, ...box, color, opacity: 0.35 }]);
+    else if (type === 'rect' || type === 'circle') commitState([...items, { id, type, pageIndex, ...box, color, strokeWidth }]);
   };
 
   const rotateCurrentPage = () => {
@@ -347,8 +327,11 @@ export function PdfOverlayStudioTool({
     }, ({ bytes, name }) => saveFile(bytes, name));
   };
 
-  const activePageEntry = pagePlan[pdf.pageIndex] ?? { sourcePageIndex: pdf.pageIndex, rotationDelta: 0 };
-  const pageItems = items.filter((it) => it.pageIndex === pdf.pageIndex);
+  const pageOnScreen = planOf(screen.page);
+  const draft = drawing && drawing.seen.bytes === pdf.bytes ? drawing : null;
+  const [draftStart, draftEnd] = draft ? [draft.points[0], draft.points[draft.points.length - 1]] : [];
+  const inkPath = (points: Drawing['points']) => points.map((p, idx) => `${idx === 0 ? 'M' : 'L'} ${p.x * 1000} ${p.y * 1000}`).join(' ');
+  const pageItems = items.filter((it) => it.pageIndex === pageOnScreen);
 
   const toolButtons: Array<{ id: EditorToolMode; label: string; icon: typeof Type }> = [
     { id: 'text', label: 'Text', icon: Type },
@@ -378,7 +361,7 @@ export function PdfOverlayStudioTool({
               <button
                 type="button"
                 aria-label="Undo"
-                disabled={history.length === 0}
+                disabled={history.length === 0 && !drawing}
                 onClick={handleUndo}
                 className="p-1.5 bg-[var(--surface)] jk-tactile-sm cursor-pointer disabled:opacity-40"
                 style={{ borderRadius: 'var(--radius-sm)' }}
@@ -479,17 +462,17 @@ export function PdfOverlayStudioTool({
               <div
                 data-testid="pdf-editor-stage"
                 className="relative inline-block border border-[var(--line-strong)] [box-shadow:var(--shadow-md)] cursor-crosshair touch-none"
-                style={{ width: pageDims.width, maxWidth: '100%', containerType: 'inline-size' }}
+                style={{ width: screen.size.width, maxWidth: '100%', containerType: 'inline-size' }}
                 onPointerDown={onStagePointerDown}
                 onPointerMove={onStagePointerMove}
                 onPointerUp={onStagePointerUp}
+                onPointerCancel={onStagePointerCancel}
+                onLostPointerCapture={onStagePointerCancel}
               >
                 <PdfPageCanvas
                   pdfBytes={pdf.bytes}
-                  pageNumber={activePageEntry.sourcePageIndex + 1}
                   scale={PAGE_SCALE}
-                  rotationDelta={activePageEntry.rotationDelta}
-                  onDimensions={setPageDims}
+                  {...screen.canvas}
                   testId="pdf-editor-canvas"
                 />
 
@@ -512,13 +495,10 @@ export function PdfOverlayStudioTool({
                   </defs>
                   {pageItems.map((it) => {
                     if (it.type === 'ink' && it.points.length > 1) {
-                      const d = it.points
-                        .map((p, idx) => `${idx === 0 ? 'M' : 'L'} ${p.x * 1000} ${p.y * 1000}`)
-                        .join(' ');
                       return (
                         <path
                           key={it.id}
-                          d={d}
+                          d={inkPath(it.points)}
                           fill="none"
                           stroke={it.color}
                           strokeWidth={it.strokeWidth * 1.4}
@@ -585,24 +565,34 @@ export function PdfOverlayStudioTool({
                     return null;
                   })}
 
-                  {draftShape && mode === 'arrow' && (
+                  {draft?.mode === 'ink' && (
+                    <path
+                      d={inkPath(draft.points)}
+                      fill="none"
+                      stroke={draft.color}
+                      strokeWidth={draft.strokeWidth * 1.4}
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  )}
+                  {draft?.mode === 'arrow' && draftStart && draftEnd && (
                     <line
-                      x1={draftShape.x1 * 1000}
-                      y1={draftShape.y1 * 1000}
-                      x2={draftShape.x2 * 1000}
-                      y2={draftShape.y2 * 1000}
-                      stroke={color}
-                      strokeWidth={strokeWidth * 1.6}
+                      x1={draftStart.x * 1000}
+                      y1={draftStart.y * 1000}
+                      x2={draftEnd.x * 1000}
+                      y2={draftEnd.y * 1000}
+                      stroke={draft.color}
+                      strokeWidth={draft.strokeWidth * 1.6}
                       strokeDasharray="6 4"
                     />
                   )}
-                  {draftShape && (mode === 'highlight' || mode === 'rect' || mode === 'circle') && (
+                  {draft && draft.mode !== 'ink' && draft.mode !== 'arrow' && draftStart && draftEnd && (
                     <rect
-                      x={Math.min(draftShape.x1, draftShape.x2) * 1000}
-                      y={Math.min(draftShape.y1, draftShape.y2) * 1000}
-                      width={Math.abs(draftShape.x2 - draftShape.x1) * 1000}
-                      height={Math.abs(draftShape.y2 - draftShape.y1) * 1000}
-                      fill={mode === 'highlight' ? color : 'none'}
+                      x={Math.min(draftStart.x, draftEnd.x) * 1000}
+                      y={Math.min(draftStart.y, draftEnd.y) * 1000}
+                      width={Math.abs(draftEnd.x - draftStart.x) * 1000}
+                      height={Math.abs(draftEnd.y - draftStart.y) * 1000}
+                      fill={draft.mode === 'highlight' ? draft.color : 'none'}
                       fillOpacity={0.35}
                       stroke="#111111"
                       strokeDasharray="6 4"
@@ -621,7 +611,7 @@ export function PdfOverlayStudioTool({
                           left: `${it.x * 100}%`,
                           top: `${it.y * 100}%`,
                           color: it.color,
-                          fontSize: `${((it.fontSize * PAGE_SCALE) / pageDims.width) * 100}cqw`,
+                          fontSize: `${((it.fontSize * PAGE_SCALE) / screen.size.width) * 100}cqw`,
                           fontFamily:
                             it.fontFamily === 'serif'
                               ? 'Georgia, serif'
@@ -738,8 +728,9 @@ export function PdfOverlayStudioTool({
                 </div>
                 <button
                   type="button"
-                  onClick={() => placeTextAt(0.12, 0.22)}
-                  className="w-full py-1.5 text-[0.8125rem] font-semibold bg-white text-[var(--ink)] jk-tactile-sm cursor-pointer"
+                  disabled={!screen.isCurrent}
+                  onClick={() => placeTextAt(pdf.pageIndex, 0.12, 0.22)}
+                  className="w-full py-1.5 text-[0.8125rem] font-semibold bg-white text-[var(--ink)] jk-tactile-sm cursor-pointer disabled:opacity-50"
                   style={{ borderRadius: 'var(--radius-sm)' }}
                 >
                   Add Text Box to Page
@@ -766,8 +757,8 @@ export function PdfOverlayStudioTool({
                 />
                 <button
                   type="button"
-                  disabled={!activeSig}
-                  onClick={() => placeSignatureAt(0.28, 0.62)}
+                  disabled={!activeSig || !screen.isCurrent}
+                  onClick={() => placeSignatureAt(pdf.pageIndex, 0.28, 0.62)}
                   className="w-full py-2 text-[0.8125rem] font-semibold bg-white text-[var(--ink)] jk-tactile-sm cursor-pointer disabled:opacity-50"
                   style={{ borderRadius: 'var(--radius-sm)' }}
                 >
