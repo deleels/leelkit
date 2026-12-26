@@ -106,6 +106,38 @@ const LISTS = [
   { slug: 'image-combine', sample: 'Load Sample Images', start: 'Export Composite', remove: /^Remove/, result: null }
 ];
 
+for (const slug of ['pdf-merge', 'images-to-pdf', 'batch-convert', 'image-convert', 'pdf-redact']) {
+  test(`${slug} opens no second file window that would lose its pick`, async ({ page }) => {
+    await page.addInitScript(() => {
+      const waiting: Array<() => void> = [];
+      let isHeld = true;
+      for (const name of ['readAsArrayBuffer', 'readAsDataURL'] as const) {
+        const read = FileReader.prototype[name];
+        FileReader.prototype[name] = function (blob: Blob) {
+          if (isHeld) waiting.push(() => read.call(this, blob));
+          else read.call(this, blob);
+        };
+      }
+      window.addEventListener('let-files-open', () => {
+        isHeld = false;
+        for (const open of waiting) open();
+      });
+    });
+    await page.goto(`/tools/${slug}/`);
+    const choose = main(page).getByRole('button', { name: /^(Add|Choose) (PDFs?|Images?)/ }).first();
+    const pick = async (name: string) => {
+      const [picker] = await Promise.all([page.waitForEvent('filechooser'), choose.click()]);
+      await picker.setFiles(await good(slug, name));
+    };
+    await pick('first');
+    await expect(choose).toBeDisabled();
+    await page.evaluate(() => window.dispatchEvent(new Event('let-files-open')));
+    await expect.poll(() => shownNames(page)).toContain('first');
+    await pick('second');
+    await expect.poll(() => shownNames(page)).toContain('second');
+  });
+}
+
 for (const { slug, sample, start, remove, result } of LISTS) {
   test(`${slug} never shows a result with a file that was removed`, async ({ page }) => {
     await page.goto(`/tools/${slug}/`);
