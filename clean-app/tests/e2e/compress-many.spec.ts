@@ -154,8 +154,8 @@ test('a huge page can be turned into one picture', async ({ page }) => {
   await button(page, 'Compress PDF').click();
   await expect(row(page, 'huge.pdf')).toHaveAttribute('data-state', 'done', { timeout: 40_000 });
   await expect(row(page, 'huge.pdf')).not.toContainText('original file is kept');
-  const saved = await readPdf(await saveWith(page, 'Download PDF'));
-  expect(saved.pages.map(({ width, height }) => [width, height])).toEqual([[14000, 14000]]);
+  const saved = await saveWith(page, 'Download PDF');
+  expect((await readPdf(saved)).pages.map(({ width, height }) => [width, height])).toEqual([[14000, 14000]]);
   expect(shareOf((await drawPdf(saved, 0.02))[0], [255, 0, 0])).toBeCloseTo(0.5, 1);
 });
 

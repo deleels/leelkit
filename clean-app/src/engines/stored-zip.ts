@@ -1,26 +1,22 @@
 import { Zip, ZipPassThrough } from 'fflate';
 
 const LARGEST_ZIP = 0xffffffff;
-const LONGEST_NAME = 255;
+const LONGEST_NAME = { characters: 200, bytes: 255 };
 const LONGEST_ENDING = 10;
 const AROUND_FILE = 30 + 16 + 46;
 const END = 22;
 
 const size = (text: string) => new TextEncoder().encode(text).length;
 
+const fits = (name: string) => name.length <= LONGEST_NAME.characters && size(name) <= LONGEST_NAME.bytes;
+
 function shortened(stem: string, end: string): string {
-  if (size(stem + end) <= LONGEST_NAME) return stem + end;
+  if (fits(stem + end)) return stem + end;
   const letters = [...stem];
-  let room = LONGEST_NAME - size(`...${end}`);
-  const [front, back]: string[][] = [[], []];
-  for (let fromFront = false; letters.length > 0; fromFront = !fromFront) {
-    const letter = fromFront ? letters.shift()! : letters.pop()!;
-    room -= size(letter);
-    if (room < 0) break;
-    if (fromFront) front.push(letter);
-    else back.unshift(letter);
-  }
-  return `${front.join('')}...${back.join('')}${end}`;
+  let kept = letters.length - 1;
+  const cut = () => `${letters.slice(0, Math.ceil(kept / 2)).join('')}...${letters.slice(letters.length - Math.floor(kept / 2)).join('')}${end}`;
+  while (kept > 0 && !fits(cut())) kept--;
+  return cut();
 }
 
 export function distinctNames(names: readonly string[]): string[] {

@@ -17,7 +17,8 @@ it('shortens the middle of a name that is too long for a computer to save, and k
   for (const name of names.slice(0, 3)) {
     expect(name).toMatch(/^Start .*\.\.\..* end-compressed(-2)?\.pdf$/u);
     expect(Buffer.from(name).toString()).toBe(name);
-    expect(Buffer.byteLength(name)).toBeGreaterThan(245);
+    expect(name.length).toBeGreaterThan(120);
+    expect(name.length).toBeLessThanOrEqual(200);
     expect(Buffer.byteLength(name)).toBeLessThanOrEqual(255);
   }
   expect(new Set(names).size).toBe(4);
