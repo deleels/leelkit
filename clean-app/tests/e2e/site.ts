@@ -20,6 +20,11 @@ async function notStored(): Promise<string[]> {
   return urls.filter((_, n) => !found[n]);
 }
 
+async function missing(urls: string[]): Promise<string[]> {
+  const found = await Promise.all(urls.map((url) => caches.match(url, { ignoreVary: true })));
+  return urls.filter((_, n) => !found[n]);
+}
+
 async function visitIsStored(page: Page) {
   await page.waitForLoadState('networkidle');
   await page.evaluate(async () => { await navigator.serviceWorker.ready; });
@@ -28,10 +33,12 @@ async function visitIsStored(page: Page) {
 
 class Site {
   private isUpdated = false;
+  private served = new Set<string>();
   private server = http.createServer((request, response) => {
     const asked = decodeURIComponent(new URL(request.url!, 'http://site').pathname);
     const found = this.read(asked);
     const [status, file, body] = found ?? ([404, '404.html', this.read('/404.html')![2]] as const);
+    if (found && /^\/(assets|pdfjs|icons)\//.test(asked)) this.served.add(asked);
     response.writeHead(status, { 'content-type': TYPES[path.extname(file)] ?? 'application/octet-stream', 'cache-control': 'max-age=600' });
     response.end(body);
   });
@@ -59,11 +66,15 @@ class Site {
 
   async goOffline(page: Page) {
     await visitIsStored(page);
+    await expect.poll(() => page.evaluate(missing, [...this.served]), { message: 'files the site sent that are missing without a connection', timeout: 30_000 }).toEqual([]);
     await this.stop();
     await (await page.context().newCDPSession(page)).send('Network.clearBrowserCache');
   }
 
-  publishUpdate() { this.isUpdated = true; }
+  publishUpdate() {
+    this.isUpdated = true;
+    this.served.clear();
+  }
 }
 
 export const test = guarded.extend<{ site: Site }>({
