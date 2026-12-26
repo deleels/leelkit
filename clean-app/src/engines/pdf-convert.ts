@@ -3,7 +3,7 @@ import { zlibSync } from 'fflate';
 import { PDFDocument, StandardFonts, concatTransformationMatrix, popGraphicsState, pushGraphicsState, rgb } from 'pdf-lib';
 import * as pdfjsLib from 'pdfjs-dist';
 import { resolveAssetUrl } from '../utils/assets';
-import { refusePassword } from './open-pdf';
+import { refusePassword, savePdf } from './open-pdf';
 import { stripJpegMetadata } from './photo-details';
 import { makePngChunk } from './png-chunk';
 import { embedPng } from './png-pages';
@@ -860,7 +860,7 @@ export async function convertImagesToPdf(
     page.pushOperators(popGraphicsState());
   }
 
-  const pdfBytes = await pdfDoc.save();
+  const pdfBytes = await savePdf(pdfDoc);
   return { pdfBytes, pageCount: pdfDoc.getPageCount() };
 }
 

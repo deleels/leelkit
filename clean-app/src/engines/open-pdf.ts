@@ -1,5 +1,9 @@
-import { PDFDict, PDFDocument, PDFName, PDFPageLeaf, PDFPageTree, PDFRef, type LoadOptions, type PDFObject } from 'pdf-lib';
+import { ParseSpeeds, PDFDict, PDFDocument, PDFName, PDFPageLeaf, PDFPageTree, PDFRef, type LoadOptions, type PDFObject, type SaveOptions } from 'pdf-lib';
 import { separatePage } from './page-view';
+
+const PARTS_BETWEEN_PAUSES = ParseSpeeds.Fast;
+
+export const savePdf = (doc: PDFDocument, options: SaveOptions = {}) => doc.save({ objectsPerTick: PARTS_BETWEEN_PAUSES, ...options });
 
 export class LockedPdfError extends Error {
   constructor(fileName?: string) {
@@ -71,7 +75,7 @@ function giveEachListingItsOwnPage(doc: PDFDocument): void {
 export async function openPdf(bytes: Uint8Array, options: LoadOptions = {}): Promise<PDFDocument> {
   let doc: PDFDocument;
   try {
-    doc = await PDFDocument.load(bytes, { ...options, ignoreEncryption: true });
+    doc = await PDFDocument.load(bytes, { parseSpeed: PARTS_BETWEEN_PAUSES, ...options, ignoreEncryption: true });
     giveEachListingItsOwnPage(doc);
     doc.getPageCount();
   } catch (problem) {

@@ -12,7 +12,7 @@ import { resolveAssetUrl } from '../utils/assets';
 import { localDay } from '../utils/local-date';
 import { copyPageAlone, keepLayersAndFields, markHiddenLayers, removeStrayObjects, saveOnlyThesePages } from './page-copy';
 import { drawAsSeen } from './page-view';
-import { LockedPdfError, openPdf, refusePassword } from './open-pdf';
+import { LockedPdfError, openPdf, refusePassword, savePdf } from './open-pdf';
 import { cleanParts } from './pdf-metadata';
 import { embedPng, opaquePageToPng } from './png-pages';
 import { findOnPage } from './text-positions';
@@ -494,7 +494,7 @@ export async function exportSecureRedactedPdf(
 
   keepLayersAndFields(outDoc, [srcDoc]);
   await removeStrayObjects(outDoc);
-  return await outDoc.save();
+  return await savePdf(outDoc);
 }
 
 export type PdfAnnotationItem =

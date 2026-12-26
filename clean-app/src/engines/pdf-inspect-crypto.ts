@@ -12,7 +12,7 @@ import {
 import * as pdfjsLib from 'pdfjs-dist';
 import type { PDFDocumentProxy, PDFPageProxy } from 'pdfjs-dist';
 import { resolveAssetUrl } from '../utils/assets';
-import { LockedPdfError, openPdf, refusePassword } from './open-pdf';
+import { LockedPdfError, openPdf, refusePassword, savePdf } from './open-pdf';
 import { embedPng, opaquePageToPng } from './png-pages';
 import { runCompression } from './pdf-compress/client';
 export { warmCompression } from './pdf-compress/client';
@@ -394,7 +394,7 @@ export async function unlockPdf(
     const out = await PDFDocument.create();
     const pages = await out.copyPages(plain, plain.getPageIndices());
     for (const p of pages) out.addPage(p);
-    const bytes = await out.save();
+    const bytes = await savePdf(out);
     return { bytes, wasEncrypted: false, pageCount: pages.length };
   } catch {
   }
@@ -420,7 +420,7 @@ export async function unlockPdf(
         height: rendered.heightPt
       });
     }
-    const bytes = await unlocked.save();
+    const bytes = await savePdf(unlocked);
     return { bytes, wasEncrypted: true, pageCount: pdfDoc.numPages };
   } finally {
     await pdfDoc.destroy();
@@ -597,7 +597,7 @@ export async function compressPdf(
       pdfPage.drawImage(img, { x: 0, y: 0, width: rendered.widthPt, height: rendered.heightPt });
       page.cleanup();
     }
-    const bytes = await out.save({ useObjectStreams: true });
+    const bytes = await savePdf(out);
     return finishCompression(pdfBytes, bytes, pdfDoc.numPages, preset);
   } finally {
     await pdfDoc.destroy();

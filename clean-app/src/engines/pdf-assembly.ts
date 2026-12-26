@@ -1,7 +1,7 @@
 import { PDFDocument, PDFName, PDFRef, PageSizes, StandardFonts, degrees, rgb, type PDFDict, type PDFFont, type PDFPage } from 'pdf-lib';
 import * as pdfjsLib from 'pdfjs-dist';
 import { resolveAssetUrl } from '../utils/assets';
-import { openPdf, refusePassword } from './open-pdf';
+import { openPdf, refusePassword, savePdf } from './open-pdf';
 import { markHiddenLayers, saveOnlyThesePages } from './page-copy';
 import { drawNotes, embedAsSeen, seenBoxOnPage, separatePage, viewOf } from './page-view';
 
@@ -458,7 +458,7 @@ export async function organizePdfPages(
   if (items.length === total && items.every(({ sourceIndex }, i) => sourceIndex === i)) {
     const angles = src.getPages().map((page) => page.getRotation().angle);
     items.forEach(({ rotateDelta = 0 }, i) => { if (rotateDelta) src.getPage(i).setRotation(turnedBy(angles[i], rotateDelta)); });
-    return src.save();
+    return savePdf(src);
   }
   const firstSize = total > 0 ? viewOf(src.getPage(0)) : { width: PageSizes.Letter[0], height: PageSizes.Letter[1] };
   const kept = items.filter(({ sourceIndex }) => sourceIndex === null || (sourceIndex >= 0 && sourceIndex < total));

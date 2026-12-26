@@ -1,6 +1,7 @@
 import {
   PDFArray, PDFDict, PDFName, PDFNumber, PDFObjectCopier, PDFRawStream, PDFRef, PDFStream, PDFString, PDFHexString, decodePDFRawStream, type PDFContext, type PDFDocument, type PDFObject, type PDFPage
 } from 'pdf-lib';
+import { savePdf } from './open-pdf';
 import { separatePage } from './page-view';
 import { undoPngPredictor } from './pdf-compress/predictor';
 
@@ -296,5 +297,5 @@ export async function saveOnlyThesePages(doc: PDFDocument, sources: PDFDocument[
   renameTwins(doc);
   keepLayersAndFields(doc, sources);
   await removeStrayObjects(doc);
-  return doc.save();
+  return savePdf(doc);
 }

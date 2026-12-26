@@ -1,4 +1,5 @@
 import { PDFArray, PDFDict, PDFDocument, PDFHexString, PDFObject, PDFObjectCopier, PDFRawStream, PDFRef, concatTransformationMatrix, drawObject, popGraphicsState, pushGraphicsState } from 'pdf-lib';
+import { savePdf } from '../open-pdf';
 import { CODEC_LOAD_ERROR } from './codecs';
 import { imagePixelCaps } from './image-caps';
 import type { ImageEncoding, ImageJob, ImageResult, ImageSource } from './image-job';
@@ -183,7 +184,7 @@ async function renderDocument(src: PDFDocument, batch: Array<{ stream: PDFRawStr
     page.node.setXObject(N('Im0'), ref);
     page.pushOperators(pushGraphicsState(), concatTransformationMatrix(w, 0, 0, h, 0, 0), drawObject('Im0'), popGraphicsState());
   }
-  return out.save({ useObjectStreams: false });
+  return savePdf(out, { useObjectStreams: false });
 }
 
 async function runLimited<T>(items: T[], limit: number, budget: number, cost: (item: T) => number, work: (item: T) => Promise<void>): Promise<void> {
