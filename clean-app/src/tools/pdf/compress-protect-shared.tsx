@@ -3,9 +3,9 @@ import { Download, FileUp } from 'lucide-react';
 import {
   createSampleEncryptedPdf,
   createSamplePdf,
-  formatBytes
 } from '../../engines/pdf-inspect-crypto';
 import { FileDrop } from '../../components/shell/FileDrop';
+import { formatBytes } from '../../utils/format-bytes';
 
 export function usePdfInput(
   initialFile?: File | null,

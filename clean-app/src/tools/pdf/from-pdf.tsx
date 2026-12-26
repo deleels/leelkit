@@ -3,7 +3,6 @@ import { Archive, Camera, Check, Copy, Download, Image as ImageIcon, RefreshCw }
 import {
   createZipFromEntries,
   extractPdfEmbeddedImages,
-  formatFileBytes,
   renderPdfPagesToImages,
   type ExtractedPdfImage,
   type RenderImageFormat,
@@ -13,6 +12,7 @@ import { useToolShell } from '../../components/shell/ToolShell';
 import { deriveOutputName } from './pages-shared';
 import { FromPdfToolbar, usePdfBytesSource, type LoadedPdfDoc } from './convert-shared';
 import { saveFile } from '../../state/save-file';
+import { formatBytes } from '../../utils/format-bytes';
 
 export { PdfToTextTool } from './pdf-to-text';
 
@@ -310,7 +310,7 @@ export function PdfRenderImagesTool({
                   <div className="flex items-center justify-between gap-2 text-xs">
                     <span className="font-semibold">Page {p.pageNumber}</span>
                     <span className="text-[var(--ink-muted)]">
-                      {p.width}×{p.height} · {formatFileBytes(p.bytes.byteLength)}
+                      {p.width}×{p.height} · {formatBytes(p.bytes.byteLength)}
                     </span>
                   </div>
                   <div className="bg-[var(--bg-subtle)] border border-[var(--line-strong)] rounded p-2 flex items-center justify-center min-h-[200px]">
@@ -488,7 +488,7 @@ export function PdfExtractImagesTool({
                     <img src={img.previewUrl} alt={img.fileName} className="max-h-52 w-auto object-contain" />
                   </div>
                   <div className="text-[11px] text-[var(--ink-muted)]">
-                    {img.width}×{img.height} · {formatFileBytes(img.bytes.byteLength)}
+                    {img.width}×{img.height} · {formatBytes(img.bytes.byteLength)}
                   </div>
                   <button
                     type="button"

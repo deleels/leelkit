@@ -11,13 +11,26 @@ it('gives every file its own name, also where a computer ignores capital letters
   expect(new Set(distinctNames(['caf\u00e9.pdf', 'cafe\u0301.pdf']).map((name) => name.normalize('NFC'))).size).toBe(2);
 });
 
+it('shortens the middle of a name that is too long for a computer to save, and keeps the names apart', () => {
+  const long = (middle: string) => `Start ${middle} end-compressed.pdf`;
+  const names = distinctNames([long('a'.repeat(300)), long('a'.repeat(301)), long('\u{1f600}'.repeat(80)), 'short.pdf']);
+  for (const name of names.slice(0, 3)) {
+    expect(name).toMatch(/^Start .*\.\.\..* end-compressed(-2)?\.pdf$/u);
+    expect(Buffer.from(name).toString()).toBe(name);
+    expect(Buffer.byteLength(name)).toBeGreaterThan(245);
+    expect(Buffer.byteLength(name)).toBeLessThanOrEqual(255);
+  }
+  expect(new Set(names).size).toBe(4);
+  expect(names[3]).toBe('short.pdf');
+});
+
 it('writes a ZIP that another program reads back, with the right checksums', async () => {
   const zip = await createStoredZip([{ name: 'a.pdf', data: blob('first') }, { name: 'a.pdf', data: blob('second one') }, { name: 'Lapor\u00e9.pdf', data: blob('') }]);
   const bytes = Buffer.from(await zip.arrayBuffer());
   const files = unzipSync(bytes);
   expect(Object.keys(files)).toEqual(['a.pdf', 'a-2.pdf', 'Lapor\u00e9.pdf']);
   expect(Buffer.from(files['a-2.pdf']).toString()).toBe('second one');
-  expect(bytes.readUInt32LE(14)).toBe(crc32('first'));
+  expect(bytes.readUInt32LE(bytes.indexOf(Buffer.from([0x50, 0x4b, 1, 2])) + 16)).toBe(crc32('first'));
 });
 
 it('says so when the files do not fit in one ZIP', async () => {

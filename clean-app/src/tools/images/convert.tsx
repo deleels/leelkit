@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Download, RefreshCw } from 'lucide-react';
-import { encodeCanvasToFormat, formatBytes, replaceFileExtension } from '../../engines/image-convert';
+import { encodeCanvasToFormat, replaceFileExtension } from '../../engines/image-convert';
 import { useToolShell } from '../../components/shell/ToolShell';
 import {
   CHECKERBOARD_STYLE,
@@ -10,6 +10,7 @@ import {
 } from './convert-edit-shared';
 import { useOfferResult } from '../../state/tool-result';
 import { saveFile } from '../../state/save-file';
+import { formatBytes } from '../../utils/format-bytes';
 
 export type ConvertPreset =
   | 'any'

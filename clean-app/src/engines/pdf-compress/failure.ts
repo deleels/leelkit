@@ -1,9 +1,9 @@
-export type FailureReason = 'locked' | 'damaged' | 'memory' | 'picture' | 'unreadable' | 'unknown';
+export type FailureReason = 'locked' | 'restricted' | 'damaged' | 'memory' | 'picture' | 'unreadable' | 'unknown';
 
 export const failure = (name: string, message: string) => Object.assign(new Error(message), { name });
 
 const REASONS: Record<string, FailureReason> = {
-  LockedPdfError: 'locked',
+  LockedPdfError: 'restricted',
   PdfPasswordError: 'locked',
   PasswordException: 'locked',
   DamagedPdfError: 'damaged',

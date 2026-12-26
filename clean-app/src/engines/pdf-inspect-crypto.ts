@@ -96,14 +96,6 @@ export async function openPdfJsDocument(
   }
 }
 
-export function formatBytes(bytes: number): string {
-  if (!Number.isFinite(bytes) || bytes <= 0) return '0 B';
-  const units = ['B', 'KB', 'MB', 'GB'];
-  const idx = Math.min(units.length - 1, Math.floor(Math.log(bytes) / Math.log(1024)));
-  const value = bytes / 1024 ** idx;
-  return `${idx === 0 ? value : value.toFixed(value >= 100 ? 0 : 1)} ${units[idx]}`;
-}
-
 function mapEncryptError(err: unknown): Error {
   if (err instanceof AlreadyEncryptedError || (err instanceof Error && err.name === 'AlreadyEncryptedError')) {
     return new Error(
@@ -349,13 +341,18 @@ export type PageRasterizer = (
   scale: number
 ) => Promise<{ bytes: Uint8Array; format: 'png' | 'jpeg'; widthPt: number; heightPt: number }>;
 
+const LARGEST_PICTURE = { side: 32_767, dots: 2 ** 27 };
+
+const largestScale = ({ width, height }: { width: number; height: number }) =>
+  Math.min(LARGEST_PICTURE.side / Math.max(width, height), Math.sqrt(LARGEST_PICTURE.dots / (width * height)));
+
 async function defaultBrowserRasterizer(
   page: PDFPageProxy,
   scale: number,
   jpegQuality?: number
 ): Promise<{ bytes: Uint8Array; format: 'png' | 'jpeg'; widthPt: number; heightPt: number }> {
   const baseVp = page.getViewport({ scale: 1 });
-  const renderVp = page.getViewport({ scale });
+  const renderVp = page.getViewport({ scale: Math.min(scale, largestScale(baseVp)) });
   if (typeof document === 'undefined') {
     throw new Error('Canvas rendering requires a browser DOM context.');
   }
@@ -464,6 +461,7 @@ export interface CompressPdfResult {
   imagesRecompressed?: number;
   keptOriginal?: boolean;
   imagesAtTarget?: number;
+  hadHiddenNote?: boolean;
   skipped?: Partial<Record<SkipReason, number>>;
 }
 
@@ -570,12 +568,12 @@ export async function compressPdf(
       }
     );
     const img = res.images;
-    return finishCompression(pdfBytes, res.bytes, res.pageCount, preset, img ? {
+    return finishCompression(pdfBytes, res.bytes, res.pageCount, preset, { hadHiddenNote: res.hadHiddenNote, ...(img && {
       imagesFound: img.imagesFound,
       imagesRecompressed: img.imagesRecompressed,
       imagesAtTarget: img.imagesAtTarget,
       skipped: img.skipped
-    } : {});
+    }) });
   }
 
   const defaults = COMPRESS_PRESET_DEFAULTS[preset];

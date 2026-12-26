@@ -2,7 +2,6 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { AlertTriangle, CheckCircle2, Download, FileUp } from 'lucide-react';
 import {
   createSamplePdfBytes,
-  formatFileBytes,
   renderPdfPagesToImages,
   type RenderedPdfPageImage
 } from '../../engines/pdf-convert';
@@ -10,6 +9,7 @@ import { readFileBytes } from './pages-shared';
 import { useOfferResult } from '../../state/tool-result';
 import { FileDrop } from '../../components/shell/FileDrop';
 import { saveFile } from '../../state/save-file';
+import { formatBytes } from '../../utils/format-bytes';
 
 export interface LoadedPdfDoc {
   fileName: string;
@@ -191,7 +191,7 @@ export function FromPdfToolbar({
           data-testid="pdf-source-meta"
           className="jk-pill bg-[var(--bg-subtle)] text-[var(--ink)]"
         >
-          {doc.fileName} · {formatFileBytes(doc.bytes.byteLength)}
+          {doc.fileName} · {formatBytes(doc.bytes.byteLength)}
         </span>
 
         {extraActions && <div className="ms-auto flex flex-wrap items-center gap-2">{extraActions}</div>}
@@ -217,7 +217,7 @@ export function PdfOutputSection({ preview }: { preview: BuiltPdfPreview | null 
             <div className="text-sm font-semibold">{preview.fileName}</div>
             <div className="text-xs text-[var(--ink-muted)]">
               {preview.summary} · {preview.pageCount} {preview.pageCount === 1 ? 'page' : 'pages'} ·{' '}
-              {formatFileBytes(preview.bytes.byteLength)}
+              {formatBytes(preview.bytes.byteLength)}
             </div>
           </div>
         </div>

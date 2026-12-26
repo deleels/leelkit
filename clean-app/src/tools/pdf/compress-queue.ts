@@ -11,7 +11,7 @@ export interface CompressSettings {
 
 export interface Step { stage?: EngineStage; done: number; total: number }
 
-export interface FinishedFile extends Pick<CompressPdfResult, 'pageCount' | 'imagesFound' | 'imagesRecompressed' | 'imagesAtTarget'> {
+export interface FinishedFile extends Pick<CompressPdfResult, 'imagesFound' | 'imagesRecompressed' | 'imagesAtTarget' | 'hadHiddenNote'> {
   blob: Blob;
   name: string;
   keptOriginal: boolean;
@@ -156,7 +156,7 @@ export class CompressQueue {
           blob: keptOriginal ? file : new Blob([out.bytes as Uint8Array<ArrayBuffer>], { type: 'application/pdf' }),
           name: keptOriginal ? file.name : compressedName(file.name),
           keptOriginal,
-          pageCount: out.pageCount,
+          hadHiddenNote: out.hadHiddenNote,
           imagesFound: out.imagesFound,
           imagesRecompressed: out.imagesRecompressed,
           imagesAtTarget: out.imagesAtTarget

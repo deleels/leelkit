@@ -3,7 +3,6 @@ import { ArrowDown, ArrowUp, FilePlus2, RefreshCw, Trash2 } from 'lucide-react';
 import {
   convertImagesToPdf,
   createSolidSamplePngBytes,
-  formatFileBytes,
   type ImagesToPdfOptions
 } from '../../engines/pdf-convert';
 import { useToolShell } from '../../components/shell/ToolShell';
@@ -17,6 +16,7 @@ import {
   type BuiltPdfPreview
 } from './convert-shared';
 import { FileDrop } from '../../components/shell/FileDrop';
+import { formatBytes } from '../../utils/format-bytes';
 
 
 interface QueuedImage {
@@ -74,7 +74,7 @@ export function ImagesToPdfTool({
           if (prev) revokeThumbs(prev.thumbs);
           return nextPreview;
         });
-        setStatusText(`Built ${res.pageCount}-page PDF (${formatFileBytes(res.pdfBytes.byteLength)})`);
+        setStatusText(`Built ${res.pageCount}-page PDF (${formatBytes(res.pdfBytes.byteLength)})`);
       } catch (err) {
         setError(err instanceof Error ? err.message : 'Failed to convert images to PDF.');
       } finally {
@@ -268,7 +268,7 @@ export function ImagesToPdfTool({
                 <div className="min-w-0 flex-1">
                   <div className="text-xs font-medium truncate">{it.name}</div>
                   <div className="text-[11px] text-[var(--ink-muted)]">
-                    #{idx + 1} · {formatFileBytes(it.bytes.byteLength)}
+                    #{idx + 1} · {formatBytes(it.bytes.byteLength)}
                   </div>
                 </div>
                 <div className="flex items-center gap-1">

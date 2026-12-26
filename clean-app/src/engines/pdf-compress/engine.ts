@@ -1,4 +1,4 @@
-import { PDFDocument } from 'pdf-lib';
+import { PDFDocument, PDFName } from 'pdf-lib';
 import { recompressBilevel } from './bilevel';
 import { optimizeContentStreams } from './content-pass';
 import { applyCleanup, type CleanupOptions } from './cleanup';
@@ -39,6 +39,7 @@ export interface EngineResult {
   images: ImageStats | null;
   bilevelImages: number;
   fontsSubset: number;
+  hadHiddenNote: boolean;
 }
 
 export async function finishDocument(doc: PDFDocument, onProgress?: EngineOptions['onProgress']): Promise<{ bytes: Uint8Array; fontsSubset: number }> {
@@ -73,6 +74,7 @@ export async function compressDocument(pdfBytes: Uint8Array, options: EngineOpti
   const level = LEVEL_SETTINGS[options.level];
   options.onProgress?.('reading', 0, 1);
   const doc = loaded ?? (await loadForCompression(pdfBytes));
+  const hadHiddenNote = doc.catalog.lookup(PDFName.of('Metadata')) !== undefined;
   applyCleanup(doc, options.cleanup);
   dedupeObjects(doc);
   removeUnreachable(doc);
@@ -94,5 +96,5 @@ export async function compressDocument(pdfBytes: Uint8Array, options: EngineOpti
     onProgress: (d, t) => options.onProgress?.('images', d, t)
   });
   const { bytes, fontsSubset } = await finishDocument(doc, options.onProgress);
-  return { bytes, pageCount: doc.getPageCount(), images, bilevelImages: bilevel.images, fontsSubset };
+  return { bytes, pageCount: doc.getPageCount(), images, bilevelImages: bilevel.images, fontsSubset, hadHiddenNote };
 }

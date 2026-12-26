@@ -1,6 +1,6 @@
-import { formatBytes } from '../../engines/image-convert';
 import strokeAfter from '../../assets/art/stroke-after.webp';
 import strokeBefore from '../../assets/art/stroke-before.webp';
+import { formatBytes } from '../../utils/format-bytes';
 
 export function savedLabel(before: number, after: number): string {
   if (after >= before) return 'No smaller than before';

@@ -23,13 +23,6 @@ export function buildPdfJsLoadParams(data: Uint8Array, password?: string) {
   } as Parameters<typeof pdfjsLib.getDocument>[0] & { wasmUrl: string };
 }
 
-export function formatFileBytes(bytes: number): string {
-  if (!Number.isFinite(bytes) || bytes <= 0) return '0 B';
-  if (bytes < 1024) return `${bytes} B`;
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-  return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
-}
-
 export function createZipFromEntries(entries: Array<{ name: string; bytes: Uint8Array }>): Uint8Array {
   const map: Record<string, Uint8Array> = {};
   const seen = new Map<string, number>();

@@ -27,6 +27,7 @@ import { Scene } from '../layout/Scene';
 import { ToolNav } from './ToolNav';
 import { ContinueBar } from './ContinueBar';
 import { detectFileType, setPendingHandoff } from '../../state/file-handoff';
+import { filesIn } from '../../state/dropped-files';
 import { setToolResult, toFile, type ToolResult } from '../../state/tool-result';
 
 export interface ToolShellContextValue {
@@ -141,7 +142,7 @@ export function ToolShell({
   }, []);
 
   const rememberDroppedFile = useCallback((event: React.DragEvent<HTMLElement>) => {
-    const file = event.dataTransfer?.files?.[0];
+    const file = filesIn(event.dataTransfer)[0];
     if (file) lastFileRef.current = file;
   }, []);
 

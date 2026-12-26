@@ -11,7 +11,6 @@ import {
 } from 'lucide-react';
 import {
   changePdfPassword,
-  formatBytes,
   protectPdf,
   unlockPdf
 } from '../../engines/pdf-inspect-crypto';
@@ -20,6 +19,7 @@ import { useToolShell } from '../../components/shell/ToolShell';
 import { EmptyPdfDropPrompt, PdfUploadBar, usePdfInput } from './compress-protect-shared';
 import { useOfferResult } from '../../state/tool-result';
 import { saveFile } from '../../state/save-file';
+import { formatBytes } from '../../utils/format-bytes';
 
 interface PdfToolProps {
   initialFile?: File | null;

@@ -1,5 +1,7 @@
+import { randomBytes } from 'node:crypto';
 import { createCanvas } from '@napi-rs/canvas';
 import { PDFDocument, StandardFonts, degrees, rgb } from 'pdf-lib';
+import { encryptPDF } from '@pdfsmaller/pdf-encrypt-lite';
 import { protectPdf } from '../../src/engines/pdf-inspect-crypto';
 
 export interface Upload { name: string; mimeType: string; buffer: Buffer }
@@ -38,6 +40,19 @@ export async function photoPdf(title: string, seed: number, pages = 2): Promise<
 
 export async function lockedPdf(): Promise<Uint8Array> {
   return protectPdf(await photoPdf('Locked file', 3, 1), 'secret');
+}
+
+export async function lockedAgainstChangesPdf(): Promise<Uint8Array> {
+  return encryptPDF(await photoPdf('Read only', 6, 1), '', { ownerPassword: 'secret', allowModifying: false });
+}
+
+export async function hugePagePdf(): Promise<Uint8Array> {
+  const doc = await PDFDocument.create();
+  const page = doc.addPage([14000, 14000]);
+  page.drawImage(await doc.embedJpg(photo(8)), { x: 0, y: 0, width: 14000, height: 14000 });
+  await doc.attach(randomBytes(12 * 2 ** 20), 'padding.bin');
+  page.drawRectangle({ x: 0, y: 7000, width: 14000, height: 7000, color: rgb(1, 0, 0) });
+  return doc.save();
 }
 
 export async function damagedPdf(): Promise<Uint8Array> {

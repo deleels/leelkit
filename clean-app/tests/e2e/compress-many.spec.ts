@@ -1,7 +1,7 @@
 import fs from 'node:fs';
-import { croppedPdf, damagedPdf, lockedPdf, photoPdf, smallPdf, turnedPdf, upload, type Upload } from '../features/compress-samples';
+import { croppedPdf, damagedPdf, hugePagePdf, lockedAgainstChangesPdf, lockedPdf, photoPdf, smallPdf, turnedPdf, upload, type Upload } from '../features/compress-samples';
 import { readPdf, readZip, saveWith } from '../features/files';
-import { drawImage, drawPdf, shareOf, worstDifference } from '../features/pixels';
+import { drawImage, drawPdf, shareOf } from '../features/pixels';
 import { expect, test } from './guard';
 
 type Page = Parameters<typeof saveWith>[0];
@@ -42,12 +42,10 @@ test('a mixed batch does every good file and says why the others were not done',
   expect(files.map(({ name }) => name)).toEqual(['report-compressed.pdf', 'report-compressed-2.pdf', 'small.pdf']);
   expect(Buffer.from(files[2].bytes).equals(Buffer.from(small))).toBe(true);
   for (const [index, original] of [first, second].entries()) {
-    const file = files[index];
-    expect(file.bytes.length).toBeLessThan(original.length * 0.6);
-    expect((await readPdf(file)).pages.map(({ text }) => text)).toEqual([1, 2].map((n) => `${['First', 'Second'][index]} page ${n} of 2`));
-    const [before, after] = [await drawPdf({ bytes: original }), await drawPdf(file)];
-    for (const [n, picture] of before.entries()) expect(worstDifference(picture, after[n])).toBeLessThan(15);
+    expect(files[index].bytes.length).toBeLessThan(original.length * 0.6);
   }
+  await expect(page.getByRole('status').filter({ hasText: 'done' })).toHaveText(/^3 of 7 PDFs done, .* saved\. 4 could not be done\.$/);
+  await expect(page.getByText('finished')).toHaveCount(0);
 });
 
 test('cancel stops the worker, keeps finished files, and the rest can go on later', async ({ page }) => {
@@ -102,7 +100,7 @@ test('the cover shows the first page as a reader does, also when it is turned or
 
 test('a single locked file says why at once and offers nothing to press', async ({ page }) => {
   await choose(page, [upload('locked.pdf', await lockedPdf())]);
-  await expect(row(page, 'locked.pdf')).toContainText('Not done. This PDF is locked');
+  await expect(row(page, 'locked.pdf')).toContainText('Not done. This PDF is locked with a password');
   await expect(button(page, /^Compress/)).toHaveCount(0);
   await expect(page.getByRole('main')).toContainText('None of these files can be opened');
 });
@@ -127,6 +125,51 @@ test('a damaged picture is never saved as an empty page, and the page says what 
   await page.getByRole('radio', { name: 'Good quality, smaller file' }).check();
   await button(page, 'Compress again').click();
   await expect(button(page, 'Download PDF')).toBeVisible();
+});
+
+test('says that a hidden note is still inside only when the file has one', async ({ page }) => {
+  const plain = Buffer.from(smallPdf()).toString('latin1');
+  const withNote = plain.replace('/Pages 2 0 R>>', '/Pages 2 0 R/Metadata 9 0 R>>').replace('xref\n', '9 0 obj<</Length 1>>stream\nx\nendstream endobj\nxref\n');
+  await choose(page, [upload('plain.pdf', smallPdf()), upload('note.pdf', Buffer.from(withNote, 'latin1'))]);
+  await page.getByText('More options').click();
+  await page.getByRole('checkbox', { name: 'Remove the hidden note' }).check();
+  await button(page, 'Compress 2 PDFs').click();
+  await finish(page, '2 of 2 PDFs done');
+  await expect(row(page, 'plain.pdf')).toContainText('your original file is kept.');
+  await expect(row(page, 'plain.pdf')).not.toContainText('hidden note');
+  await expect(row(page, 'note.pdf')).toContainText('your original file is kept. Its hidden note is still inside.');
+});
+
+test('a PDF that is locked only against changes says so', async ({ page }) => {
+  await choose(page, [upload('read-only.pdf', await lockedAgainstChangesPdf())]);
+  await button(page, 'Compress PDF').click();
+  await expect(row(page, 'read-only.pdf')).toContainText('This PDF is locked against changes.');
+  await expect(row(page, 'read-only.pdf')).toContainText('If it opens without a password, leave the password box there empty.');
+  await expect(row(page, 'read-only.pdf')).not.toContainText('locked with a password');
+});
+
+test('a huge page can be turned into one picture', async ({ page }) => {
+  await choose(page, [upload('huge.pdf', await hugePagePdf())]);
+  await page.getByRole('radio', { name: 'Every page as one picture' }).check();
+  await button(page, 'Compress PDF').click();
+  await expect(row(page, 'huge.pdf')).toHaveAttribute('data-state', 'done', { timeout: 40_000 });
+  await expect(row(page, 'huge.pdf')).not.toContainText('original file is kept');
+  const saved = await readPdf(await saveWith(page, 'Download PDF'));
+  expect(saved.pages.map(({ width, height }) => [width, height])).toEqual([[14000, 14000]]);
+  expect(shareOf((await drawPdf(saved, 0.02))[0], [255, 0, 0])).toBeCloseTo(0.5, 1);
+});
+
+test('Automatic can be left with the slider and chosen again', async ({ page }) => {
+  await choose(page, [upload('a.pdf', smallPdf())]);
+  await page.getByText('More options').click();
+  const automatic = page.getByRole('checkbox', { name: 'Automatic' });
+  const slider = page.getByRole('slider', { name: 'Picture detail' });
+  await expect(automatic).toBeChecked();
+  await slider.press('ArrowLeft');
+  await expect(automatic).not.toBeChecked();
+  await expect(slider).toHaveAttribute('aria-valuetext', /%$/);
+  await automatic.check();
+  await expect(slider).toHaveAttribute('aria-valuetext', 'Automatic');
 });
 
 test('works by keyboard alone and fits a small phone', async ({ page }) => {

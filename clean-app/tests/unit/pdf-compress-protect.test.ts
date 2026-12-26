@@ -17,7 +17,6 @@ import {
   extractPdfPagesText,
   createSampleEncryptedPdf,
   createSamplePdf,
-  formatBytes,
   inspectPdfVersion,
   openPdfJsDocument,
   PdfPasswordError,
@@ -75,8 +74,6 @@ describe('catalog registration', () => {
 
 describe('pdf-inspect-crypto engine', () => {
   it('protects, unlocks, and changes PDF passwords cleanly', async () => {
-    expect(formatBytes(0)).toBe('0 B');
-    expect(formatBytes(2048)).toBe('2.0 KB');
 
     const basePdf = await createSamplePdf('report');
 

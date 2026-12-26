@@ -1419,6 +1419,12 @@
   }
 }
 
+@media not ((any-hover: hover) and (any-pointer: fine)) {
+  .jk-drop-title {
+    display: none;
+  }
+}
+
 /* Options and previews do nothing until there is a file, so they wait for one. This rule is
    outside the layers so that it wins over display utilities such as flex and grid. */
 :is(.jk-file-drop, [data-awaiting-file]) ~ :not([role="alert"]) {

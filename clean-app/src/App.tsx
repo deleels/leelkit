@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { X } from 'lucide-react';
 import type { ParsedRoute } from './types/tool';
 import {
   consumePendingHandoff,
   createFileFromPastedText
 } from './state/file-handoff';
+import { filesIn, hasFolder } from './state/dropped-files';
 import { givePageFiles } from './state/page-files';
 import { categoryOf } from './tools/groups';
 import { fileMatchesTool, getModeDefinition, getToolBySlug, modeName } from './tools/registry';
@@ -19,6 +21,8 @@ import { NotFoundPage } from './components/pages/NotFoundPage';
 import { PrivacyPage } from './components/pages/PrivacyPage';
 import { ToolShell } from './components/shell/ToolShell';
 
+const NO_FOLDERS = 'Folders cannot be added, only files.';
+
 function readCurrentRawPath(): string {
   if (typeof window === 'undefined') return '/';
   const asked = stripBasePath(window.location.pathname || '/');
@@ -32,6 +36,7 @@ function readCurrentRawPath(): string {
 export default function App() {
 
   const [rawPath, setRawPath] = useState<string>(readCurrentRawPath);
+  const [folderRefused, setFolderRefused] = useState(false);
 
   const route: ParsedRoute = useMemo(() => parseRoutePath(rawPath), [rawPath]);
 
@@ -52,6 +57,7 @@ export default function App() {
         window.history.pushState(null, '', browserPath);
       }
       setRawPath(canonicalPath);
+      setFolderRefused(false);
       window.scrollTo({ top: 0, behavior: 'auto' });
     },
     []
@@ -61,12 +67,10 @@ export default function App() {
   const [fileDialogOpen, setFileDialogOpen] = useState(false);
   const [routedFile, setRoutedFile] = useState<File | null>(null);
   const [routedSource, setRoutedSource] = useState<'drop' | 'pick' | 'paste'>('pick');
-  const [fileNotice, setFileNotice] = useState<string | null>(null);
   const [globalDragOver, setGlobalDragOver] = useState(false);
 
   const openFileInRouter = useCallback(
     (file: File, source: 'drop' | 'pick' | 'paste') => {
-      setFileNotice(null);
       setRoutedFile(file);
       setRoutedSource(source);
       setFileDialogOpen(true);
@@ -95,7 +99,7 @@ export default function App() {
       } else if (key === 'o') {
         e.preventDefault();
         setRoutedFile(null);
-        setFileNotice(null);
+        setFolderRefused(false);
         setFileDialogOpen(true);
       }
     };
@@ -110,10 +114,12 @@ export default function App() {
       ) {
         return;
       }
-      const files = e.clipboardData?.files;
-      if (files && files.length > 0) {
+      const files = filesIn(e.clipboardData);
+      const folder = hasFolder(e.clipboardData);
+      setFolderRefused(folder);
+      if (files.length > 0 || folder) {
         e.preventDefault();
-        takeFiles(Array.from(files), 'paste');
+        if (files.length > 0) takeFiles(files, 'paste');
         return;
       }
       const text = e.clipboardData?.getData('text/plain');
@@ -162,8 +168,9 @@ export default function App() {
       e.preventDefault();
       dragCounter = 0;
       setGlobalDragOver(false);
+      setFolderRefused(hasFolder(e.dataTransfer));
       if (taken) return;
-      const dropped = Array.from(e.dataTransfer?.files ?? []);
+      const dropped = filesIn(e.dataTransfer);
       if (dropped.length > 0) takeFiles(dropped, 'drop');
     };
 
@@ -258,7 +265,7 @@ export default function App() {
         onOpenSearch={() => setCommandOpen(true)}
         onOpenFile={() => {
           setRoutedFile(null);
-          setFileNotice(null);
+          setFolderRefused(false);
           setFileDialogOpen(true);
         }}
       >
@@ -275,11 +282,25 @@ export default function App() {
         open={fileDialogOpen}
         file={routedFile}
         source={routedSource}
-        notice={fileNotice}
-        onClose={() => setFileDialogOpen(false)}
+        notice={folderRefused && fileDialogOpen ? NO_FOLDERS : null}
+        onClose={() => {
+          setFileDialogOpen(false);
+          setFolderRefused(false);
+        }}
         onSelectFile={openFileInRouter}
         onNavigate={navigate}
       />
+
+      <div role="alert" className="fixed inset-x-4 bottom-4 z-50 flex justify-center pointer-events-none">
+        {folderRefused && !fileDialogOpen && (
+          <p className="jk-surface pointer-events-auto flex items-center gap-3 px-4 py-3 text-sm font-semibold">
+            {NO_FOLDERS}
+            <button type="button" aria-label="Close this message" onClick={() => setFolderRefused(false)} className="cursor-pointer">
+              <X className="w-4 h-4" aria-hidden="true" />
+            </button>
+          </p>
+        )}
+      </div>
 
       {globalDragOver && (
         <div className="jk-global-drop-overlay">

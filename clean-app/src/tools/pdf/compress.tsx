@@ -5,17 +5,16 @@ import {
   COMPRESS_PRESET_DEFAULTS,
   compressPdf,
   createSamplePdf,
-  formatBytes,
   warmCompression,
   type CompressPreset
 } from '../../engines/pdf-inspect-crypto';
 import { createStoredZip } from '../../engines/stored-zip';
 import { FileDrop } from '../../components/shell/FileDrop';
 import { SizeChart, savedLabel } from '../../components/shell/SizeChart';
-import { useToolShell } from '../../components/shell/ToolShell';
 import { usePageFiles } from '../../state/page-files';
 import { saveFile } from '../../state/save-file';
 import { useOfferResult } from '../../state/tool-result';
+import { formatBytes } from '../../utils/format-bytes';
 import { CompressQueue, needsWork, type CompressSettings, type FinishedFile, type QueuedFile, type Step } from './compress-queue';
 
 const CHOICES: ReadonlyArray<readonly [CompressPreset, string, string]> = [
@@ -26,6 +25,7 @@ const CHOICES: ReadonlyArray<readonly [CompressPreset, string, string]> = [
 ];
 
 const REASONS: Record<NonNullable<QueuedFile['reason']>, string> = {
+  restricted: 'This PDF is locked against changes. Open it in the Unlock PDF tool first, then use the unlocked copy here. If it opens without a password, leave the password box there empty.',
   locked: 'This PDF is locked with a password. Remove the lock with Unlock PDF first, then add the file here again.',
   damaged: 'This PDF is damaged and cannot be opened. Try to download or export it again.',
   memory: 'This PDF needs more memory than the browser can give. Close other tabs or use a computer with more memory.',
@@ -67,11 +67,11 @@ const makeQueue = () => new CompressQueue({
 });
 
 function resultNotes(result: FinishedFile, before: number, settings?: CompressSettings): string[] {
-  const { imagesFound = 0, imagesRecompressed = 0, imagesAtTarget = 0, keptOriginal, pageCount, blob } = result;
-  const notes = [pageCount === 1 ? '1 page.' : `${pageCount} pages.`];
+  const { imagesFound = 0, imagesRecompressed = 0, imagesAtTarget = 0, keptOriginal, hadHiddenNote, blob } = result;
+  const notes: string[] = [];
   if (keptOriginal) {
     notes.push('It cannot get smaller with this choice, so your original file is kept.');
-    if (settings?.removeHiddenNote) notes.push('Its hidden note is still inside.');
+    if (settings?.removeHiddenNote && hadHiddenNote) notes.push('Its hidden note is still inside.');
   } else if (imagesRecompressed > 0) {
     notes.push(`${imagesRecompressed} of ${imagesFound} pictures made smaller.`);
   }
@@ -83,7 +83,7 @@ function resultNotes(result: FinishedFile, before: number, settings?: CompressSe
 }
 
 function Cover({ item }: { item: QueuedFile }) {
-  const Icon = item.reason === 'locked' ? Lock : item.reason ? FileWarning : FileText;
+  const Icon = item.reason === 'locked' || item.reason === 'restricted' ? Lock : item.reason ? FileWarning : FileText;
   return (
     <div className="jk-cover">
       {item.cover
@@ -93,15 +93,16 @@ function Cover({ item }: { item: QueuedFile }) {
   );
 }
 
-function FileRow({ item, alone, onRemove }: { item: QueuedFile; alone: boolean; onRemove: () => void }) {
+function FileRow({ item, alone, running, onRemove }: { item: QueuedFile; alone: boolean; running: boolean; onRemove: () => void }) {
   const { file, state, result, reason, settings } = item;
   const step = stepView(item.step);
+  const notes = result ? resultNotes(result, file.size, settings) : [];
   return (
     <li className="jk-file-row" data-state={state} data-testid="pdf-row">
       <Cover item={item} />
       <div className="min-w-0 space-y-1">
         <p className="font-semibold break-words">{file.name}</p>
-        {state !== 'done' && <p className="text-[0.8125rem] text-[var(--ink-muted)]">{formatBytes(file.size)}{state === 'waiting' && ', waiting'}</p>}
+        {state !== 'done' && <p className="text-[0.8125rem] text-[var(--ink-muted)]">{formatBytes(file.size)}{running && state === 'waiting' && ', waiting'}</p>}
         {state === 'working' && (
           <>
             <div role="progressbar" aria-label={`Progress of ${file.name}`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={step.percent} aria-valuetext={step.text} className="jk-progress">
@@ -110,17 +111,13 @@ function FileRow({ item, alone, onRemove }: { item: QueuedFile; alone: boolean; 
             <p className="text-[0.8125rem]">{step.text}</p>
           </>
         )}
-        {result && (
-          <>
-            <p className="text-[0.8125rem] flex flex-wrap items-center gap-x-2 gap-y-1">
-              {result.keptOriginal
-                ? <span className="jk-pill">Original kept</span>
-                : <span className="jk-pill jk-pill-mint">{savedLabel(file.size, result.blob.size)}</span>}
-              <span>{result.keptOriginal ? formatBytes(file.size) : `${formatBytes(file.size)} before, ${formatBytes(result.blob.size)} now`}</span>
-            </p>
-            <p className="text-[0.8125rem] text-[var(--ink-muted)]">{resultNotes(result, file.size, settings).join(' ')}</p>
-          </>
+        {result && !alone && !result.keptOriginal && (
+          <p className="text-[0.8125rem] flex flex-wrap items-center gap-x-2 gap-y-1">
+            <span className="jk-pill jk-pill-mint">{savedLabel(file.size, result.blob.size)}</span>
+            <span>{formatBytes(file.size)} before, {formatBytes(result.blob.size)} now</span>
+          </p>
         )}
+        {notes.length > 0 && <p className="text-[0.8125rem] text-[var(--ink-muted)]">{notes.join(' ')}</p>}
         {reason && <p className="text-[0.8125rem] text-[var(--danger-text)]"><strong>Not done.</strong> {REASONS[reason]}</p>}
       </div>
       <div className="flex flex-col sm:flex-row items-start gap-1.5">
@@ -137,13 +134,13 @@ function FileRow({ item, alone, onRemove }: { item: QueuedFile; alone: boolean; 
   );
 }
 
-function Slider({ label, value, hint, action, ...range }: {
-  label: string; value: string; hint: string; action?: ReactNode; min: number; max: number; step: number; now: number; onChange: (value: number) => void;
+function Slider({ label, value, spoken, hint, ...range }: {
+  label: string; value: ReactNode; spoken: string; hint: string; min: number; max: number; step: number; now: number; onChange: (value: number) => void;
 }) {
   return (
     <div className="space-y-1 text-[0.8125rem]">
-      <div className="flex justify-between gap-3 font-medium"><span>{label}</span><span>{value}{action}</span></div>
-      <input type="range" aria-label={label} aria-valuetext={value} min={range.min} max={range.max} step={range.step} value={range.now} onChange={(e) => range.onChange(Number(e.target.value))} className="w-full" />
+      <div className="flex justify-between gap-3 font-medium"><span>{label}</span><span>{value}</span></div>
+      <input type="range" aria-label={label} aria-valuetext={spoken} min={range.min} max={range.max} step={range.step} value={range.now} onChange={(e) => range.onChange(Number(e.target.value))} className="w-full" />
       <p className="text-[var(--ink-muted)]">{hint}</p>
     </div>
   );
@@ -192,16 +189,25 @@ function QualityPanel({ quality, disabled }: { quality: ReturnType<typeof useQua
               <Slider
                 label="Picture sharpness"
                 value={`${dpi} dots per inch (DPI)`}
+                spoken={`${dpi} dots per inch`}
                 hint="Fewer dots make a smaller file. 300 suits printing, 100 suits a screen."
                 min={48} max={300} step={6} now={dpi} onChange={setDpi}
               />
               <Slider
                 label="Picture detail (JPEG quality)"
-                value={detail === null ? 'Automatic' : `${Math.round(detail * 100)}%`}
-                action={detail !== null && preset !== 'flatten' && (
-                  <button type="button" onClick={() => setDetail(null)} className="ms-2 underline cursor-pointer">Set to automatic</button>
+                value={(
+                  <span className="flex items-center gap-3">
+                    {detail !== null && `${Math.round(detail * 100)}%`}
+                    {preset !== 'flatten' && (
+                      <label className="flex items-center gap-1.5 cursor-pointer">
+                        <input type="checkbox" checked={detail === null} onChange={(e) => setDetail(e.target.checked ? null : COMPRESS_PRESET_DEFAULTS[preset].jpegQuality)} className="w-4 h-4" />
+                        Automatic
+                      </label>
+                    )}
+                  </span>
                 )}
-                hint={preset === 'flatten' ? 'Less detail makes a smaller file.' : 'Automatic picks a value for each picture. Less detail makes a smaller file.'}
+                spoken={detail === null ? 'Automatic' : `${Math.round(detail * 100)}%`}
+                hint={preset === 'flatten' ? 'Less detail makes a smaller file.' : 'Automatic picks a value for each picture. Move the slider to pick one yourself. Less detail makes a smaller file.'}
                 min={0.1} max={0.95} step={0.05} now={detail ?? COMPRESS_PRESET_DEFAULTS[preset].jpegQuality} onChange={setDetail}
               />
             </>
@@ -221,6 +227,21 @@ function QualityPanel({ quality, disabled }: { quality: ReturnType<typeof useQua
   );
 }
 
+function summary(files: readonly QueuedFile[]): string {
+  const done = files.filter((item) => item.result);
+  const failed = files.filter(({ state }) => state === 'failed').length;
+  const saved = done.reduce((sum, { file, result }) => sum + file.size - result!.blob.size, 0);
+  return [
+    done.length > 0 && `${done.length} of ${files.length} ${files.length === 1 ? 'PDF' : 'PDFs'} done, ${formatBytes(saved)} saved.`,
+    failed > 0 && `${failed} could not be done.`
+  ].filter(Boolean).join(' ');
+}
+
+function startLabel(count: number, listed: number, again: boolean): string {
+  const what = listed > 1 ? ` ${count} ${count === 1 ? 'PDF' : 'PDFs'}` : again ? '' : ' PDF';
+  return `Compress${what}${again ? ' again' : ''}`;
+}
+
 function Results({ files, running }: { files: readonly QueuedFile[]; running: boolean }) {
   const [zip, setZip] = useState<'idle' | 'busy' | 'failed'>('idle');
   const done = files.filter((item) => item.result);
@@ -228,7 +249,6 @@ function Results({ files, running }: { files: readonly QueuedFile[]; running: bo
   const before = done.reduce((sum, { file }) => sum + file.size, 0);
   const after = done.reduce((sum, { result }) => sum + result!.blob.size, 0);
   const alone = files.length === 1 ? done[0].result! : null;
-  const failed = files.filter(({ state }) => state === 'failed').length;
   const downloadAll = async () => {
     setZip('busy');
     try {
@@ -252,10 +272,7 @@ function Results({ files, running }: { files: readonly QueuedFile[]; running: bo
           </button>
         )}
         {!alone && (
-          <p className="text-sm" data-testid="compress-total">
-            {done.length} of {files.length} PDFs done, {formatBytes(before - after)} saved.
-            {failed > 0 && ` ${failed} could not be done.`}
-          </p>
+          <p className="text-sm" data-testid="compress-total">{summary(files)}</p>
         )}
       </div>
       {zip === 'failed' && <p role="alert" className="mt-2 text-sm text-[var(--danger-text)]">The ZIP could not be made. The files are too large for one ZIP, or an original file was moved. Download them one by one.</p>}
@@ -264,7 +281,6 @@ function Results({ files, running }: { files: readonly QueuedFile[]; running: bo
 }
 
 export function PdfCompressTool({ initialFile, onClearInitialFile }: { initialFile?: File | null; onClearInitialFile?: () => void }) {
-  const { setStatusText } = useToolShell();
   const [queue] = useState(makeQueue);
   const { files, running } = useSyncExternalStore(queue.subscribe, queue.snapshot);
   const quality = useQuality();
@@ -285,11 +301,6 @@ export function PdfCompressTool({ initialFile, onClearInitialFile }: { initialFi
 
   const canOpen = files.filter(({ cannotOpen }) => !cannotOpen);
   const finished = canOpen.filter(({ state }) => state === 'done' || state === 'failed').length;
-  const closed = files.length - canOpen.length;
-  useEffect(() => {
-    const progress = finished === 0 ? '' : canOpen.length === 1 ? 'Finished.' : `${finished} of ${canOpen.length} finished.`;
-    setStatusText(closed > 0 ? `${progress} Files that cannot be opened: ${closed}.`.trim() : progress);
-  }, [finished, canOpen.length, closed, setStatusText]);
 
   const wasRunning = useRef(false);
   useEffect(() => {
@@ -327,13 +338,12 @@ export function PdfCompressTool({ initialFile, onClearInitialFile }: { initialFi
 
   const todo = files.filter((item) => needsWork(item, quality.settings));
   const again = todo.length > 0 && todo.every(({ state }) => state !== 'waiting');
-  const label = todo.length === 1 && files.length === 1
-    ? again ? 'Compress again' : 'Compress PDF'
-    : again ? `Compress ${todo.length} PDFs again` : todo.length === 1 ? 'Compress 1 PDF' : `Compress ${todo.length} PDFs`;
+  const label = startLabel(todo.length, files.length, again);
   const position = Math.min(finished + 1, canOpen.length);
 
   return (
     <div ref={root} className="space-y-5">
+      <p role="status" className="sr-only">{running ? '' : summary(files)}</p>
       <Results files={files} running={running} />
       <div className="p-4 jk-surface space-y-4">
         <QualityPanel quality={quality} disabled={running} />
@@ -348,14 +358,14 @@ export function PdfCompressTool({ initialFile, onClearInitialFile }: { initialFi
               <Minimize2 className="w-4 h-4" aria-hidden="true" />{label}
             </button>
           ) : (
-            <p className="text-sm text-[var(--ink-muted)]">{canOpen.length > 0 ? 'To try again, pick another choice above.' : 'None of these files can be opened. Add another PDF.'}</p>
+            <p className="text-sm text-[var(--ink-muted)]">{canOpen.length > 0 ? `To use another quality, pick it above. Then press the "${startLabel(canOpen.length, files.length, true)}" button that appears here.` : 'None of these files can be opened. Add another PDF.'}</p>
           )}
         </div>
       </div>
       <section aria-label="Your PDFs" className="space-y-2">
         <ul className="jk-file-rows">
           {files.map((item, index) => (
-            <FileRow key={item.id} item={item} alone={files.length === 1} onRemove={() => remove(item.id, index)} />
+            <FileRow key={item.id} item={item} alone={files.length === 1} running={running} onRemove={() => remove(item.id, index)} />
           ))}
         </ul>
         <div className="flex flex-wrap gap-2">

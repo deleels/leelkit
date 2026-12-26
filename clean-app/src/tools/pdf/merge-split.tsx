@@ -23,13 +23,13 @@ import {
   PdfOutputCard,
   PdfSourceToolbar,
   deriveOutputName,
-  formatPdfBytes,
   readFileBytes,
   useSinglePdfLoader,
   type PdfOutputState
 } from './pages-shared';
 import { FileDrop } from '../../components/shell/FileDrop';
 import { saveFile } from '../../state/save-file';
+import { formatBytes } from '../../utils/format-bytes';
 
 interface QueuedMergeItem {
   id: string;
@@ -218,7 +218,7 @@ export function PdfMergeTool({
               <div className="min-w-0 flex-1 basis-48">
                 <div className="text-sm font-semibold truncate">{item.name}</div>
                 <div className="text-xs text-[var(--ink-muted)]">
-                  {item.pageCount} pages · {formatPdfBytes(item.bytes.byteLength)}
+                  {item.pageCount} pages · {formatBytes(item.bytes.byteLength)}
                 </div>
               </div>
               <label className="flex items-center gap-1.5 text-xs">
@@ -422,7 +422,7 @@ export function PdfSplitTool({
                     <div className="min-w-0">
                       <div className="text-xs font-semibold truncate">{out.name}</div>
                       <div className="text-[11px] text-[var(--ink-muted)]">
-                        {out.pageCount} page(s) · {formatPdfBytes(out.bytes.byteLength)}
+                        {out.pageCount} page(s) · {formatBytes(out.bytes.byteLength)}
                       </div>
                     </div>
                     <button

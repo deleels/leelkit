@@ -2,15 +2,16 @@ import { useCallback, useEffect, useRef, useState, type CSSProperties, type Drag
 import { Image as ImageIcon, Trash2, Upload } from 'lucide-react';
 import {
   decodeImageFileToCanvas,
-  formatBytes,
   generateSampleCanvas,
   generateSampleImageFile,
   inspectImageHeader,
   readBlobBytes,
   type ImageHeaderInfo
 } from '../../engines/image-convert';
+import { filesIn } from '../../state/dropped-files';
 import { FileDrop } from '../../components/shell/FileDrop';
 import { usePageFiles } from '../../state/page-files';
+import { formatBytes } from '../../utils/format-bytes';
 
 export const CHECKERBOARD_STYLE: CSSProperties = {
   backgroundColor: '#f4f9fc',
@@ -249,9 +250,8 @@ export function ImageDropBar({
   const handleDrop = (e: DragEvent<HTMLDivElement>) => {
     e.preventDefault();
     setDragOver(false);
-    if (e.dataTransfer.files?.length) {
-      onFiles(Array.from(e.dataTransfer.files));
-    }
+    const files = filesIn(e.dataTransfer);
+    if (files.length > 0) onFiles(files);
   };
 
   if (!fileSummary) {

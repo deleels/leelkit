@@ -84,7 +84,7 @@ it('compresses one file at a time and goes on after a locked or damaged one', as
   jobs[3].finish(3);
   await settle();
   expect(states()).toEqual(['a.pdf done', 'locked.pdf failed', 'damaged.pdf failed', 'd.pdf done']);
-  expect(queue.snapshot().files.map(({ reason }) => reason)).toEqual([undefined, 'locked', 'damaged', undefined]);
+  expect(queue.snapshot().files.map(({ reason }) => reason)).toEqual([undefined, 'restricted', 'damaged', undefined]);
   expect(queue.snapshot().running).toBe(false);
   expect(mostOpen).toBe(1);
 });
