@@ -2,6 +2,7 @@ import DOMPurify from 'dompurify';
 import { zipSync, zlibSync } from 'fflate';
 import { PDFDocument, StandardFonts, concatTransformationMatrix, popGraphicsState, pushGraphicsState, rgb } from 'pdf-lib';
 import * as pdfjsLib from 'pdfjs-dist';
+import { refusePassword } from './open-pdf';
 import { openWithPdfJs } from './open-with-pdfjs';
 import { stripJpegMetadata } from './photo-details';
 import { makePngChunk } from './png-chunk';
@@ -104,6 +105,18 @@ async function canvasToBytesAndUrl(
   return { bytes, previewUrl };
 }
 
+export async function checkPdfOpens(pdfBytes: Uint8Array, mayNeedPassword = false): Promise<void> {
+  const task = openWithPdfJs(pdfBytes);
+  try {
+    await task.promise;
+  } catch (problem) {
+    if (mayNeedPassword && problem instanceof Error && problem.name === 'PasswordException') return;
+    refusePassword(problem);
+  } finally {
+    await task.destroy();
+  }
+}
+
 export async function renderPdfPagesToImages(
   pdfBytes: Uint8Array,
   baseName: string,
@@ -114,7 +127,7 @@ export async function renderPdfPagesToImages(
   const mime = formatToMime(opts.format);
   const stem = baseName.replace(/\.pdf$/i, '') || 'document';
 
-  const pdfDoc = await openWithPdfJs(pdfBytes).promise;
+  const pdfDoc = await openWithPdfJs(pdfBytes).promise.catch(refusePassword);
   try {
     const selected = parsePageRangeSpec(opts.pageRange ?? '', pdfDoc.numPages);
     const results: RenderedPdfPageImage[] = [];
@@ -319,7 +332,7 @@ export async function extractPdfEmbeddedImages(
   opts: { pageRange?: string; fallbackToPageSnapshot?: boolean; snapshotScale?: number } = {}
 ): Promise<{ totalPages: number; images: ExtractedPdfImage[]; usedFallbackCount: number }> {
   const stem = baseName.replace(/\.pdf$/i, '') || 'document';
-  const pdfDoc = await openWithPdfJs(pdfBytes).promise;
+  const pdfDoc = await openWithPdfJs(pdfBytes).promise.catch(refusePassword);
   const images: ExtractedPdfImage[] = [];
   let usedFallbackCount = 0;
 
@@ -614,7 +627,7 @@ export async function extractPdfTextAndHtml(
   pdfBytes: Uint8Array,
   opts: { pageRange?: string; includePageMarkers?: boolean; title?: string } = {}
 ): Promise<PdfTextHtmlExtraction> {
-  const pdfDoc = await openWithPdfJs(pdfBytes).promise;
+  const pdfDoc = await openWithPdfJs(pdfBytes).promise.catch(refusePassword);
   try {
     const selected = parsePageRangeSpec(opts.pageRange ?? '', pdfDoc.numPages);
     const rawPageLines: Array<{ pageNumber: number; lines: VisualTextLine[] }> = [];

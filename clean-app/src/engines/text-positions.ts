@@ -4,7 +4,7 @@ import type { TextItem } from 'pdfjs-dist/types/src/display/api';
 
 type Matrix = number[];
 interface Point { x: number; y: number }
-interface PlacedGlyph { isSpace: boolean; isSoftHyphen: boolean; text: string; start: Point; end: Point; ink: Point[]; size: number; isInNote: boolean }
+interface PlacedGlyph { isSpace: boolean; isSoftHyphen: boolean; text: string; start: Point; end: Point; readonly ink: Point[]; size: number; isInNote: boolean }
 interface Drawing { fnArray: number[]; argsArray: unknown[][] }
 interface FontInfo { fontMatrix?: number[]; vertical?: boolean; loadedName?: string; name?: string; isType3Font?: boolean; charProcOperatorList?: Record<string, Drawing> }
 interface GlyphInfo { unicode: string; width: number; isSpace: boolean; vmetric?: number[]; fontChar: string; accent?: { fontChar: string; offset: { x: number; y: number } }; operatorListId?: string }
@@ -17,6 +17,17 @@ export interface TextMatch { text: string; corners: Point[] }
 const { OPS, Util: { transform: multiply, applyTransform } } = pdfjsLib;
 const UNTURNED: Matrix = [1, 0, 0, 1, 0, 0];
 const withoutSpaces = (text: string) => pdfjsLib.normalizeUnicode(text).replace(/\s+/g, '');
+
+function remembering(work: (text: string) => string): (text: string) => string {
+  const known = new Map<string, string>();
+  return (text) => {
+    const before = known.get(text);
+    if (before !== undefined) return before;
+    const result = work(text);
+    known.set(text, result);
+    return result;
+  };
+}
 
 function pointIn(matrix: Matrix, x: number, y: number): Point {
   const [left, top] = applyTransform([x, y], matrix);
@@ -64,6 +75,19 @@ function edgesOfDrawing({ fnArray, argsArray }: Drawing): Edges | null {
 
 const STAND_IN_FAMILIES = /^(arial-?black|calibri|century-?gothic|gill-?sans|impact|itcsymbol|lucida|nuptial|segoe)/i;
 
+const outlinesByFile = new WeakMap<object, Map<string, Edges | null>>();
+
+function outlineEdges({ commonObjs }: PDFPageProxy, name: string): Edges | null {
+  const known = outlinesByFile.get(commonObjs) ?? new Map<string, Edges | null>();
+  outlinesByFile.set(commonObjs, known);
+  const measured = known.get(name);
+  if (measured !== undefined) return measured;
+  if (!commonObjs.has(name)) return null;
+  const edges = edgesAround(pairs(((commonObjs.get(name) as string).match(/-?[\d.]+(?:e-?\d+)?/gi) ?? []).map(Number)));
+  known.set(name, edges);
+  return edges;
+}
+
 function inkOf(page: PDFPageProxy, font: FontInfo, glyph: GlyphInfo): Edges[] {
   if (font.isType3Font) {
     const drawing = font.charProcOperatorList?.[glyph.operatorListId ?? ''];
@@ -72,9 +96,7 @@ function inkOf(page: PDFPageProxy, font: FontInfo, glyph: GlyphInfo): Edges[] {
     return seen ? [seen] : [];
   }
   const outline = (char: string, x = 0, y = 0): Edges[] => {
-    const name = `${font.loadedName}_path_${char}`;
-    const path = page.commonObjs.has(name) ? page.commonObjs.get(name) as string : '';
-    const edges = edgesAround(pairs((path.match(/-?[\d.]+(?:e-?\d+)?/gi) ?? []).map(Number)));
+    const edges = outlineEdges(page, `${font.loadedName}_path_${char}`);
     return edges ? [[edges[0] + x, edges[1] + y, edges[2] + x, edges[3] + y]] : [];
   };
   const found = [...outline(glyph.fontChar), ...(glyph.accent ? outline(glyph.accent.fontChar, glyph.accent.offset.x, glyph.accent.offset.y) : [])];
@@ -94,6 +116,7 @@ async function placedGlyphs(page: PDFPageProxy): Promise<PlacedGlyph[]> {
   let line: Point = { x: 0, y: 0 };
   let pen: Point = { x: 0, y: 0 };
 
+  const lettersOf = remembering(withoutSpaces);
   const names = new Set<string>();
   fnArray.forEach((operation, index) => {
     if (operation === OPS.setFont) names.add(argsArray[index][0]);
@@ -123,14 +146,15 @@ async function placedGlyphs(page: PDFPageProxy): Promise<PlacedGlyph[]> {
       }
       const next = font.vertical ? { x: pen.x, y: pen.y + advance } : { x: pen.x + advance * stretch, y: pen.y };
       if (typeof part !== 'number') {
-        const text = withoutSpaces(part.unicode);
+        const text = lettersOf(part.unicode);
         const [aside, down] = font.vertical ? [(part.vmetric?.[1] ?? 0) * unit, (part.vmetric?.[2] ?? 0) * unit] : [0, 0];
-        const ink = inkOf(page, font, part).flatMap(([left, bottom, right, top]) => {
-          const [from, to] = [pen.x - aside + left * size * stretch, pen.x - aside + right * size * stretch];
-          const [low, high] = [pen.y - down + rise + bottom * size, pen.y - down + rise + top * size];
+        const { x, y } = pen;
+        const measureInk = () => inkOf(page, font, part).flatMap(([left, bottom, right, top]) => {
+          const [from, to] = [x - aside + left * size * stretch, x - aside + right * size * stretch];
+          const [low, high] = [y - down + rise + bottom * size, y - down + rise + top * size];
           return cornersOf([Math.min(from, to) - spread, Math.min(low, high) - spread, Math.max(from, to) + spread, Math.max(low, high) + spread], toPage);
         });
-        glyphs.push({ isSpace: !part.unicode.trim(), isSoftHyphen: part.unicode === '\u00ad', text, start: pointIn(toPage, pen.x, pen.y + rise), end: pointIn(toPage, next.x, next.y + rise), ink, size: Math.abs(size) * Math.hypot(toPage[2], toPage[3]), isInNote });
+        glyphs.push({ isSpace: !part.unicode.trim(), isSoftHyphen: part.unicode === '\u00ad', text, start: pointIn(toPage, x, y + rise), end: pointIn(toPage, next.x, next.y + rise), get ink() { return measureInk(); }, size: Math.abs(size) * Math.hypot(toPage[2], toPage[3]), isInNote });
       }
       pen = next;
     }
@@ -244,7 +268,31 @@ const distance = ({ origin }: RunFrame, axis: Point, point: Point) => (point.x -
 
 const RIGHT_TO_LEFT = /[\u0590-\u08ff\ufb1d-\ufdff\ufe70-\ufeff]/;
 
-function glyphsOf(item: TextItem, frame: RunFrame, glyphs: PlacedGlyph[], taken: Set<number>): { all: PlacedGlyph[]; byLetter: number[] | null } {
+const ROW_HEIGHT = 10;
+
+function finderFor(glyphs: PlacedGlyph[]): (frame: RunFrame, low: number, high: number, slack: number) => number[] {
+  const everyIndex = glyphs.map((_, index) => index);
+  const rows = new Map<number, number[]>();
+  const unplaced: number[] = [];
+  glyphs.forEach(({ start }, index) => {
+    if (!Number.isFinite(start.x) || !Number.isFinite(start.y)) return unplaced.push(index);
+    const row = Math.floor(start.y / ROW_HEIGHT);
+    const others = rows.get(row);
+    if (others) others.push(index);
+    else rows.set(row, [index]);
+  });
+  return ({ origin, along, up }, low, high, slack) => {
+    const turn = along.x * up.y - along.y * up.x;
+    const heights = [low, high].flatMap((length) => [-slack, slack].map((rise) => origin.y + (along.x * rise - up.x * length) / turn));
+    const [first, last] = [Math.floor((Math.min(...heights) - 1) / ROW_HEIGHT), Math.floor((Math.max(...heights) + 1) / ROW_HEIGHT)];
+    if (Math.abs(turn) < 0.01 || !Number.isSafeInteger(first) || !Number.isSafeInteger(last) || last - first >= rows.size) return everyIndex;
+    const near = [...unplaced];
+    for (let row = first; row <= last; row++) for (const index of rows.get(row) ?? []) near.push(index);
+    return near.sort((a, b) => a - b);
+  };
+}
+
+function glyphsOf(item: TextItem, frame: RunFrame, glyphs: PlacedGlyph[], near: ReturnType<typeof finderFor>, taken: Set<number>): { all: PlacedGlyph[]; byLetter: number[] | null } {
   const [low, high] = [Math.min(0, frame.length), Math.max(0, frame.length)];
   const wanted = withoutSpaces(item.str);
   const slack = frame.size * 0.3;
@@ -253,7 +301,8 @@ function glyphsOf(item: TextItem, frame: RunFrame, glyphs: PlacedGlyph[], taken:
   let furthest = 0;
   let previous = -Infinity;
   let inOrder = true;
-  glyphs.forEach((glyph, index) => {
+  near(frame, low - slack, high + slack, slack).forEach((index) => {
+    const glyph = glyphs[index];
     const begin = distance(frame, frame.along, glyph.start);
     if (!glyph.text || begin < low - slack || begin > high + slack || Math.abs(distance(frame, frame.up, glyph.start)) > slack) return;
     all.push(glyph);
@@ -313,10 +362,11 @@ function breakBetween(before: PlacedGlyph | undefined, after: PlacedGlyph): stri
 
 function findDrawnText(glyphs: PlacedGlyph[], words: string[], caseSensitive: boolean, known: TextMatch[]): TextMatch[] {
   const owners: number[] = [];
+  const plainLetter = remembering(plain);
   let drawnText = '';
   let previous: PlacedGlyph | undefined;
   glyphs.forEach((glyph, index) => {
-    const text = breakBetween(previous, glyph) + (glyph.isSpace ? ' ' : plain(glyph.text));
+    const text = breakBetween(previous, glyph) + (glyph.isSpace ? ' ' : plainLetter(glyph.text));
     for (let k = 0; k < text.length; k++) owners.push(index);
     drawnText += text;
     previous = glyph;
@@ -353,10 +403,11 @@ async function findTextOnPage(page: PDFPageProxy, words: string[], caseSensitive
   const items = content.items.filter((item): item is TextItem => 'str' in item);
   const places: Array<{ item: number; letter: number }> = [];
   let pageText = '';
+  const plainLetter = remembering(plain);
   items.forEach((item, n) => {
     let letter = 0;
     for (const char of item.str) {
-      const simple = plain(char);
+      const simple = plainLetter(char);
       for (let k = 0; k < simple.length; k++) places.push({ item: n, letter });
       pageText += simple;
       letter += char.length;
@@ -378,10 +429,11 @@ async function findTextOnPage(page: PDFPageProxy, words: string[], caseSensitive
   if (found.length === 0) return [];
 
   const taken = new Set<number>();
+  const near = finderFor(drawn);
   const runs = items.map((item) => {
     const vertical = Boolean(content.styles[item.fontName]?.vertical);
     const frame = frameOf(item, vertical);
-    return { vertical, frame, ...glyphsOf(item, frame, drawn, taken) };
+    return { vertical, frame, ...glyphsOf(item, frame, drawn, near, taken) };
   });
   const glyphAt = (at: number) => {
     const { item, letter } = places[at];

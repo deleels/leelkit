@@ -10,6 +10,7 @@ import {
   rgb
 } from 'pdf-lib';
 import type { PDFDocumentProxy, PDFPageProxy } from 'pdfjs-dist';
+import { LockedPdfError, openPdf, refusePassword } from './open-pdf';
 import { openWithPdfJs } from './open-with-pdfjs';
 import { runCompression } from './pdf-compress/client';
 export { warmCompression } from './pdf-compress/client';
@@ -81,9 +82,7 @@ export function formatBytes(bytes: number): string {
 
 function mapEncryptError(err: unknown): Error {
   if (err instanceof AlreadyEncryptedError || (err instanceof Error && err.name === 'AlreadyEncryptedError')) {
-    return new Error(
-      'This PDF already has an /Encrypt dictionary. Unlock or remove its password first.'
-    );
+    return new LockedPdfError();
   }
   if (err instanceof PasswordEncodingError || (err instanceof Error && err.name === 'PasswordEncodingError')) {
     return new Error(
@@ -313,6 +312,7 @@ export async function protectPdf(
     throw new Error('Enter a password to protect the PDF.');
   }
   try {
+    await openPdf(pdfBytes);
     return await encryptPDF(pdfBytes, password);
   } catch (err) {
     throw mapEncryptError(err);
@@ -367,7 +367,7 @@ export async function unlockPdf(
   options: { scale?: number; rasterizer?: PageRasterizer } = {}
 ): Promise<{ bytes: Uint8Array; wasEncrypted: boolean; pageCount: number }> {
   try {
-    const plain = await PDFDocument.load(pdfBytes);
+    const plain = await openPdf(pdfBytes);
     const out = await PDFDocument.create();
     const pages = await out.copyPages(plain, plain.getPageIndices());
     for (const p of pages) out.addPage(p);
@@ -555,7 +555,7 @@ export async function compressPdf(
   const quality = options.jpegQuality ?? defaults.jpegQuality;
 
   const scale = targetDpi / 72;
-  const pdfDoc = await openPdfJsDocument(pdfBytes);
+  const pdfDoc = await openPdfJsDocument(pdfBytes).catch(refusePassword);
   try {
     const out = await PDFDocument.create();
     const rasterize = options.rasterizer ?? ((p, s) => defaultBrowserRasterizer(p, s, quality));

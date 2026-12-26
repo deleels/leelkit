@@ -24,7 +24,7 @@ export function useToolResult(): ToolResult | null {
   );
 }
 
-export function useOfferResult(bytes: Uint8Array | null | undefined, name: string, mime: string): void {
+export function useOfferResult(bytes: Uint8Array | Blob | null | undefined, name: string, mime: string): void {
   useEffect(() => {
     if (!bytes) return;
     const mine: ToolResult = { name, bytes, mime };

@@ -58,7 +58,7 @@ export function seenBoxOnPage(view: PageView, box: { x: number; y: number; width
   return { x: Math.min(start.x, end.x), y: Math.min(start.y, end.y), width: Math.abs(end.x - start.x), height: Math.abs(end.y - start.y) };
 }
 
-export function separatePage({ node }: PDFPage): void {
+export function separatePage({ node }: Pick<PDFPage, 'node'>): void {
   for (const key of ['Contents', 'Annots']) {
     const list = node.lookup(PDFName.of(key));
     if (list instanceof PDFArray) node.set(PDFName.of(key), list.clone());
@@ -97,12 +97,12 @@ function lookOf(note: PDFDict): PDFStream | null {
   return look instanceof PDFStream ? look : null;
 }
 
-function drawNotesIntoPage(page: PDFPage): void {
+export function drawNotes(page: PDFPage, isWanted: (note: PDFDict) => boolean = () => true): void {
   const { node } = page;
   const { context } = node;
   for (const entry of node.Annots()?.asArray() ?? []) {
     const note = context.lookup(entry);
-    if (!(note instanceof PDFDict) || note.lookup(PDFName.of('Subtype')) === PDFName.of('Popup')) continue;
+    if (!(note instanceof PDFDict) || note.lookup(PDFName.of('Subtype')) === PDFName.of('Popup') || !isWanted(note)) continue;
     const flags = note.lookup(PDFName.of('F'));
     if (flags instanceof PDFNumber && flags.asNumber() & HIDDEN_FLAGS) continue;
     const look = lookOf(note);
@@ -125,13 +125,13 @@ function drawNotesIntoPage(page: PDFPage): void {
       popGraphicsState()
     );
   }
-  node.delete(PDFName.of('Annots'));
 }
 
 export async function embedAsSeen(out: PDFDocument, page: PDFPage) {
   separatePage(page);
   page.pushOperators(pushGraphicsState(), popGraphicsState());
-  drawNotesIntoPage(page);
+  drawNotes(page);
+  page.node.delete(PDFName.of('Annots'));
   const view = viewOf(page);
   const content: PDFEmbeddedPage = await out.embedPage(page, view.edges, fromPageToSeen(view));
   return {

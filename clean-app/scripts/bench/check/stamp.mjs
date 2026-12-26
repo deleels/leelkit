@@ -6,6 +6,8 @@ import { appDir, git } from '../../tree-hash.mjs';
 export const COMPRESSION_PATHS = [
   'src/engines/pdf-compress',
   'src/engines/pdf-inspect-crypto.ts',
+  'src/engines/open-pdf.ts',
+  'src/engines/page-view.ts',
   'src/engines/image-compress.ts',
   'src/engines/image-compress-client.ts',
   'src/workers/compress.worker.ts',

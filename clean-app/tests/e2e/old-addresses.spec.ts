@@ -47,7 +47,9 @@ for (const [old, button] of [
   ['/tools/pdf-booklet/', 'Create 4-Up (1 sheets)'],
   ['/tools/pdf-extract-odd-even/', 'Extract 2 Selected'],
   ['/tools/pdf-interleave/', 'Merge 2 PDFs'],
-  ['/tools/pdf-restrict/', 'Encrypt & Protect PDF'],
+  ['/tools/pdf-restrict/', 'Unlock PDF'],
+  ['/tools/pdf-protect/', 'Unlock PDF'],
+  ['/tools/pdf-change-password/', 'Unlock PDF'],
   ['/tools/pdf-delete-pages/', 'Export Organized PDF (4)'],
   ['/tools/pdf-duplicate/', 'Export Organized PDF (4)'],
   ['/tools/pdf-rotate/', 'Export Organized PDF (4)']

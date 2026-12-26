@@ -108,9 +108,6 @@
   "src/state/preferences.ts": [
     "The design has a light theme only."
   ],
-  "src/tools/images/compress.tsx": [
-    "The output belongs to one image. Without this, the last one could be saved under the next one's name."
-  ],
   "src/tools/pdf/edit-shared.tsx": [
     "Draw off screen, then copy. pdf.js refuses to start on a canvas that an earlier, cancelled render still uses, which left the page blank."
   ],

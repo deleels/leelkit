@@ -458,20 +458,6 @@ export const FEATURES: Record<string, Feature> = {
       expect(Buffer.from(file.bytes).toString('utf8')).toContain('LeelKit Local PDF Sample');
     }
   },
-  'pdf-protect': {
-    does: 'Locks a PDF with a password',
-    proof: 'The saved PDF does not open without the password, and opens with it. No password is suggested.',
-    run: async (page) => {
-      await loadPdf(page);
-      await expect(page.locator('#protect-pw')).toHaveValue('');
-      await expect(page.getByRole('button', { name: 'Encrypt & Protect PDF', exact: true })).toBeDisabled();
-      await page.locator('#protect-pw').fill('my-own-password');
-      await press(page, 'Encrypt & Protect PDF');
-      const file = await saveWith(page, /^Download.*PDF$/);
-      expect(await needsPassword(file)).toBe(true);
-      expect((await readPdf(file, 'my-own-password')).pages.length).toBeGreaterThan(0);
-    }
-  },
   'pdf-unlock': {
     does: 'Removes a known password',
     proof: 'The saved PDF opens without a password. Every page of another locked file looks as sharp as before.',
@@ -490,20 +476,6 @@ export const FEATURES: Record<string, Feature> = {
       const [before, after] = await Promise.all([source, (await saveWith(page, 'Download Unlocked PDF')).bytes].map((bytes) => drawPdf({ bytes }, 2)));
       expect(after).toHaveLength(2);
       after.forEach((picture, n) => expectSame(picture, before[n], `page ${n + 1}`));
-    }
-  },
-  'pdf-change-password': {
-    does: 'Replaces the password',
-    proof: 'The saved PDF opens with the new password and not with the old one',
-    run: async (page) => {
-      await loadLocked(page);
-      await expect(page.locator('#chg-new-pw')).toHaveValue('');
-      await expect(page.getByRole('button', { name: 'Change Password', exact: true })).toBeDisabled();
-      await page.locator('#chg-new-pw').fill('my-new-password');
-      await press(page, 'Change Password');
-      const file = await saveWith(page, /^Download.*PDF$/);
-      expect((await readPdf(file, 'my-new-password')).pages.length).toBeGreaterThan(0);
-      await expect(readPdf(file, 'leelkit')).rejects.toThrow(/password/i);
     }
   },
   'pdf-remove-metadata': {
