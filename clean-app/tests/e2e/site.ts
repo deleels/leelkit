@@ -3,7 +3,7 @@ import http from 'node:http';
 import type { AddressInfo } from 'node:net';
 import path from 'node:path';
 import type { Page } from './guard';
-import { expect, test as guarded } from './guard';
+import { expect, openRequests, test as guarded } from './guard';
 
 const ROOT = path.resolve('dist-web');
 const TYPES: Record<string, string> = {
@@ -22,6 +22,7 @@ async function notStored(): Promise<string[]> {
 
 async function visitIsStored(page: Page) {
   await page.waitForLoadState('networkidle');
+  await expect.poll(() => [...openRequests(page)].map((request) => request.url()), { message: 'files that are still on their way', timeout: 30_000 }).toEqual([]);
   await page.evaluate(async () => { await navigator.serviceWorker.ready; });
   await expect.poll(() => page.evaluate(notStored), { message: 'files that are missing without a connection', timeout: 30_000 }).toEqual([]);
 }

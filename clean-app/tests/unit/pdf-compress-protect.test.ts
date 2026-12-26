@@ -29,9 +29,7 @@ import { md5, RC4 } from '@pdfsmaller/pdf-encrypt-lite';
 import { createSolidSamplePngBytes } from '../../src/engines/pdf-convert';
 
 const EXPECTED_SLUGS = [
-  'pdf-change-password',
   'pdf-compress',
-  'pdf-protect',
   'pdf-remove-metadata',
   'pdf-unlock'
 ] as const;
@@ -58,8 +56,8 @@ function ownerPasswordOpens(lock: PDFDict, owner: string, user: string): boolean
 }
 
 describe('catalog registration', () => {
-  it('registers all 5 exact pdf slugs with a name and a description', () => {
-    expect(TOOLS).toHaveLength(5);
+  it('registers all 3 exact pdf slugs with a name and a description', () => {
+    expect(TOOLS).toHaveLength(3);
     const slugs = TOOLS.map((t) => t.slug).sort();
     expect(slugs).toEqual([...EXPECTED_SLUGS].sort());
 

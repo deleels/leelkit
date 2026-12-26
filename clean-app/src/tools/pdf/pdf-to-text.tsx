@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useState } from 'react';
 import { Check, Copy, Download, FileCode2, FileText } from 'lucide-react';
 import { extractPdfTextAndHtml, type PdfTextHtmlExtraction } from '../../engines/pdf-convert';
 import { useToolShell } from '../../components/shell/ToolShell';
@@ -8,6 +8,8 @@ import {
   usePdfBytesSource,
   type LoadedPdfDoc
 } from './convert-shared';
+import { useJob } from '../../state/job';
+import { useOnChange } from '../../state/picked-file';
 import { saveFile } from '../../state/save-file';
 
 function PdfTextHtmlTool({
@@ -24,48 +26,28 @@ function PdfTextHtmlTool({
   const [includePageMarkers, setIncludePageMarkers] = useState(true);
   const [docTitle, setDocTitle] = useState('Converted PDF Document');
   const [viewMode, setViewMode] = useState<'primary' | 'secondary'>('primary');
-  const [result, setResult] = useState<PdfTextHtmlExtraction | null>(null);
   const [copied, setCopied] = useState(false);
 
-  const runExtract = useCallback(
-    async (targetDoc: LoadedPdfDoc, range: string, markers: boolean, title: string) => {
-      const extracted = await extractPdfTextAndHtml(targetDoc.bytes, {
-        pageRange: range,
-        includePageMarkers: markers,
-        title: title.trim() || targetDoc.fileName.replace(/\.pdf$/i, '')
-      });
-      setResult(extracted);
-      setStatusText(
-        mode === 'html'
-          ? `Reconstructed semantic HTML (${extracted.pages.length} page(s))`
-          : `Extracted ${extracted.totalWords} words across ${extracted.pages.length} page(s)`
-      );
-    },
-    [mode, setStatusText]
-  );
-
-  const source = usePdfBytesSource({
+  const { doc, refusal, ...source } = usePdfBytesSource({
     initialFile,
     onClearInitialFile,
-    onLoaded: async (loaded) => {
-      const nextTitle = loaded.fileName.replace(/\.pdf$/i, '') || 'Converted PDF Document';
-      setDocTitle(nextTitle);
-      await runExtract(loaded, pageRange, includePageMarkers, nextTitle);
+    onLoaded: (loaded) => {
+      setDocTitle(loaded.fileName.replace(/\.pdf$/i, '') || 'Converted PDF Document');
+      setPageRange('');
     }
   });
+  const { busy, result, error, run } = useJob<PdfTextHtmlExtraction>(doc, [pageRange, includePageMarkers, docTitle]);
+  const loading = source.loading || busy;
 
-  const handleRerun = async () => {
-    if (!source.doc) return;
-    source.setLoading(true);
-    source.setError(null);
-    try {
-      await runExtract(source.doc, pageRange, includePageMarkers, docTitle);
-    } catch (err) {
-      source.setError(err instanceof Error ? err.message : 'Extraction failed.');
-    } finally {
-      source.setLoading(false);
-    }
-  };
+  const runExtract = ({ bytes, fileName }: LoadedPdfDoc) => run(
+    () => extractPdfTextAndHtml(bytes, { pageRange, includePageMarkers, title: docTitle.trim() || fileName.replace(/\.pdf$/i, '') }),
+    ({ pages, totalWords }) => setStatusText(
+      mode === 'html'
+        ? `Reconstructed semantic HTML (${pages.length} page(s))`
+        : `Extracted ${totalWords} words across ${pages.length} page(s)`
+    )
+  );
+  useOnChange(doc, (opened) => void runExtract(opened));
 
   const payload = result ? (mode === 'html' ? result.fullHtmlDocument : result.plainText) : '';
 
@@ -78,11 +60,11 @@ function PdfTextHtmlTool({
   };
 
   const handleDownload = () => {
-    if (!source.doc || !payload) return;
+    if (!doc || !payload) return;
     const html = mode === 'html';
     saveFile(
       new TextEncoder().encode(payload),
-      deriveOutputName(source.doc.fileName, html ? 'converted' : 'extracted', html ? 'html' : 'txt'),
+      deriveOutputName(doc.fileName, html ? 'converted' : 'extracted', html ? 'html' : 'txt'),
       html ? 'text/html;charset=utf-8' : 'text/plain;charset=utf-8'
     );
   };
@@ -90,9 +72,9 @@ function PdfTextHtmlTool({
   return (
     <div className="space-y-4">
       <FromPdfToolbar
-        doc={source.doc}
-        loading={source.loading}
-        error={source.error}
+        doc={doc}
+        loading={loading}
+        error={refusal ?? error}
         onPickFile={(f) => void source.loadFile(f)}
         onLoadSample={() => void source.loadSample()}
         extraActions={
@@ -123,7 +105,7 @@ function PdfTextHtmlTool({
         }
       />
 
-      {source.doc && (
+      {doc && (
         <>
           <div className="p-4 jk-surface flex flex-wrap items-end gap-3">
             {mode === 'html' && (
@@ -157,8 +139,8 @@ function PdfTextHtmlTool({
 
             <button
               type="button"
-              onClick={() => void handleRerun()}
-              disabled={source.loading}
+              onClick={() => doc && void runExtract(doc)}
+              disabled={loading}
               className="inline-flex items-center gap-1.5 px-3.5 py-2 text-[0.8125rem] font-semibold bg-white text-[var(--ink)] jk-tactile-sm cursor-pointer"
               style={{ borderRadius: 'var(--radius-sm)' }}
             >

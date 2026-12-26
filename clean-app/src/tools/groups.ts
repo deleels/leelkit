@@ -9,7 +9,7 @@ export interface ToolGroupSpec {
 }
 
 export const CATEGORY_METAS: readonly CategoryMeta[] = [
-  { id: 'pdf', name: 'PDF', description: 'Compress, organize, edit, sign, convert and protect PDF files.' },
+  { id: 'pdf', name: 'PDF', description: 'Compress, organize, edit, sign, convert and unlock PDF files.' },
   { id: 'images', name: 'Images', description: 'Convert, compress, resize, combine and redact images.' }
 ];
 
@@ -74,12 +74,12 @@ export const TOOL_GROUPS: readonly ToolGroupSpec[] = [
     }
   },
   {
-    slug: 'pdf-protect',
-    name: 'Protect PDF',
-    shortDesc: 'Add, change or remove a password, and remove hidden metadata.',
+    slug: 'pdf-unlock',
+    name: 'Unlock PDF',
+    shortDesc: 'Remove a password you know, and remove hidden metadata.',
     category: 'pdf',
     sections: {
-      Password: ['pdf-protect', 'pdf-unlock', 'pdf-change-password'],
+      Password: ['pdf-unlock'],
       Metadata: ['pdf-remove-metadata']
     }
   },

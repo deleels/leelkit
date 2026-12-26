@@ -18,6 +18,8 @@ const MAY_IMPORT = {
 const NETWORK_FILES = ['src/engines/pdf-compress/browser-codecs.ts'];
 const NETWORK_RULE_DOES_NOT_COVER_YET = 'src/valley/';
 const NETWORK_NAMES = new Set(['fetch', 'XMLHttpRequest', 'WebSocket', 'EventSource', 'WebTransport', 'RTCPeerConnection']);
+const PDF_OPENER = 'src/engines/open-pdf.ts';
+const MAY_READ_LOCKED_PDFS = { 'src/engines/pdf-inspect-crypto.ts': ['inspectPdfVersion'] };
 const BANNED_WORDS = /\b(additionally|crucial|delve|enhance[sd]?|foster|landscape of|pivotal|showcase|testament|underscore[sd]?|vibrant|leverage|utilize)\b/i;
 const BANNED_MARKS = /[\u2013\u2014\u2018\u2019\u201c\u201d]/;
 const IS_TEXT = /\s|[a-z]{3}/i;
@@ -37,6 +39,15 @@ function checkText(file, line, text) {
   if (mark) report(file, line, `The text "${text.trim().slice(0, 70)}" has the character ${mark[0]}. Use a period or a comma instead of a dash, and straight quotes.`);
   const word = BANNED_WORDS.exec(text);
   if (word) report(file, line, `The text "${text.trim().slice(0, 70)}" has the word "${word[0]}". Use a plain word.`);
+}
+
+function writeInOneWay(ast) {
+  walk(ast.program, (node) => {
+    node.type = node.type.replace(/^Optional(Member|Call)Expression$/, '$1Expression');
+    for (const key of ['object', 'callee', 'init', 'right']) {
+      while (/^(TSNonNull|TSAs|TSSatisfies|TSType(?=Assertion))/.test(node[key]?.type)) node[key] = node[key].expression;
+    }
+  });
 }
 
 function checkComments(file, ast, source) {
@@ -75,6 +86,25 @@ function checkImports(file, ast) {
   }
 }
 
+function checkPdfOpening(file, ast) {
+  const allowed = new Set();
+  walk(ast.program, (node) => {
+    if (node.type === 'FunctionDeclaration' && MAY_READ_LOCKED_PDFS[file]?.includes(node.id.name)) walk(node, (inner) => allowed.add(inner));
+  });
+  const nameOf = (key) => key?.name ?? key?.value;
+  const isPdfDocument = (node) => node?.type === 'Identifier' ? node.name === 'PDFDocument' : node?.type === 'MemberExpression' && nameOf(node.property) === 'PDFDocument';
+  walk(ast.program, (node) => {
+    const [target, source] = node.type === 'VariableDeclarator' ? [node.id, node.init] : node.type === 'AssignmentExpression' ? [node.left, node.right] : [];
+    const isLoad = (node.type === 'MemberExpression' && nameOf(node.property) === 'load' && isPdfDocument(node.object))
+      || (target?.type === 'ObjectPattern' && isPdfDocument(source));
+    const isRenamed = (node.type === 'ImportSpecifier' && nameOf(node.imported) === 'PDFDocument' && node.local.name !== 'PDFDocument')
+      || (node.type === 'ObjectPattern' && node.properties.some(({ key, value }) => nameOf(key) === 'PDFDocument' && (value.left ?? value).name !== 'PDFDocument'))
+      || (target?.type === 'Identifier' && target.name !== 'PDFDocument' && isPdfDocument(source));
+    if (!isRenamed && (!isLoad || allowed.has(node))) return;
+    report(file, node.loc.start.line, `Open a PDF with openPdf from ${PDF_OPENER}. PDFDocument.load saves blank or wrong pages when the file is locked.`);
+  });
+}
+
 function checkCode(file, ast) {
   walk(ast.program, (node) => {
     const line = node.loc?.start.line;
@@ -92,7 +122,7 @@ function checkCode(file, ast) {
       report(file, line, 'This is the day in London, which is another day than that of the visitor for some hours. Use localDay from src/utils/local-date.ts.');
     }
     if (node.type === 'AssignmentExpression' && node.left.type === 'MemberExpression' && node.left.property.name === 'download' && file !== 'src/state/save-file.ts') {
-      report(file, line, 'Save files with saveFile or saveAndOffer from src/state/save-file.ts. Releasing the file too early breaks downloads in some browsers.');
+      report(file, line, 'Save files with saveFile from src/state/save-file.ts. Releasing the file too early breaks downloads in some browsers.');
     }
   });
 }
@@ -138,8 +168,10 @@ for (const file of sources) {
   const source = fs.readFileSync(path.join(rootDir, file), 'utf8').replaceAll('\r\n', '\n');
   const ast = parseSource(source);
   checkComments(file, ast, source);
+  writeInOneWay(ast);
   checkImports(file, ast);
   if (/^src\/.*\.tsx$/.test(file)) checkEmptyTexts(file, ast);
+  if (file.startsWith('src/') && file !== PDF_OPENER) checkPdfOpening(file, ast);
   if (file.startsWith('src/') || file === 'scripts/prerender-shells.mjs') checkCode(file, ast);
 }
 for (const file of Object.keys(approved)) if (!sources.includes(file)) report('specs/approved-comments.json', 1, `${file} no longer exists. Delete its entry.`);

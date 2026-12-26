@@ -10,31 +10,12 @@ const SINGLE_PDF: FileAcceptSpec = {
 
 const TOOLS: readonly ToolDefinition[] = [
   {
-    slug: 'pdf-change-password',
-    name: 'Change PDF Password',
-    shortDesc: 'Unlock an encrypted PDF with its current password and re-encrypt it with a new one.',
-    category: 'pdf',
-    accepts: SINGLE_PDF,
-    keywords: ['pdf', 'change password', 're-encrypt', 'security', 'unlock'],
-    load: loadUi
-  },
-  {
     slug: 'pdf-compress',
     name: 'Compress PDF',
     shortDesc: 'Make a PDF smaller without uploading it. Text stays sharp and selectable.',
     category: 'pdf',
     accepts: SINGLE_PDF,
     keywords: ['pdf', 'compress', 'reduce size', 'optimize', 'dpi', 'lossless'],
-    featured: true,
-    load: loadUi
-  },
-  {
-    slug: 'pdf-protect',
-    name: 'Protect PDF with Password',
-    shortDesc: 'Encrypt any PDF locally. It opens only with the password you choose.',
-    category: 'pdf',
-    accepts: SINGLE_PDF,
-    keywords: ['pdf', 'protect', 'encrypt', 'password', 'lock', 'security'],
     featured: true,
     load: loadUi
   },

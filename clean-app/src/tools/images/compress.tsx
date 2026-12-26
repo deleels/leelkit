@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useState } from 'react';
+import { useState } from 'react';
 import { Download } from 'lucide-react';
 import {
   computeResizeDimensions,
@@ -14,8 +14,10 @@ import {
   CHECKERBOARD_STYLE,
   formatSavingsLabel,
   ImageDropBar,
+  useBlobUrl,
   useSingleImageState
 } from './convert-edit-shared';
+import { useAutoJob } from '../../state/job';
 import { useOfferResult } from '../../state/tool-result';
 import { saveFile } from '../../state/save-file';
 
@@ -42,82 +44,35 @@ export function ImageCompressTool({
 
   const [format, setFormat] = useState<CompressFormat>(optimizerMode ? 'webp' : 'auto');
   const [level, setLevel] = useState<ImageLevel>('recommended');
-  const [busy, setBusy] = useState(false);
-  const [failure, setFailure] = useState<string | null>(null);
   const [maxWidth, setMaxWidth] = useState(optimizerMode ? 1280 : 0);
-  const [output, setOutput] = useState<{
+
+  const { busy, result, last: output, error: failure } = useAutoJob<{
     bytes: Uint8Array;
     mime: string;
     actualFormat: string;
     keptOriginal: boolean;
-    previewUrl: string;
     width: number;
     height: number;
-  } | null>(null);
-
-  // The output belongs to one image. Without this, the last one could be saved under the next one's name.
-  useLayoutEffect(() => {
-    setOutput(null);
-  }, [image]);
-
-  useEffect(() => {
-    if (!image) {
-      setBusy(false);
-      return;
-    }
-    let active = true;
-    const resize =
-      maxWidth > 0 && image.width > maxWidth
-        ? computeResizeDimensions(image.width, image.height, { mode: 'width', width: maxWidth })
-        : null;
-    const targetCanvas = resize
-      ? renderTransformedCanvas(image.canvas, { resize })
-      : image.canvas;
-
-    setBusy(true);
-    setFailure(null);
-    compressCanvas(targetCanvas, level, format).then((made) => {
-      if (!active) return;
-      const originalFormat = image.header.format === 'JPEG' ? 'jpg' : image.header.format.toLowerCase();
-      const keptOriginal =
-        !resize && made.bytes.length >= image.bytes.length && (format === 'auto' || format === originalFormat);
-      const res = keptOriginal ? { bytes: image.bytes, mime: image.file.type, actualFormat: originalFormat } : made;
-      const blob = new Blob([new Uint8Array(res.bytes)], { type: res.mime });
-      const previewUrl = URL.createObjectURL(blob);
-      setOutput((prev) => {
-        if (prev?.previewUrl.startsWith('blob:')) URL.revokeObjectURL(prev.previewUrl);
-        return {
-          bytes: res.bytes,
-          mime: res.mime,
-          actualFormat: res.actualFormat,
-          keptOriginal,
-          previewUrl,
-          width: targetCanvas.width,
-          height: targetCanvas.height
-        };
-      });
-      setStatusText(
-        keptOriginal
-          ? `${image.file.name} is already as small as this level can make it. The original is kept.`
-          : `Compressed ${image.file.name}: ${formatBytes(image.bytes.length)} → ${formatSavingsLabel(image.bytes.length, res.bytes.length)}`
-      );
-    }).catch((err: unknown) => {
-      if (!active) return;
-      setOutput(null);
-      setFailure(err instanceof Error ? err.message : 'This image could not be compressed.');
-    }).finally(() => {
-      if (active) setBusy(false);
-    });
-
-    return () => {
-      active = false;
-    };
-  }, [image, format, level, maxWidth, setStatusText]);
+  }>(Boolean(image), image, [format, level, maxWidth], async () => {
+    const { bytes, canvas, file, header, width } = image!;
+    const resize = maxWidth > 0 && width > maxWidth ? computeResizeDimensions(width, image!.height, { mode: 'width', width: maxWidth }) : null;
+    const target = resize ? renderTransformedCanvas(canvas, { resize }) : canvas;
+    const made = await compressCanvas(target, level, format);
+    const originalFormat = header.format === 'JPEG' ? 'jpg' : header.format.toLowerCase();
+    const keptOriginal = !resize && made.bytes.length >= bytes.length && (format === 'auto' || format === originalFormat);
+    const kept = keptOriginal ? { bytes, mime: file.type, actualFormat: originalFormat } : made;
+    return { bytes: kept.bytes, mime: kept.mime, actualFormat: kept.actualFormat, keptOriginal, width: target.width, height: target.height };
+  }, ({ bytes, keptOriginal }) => setStatusText(
+    keptOriginal
+      ? `${image!.file.name} is already as small as this level can make it. The original is kept.`
+      : `Compressed ${image!.file.name}: ${formatBytes(image!.bytes.length)} → ${formatSavingsLabel(image!.bytes.length, bytes.length)}`
+  ));
+  const outputUrl = useBlobUrl(output?.bytes, output?.mime);
 
   const outName = image && output
     ? replaceFileExtension(`${image.file.name.replace(/\.[^.]+$/, '')}-min`, output.actualFormat)
     : '';
-  useOfferResult(output?.bytes, outName, output?.mime ?? '');
+  useOfferResult(result?.bytes, outName, result?.mime ?? '');
 
   return (
     <div className="space-y-4">
@@ -127,10 +82,7 @@ export function ImageCompressTool({
         }}
         onLoadSample={() => void loadSample('png')}
         fileSummary={image ? `${image.file.name} · ${formatBytes(image.bytes.length)}` : null}
-        onClear={() => {
-          clear();
-          setOutput(null);
-        }}
+        onClear={clear}
       />
 
       <div className="p-4 jk-surface flex flex-wrap items-center gap-4">
@@ -180,7 +132,7 @@ export function ImageCompressTool({
         {output && image && (
           <button
             type="button"
-            disabled={busy}
+            disabled={!result}
             onClick={() =>
               saveFile(output.bytes, outName, output.mime)
             }
@@ -229,7 +181,7 @@ export function ImageCompressTool({
           </div>
           <div className="min-h-[220px] flex items-center justify-center rounded border border-[var(--line-strong)] p-2" style={CHECKERBOARD_STYLE}>
             {output ? (
-              <img src={output.previewUrl} alt="Compressed preview" className="max-h-64 max-w-full object-contain" />
+              <img src={outputUrl} alt="Compressed preview" className="max-h-64 max-w-full object-contain" />
             ) : (
               <span className="text-xs text-[var(--ink-muted)]">Compressed result appears here</span>
             )}

@@ -79,14 +79,14 @@ test('the offline copy keeps no address the visitor opened, and still opens it w
   await page.goto('/pdf/');
   await page.evaluate(async () => { await navigator.serviceWorker.ready; });
   await page.goto('/tools/pdf-unlock/?from=mail');
-  await expect(page.locator('h1')).toHaveText('Protect PDF');
+  await expect(page.locator('h1')).toHaveText('Unlock PDF');
   const kept = (await offlineCopy(page)).flat(2);
   expect(kept.length).toBeGreaterThan(5);
   expect(kept.filter((url) => /\/tools\/|\/pdf\/$|\?/.test(url))).toEqual([]);
 
   await site.goOffline(page);
   await page.reload();
-  await expect(page.locator('h1')).toHaveText('Protect PDF');
+  await expect(page.locator('h1')).toHaveText('Unlock PDF');
   await expect(page).toHaveTitle(/Unlock PDF/);
 });
 

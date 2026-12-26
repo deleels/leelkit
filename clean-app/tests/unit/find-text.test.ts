@@ -4,7 +4,8 @@ import { beforeAll, expect, it, vi } from 'vitest';
 import { PDFDocument, PDFName, PDFString, StandardFonts } from 'pdf-lib';
 import { getDocument } from 'pdfjs-dist';
 import { extractPdfEmbeddedImages } from '../../src/engines/pdf-convert';
-import { findTextRedactionMatches } from '../../src/engines/pdf-editor-studio';
+import { findTextRedactionMatches, loadPdfJsDocument } from '../../src/engines/pdf-editor-studio';
+import { findOnPage } from '../../src/engines/text-positions';
 import { drawPdf, pixelsOf } from '../features/pixels';
 
 vi.mock('../../src/utils/assets', () => ({
@@ -16,9 +17,9 @@ beforeAll(async () => {
   (globalThis as Record<string, unknown>).pdfjsWorker = await import('pdfjs-dist/build/pdf.worker.mjs');
 });
 
-async function pdfWith(content: string, { font = StandardFonts.Helvetica, turned = 0, inForm = false } = {}) {
+async function pdfWith(content: string, { font = StandardFonts.Helvetica, turned = 0, inForm = false, height = 500 } = {}) {
   const doc = await PDFDocument.create();
-  const page = doc.addPage([500, 500]);
+  const page = doc.addPage([500, height]);
   const { context } = doc;
   const Resources = context.obj({ Font: { F1: (await doc.embedFont(font)).ref } });
   let stream = context.stream(content);
@@ -34,6 +35,7 @@ async function pdfWith(content: string, { font = StandardFonts.Helvetica, turned
   return doc.save();
 }
 
+const manyRows = `BT 3 Tr /F1 2 Tf ${Array.from({ length: 50 }, (_, n) => `1 0 0 1 1 ${n * 10 + 5} Tm (.) Tj`).join(' ')} ET `;
 const show = (before: string, secret: string, after: string) => `(${before}) Tj ${secret} (${after}) Tj`;
 const lines: Record<string, { setup: string; secret?: string; between?: string; mode?: number; word?: string; options?: Parameters<typeof pdfWith>[1] }> = {
   'letters of different widths': { setup: '/F1 20 Tf 40 250 Td' },
@@ -70,7 +72,7 @@ function inkBox(pixels: Uint8ClampedArray, width: number) {
 for (const [name, { setup, secret = '(Jeffy) Tj', between, mode = 0, word = 'jeffy', options }] of Object.entries(lines)) {
   it(`marks the whole word and little else in ${name}`, async () => {
     const before = between ?? 'iiiillll ii ';
-    const whole = await pdfWith(`BT ${mode} Tr ${setup} ${show(before, secret, ' WWMM')} ET`, options);
+    const whole = await pdfWith(`${manyRows}BT ${mode} Tr ${setup} ${show(before, secret, ' WWMM')} ET`, options);
     const onlySecret = await pdfWith(`BT 3 Tr ${setup} (${before}) Tj ${mode} Tr ${secret} 3 Tr ( WWMM) Tj ET`, options);
     const [picture] = await drawPdf({ bytes: onlySecret }, 3);
     const ink = inkBox(pixelsOf(picture), picture.width);
@@ -231,4 +233,34 @@ it('lets go of the pictures of each page before it opens the next one', async ()
   letGo.mockClear();
   await extractPdfEmbeddedImages(bytes, 'a', { fallbackToPageSnapshot: false });
   expect(letGo.mock.results.filter(({ value }) => value === true).length).toBeGreaterThanOrEqual(3);
+});
+
+it('measures each letter shape once, and only when a word is found', async () => {
+  const lines = Array.from({ length: 20 }, (_, n) => `1 0 0 1 40 ${450 - n * 20} Tm (invoice total invoice) Tj`).join(' ');
+  const pdf = await loadPdfJsDocument(await pdfWith(`BT /F1 12 Tf ${lines} ET`), true);
+  try {
+    const page = await pdf.getPage(1);
+    const readShape = vi.spyOn(page.commonObjs, 'get');
+    const shapesRead = () => readShape.mock.calls.filter(([name]) => String(name).includes('_path_')).length;
+    expect(await findOnPage(page, 'missing', false)).toEqual([]);
+    expect(shapesRead()).toBe(0);
+    expect(await findOnPage(page, 'invoice', false)).toHaveLength(40);
+    expect(shapesRead()).toBe(new Set('invoice').size);
+  } finally {
+    await pdf.destroy();
+  }
+});
+
+it('finds a word beside 130000 other letters on the same line', async () => {
+  const file = await pdfWith(`${manyRows}BT /F1 12 Tf 40 250 Td (secret plan) Tj /F1 0.001 Tf 100 0 Td (${'i'.repeat(130000)}) Tj ET`);
+  expect((await findTextRedactionMatches(file, 'secret')).length).toBeGreaterThan(0);
+});
+
+it('finds a word at a height too large to count in steps of ten', async () => {
+  const pdf = await loadPdfJsDocument(await pdfWith(`${manyRows}BT /F1 12 Tf 1 0 0 1 40 200000000000000000 Tm (secret plan) Tj ET`, { height: 300000000000000000 }), true);
+  try {
+    expect((await findOnPage(await pdf.getPage(1), 'secret', false)).length).toBeGreaterThan(0);
+  } finally {
+    await pdf.destroy();
+  }
 });
