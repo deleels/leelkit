@@ -59,33 +59,6 @@ const TOOLS: readonly ToolDefinition[] = [
     load: loadUi
   },
   {
-    slug: 'pdf-images',
-    name: 'Extract Images from PDF',
-    shortDesc: 'Extract embedded raster images from PDF pages via PDF.js operator inspection and download individually or as ZIP.',
-    category: 'pdf',
-    accepts: {
-      extensions: ['.pdf'],
-      kinds: ['pdf'],
-      mimes: ['application/pdf']
-    },
-    keywords: ['pdf', 'extract', 'embedded', 'images', 'xobject', 'photos', 'png', 'zip'],
-    load: loadUi
-  },
-  {
-    slug: 'pdf-to-text',
-    name: 'PDF to Text Extractor',
-    shortDesc: 'Extract clean, reading-order plain text with paragraph reconstruction from any PDF locally.',
-    category: 'pdf',
-    accepts: {
-      extensions: ['.pdf'],
-      kinds: ['pdf'],
-      mimes: ['application/pdf']
-    },
-    keywords: ['pdf', 'text', 'txt', 'extract', 'copy', 'ocr-text', 'paragraphs'],
-    featured: true,
-    load: loadUi
-  },
-  {
     slug: 'images-to-pdf',
     name: 'Images to PDF Converter',
     shortDesc: 'Combine PNG, JPG, WebP, and other images into a multi-page PDF with custom page size, orientation, and margins.',

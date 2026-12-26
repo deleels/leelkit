@@ -44,30 +44,12 @@ const TOOLS: readonly ToolDefinition[] = [
     load: loadUi
   },
   {
-    slug: 'batch-crop',
-    name: 'Batch Image Cropper',
-    shortDesc: 'Crop multiple images to consistent aspect ratios or pixel margins in one pass and export as a ZIP.',
-    category: 'images',
-    accepts: { extensions: IMG_ALL_EXTS, kinds: [...IMG_ALL_KINDS], mimes: ['image/*'], multiple: true },
-    keywords: ['batch', 'crop', 'aspect', 'trim', 'zip', 'images'],
-    load: loadUi
-  },
-  {
     slug: 'batch-resize',
     name: 'Batch Image Resizer',
     shortDesc: 'Resize multiple images together by width, height, percentage, or fit box and download as a ZIP.',
     category: 'images',
     accepts: { extensions: IMG_ALL_EXTS, kinds: [...IMG_ALL_KINDS], mimes: ['image/*'], multiple: true },
     keywords: ['batch', 'resize', 'scale', 'dimensions', 'zip', 'images'],
-    load: loadUi
-  },
-  {
-    slug: 'batch-rotate',
-    name: 'Batch Image Rotator',
-    shortDesc: 'Rotate and flip multiple images at once locally and package every output into a ZIP archive.',
-    category: 'images',
-    accepts: { extensions: IMG_ALL_EXTS, kinds: [...IMG_ALL_KINDS], mimes: ['image/*'], multiple: true },
-    keywords: ['batch', 'rotate', 'flip', 'orientation', 'zip', 'images'],
     load: loadUi
   },
   {
@@ -100,25 +82,6 @@ const TOOLS: readonly ToolDefinition[] = [
     load: loadUi
   },
   {
-    slug: 'image-crop',
-    name: 'Image Cropper',
-    shortDesc: 'Crop images to exact pixel coordinates or preset aspect ratios like 1:1, 4:3, and 16:9 locally.',
-    category: 'images',
-    accepts: { extensions: IMG_ALL_EXTS, kinds: [...IMG_ALL_KINDS], mimes: ['image/*'] },
-    keywords: ['crop', 'trim', 'cut', 'aspect ratio', 'selection'],
-    featured: true,
-    load: loadUi
-  },
-  {
-    slug: 'image-flip',
-    name: 'Image Flipper',
-    shortDesc: 'Mirror images horizontally or vertically with instant live preview and lossless local export.',
-    category: 'images',
-    accepts: { extensions: IMG_ALL_EXTS, kinds: [...IMG_ALL_KINDS], mimes: ['image/*'] },
-    keywords: ['flip', 'mirror', 'horizontal', 'vertical', 'reflect'],
-    load: loadUi
-  },
-  {
     slug: 'image-optimizer',
     name: 'Image Optimizer',
     shortDesc: 'Optimize images for the web using PNG palette quantization, dimension caps, and modern format export.',
@@ -135,15 +98,6 @@ const TOOLS: readonly ToolDefinition[] = [
     accepts: { extensions: IMG_ALL_EXTS, kinds: [...IMG_ALL_KINDS], mimes: ['image/*'] },
     keywords: ['resize', 'scale', 'width', 'height', 'percent', 'fit'],
     featured: true,
-    load: loadUi
-  },
-  {
-    slug: 'image-rotate',
-    name: 'Image Rotator',
-    shortDesc: 'Rotate images by 90°, 180°, 270°, or any custom angle with clean transparent or solid fill.',
-    category: 'images',
-    accepts: { extensions: IMG_ALL_EXTS, kinds: [...IMG_ALL_KINDS], mimes: ['image/*'] },
-    keywords: ['rotate', 'angle', '90', '180', '270', 'degrees'],
     load: loadUi
   },
   {

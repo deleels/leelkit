@@ -10,15 +10,6 @@ const PDF_ACCEPT: FileAcceptSpec = {
 
 const TOOLS: readonly ToolDefinition[] = [
   {
-    slug: 'pdf-add-date',
-    name: 'Add Date to PDF',
-    shortDesc: 'Stamp formatted dates and custom labels onto selected PDF pages with configurable position, font size, and border box.',
-    category: 'pdf',
-    accepts: PDF_ACCEPT,
-    keywords: ['pdf', 'date', 'stamp', 'timestamp', 'signed', 'filed'],
-    load: loadUi
-  },
-  {
     slug: 'pdf-annotate',
     name: 'PDF Annotator',
     shortDesc: 'Highlight passages, sketch freehand ink, and draw rectangles, circles, arrows, and text notes directly onto PDF pages.',
@@ -35,25 +26,6 @@ const TOOLS: readonly ToolDefinition[] = [
     category: 'pdf',
     accepts: PDF_ACCEPT,
     keywords: ['pdf', 'editor', 'text', 'draw', 'shapes', 'sign', 'edit'],
-    featured: true,
-    load: loadUi
-  },
-  {
-    slug: 'pdf-header-footer',
-    name: 'PDF Header & Footer',
-    shortDesc: 'Insert customizable left, center, and right headers and footers with dynamic page, total, date, and title tokens.',
-    category: 'pdf',
-    accepts: PDF_ACCEPT,
-    keywords: ['pdf', 'header', 'footer', 'page', 'title', 'date', 'margin'],
-    load: loadUi
-  },
-  {
-    slug: 'pdf-page-numbers',
-    name: 'PDF Page Numbers',
-    shortDesc: 'Add Arabic or Roman page numbers in 6 corner or center positions with start offset and first-page skip options.',
-    category: 'pdf',
-    accepts: PDF_ACCEPT,
-    keywords: ['pdf', 'page numbers', 'pagination', 'roman', 'footer', 'stamp'],
     featured: true,
     load: loadUi
   },
@@ -87,16 +59,6 @@ const TOOLS: readonly ToolDefinition[] = [
     featured: true,
     load: loadUi
   },
-  {
-    slug: 'pdf-watermark',
-    name: 'PDF Watermark',
-    shortDesc: 'Stamp diagonal, centered, or tiled text watermarks onto PDF pages with custom opacity, color, rotation, and page range.',
-    category: 'pdf',
-    accepts: PDF_ACCEPT,
-    keywords: ['pdf', 'watermark', 'confidential', 'draft', 'tiled', 'diagonal', 'stamp'],
-    featured: true,
-    load: loadUi
-  }
 ];
 
 export default TOOLS;

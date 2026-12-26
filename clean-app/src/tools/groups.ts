@@ -9,8 +9,8 @@ export interface ToolGroupSpec {
 }
 
 export const CATEGORY_METAS: readonly CategoryMeta[] = [
-  { id: 'pdf', name: 'PDF', description: 'Compress, organize, edit, sign, convert and unlock PDF files.' },
-  { id: 'images', name: 'Images', description: 'Convert, compress, resize, combine and redact images.' }
+  { id: 'pdf', name: 'PDF', description: 'Compress, edit, sign, organize and unlock PDF files.' },
+  { id: 'images', name: 'Images', description: 'Convert and resize photos, and turn PDF pages into pictures.' }
 ];
 
 export function categoryOf(id: CategoryId): CategoryMeta {
@@ -20,107 +20,58 @@ export function categoryOf(id: CategoryId): CategoryMeta {
 export const TOOL_GROUPS: readonly ToolGroupSpec[] = [
   {
     slug: 'pdf-compress',
-    name: 'Compress PDF',
-    shortDesc: 'Make PDFs smaller without uploading them. You choose how much detail the pictures keep.',
+    name: 'Compress',
+    shortDesc: 'Make PDFs and photos smaller, one or many at once.',
     category: 'pdf',
     sections: {
-      Compress: ['pdf-compress']
-    }
-  },
-  {
-    slug: 'pdf-organizer',
-    name: 'Organize PDF',
-    shortDesc: 'Reorder, rotate, delete and extract pages, merge files, split a file, or change the page size.',
-    category: 'pdf',
-    sections: {
-      Pages: [
-        'pdf-organizer', 'pdf-delete-blank', 'pdf-extract', 'pdf-reverse'
-      ],
-      Merge: ['pdf-merge'],
-      Split: ['pdf-split'],
-      'Page size': ['pdf-resize', 'pdf-crop', 'pdf-margins', 'pdf-n-up']
+      PDF: ['pdf-compress'],
+      Photos: ['image-compress', 'batch-compress']
     }
   },
   {
     slug: 'pdf-editor',
-    name: 'Edit and Sign PDF',
-    shortDesc: 'Add text, shapes and signatures, hide private text, and stamp page numbers or watermarks.',
+    name: 'Edit and sign',
+    shortDesc: 'Type, draw and sign on a PDF, or black out private text.',
     category: 'pdf',
     sections: {
       Edit: ['pdf-editor'],
       Sign: ['pdf-sign'],
-      Redact: ['pdf-redact'],
-      'Numbers and watermarks': ['pdf-header-footer', 'pdf-page-numbers', 'pdf-add-date', 'pdf-watermark'],
-      Flatten: ['pdf-flatten']
+      Redact: ['pdf-redact']
     }
   },
   {
-    slug: 'images-to-pdf',
-    name: 'Images to PDF',
-    shortDesc: 'Turn one or more images into a PDF.',
+    slug: 'pdf-organizer',
+    name: 'Organize',
+    shortDesc: 'Move, rotate, copy and delete the pages of a PDF, merge files, or split one.',
     category: 'pdf',
     sections: {
-      Convert: ['images-to-pdf']
-    }
-  },
-  {
-    slug: 'pdf-to-images',
-    name: 'Convert from PDF',
-    shortDesc: 'Turn PDF pages into images, or take the text out of a PDF.',
-    category: 'pdf',
-    sections: {
-      Images: ['pdf-to-images', 'pdf-images'],
-      Text: ['pdf-to-text']
-    }
-  },
-  {
-    slug: 'pdf-unlock',
-    name: 'Unlock PDF',
-    shortDesc: 'Remove a password you know, and remove hidden metadata.',
-    category: 'pdf',
-    sections: {
-      Password: ['pdf-unlock'],
-      Metadata: ['pdf-remove-metadata']
+      Pages: ['pdf-organizer'],
+      'Save chosen pages': ['pdf-extract'],
+      Merge: ['pdf-merge'],
+      Split: ['pdf-split']
     }
   },
   {
     slug: 'image-convert',
-    name: 'Convert and Compress Images',
-    shortDesc: 'Change the format of an image, make it smaller, or process many images at once.',
+    name: 'Convert',
+    shortDesc: 'Turn photos into a PDF, PDF pages into pictures, or change the format and size of photos.',
     category: 'images',
     sections: {
-      Convert: ['image-convert'],
-      Compress: ['image-compress'],
-      'Many images': ['batch-convert', 'batch-compress', 'batch-resize', 'batch-crop', 'batch-rotate']
+      'Change format': ['image-convert', 'batch-convert'],
+      Resize: ['image-transform', 'batch-resize'],
+      'Photos to PDF': ['images-to-pdf'],
+      'PDF to images': ['pdf-to-images'],
+      'Hidden details': ['remove-metadata']
     }
   },
   {
-    slug: 'image-transform',
-    name: 'Edit Image',
-    shortDesc: 'Resize, crop, rotate, add a watermark, or hide private details.',
-    category: 'images',
+    slug: 'pdf-unlock',
+    name: 'Unlock',
+    shortDesc: 'Remove a password you know from a PDF.',
+    category: 'pdf',
     sections: {
-      'Resize and crop': ['image-transform'],
-      Watermark: ['image-watermark'],
-      Redact: ['image-redact']
-    }
-  },
-  {
-    slug: 'image-combine',
-    name: 'Combine Images',
-    shortDesc: 'Join images side by side, top to bottom, or in a grid.',
-    category: 'images',
-    sections: {
-      Combine: ['image-combine']
-    }
-  },
-  {
-    slug: 'image-metadata',
-    name: 'Image Metadata',
-    shortDesc: 'See the hidden details in a photo, such as its location, and remove them.',
-    category: 'images',
-    sections: {
-      Metadata: ['image-metadata', 'remove-metadata']
+      Password: ['pdf-unlock'],
+      'Hidden details': ['pdf-remove-metadata']
     }
   }
 ];
@@ -131,8 +82,7 @@ export const PRESETS: Readonly<Record<string, readonly string[]>> = {
     'avif-to-png', 'avif-to-jpg', 'bmp-to-png'
   ],
   'image-compress': ['image-optimizer'],
-  'image-transform': ['image-resize', 'image-crop', 'image-rotate', 'image-flip'],
-  'image-combine': ['screenshot-stitch-vertical', 'screenshot-stitch-horizontal', 'contact-sheet'],
+  'image-transform': ['image-resize'],
   'pdf-organizer': ['pdf-reorder'],
   'pdf-editor': ['pdf-studio', 'pdf-annotate'],
   'pdf-to-images': ['pdf-to-png', 'pdf-to-jpg', 'pdf-to-webp']

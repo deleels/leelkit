@@ -17,25 +17,6 @@ const PDF_MULTI_ACCEPT = {
 
 const TOOLS: readonly ToolDefinition[] = [
   {
-    slug: 'pdf-crop',
-    name: 'Crop PDF Pages',
-    shortDesc: 'Trim unwanted top, right, bottom, and left page margins cleanly in points, millimeters, or inches.',
-    category: 'pdf',
-    accepts: PDF_SINGLE_ACCEPT,
-    keywords: ['pdf', 'crop', 'trim', 'margins', 'cropbox', 'mediabox', 'whitespace'],
-    featured: true,
-    load: loadUi
-  },
-  {
-    slug: 'pdf-delete-blank',
-    name: 'Remove Blank PDF Pages',
-    shortDesc: 'Detect and delete empty or blank scanned pages using local text and pixel variance analysis.',
-    category: 'pdf',
-    accepts: PDF_SINGLE_ACCEPT,
-    keywords: ['pdf', 'blank', 'empty', 'delete', 'remove', 'scan', 'cleanup'],
-    load: loadUi
-  },
-  {
     slug: 'pdf-extract',
     name: 'Extract PDF Pages',
     shortDesc: 'Pick individual pages or custom page ranges to build a clean standalone PDF document.',
@@ -46,25 +27,6 @@ const TOOLS: readonly ToolDefinition[] = [
     load: loadUi
   },
   {
-    slug: 'pdf-flatten',
-    name: 'Flatten PDF Forms & Layers',
-    shortDesc: 'Flatten interactive AcroForm fields or bake pages into static rasterized PDF sheets offline.',
-    category: 'pdf',
-    accepts: PDF_SINGLE_ACCEPT,
-    keywords: ['pdf', 'flatten', 'forms', 'acroform', 'annotations', 'rasterize', 'bake'],
-    featured: true,
-    load: loadUi
-  },
-  {
-    slug: 'pdf-margins',
-    name: 'Add PDF Margins',
-    shortDesc: 'Expand PDF page canvases with custom top, right, bottom, and left padding and background fill.',
-    category: 'pdf',
-    accepts: PDF_SINGLE_ACCEPT,
-    keywords: ['pdf', 'margins', 'padding', 'border', 'expand', 'canvas', 'bleed'],
-    load: loadUi
-  },
-  {
     slug: 'pdf-merge',
     name: 'Merge PDF Files',
     shortDesc: 'Combine multiple PDF documents in custom order with optional per-file page range selection.',
@@ -72,15 +34,6 @@ const TOOLS: readonly ToolDefinition[] = [
     accepts: PDF_MULTI_ACCEPT,
     keywords: ['pdf', 'merge', 'combine', 'join', 'concatenate', 'assemble'],
     featured: true,
-    load: loadUi
-  },
-  {
-    slug: 'pdf-n-up',
-    name: 'PDF N-Up Grid Layout',
-    shortDesc: 'Impose 2, 4, 6, or 9 PDF pages per sheet on A4 or Letter paper with configurable gutters.',
-    category: 'pdf',
-    accepts: PDF_SINGLE_ACCEPT,
-    keywords: ['pdf', 'n-up', '2-up', '4-up', '6-up', '9-up', 'grid', 'handout', 'sheet'],
     load: loadUi
   },
   {
@@ -105,24 +58,6 @@ const TOOLS: readonly ToolDefinition[] = [
     category: 'pdf',
     accepts: PDF_SINGLE_ACCEPT,
     keywords: ['pdf', 'reorder', 'rearrange', 'sort', 'drag', 'move', 'pages'],
-    load: loadUi
-  },
-  {
-    slug: 'pdf-resize',
-    name: 'Resize PDF Page Dimensions',
-    shortDesc: 'Scale and center PDF pages to A4, Letter, Legal, A3, A5, Tabloid, or custom dimensions.',
-    category: 'pdf',
-    accepts: PDF_SINGLE_ACCEPT,
-    keywords: ['pdf', 'resize', 'a4', 'letter', 'legal', 'scale', 'page size'],
-    load: loadUi
-  },
-  {
-    slug: 'pdf-reverse',
-    name: 'Reverse PDF Page Order',
-    shortDesc: 'Flip all pages of a PDF document from last to first in a single instant local operation.',
-    category: 'pdf',
-    accepts: PDF_SINGLE_ACCEPT,
-    keywords: ['pdf', 'reverse', 'flip', 'order', 'backwards', 'pages'],
     load: loadUi
   },
   {
