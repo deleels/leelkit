@@ -14,9 +14,9 @@ import {
   inspectPdfMetadata,
   mergePdfs,
   splitPdf,
-  zipSplitOutputs,
   type PdfSplitOutput
 } from '../../engines/pdf-assembly';
+import { createZip } from '../../engines/stored-zip';
 import { LockedPdfError } from '../../engines/open-pdf';
 import { useJob } from '../../state/job';
 import { addFilesToList, addToList, useCarriedFile, usePicking } from '../../state/picked-file';
@@ -266,7 +266,7 @@ export function PdfSplitTool({
 
   const downloadZip = () => {
     if (outputs.length === 0) return;
-    const zipBytes = zipSplitOutputs(outputs);
+    const zipBytes = createZip(outputs);
     saveFile(zipBytes, deriveOutputName(session?.fileName || 'split', 'parts', 'zip'), 'application/zip');
   };
 

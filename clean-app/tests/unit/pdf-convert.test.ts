@@ -1,12 +1,12 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { unzipSync } from 'fflate';
+import { createZip } from '../../src/engines/stored-zip';
 import { PDFDocument } from 'pdf-lib';
 import TOOLS from '../../src/tools/pdf/batch-convert';
 import {
   convertImagesToPdf,
   createSamplePdfBytes,
   createSolidSamplePngBytes,
-  createZipFromEntries,
   extractPdfTextAndHtml,
   parsePageRangeSpec
 } from '../../src/engines/pdf-convert';
@@ -68,7 +68,7 @@ describe('pdf-convert engine', () => {
     expect(parsePageRangeSpec('1, 3-4, 99', 4)).toEqual([1, 3, 4]);
     expect(parsePageRangeSpec('1, 3 \u2013 4', 5)).toEqual([1, 3, 4]);
 
-    const zipBytes = createZipFromEntries([
+    const zipBytes = createZip([
       { name: 'page.png', bytes: new Uint8Array([1, 2, 3]) },
       { name: 'page.png', bytes: new Uint8Array([4, 5, 6]) }
     ]);

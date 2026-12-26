@@ -3,7 +3,7 @@ import { LockedPdfError, openPdf } from '../open-pdf';
 import { recompressBilevel } from './bilevel';
 import { optimizeContentStreams } from './content-pass';
 import { applyCleanup, type CleanupOptions } from './cleanup';
-import { failure } from './failure';
+import { failure, failureReason } from './failure';
 import { subsetFonts } from './fonts';
 import { recompressImages, type ImageStats, type PageRenderer } from './images';
 import { dedupeObjects, recompressStreams, removeUnreachable } from './structure';
@@ -62,7 +62,7 @@ export async function loadForCompression(pdfBytes: Uint8Array): Promise<PDFDocum
     doc.getPageCount();
     return doc;
   } catch (err) {
-    if (err instanceof RangeError || err instanceof LockedPdfError) throw err;
+    if (err instanceof LockedPdfError || failureReason(err) === 'memory') throw err;
     throw failure('DamagedPdfError', err instanceof Error ? err.message : String(err));
   }
 }

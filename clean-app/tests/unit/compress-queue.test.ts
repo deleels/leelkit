@@ -120,6 +120,8 @@ it('says why a file could not be done', async () => {
   };
   expect(await reason(pdf('a.pdf', 'a photo'), failure('DamagedPdfError', 'x'))).toBe('not-pdf');
   expect(await reason(pdf('a.pdf'), new RangeError('Array buffer allocation failed'))).toBe('memory');
+  for (const endless of [new RangeError('Maximum call stack size exceeded'), new Error('too much recursion')]) expect(await reason(pdf('a.pdf'), endless)).toBe('damaged');
+  expect(await reason(pdf('a.pdf'), new RangeError('Invalid typed array length: 29999999400000000'))).toBe('unknown');
   expect(await reason(pdf('a.pdf'), new Error('odd'))).toBe('unknown');
   const gone = pdf('gone.pdf');
   Object.assign(gone, { arrayBuffer: async () => { throw failure('NotReadableError', 'x'); } });

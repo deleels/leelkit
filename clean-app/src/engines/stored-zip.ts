@@ -1,4 +1,4 @@
-import { Zip, ZipPassThrough } from 'fflate';
+import { Zip, ZipPassThrough, zipSync } from 'fflate';
 
 const LARGEST_ZIP = 0xffffffff;
 const LONGEST_NAME = { characters: 200, bytes: 255 };
@@ -19,21 +19,42 @@ function shortened(stem: string, end: string): string {
   return cut();
 }
 
-export function distinctNames(names: readonly string[]): string[] {
+const REFUSED_BY_WINDOWS = /[<>:"/\\|?*\p{Cc}\p{Cs}]/gu;
+const KEPT_FOR_DEVICES = /^(con|prn|aux|nul|conin\$|conout\$|(com|lpt)[0-9\u00b9\u00b2\u00b3])\s*(\.|$)/i;
+
+function forWindows(name: string): string {
+  const safe = name.replace(REFUSED_BY_WINDOWS, '_').replace(/[.\s]+$/, '').replace(/^[.\s]+(?=\.[^.]*$)/, 'file').trimStart() || 'file';
+  return KEPT_FOR_DEVICES.test(safe) ? `_${safe}` : safe;
+}
+
+function sameOnWindows(name: string): string {
+  const capitals = Array.from(name.normalize('NFC'), (letter) => {
+    const capital = letter.toUpperCase();
+    return capital.length === letter.length ? capital : letter;
+  });
+  return capitals.join('').toLowerCase();
+}
+
+export function zipNames(names: readonly string[]): string[] {
   const seen = new Set<string>();
-  const key = (name: string) => name.normalize('NFC').toLowerCase();
-  return names.map((name) => {
+  return names.map((given) => {
+    const name = forWindows(given);
     const dot = name.lastIndexOf('.');
     const [stem, ext] = dot > 0 && name.length - dot <= LONGEST_ENDING ? [name.slice(0, dot), name.slice(dot)] : [name, ''];
     let free = shortened(stem, ext);
-    for (let n = 2; seen.has(key(free)); n++) free = shortened(stem, `-${n}${ext}`);
-    seen.add(key(free));
+    for (let n = 2; seen.has(sameOnWindows(free)); n++) free = shortened(stem, `-${n}${ext}`);
+    seen.add(sameOnWindows(free));
     return free;
   });
 }
 
+export function createZip(entries: ReadonlyArray<{ name: string; bytes: Uint8Array }>): Uint8Array {
+  const names = zipNames(entries.map(({ name }) => name));
+  return zipSync(Object.fromEntries(entries.map(({ bytes }, index) => [names[index], bytes])));
+}
+
 export async function createStoredZip(entries: ReadonlyArray<{ name: string; data: Blob }>): Promise<Blob> {
-  const names = distinctNames(entries.map(({ name }) => name));
+  const names = zipNames(entries.map(({ name }) => name));
   const total = entries.reduce((sum, { data }, index) => sum + data.size + AROUND_FILE + 2 * size(names[index]), END);
   if (total > LARGEST_ZIP) throw new RangeError('A ZIP file can hold at most 4 GB.');
   const parts: BlobPart[] = [];

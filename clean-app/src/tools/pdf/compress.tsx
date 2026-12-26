@@ -84,6 +84,22 @@ function resultNotes(result: FinishedFile, before: number, settings?: CompressSe
   return notes;
 }
 
+function useSaveResult() {
+  const [lost, setLost] = useState<Blob | null>(null);
+  const save = async ({ blob, name }: FinishedFile) => {
+    try {
+      await blob.slice(0, 1).arrayBuffer();
+      setLost(null);
+      saveFile(blob, name, 'application/pdf');
+    } catch {
+      setLost(blob);
+    }
+  };
+  return { save, isLost: (result?: FinishedFile | null) => Boolean(lost) && lost === result?.blob };
+}
+
+const LostFile = () => <p role="alert" className="mt-2 text-sm text-[var(--danger-text)]">{REASONS.unreadable}</p>;
+
 function Cover({ item }: { item: QueuedFile }) {
   const Icon = item.reason === 'locked' || item.reason === 'restricted' ? Lock : item.reason ? FileWarning : FileText;
   return (
@@ -98,6 +114,7 @@ function Cover({ item }: { item: QueuedFile }) {
 function FileRow({ item, alone, running, onRemove }: { item: QueuedFile; alone: boolean; running: boolean; onRemove: () => void }) {
   const { file, state, result, reason, settings } = item;
   const step = stepView(item.step);
+  const { save, isLost } = useSaveResult();
   const notes = result ? resultNotes(result, file.size, settings) : [];
   return (
     <li className="jk-file-row" data-state={state} data-testid="pdf-row">
@@ -120,11 +137,12 @@ function FileRow({ item, alone, running, onRemove }: { item: QueuedFile; alone: 
           </p>
         )}
         {notes.length > 0 && <p className="text-[0.8125rem] text-[var(--ink-muted)]">{notes.join(' ')}</p>}
+        {!alone && isLost(result) && <LostFile />}
         {reason && <p className="text-[0.8125rem] text-[var(--danger-text)]"><strong>Not done.</strong> {REASONS[reason]}</p>}
       </div>
       <div className="flex flex-col sm:flex-row items-start gap-1.5">
         {result && !alone && (
-          <button type="button" aria-label={`Download ${result.name}`} title="Download PDF" onClick={() => saveFile(result.blob, result.name, 'application/pdf')} className="jk-row-button">
+          <button type="button" aria-label={`Download ${result.name}`} title="Download PDF" onClick={() => void save(result)} className="jk-row-button">
             <Download className="w-4 h-4" aria-hidden="true" />
           </button>
         )}
@@ -246,6 +264,7 @@ function startLabel(count: number, listed: number, again: boolean): string {
 
 function Results({ files, running }: { files: readonly QueuedFile[]; running: boolean }) {
   const [zip, setZip] = useState<'idle' | 'busy' | 'failed'>('idle');
+  const { save, isLost } = useSaveResult();
   const done = files.filter((item) => item.result);
   if (done.length === 0) return null;
   const before = done.reduce((sum, { file }) => sum + file.size, 0);
@@ -265,7 +284,7 @@ function Results({ files, running }: { files: readonly QueuedFile[]; running: bo
       <SizeChart before={before} after={after} />
       <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
         {alone ? (
-          <button type="button" data-download onClick={() => saveFile(alone.blob, alone.name, 'application/pdf')} className="jk-btn-ink">
+          <button type="button" data-download onClick={() => void save(alone)} className="jk-btn-ink">
             <Download className="w-4 h-4" aria-hidden="true" />Download PDF
           </button>
         ) : (
@@ -277,6 +296,7 @@ function Results({ files, running }: { files: readonly QueuedFile[]; running: bo
           <p className="text-sm" data-testid="compress-total">{summary(files)}</p>
         )}
       </div>
+      {isLost(alone) && <LostFile />}
       {zip === 'failed' && <p role="alert" className="mt-2 text-sm text-[var(--danger-text)]">The ZIP could not be made. The files are too large for one ZIP, or an original file was moved. Download them one by one.</p>}
     </section>
   );

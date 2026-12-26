@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { Archive, Camera, Check, Copy, Download, Image as ImageIcon, RefreshCw } from 'lucide-react';
 import {
-  createZipFromEntries,
   extractPdfEmbeddedImages,
   renderPdfPagesToImages,
   type RenderImageFormat,
@@ -12,6 +11,7 @@ import { deriveOutputName } from './pages-shared';
 import { FromPdfToolbar, releaseUrls, usePdfBytesSource, useReleasedUrls, type LoadedPdfDoc } from './convert-shared';
 import { useJob } from '../../state/job';
 import { useOnChange } from '../../state/picked-file';
+import { createZip } from '../../engines/stored-zip';
 import { saveFile } from '../../state/save-file';
 import { formatBytes } from '../../utils/format-bytes';
 
@@ -70,7 +70,7 @@ export function PdfRenderImagesTool({
 
   const handleDownloadZip = () => {
     if (!doc || pages.length === 0) return;
-    const zipBytes = createZipFromEntries(pages.map((p) => ({ name: p.fileName, bytes: p.bytes })));
+    const zipBytes = createZip(pages.map((p) => ({ name: p.fileName, bytes: p.bytes })));
     saveFile(
       zipBytes,
       deriveOutputName(doc.fileName, `${mode}-${format}`, 'zip'),
@@ -327,7 +327,7 @@ export function PdfExtractImagesTool({
             <button
               type="button"
               onClick={() => {
-                const zipBytes = createZipFromEntries(images.map((img) => ({ name: img.fileName, bytes: img.bytes })));
+                const zipBytes = createZip(images.map((img) => ({ name: img.fileName, bytes: img.bytes })));
                 saveFile(zipBytes, deriveOutputName(doc.fileName, 'extracted-images', 'zip'), 'application/zip');
               }}
               className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-[0.8125rem] font-semibold bg-[var(--accent)] text-white jk-tactile-sm cursor-pointer"

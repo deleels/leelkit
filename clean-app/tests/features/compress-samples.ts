@@ -59,16 +59,22 @@ export async function damagedPdf(): Promise<Uint8Array> {
   return (await photoPdf('Damaged file', 4, 1)).slice(0, 400);
 }
 
-export function smallPdf(): Uint8Array {
-  const objects = ['<</Type/Catalog/Pages 2 0 R>>', '<</Type/Pages/Kids[3 0 R]/Count 1>>', '<</Type/Page/Parent 2 0 R/MediaBox[0 0 9 9]>>'];
+const ONE_PAGE = ['<</Type/Pages/Kids[3 0 R]/Count 1>>', '<</Type/Page/Parent 2 0 R/MediaBox[0 0 9 9]>>'];
+
+export function writtenPdf(...rest: string[]): Uint8Array {
+  const objects = ['<</Type/Catalog/Pages 2 0 R>>', ...rest];
   let text = '%PDF-1.4\n';
   const starts = objects.map((object, index) => {
     const start = text.length;
     text += `${index + 1} 0 obj${object}endobj\n`;
     return `${String(start).padStart(10, '0')} 00000 n \n`;
   });
-  return Buffer.from(`${text}xref\n0 4\n0000000000 65535 f \n${starts.join('')}trailer<</Size 4/Root 1 0 R>>\nstartxref\n${text.length}\n%%EOF`);
+  return Buffer.from(`${text}xref\n0 ${objects.length + 1}\n0000000000 65535 f \n${starts.join('')}trailer<</Size ${objects.length + 1}/Root 1 0 R>>\nstartxref\n${text.length}\n%%EOF`);
 }
+
+export const smallPdf = (): Uint8Array => writtenPdf(...ONE_PAGE);
+
+export const endlessPdf = (): Uint8Array => writtenPdf('<</Type/Pages/Kids[2 0 R]/Count 1>>');
 
 export async function turnedPdf(): Promise<Uint8Array> {
   const doc = await PDFDocument.create();

@@ -1,7 +1,8 @@
 import fs from 'node:fs';
-import { croppedPdf, damagedPdf, hugePagePdf, lockedAgainstChangesPdf, lockedPdf, photoPdf, smallPdf, turnedPdf, upload, type Upload } from '../features/compress-samples';
+import { croppedPdf, damagedPdf, endlessPdf, hugePagePdf, lockedAgainstChangesPdf, lockedPdf, photoPdf, smallPdf, turnedPdf, upload, type Upload } from '../features/compress-samples';
 import { readPdf, readZip, saveWith } from '../features/files';
 import { drawImage, drawPdf, shareOf } from '../features/pixels';
+import { formatBytes } from '../../src/utils/format-bytes';
 import { expect, test } from './guard';
 
 type Page = Parameters<typeof saveWith>[0];
@@ -210,6 +211,83 @@ test('the settings cannot change while files are worked on', async ({ page }) =>
   await button(page, 'Compress PDF').click();
   await expect(row(page, 'long.pdf').getByRole('progressbar')).toBeVisible();
   for (const control of await page.getByRole('main').locator('fieldset input').all()) await expect(control).toBeDisabled();
+});
+
+test('every size on the page is that of the saved file, and every button saves its own file', async ({ page }) => {
+  const originals = [upload('one.pdf', await photoPdf('One', 1, 1)), upload('two.pdf', await photoPdf('Two', 2, 3)), upload('three.pdf', await photoPdf('Three', 3, 2))];
+  const sum = (sizes: number[]) => sizes.reduce((total, size) => total + size, 0);
+  const chart = page.getByTestId('size-chart').getByRole('definition');
+  await choose(page, originals);
+  await button(page, 'Compress 3 PDFs').click();
+  await finish(page, '3 of 3 PDFs done');
+  const saved = [];
+  for (const { name, buffer } of originals) {
+    const file = await saveWith(page, `Download ${name.replace('.pdf', '-compressed.pdf')}`);
+    saved.push(file);
+    await expect(row(page, name)).toContainText(`${formatBytes(buffer.length)} before, ${formatBytes(file.bytes.length)} now`);
+    expect((await readPdf(file)).pages[0].text).toContain(name.replace('.pdf', ' page 1').toLowerCase().replace(/^./, (letter) => letter.toUpperCase()));
+  }
+  const before = sum(originals.map(({ buffer }) => buffer.length));
+  const after = sum(saved.map(({ bytes }) => bytes.length));
+  await expect(chart).toHaveText([formatBytes(before), formatBytes(after)]);
+  await expect(page.getByTestId('compress-total')).toHaveText(`3 of 3 PDFs done, ${formatBytes(before - after)} saved.`);
+  const packed = readZip(await saveWith(page, 'Download all (ZIP)'));
+  expect(packed.map(({ name }) => name)).toEqual(saved.map(({ name }) => name));
+  for (const [index, { bytes }] of packed.entries()) expect(Buffer.from(bytes).equals(Buffer.from(saved[index].bytes))).toBe(true);
+  for (const name of ['two.pdf', 'three.pdf']) await button(page, `Remove ${name}`).click();
+  const alone = await saveWith(page, 'Download PDF');
+  expect(Buffer.from(alone.bytes).equals(Buffer.from(saved[0].bytes))).toBe(true);
+  await expect(chart).toHaveText([formatBytes(originals[0].buffer.length), formatBytes(alone.bytes.length)]);
+});
+
+test('a kept original that is gone or changed on the disk is refused with a message', async ({ page }, info) => {
+  const [gone, changed] = ['gone.pdf', 'changed.pdf'].map((name) => info.outputPath(name));
+  for (const file of [gone, changed]) fs.writeFileSync(file, smallPdf());
+  await page.locator('section input[type=file]').first().setInputFiles([gone, changed]);
+  await button(page, 'Compress 2 PDFs').click();
+  await finish(page, '2 of 2 PDFs done');
+  await saveWith(page, 'Download gone.pdf');
+  const saved: string[] = [];
+  page.on('download', (download) => saved.push(download.suggestedFilename()));
+  fs.rmSync(gone);
+  fs.writeFileSync(changed, 'something else');
+  const message = 'The browser can no longer read this file. It was moved, changed or deleted. Add it again.';
+  for (const name of ['gone.pdf', 'changed.pdf']) {
+    await button(page, `Download ${name}`).click();
+    await expect(row(page, name).getByRole('alert')).toHaveText(message);
+  }
+  await button(page, 'Remove changed.pdf').click();
+  await button(page, 'Download PDF').click();
+  await expect(page.getByTestId('compress-result').getByRole('alert')).toHaveText(message);
+  expect(saved).toEqual([]);
+});
+
+test('a page list that leads to itself is called damaged', async ({ page }) => {
+  await choose(page, [upload('loop.pdf', endlessPdf()), upload('good.pdf', smallPdf())]);
+  await button(page, /^Compress [12] PDFs?$/).click();
+  await finish(page, '1 of 2 PDFs done');
+  await expect(row(page, 'loop.pdf')).toContainText('Not done. This PDF is damaged and cannot be opened.');
+});
+
+test('a press while the next file is still opening counts for that file', async ({ page }) => {
+  await choose(page, [upload('first.pdf', await photoPdf('First', 1, 1))]);
+  await button(page, 'Compress PDF').click();
+  await expect(button(page, 'Download PDF')).toBeVisible();
+  await page.evaluate(() => {
+    const opened = new Promise((resolve) => { window.addEventListener('let-files-open', resolve, { once: true }); });
+    const { arrayBuffer } = Blob.prototype;
+    Blob.prototype.arrayBuffer = async function () {
+      await opened;
+      return arrayBuffer.call(this);
+    };
+  });
+  await choose(page, [upload('next.pdf', await photoPdf('Next', 2, 1))]);
+  await button(page, 'Compress 1 PDF').click();
+  await expect(button(page, 'Cancel')).toBeVisible();
+  await expect(row(page, 'next.pdf')).not.toHaveAttribute('data-state', 'done');
+  await page.evaluate(() => window.dispatchEvent(new Event('let-files-open')));
+  await finish(page, '2 of 2 PDFs done');
+  expect((await readPdf(await saveWith(page, 'Download next-compressed.pdf'))).pages[0].text).toContain('Next page 1');
 });
 
 test('works by keyboard alone and fits a small phone', async ({ page }) => {

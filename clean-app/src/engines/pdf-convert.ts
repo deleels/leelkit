@@ -1,5 +1,5 @@
 import DOMPurify from 'dompurify';
-import { zipSync, zlibSync } from 'fflate';
+import { zlibSync } from 'fflate';
 import { PDFDocument, StandardFonts, concatTransformationMatrix, popGraphicsState, pushGraphicsState, rgb } from 'pdf-lib';
 import * as pdfjsLib from 'pdfjs-dist';
 import { resolveAssetUrl } from '../utils/assets';
@@ -22,22 +22,6 @@ export function buildPdfJsLoadParams(data: Uint8Array, password?: string) {
     standardFontDataUrl: resolveAssetUrl('/pdfjs/standard_fonts/'),
     wasmUrl: resolveAssetUrl('/pdfjs/wasm/')
   } as Parameters<typeof pdfjsLib.getDocument>[0] & { wasmUrl: string };
-}
-
-export function createZipFromEntries(entries: Array<{ name: string; bytes: Uint8Array }>): Uint8Array {
-  const map: Record<string, Uint8Array> = {};
-  const seen = new Map<string, number>();
-  for (const item of entries) {
-    const cleanName = item.name.replace(/^\/+/, '') || 'file.bin';
-    const count = seen.get(cleanName) ?? 0;
-    seen.set(cleanName, count + 1);
-    const finalName =
-      count === 0
-        ? cleanName
-        : cleanName.replace(/(\.[^.]+)?$/, (ext) => `-${count + 1}${ext}`);
-    map[finalName] = item.bytes;
-  }
-  return zipSync(map, { level: 6 });
 }
 
 export function parsePageRangeSpec(spec: string, totalPages: number): number[] {

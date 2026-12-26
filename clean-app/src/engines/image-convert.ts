@@ -1,11 +1,9 @@
-import { zipSync, type Zippable } from 'fflate';
 // @ts-expect-error gifenc ships ESM JS without .d.ts declarations
 import { GIFEncoder, quantize, applyPalette } from 'gifenc';
 // @ts-expect-error omggif ships CommonJS JS without .d.ts declarations
 import * as omggifModule from 'omggif';
 // @ts-expect-error upng-js ships CommonJS JS without .d.ts declarations
 import UPNGDefault from 'upng-js';
-import { distinctNames } from './stored-zip';
 
 interface UpngDecoded {
   width: number;
@@ -675,16 +673,6 @@ export function encodeAnimatedGif(
   }
   gif.finish();
   return gif.bytes();
-}
-
-export function createImagesZip(
-  entries: ReadonlyArray<{ path: string; data: Uint8Array }>,
-  level: 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 = 6
-): Uint8Array {
-  const tree: Zippable = {};
-  const names = distinctNames(entries.map(({ path }) => path.replace(/^\/+/, '') || 'image.png'));
-  for (const [index, { data }] of entries.entries()) tree[names[index]] = [data, { level }];
-  return zipSync(tree);
 }
 
 export function computeResizeDimensions(

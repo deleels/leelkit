@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { Download, Play, RefreshCw } from 'lucide-react';
 import {
   computeResizeDimensions,
-  createImagesZip,
   encodeCanvasToFormat,
   renderTransformedCanvas,
   replaceFileExtension
@@ -13,6 +12,7 @@ import { useToolShell } from '../../components/shell/ToolShell';
 import { formatSavingsLabel, ImageDropBar, useMultiImageState } from './convert-edit-shared';
 import { IMAGE_LEVEL_LABELS } from './compress';
 import { useAutoJob } from '../../state/job';
+import { createZip } from '../../engines/stored-zip';
 import { saveFile } from '../../state/save-file';
 
 export type BatchPipelineMode = 'convert' | 'compress' | 'resize' | 'crop' | 'rotate';
@@ -239,7 +239,7 @@ export function BatchImagePipelineTool({
             disabled={!job.result}
             onClick={() =>
               saveFile(
-                createImagesZip(results.map((r) => ({ path: r.outputName, data: r.bytes }))),
+                createZip(results.map((r) => ({ name: r.outputName, bytes: r.bytes }))),
                 `batch-${mode}.zip`,
                 'application/zip'
               )

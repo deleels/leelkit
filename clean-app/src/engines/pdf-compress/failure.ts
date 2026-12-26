@@ -8,7 +8,6 @@ const REASONS: Record<string, FailureReason> = {
   PasswordException: 'locked',
   DamagedPdfError: 'damaged',
   InvalidPDFException: 'damaged',
-  RangeError: 'memory',
   UnreadPictureError: 'picture',
   NotReadableError: 'unreadable',
   NotFoundError: 'unreadable'
@@ -16,5 +15,7 @@ const REASONS: Record<string, FailureReason> = {
 
 export function failureReason(error: unknown): FailureReason {
   if (!(error instanceof Error)) return 'unknown';
-  return REASONS[error.name] ?? (/out of memory|allocation failed/i.test(error.message) ? 'memory' : 'unknown');
+  if (REASONS[error.name]) return REASONS[error.name];
+  if (/call stack|too much recursion/i.test(error.message)) return 'damaged';
+  return /memory|allocat|invalid string length/i.test(error.message) ? 'memory' : 'unknown';
 }

@@ -1,5 +1,4 @@
 import { PDFDocument, PDFName, PDFRef, PageSizes, StandardFonts, degrees, rgb, type PDFDict, type PDFFont, type PDFPage } from 'pdf-lib';
-import { zipSync } from 'fflate';
 import * as pdfjsLib from 'pdfjs-dist';
 import { resolveAssetUrl } from '../utils/assets';
 import { openPdf, refusePassword } from './open-pdf';
@@ -420,14 +419,6 @@ export async function splitPdf(
     });
   }
   return outputs;
-}
-
-export function zipSplitOutputs(outputs: PdfSplitOutput[]): Uint8Array {
-  const entries: Record<string, Uint8Array> = {};
-  for (const out of outputs) {
-    entries[out.name] = out.bytes;
-  }
-  return zipSync(entries);
 }
 
 export interface OrganizePageItem {
