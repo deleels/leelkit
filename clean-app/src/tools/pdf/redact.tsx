@@ -14,6 +14,7 @@ import {
   PdfUploadBar,
   RefusedPdfAlert,
   type ExportedPdf,
+  usePageOnScreen,
   usePdfInput
 } from './edit-shared';
 import { useJob } from '../../state/job';
@@ -46,10 +47,7 @@ export function PdfRedactTool({
   const verificationMsg = exported?.summary ?? job.error ?? searchMessage;
   const openBytes = useRef(pdf.bytes);
   openBytes.current = pdf.bytes;
-  const [pageDims, setPageDims] = useState<{ width: number; height: number }>({
-    width: 612,
-    height: 792
-  });
+  const screen = usePageOnScreen(pdf.bytes, pdf.pageIndex + 1);
 
   const [draftBox, setDraftBox] = useState<{
     x: number;
@@ -57,7 +55,7 @@ export function PdfRedactTool({
     width: number;
     height: number;
   } | null>(null);
-  const dragStartRef = useRef<{ x: number; y: number } | null>(null);
+  const dragStartRef = useRef<{ x: number; y: number; bytes: Uint8Array; pageIndex: number } | null>(null);
 
   useEffect(() => {
     setRects([]);
@@ -84,10 +82,11 @@ export function PdfRedactTool({
   };
 
   const onPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (!pdf.bytes) return;
+    const seen = screen.hold();
+    if (!seen?.bytes) return;
     e.currentTarget.setPointerCapture(e.pointerId);
     const pt = getNormPoint(e);
-    dragStartRef.current = pt;
+    dragStartRef.current = { ...pt, bytes: seen.bytes, pageIndex: seen.pageNumber - 1 };
     setDraftBox({ x: pt.x, y: pt.y, width: 0, height: 0 });
   };
 
@@ -101,18 +100,22 @@ export function PdfRedactTool({
     setDraftBox({ x, y, width, height });
   };
 
+  const stopDragging = () => {
+    dragStartRef.current = null;
+    setDraftBox(null);
+    screen.release();
+  };
+
   const onPointerUp = () => {
-    if (!dragStartRef.current || !draftBox) {
-      dragStartRef.current = null;
-      setDraftBox(null);
-      return;
-    }
+    const start = dragStartRef.current;
+    stopDragging();
+    if (!start || !draftBox || start.bytes !== pdf.bytes) return;
     if (draftBox.width >= 0.015 && draftBox.height >= 0.012) {
       setRects((prev) => [
         ...prev,
         {
           id: `manual-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-          pageIndex: pdf.pageIndex,
+          pageIndex: start.pageIndex,
           x: draftBox.x,
           y: draftBox.y,
           width: draftBox.width,
@@ -122,8 +125,6 @@ export function PdfRedactTool({
       ]);
       setSearchMessage(null);
     }
-    dragStartRef.current = null;
-    setDraftBox(null);
   };
 
   const handleFindAndMark = async () => {
@@ -137,7 +138,6 @@ export function PdfRedactTool({
       if (openBytes.current !== searched) return;
       if (matches.length > 0) {
         setRects((prev) => [...prev, ...matches]);
-        setPageDims((d) => ({ ...d }));
         setPageIndexSafe(matches[0].pageIndex);
       }
       message = matches.length > 0
@@ -163,7 +163,7 @@ export function PdfRedactTool({
       ...prev,
       {
         id: `sample-${Date.now()}`,
-        pageIndex: pdf.pageIndex,
+        pageIndex: screen.page.pageNumber - 1,
         x: 0.08,
         y: 0.25,
         width: 0.52,
@@ -205,7 +205,7 @@ export function PdfRedactTool({
     }, ({ bytes, name }) => saveFile(bytes, name));
   };
 
-  const activePageRects = rects.filter((r) => r.pageIndex === pdf.pageIndex);
+  const activePageRects = rects.filter((r) => r.pageIndex === screen.page.pageNumber - 1);
 
   return (
     <div className="space-y-4">
@@ -233,17 +233,17 @@ export function PdfRedactTool({
           <div className="p-4 bg-[var(--bg-subtle)] jk-surface overflow-auto flex justify-center">
             <div
               className="relative inline-block border border-[var(--line-strong)] [box-shadow:var(--shadow-md)] cursor-crosshair touch-none"
-              style={{ width: pageDims.width, maxWidth: '100%' }}
+              style={{ width: screen.size.width, maxWidth: '100%' }}
               data-testid="pdf-redact-stage"
               onPointerDown={onPointerDown}
               onPointerMove={onPointerMove}
               onPointerUp={onPointerUp}
+              onPointerCancel={stopDragging}
             >
               <PdfPageCanvas
                 pdfBytes={pdf.bytes}
-                pageNumber={pdf.pageIndex + 1}
+                {...screen.canvas}
                 scale={1.15}
-                onDimensions={setPageDims}
                 testId="pdf-redact-canvas"
               />
 
@@ -369,6 +369,7 @@ export function PdfRedactTool({
             <div className="flex flex-wrap gap-2">
               <button
                 type="button"
+                disabled={!screen.isCurrent}
                 onClick={handleAddSampleBox}
                 className="px-2.5 py-1.5 text-[0.8125rem] font-medium bg-white jk-tactile-sm cursor-pointer"
                 style={{ borderRadius: 'var(--radius-sm)' }}

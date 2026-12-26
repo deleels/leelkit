@@ -27,7 +27,9 @@ import {
   PdfPageCanvas,
   PdfUploadBar,
   RefusedPdfAlert,
+  type DrawnPage,
   type ExportedPdf,
+  usePageOnScreen,
   usePdfInput
 } from './edit-shared';
 import { SignaturePadPanel, type SignatureAsset } from './signature-pad';
@@ -83,10 +85,14 @@ export function PdfOverlayStudioTool({
   const { busy, result: exported, error: exportProblem, run } = useJob<ExportedPdf>(pdf.bytes, [items, pagePlan]);
   useOfferResult(exported?.bytes, exported?.name ?? '', 'application/pdf');
   const exportMessage = exported?.summary ?? exportProblem;
-  const [pageDims, setPageDims] = useState<{ width: number; height: number }>({
-    width: 612,
-    height: 792
-  });
+  const activePageEntry = pagePlan[pdf.pageIndex] ?? { sourcePageIndex: pdf.pageIndex, rotationDelta: 0 };
+  const screen = usePageOnScreen(pdf.bytes, activePageEntry.sourcePageIndex + 1, activePageEntry.rotationDelta);
+  const planOf = ({ pageNumber }: DrawnPage) => pagePlan.findIndex(({ sourcePageIndex }) => sourcePageIndex === pageNumber - 1);
+  const pageToDrawOn = (seen: DrawnPage | null) => {
+    if (!seen?.bytes) return null;
+    const index = planOf(seen);
+    return pagePlan[index]?.rotationDelta === seen.rotation ? index : null;
+  };
 
   const [draftShape, setDraftShape] = useState<{
     x1: number;
@@ -95,7 +101,7 @@ export function PdfOverlayStudioTool({
     y2: number;
   } | null>(null);
   const activeInkRef = useRef<Extract<PdfAnnotationItem, { type: 'ink' }> | null>(null);
-  const dragStartRef = useRef<{ x: number; y: number } | null>(null);
+  const dragStartRef = useRef<{ x: number; y: number; bytes: Uint8Array | null; pageIndex: number } | null>(null);
 
   useEffect(() => {
     if (!pdf.bytes || pdf.numPages <= 0) {
@@ -156,13 +162,13 @@ export function PdfOverlayStudioTool({
     setPagePlan(next.pagePlan);
   };
 
-  const placeTextAt = (x: number, y: number) => {
+  const placeTextAt = (pageIndex: number, x: number, y: number) => {
     const clean = draftText.trim();
     if (!clean) return;
     const item: PdfAnnotationItem = {
       id: `txt-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
       type: 'text',
-      pageIndex: pdf.pageIndex,
+      pageIndex,
       x: clamp(x, 0.02, 0.9),
       y: clamp(y, 0.04, 0.95),
       text: clean,
@@ -173,14 +179,14 @@ export function PdfOverlayStudioTool({
     commitState([...items, item]);
   };
 
-  const placeSignatureAt = (x: number, y: number) => {
+  const placeSignatureAt = (pageIndex: number, x: number, y: number) => {
     if (!activeSig) return;
     const w = clamp(sigWidthFrac, 0.12, 0.65);
     const h = w * 0.32;
     const item: PdfAnnotationItem = {
       id: `sig-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
       type: 'signature',
-      pageIndex: pdf.pageIndex,
+      pageIndex,
       x: clamp(x - w / 2, 0.02, 0.98 - w),
       y: clamp(y - h / 2, 0.02, 0.98 - h),
       width: w,
@@ -201,26 +207,28 @@ export function PdfOverlayStudioTool({
   };
 
   const onStagePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (!pdf.bytes) return;
+    const pageIndex = pageToDrawOn(screen.look());
+    if (pageIndex === null) return;
     const pt = getNormPt(e);
 
     if (mode === 'text') {
-      placeTextAt(pt.x, pt.y);
+      placeTextAt(pageIndex, pt.x, pt.y);
       return;
     }
     if (mode === 'signature') {
-      placeSignatureAt(pt.x, pt.y);
+      placeSignatureAt(pageIndex, pt.x, pt.y);
       return;
     }
 
     e.currentTarget.setPointerCapture(e.pointerId);
+    screen.hold();
     if (mode === 'ink') {
       setHistory((prev) => [...prev.slice(-29), { items, pagePlan }]);
       setRedoStack([]);
       const stroke: Extract<PdfAnnotationItem, { type: 'ink' }> = {
         id: `ink-${Date.now()}`,
         type: 'ink',
-        pageIndex: pdf.pageIndex,
+        pageIndex,
         points: [pt],
         color,
         strokeWidth
@@ -228,7 +236,7 @@ export function PdfOverlayStudioTool({
       activeInkRef.current = stroke;
       setItems((prev) => [...prev, stroke]);
     } else {
-      dragStartRef.current = pt;
+      dragStartRef.current = { ...pt, bytes: pdf.bytes, pageIndex };
       setDraftShape({ x1: pt.x, y1: pt.y, x2: pt.x, y2: pt.y });
     }
   };
@@ -250,12 +258,18 @@ export function PdfOverlayStudioTool({
     }
   };
 
+  const stopDrawing = () => {
+    activeInkRef.current = null;
+    dragStartRef.current = null;
+    setDraftShape(null);
+    screen.release();
+  };
+
   const onStagePointerUp = () => {
-    if (mode === 'ink') {
-      activeInkRef.current = null;
-      return;
-    }
-    if (!dragStartRef.current || !draftShape) return;
+    const start = dragStartRef.current;
+    stopDrawing();
+    if (!start || !draftShape || start.bytes !== pdf.bytes) return;
+    const { pageIndex } = start;
     const x = Math.min(draftShape.x1, draftShape.x2);
     const y = Math.min(draftShape.y1, draftShape.y2);
     const w = Math.abs(draftShape.x2 - draftShape.x1);
@@ -268,7 +282,7 @@ export function PdfOverlayStudioTool({
         {
           id: `arr-${Date.now()}`,
           type: 'arrow',
-          pageIndex: pdf.pageIndex,
+          pageIndex,
           x1: draftShape.x1,
           y1: draftShape.y1,
           x2: draftShape.x2,
@@ -282,22 +296,20 @@ export function PdfOverlayStudioTool({
       if (mode === 'highlight') {
         commitState([
           ...items,
-          { id, type: 'highlight', pageIndex: pdf.pageIndex, x, y, width: w, height: h, color, opacity: 0.35 }
+          { id, type: 'highlight', pageIndex, x, y, width: w, height: h, color, opacity: 0.35 }
         ]);
       } else if (mode === 'rect') {
         commitState([
           ...items,
-          { id, type: 'rect', pageIndex: pdf.pageIndex, x, y, width: w, height: h, color, strokeWidth }
+          { id, type: 'rect', pageIndex, x, y, width: w, height: h, color, strokeWidth }
         ]);
       } else {
         commitState([
           ...items,
-          { id, type: 'circle', pageIndex: pdf.pageIndex, x, y, width: w, height: h, color, strokeWidth }
+          { id, type: 'circle', pageIndex, x, y, width: w, height: h, color, strokeWidth }
         ]);
       }
     }
-    dragStartRef.current = null;
-    setDraftShape(null);
   };
 
   const rotateCurrentPage = () => {
@@ -347,8 +359,8 @@ export function PdfOverlayStudioTool({
     }, ({ bytes, name }) => saveFile(bytes, name));
   };
 
-  const activePageEntry = pagePlan[pdf.pageIndex] ?? { sourcePageIndex: pdf.pageIndex, rotationDelta: 0 };
-  const pageItems = items.filter((it) => it.pageIndex === pdf.pageIndex);
+  const pageOnScreen = planOf(screen.page);
+  const pageItems = items.filter((it) => it.pageIndex === pageOnScreen);
 
   const toolButtons: Array<{ id: EditorToolMode; label: string; icon: typeof Type }> = [
     { id: 'text', label: 'Text', icon: Type },
@@ -479,17 +491,16 @@ export function PdfOverlayStudioTool({
               <div
                 data-testid="pdf-editor-stage"
                 className="relative inline-block border border-[var(--line-strong)] [box-shadow:var(--shadow-md)] cursor-crosshair touch-none"
-                style={{ width: pageDims.width, maxWidth: '100%', containerType: 'inline-size' }}
+                style={{ width: screen.size.width, maxWidth: '100%', containerType: 'inline-size' }}
                 onPointerDown={onStagePointerDown}
                 onPointerMove={onStagePointerMove}
                 onPointerUp={onStagePointerUp}
+                onPointerCancel={stopDrawing}
               >
                 <PdfPageCanvas
                   pdfBytes={pdf.bytes}
-                  pageNumber={activePageEntry.sourcePageIndex + 1}
                   scale={PAGE_SCALE}
-                  rotationDelta={activePageEntry.rotationDelta}
-                  onDimensions={setPageDims}
+                  {...screen.canvas}
                   testId="pdf-editor-canvas"
                 />
 
@@ -621,7 +632,7 @@ export function PdfOverlayStudioTool({
                           left: `${it.x * 100}%`,
                           top: `${it.y * 100}%`,
                           color: it.color,
-                          fontSize: `${((it.fontSize * PAGE_SCALE) / pageDims.width) * 100}cqw`,
+                          fontSize: `${((it.fontSize * PAGE_SCALE) / screen.size.width) * 100}cqw`,
                           fontFamily:
                             it.fontFamily === 'serif'
                               ? 'Georgia, serif'
@@ -738,7 +749,7 @@ export function PdfOverlayStudioTool({
                 </div>
                 <button
                   type="button"
-                  onClick={() => placeTextAt(0.12, 0.22)}
+                  onClick={() => placeTextAt(pdf.pageIndex, 0.12, 0.22)}
                   className="w-full py-1.5 text-[0.8125rem] font-semibold bg-white text-[var(--ink)] jk-tactile-sm cursor-pointer"
                   style={{ borderRadius: 'var(--radius-sm)' }}
                 >
@@ -767,7 +778,7 @@ export function PdfOverlayStudioTool({
                 <button
                   type="button"
                   disabled={!activeSig}
-                  onClick={() => placeSignatureAt(0.28, 0.62)}
+                  onClick={() => placeSignatureAt(pdf.pageIndex, 0.28, 0.62)}
                   className="w-full py-2 text-[0.8125rem] font-semibold bg-white text-[var(--ink)] jk-tactile-sm cursor-pointer disabled:opacity-50"
                   style={{ borderRadius: 'var(--radius-sm)' }}
                 >
