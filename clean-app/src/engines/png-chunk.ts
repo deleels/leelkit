@@ -1,12 +1,13 @@
+const CHECKSUMS = Uint32Array.from({ length: 256 }, (_, start) => {
+  let value = start;
+  for (let bit = 0; bit < 8; bit++) value = value & 1 ? 0xedb88320 ^ (value >>> 1) : value >>> 1;
+  return value;
+});
+
 function crc32(buf: Uint8Array): number {
-  let c = 0xffffffff;
-  for (let i = 0; i < buf.length; i++) {
-    c ^= buf[i];
-    for (let k = 0; k < 8; k++) {
-      c = (c >>> 1) ^ (c & 1 ? 0xedb88320 : 0);
-    }
-  }
-  return (c ^ 0xffffffff) >>> 0;
+  let sum = 0xffffffff;
+  for (let at = 0; at < buf.length; at++) sum = CHECKSUMS[(sum ^ buf[at]) & 255] ^ (sum >>> 8);
+  return ~sum >>> 0;
 }
 
 export function makePngChunk(type: string, data: Uint8Array): Uint8Array {

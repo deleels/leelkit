@@ -6,6 +6,7 @@ import { resolveAssetUrl } from '../utils/assets';
 import { refusePassword } from './open-pdf';
 import { stripJpegMetadata } from './photo-details';
 import { makePngChunk } from './png-chunk';
+import { embedPng } from './png-pages';
 import { jpegOrientation, uprightMatrix, type Orientation } from './photo-orientation';
 
 export function configurePdfJsWorker(): void {
@@ -813,18 +814,18 @@ export async function convertImagesToPdf(
         orientation = jpegOrientation(img.bytes);
       } catch {
         const pngFallback = await transcodeImageToPngBytes(img.bytes, img.mime);
-        embedded = await pdfDoc.embedPng(pngFallback);
+        embedded = await embedPng(pdfDoc, pngFallback);
       }
     } else if (isPngMagic(img.bytes) || /png/i.test(img.mime)) {
       try {
-        embedded = await pdfDoc.embedPng(img.bytes);
+        embedded = await embedPng(pdfDoc, img.bytes);
       } catch {
         const pngFallback = await transcodeImageToPngBytes(img.bytes, img.mime);
-        embedded = await pdfDoc.embedPng(pngFallback);
+        embedded = await embedPng(pdfDoc, pngFallback);
       }
     } else {
       const pngBytes = await transcodeImageToPngBytes(img.bytes, img.mime);
-      embedded = await pdfDoc.embedPng(pngBytes);
+      embedded = await embedPng(pdfDoc, pngBytes);
     }
 
     const [imgW, imgH] = orientation > 4 ? [embedded.height, embedded.width] : [embedded.width, embedded.height];

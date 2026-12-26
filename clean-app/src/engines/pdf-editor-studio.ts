@@ -14,6 +14,7 @@ import { copyPageAlone, keepLayersAndFields, markHiddenLayers, removeStrayObject
 import { drawAsSeen } from './page-view';
 import { LockedPdfError, openPdf, refusePassword } from './open-pdf';
 import { cleanParts } from './pdf-metadata';
+import { embedPng, opaquePageToPng } from './png-pages';
 import { findOnPage } from './text-positions';
 
 export interface PdfJsDocumentConfig {
@@ -457,15 +458,13 @@ export async function exportSecureRedactedPdf(
         await jsPage.render({ canvasContext: ctx, viewport: hiResVp }).promise;
         drawRedactionRectsOnCanvasContext(ctx, canvas.width, canvas.height, pageRects);
 
-        const mime = format === 'jpeg' ? 'image/jpeg' : 'image/png';
-        const blob = await new Promise<Blob>((resolve, reject) => {
-          canvas.toBlob(
-            (b) => (b ? resolve(b) : reject(new Error('Failed to encode redacted page bitmap.'))),
-            mime,
-            format === 'jpeg' ? jpegQuality : undefined
-          );
-        });
-        const imageBytes = new Uint8Array(await blob.arrayBuffer());
+        const jpegOfPage = async () => {
+          const blob = await new Promise<Blob>((resolve, reject) => {
+            canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('Failed to encode redacted page bitmap.'))), 'image/jpeg', jpegQuality);
+          });
+          return new Uint8Array(await blob.arrayBuffer());
+        };
+        const imageBytes = format === 'jpeg' ? await jpegOfPage() : await opaquePageToPng(canvas);
         rasterized = {
           imageBytes,
           format,
@@ -477,7 +476,7 @@ export async function exportSecureRedactedPdf(
       const embeddedImg =
         rasterized.format === 'jpeg'
           ? await outDoc.embedJpg(rasterized.imageBytes)
-          : await outDoc.embedPng(rasterized.imageBytes);
+          : await embedPng(outDoc, rasterized.imageBytes);
 
       const newPage = outDoc.addPage([rasterized.widthPt, rasterized.heightPt]);
       newPage.drawImage(embeddedImg, {

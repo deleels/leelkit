@@ -13,6 +13,7 @@ import * as pdfjsLib from 'pdfjs-dist';
 import type { PDFDocumentProxy, PDFPageProxy } from 'pdfjs-dist';
 import { resolveAssetUrl } from '../utils/assets';
 import { LockedPdfError, openPdf, refusePassword } from './open-pdf';
+import { embedPng, opaquePageToPng } from './png-pages';
 import { runCompression } from './pdf-compress/client';
 export { warmCompression } from './pdf-compress/client';
 import type { CleanupOptions } from './pdf-compress/cleanup';
@@ -367,19 +368,19 @@ async function defaultBrowserRasterizer(
   ctx.fillRect(0, 0, canvas.width, canvas.height);
   await page.render({ canvasContext: ctx, viewport: renderVp }).promise;
 
-  const mime = jpegQuality !== undefined ? 'image/jpeg' : 'image/png';
+  const size = { widthPt: baseVp.width, heightPt: baseVp.height };
+  if (jpegQuality === undefined) return { bytes: await opaquePageToPng(canvas), format: 'png', ...size };
   const blob = await new Promise<Blob>((resolve, reject) => {
     canvas.toBlob(
       (b) => (b ? resolve(b) : reject(new Error('Canvas image encoding failed.'))),
-      mime,
+      'image/jpeg',
       jpegQuality
     );
   });
   return {
     bytes: new Uint8Array(await blob.arrayBuffer()),
-    format: jpegQuality !== undefined ? 'jpeg' : 'png',
-    widthPt: baseVp.width,
-    heightPt: baseVp.height
+    format: 'jpeg',
+    ...size
   };
 }
 
@@ -411,7 +412,7 @@ export async function unlockPdf(
       const embedded =
         rendered.format === 'jpeg'
           ? await unlocked.embedJpg(rendered.bytes)
-          : await unlocked.embedPng(rendered.bytes);
+          : await embedPng(unlocked, rendered.bytes);
       pdfPage.drawImage(embedded, {
         x: 0,
         y: 0,
