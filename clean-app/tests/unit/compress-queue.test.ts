@@ -123,13 +123,14 @@ it('says why a file could not be done', async () => {
   for (const endless of [new RangeError('Maximum call stack size exceeded'), new Error('too much recursion')]) expect(await reason(pdf('a.pdf'), endless)).toBe('damaged');
   expect(await reason(pdf('a.pdf'), new RangeError('Invalid typed array length: 29999999400000000'))).toBe('unknown');
   expect(await reason(pdf('a.pdf'), new Error('odd'))).toBe('unknown');
-  const gone = pdf('gone.pdf');
-  Object.assign(gone, { arrayBuffer: async () => { throw failure('NotReadableError', 'x'); } });
+  const refuse = { arrayBuffer: async () => { throw failure('NotReadableError', 'x'); } };
+  const huge = Object.assign(pdf('huge.pdf'), refuse);
+  const gone = Object.assign(pdf('gone.pdf'), refuse, { slice: () => ({ text: refuse.arrayBuffer }) });
   queue = new CompressQueue(work);
-  queue.add([gone]);
+  queue.add([huge, gone]);
   queue.start(good);
   await settle();
-  expect(queue.snapshot().files[0].reason).toBe('unreadable');
+  expect(queue.snapshot().files.map(({ reason }) => reason)).toEqual(['too-big', 'unreadable']);
 });
 
 it('keeps the original file and its name when the result is not smaller', async () => {

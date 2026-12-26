@@ -32,6 +32,7 @@ const REASONS: Record<NonNullable<QueuedFile['reason']>, string> = {
   damaged: 'This PDF is damaged and cannot be opened. Try to download or export it again.',
   memory: 'This PDF needs more memory than the browser can give. Close other tabs or use a computer with more memory.',
   unreadable: 'The browser can no longer read this file. It was moved, changed or deleted. Add it again.',
+  'too-big': 'This PDF is too big for the browser to open. Split it with a program on your computer, then add the parts here.',
   picture: 'A picture in this PDF is damaged and cannot be drawn, so nothing was saved. Pick another choice above. The others leave the picture as it is.',
   'not-pdf': 'This file is not a PDF.',
   unknown: 'Something in this PDF cannot be read, so it was not made smaller.'
