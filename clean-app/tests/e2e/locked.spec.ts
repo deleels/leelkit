@@ -12,7 +12,7 @@ const file = (name: string) => ({ name: `${name}.pdf`, mimeType: 'application/pd
 const choose = (page: Page, ...names: string[]) => page.getByRole('main').locator('input[type=file]').first().setInputFiles(names.map(file));
 const press = (page: Page, name: string) => page.getByRole('main').getByRole('button', { name, exact: true }).first().click();
 
-const UNLOCKERS = ['pdf-unlock', 'pdf-change-password'];
+const UNLOCKERS = ['pdf-unlock'];
 const READERS: Record<string, RegExp> = { 'pdf-to-images': /^Download ZIP/, 'pdf-images': /^Download /, 'pdf-to-text': /^Download .txt/ };
 const ASKS_ON_START: Record<string, string> = { 'pdf-compress': 'Compress PDF' };
 const pdfModes = TOOL_GROUPS.filter(({ category }) => category === 'pdf').flatMap(modesOf).filter((slug) => slug !== 'images-to-pdf');
@@ -67,11 +67,5 @@ for (const name of ['web-aes', 'rc4-40']) {
     await page.getByRole('main').locator('input[type=file]').first().setInputFiles({ name: open.name, mimeType: 'application/pdf', buffer: Buffer.from(open.bytes) });
     await press(page, 'Reverse Page Order');
     expect((await readPdf(await saveWith(page, 'Download Output'))).pages.length).toBe((await readPdf(open)).pages.length);
-
-    await page.goto('/tools/pdf-change-password/');
-    await choose(page, name);
-    await page.locator('#chg-new-pw').fill('new');
-    await press(page, 'Change Password');
-    expect(await needsPassword(await saveWith(page, 'Download Re-encrypted PDF'))).toBe(true);
   });
 }

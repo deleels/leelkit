@@ -5,13 +5,9 @@ import {
   Eraser,
   Eye,
   EyeOff,
-  KeyRound,
-  Lock,
   Unlock
 } from 'lucide-react';
 import {
-  changePdfPassword,
-  protectPdf,
   unlockPdf
 } from '../../engines/pdf-inspect-crypto';
 import { inspectPdfMetadata, removePdfMetadata, type PdfMetadataSnapshot } from '../../engines/pdf-metadata';
@@ -138,42 +134,6 @@ function CryptoShell({
   );
 }
 
-export function PdfProtectTool({ initialFile, onClearInitialFile }: PdfToolProps) {
-  const { setStatusText } = useToolShell();
-  const pdf = usePdfInput(initialFile, onClearInitialFile, openPdf);
-  const [password, setPassword] = useState('');
-  const { busy, result: outBytes, error: problem, run } = useJob<Uint8Array>(pdf.bytes, [password]);
-  const outName = deriveName(pdf.fileName, 'protected');
-
-  return (
-    <CryptoShell pdf={pdf} problem={problem} onDownload={outBytes ? () => saveFile(outBytes, outName) : undefined} downloadLabel="Download Protected PDF">
-      <div className="space-y-4">
-        <div className="p-4 bg-[var(--surface)] jk-surface space-y-4">
-          <PasswordInput id="protect-pw" label="Password (Required)" value={password} onChange={setPassword} placeholder="Password required to open PDF" />
-          <ActionRow
-            busy={busy}
-            disabled={!password}
-            busyLabel="Encrypting..."
-            label="Encrypt & Protect PDF"
-            icon={<Lock className="w-3.5 h-3.5" />}
-            onRun={() => void run(() => protectPdf(pdf.bytes!, password), (res) => { setStatusText(`Protected ${pdf.fileName} (${formatBytes(res.byteLength)})`); })}
-            copyText={outBytes ? `File: ${outName}\nEncryption: RC4 128-bit\nInput: ${formatBytes(pdf.sizeBytes)}\nOutput: ${formatBytes(outBytes.byteLength)}` : undefined}
-          />
-        </div>
-        {outBytes && (
-          <MetricRow
-            items={[
-              { label: 'Status', value: 'Encrypted (RC4-128)', accent: 'var(--accent-success)' },
-              { label: 'Original Size', value: formatBytes(pdf.sizeBytes) },
-              { label: 'Protected Size', value: formatBytes(outBytes.byteLength) }
-            ]}
-          />
-        )}
-      </div>
-    </CryptoShell>
-  );
-}
-
 export function PdfUnlockTool({ initialFile, onClearInitialFile }: PdfToolProps) {
   const { setStatusText } = useToolShell();
   const pdf = usePdfInput(initialFile, onClearInitialFile, checkOpensWithPassword);
@@ -198,6 +158,9 @@ export function PdfUnlockTool({ initialFile, onClearInitialFile }: PdfToolProps)
               </select>
             </div>
           </div>
+          <p className="text-xs leading-relaxed">
+            If this PDF asks for a password when you open it, each page of the unlocked copy becomes a picture. You can read and print it, but no longer select or search its text.
+          </p>
           <ActionRow
             busy={busy}
             busyLabel="Unlocking..."
@@ -212,44 +175,6 @@ export function PdfUnlockTool({ initialFile, onClearInitialFile }: PdfToolProps)
             { label: 'Encryption State', value: result.wasEncrypted ? 'Decrypted & Unlocked' : 'Already Unencrypted', accent: 'var(--accent-success)' },
             { label: 'Pages', value: String(result.pageCount) },
             { label: 'Unlocked Size', value: formatBytes(result.bytes.byteLength) }
-          ]} />
-        )}
-      </div>
-    </CryptoShell>
-  );
-}
-
-export function PdfChangePasswordTool({ initialFile, onClearInitialFile }: PdfToolProps) {
-  const { setStatusText } = useToolShell();
-  const pdf = usePdfInput(initialFile, onClearInitialFile, checkOpensWithPassword);
-  const [oldPw, setOldPw] = useState('');
-  const [newPw, setNewPw] = useState('');
-  const { busy, result, error: problem, run } = useJob<{ bytes: Uint8Array; wasEncrypted: boolean; pageCount: number }>(pdf.bytes, [oldPw, newPw]);
-  const outName = deriveName(pdf.fileName, 'reprotected');
-
-  return (
-    <CryptoShell pdf={pdf} problem={problem} onEncryptedSample={() => setOldPw('leelkit')} onDownload={result ? () => saveFile(result.bytes, outName) : undefined} downloadLabel="Download Re-encrypted PDF">
-      <div className="space-y-4">
-        <div className="p-4 bg-[var(--surface)] jk-surface space-y-4">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <PasswordInput id="chg-old-pw" label="Current Password" value={oldPw} onChange={setOldPw} placeholder="Password of this PDF" />
-            <PasswordInput id="chg-new-pw" label="New Password" value={newPw} onChange={setNewPw} placeholder="Password required to open PDF" />
-          </div>
-          <ActionRow
-            busy={busy}
-            disabled={!newPw}
-            busyLabel="Re-encrypting..."
-            label="Change Password"
-            icon={<KeyRound className="w-3.5 h-3.5" />}
-            onRun={() => void run(() => changePdfPassword(pdf.bytes!, { oldPassword: oldPw, newPassword: newPw }), (res) => { setStatusText(`Updated password on ${pdf.fileName} (${res.pageCount} pages)`); })}
-            copyText={result ? `File: ${outName}\nPages: ${result.pageCount}\nWas Encrypted: ${result.wasEncrypted}\nOutput: ${formatBytes(result.bytes.byteLength)}` : undefined}
-          />
-        </div>
-        {result && (
-          <MetricRow items={[
-            { label: 'Status', value: 'Password Updated', accent: 'var(--accent-success)' },
-            { label: 'Pages', value: String(result.pageCount) },
-            { label: 'Output Size', value: formatBytes(result.bytes.byteLength) }
           ]} />
         )}
       </div>

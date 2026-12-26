@@ -8,7 +8,7 @@ It is a static web app in `clean-app/` that also works offline, for GitHub Pages
 
 | Category | Tools |
 |---|---|
-| PDF | Compress PDF, Organize PDF, Edit and Sign PDF, Images to PDF, Convert from PDF, Protect PDF |
+| PDF | Compress PDF, Organize PDF, Edit and Sign PDF, Images to PDF, Convert from PDF, Unlock PDF |
 | Images | Convert and Compress Images, Edit Image, Combine Images, Image Metadata |
 
 A tool belongs here only if it handles a private file and does the job at least as well as the free app people already have. Calculators, developer utilities, audio and video editing, and Office conversion were removed for that reason.
