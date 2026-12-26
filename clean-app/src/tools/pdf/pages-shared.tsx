@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import { Download, FileUp, CheckCircle2, AlertTriangle } from 'lucide-react';
 import {
   generateSamplePdf,
@@ -8,7 +8,9 @@ import {
   type PdfThumbnailItem,
   type SamplePdfVariant
 } from '../../engines/pdf-assembly';
-import { useFilePick } from '../../state/picked-file';
+import { openFile, useCarriedFile, usePicking } from '../../state/picked-file';
+import { useJob } from '../../state/job';
+import { useToolShell } from '../../components/shell/ToolShell';
 import { useOfferResult } from '../../state/tool-result';
 import { FileDrop } from '../../components/shell/FileDrop';
 import { saveFile } from '../../state/save-file';
@@ -86,26 +88,54 @@ export function useSinglePdfLoader(options: {
   } = options;
 
   const [session, setSession] = useState<LoadedPdfSession | null>(null);
-  const { loading, error, setError, pick } = useFilePick();
+  const { reading, refusal } = usePicking();
 
-  const load = useCallback(
-    (read: () => Promise<Uint8Array>, name: string) =>
-      pick(async () => buildPdfSession(await read(), name, renderThumbs), (next) => {
-        setSession(next);
-        onLoaded?.(next);
-      }),
-    [pick, onLoaded, renderThumbs]
-  );
+  const load = (read: () => Promise<Uint8Array>, name: string) =>
+    openFile(async () => buildPdfSession(await read(), name, renderThumbs), (next) => {
+      setSession(next);
+      onLoaded?.(next);
+    });
+  const loadFile = (file: File) => load(() => readFileBytes(file), file.name || 'document.pdf');
+  const loadSample = () => load(() => generateSamplePdf(sampleVariant), sampleName);
+  useCarriedFile(initialFile, onClearInitialFile, (file) => void loadFile(file));
 
-  const loadFile = useCallback((file: File) => load(() => readFileBytes(file), file.name || 'document.pdf'), [load]);
-  const loadSample = useCallback(() => load(() => generateSamplePdf(sampleVariant), sampleName), [load, sampleName, sampleVariant]);
+  return { session, loading: reading > 0, refusal, loadFile, loadSample };
+}
 
-  useEffect(() => {
-    if (!initialFile) return;
-    void loadFile(initialFile).then(() => onClearInitialFile?.());
-  }, [initialFile, loadFile, onClearInitialFile]);
+export interface PageTask {
+  bytes: Uint8Array;
+  suffix: string;
+  summary: (m: PdfMetadataInfo) => string;
+  status: (m: PdfMetadataInfo) => string;
+}
 
-  return { session, loading, error, setError, loadFile, loadSample };
+export function usePageTool(
+  props: { initialFile?: File | null; onClearInitialFile?: () => void },
+  settings: readonly unknown[],
+  opts: { sampleVariant?: SamplePdfVariant; sampleName?: string; onLoaded?: (session: LoadedPdfSession) => void } = {}
+) {
+  const { setStatusText } = useToolShell();
+  const { refusal, ...loader } = useSinglePdfLoader({
+    ...props,
+    ...opts,
+    onLoaded: (loaded) => {
+      setStatusText(`Loaded ${loaded.fileName} (${loaded.meta.pageCount} pages)`);
+      opts.onLoaded?.(loaded);
+    }
+  });
+  const { session } = loader;
+  const job = useJob<PdfOutputState & { status: string }>(session, settings);
+
+  const runJob = (task: (session: LoadedPdfSession) => Promise<PageTask>) => {
+    if (!session) return;
+    void job.run(async () => {
+      const { bytes, suffix, summary, status } = await task(session);
+      const meta = await inspectPdfMetadata(bytes);
+      return { fileName: deriveOutputName(session.fileName, suffix), bytes, pageCount: meta.pageCount, summary: summary(meta), status: status(meta) };
+    }, ({ status }) => setStatusText(status));
+  };
+
+  return { ...loader, busy: job.busy, error: refusal ?? job.error, output: job.result, runJob };
 }
 
 export function PdfSourceToolbar({

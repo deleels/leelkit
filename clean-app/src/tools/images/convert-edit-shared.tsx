@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type CSSProperties, type DragEvent } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type DragEvent } from 'react';
 import { Image as ImageIcon, Trash2, Upload } from 'lucide-react';
 import {
   decodeImageFileToCanvas,
@@ -9,7 +9,7 @@ import {
   readBlobBytes,
   type ImageHeaderInfo
 } from '../../engines/image-convert';
-import { startNewFile, useFilePick } from '../../state/picked-file';
+import { addFilesToList, addToList, openFile, startOver, useCarriedFile, usePicking } from '../../state/picked-file';
 import { FileDrop } from '../../components/shell/FileDrop';
 
 export const CHECKERBOARD_STYLE: CSSProperties = {
@@ -52,39 +52,35 @@ async function openImage(file: File): Promise<LoadedImageState> {
   };
 }
 
+export function useBlobUrl(bytes: Uint8Array | undefined, mime: string | undefined): string {
+  const url = useMemo(() => (bytes ? URL.createObjectURL(new Blob([new Uint8Array(bytes)], { type: mime })) : ''), [bytes, mime]);
+  useEffect(() => () => { if (url) URL.revokeObjectURL(url); }, [url]);
+  return url;
+}
+
 export function useSingleImageState(
   initialFile?: File | null,
   onClearInitialFile?: () => void
 ) {
   const [image, setImage] = useState<LoadedImageState | null>(null);
-  const { loading, error, pick } = useFilePick();
+  const { reading, refusal } = usePicking();
   const previewUrl = image?.previewUrl;
   useEffect(() => () => { if (previewUrl?.startsWith('blob:')) URL.revokeObjectURL(previewUrl); }, [previewUrl]);
 
-  const load = useCallback((read: () => Promise<File> | File) => {
+  const load = (readFile: () => Promise<File> | File) => {
     setImage(null);
-    return pick(async () => openImage(await read()), setImage);
-  }, [pick]);
+    return openFile(async () => openImage(await readFile()), setImage);
+  };
+  const loadFile = (file: File) => load(() => file);
+  const loadSample = (variant: 'png' | 'jpg' | 'webp' | 'bmp' | 'gif' | 'alpha' = 'png') => load(() => generateSampleImageFile(variant));
+  useCarriedFile(initialFile, onClearInitialFile, (file) => void loadFile(file));
 
-  const loadFile = useCallback((file: File) => load(() => file), [load]);
-
-  useEffect(() => {
-    if (!initialFile) return;
-    void loadFile(initialFile);
-    onClearInitialFile?.();
-  }, [initialFile, loadFile, onClearInitialFile]);
-
-  const loadSample = useCallback(
-    (variant: 'png' | 'jpg' | 'webp' | 'bmp' | 'gif' | 'alpha' = 'png') => load(() => generateSampleImageFile(variant)),
-    [load]
-  );
-
-  const clear = useCallback(() => {
-    startNewFile();
+  const clear = () => {
+    startOver();
     setImage(null);
-  }, []);
+  };
 
-  return { image, loading, error, loadFile, loadSample, clear };
+  return { image, loading: reading > 0, error: refusal, loadFile, loadSample, clear };
 }
 
 export interface MultiImageItem {
@@ -102,42 +98,16 @@ export function useMultiImageState(
   onClearInitialFile?: () => void
 ) {
   const [items, setItems] = useState<MultiImageItem[]>([]);
-  const { loading, error, pick } = useFilePick();
+  const { reading, refusal } = usePicking();
 
-  const addFiles = useCallback((files: FileList | File[]) => pick(async () => {
-    const added: MultiImageItem[] = [];
-    const refused: string[] = [];
-    for (const file of Array.from(files)) {
-      try {
-        const bytes = await readBlobBytes(file);
-        const decoded = await decodeImageFileToCanvas(file);
-        added.push({
-          id: `${file.name}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-          file,
-          bytes,
-          canvas: decoded.canvas,
-          width: decoded.width,
-          height: decoded.height,
-          previewUrl: decoded.canvas.toDataURL('image/png')
-        });
-      } catch {
-        refused.push(file.name);
-      }
-    }
-    return { added, refused };
-  }, ({ added, refused }) => {
-    if (added.length > 0) setItems((prev) => [...prev, ...added]);
-    if (refused.length > 0) throw new Error(`Could not open: ${refused.join(', ')}.`);
-  }), [pick]);
+  const addFiles = (files: FileList | File[]) => addFilesToList(Array.from(files), 'image', async (file) => {
+    const bytes = await readBlobBytes(file);
+    const { canvas, width, height } = await decodeImageFileToCanvas(file);
+    return { id: crypto.randomUUID(), file, bytes, canvas, width, height, previewUrl: canvas.toDataURL('image/png') };
+  }, (added) => setItems((prev) => [...prev, ...added]));
+  useCarriedFile(initialFile, onClearInitialFile, (file) => void addFiles([file]));
 
-  useEffect(() => {
-    if (!initialFile) return;
-    void addFiles([initialFile]);
-    onClearInitialFile?.();
-  }, [initialFile, addFiles, onClearInitialFile]);
-
-  const loadSampleSet = useCallback(
-    (count = 3) => pick(async () => {
+  const loadSampleSet = (count = 3) => addToList(async () => {
       const samples: MultiImageItem[] = [];
       for (let i = 0; i < count; i++) {
         const canvas = generateSampleCanvas(280, 200, 'frame', i);
@@ -147,7 +117,7 @@ export function useMultiImageState(
         const file = new File([blob], `sample-${i + 1}.png`, { type: 'image/png' });
         const bytes = new Uint8Array(await blob.arrayBuffer());
         samples.push({
-          id: `sample-${i}-${Date.now()}`,
+          id: crypto.randomUUID(),
           file,
           bytes,
           canvas,
@@ -157,9 +127,7 @@ export function useMultiImageState(
         });
       }
       return samples;
-    }, setItems),
-    [pick]
-  );
+    }, (samples) => setItems((prev) => [...prev, ...samples]));
 
   const removeItem = useCallback((id: string) => {
     setItems((prev) => prev.filter((item) => item.id !== id));
@@ -176,12 +144,12 @@ export function useMultiImageState(
     });
   }, []);
 
-  const clear = useCallback(() => {
-    startNewFile();
+  const clear = () => {
+    startOver();
     setItems([]);
-  }, []);
+  };
 
-  return { items, loading, error, addFiles, loadSampleSet, removeItem, moveItem, clear };
+  return { items, loading: reading > 0, error: refusal, addFiles, loadSampleSet, removeItem, moveItem, clear };
 }
 
 export interface ImageDropBarProps {

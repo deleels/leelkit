@@ -1,11 +1,11 @@
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import { Download, FileUp } from 'lucide-react';
 import {
   createSampleEncryptedPdf,
   createSamplePdf,
   formatBytes
 } from '../../engines/pdf-inspect-crypto';
-import { useFilePick } from '../../state/picked-file';
+import { openFile, useCarriedFile, usePicking } from '../../state/picked-file';
 import { FileDrop } from '../../components/shell/FileDrop';
 
 export function usePdfInput(
@@ -15,42 +15,27 @@ export function usePdfInput(
 ) {
   const [bytes, setBytes] = useState<Uint8Array | null>(null);
   const [fileName, setFileName] = useState('document.pdf');
-  const { error, setError, pick } = useFilePick();
-  const loadedRef = useRef<File | null>(null);
+  const { refusal } = usePicking();
 
-  const load = useCallback((read: () => Promise<Uint8Array>, name: string) =>
-    pick(async () => {
+  const load = (read: () => Promise<Uint8Array>, name: string) =>
+    openFile(async () => {
       const next = await read();
       await check(next);
       return next;
     }, (next) => {
       setBytes(next);
       setFileName(name);
-    }), [pick, check]);
-
-  const loadFromFile = useCallback(
-    (file: File) => load(async () => new Uint8Array(await file.arrayBuffer()), file.name || 'document.pdf'),
-    [load]
-  );
-  const loadSample = useCallback(
-    (variant: 'report' | 'deck' | 'metadata' | 'modified' = 'report') => load(() => createSamplePdf(variant), `sample-${variant}.pdf`),
-    [load]
-  );
-  const loadSampleEncrypted = useCallback(() => load(() => createSampleEncryptedPdf('leelkit'), 'sample-protected.pdf'), [load]);
-
-  useEffect(() => {
-    if (initialFile && initialFile !== loadedRef.current) {
-      loadedRef.current = initialFile;
-      void loadFromFile(initialFile).finally(() => onClearInitialFile?.());
-    }
-  }, [initialFile, loadFromFile, onClearInitialFile]);
+    });
+  const loadFromFile = (file: File) => load(async () => new Uint8Array(await file.arrayBuffer()), file.name || 'document.pdf');
+  const loadSample = (variant: 'report' | 'deck' | 'metadata' | 'modified' = 'report') => load(() => createSamplePdf(variant), `sample-${variant}.pdf`);
+  const loadSampleEncrypted = () => load(() => createSampleEncryptedPdf('leelkit'), 'sample-protected.pdf');
+  useCarriedFile(initialFile, onClearInitialFile, (file) => void loadFromFile(file));
 
   return {
     bytes,
     fileName,
     sizeBytes: bytes?.byteLength ?? 0,
-    error,
-    setError,
+    refusal,
     loadFromFile,
     loadSample,
     loadSampleEncrypted

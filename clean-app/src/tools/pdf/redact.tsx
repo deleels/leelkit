@@ -13,10 +13,12 @@ import {
   PdfPageCanvas,
   PdfUploadBar,
   RefusedPdfAlert,
+  type ExportedPdf,
   usePdfInput
 } from './edit-shared';
-import { useFileState } from '../../state/picked-file';
-import { useSaveAndOffer } from '../../state/save-file';
+import { useJob } from '../../state/job';
+import { useOfferResult } from '../../state/tool-result';
+import { saveFile } from '../../state/save-file';
 
 export function PdfRedactTool({
   initialFile,
@@ -34,10 +36,16 @@ export function PdfRedactTool({
   const [rasterizeAllPages, setRasterizeAllPages] = useState(false);
   const [searchQuery, setSearchQuery] = useState('123-45-6789');
   const [caseSensitive, setCaseSensitive] = useState(false);
-  const saveAndOffer = useSaveAndOffer();
-  const [busy, setBusy] = useFileState(false);
-  const [verificationMsg, setVerificationMsg] = useFileState<string | null>(null);
-  const [lastExportedBytes, setLastExportedBytes] = useFileState<Uint8Array | null>(null);
+  const [searching, setSearching] = useState<Uint8Array | null>(null);
+  const [searchMessage, setSearchMessage] = useState<string | null>(null);
+  const job = useJob<ExportedPdf>(pdf.bytes, [rects, dpi, rasterizeAllPages]);
+  const exported = job.result;
+  useOfferResult(exported?.bytes, exported?.name ?? '', 'application/pdf');
+  const isSearching = searching !== null && searching === pdf.bytes;
+  const busy = job.busy || isSearching;
+  const verificationMsg = exported?.summary ?? job.error ?? searchMessage;
+  const openBytes = useRef(pdf.bytes);
+  openBytes.current = pdf.bytes;
   const [pageDims, setPageDims] = useState<{ width: number; height: number }>({
     width: 612,
     height: 792
@@ -53,6 +61,7 @@ export function PdfRedactTool({
 
   useEffect(() => {
     setRects([]);
+    setSearchMessage(null);
   }, [pdf.bytes]);
 
   useEffect(() => {
@@ -111,33 +120,34 @@ export function PdfRedactTool({
           color: fillColor
         }
       ]);
-      setVerificationMsg(null);
+      setSearchMessage(null);
     }
     dragStartRef.current = null;
     setDraftBox(null);
   };
 
   const handleFindAndMark = async () => {
-    if (!pdf.bytes || !searchQuery.trim()) return;
-    setBusy(true);
-    setVerificationMsg(null);
+    const searched = pdf.bytes;
+    if (!searched || !searchQuery.trim()) return;
+    setSearching(searched);
+    setSearchMessage(null);
+    let message = '';
     try {
-      const matches = await findTextRedactionMatches(pdf.bytes, searchQuery, {
-        caseSensitive,
-        color: fillColor
-      });
-      if (matches.length === 0) {
-        setVerificationMsg(`No text matches found for "${searchQuery.trim()}".`);
-      } else {
+      const matches = await findTextRedactionMatches(searched, searchQuery, { caseSensitive, color: fillColor });
+      if (openBytes.current !== searched) return;
+      if (matches.length > 0) {
         setRects((prev) => [...prev, ...matches]);
         setPageDims((d) => ({ ...d }));
         setPageIndexSafe(matches[0].pageIndex);
-        setVerificationMsg(`Marked ${matches.length} text match(es) for "${searchQuery.trim()}".`);
       }
+      message = matches.length > 0
+        ? `Marked ${matches.length} text match(es) for "${searchQuery.trim()}".`
+        : `No text matches found for "${searchQuery.trim()}".`;
     } catch (err) {
-      setVerificationMsg(err instanceof Error ? err.message : 'Text search failed.');
+      message = err instanceof Error ? err.message : 'Text search failed.';
     } finally {
-      setBusy(false);
+      setSearching((now) => (now === searched ? null : now));
+      if (openBytes.current === searched) setSearchMessage(message);
     }
   };
 
@@ -162,51 +172,37 @@ export function PdfRedactTool({
         label: 'Manual region'
       }
     ]);
-    setVerificationMsg(null);
+    setSearchMessage(null);
   };
 
-  const handleExportRedacted = async () => {
-    if (!pdf.bytes || rects.length === 0) return;
-    setBusy(true);
-    setVerificationMsg(null);
-    try {
-      const outBytes = await exportSecureRedactedPdf(pdf.bytes, rects, {
+  const handleExportRedacted = () => {
+    const { bytes: source, fileName } = pdf;
+    if (!source || rects.length === 0) return;
+    setSearchMessage(null);
+    void job.run(async () => {
+      const bytes = await exportSecureRedactedPdf(source, rects, {
         dpi: Math.max(200, dpi),
         format: 'png',
         rasterizeAllPages,
         stripMetadata: true
       });
-      setLastExportedBytes(outBytes);
-
-      const redactedPageIndexes = Array.from(new Set(rects.map((r) => r.pageIndex)));
-      const verifyDoc = await loadPdfJsDocument(outBytes);
+      const verifyDoc = await loadPdfJsDocument(bytes);
       let extractedChars = 0;
       try {
-        for (const pIdx of redactedPageIndexes) {
-          if (pIdx + 1 <= verifyDoc.numPages) {
-            const vp = await verifyDoc.getPage(pIdx + 1);
-            const tc = await vp.getTextContent();
-            for (const item of tc.items) {
-              const str = (item as { str?: string }).str ?? '';
-              extractedChars += str.trim().length;
-            }
-          }
+        for (const pageIndex of new Set(rects.map((r) => r.pageIndex))) {
+          if (pageIndex >= verifyDoc.numPages) continue;
+          const { items } = await (await verifyDoc.getPage(pageIndex + 1)).getTextContent();
+          for (const item of items) extractedChars += ((item as { str?: string }).str ?? '').trim().length;
         }
       } finally {
         await verifyDoc.destroy();
       }
-
-      const base = pdf.fileName.replace(/\.pdf$/i, '') || 'document';
-      saveAndOffer(outBytes, `${base}-redacted.pdf`);
-      setVerificationMsg(
-        `Exported ${Math.max(200, dpi)} DPI bitmap PDF (${outBytes.byteLength.toLocaleString()} B). ` +
-          `Redacted page extractable text: ${extractedChars} chars.`
-      );
-    } catch (err) {
-      setVerificationMsg(err instanceof Error ? err.message : 'Redaction export failed.');
-    } finally {
-      setBusy(false);
-    }
+      return {
+        bytes,
+        name: `${fileName.replace(/\.pdf$/i, '') || 'document'}-redacted.pdf`,
+        summary: `Exported ${Math.max(200, dpi)} DPI bitmap PDF (${bytes.byteLength.toLocaleString()} B). Redacted page extractable text: ${extractedChars} chars.`
+      };
+    }, ({ bytes, name }) => saveFile(bytes, name));
   };
 
   const activePageRects = rects.filter((r) => r.pageIndex === pdf.pageIndex);
@@ -220,7 +216,7 @@ export function PdfRedactTool({
         pageIndex={pdf.pageIndex}
         numPages={pdf.numPages}
         onPageChange={pdf.setPageIndex}
-        onDownload={() => void handleExportRedacted()}
+        onDownload={() => handleExportRedacted()}
         downloadLabel={busy ? 'Redacting…' : 'Export Redacted PDF'}
         downloadDisabled={busy || rects.length === 0}
       />
@@ -446,7 +442,7 @@ export function PdfRedactTool({
             <button
               type="button"
               disabled={busy || rects.length === 0}
-              onClick={() => void handleExportRedacted()}
+              onClick={() => handleExportRedacted()}
               className="w-full py-2.5 text-[0.8125rem] font-semibold bg-[var(--accent)] text-white jk-tactile-sm cursor-pointer disabled:opacity-50"
               style={{ borderRadius: 'var(--radius-sm)' }}
             >
@@ -463,17 +459,14 @@ export function PdfRedactTool({
               </div>
             )}
 
-            {lastExportedBytes && (
+            {exported && (
               <button
                 type="button"
-                onClick={() => {
-                  const base = pdf.fileName.replace(/\.pdf$/i, '') || 'document';
-                  saveAndOffer(lastExportedBytes, `${base}-redacted.pdf`);
-                }}
+                onClick={() => saveFile(exported.bytes, exported.name)}
                 className="w-full py-1.5 text-[0.8125rem] font-medium bg-white jk-tactile-sm cursor-pointer"
                 style={{ borderRadius: 'var(--radius-sm)' }}
               >
-                Download Again ({lastExportedBytes.byteLength.toLocaleString()} B)
+                Download Again ({exported.bytes.byteLength.toLocaleString()} B)
               </button>
             )}
           </aside>

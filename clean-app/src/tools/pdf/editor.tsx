@@ -27,11 +27,13 @@ import {
   PdfPageCanvas,
   PdfUploadBar,
   RefusedPdfAlert,
+  type ExportedPdf,
   usePdfInput
 } from './edit-shared';
 import { SignaturePadPanel, type SignatureAsset } from './signature-pad';
-import { useFileState } from '../../state/picked-file';
-import { useSaveAndOffer } from '../../state/save-file';
+import { useJob } from '../../state/job';
+import { useOfferResult } from '../../state/tool-result';
+import { saveFile } from '../../state/save-file';
 
 const PAGE_SCALE = 1.15;
 
@@ -78,9 +80,9 @@ export function PdfOverlayStudioTool({
   const [draftText, setDraftText] = useState('Approved locally');
   const [activeSig, setActiveSig] = useState<SignatureAsset | null>(null);
   const [sigWidthFrac, setSigWidthFrac] = useState(0.28);
-  const saveAndOffer = useSaveAndOffer();
-  const [busy, setBusy] = useFileState(false);
-  const [exportMessage, setExportMessage] = useFileState<string | null>(null);
+  const { busy, result: exported, error: exportProblem, run } = useJob<ExportedPdf>(pdf.bytes, [items, pagePlan]);
+  useOfferResult(exported?.bytes, exported?.name ?? '', 'application/pdf');
+  const exportMessage = exported?.summary ?? exportProblem;
   const [pageDims, setPageDims] = useState<{ width: number; height: number }>({
     width: 612,
     height: 792
@@ -132,9 +134,8 @@ export function PdfOverlayStudioTool({
       setRedoStack([]);
       setItems(nextItems);
       setPagePlan(nextPlan);
-      setExportMessage(null);
     },
-    [items, pagePlan, setExportMessage]
+    [items, pagePlan]
   );
 
   const handleUndo = () => {
@@ -332,21 +333,18 @@ export function PdfOverlayStudioTool({
     pdf.setPageIndex(Math.min(delIdx, nextPlan.length - 1));
   };
 
-  const handleExport = async () => {
-    if (!pdf.bytes) return;
-    setBusy(true);
-    setExportMessage(null);
-    try {
-      const outBytes = await bakePdfAnnotations(pdf.bytes, items, pagePlan);
-      const base = pdf.fileName.replace(/\.pdf$/i, '') || 'document';
+  const handleExport = () => {
+    const { bytes: source, fileName } = pdf;
+    if (!source) return;
+    void run(async () => {
+      const bytes = await bakePdfAnnotations(source, items, pagePlan);
       const suffix = variant === 'sign' ? 'signed' : variant === 'annotate' ? 'annotated' : 'edited';
-      saveAndOffer(outBytes, `${base}-${suffix}.pdf`);
-      setExportMessage(`Exported ${outBytes.byteLength.toLocaleString()} bytes with ${items.length} baked item(s).`);
-    } catch (err) {
-      setExportMessage(err instanceof Error ? err.message : 'PDF export failed.');
-    } finally {
-      setBusy(false);
-    }
+      return {
+        bytes,
+        name: `${fileName.replace(/\.pdf$/i, '') || 'document'}-${suffix}.pdf`,
+        summary: `Exported ${bytes.byteLength.toLocaleString()} bytes with ${items.length} baked item(s).`
+      };
+    }, ({ bytes, name }) => saveFile(bytes, name));
   };
 
   const activePageEntry = pagePlan[pdf.pageIndex] ?? { sourcePageIndex: pdf.pageIndex, rotationDelta: 0 };
@@ -371,7 +369,7 @@ export function PdfOverlayStudioTool({
         pageIndex={pdf.pageIndex}
         numPages={effectivePages}
         onPageChange={pdf.setPageIndex}
-        onDownload={() => void handleExport()}
+        onDownload={() => handleExport()}
         downloadLabel={busy ? 'Baking…' : variant === 'sign' ? 'Download Signed PDF' : 'Download PDF'}
         downloadDisabled={busy}
         extraActions={
@@ -834,7 +832,7 @@ export function PdfOverlayStudioTool({
             <button
               type="button"
               disabled={busy}
-              onClick={() => void handleExport()}
+              onClick={() => handleExport()}
               className="w-full py-2.5 text-[0.8125rem] font-semibold bg-[var(--accent)] text-white jk-tactile-sm cursor-pointer disabled:opacity-50"
               style={{ borderRadius: 'var(--radius-sm)' }}
             >

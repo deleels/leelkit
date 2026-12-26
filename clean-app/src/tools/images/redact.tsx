@@ -12,9 +12,9 @@ import {
   EmptyImageDropPrompt,
   ImageUploadBar,
   RefusedImageAlert,
+  useImageExport,
   useImageInput
 } from './combine-protect-shared';
-import { useSaveAndOffer } from '../../state/save-file';
 
 export function ImageRedactTool({
   initialFile,
@@ -25,8 +25,8 @@ export function ImageRedactTool({
 }) {
   const { setStatusText } = useToolShell();
   const imgState = useImageInput(initialFile, onClearInitialFile, { sampleVariant: 'dashboard', keepsWork: true });
-  const saveAndOffer = useSaveAndOffer();
   const [boxes, setBoxes] = useState<RedactionBox[]>([]);
+  const { save, problem } = useImageExport(imgState.img, [boxes]);
   const [redactMode, setRedactMode] = useState<RedactMode>('solid');
   const [solidColor, setSolidColor] = useState('#111111');
   const [strength, setStrength] = useState(14);
@@ -99,12 +99,12 @@ export function ImageRedactTool({
     setDragBox(null);
   };
 
-  const handleExportPng = async () => {
-    if (!imgState.img) return;
-    const baked = renderRedactedCanvas(imgState.img, boxes);
-    const blob = await canvasToBlob(baked, 'image/png');
-    const cleanName = imgState.fileName.replace(/\.[^.]+$/, '') || 'redacted';
-    saveAndOffer(blob, `${cleanName}-redacted.png`);
+  const handleExportPng = () => {
+    const { img, fileName } = imgState;
+    if (img) save(async () => ({
+      blob: await canvasToBlob(renderRedactedCanvas(img, boxes), 'image/png'),
+      name: `${fileName.replace(/\.[^.]+$/, '') || 'redacted'}-redacted.png`
+    }));
   };
 
   return (
@@ -117,7 +117,7 @@ export function ImageRedactTool({
         downloadLabel="Export Redacted PNG"
       />
 
-      <RefusedImageAlert error={imgState.error} openName={imgState.img && imgState.fileName} />
+      <RefusedImageAlert error={imgState.refusal ?? problem} openName={imgState.refusal && imgState.img && imgState.fileName} />
       {!imgState.img ? (
         <EmptyImageDropPrompt
           onPickFile={imgState.loadFromFile}

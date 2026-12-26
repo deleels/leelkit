@@ -41,6 +41,15 @@ function checkText(file, line, text) {
   if (word) report(file, line, `The text "${text.trim().slice(0, 70)}" has the word "${word[0]}". Use a plain word.`);
 }
 
+function writeInOneWay(ast) {
+  walk(ast.program, (node) => {
+    node.type = node.type.replace(/^Optional(Member|Call)Expression$/, '$1Expression');
+    for (const key of ['object', 'callee', 'init', 'right']) {
+      while (/^(TSNonNull|TSAs|TSSatisfies|TSType(?=Assertion))/.test(node[key]?.type)) node[key] = node[key].expression;
+    }
+  });
+}
+
 function checkComments(file, ast, source) {
   const allowed = approved[file] ?? [];
   const found = commentGroups(ast, source);
@@ -113,7 +122,7 @@ function checkCode(file, ast) {
       report(file, line, 'This is the day in London, which is another day than that of the visitor for some hours. Use localDay from src/utils/local-date.ts.');
     }
     if (node.type === 'AssignmentExpression' && node.left.type === 'MemberExpression' && node.left.property.name === 'download' && file !== 'src/state/save-file.ts') {
-      report(file, line, 'Save files with saveFile or useSaveAndOffer from src/state/save-file.ts. Releasing the file too early breaks downloads in some browsers.');
+      report(file, line, 'Save files with saveFile from src/state/save-file.ts. Releasing the file too early breaks downloads in some browsers.');
     }
   });
 }
@@ -159,6 +168,7 @@ for (const file of sources) {
   const source = fs.readFileSync(path.join(rootDir, file), 'utf8').replaceAll('\r\n', '\n');
   const ast = parseSource(source);
   checkComments(file, ast, source);
+  writeInOneWay(ast);
   checkImports(file, ast);
   if (/^src\/.*\.tsx$/.test(file)) checkEmptyTexts(file, ast);
   if (file.startsWith('src/') && file !== PDF_OPENER) checkPdfOpening(file, ast);

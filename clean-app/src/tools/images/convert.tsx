@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Download, RefreshCw } from 'lucide-react';
 import { encodeCanvasToFormat, formatBytes, replaceFileExtension } from '../../engines/image-convert';
 import { useToolShell } from '../../components/shell/ToolShell';
@@ -6,9 +6,10 @@ import {
   CHECKERBOARD_STYLE,
   formatSavingsLabel,
   ImageDropBar,
+  useBlobUrl,
   useSingleImageState
 } from './convert-edit-shared';
-import { useFileState } from '../../state/picked-file';
+import { useAutoJob } from '../../state/job';
 import { useOfferResult } from '../../state/tool-result';
 import { saveFile } from '../../state/save-file';
 
@@ -58,59 +59,16 @@ export function ImageConvertTool({
   );
   const [quality, setQuality] = useState(0.9);
   const [bgColor, setBgColor] = useState('#ffffff');
-  const [result, setResult] = useFileState<{
-    bytes: Uint8Array;
-    mime: string;
-    actualFormat: string;
-    previewUrl: string;
-    filename: string;
-  } | null>(null);
-  const [busy, setBusy] = useFileState(false);
-  const shownUrl = result?.previewUrl;
-  useEffect(() => () => { if (shownUrl) URL.revokeObjectURL(shownUrl); }, [shownUrl]);
-  useOfferResult(result?.bytes, result?.filename ?? '', result?.mime ?? '');
-
   useEffect(() => {
     setTargetFormat(defaultTargetFormat(preset));
   }, [preset]);
 
-  const runConvert = useCallback(async () => {
-    if (!image) {
-      setResult(null);
-      return;
-    }
-    setBusy(true);
-    try {
-      const encoded = await encodeCanvasToFormat(image.canvas, {
-        format: targetFormat,
-        quality,
-        backgroundColor: bgColor
-      });
-      const blob = new Blob([new Uint8Array(encoded.bytes)], { type: encoded.mime });
-      const previewUrl = URL.createObjectURL(blob);
-      const filename = replaceFileExtension(image.file.name, encoded.actualFormat);
-      const isShown = setResult({
-        bytes: encoded.bytes,
-        mime: encoded.mime,
-        actualFormat: encoded.actualFormat,
-        previewUrl,
-        filename
-      });
-      if (!isShown) {
-        URL.revokeObjectURL(previewUrl);
-        return;
-      }
-      setStatusText(
-        `Converted ${image.file.name} → ${filename} (${formatSavingsLabel(image.bytes.length, encoded.bytes.length)})`
-      );
-    } finally {
-      setBusy(false);
-    }
-  }, [image, targetFormat, quality, bgColor, setBusy, setResult, setStatusText]);
-
-  useEffect(() => {
-    void runConvert();
-  }, [runConvert]);
+  const { busy, result, last: shown, error: problem, again } = useAutoJob<{ bytes: Uint8Array; mime: string; actualFormat: string; filename: string }>(Boolean(image), image, [targetFormat, quality, bgColor], async () => {
+    const encoded = await encodeCanvasToFormat(image!.canvas, { format: targetFormat, quality, backgroundColor: bgColor });
+    return { ...encoded, filename: replaceFileExtension(image!.file.name, encoded.actualFormat) };
+  }, ({ filename, bytes }) => setStatusText(`Converted ${image!.file.name} → ${filename} (${formatSavingsLabel(image!.bytes.length, bytes.length)})`));
+  const shownUrl = useBlobUrl(shown?.bytes, shown?.mime);
+  useOfferResult(result?.bytes, result?.filename ?? '', result?.mime ?? '');
 
   return (
     <div className="space-y-4">
@@ -170,7 +128,7 @@ export function ImageConvertTool({
         <button
           type="button"
           disabled={!image || busy || loading}
-          onClick={() => void runConvert()}
+          onClick={() => void again()}
           className="inline-flex items-center gap-1.5 px-3 py-1.5 text-[0.8125rem] font-semibold bg-white text-[var(--ink)] jk-tactile-sm cursor-pointer disabled:opacity-45"
           style={{ borderRadius: 'var(--radius-sm)' }}
         >
@@ -178,22 +136,23 @@ export function ImageConvertTool({
           <span>{busy ? 'Converting...' : 'Convert'}</span>
         </button>
 
-        {result && (
+        {shown && (
           <button
             type="button"
-            onClick={() => saveFile(result.bytes, result.filename, result.mime)}
-            className="ms-auto inline-flex items-center gap-1.5 px-3.5 py-1.5 text-[0.8125rem] font-semibold bg-[var(--accent)] text-white jk-tactile-sm cursor-pointer"
+            disabled={!result}
+            onClick={() => saveFile(shown.bytes, shown.filename, shown.mime)}
+            className="ms-auto inline-flex items-center gap-1.5 px-3.5 py-1.5 text-[0.8125rem] font-semibold bg-[var(--accent)] text-white jk-tactile-sm cursor-pointer disabled:opacity-45"
             style={{ borderRadius: 'var(--radius-sm)' }}
           >
             <Download className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>Download {result.actualFormat.toUpperCase()}</span>
+            <span>Download {shown.actualFormat.toUpperCase()}</span>
           </button>
         )}
       </div>
 
-      {error && (
+      {(error ?? problem) && (
         <div role="alert" className="p-3 bg-[var(--accent-danger)] text-[var(--ink)] font-medium text-xs rounded border border-[var(--line-strong)]">
-          {error}
+          {error ?? problem}
         </div>
       )}
 
@@ -225,8 +184,8 @@ export function ImageConvertTool({
           <div className="flex items-center justify-between text-xs font-medium">
             <span>Converted output</span>
             <span>
-              {result && image
-                ? `${result.filename} · ${formatSavingsLabel(image.bytes.length, result.bytes.length)}`
+              {shown && image
+                ? `${shown.filename} · ${formatSavingsLabel(image.bytes.length, shown.bytes.length)}`
                 : '—'}
             </span>
           </div>
@@ -234,9 +193,9 @@ export function ImageConvertTool({
             className="min-h-[220px] flex items-center justify-center rounded border border-[var(--line-strong)] overflow-hidden p-2"
             style={CHECKERBOARD_STYLE}
           >
-            {result ? (
+            {shown ? (
               <img
-                src={result.previewUrl}
+                src={shownUrl}
                 alt="Converted output preview"
                 className="max-h-64 max-w-full object-contain"
               />

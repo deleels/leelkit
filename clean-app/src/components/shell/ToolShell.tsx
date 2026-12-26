@@ -27,7 +27,7 @@ import { Scene } from '../layout/Scene';
 import { ToolNav } from './ToolNav';
 import { ContinueBar } from './ContinueBar';
 import { detectFileType, setPendingHandoff } from '../../state/file-handoff';
-import { startNewFile, useFileNumber } from '../../state/picked-file';
+import { startOver, useFileNumber } from '../../state/picked-file';
 import { toFile, type ToolResult } from '../../state/tool-result';
 
 export interface ToolShellContextValue {
@@ -147,7 +147,7 @@ export function ToolShell({
     if (file) lastFileRef.current = file;
   }, []);
 
-  useEffect(() => () => void startNewFile(), [modeTool.slug]);
+  useEffect(() => startOver, [modeTool.slug]);
 
   const continueWith = useCallback(async (result: ToolResult, slug: string) => {
     const file = toFile(result);

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { Download, Play, RefreshCw } from 'lucide-react';
 import {
   computeResizeDimensions,
@@ -10,8 +10,9 @@ import {
 import { compressCanvas, type CompressFormat } from '../../engines/image-compress-client';
 import type { ImageLevel } from '../../engines/image-compress';
 import { useToolShell } from '../../components/shell/ToolShell';
-import { formatSavingsLabel, ImageDropBar, useMultiImageState, type MultiImageItem } from './convert-edit-shared';
+import { formatSavingsLabel, ImageDropBar, useMultiImageState } from './convert-edit-shared';
 import { IMAGE_LEVEL_LABELS } from './compress';
+import { useAutoJob } from '../../state/job';
 import { saveFile } from '../../state/save-file';
 
 export type BatchPipelineMode = 'convert' | 'compress' | 'resize' | 'crop' | 'rotate';
@@ -52,26 +53,12 @@ export function BatchImagePipelineTool({
   const [cropRatio, setCropRatio] = useState<'1:1' | '4:3' | '16:9' | 'trim10'>('1:1');
   const [rotateDeg, setRotateDeg] = useState(90);
   const [flipH, setFlipH] = useState(false);
-  const [made, setMade] = useState<{ from: MultiImageItem[]; rows: BatchResultRow[] }>({ from: [], rows: [] });
-  const results = made.from === items && !loading ? made.rows : [];
-  const [busy, setBusy] = useState(false);
-  const [failure, setFailure] = useState<string | null>(null);
-
-  const latest = useRef(0);
-
-  const runBatch = useCallback(async () => {
-    const run = ++latest.current;
-    if (items.length === 0) {
-      setFailure(null);
-      setBusy(false);
-      return;
-    }
-    setBusy(true);
-    setFailure(null);
+  const job = useAutoJob<{ rows: BatchResultRow[]; failure: string | null }>(items.length > 0 && !loading, items, [mode, format, quality, level, resizeMode, targetW, targetH, scalePct, cropRatio, rotateDeg, flipH], async ({ isCurrent }) => {
     const out: BatchResultRow[] = [];
     const failed: string[] = [];
     const reasons = new Set<string>();
     for (const item of items) {
+      if (!isCurrent()) break;
       try {
         let cropSpec: { x: number; y: number; width: number; height: number } | null = null;
         if (mode === 'crop') {
@@ -126,7 +113,6 @@ export function BatchImagePipelineTool({
           };
         }
 
-        if (run !== latest.current) return;
         out.push({
           id: item.id,
           inputName: item.file.name,
@@ -138,20 +124,15 @@ export function BatchImagePipelineTool({
           mime: encoded.mime
         });
       } catch (err) {
-        if (run !== latest.current) return;
         failed.push(item.file.name);
         if (err instanceof Error) reasons.add(err.message);
       }
     }
-    setMade({ from: items, rows: out });
-    if (failed.length > 0) setFailure([`Could not process: ${failed.join(', ')}.`, ...reasons].join(' '));
-    setStatusText(`Batch ${mode}: processed ${out.length} image(s)`);
-    setBusy(false);
-  }, [items, mode, format, quality, level, resizeMode, targetW, targetH, scalePct, cropRatio, rotateDeg, flipH, setStatusText]);
-
-  useEffect(() => {
-    void runBatch();
-  }, [runBatch]);
+    const failure = failed.length > 0 ? [`Could not process: ${failed.join(', ')}.`, ...reasons].join(' ') : null;
+    return { rows: out, failure };
+  }, ({ rows }) => setStatusText(`Batch ${mode}: processed ${rows.length} image(s)`));
+  const results = (items.length > 0 && job.last?.rows) || [];
+  const problem = error ?? job.error ?? (items.length > 0 ? job.last?.failure : null);
 
   return (
     <div className="space-y-4">
@@ -243,18 +224,19 @@ export function BatchImagePipelineTool({
 
         <button
           type="button"
-          disabled={items.length === 0 || busy}
-          onClick={() => void runBatch()}
+          disabled={items.length === 0 || job.busy}
+          onClick={() => void job.again()}
           className="inline-flex items-center gap-1.5 px-3 py-1.5 text-[0.8125rem] font-semibold bg-white text-[var(--ink)] jk-tactile-sm cursor-pointer disabled:opacity-45"
           style={{ borderRadius: 'var(--radius-sm)' }}
         >
-          {busy ? <RefreshCw className="w-3.5 h-3.5 animate-spin" aria-hidden="true" /> : <Play className="w-3.5 h-3.5" aria-hidden="true" />}
-          <span>{busy ? 'Processing...' : 'Process Batch'}</span>
+          {job.busy ? <RefreshCw className="w-3.5 h-3.5 animate-spin" aria-hidden="true" /> : <Play className="w-3.5 h-3.5" aria-hidden="true" />}
+          <span>{job.busy ? 'Processing...' : 'Process Batch'}</span>
         </button>
 
         {results.length > 0 && (
           <button
             type="button"
+            disabled={!job.result}
             onClick={() =>
               saveFile(
                 createImagesZip(results.map((r) => ({ path: r.outputName, data: r.bytes }))),
@@ -271,9 +253,9 @@ export function BatchImagePipelineTool({
         )}
       </div>
 
-      {(error || failure) && (
+      {problem && (
         <div role="alert" className="p-3 bg-[var(--accent-danger)] text-[var(--ink)] font-medium text-xs rounded border border-[var(--line-strong)]">
-          {error || failure}
+          {problem}
         </div>
       )}
 
@@ -286,6 +268,7 @@ export function BatchImagePipelineTool({
                 <span>{r.srcDims} → {r.outDims} · {formatSavingsLabel(r.origSize, r.bytes.length)}</span>
                 <button
                   type="button"
+                  disabled={!job.result}
                   aria-label="Download"
                   title="Download"
                   onClick={() => saveFile(r.bytes, r.outputName, r.mime)}

@@ -18,8 +18,10 @@ import { useToolShell } from '../../components/shell/ToolShell';
 import {
   CHECKERBOARD_STYLE,
   ImageDropBar,
+  useBlobUrl,
   useSingleImageState
 } from './convert-edit-shared';
+import { useAutoJob } from '../../state/job';
 import { useOfferResult } from '../../state/tool-result';
 import { saveFile } from '../../state/save-file';
 
@@ -71,15 +73,6 @@ export function ImageGeometryTool({
     mode === 'circle' || mode === 'rounded' ? 'png' : 'png'
   );
 
-  const [rendered, setRendered] = useState<{
-    width: number;
-    height: number;
-    bytes: Uint8Array;
-    mime: string;
-    actualFormat: string;
-    previewUrl: string;
-  } | null>(null);
-
   useEffect(() => {
     if (!image) return;
     setRotateDeg(mode === 'rotate' ? 90 : 0);
@@ -120,92 +113,37 @@ export function ImageGeometryTool({
     setCropH(h);
   };
 
-  useEffect(() => {
-    if (!image) {
-      setRendered(null);
-      return;
-    }
-    let active = true;
-
-    const useCrop = mode === 'crop' || mode === 'circle' || mode === 'transform';
-    const cropSpec = useCrop ? { x: cropX, y: cropY, width: cropW, height: cropH } : null;
-
-    const useResize = mode === 'resize' || mode === 'transform';
-    const resizeSpec = useResize
-      ? computeResizeDimensions(cropSpec ? cropSpec.width : image.width, cropSpec ? cropSpec.height : image.height, {
-          mode: resizeMode,
-          width: targetW,
-          height: targetH,
-          percent: scalePct,
-          keepAspect
-        })
-      : null;
-
-    const outCanvas = renderTransformedCanvas(image.canvas, {
-      crop: cropSpec,
-      resize: resizeSpec,
-      rotateDeg: mode === 'rotate' || mode === 'transform' ? rotateDeg : 0,
-      flipH: mode === 'flip' || mode === 'transform' ? flipH : false,
-      flipV: mode === 'flip' || mode === 'transform' ? flipV : false,
-      circleCrop: mode === 'circle',
-      cornerRadiusPx: mode === 'rounded' ? cornerRadius : 0,
-      backgroundColor:
-        (mode === 'circle' || mode === 'rounded') && !transparentBg ? bgColor : null
-    });
-
-    encodeCanvasToFormat(outCanvas, {
-      format: outFormat,
-      quality: 0.92,
-      backgroundColor: bgColor
-    }).then((encoded) => {
-      if (!active) return;
-      const blob = new Blob([new Uint8Array(encoded.bytes)], { type: encoded.mime });
-      const previewUrl = URL.createObjectURL(blob);
-      setRendered((prev) => {
-        if (prev?.previewUrl.startsWith('blob:')) URL.revokeObjectURL(prev.previewUrl);
-        return {
-          width: outCanvas.width,
-          height: outCanvas.height,
-          bytes: encoded.bytes,
-          mime: encoded.mime,
-          actualFormat: encoded.actualFormat,
-          previewUrl
-        };
-      });
-      setStatusText(
-        `Output: ${outCanvas.width}×${outCanvas.height} · ${formatBytes(encoded.bytes.length)} (${encoded.actualFormat.toUpperCase()})`
-      );
-    });
-
-    return () => {
-      active = false;
-    };
-  }, [
+  const { result, last: rendered, error: problem } = useAutoJob<{ width: number; height: number; bytes: Uint8Array; mime: string; actualFormat: string }>(
+    Boolean(image),
     image,
-    mode,
-    resizeMode,
-    targetW,
-    targetH,
-    scalePct,
-    keepAspect,
-    cropX,
-    cropY,
-    cropW,
-    cropH,
-    rotateDeg,
-    flipH,
-    flipV,
-    cornerRadius,
-    transparentBg,
-    bgColor,
-    outFormat,
-    setStatusText
-  ]);
+    [mode, resizeMode, targetW, targetH, scalePct, keepAspect, cropX, cropY, cropW, cropH, rotateDeg, flipH, flipV, cornerRadius, transparentBg, bgColor, outFormat],
+    async () => {
+      const source = image!;
+      const crop = mode === 'crop' || mode === 'circle' || mode === 'transform' ? { x: cropX, y: cropY, width: cropW, height: cropH } : null;
+      const resize = mode === 'resize' || mode === 'transform'
+        ? computeResizeDimensions(crop?.width ?? source.width, crop?.height ?? source.height, { mode: resizeMode, width: targetW, height: targetH, percent: scalePct, keepAspect })
+        : null;
+      const canvas = renderTransformedCanvas(source.canvas, {
+        crop,
+        resize,
+        rotateDeg: mode === 'rotate' || mode === 'transform' ? rotateDeg : 0,
+        flipH: mode === 'flip' || mode === 'transform' ? flipH : false,
+        flipV: mode === 'flip' || mode === 'transform' ? flipV : false,
+        circleCrop: mode === 'circle',
+        cornerRadiusPx: mode === 'rounded' ? cornerRadius : 0,
+        backgroundColor: (mode === 'circle' || mode === 'rounded') && !transparentBg ? bgColor : null
+      });
+      const encoded = await encodeCanvasToFormat(canvas, { format: outFormat, quality: 0.92, backgroundColor: bgColor });
+      return { ...encoded, width: canvas.width, height: canvas.height };
+    },
+    ({ width, height, bytes, actualFormat }) => setStatusText(`Output: ${width}×${height} · ${formatBytes(bytes.length)} (${actualFormat.toUpperCase()})`)
+  );
+  const renderedUrl = useBlobUrl(rendered?.bytes, rendered?.mime);
 
   const outName = image && rendered
     ? replaceFileExtension(`${image.file.name.replace(/\.[^.]+$/, '')}-${mode}`, rendered.actualFormat)
     : '';
-  useOfferResult(rendered?.bytes, outName, rendered?.mime ?? '');
+  useOfferResult(result?.bytes, outName, result?.mime ?? '');
 
   return (
     <div className="space-y-4">
@@ -215,10 +153,7 @@ export function ImageGeometryTool({
         }}
         onLoadSample={() => void loadSample('png')}
         fileSummary={image ? `${image.file.name} · ${image.width}×${image.height}` : null}
-        onClear={() => {
-          clear();
-          setRendered(null);
-        }}
+        onClear={clear}
       />
 
       <div className="p-4 jk-surface flex flex-wrap items-center gap-3">
@@ -473,10 +408,11 @@ export function ImageGeometryTool({
         {rendered && image && (
           <button
             type="button"
+            disabled={!result}
             onClick={() =>
               saveFile(rendered.bytes, outName, rendered.mime)
             }
-            className="ms-auto inline-flex items-center gap-1.5 px-3.5 py-1.5 text-[0.8125rem] font-semibold bg-[var(--accent)] text-white jk-tactile-sm cursor-pointer"
+            className="ms-auto inline-flex items-center gap-1.5 px-3.5 py-1.5 text-[0.8125rem] font-semibold bg-[var(--accent)] text-white jk-tactile-sm cursor-pointer disabled:opacity-45"
             style={{ borderRadius: 'var(--radius-sm)' }}
           >
             <Download className="w-3.5 h-3.5" aria-hidden="true" />
@@ -485,9 +421,9 @@ export function ImageGeometryTool({
         )}
       </div>
 
-      {error && (
+      {(error ?? problem) && (
         <div role="alert" className="p-3 bg-[var(--accent-danger)] text-[var(--ink)] font-medium text-xs rounded border border-[var(--line-strong)]">
-          {error}
+          {error ?? problem}
         </div>
       )}
 
@@ -506,7 +442,7 @@ export function ImageGeometryTool({
         >
           {rendered ? (
             <img
-              src={rendered.previewUrl}
+              src={renderedUrl}
               alt="Transformed output preview"
               className="max-h-80 max-w-full object-contain"
             />

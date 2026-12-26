@@ -2,15 +2,12 @@ import { useState, type ReactNode } from 'react';
 import { Crop, Expand, Grid2x2, Maximize2, ShieldCheck } from 'lucide-react';
 import {
   addPdfMargins, createNUpPdf,
-  cropPdfPages, flattenPdfForms, inspectPdfMetadata, parsePageRange,
+  cropPdfPages, flattenPdfForms, parsePageRange,
   rasterizeFlattenPdf, resizePdfPages, resolvePageSizeDimensions, unitToPoints,
-  type PageSizePreset, type PdfMetadataInfo, type PdfUnit
+  type PageSizePreset, type PdfUnit
 } from '../../engines/pdf-assembly';
-import { useFileState } from '../../state/picked-file';
-import { useToolShell } from '../../components/shell/ToolShell';
 import {
-  PdfOutputCard, PdfSourceToolbar, deriveOutputName,
-  useSinglePdfLoader, type LoadedPdfSession, type PdfOutputState
+  PdfOutputCard, PdfSourceToolbar, usePageTool
 } from './pages-shared';
 
 interface ToolProps {
@@ -22,57 +19,10 @@ const UNITS: PdfUnit[] = ['pt', 'mm', 'in'];
 const PAGE_PRESETS: PageSizePreset[] = ['A4', 'Letter', 'Legal', 'A3', 'A5', 'Tabloid', 'Custom'];
 const btnStyle = { borderRadius: 'var(--radius-sm)' };
 
-function usePdfLayoutTool(
-  props: ToolProps,
-  opts?: { sampleVariant?: 'standard' | 'with-form'; sampleName?: string; onLoaded?: () => void }
-) {
-  const { setStatusText } = useToolShell();
-  const [busy, setBusy] = useFileState(false);
-  const [output, setOutput] = useFileState<PdfOutputState | null>(null);
-  const loader = useSinglePdfLoader({
-    initialFile: props.initialFile,
-    onClearInitialFile: props.onClearInitialFile,
-    sampleVariant: opts?.sampleVariant,
-    sampleName: opts?.sampleName,
-    onLoaded: (loaded) => {
-      opts?.onLoaded?.();
-      setStatusText(`Loaded ${loaded.fileName} (${loaded.meta.pageCount} pages)`);
-    }
-  });
-
-  const runJob = async (
-    task: (session: LoadedPdfSession) => Promise<{
-      bytes: Uint8Array; suffix: string; summary: (m: PdfMetadataInfo) => string; status: (m: PdfMetadataInfo) => string;
-    }>,
-    fallbackMsg: string
-  ) => {
-    if (!loader.session) return;
-    setBusy(true);
-    loader.setError(null);
-    try {
-      const res = await task(loader.session);
-      const meta = await inspectPdfMetadata(res.bytes);
-      const isShown = setOutput({
-        fileName: deriveOutputName(loader.session.fileName, res.suffix),
-        bytes: res.bytes,
-        pageCount: meta.pageCount,
-        summary: res.summary(meta)
-      });
-      if (isShown) setStatusText(res.status(meta));
-    } catch (err) {
-      loader.setError(err instanceof Error ? err.message : fallbackMsg);
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  return { ...loader, busy, output, setOutput, runJob };
-}
-
 function LayoutFrame({
   state, sampleLabel, action, children
 }: {
-  state: ReturnType<typeof usePdfLayoutTool>;
+  state: ReturnType<typeof usePageTool>;
   sampleLabel?: string;
   action?: ReactNode;
   children: ReactNode;
@@ -103,7 +53,7 @@ function PdfBoxEdgesTool({ mode, ...props }: ToolProps & { mode: 'crop' | 'margi
   const [syncMediaBox, setSyncMediaBox] = useState(true);
   const [backgroundHex, setBackgroundHex] = useState('#ffffff');
   const isCrop = mode === 'crop';
-  const state = usePdfLayoutTool(props, {
+  const state = usePageTool(props, [unit, insets, pageRange, syncMediaBox, backgroundHex], {
     onLoaded: () => {
       setPageRange('all');
       if (!isCrop) return;
@@ -142,7 +92,7 @@ function PdfBoxEdgesTool({ mode, ...props }: ToolProps & { mode: 'crop' | 'margi
                 summary: (m) => m.pages[0] ? `${isCrop ? 'Cropped' : 'Expanded'} to ${Math.round(m.pages[0].width)}×${Math.round(m.pages[0].height)} pt` : 'Updated PDF',
                 status: (m) => `${isCrop ? 'Cropped' : 'Added margins to'} ${m.pageCount} page(s)`
               };
-            }, 'Page geometry operation failed.')}
+            })}
             className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-[0.8125rem] font-semibold bg-[var(--accent)] text-white jk-tactile-sm cursor-pointer"
             style={btnStyle}
           >
@@ -197,7 +147,6 @@ function PdfBoxEdgesTool({ mode, ...props }: ToolProps & { mode: 'crop' | 'margi
                   onChange={(e) => {
                     const val = Math.max(0, Number(e.target.value) || 0);
                     setInsets((prev) => ({ ...prev, [side]: val }));
-                    state.setOutput(null);
                   }}
                   className="jk-input !py-1.5"
                 />
@@ -224,7 +173,7 @@ export function PdfResizeTool(props: ToolProps) {
   const [customH, setCustomH] = useState(842);
   const [orientation, setOrientation] = useState<'auto' | 'portrait' | 'landscape'>('auto');
   const [fit, setFit] = useState<'contain' | 'cover' | 'stretch'>('contain');
-  const state = usePdfLayoutTool(props);
+  const state = usePageTool(props, [preset, customW, customH, orientation, fit]);
   const [dimW, dimH] = resolvePageSizeDimensions(preset, customW, customH);
   const session = state.session;
 
@@ -241,7 +190,7 @@ export function PdfResizeTool(props: ToolProps) {
               suffix: preset.toLowerCase(),
               summary: () => `Resized to ${preset} (${fit}, ${orientation})`,
               status: (m) => `Resized ${m.pageCount} pages to ${preset}`
-            }), 'Resize failed.')}
+            }))}
             className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-[0.8125rem] font-semibold bg-[var(--accent)] text-white jk-tactile-sm cursor-pointer"
             style={btnStyle}
           >
@@ -258,7 +207,7 @@ export function PdfResizeTool(props: ToolProps) {
               <button
                 key={p}
                 type="button"
-                onClick={() => { setPreset(p); state.setOutput(null); }}
+                onClick={() => { setPreset(p); }}
                 className={`px-3 py-1.5 text-[0.8125rem] font-semibold jk-tactile-sm cursor-pointer ${ preset === p ? 'bg-[var(--accent-soft)] text-[var(--accent-hover)] border-[var(--accent)]' : 'bg-[var(--surface)]' }`}
                 style={btnStyle}
               >
@@ -310,7 +259,7 @@ export function PdfNUpTool(props: ToolProps) {
   const [marginPt, setMarginPt] = useState(18);
   const [gutterPt, setGutterPt] = useState(10);
   const [drawBorders, setDrawBorders] = useState(true);
-  const state = usePdfLayoutTool(props);
+  const state = usePageTool(props, [nUp, sheetPreset, orientation, marginPt, gutterPt, drawBorders]);
   const session = state.session;
   const sheetCount = session ? Math.ceil(session.meta.pageCount / nUp) : 0;
 
@@ -327,7 +276,7 @@ export function PdfNUpTool(props: ToolProps) {
               suffix: `${nUp}up`,
               summary: (m) => `${nUp}-up grid on ${sheetPreset} (${m.pageCount} sheets)`,
               status: (m) => `Created ${nUp}-up PDF (${m.pageCount} sheets)`
-            }), 'N-up layout failed.')}
+            }))}
             className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-[0.8125rem] font-semibold bg-[var(--accent)] text-white jk-tactile-sm cursor-pointer"
             style={btnStyle}
           >
@@ -344,7 +293,7 @@ export function PdfNUpTool(props: ToolProps) {
               <button
                 key={n}
                 type="button"
-                onClick={() => { setNUp(n); state.setOutput(null); }}
+                onClick={() => { setNUp(n); }}
                 className={`px-3 py-1.5 text-[0.8125rem] font-semibold jk-tactile-sm cursor-pointer ${ nUp === n ? 'bg-[var(--accent-soft)] text-[var(--accent-hover)] border-[var(--accent)]' : 'bg-[var(--surface)]' }`}
                 style={btnStyle}
               >
@@ -391,7 +340,7 @@ export function PdfNUpTool(props: ToolProps) {
 export function PdfFlattenTool(props: ToolProps) {
   const [mode, setMode] = useState<'forms' | 'rasterize'>('forms');
   const [dpi, setDpi] = useState(150);
-  const state = usePdfLayoutTool(props, { sampleVariant: 'with-form', sampleName: 'sample-form.pdf' });
+  const state = usePageTool(props, [mode, dpi], { sampleVariant: 'with-form', sampleName: 'sample-form.pdf' });
   const session = state.session;
 
   return (
@@ -419,7 +368,7 @@ export function PdfFlattenTool(props: ToolProps) {
                 summary: () => `Rasterized all pages at ${dpi} DPI`,
                 status: (m) => `Rasterized ${m.pageCount} pages at ${dpi} DPI`
               };
-            }, 'Flatten failed.')}
+            })}
             className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-[0.8125rem] font-semibold bg-[var(--accent)] text-white jk-tactile-sm cursor-pointer"
             style={btnStyle}
           >
@@ -436,7 +385,7 @@ export function PdfFlattenTool(props: ToolProps) {
               <button
                 key={val}
                 type="button"
-                onClick={() => { setMode(val); state.setOutput(null); }}
+                onClick={() => { setMode(val); }}
                 className={`px-3 py-1.5 text-[0.8125rem] font-semibold jk-tactile-sm cursor-pointer ${ mode === val ? 'bg-[var(--accent-soft)] text-[var(--accent-hover)] border-[var(--accent)]' : 'bg-[var(--surface)]' }`}
                 style={btnStyle}
               >

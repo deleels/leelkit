@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import { Download, ImagePlus } from 'lucide-react';
 import {
   canvasToBlob,
@@ -8,8 +8,10 @@ import {
   type ImageExportFormat
 } from '../../engines/image-studio';
 import { FileDrop } from '../../components/shell/FileDrop';
-import { useFilePick } from '../../state/picked-file';
-import type { useSaveAndOffer } from '../../state/save-file';
+import { useJob } from '../../state/job';
+import { openFile, useCarriedFile, usePicking } from '../../state/picked-file';
+import { saveFile } from '../../state/save-file';
+import { useOfferResult } from '../../state/tool-result';
 
 export interface LoadedImageState {
   img: HTMLImageElement | null;
@@ -54,47 +56,39 @@ export function useImageInput(
   { sampleVariant, keepsWork }: { sampleVariant: SampleVariant; keepsWork: boolean }
 ) {
   const [state, setState] = useState(NO_IMAGE);
-  const { error, pick } = useFilePick();
-  const loadedInitialRef = useRef<File | null>(null);
+  const { refusal } = usePicking();
 
-  const load = useCallback((open: () => Promise<LoadedImageState>) => {
+  const load = (open: () => Promise<LoadedImageState>) => {
     if (!keepsWork) setState(NO_IMAGE);
-    return pick(open, setState);
-  }, [pick, keepsWork]);
-
-  const loadFromFile = useCallback((file: File) => load(() => openImage(file, file.name || 'image.png')), [load]);
-
-  const loadSample = useCallback(
-    (variant: SampleVariant = sampleVariant) => load(async () => openImage(await drawSample(variant), `sample-${variant}.png`)),
-    [load, sampleVariant]
-  );
-
-  useEffect(() => {
-    if (initialFile && initialFile !== loadedInitialRef.current) {
-      loadedInitialRef.current = initialFile;
-      void loadFromFile(initialFile).finally(() => onClearInitialFile?.());
-    }
-  }, [initialFile, loadFromFile, onClearInitialFile]);
+    return openFile(open, setState);
+  };
+  const loadFromFile = (file: File) => load(() => openImage(file, file.name || 'image.png'));
+  const loadSample = (variant: SampleVariant = sampleVariant) => load(async () => openImage(await drawSample(variant), `sample-${variant}.png`));
+  useCarriedFile(initialFile, onClearInitialFile, (file) => void loadFromFile(file));
 
   return {
     ...state,
-    error,
+    refusal,
     loadFromFile,
     loadSample
   };
 }
 
-export async function exportCanvasDownload(
-  save: ReturnType<typeof useSaveAndOffer>,
-  canvas: HTMLCanvasElement,
-  baseName: string,
-  format: ImageExportFormat = 'image/png',
-  quality = 0.92
-): Promise<void> {
+interface ExportedImage {
+  blob: Blob;
+  name: string;
+}
+
+export function useImageExport(source: unknown, settings: readonly unknown[]) {
+  const { result, run, error } = useJob<ExportedImage>(source, settings);
+  useOfferResult(result?.blob, result?.name ?? '', result?.blob.type ?? '');
+  const save = (make: () => Promise<ExportedImage>) => void run(make, ({ blob, name }) => saveFile(blob, name));
+  return { save, problem: error };
+}
+
+export async function imageFrom(canvas: HTMLCanvasElement, baseName: string, format: ImageExportFormat = 'image/png'): Promise<ExportedImage> {
   const ext = format === 'image/jpeg' ? 'jpg' : format === 'image/webp' ? 'webp' : 'png';
-  const cleanBase = baseName.replace(/\.[^.]+$/, '') || 'leelkit-image';
-  const blob = await canvasToBlob(canvas, format, quality);
-  save(blob, `${cleanBase}.${ext}`);
+  return { blob: await canvasToBlob(canvas, format, 0.92), name: `${baseName.replace(/\.[^.]+$/, '') || 'leelkit-image'}.${ext}` };
 }
 
 export function RefusedImageAlert({ error, openName }: { error: string | null; openName?: string | null }) {

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { AlertTriangle, CheckCircle2, Download, FileUp } from 'lucide-react';
 import {
   checkPdfOpens,
@@ -8,7 +8,7 @@ import {
   type RenderedPdfPageImage
 } from '../../engines/pdf-convert';
 import { readFileBytes } from './pages-shared';
-import { useFilePick } from '../../state/picked-file';
+import { openFile, useCarriedFile, usePicking } from '../../state/picked-file';
 import { useOfferResult } from '../../state/tool-result';
 import { FileDrop } from '../../components/shell/FileDrop';
 import { saveFile } from '../../state/save-file';
@@ -59,38 +59,28 @@ export async function buildPreviewFromPdfBytes(
 export function usePdfBytesSource(options: {
   initialFile?: File | null;
   onClearInitialFile?: () => void;
-  onLoaded: (doc: LoadedPdfDoc) => Promise<void> | void;
+  onLoaded: (doc: LoadedPdfDoc) => void;
 }) {
   const { initialFile, onClearInitialFile, onLoaded } = options;
   const [doc, setDoc] = useState<LoadedPdfDoc | null>(null);
-  const { loading, error, setLoading, setError, pick } = useFilePick();
-  const handledInitialRef = useRef<File | null>(null);
-  const onLoadedRef = useRef(onLoaded);
-  onLoadedRef.current = onLoaded;
+  const { reading, refusal } = usePicking();
 
-  const load = useCallback((read: () => Promise<Uint8Array>, fileName: string) => {
+  const load = (read: () => Promise<Uint8Array>, fileName: string) => {
     setDoc(null);
-    return pick(async () => {
+    return openFile(async () => {
       const bytes = await read();
       await checkPdfOpens(bytes);
       return { bytes, fileName };
-    }, async (next) => {
+    }, (next) => {
       setDoc(next);
-      await onLoadedRef.current(next);
+      onLoaded(next);
     });
-  }, [pick]);
+  };
+  const loadFile = (file: File) => load(() => readFileBytes(file), file.name || 'document.pdf');
+  const loadSample = () => load(createSamplePdfBytes, 'leelkit-sample.pdf');
+  useCarriedFile(initialFile, onClearInitialFile, (file) => void loadFile(file));
 
-  const loadFile = useCallback((file: File) => load(() => readFileBytes(file), file.name || 'document.pdf'), [load]);
-  const loadSample = useCallback(() => load(createSamplePdfBytes, 'leelkit-sample.pdf'), [load]);
-
-  useEffect(() => {
-    if (initialFile && initialFile !== handledInitialRef.current) {
-      handledInitialRef.current = initialFile;
-      void loadFile(initialFile).finally(() => onClearInitialFile?.());
-    }
-  }, [initialFile, loadFile, onClearInitialFile]);
-
-  return { doc, loading, error, setError, setLoading, loadFile, loadSample };
+  return { doc, loading: reading > 0, refusal, loadFile, loadSample };
 }
 
 export function ErrorAlertBanner({ error }: { error: string | null }) {

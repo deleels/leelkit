@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { ChevronLeft, ChevronRight, Download, FileUp } from 'lucide-react';
 import type { PDFDocumentProxy } from 'pdfjs-dist';
 import {
@@ -6,8 +6,14 @@ import {
   generateSamplePdfBytes,
   loadPdfJsDocument
 } from '../../engines/pdf-editor-studio';
-import { useFilePick } from '../../state/picked-file';
+import { openFile, useCarriedFile, usePicking } from '../../state/picked-file';
 import { FileDrop } from '../../components/shell/FileDrop';
+
+export interface ExportedPdf {
+  bytes: Uint8Array;
+  name: string;
+  summary: string;
+}
 
 interface OpenedPdf {
   bytes: Uint8Array | null;
@@ -22,38 +28,23 @@ export function usePdfInput(
 ) {
   const [opened, setOpened] = useState<OpenedPdf>({ bytes: null, fileName: 'document.pdf', numPages: 0 });
   const [pageIndex, setPageIndex] = useState(0);
-  const { error, pick } = useFilePick();
-  const loadedInitialRef = useRef<File | null>(null);
+  const { refusal } = usePicking();
 
-  const load = useCallback((read: () => Promise<Uint8Array>, fileName: string) =>
-    pick(async () => {
+  const load = (read: () => Promise<Uint8Array>, fileName: string) =>
+    openFile(async () => {
       const bytes = await read();
       return { bytes, fileName, numPages: await countPagesToEdit(bytes) };
     }, (next) => {
       setOpened(next);
       setPageIndex(0);
-    }), [pick]);
-
-  const loadFromFile = useCallback(
-    (file: File) => load(async () => new Uint8Array(await file.arrayBuffer()), file.name || 'document.pdf'),
-    [load]
-  );
-
-  const loadSample = useCallback(
-    (variant: 'general' | 'redact' | 'contract' = sampleVariant) => load(() => generateSamplePdfBytes(variant), `sample-${variant}.pdf`),
-    [load, sampleVariant]
-  );
-
-  useEffect(() => {
-    if (initialFile && initialFile !== loadedInitialRef.current) {
-      loadedInitialRef.current = initialFile;
-      void loadFromFile(initialFile).finally(() => onClearInitialFile?.());
-    }
-  }, [initialFile, loadFromFile, onClearInitialFile]);
+    });
+  const loadFromFile = (file: File) => load(async () => new Uint8Array(await file.arrayBuffer()), file.name || 'document.pdf');
+  const loadSample = (variant: 'general' | 'redact' | 'contract' = sampleVariant) => load(() => generateSamplePdfBytes(variant), `sample-${variant}.pdf`);
+  useCarriedFile(initialFile, onClearInitialFile, (file) => void loadFromFile(file));
 
   return {
     ...opened,
-    error,
+    refusal,
     pageIndex,
     setPageIndex,
     loadFromFile,
@@ -61,11 +52,11 @@ export function usePdfInput(
   };
 }
 
-export function RefusedPdfAlert({ pdf: { error, bytes, fileName } }: { pdf: Pick<ReturnType<typeof usePdfInput>, 'error' | 'bytes' | 'fileName'> }) {
-  if (!error) return null;
+export function RefusedPdfAlert({ pdf: { refusal, bytes, fileName } }: { pdf: Pick<ReturnType<typeof usePdfInput>, 'refusal' | 'bytes' | 'fileName'> }) {
+  if (!refusal) return null;
   return (
     <div role="alert" className="p-3 bg-[var(--accent-danger)] text-[var(--ink)] jk-surface text-xs font-medium space-y-1">
-      <p>{error}</p>
+      <p>{refusal}</p>
       {bytes && <p className="font-semibold break-all">{`"${fileName}" is still open with your changes.`}</p>}
     </div>
   );

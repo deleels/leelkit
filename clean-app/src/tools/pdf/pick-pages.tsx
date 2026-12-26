@@ -1,15 +1,14 @@
-import { useCallback, useState, type ReactNode } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import { ArrowUpDown, FileOutput, FileSearch, Sparkles } from 'lucide-react';
 import {
   deletePdfPages, detectBlankPdfPages,
-  extractPdfPages, inspectPdfMetadata, parsePageRange, reversePdfPages,
-  type PdfBlankPageReport, type PdfMetadataInfo
+  extractPdfPages, parsePageRange, reversePdfPages,
+  type PdfBlankPageReport
 } from '../../engines/pdf-assembly';
-import { useFileState } from '../../state/picked-file';
+import { useOnChange } from '../../state/picked-file';
 import { useToolShell } from '../../components/shell/ToolShell';
 import {
-  PdfOutputCard, PdfPageThumbPreview, PdfSourceToolbar, deriveOutputName,
-  useSinglePdfLoader, type LoadedPdfSession, type PdfOutputState
+  PdfOutputCard, PdfPageThumbPreview, PdfSourceToolbar, usePageTool, type LoadedPdfSession
 } from './pages-shared';
 
 interface ToolProps {
@@ -20,55 +19,10 @@ interface ToolProps {
 const btnStyle = { borderRadius: 'var(--radius-sm)' };
 const cardStyle = { border: 'var(--border)', borderRadius: 'var(--radius-sm)' };
 
-function usePdfPageTool(
-  props: ToolProps,
-  opts?: { sampleVariant?: 'standard' | 'with-blanks'; sampleName?: string; onLoaded?: (s: LoadedPdfSession) => void }
-) {
-  const { setStatusText } = useToolShell();
-  const [busy, setBusy] = useFileState(false);
-  const [output, setOutput] = useFileState<PdfOutputState | null>(null);
-  const loader = useSinglePdfLoader({
-    initialFile: props.initialFile,
-    onClearInitialFile: props.onClearInitialFile,
-    sampleVariant: opts?.sampleVariant,
-    sampleName: opts?.sampleName,
-    onLoaded: (loaded) => {
-      setStatusText(`Loaded ${loaded.fileName} (${loaded.meta.pageCount} pages)`);
-      opts?.onLoaded?.(loaded);
-    }
-  });
-
-  const runJob = async (
-    task: (session: LoadedPdfSession) => Promise<{ bytes: Uint8Array; suffix: string; summary: (m: PdfMetadataInfo) => string; status: (m: PdfMetadataInfo) => string }>,
-    fallbackMsg: string
-  ) => {
-    if (!loader.session) return;
-    setBusy(true);
-    loader.setError(null);
-    try {
-      const res = await task(loader.session);
-      const meta = await inspectPdfMetadata(res.bytes);
-      const isShown = setOutput({
-        fileName: deriveOutputName(loader.session.fileName, res.suffix),
-        bytes: res.bytes,
-        pageCount: meta.pageCount,
-        summary: res.summary(meta)
-      });
-      if (isShown) setStatusText(res.status(meta));
-    } catch (err) {
-      loader.setError(err instanceof Error ? err.message : fallbackMsg);
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  return { ...loader, busy, output, setOutput, runJob, setStatusText };
-}
-
 function PagesFrame({
   state, busyExtra = false, sampleLabel, action, children
 }: {
-  state: ReturnType<typeof usePdfPageTool>;
+  state: ReturnType<typeof usePageTool>;
   busyExtra?: boolean;
   sampleLabel?: string;
   action?: ReactNode;
@@ -94,7 +48,7 @@ function PagesFrame({
 export function PdfExtractTool(props: ToolProps) {
   const [selected, setSelected] = useState<number[]>([]);
   const [rangeText, setRangeText] = useState('');
-  const state = usePdfPageTool(props, {
+  const state = usePageTool(props, [selected], {
     onLoaded: (loaded) => {
       const defaults = loaded.meta.pageCount > 1 ? [0, 1] : [0];
       setSelected(defaults);
@@ -106,7 +60,6 @@ export function PdfExtractTool(props: ToolProps) {
     const sorted = [...indices].sort((a, b) => a - b);
     setSelected(sorted);
     setRangeText(sorted.map((i) => i + 1).join(', '));
-    state.setOutput(null);
   };
 
   const session = state.session;
@@ -124,7 +77,7 @@ export function PdfExtractTool(props: ToolProps) {
               suffix: 'extracted',
               summary: (m) => `Extracted ${m.pageCount} page(s)`,
               status: (m) => `Extracted ${m.pageCount} page(s)`
-            }), 'Page operation failed.')}
+            }))}
             className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-[0.8125rem] font-semibold bg-[var(--accent)] text-white jk-tactile-sm cursor-pointer disabled:opacity-50"
             style={btnStyle}
           >
@@ -144,7 +97,6 @@ export function PdfExtractTool(props: ToolProps) {
                 value={rangeText}
                 onChange={(e) => {
                   setRangeText(e.target.value);
-                  state.setOutput(null);
                   setSelected(parsePageRange(e.target.value, session.meta.pageCount, { unique: true }).indices);
                 }}
                 placeholder="e.g. 1, 3-4"
@@ -189,7 +141,7 @@ export function PdfExtractTool(props: ToolProps) {
 }
 
 export function PdfReverseTool(props: ToolProps) {
-  const state = usePdfPageTool(props);
+  const state = usePageTool(props, []);
   const session = state.session;
   const reversedPages = session ? [...session.meta.pages].reverse() : [];
 
@@ -206,7 +158,7 @@ export function PdfReverseTool(props: ToolProps) {
               suffix: 'reversed',
               summary: (m) => `Reversed ${m.pageCount} pages (${m.pageCount} → 1)`,
               status: (m) => `Reversed ${m.pageCount} pages`
-            }), 'Failed to reverse pages.')}
+            }))}
             className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-[0.8125rem] font-semibold bg-[var(--accent)] text-white jk-tactile-sm cursor-pointer"
             style={btnStyle}
           >
@@ -246,30 +198,33 @@ export function PdfDeleteBlankTool(props: ToolProps) {
   const [nonWhiteThreshold, setNonWhiteThreshold] = useState(0.002);
   const [analyzing, setAnalyzing] = useState(false);
 
-  const runDetection = useCallback(async (bytes: Uint8Array, vThresh: number, nwThresh: number) => {
+  const state = usePageTool(props, [deleteIndices], {
+    sampleVariant: 'with-blanks',
+    sampleName: 'sample-with-blanks.pdf',
+    onLoaded: () => {
+      setReports([]);
+      setDeleteIndices([]);
+    }
+  });
+
+  const session = state.session;
+  const shown = useRef(session);
+  shown.current = session;
+
+  const scan = async (scanned: LoadedPdfSession) => {
     setAnalyzing(true);
     try {
-      const res = await detectBlankPdfPages(bytes, { varianceThreshold: vThresh, nonWhiteRatioThreshold: nwThresh });
+      const res = await detectBlankPdfPages(scanned.bytes, { varianceThreshold, nonWhiteRatioThreshold: nonWhiteThreshold });
+      if (shown.current !== scanned) return;
       setReports(res);
       const blanks = res.filter((r) => r.isBlank).map((r) => r.index);
       setDeleteIndices(blanks);
       setStatusText(`Detected ${blanks.length} blank page(s) out of ${res.length}`);
     } finally {
-      setAnalyzing(false);
+      if (shown.current === scanned) setAnalyzing(false);
     }
-  }, [setStatusText]);
-
-  const state = usePdfPageTool(props, {
-    sampleVariant: 'with-blanks',
-    sampleName: 'sample-with-blanks.pdf',
-    onLoaded: (loaded) => {
-      setReports([]);
-      setDeleteIndices([]);
-      void runDetection(loaded.bytes, varianceThreshold, nonWhiteThreshold);
-    }
-  });
-
-  const session = state.session;
+  };
+  useOnChange(session, (opened) => void scan(opened));
 
   return (
     <PagesFrame
@@ -286,7 +241,7 @@ export function PdfDeleteBlankTool(props: ToolProps) {
               suffix: 'no-blanks',
               summary: () => `Removed ${deleteIndices.length} blank page(s)`,
               status: (m) => `Removed ${deleteIndices.length} blank page(s) (${m.pageCount} left)`
-            }), 'Failed to remove blank pages.')}
+            }))}
             className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-[0.8125rem] font-semibold bg-[var(--accent)] text-white jk-tactile-sm cursor-pointer disabled:opacity-50"
             style={btnStyle}
           >
@@ -301,16 +256,16 @@ export function PdfDeleteBlankTool(props: ToolProps) {
           <div className="flex flex-wrap items-center gap-3">
             <label className="flex items-center gap-2 text-xs font-medium">
               <span>Variance ≤</span>
-              <input type="number" step={0.5} min={0.5} max={50} value={varianceThreshold} onChange={(e) => setVarianceThreshold(Math.max(0.5, Number(e.target.value) || 4))} className="jk-input !w-20 !py-1" />
+              <input type="number" disabled={analyzing} step={0.5} min={0.5} max={50} value={varianceThreshold} onChange={(e) => setVarianceThreshold(Math.max(0.5, Number(e.target.value) || 4))} className="jk-input !w-20 !py-1" />
             </label>
             <label className="flex items-center gap-2 text-xs font-medium">
               <span>Ink Ratio ≤</span>
-              <input type="number" step={0.001} min={0.0005} max={0.1} value={nonWhiteThreshold} onChange={(e) => setNonWhiteThreshold(Math.max(0.0005, Number(e.target.value) || 0.002))} className="jk-input !w-24 !py-1" />
+              <input type="number" disabled={analyzing} step={0.001} min={0.0005} max={0.1} value={nonWhiteThreshold} onChange={(e) => setNonWhiteThreshold(Math.max(0.0005, Number(e.target.value) || 0.002))} className="jk-input !w-24 !py-1" />
             </label>
             <button
               type="button"
               disabled={analyzing}
-              onClick={() => void runDetection(session.bytes, varianceThreshold, nonWhiteThreshold)}
+              onClick={() => void scan(session)}
               className="inline-flex items-center gap-1.5 px-3 py-1.5 text-[0.8125rem] font-semibold bg-white text-[var(--ink)] jk-tactile-sm cursor-pointer"
               style={btnStyle}
             >
@@ -326,9 +281,9 @@ export function PdfDeleteBlankTool(props: ToolProps) {
                 <button
                   key={p.pageNumber}
                   type="button"
+                  disabled={analyzing}
                   onClick={() => {
                     setDeleteIndices((prev) => prev.includes(p.index) ? prev.filter((i) => i !== p.index) : [...prev, p.index]);
-                    state.setOutput(null);
                   }}
                   className={`p-2.5 text-start space-y-2 cursor-pointer ${marked ? 'bg-[var(--accent-danger)]/25' : 'bg-[var(--bg-subtle)]'}`}
                   style={cardStyle}
