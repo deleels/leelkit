@@ -1,7 +1,7 @@
 import type { ToolComponentProps } from '../../types/tool';
 import { lazyComponent } from '../../utils/lazy-component';
 
-const PdfCompressTool = lazyComponent(() => import('./compress-protect').then((m) => m.PdfCompressTool));
+const PdfCompressTool = lazyComponent(() => import('./compress').then((m) => m.PdfCompressTool));
 const PdfRemoveMetadataTool = lazyComponent(() => import('./compress-protect').then((m) => m.PdfRemoveMetadataTool));
 const PdfUnlockTool = lazyComponent(() => import('./compress-protect').then((m) => m.PdfUnlockTool));
 export default function BatchM93Ui({

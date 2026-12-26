@@ -1,19 +1,22 @@
-import { formatBytes } from '../../engines/image-convert';
 import strokeAfter from '../../assets/art/stroke-after.webp';
 import strokeBefore from '../../assets/art/stroke-before.webp';
+import { formatBytes } from '../../utils/format-bytes';
+
+export function savedLabel(before: number, after: number): string {
+  if (after >= before) return 'No smaller than before';
+  const saved = Math.floor((1 - after / before) * 100);
+  return saved > 0 ? `${saved}% smaller` : 'Less than 1% smaller';
+}
 
 export function SizeChart({ before, after }: { before: number; after: number }) {
   const longest = Math.max(before, after, 1);
-  const saved = before > 0 ? Math.round((1 - after / before) * 100) : 0;
   const rows = [
     { label: 'Before', bytes: before, paint: strokeBefore },
     { label: 'After', bytes: after, paint: strokeAfter }
   ];
   return (
     <figure className="jk-size-chart" data-testid="size-chart">
-      <figcaption>
-        {saved > 0 ? `${saved}% smaller` : 'No smaller than before'}
-      </figcaption>
+      <figcaption>{savedLabel(before, after)}</figcaption>
       <dl>
         {rows.map((row) => (
           <div key={row.label}>

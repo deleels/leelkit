@@ -125,6 +125,8 @@ A button that an icon explains has only the icon: close, open, search, download,
 - `Scene` draws the painting and the page title.
 - `jk-content` is the sheet of paper.
 - `FileDrop` starts every tool that needs a file. While it shows, the options after it are hidden.
+- `jk-file-row` is one file in a list that is worked through: its first page, its name, its state and its buttons. Compress PDF uses it.
+- `jk-option` is a choice with a plain explanation under its name.
 - `jk-surface` is a panel with a 1 px line and no shadow. Do not put one inside another.
 - `jk-btn-ink` is the main button and `jk-btn-glass` is the secondary one. Inside tool screens, `jk-tactile-sm` does both jobs with a background class.
 - **Organizer.** Pages are chosen by a tap or by typed numbers such as `1, 3-40`. The buttons above the grid then turn, delete or copy all chosen pages at once. The result shows above the grid, so a long file needs no scrolling.

@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import { TOOL_GROUPS, modesOf } from '../../src/tools/groups';
 import { checkered, makePdf } from '../features/samples';
 import { expect, test, type Page } from './guard';
-import { TOOLS, doAtOnce, finish, main, prepare, resultOf, settle, type PickedFile } from './tool-steps';
+import { TOOLS, doAtOnce, finish, main, prepare, refusedRow, resultOf, settle, type PickedFile } from './tool-steps';
 
 const PAGES = ['One', 'Two', 'Three', 'Four', 'Five', 'Six'].map((text) => ({ text }));
 const ALL_TOOLS = TOOL_GROUPS.flatMap(modesOf);
@@ -20,7 +20,7 @@ const countDownloads = (page: Page) => {
 const shownNames = async (page: Page) => (await main(page).evaluate((element: HTMLElement) => element.innerText)).match(/\b(first|second)(?=\.(pdf|png))/g) ?? [];
 
 for (const slug of ALL_TOOLS) {
-  const { steps, shows, changeNothingYet, startsByItself } = TOOLS[slug];
+  const { steps, shows, changeNothingYet, startsByItself, namesFilesInRows } = TOOLS[slug];
 
   test(`${slug} takes two quick picks in the right way`, async ({ page }) => {
     await page.goto(`/tools/${slug}/`);
@@ -48,13 +48,22 @@ for (const slug of ALL_TOOLS) {
       ...(isPdf ? [{ name: 'locked.pdf', mimeType, buffer: locked }] : []), await good(slug, 'second')
     ]);
     const alert = main(page).getByRole('alert');
-    await expect(alert).toContainText(`Could not open "${name}". The file is damaged.`);
-    await expect(alert).toContainText(`Could not open "${wrong.name}". It is not a`);
-    if (isPdf) await expect(alert).toContainText('"locked.pdf" is locked against changes.');
+    const expectNamed = async () => {
+      if (namesFilesInRows) {
+        await expect(refusedRow(page, name)).toContainText('This PDF is damaged');
+        await expect(refusedRow(page, wrong.name)).toContainText('This file is not a PDF.');
+        await expect(refusedRow(page, 'locked.pdf')).toContainText('This PDF is locked with a password.');
+        return;
+      }
+      await expect(alert).toContainText(`Could not open "${name}". The file is damaged.`);
+      await expect(alert).toContainText(`Could not open "${wrong.name}". It is not a`);
+      if (isPdf) await expect(alert).toContainText('"locked.pdf" is locked against changes.');
+    };
+    await expectNamed();
     if (slug === 'image-combine') await expect(main(page).getByRole('button', { name: /^Remove/ })).toHaveCount(2);
     else await expect.poll(async () => [...new Set(await shownNames(page))], { timeout: 45_000 }).toEqual(['first', 'second']);
     await settle(page);
-    await expect(alert).toContainText(name);
+    await expectNamed();
   });
 
   if (!steps) continue;
@@ -73,6 +82,7 @@ for (const slug of ALL_TOOLS) {
     expect(downloads).toEqual([]);
   });
 
+  if (namesFilesInRows) continue;
   test(`${slug} never shows a result made with other settings`, async ({ page }) => {
     test.setTimeout(90_000);
     await page.goto(`/tools/${slug}/`);

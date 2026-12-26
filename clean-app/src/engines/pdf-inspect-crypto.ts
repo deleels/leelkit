@@ -17,6 +17,7 @@ export { warmCompression } from './pdf-compress/client';
 import type { CleanupOptions } from './pdf-compress/cleanup';
 import { LEVEL_SETTINGS, type CompressLevel } from './pdf-compress/levels';
 import type { EngineStage } from './pdf-compress/engine';
+import { failure } from './pdf-compress/failure';
 import type { PageRenderer, SkipReason } from './pdf-compress/images';
 
 interface PromiseWithResolversPolyfill<T> {
@@ -70,14 +71,6 @@ export async function openPdfJsDocument(
     }
     throw err;
   }
-}
-
-export function formatBytes(bytes: number): string {
-  if (!Number.isFinite(bytes) || bytes <= 0) return '0 B';
-  const units = ['B', 'KB', 'MB', 'GB'];
-  const idx = Math.min(units.length - 1, Math.floor(Math.log(bytes) / Math.log(1024)));
-  const value = bytes / 1024 ** idx;
-  return `${idx === 0 ? value : value.toFixed(value >= 100 ? 0 : 1)} ${units[idx]}`;
 }
 
 function mapEncryptError(err: unknown): Error {
@@ -324,13 +317,18 @@ export type PageRasterizer = (
   scale: number
 ) => Promise<{ bytes: Uint8Array; format: 'png' | 'jpeg'; widthPt: number; heightPt: number }>;
 
+const LARGEST_PICTURE = { side: 32_767, dots: 2 ** 27 };
+
+const largestScale = ({ width, height }: { width: number; height: number }) =>
+  Math.min(LARGEST_PICTURE.side / Math.max(width, height), Math.sqrt(LARGEST_PICTURE.dots / (width * height)));
+
 async function defaultBrowserRasterizer(
   page: PDFPageProxy,
   scale: number,
   jpegQuality?: number
 ): Promise<{ bytes: Uint8Array; format: 'png' | 'jpeg'; widthPt: number; heightPt: number }> {
   const baseVp = page.getViewport({ scale: 1 });
-  const renderVp = page.getViewport({ scale });
+  const renderVp = page.getViewport({ scale: Math.min(scale, largestScale(baseVp)) });
   if (typeof document === 'undefined') {
     throw new Error('Canvas rendering requires a browser DOM context.');
   }
@@ -439,6 +437,7 @@ export interface CompressPdfResult {
   imagesRecompressed?: number;
   keptOriginal?: boolean;
   imagesAtTarget?: number;
+  hadHiddenNote?: boolean;
   skipped?: Partial<Record<SkipReason, number>>;
 }
 
@@ -447,12 +446,13 @@ function hasUnreadPicture(page: PDFPageProxy): boolean {
   return loaded.some((objects) => [...objects].some(([id, picture]) => id.includes('img_') && picture === null));
 }
 
-const pdfJsPageJpegRenderer: PageRenderer = async (pdfBytes, quality) => {
+const pdfJsPageJpegRenderer = async (pdfBytes: Uint8Array, quality: number, signal?: AbortSignal): Promise<Array<Uint8Array | null>> => {
   if (typeof document === 'undefined') throw new Error('Rendering requires a browser DOM context.');
   const pdfDoc = await openPdfJsDocument(pdfBytes);
   const out: Array<Uint8Array | null> = [];
   try {
     for (let i = 1; i <= pdfDoc.numPages; i++) {
+      signal?.throwIfAborted();
       try {
         const page = await pdfDoc.getPage(i);
         const viewport = page.getViewport({ scale: 1 });
@@ -523,6 +523,7 @@ export async function compressPdf(
     rasterizer?: PageRasterizer;
     pageRenderer?: PageRenderer;
     onProgress?: (done: number, total: number, stage?: EngineStage) => void;
+    signal?: AbortSignal;
   } = {}
 ): Promise<CompressPdfResult> {
   if (preset !== 'flatten') {
@@ -537,17 +538,18 @@ export async function compressPdf(
         cleanup: options.cleanup
       },
       {
-        pageRenderer: options.pageRenderer ?? pdfJsPageJpegRenderer,
+        pageRenderer: options.pageRenderer ?? ((pdf, quality) => pdfJsPageJpegRenderer(pdf, quality, options.signal)),
+        signal: options.signal,
         onProgress: (stage, done, total) => options.onProgress?.(done, total, stage)
       }
     );
     const img = res.images;
-    return finishCompression(pdfBytes, res.bytes, res.pageCount, preset, img ? {
+    return finishCompression(pdfBytes, res.bytes, res.pageCount, preset, { hadHiddenNote: res.hadHiddenNote, ...(img && {
       imagesFound: img.imagesFound,
       imagesRecompressed: img.imagesRecompressed,
       imagesAtTarget: img.imagesAtTarget,
       skipped: img.skipped
-    } : {});
+    }) });
   }
 
   const defaults = COMPRESS_PRESET_DEFAULTS[preset];
@@ -560,10 +562,11 @@ export async function compressPdf(
     const out = await PDFDocument.create();
     const rasterize = options.rasterizer ?? ((p, s) => defaultBrowserRasterizer(p, s, quality));
     for (let pageNum = 1; pageNum <= pdfDoc.numPages; pageNum++) {
-      options.onProgress?.(pageNum, pdfDoc.numPages);
+      options.signal?.throwIfAborted();
+      options.onProgress?.(pageNum - 1, pdfDoc.numPages);
       const page = await pdfDoc.getPage(pageNum);
       const rendered = await rasterize(page, scale);
-      if (hasUnreadPicture(page)) throw new Error(`Page ${pageNum} has a damaged picture that Flatten pages cannot draw, so nothing was saved. Choose Recommended, Strong or Lossless. They keep the picture.`);
+      if (hasUnreadPicture(page)) throw failure('UnreadPictureError', `Page ${pageNum} has a damaged picture that cannot be drawn.`);
       const pdfPage = out.addPage([rendered.widthPt, rendered.heightPt]);
       const img = rendered.format === 'jpeg' ? await out.embedJpg(rendered.bytes) : await out.embedPng(rendered.bytes);
       pdfPage.drawImage(img, { x: 0, y: 0, width: rendered.widthPt, height: rendered.heightPt });

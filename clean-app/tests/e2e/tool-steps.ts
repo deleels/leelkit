@@ -9,6 +9,7 @@ export interface Finished {
   leavesList?: string;
   changeNothingYet?: RegExp;
   startsByItself?: true;
+  namesFilesInRows?: true;
 }
 
 export const EXPORTED = /^(Exported \d|.*B downloaded\.)/;
@@ -18,7 +19,7 @@ const stamping: Finished = { steps: ['Download PDF'], shows: EXPORTED, keeps: 's
 const batch: Finished = { shows: 'Download ZIP (2)', leavesList: 'Download ZIP (2)' };
 
 export const TOOLS: Record<string, Finished> = {
-  'pdf-compress': { steps: ['Compress PDF'], shows: 'Download Compressed PDF' },
+  'pdf-compress': { steps: ['Compress PDF'], shows: 'Download PDF', namesFilesInRows: true },
   'pdf-organizer': { ...pressing(/^Export Organized PDF/), changeNothingYet: /^(Select card|Pages|Copies)/ },
   'pdf-delete-blank': { changeNothingYet: /^(Variance|Ink Ratio)/, ...pressing(/^Remove \d Blank/), sample: 'Load Sample w/ Blanks' },
   'pdf-extract': pressing(/^Extract \d Selected/),
@@ -58,6 +59,7 @@ export const TOOLS: Record<string, Finished> = {
   'remove-metadata': reading(/^Download Clean Image/)
 };
 
+export const refusedRow = (page: Page, name: string) => page.getByTestId('pdf-row').filter({ hasText: name }).locator('p').filter({ hasText: 'Not done.' });
 export const main = (page: Page) => page.getByRole('main');
 export const resultOf = (page: Page, shows: string | RegExp) => {
   if (shows === 'continue-bar') return page.getByTestId('continue-bar');

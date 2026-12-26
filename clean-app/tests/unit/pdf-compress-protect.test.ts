@@ -4,6 +4,7 @@ import {
   PDFDict, PDFDocument, PDFHexString, PDFName, PDFNumber, PDFRawStream, StandardFonts,
   concatTransformationMatrix, drawObject, popGraphicsState, pushGraphicsState
 } from 'pdf-lib';
+import { smallPdf } from '../features/compress-samples';
 import { downscale } from './helpers/pixels';
 import { undoPngPredictor } from '../../src/engines/pdf-compress/predictor';
 import { installNodeCodecs } from '../../scripts/bench/node-codecs';
@@ -16,7 +17,6 @@ import {
   extractPdfPagesText,
   createSampleEncryptedPdf,
   createSamplePdf,
-  formatBytes,
   inspectPdfVersion,
   openPdfJsDocument,
   PdfPasswordError,
@@ -72,8 +72,6 @@ describe('catalog registration', () => {
 
 describe('pdf-inspect-crypto engine', () => {
   it('protects, unlocks, and changes PDF passwords cleanly', async () => {
-    expect(formatBytes(0)).toBe('0 B');
-    expect(formatBytes(2048)).toBe('2.0 KB');
 
     const basePdf = await createSamplePdf('report');
 
@@ -274,4 +272,11 @@ describe('pdf-inspect-crypto engine', () => {
     expect(stripped.after.hasXmpMetadata).toBe(false);
     expect(stripped.after.infoEntryCount).toBe(0);
   });
+});
+
+it.each(['ebook', 'screen', 'lossless'] as const)('keeps the original when %s cannot make the file smaller', async (preset) => {
+  const original = new Uint8Array(smallPdf());
+  const result = await compressPdf(original, preset);
+  expect(result.keptOriginal).toBe(true);
+  expect(Buffer.from(result.bytes).equals(Buffer.from(original))).toBe(true);
 });

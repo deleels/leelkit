@@ -15,6 +15,7 @@ import {
 } from './combine-protect-shared';
 import { useAutoJob } from '../../state/job';
 import { saveFile } from '../../state/save-file';
+import { formatBytes } from '../../utils/format-bytes';
 
 export function ImageMetadataTool({
   initialFile,
@@ -67,7 +68,7 @@ export function ImageMetadataTool({
               <div><strong>Format:</strong> {meta.format}</div>
               <div><strong>Dimensions:</strong> {meta.width ?? '—'} × {meta.height ?? '—'}</div>
               <div><strong>Aspect:</strong> {meta.aspectRatio ?? '—'}</div>
-              <div><strong>Size:</strong> {(meta.byteSize / 1024).toFixed(1)} KB</div>
+              <div><strong>Size:</strong> {formatBytes(meta.byteSize)}</div>
             </div>
           </div>
 

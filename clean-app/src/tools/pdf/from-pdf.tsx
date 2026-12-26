@@ -1,9 +1,7 @@
 import { useState } from 'react';
 import { Archive, Camera, Check, Copy, Download, Image as ImageIcon, RefreshCw } from 'lucide-react';
 import {
-  createZipFromEntries,
   extractPdfEmbeddedImages,
-  formatFileBytes,
   renderPdfPagesToImages,
   type RenderImageFormat,
   type RenderedPdfPageImage
@@ -13,7 +11,9 @@ import { deriveOutputName } from './pages-shared';
 import { FromPdfToolbar, releaseUrls, usePdfBytesSource, useReleasedUrls, type LoadedPdfDoc } from './convert-shared';
 import { useJob } from '../../state/job';
 import { useOnChange } from '../../state/picked-file';
+import { createZip } from '../../engines/stored-zip';
 import { saveFile } from '../../state/save-file';
+import { formatBytes } from '../../utils/format-bytes';
 
 export { PdfToTextTool } from './pdf-to-text';
 
@@ -70,7 +70,7 @@ export function PdfRenderImagesTool({
 
   const handleDownloadZip = () => {
     if (!doc || pages.length === 0) return;
-    const zipBytes = createZipFromEntries(pages.map((p) => ({ name: p.fileName, bytes: p.bytes })));
+    const zipBytes = createZip(pages.map((p) => ({ name: p.fileName, bytes: p.bytes })));
     saveFile(
       zipBytes,
       deriveOutputName(doc.fileName, `${mode}-${format}`, 'zip'),
@@ -246,7 +246,7 @@ export function PdfRenderImagesTool({
                   <div className="flex items-center justify-between gap-2 text-xs">
                     <span className="font-semibold">Page {p.pageNumber}</span>
                     <span className="text-[var(--ink-muted)]">
-                      {p.width}×{p.height} · {formatFileBytes(p.bytes.byteLength)}
+                      {p.width}×{p.height} · {formatBytes(p.bytes.byteLength)}
                     </span>
                   </div>
                   <div className="bg-[var(--bg-subtle)] border border-[var(--line-strong)] rounded p-2 flex items-center justify-center min-h-[200px]">
@@ -327,7 +327,7 @@ export function PdfExtractImagesTool({
             <button
               type="button"
               onClick={() => {
-                const zipBytes = createZipFromEntries(images.map((img) => ({ name: img.fileName, bytes: img.bytes })));
+                const zipBytes = createZip(images.map((img) => ({ name: img.fileName, bytes: img.bytes })));
                 saveFile(zipBytes, deriveOutputName(doc.fileName, 'extracted-images', 'zip'), 'application/zip');
               }}
               className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-[0.8125rem] font-semibold bg-[var(--accent)] text-white jk-tactile-sm cursor-pointer"
@@ -398,7 +398,7 @@ export function PdfExtractImagesTool({
                     <img src={img.previewUrl} alt={img.fileName} className="max-h-52 w-auto object-contain" />
                   </div>
                   <div className="text-[11px] text-[var(--ink-muted)]">
-                    {img.width}×{img.height} · {formatFileBytes(img.bytes.byteLength)}
+                    {img.width}×{img.height} · {formatBytes(img.bytes.byteLength)}
                   </div>
                   <button
                     type="button"

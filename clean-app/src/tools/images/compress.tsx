@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { Download } from 'lucide-react';
 import {
   computeResizeDimensions,
-  formatBytes,
   renderTransformedCanvas,
   replaceFileExtension
 } from '../../engines/image-convert';
@@ -20,6 +19,7 @@ import {
 import { useAutoJob } from '../../state/job';
 import { useOfferResult } from '../../state/tool-result';
 import { saveFile } from '../../state/save-file';
+import { formatBytes } from '../../utils/format-bytes';
 
 export const IMAGE_LEVEL_LABELS: ReadonlyArray<readonly [ImageLevel, string]> = [
   ['recommended', 'Recommended'],
