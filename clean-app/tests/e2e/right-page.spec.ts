@@ -1,4 +1,6 @@
+import fs from 'node:fs/promises';
 import { makePdf } from '../features/samples';
+import { readPdf } from '../features/files';
 import { expect, test, type Page } from './guard';
 
 const main = (page: Page) => page.getByRole('main');
@@ -16,6 +18,13 @@ async function open(page: Page, slug: string) {
       waiting = null;
       for (const callback of held) draw(callback);
     });
+    const context = HTMLCanvasElement.prototype.getContext as (this: HTMLCanvasElement, ...args: unknown[]) => RenderingContext | null;
+    let isBroken = false;
+    window.addEventListener('break-pictures', () => { isBroken = true; });
+    HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, ...args: unknown[]) {
+      if (isBroken && !this.isConnected) throw new Error('No picture');
+      return context.apply(this, args);
+    } as typeof HTMLCanvasElement.prototype.getContext;
   });
   await page.goto(`/tools/${slug}/`);
   const buffer = Buffer.from(await makePdf(['Private', 'Second', 'Needle'].map((text) => ({ text }))));
@@ -31,7 +40,7 @@ const pictureChange = (page: Page, slug: string, before: string) => expect.poll(
   const canvas = canvasOf(page, slug);
   return before === blank ? canvas.evaluate((element: HTMLCanvasElement) => element.width > 300) : (await pictureOf(page, slug)) !== before;
 }).toBe(true);
-const pictures = (page: Page, order: 'stop-pictures' | 'go-on-with-pictures') => page.evaluate((name) => window.dispatchEvent(new Event(name)), order);
+const pictures = (page: Page, order: 'stop-pictures' | 'go-on-with-pictures' | 'break-pictures') => page.evaluate((name) => window.dispatchEvent(new Event(name)), order);
 
 async function stagePoint(page: Page, slug: string) {
   const box = (await page.getByTestId(slug === 'pdf-redact' ? 'pdf-redact-stage' : 'pdf-editor-stage').boundingBox())!;
@@ -64,6 +73,7 @@ for (const { slug, mode, made } of TOOLS) {
       await isOnPage(page, 2);
     }
     await page.mouse.move(...at(0.5, 0.5));
+    await page.waitForTimeout(700);
     expect(await pictureOf(page, slug)).toBe(first);
     await page.mouse.up();
     await expect(main(page).getByRole('button', { name: made })).toHaveCount(1);
@@ -104,4 +114,125 @@ test('pdf-editor puts a text on the page that is still on the screen, and none o
   await page.mouse.click(...at(0.3, 0.5));
   await expect(main(page).getByRole('button', { name: /P\d · text/ })).toHaveCount(1);
   await pictures(page, 'go-on-with-pictures');
+});
+
+for (const { slug, mode, made } of TOOLS) {
+  const name = mode ? `${slug} (${mode})` : slug;
+
+  test(`${name} drops a drag that the system stops, and takes the next one`, async ({ page }) => {
+    await open(page, slug);
+    if (mode) await press(page, mode);
+    const at = await stagePoint(page, slug);
+    await page.mouse.move(...at(0.2, 0.2));
+    await page.mouse.down();
+    await page.mouse.move(...at(0.4, 0.4));
+    await page.getByTestId(slug === 'pdf-redact' ? 'pdf-redact-stage' : 'pdf-editor-stage').dispatchEvent('pointercancel');
+    await page.mouse.move(...at(0.5, 0.5));
+    await page.mouse.up();
+    await expect(main(page).getByRole('button', { name: made })).toHaveCount(0);
+    await drag(page, at);
+    await expect(main(page).getByRole('button', { name: made })).toHaveCount(1);
+  });
+
+  test(`${name} shows no old picture for a page that cannot be drawn`, async ({ page }) => {
+    await open(page, slug);
+    if (mode) await press(page, mode);
+    const at = await stagePoint(page, slug);
+    const first = await pictureOf(page, slug);
+    await pictures(page, 'break-pictures');
+    await press(page, 'Next page');
+    await pictureChange(page, slug, first);
+    await drag(page, at);
+    await expect(main(page).getByRole('button', { name: new RegExp(made.source.replace('P1', 'P2')) })).toHaveCount(1);
+  });
+}
+
+async function drag(page: Page, at: (x: number, y: number) => [number, number]) {
+  await page.mouse.move(...at(0.2, 0.2));
+  await page.mouse.down();
+  await page.mouse.move(...at(0.35, 0.35));
+  await page.mouse.move(...at(0.5, 0.5));
+  await page.mouse.up();
+}
+
+const marks = (page: Page) => page.getByTestId('pdf-editor-items').getByRole('button', { name: /^#/ });
+
+for (const mode of ['Rect', 'Circle', 'Highlight', 'Arrow', 'Ink']) {
+  const startDrag = async (page: Page) => {
+    await open(page, 'pdf-editor');
+    await press(page, mode);
+    const at = await stagePoint(page, 'pdf-editor');
+    await page.mouse.move(...at(0.2, 0.2));
+    await page.mouse.down();
+    await page.mouse.move(...at(0.35, 0.35));
+    return async () => {
+      await page.mouse.move(...at(0.5, 0.5));
+      await page.mouse.up();
+    };
+  };
+
+  test(`a drag with ${mode} stays with its page when the page moves`, async ({ page }) => {
+    const finish = await startDrag(page);
+    await press(page, 'Move page later');
+    await isOnPage(page, 2);
+    await finish();
+    await expect(marks(page)).toHaveText([new RegExp(`P2 · ${mode}`, 'i')]);
+    const saving = page.waitForEvent('download');
+    await press(page, 'Bake & Download PDF');
+    const { pages } = await readPdf({ name: 'moved.pdf', bytes: new Uint8Array(await fs.readFile(await (await saving).path())) });
+    expect(pages.map(({ text }) => text.trim())).toEqual(['Second', 'Private', 'Needle']);
+  });
+
+  for (const button of ['Rotate', 'Delete current page']) {
+    test(`a drag with ${mode} leaves nothing after "${button}"`, async ({ page }) => {
+      const finish = await startDrag(page);
+      await press(page, button);
+      await finish();
+      await expect(marks(page)).toHaveCount(0);
+    });
+  }
+
+  test(`a drag with ${mode} does not reach a newly opened file, and Undo stops it alone`, async ({ page }) => {
+    const finish = await startDrag(page);
+    await finish();
+    await expect(marks(page)).toHaveCount(1);
+    const at = await stagePoint(page, 'pdf-editor');
+    await page.mouse.move(...at(0.6, 0.2));
+    await page.mouse.down();
+    await page.mouse.move(...at(0.7, 0.4));
+    await press(page, 'Undo');
+    await page.mouse.up();
+    await expect(marks(page)).toHaveCount(1);
+    await page.mouse.move(...at(0.6, 0.2));
+    await page.mouse.down();
+    await page.mouse.move(...at(0.7, 0.4));
+    const buffer = Buffer.from(await makePdf([{ text: 'Other' }, { text: 'File' }]));
+    await main(page).locator('input[type=file]').first().setInputFiles({ name: 'other.pdf', mimeType: 'application/pdf', buffer });
+    await expect(page.getByTestId('pdf-page-indicator')).toHaveText('Page 1 / 2');
+    await page.mouse.move(...at(0.8, 0.5));
+    await page.mouse.up();
+    await expect(marks(page)).toHaveCount(0);
+  });
+}
+
+test('pdf-editor stays on a page that exists after Redo, and adds a text only when the page is drawn', async ({ page }) => {
+  await open(page, 'pdf-editor');
+  await press(page, 'Next page');
+  await press(page, 'Next page');
+  await isOnPage(page, 3);
+  await press(page, 'Delete current page');
+  await expect(page.getByTestId('pdf-page-indicator')).toHaveText('Page 2 / 2');
+  await press(page, 'Undo');
+  await press(page, 'Next page');
+  await isOnPage(page, 3);
+  await press(page, 'Redo');
+  await expect(page.getByTestId('pdf-page-indicator')).toHaveText('Page 2 / 2');
+  const add = main(page).getByRole('button', { name: 'Add Text Box to Page' });
+  await expect(add).toBeEnabled();
+  await pictures(page, 'stop-pictures');
+  await press(page, 'Previous page');
+  await expect(add).toBeDisabled();
+  await pictures(page, 'go-on-with-pictures');
+  await add.click();
+  await expect(marks(page)).toHaveText([/P1 · text/]);
 });
