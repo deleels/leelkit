@@ -1,9 +1,10 @@
-import { PDFDocument, PageSizes, StandardFonts, degrees, rgb, type PDFFont, type PDFPage } from 'pdf-lib';
+import { PDFDocument, PDFName, PDFRef, PageSizes, StandardFonts, degrees, rgb, type PDFDict, type PDFFont, type PDFPage } from 'pdf-lib';
 import { zipSync } from 'fflate';
 import * as pdfjsLib from 'pdfjs-dist';
 import { resolveAssetUrl } from '../utils/assets';
+import { openPdf, refusePassword } from './open-pdf';
 import { markHiddenLayers, saveOnlyThesePages } from './page-copy';
-import { embedAsSeen, seenBoxOnPage, separatePage, viewOf } from './page-view';
+import { drawNotes, embedAsSeen, seenBoxOnPage, separatePage, viewOf } from './page-view';
 
 export type PdfUnit = 'pt' | 'mm' | 'in';
 
@@ -68,7 +69,7 @@ export async function openPdfJsDocument(pdfBytes: Uint8Array) {
     standardFontDataUrl: cfg.standardFontDataUrl,
     wasmUrl: cfg.wasmUrl
   } as Parameters<typeof pdfjsLib.getDocument>[0];
-  return pdfjsLib.getDocument(initParams).promise;
+  return pdfjsLib.getDocument(initParams).promise.catch(refusePassword);
 }
 
 export function unitToPoints(value: number, unit: PdfUnit = 'pt'): number {
@@ -137,7 +138,7 @@ export function writePageRange(indices: number[]): string {
 }
 
 export async function inspectPdfMetadata(pdfBytes: Uint8Array): Promise<PdfMetadataInfo> {
-  const doc = await PDFDocument.load(pdfBytes, { ignoreEncryption: true });
+  const doc = await openPdf(pdfBytes);
   const pages = doc.getPages().map((page, index) => {
     const { width, height, turned } = viewOf(page);
     return {
@@ -335,7 +336,7 @@ export async function mergePdfs(
   const merged = await PDFDocument.create();
   const sources: PDFDocument[] = [];
   for (const item of items) {
-    const src = await PDFDocument.load(item.bytes, { ignoreEncryption: true });
+    const src = await openPdf(item.bytes);
     markHiddenLayers(src);
     sources.push(src);
     const count = src.getPageCount();
@@ -364,7 +365,7 @@ export async function splitPdf(
     baseName?: string;
   }
 ): Promise<PdfSplitOutput[]> {
-  const src = await PDFDocument.load(bytes, { ignoreEncryption: true });
+  const src = await openPdf(bytes);
   const total = src.getPageCount();
   const base = (options.baseName || 'document').replace(/\.pdf$/i, '');
   const groups: Array<{ indices: number[]; label: string }> = [];
@@ -458,7 +459,7 @@ export async function organizePdfPages(
   if (items.length === 0) {
     throw new Error('At least one page must remain in the output PDF.');
   }
-  const src = await PDFDocument.load(bytes, { ignoreEncryption: true });
+  const src = await openPdf(bytes);
   const total = src.getPageCount();
   if (items.length === total && items.every(({ sourceIndex }, i) => sourceIndex === i)) {
     const angles = src.getPages().map((page) => page.getRotation().angle);
@@ -490,7 +491,7 @@ export async function reorderPdfPages(bytes: Uint8Array, order0Based: number[]):
 }
 
 export async function deletePdfPages(bytes: Uint8Array, deleteIndices0Based: number[]): Promise<Uint8Array> {
-  const src = await PDFDocument.load(bytes, { ignoreEncryption: true });
+  const src = await openPdf(bytes);
   const total = src.getPageCount();
   const removeSet = new Set(deleteIndices0Based);
   const kept = Array.from({ length: total }, (_, i) => i).filter((i) => !removeSet.has(i));
@@ -508,7 +509,7 @@ export async function extractPdfPages(bytes: Uint8Array, extractIndices0Based: n
 }
 
 export async function reversePdfPages(bytes: Uint8Array): Promise<Uint8Array> {
-  const src = await PDFDocument.load(bytes, { ignoreEncryption: true });
+  const src = await openPdf(bytes);
   const total = src.getPageCount();
   const reversed = Array.from({ length: total }, (_, i) => total - 1 - i);
   return reorderPdfPages(bytes, reversed);
@@ -526,7 +527,7 @@ export async function cropPdfPages(
     syncMediaBox?: boolean;
   }
 ): Promise<Uint8Array> {
-  const doc = await PDFDocument.load(bytes, { ignoreEncryption: true });
+  const doc = await openPdf(bytes);
   const unit = options.unit ?? 'pt';
   const topPt = Math.max(0, unitToPoints(options.top, unit));
   const rightPt = Math.max(0, unitToPoints(options.right, unit));
@@ -576,7 +577,7 @@ export async function addPdfMargins(
     pageIndices?: number[];
   }
 ): Promise<Uint8Array> {
-  const src = await PDFDocument.load(bytes, { ignoreEncryption: true });
+  const src = await openPdf(bytes);
   const out = await PDFDocument.create();
   const unit = options.unit ?? 'pt';
   const topPt = Math.max(0, unitToPoints(options.top, unit));
@@ -647,7 +648,7 @@ export async function resizePdfPages(
     fit?: 'contain' | 'cover' | 'stretch';
   }
 ): Promise<Uint8Array> {
-  const src = await PDFDocument.load(bytes, { ignoreEncryption: true });
+  const src = await openPdf(bytes);
   const out = await PDFDocument.create();
   const [baseW, baseH] = resolvePageSizeDimensions(
     options.preset,
@@ -711,7 +712,7 @@ export async function createNUpPdf(
     drawBorders?: boolean;
   }
 ): Promise<Uint8Array> {
-  const src = await PDFDocument.load(bytes, { ignoreEncryption: true });
+  const src = await openPdf(bytes);
   const out = await PDFDocument.create();
   const [baseW, baseH] = resolvePageSizeDimensions(options.sheetPreset ?? 'A4');
 
@@ -795,12 +796,26 @@ export async function createNUpPdf(
   return out.save();
 }
 
+const notesOnPages = (doc: PDFDocument) => doc.getPages().flatMap((page) =>
+  (page.node.Annots()?.asArray() ?? []).map((entry) => ({ page, entry, note: doc.context.lookup(entry) })).filter(({ note }) => note));
+
+function drawFieldsOnOtherPages(doc: PDFDocument): void {
+  const widgets = new Set<unknown>(doc.getForm().getFields().flatMap((field) => field.acroField.getWidgets().map(({ dict }) => dict)));
+  const pageOf = new Map(doc.getPages().map((page) => [page.ref, page]));
+  const homes = new Map<unknown, PDFPage>();
+  for (const { page, note } of notesOnPages(doc)) {
+    if (!widgets.has(note) || homes.has(note)) continue;
+    homes.set(note, pageOf.get((note as PDFDict).get(PDFName.of('P')) as PDFRef) ?? page);
+  }
+  for (const page of doc.getPages()) drawNotes(page, (note) => homes.has(note) && homes.get(note) !== page);
+}
+
 export async function flattenPdfForms(bytes: Uint8Array): Promise<{
   bytes: Uint8Array;
   flattenedFieldCount: number;
   hadForms: boolean;
 }> {
-  const doc = await PDFDocument.load(bytes, { ignoreEncryption: true });
+  const doc = await openPdf(bytes);
   let flattenedFieldCount = 0;
   let hadForms = false;
   try {
@@ -810,7 +825,11 @@ export async function flattenPdfForms(bytes: Uint8Array): Promise<{
     hadForms = flattenedFieldCount > 0;
     if (hadForms) {
       doc.getPages().forEach(separatePage);
-      form.flatten();
+      form.updateFieldAppearances();
+      drawFieldsOnOtherPages(doc);
+      const listed = notesOnPages(doc);
+      form.flatten({ updateFieldAppearances: false });
+      for (const { page, entry } of listed) if (entry instanceof PDFRef && !doc.context.lookup(entry)) page.node.removeAnnot(entry);
     }
   } catch {
     flattenedFieldCount = 0;

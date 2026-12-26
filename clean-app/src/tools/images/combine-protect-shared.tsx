@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import { Download, ImagePlus } from 'lucide-react';
 import {
   canvasToBlob,
@@ -8,7 +8,10 @@ import {
   type ImageExportFormat
 } from '../../engines/image-studio';
 import { FileDrop } from '../../components/shell/FileDrop';
-import { saveAndOffer } from '../../state/save-file';
+import { useJob } from '../../state/job';
+import { openFile, useCarriedFile, usePicking } from '../../state/picked-file';
+import { saveFile } from '../../state/save-file';
+import { useOfferResult } from '../../state/tool-result';
 
 export interface LoadedImageState {
   img: HTMLImageElement | null;
@@ -20,98 +23,82 @@ export interface LoadedImageState {
   height: number;
 }
 
+const NO_IMAGE: LoadedImageState = { img: null, dataUrl: '', fileName: 'sample.png', bytes: null, mimeType: 'image/png', width: 0, height: 0 };
+
+async function openImage(blob: Blob, fileName: string): Promise<LoadedImageState> {
+  const [buf, dataUrl] = await Promise.all([blob.arrayBuffer(), fileToDataUrl(blob)]);
+  const img = await loadImageElement(dataUrl);
+  return {
+    img,
+    dataUrl,
+    fileName,
+    bytes: new Uint8Array(buf),
+    mimeType: blob.type || 'image/png',
+    width: img.naturalWidth || img.width,
+    height: img.naturalHeight || img.height
+  };
+}
+
+async function drawSample(variant: SampleVariant): Promise<Blob> {
+  const img = await loadImageElement(createSampleSvgDataUrl(variant));
+  const c = document.createElement('canvas');
+  c.width = img.naturalWidth || 960;
+  c.height = img.naturalHeight || 600;
+  c.getContext('2d')?.drawImage(img, 0, 0, c.width, c.height);
+  return canvasToBlob(c, 'image/png');
+}
+
+type SampleVariant = 'dashboard' | 'photo' | 'after' | 'portrait';
+
 export function useImageInput(
-  initialFile?: File | null,
-  onClearInitialFile?: () => void,
-  sampleVariant: 'dashboard' | 'photo' | 'after' | 'portrait' = 'dashboard'
+  initialFile: File | null | undefined,
+  onClearInitialFile: (() => void) | undefined,
+  { sampleVariant, keepsWork }: { sampleVariant: SampleVariant; keepsWork: boolean }
 ) {
-  const [state, setState] = useState<LoadedImageState>({
-    img: null,
-    dataUrl: '',
-    fileName: 'sample.png',
-    bytes: null,
-    mimeType: 'image/png',
-    width: 0,
-    height: 0
-  });
-  const [error, setError] = useState<string | null>(null);
-  const loadedInitialRef = useRef<File | null>(null);
+  const [state, setState] = useState(NO_IMAGE);
+  const { refusal } = usePicking();
 
-  const loadFromFile = useCallback(async (file: File) => {
-    setError(null);
-    try {
-      const [buf, url] = await Promise.all([file.arrayBuffer(), fileToDataUrl(file)]);
-      const img = await loadImageElement(url);
-      setState({
-        img,
-        dataUrl: url,
-        fileName: file.name || 'image.png',
-        bytes: new Uint8Array(buf),
-        mimeType: file.type || 'image/png',
-        width: img.naturalWidth || img.width,
-        height: img.naturalHeight || img.height
-      });
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unable to load image file.');
-    }
-  }, []);
-
-  const loadSample = useCallback(
-    async (variant: 'dashboard' | 'photo' | 'after' | 'portrait' = sampleVariant) => {
-      setError(null);
-      try {
-        const svgUrl = createSampleSvgDataUrl(variant);
-        const img = await loadImageElement(svgUrl);
-        const c = document.createElement('canvas');
-        c.width = img.naturalWidth || 960;
-        c.height = img.naturalHeight || 600;
-        const ctx = c.getContext('2d');
-        ctx?.drawImage(img, 0, 0, c.width, c.height);
-        const blob = await canvasToBlob(c, 'image/png');
-        const buf = new Uint8Array(await blob.arrayBuffer());
-        const pngUrl = await fileToDataUrl(blob);
-        const pngImg = await loadImageElement(pngUrl);
-        setState({
-          img: pngImg,
-          dataUrl: pngUrl,
-          fileName: `sample-${variant}.png`,
-          bytes: buf,
-          mimeType: 'image/png',
-          width: pngImg.naturalWidth || c.width,
-          height: pngImg.naturalHeight || c.height
-        });
-      } catch (err) {
-        setError(err instanceof Error ? err.message : 'Failed to generate sample image.');
-      }
-    },
-    [sampleVariant]
-  );
-
-  useEffect(() => {
-    if (initialFile && initialFile !== loadedInitialRef.current) {
-      loadedInitialRef.current = initialFile;
-      void loadFromFile(initialFile).finally(() => onClearInitialFile?.());
-    }
-  }, [initialFile, loadFromFile, onClearInitialFile]);
+  const load = (open: () => Promise<LoadedImageState>) => {
+    if (!keepsWork) setState(NO_IMAGE);
+    return openFile(open, setState);
+  };
+  const loadFromFile = (file: File) => load(() => openImage(file, file.name || 'image.png'));
+  const loadSample = (variant: SampleVariant = sampleVariant) => load(async () => openImage(await drawSample(variant), `sample-${variant}.png`));
+  useCarriedFile(initialFile, onClearInitialFile, (file) => void loadFromFile(file));
 
   return {
     ...state,
-    error,
+    refusal,
     loadFromFile,
     loadSample
   };
 }
 
-export async function exportCanvasDownload(
-  canvas: HTMLCanvasElement,
-  baseName: string,
-  format: ImageExportFormat = 'image/png',
-  quality = 0.92
-): Promise<void> {
+interface ExportedImage {
+  blob: Blob;
+  name: string;
+}
+
+export function useImageExport(source: unknown, settings: readonly unknown[]) {
+  const { result, run, error } = useJob<ExportedImage>(source, settings);
+  useOfferResult(result?.blob, result?.name ?? '', result?.blob.type ?? '');
+  const save = (make: () => Promise<ExportedImage>) => void run(make, ({ blob, name }) => saveFile(blob, name));
+  return { save, problem: error };
+}
+
+export async function imageFrom(canvas: HTMLCanvasElement, baseName: string, format: ImageExportFormat = 'image/png'): Promise<ExportedImage> {
   const ext = format === 'image/jpeg' ? 'jpg' : format === 'image/webp' ? 'webp' : 'png';
-  const cleanBase = baseName.replace(/\.[^.]+$/, '') || 'leelkit-image';
-  const blob = await canvasToBlob(canvas, format, quality);
-  saveAndOffer(blob, `${cleanBase}.${ext}`);
+  return { blob: await canvasToBlob(canvas, format, 0.92), name: `${baseName.replace(/\.[^.]+$/, '') || 'leelkit-image'}.${ext}` };
+}
+
+export function RefusedImageAlert({ error, openName }: { error: string | null; openName?: string | null }) {
+  if (!error) return null;
+  return (
+    <div role="alert" className="p-3 bg-[var(--accent-danger)] text-[var(--ink)] jk-surface text-xs font-medium space-y-1">
+      <p>{error}</p>
+      {openName && <p className="font-semibold break-all">{`"${openName}" is still open with your changes.`}</p>}
+    </div>
+  );
 }
 
 export interface ImageToolbarProps {

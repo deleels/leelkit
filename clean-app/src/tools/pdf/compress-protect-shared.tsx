@@ -1,81 +1,41 @@
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import { Download, FileUp } from 'lucide-react';
 import {
   createSampleEncryptedPdf,
   createSamplePdf,
   formatBytes
 } from '../../engines/pdf-inspect-crypto';
+import { openFile, useCarriedFile, usePicking } from '../../state/picked-file';
 import { FileDrop } from '../../components/shell/FileDrop';
 
 export function usePdfInput(
-  initialFile?: File | null,
-  onClearInitialFile?: () => void
+  initialFile: File | null | undefined,
+  onClearInitialFile: (() => void) | undefined,
+  check: (bytes: Uint8Array) => Promise<unknown>
 ) {
   const [bytes, setBytes] = useState<Uint8Array | null>(null);
   const [fileName, setFileName] = useState('document.pdf');
-  const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const loadedRef = useRef<File | null>(null);
+  const { refusal } = usePicking();
 
-  const loadFromFile = useCallback(async (file: File) => {
-    setIsLoading(true);
-    setError(null);
-    try {
-      const buf = new Uint8Array(await file.arrayBuffer());
-      setBytes(buf);
-      setFileName(file.name || 'document.pdf');
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unable to read PDF file.');
-    } finally {
-      setIsLoading(false);
-    }
-  }, []);
-
-  const loadSample = useCallback(
-    async (variant: 'report' | 'deck' | 'metadata' | 'modified' = 'report') => {
-      setIsLoading(true);
-      setError(null);
-      try {
-        const sampleBytes = await createSamplePdf(variant);
-        setBytes(sampleBytes);
-        setFileName(`sample-${variant}.pdf`);
-      } catch (err) {
-        setError(err instanceof Error ? err.message : 'Failed to build sample PDF.');
-      } finally {
-        setIsLoading(false);
-      }
-    },
-    []
-  );
-
-  const loadSampleEncrypted = useCallback(async () => {
-    setIsLoading(true);
-    setError(null);
-    try {
-      const encBytes = await createSampleEncryptedPdf('leelkit');
-      setBytes(encBytes);
-      setFileName('sample-protected.pdf');
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to build encrypted sample PDF.');
-    } finally {
-      setIsLoading(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    if (initialFile && initialFile !== loadedRef.current) {
-      loadedRef.current = initialFile;
-      void loadFromFile(initialFile).finally(() => onClearInitialFile?.());
-    }
-  }, [initialFile, loadFromFile, onClearInitialFile]);
+  const load = (read: () => Promise<Uint8Array>, name: string) =>
+    openFile(async () => {
+      const next = await read();
+      await check(next);
+      return next;
+    }, (next) => {
+      setBytes(next);
+      setFileName(name);
+    });
+  const loadFromFile = (file: File) => load(async () => new Uint8Array(await file.arrayBuffer()), file.name || 'document.pdf');
+  const loadSample = (variant: 'report' | 'deck' | 'metadata' | 'modified' = 'report') => load(() => createSamplePdf(variant), `sample-${variant}.pdf`);
+  const loadSampleEncrypted = () => load(() => createSampleEncryptedPdf('leelkit'), 'sample-protected.pdf');
+  useCarriedFile(initialFile, onClearInitialFile, (file) => void loadFromFile(file));
 
   return {
     bytes,
     fileName,
     sizeBytes: bytes?.byteLength ?? 0,
-    isLoading,
-    error,
-    setError,
+    refusal,
     loadFromFile,
     loadSample,
     loadSampleEncrypted
