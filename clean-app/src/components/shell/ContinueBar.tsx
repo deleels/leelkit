@@ -4,7 +4,7 @@ import { modeName } from '../../tools/registry';
 import { useToolResult, type ToolResult } from '../../state/tool-result';
 
 const NEXT: Record<string, readonly string[]> = {
-  'application/pdf': ['pdf-compress', 'pdf-merge', 'pdf-page-numbers', 'pdf-sign', 'pdf-protect'],
+  'application/pdf': ['pdf-compress', 'pdf-merge', 'pdf-page-numbers', 'pdf-sign'],
   image: ['image-compress', 'image-transform', 'image-watermark', 'images-to-pdf']
 };
 
