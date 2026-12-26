@@ -1,9 +1,11 @@
+import { encryptPDF } from '@pdfsmaller/pdf-encrypt-lite';
 import { expect, type Page } from '@playwright/test';
 import { photoPdf, smallPdf, upload } from './compress-samples';
 import { formFieldCount, hideTextInPng, imageKind, needsPassword, readImage, readPdf, readZip, saveWith, type SavedFile } from './files';
-import { blackOver, colourAt, cut, detail, drawImage, drawPdf, shareOf, worstDifference, type Colour } from './pixels';
-import { photo } from './photos';
-import { checkered, makePdf, type SamplePage } from './samples';
+import { blackOver, colourAt, cut, detail, drawImage, drawPdf, pixelsOf, shareOf, worstDifference, type Box, type Colour, type Picture } from './pixels';
+import { photo, photoTakenAt, upright, withTurnMark } from './photos';
+import { changeBetween, expectSame, onPaper, scaled, turnedRight } from './places';
+import { checkered, makePdf, softPhoto, type SamplePage } from './samples';
 
 export interface Feature {
   does: string;
@@ -19,8 +21,28 @@ const loadImages = (page: Page) => press(page, 'Load Sample Images');
 const loadLocked = (page: Page) => press(page, 'Load Sample Encrypted PDF');
 const choose = (page: Page, bytes: Uint8Array, name: string, mimeType: string) =>
   page.getByRole('main').locator('input[type=file]').first().setInputFiles({ name, mimeType, buffer: Buffer.from(bytes) });
-const choosePdf = (page: Page, bytes: Uint8Array) => choose(page, bytes, 'mine.pdf', 'application/pdf');
+const choosePdf = (page: Page, bytes: Uint8Array, name = 'mine.pdf') => choose(page, bytes, name, 'application/pdf');
 const output = (page: Page) => saveWith(page, 'Download Output');
+
+const png = (picture: Picture) => picture.toBuffer('image/png');
+
+async function mine(page: Page, pages: SamplePage[], name = 'mine.pdf') {
+  const bytes = await makePdf(pages);
+  await choosePdf(page, bytes, name);
+  await expect(page.getByRole('main')).toContainText(name);
+  return bytes;
+}
+
+const COLOURED: SamplePage[] = [{ text: 'Page 1', band: [0, 0.8, 0.8] }, { text: 'Page 2', band: [0.8, 0, 0.8] }, { text: 'Page 3', band: [0.4, 0.2, 0] }, { text: 'Page 4', band: [0.5, 0.5, 0.5] }];
+const SHARP = COLOURED.slice(0, 3).map((page) => ({ ...page, pictures: [{ bytes: checkered(200, 200, 2), x: 150, y: 100, width: 100, height: 100 }, { bytes: photo(6), x: 290, y: 340, width: 96, height: 160 }] }));
+const pageOf = (picture: Picture, x: number, y: number, width: number, height: number): [Picture, Box] => [picture, { x, y, width, height }];
+
+const clickAt = async (page: Page, x: number, y: number) => {
+  const stage = page.getByTestId('pdf-editor-stage');
+  await stage.scrollIntoViewIfNeeded();
+  const { width, height } = (await stage.boundingBox())!;
+  await stage.click({ position: { x: width * x, y: height * y } });
+};
 
 async function pagesAfter(page: Page, ...buttons: string[]) {
   await loadPdf(page);
@@ -44,10 +66,23 @@ async function batch(page: Page): Promise<SavedFile[]> {
   return files;
 }
 
+const TWO = [upright(), turnedRight(upright())];
+async function chooseTwo(page: Page, pictures = TWO) {
+  await press(page, 'Clear image');
+  await page.getByRole('main').locator('input[type=file]').first().setInputFiles(pictures.map((picture, n) => ({ name: `mine-${n + 1}.png`, mimeType: 'image/png', buffer: png(picture) })));
+  await expect(page.getByTestId('batch-results')).toContainText('mine-2.png');
+}
+async function batchOfTwo(page: Page, expected: Picture[]) {
+  await chooseTwo(page);
+  const files = readZip(await saveWith(page, 'Download ZIP (2)'));
+  expect(files.map(({ name }) => name)).toEqual(['mine-1.webp', 'mine-2.webp']);
+  for (const [n, file] of files.entries()) expectSame(await drawImage(file), expected[n], file.name);
+}
+
 export const FEATURES: Record<string, Feature> = {
   'pdf-compress': {
     does: 'Makes one or many PDFs smaller',
-    proof: 'Four PDFs with two equal names are saved in one ZIP. Every file in it is opened: the pages, text and look are those of its own original, and it is smaller. A PDF that cannot shrink is the untouched original. A single PDF is saved on its own.',
+    proof: 'Four PDFs with two equal names are saved in one ZIP. Every file in it is opened: the pages, text and look are those of its own original, and it is smaller. A PDF that cannot shrink is the untouched original. A single PDF is saved on its own. A sharp colour picture is still sharp and coloured. Two JPEG photos with a turn mark, one in a rare colour format, are much smaller and still look the same, also when every page is saved as one picture.',
     run: async (page) => {
       const originals = [
         { saved: 'report-compressed.pdf', ...upload('report.pdf', await photoPdf('Report', 1)) },
@@ -68,6 +103,29 @@ export const FEATURES: Record<string, Feature> = {
       expect(alone.name).toBe('sample-report-compressed.pdf');
       expect((await readPdf(alone)).pages[0].text.length).toBeGreaterThan(20);
       await press(page, 'Remove sample-report.pdf');
+
+      const shrink = async (name: string, pages: SamplePage[], quality = 'Good quality, smaller file') => {
+        const source = await makePdf(pages);
+        await page.locator('section input[type=file]').first().setInputFiles(upload(name, source));
+        await page.getByRole('radio', { name: quality }).check();
+        await press(page, 'Compress PDF');
+        const { bytes } = await saveWith(page, 'Download PDF');
+        await press(page, `Remove ${name}`);
+        return { source, bytes };
+      };
+      const sharp = await shrink('sharp.pdf', [{ text: '', size: [200, 150], pictures: [{ bytes: checkered(600, 400), x: 28, y: 27, width: 144, height: 96 }] }, { text: 'Last page', size: [200, 150] }]);
+      expect(sharp.bytes.length).toBeLessThan(sharp.source.length);
+      expect((await readPdf({ name: 'sharp.pdf', bytes: sharp.bytes })).pages.map(({ text }) => text)).toEqual(['', 'Last page']);
+      const [before, after] = await Promise.all([sharp.source, sharp.bytes].map((bytes) => drawPdf({ bytes }, 300 / 72)));
+      before.forEach((picture, n) => expectSame(after[n], picture, `page ${n + 1}`));
+
+      const heavy = [false, true].map((lab): SamplePage => ({ text: '', bare: true, size: [144, 96], pictures: [{ bytes: withTurnMark(softPhoto(600, 400), 6), lab, x: 0, y: 0, width: 144, height: 96 }] }));
+      for (const { quality, dpi, limit } of [{ quality: 'Every page as one picture', dpi: 110, limit: 12 }, { quality: 'Good quality, smaller file', dpi: 300, limit: 6 }]) {
+        const light = await shrink('photos.pdf', heavy, quality);
+        expect(light.bytes.length).toBeLessThan(light.source.length / 2);
+        const [photos, compressed] = await Promise.all([light.source, light.bytes].map((bytes) => drawPdf({ bytes }, dpi / 72)));
+        photos.forEach((picture, n) => expect(worstDifference(picture, compressed[n]), `photo ${n + 1}, ${quality}`).toBeLessThan(limit));
+      }
 
       await page.locator('section input[type=file]').first().setInputFiles(originals.map(({ name, mimeType, buffer }) => ({ name, mimeType, buffer })));
       await press(page, 'Compress 4 PDFs');
@@ -124,20 +182,32 @@ export const FEATURES: Record<string, Feature> = {
   },
   'pdf-delete-blank': {
     does: 'Finds and deletes blank pages',
-    proof: 'The saved PDF has the 2 pages with text, and neither blank page',
+    proof: 'The saved PDF has the 2 pages with text, and neither blank page. A page with only a picture and a page with one word also stay.',
     run: async (page) => {
       await press(page, 'Load Sample w/ Blanks');
       await press(page, 'Remove 2 Blank Page(s)');
       const { pages } = await readPdf(await output(page));
       expect(pages).toHaveLength(2);
       for (const { text } of pages) expect(text.length).toBeGreaterThan(20);
+
+      await mine(page, [{ text: 'First' }, { text: '' }, { text: '', bare: true }, { text: 'a', bare: true }]);
+      await press(page, 'Remove 1 Blank Page(s)');
+      expect((await readPdf(await output(page))).pages.map(({ text }) => text)).toEqual(['First', '', 'a']);
     }
   },
   'pdf-extract': {
     does: 'Saves chosen pages as a new PDF',
-    proof: 'The saved PDF has pages 1 and 2 only',
+    proof: 'The saved PDF has pages 1 and 2 only. All 12 pages of a longer file come out in order, and typed pages 2 and 11 are those pages.',
     run: async (page) => {
       expect(numbers(await pagesAfter(page, 'Extract 2 Selected'))).toEqual([1, 2]);
+
+      await mine(page, Array.from({ length: 12 }, (_, n) => ({ text: `Page ${n + 1}` })));
+      await press(page, 'Select All');
+      await press(page, 'Extract 12 Selected');
+      expect(numbers((await readPdf(await output(page))).pages)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
+      await page.getByRole('main').getByLabel('Pages:').fill('2, 11');
+      await press(page, 'Extract 2 Selected');
+      expect(numbers((await readPdf(await output(page))).pages)).toEqual([2, 11]);
     }
   },
   'pdf-reverse': {
@@ -149,22 +219,33 @@ export const FEATURES: Record<string, Feature> = {
   },
   'pdf-merge': {
     does: 'Joins PDFs into one',
-    proof: 'The saved PDF has all 3 pages of the first file, then all 3 of the second in their own order',
+    proof: 'The saved PDF has all 3 pages of the first file, then all 3 of the second in their own order. With the files swapped and pages typed for each, it has only those pages.',
     run: async (page) => {
       await loadPdfs(page);
       await press(page, 'Merge 2 PDFs');
       expect(numbers((await readPdf(await output(page))).pages)).toEqual([1, 2, 3, 3, 2, 1]);
+
+      await press(page, 'Move sample-part-1.pdf down');
+      await page.getByLabel('Page range for sample-part-2.pdf').fill('1-2');
+      await page.getByLabel('Page range for sample-part-1.pdf').fill('2');
+      await press(page, 'Merge 2 PDFs');
+      expect(numbers((await readPdf(await output(page))).pages)).toEqual([3, 2, 2]);
     }
   },
   'pdf-split': {
     does: 'Cuts a PDF into several files',
-    proof: 'The saved ZIP has 2 PDFs, with pages 1 and 2 in the first and 3 and 4 in the second',
+    proof: 'The saved ZIP has 2 PDFs, with pages 1 and 2 in the first and 3 and 4 in the second. A file of 5 pages gives a third PDF with page 5.',
     run: async (page) => {
+      const split = async () => {
+        await press(page, 'Split PDF');
+        const files = readZip(await saveWith(page, 'Download All as ZIP'));
+        return Promise.all(files.map(async (file) => numbers((await readPdf(file)).pages)));
+      };
       await loadPdf(page);
-      await press(page, 'Split PDF');
-      const files = readZip(await saveWith(page, 'Download All as ZIP'));
-      const parts = await Promise.all(files.map(async (file) => numbers((await readPdf(file)).pages)));
-      expect(parts).toEqual([[1, 2], [3, 4]]);
+      expect(await split()).toEqual([[1, 2], [3, 4]]);
+
+      await mine(page, [1, 2, 3, 4, 5].map((n) => ({ text: `Page ${n}` })));
+      expect(await split()).toEqual([[1, 2], [3, 4], [5]]);
     }
   },
   'pdf-resize': {
@@ -205,9 +286,20 @@ export const FEATURES: Record<string, Feature> = {
   },
   'pdf-editor': {
     does: 'Adds text, drawings and shapes to a PDF',
-    proof: 'The text box that was added is in the saved PDF',
+    proof: 'A text box is in the saved PDF exactly where the page was clicked, in dark ink, and the other page is unchanged',
     run: async (page) => {
       await loadPdf(page);
+      await expect(page.getByTestId('pdf-editor-canvas')).toHaveAttribute('style', /width: 70\dpx/);
+      const plain = await drawPdf(await saveWith(page, 'Bake & Download PDF'));
+      await page.getByLabel('Text Box Content').fill('HHHHHHHHHH');
+      await clickAt(page, 0.5, 0.7);
+      const typed = await drawPdf(await saveWith(page, 'Bake & Download PDF'));
+      expect(changeBetween(plain[1], typed[1])).toBeNull();
+      const { left, top, right, bottom, strongest } = changeBetween(plain[0], typed[0])!;
+      expect([left, right, bottom].map((at, n) => Math.abs(at - [307, 422, 568][n])), `${left} ${top} ${right} ${bottom}`).toEqual([expect.closeTo(0, -0.7), expect.closeTo(0, -0.7), expect.closeTo(0, -0.7)]);
+      expect(strongest).toBeGreaterThan(150);
+
+      await page.getByLabel('Text Box Content').fill('Approved locally');
       await press(page, 'Add Text Box to Page');
       await expect(page.getByTestId('pdf-editor-items')).toContainText('Approved locally');
       const { pages } = await readPdf(await saveWith(page, 'Bake & Download PDF'));
@@ -217,12 +309,22 @@ export const FEATURES: Record<string, Feature> = {
   },
   'pdf-sign': {
     does: 'Puts a signature on a PDF',
-    proof: 'The saved PDF is larger than the same PDF saved without a signature, and keeps its text',
+    proof: 'The saved PDF is larger than the same PDF saved without a signature, and keeps its text. A signature for page 2 is there in dark ink where the page was clicked, and page 1 is unchanged.',
     run: async (page) => {
       await loadPdf(page);
       const plain = await saveWith(page, 'Bake & Download PDF');
       await press(page, 'Type');
       await press(page, 'Generate & Use Signature');
+      await press(page, 'Next page');
+      await expect(page.getByRole('main').getByRole('button', { name: 'Place Signature on Page 2' })).toBeEnabled();
+      await clickAt(page, 0.6, 0.4);
+      const [before, after] = await Promise.all([plain, await saveWith(page, 'Bake & Download PDF')].map((file) => drawPdf(file)));
+      expect(changeBetween(before[0], after[0])).toBeNull();
+      const ink = changeBetween(before[1], after[1])!;
+      expect(ink, 'the signature can be seen').not.toBeNull();
+      const [insideX, insideY] = [ink.left >= 281 && ink.right <= 453, ink.top >= 281 && ink.bottom <= 353];
+      expect([insideX, insideY, ink.right - ink.left > 50, ink.bottom - ink.top > 12, ink.strongest > 150], JSON.stringify(ink)).toEqual([true, true, true, true, true]);
+      await press(page, 'Previous page');
       await press(page, 'Place Signature on Page 1');
       await expect(page.getByTestId('pdf-editor-items')).toContainText('signature');
       const signed = await saveWith(page, 'Bake & Download PDF');
@@ -236,7 +338,7 @@ export const FEATURES: Record<string, Feature> = {
     run: async (page) => {
       const size: SamplePage['size'] = [400, 300];
       const pages: SamplePage[] = [
-        { text: 'iiiillll iiii ', secret: 'Jane Smith', after: ' WWWWMMMM', size },
+        { text: 'iiiillll ', secret: 'Jane Smith', after: ' WWMM Jane Smith WM', size, pictures: [{ bytes: photo(6), x: 90, y: 185, width: 60, height: 100 }] },
         { text: 'illi ', secret: 'jane smith', after: ' WWWWMM', size, turned: 90, visible: [50, 70, 330, 160] },
         { text: 'Nothing private here', size }
       ];
@@ -244,7 +346,7 @@ export const FEATURES: Record<string, Feature> = {
       await choosePdf(page, source);
       await page.locator('#redact-search-input').fill('Jane Smith');
       await press(page, 'Mark');
-      await expect(page.getByTestId('pdf-redact-list')).toContainText('#2 P2');
+      await expect(page.getByTestId('pdf-redact-list')).toContainText('#3 P2');
       const covered = await saveWith(page, 'Export Secure Redacted PDF');
       const text = (await readPdf(covered)).pages.map((saved) => saved.text.trim());
       expect(text).toEqual(['', '', 'Nothing private here']);
@@ -335,15 +437,22 @@ export const FEATURES: Record<string, Feature> = {
   },
   'images-to-pdf': {
     does: 'Makes a PDF from images',
-    proof: 'The saved PDF has 3 pages, one for each image',
+    proof: 'The saved PDF has 3 pages, one for each image. Two photos added after them are pages 4 and 5, upright, in their own shape and in the middle.',
     run: async (page) => {
       await loadImages(page);
       expect((await readPdf(await saveWith(page, 'Download PDF'))).pages).toHaveLength(3);
+
+      await page.getByRole('main').locator('input[type=file]').first().setInputFiles(TWO.map((picture, n) => ({ name: `mine-${n + 1}.png`, mimeType: 'image/png', buffer: png(picture) })));
+      await expect(page.getByTestId('pdf-result-summary')).toContainText('5 pages');
+      const saved = await drawPdf(await saveWith(page, 'Download PDF'));
+      expect(saved.slice(0, 3).map((picture) => colourAt(picture, 421, 297))).toEqual([[255, 216, 77], [110, 231, 183], [255, 107, 94]]);
+      expectSame(saved[3], onPaper(842, 595, pageOf(TWO[0], 24, 59.5, 794, 476)), 'the wide photo', 20);
+      expectSame(saved[4], onPaper(595, 842, pageOf(TWO[1], 59.5, 24, 476, 794)), 'the tall photo', 20);
     }
   },
   'pdf-to-images': {
     does: 'Saves each page as an image',
-    proof: 'The saved ZIP has 2 PNG images, and neither is blank',
+    proof: 'The saved ZIP has 2 PNG images, and neither is blank. Each page of another file is an image of 144 dots per inch that looks like that page, also with a photo that has a turn mark.',
     run: async (page) => {
       await loadPdf(page);
       const files = readZip(await saveWith(page, 'Download ZIP (2)'));
@@ -353,6 +462,11 @@ export const FEATURES: Record<string, Feature> = {
         expect(image.kind).toBe('png');
         expect(image.colours).toBeGreaterThan(5);
       }
+
+      const source = await mine(page, SHARP);
+      const pictures = readZip(await saveWith(page, 'Download ZIP (3)'));
+      const expected = await drawPdf({ bytes: source }, 2);
+      for (const [n, file] of pictures.entries()) expectSame(await drawImage(file), expected[n], file.name);
     }
   },
   'pdf-images': {
@@ -381,13 +495,22 @@ export const FEATURES: Record<string, Feature> = {
   },
   'pdf-unlock': {
     does: 'Removes a known password',
-    proof: 'The saved PDF opens without a password',
+    proof: 'The saved PDF opens without a password. Every page of another locked file looks as sharp as before.',
     run: async (page) => {
       await loadLocked(page);
       await press(page, 'Unlock PDF');
       const file = await saveWith(page, 'Download Unlocked PDF');
       expect(await needsPassword(file)).toBe(false);
       expect((await readPdf(file)).pages.length).toBeGreaterThan(0);
+
+      const source = await makePdf(SHARP.slice(0, 2));
+      await choosePdf(page, await encryptPDF(source, 'my-own-password'));
+      await expect(page.getByRole('main')).toContainText('mine.pdf');
+      await page.locator('#unlock-pw').fill('my-own-password');
+      await press(page, 'Unlock PDF');
+      const [before, after] = await Promise.all([source, (await saveWith(page, 'Download Unlocked PDF')).bytes].map((bytes) => drawPdf({ bytes }, 2)));
+      expect(after).toHaveLength(2);
+      after.forEach((picture, n) => expectSame(picture, before[n], `page ${n + 1}`));
     }
   },
   'pdf-remove-metadata': {
@@ -402,17 +525,26 @@ export const FEATURES: Record<string, Feature> = {
   },
   'image-convert': {
     does: 'Changes the format of an image',
-    proof: 'The saved file is a real WebP image of the same size, and is not blank',
+    proof: 'The saved file is a real WebP image of the same size, and is not blank. Another image keeps its look at 90%, and is less than half as large at 10%.',
     run: async (page) => {
       await loadImage(page);
       const image = await readImage(page, await saveWith(page, 'Download WEBP'));
       expect(image).toMatchObject({ kind: 'webp', width: 480, height: 320 });
       expect(image.colours).toBeGreaterThan(100);
+
+      const source = checkered(500, 400);
+      await choose(page, source, 'mine.png', 'image/png');
+      await expect(page.getByTestId('convert-result')).toContainText('mine.webp');
+      const good = await saveWith(page, 'Download WEBP');
+      expectSame(await drawImage(good), await drawImage({ bytes: source }), 'the image at 90%', 35);
+      await page.getByLabel('Output quality').fill('0.1');
+      const small = await saveWith(page, 'Download WEBP');
+      expect(small.bytes.length).toBeLessThan(good.bytes.length / 2);
     }
   },
   'image-compress': {
     does: 'Makes an image smaller',
-    proof: 'The saved image keeps its size in pixels, is not blank, and is a smaller file. A small transparent icon also opens after compression.',
+    proof: 'The saved image keeps its size in pixels, is not blank, and is a smaller file. A small transparent icon also opens after compression, with every dot and the transparency unchanged.',
     run: async (page) => {
       await loadImage(page);
       await expect(page.getByTestId('compress-result')).toContainText('After compression');
@@ -439,30 +571,45 @@ export const FEATURES: Record<string, Feature> = {
       const small = await saveWith(page, /^Download \(/);
       expect(small.name).toContain('icon');
       expect(await readImage(page, small)).toMatchObject({ width: 16, height: 16 });
+      const drawn = await drawImage(small);
+      expect(pixelsOf(drawn).at(-1), 'the last dot is transparent').toBe(0);
+      expect(worstDifference(await drawImage({ bytes: Uint8Array.from(icon) }), drawn, [], { tile: 1 })).toBe(0);
     }
   },
   'batch-convert': {
     does: 'Changes the format of many images',
-    proof: 'The saved ZIP has 2 real WebP images',
+    proof: 'The saved ZIP has 2 real WebP images. Each looks like its own source.',
     run: async (page) => {
       expect((await batch(page)).map(imageKind)).toEqual(['webp', 'webp']);
+      await batchOfTwo(page, TWO);
     }
   },
   'batch-compress': {
     does: 'Makes many images smaller',
-    proof: 'The saved ZIP has 2 images that keep their size in pixels, each a smaller file',
+    proof: 'The saved ZIP has 2 images that keep their size in pixels, each a smaller file. The level Strong makes both files smaller again, and they still look like their source.',
     run: async (page) => {
       for (const file of await batch(page)) {
         expect(await readImage(page, file)).toMatchObject({ width: 280, height: 200 });
         expect(file.bytes.length).toBeLessThan(2000);
       }
+
+      const sources = await Promise.all([checkered(500, 400), checkered(300, 500, 10)].map((bytes) => drawImage({ bytes })));
+      await chooseTwo(page, sources);
+      const recommended = readZip(await saveWith(page, 'Download ZIP (2)'));
+      await page.getByLabel('Compression level').selectOption('strong');
+      const strong = readZip(await saveWith(page, 'Download ZIP (2)'));
+      for (const [n, file] of strong.entries()) {
+        expect(file.bytes.length).toBeLessThan(recommended[n].bytes.length * 0.9);
+        expectSame(await drawImage(file), sources[n], file.name, 30);
+      }
     }
   },
   'batch-resize': {
     does: 'Changes the size of many images',
-    proof: 'Both images in the saved ZIP are 800 pixels wide',
+    proof: 'Both images in the saved ZIP are 800 pixels wide. Two others are enlarged as a whole.',
     run: async (page) => {
       for (const file of await batch(page)) expect(await readImage(page, file)).toMatchObject({ width: 800, height: 571 });
+      await batchOfTwo(page, [scaled(TWO[0], 800, 480), scaled(TWO[1], 800, 1333)]);
     }
   },
   'batch-crop': {
@@ -481,12 +628,21 @@ export const FEATURES: Record<string, Feature> = {
   },
   'image-transform': {
     does: 'Resizes, crops, turns and flips an image',
-    proof: 'The saved image is 240 by 160 pixels, then 160 by 240 after a turn',
+    proof: 'The saved image is 240 by 160 pixels, then 160 by 240 after a turn. A part cut from another image is that part, and every corner turns to the right.',
     run: async (page) => {
       await loadImage(page);
       expect(await readImage(page, await saveWith(page, 'Download (240×160)'))).toMatchObject({ width: 240, height: 160 });
       await press(page, '+90°');
       expect(await readImage(page, await saveWith(page, 'Download (160×240)'))).toMatchObject({ width: 160, height: 240 });
+      await press(page, '-90°');
+
+      await choose(page, png(upright()), 'mine.png', 'image/png');
+      await expect(page.getByRole('main')).toContainText('mine.png');
+      for (const [label, value] of [['Crop X', 90], ['Crop Y', 30], ['Crop width', 70], ['Crop height', 60], ['Target width', 70]] as const) await page.getByLabel(label).fill(String(value));
+      const part = cut(upright(), { x: 90, y: 30, width: 70, height: 60 });
+      expectSame(await drawImage(await saveWith(page, 'Download (70×60)')), part, 'the part');
+      await press(page, '+90°');
+      expectSame(await drawImage(await saveWith(page, 'Download (60×70)')), turnedRight(part), 'the turned part');
     }
   },
   'image-watermark': {
@@ -539,7 +695,7 @@ export const FEATURES: Record<string, Feature> = {
   },
   'image-metadata': {
     does: 'Shows the hidden details of an image',
-    proof: 'The saved report has the right width and height',
+    proof: 'The saved report has the right width and height. For a photo taken in Rio de Janeiro, it has that place, south and west.',
     run: async (page) => {
       await loadImage(page);
       await expect(page.getByTestId('metadata-report')).toContainText('PNG');
@@ -547,6 +703,12 @@ export const FEATURES: Record<string, Feature> = {
       JSON.parse(text);
       expect(text).toContain('960');
       expect(text).toContain('600');
+
+      await choose(page, photoTakenAt(-22.9519, -43.2105), 'rio.jpg', 'image/jpeg');
+      await expect(page.getByTestId('metadata-report')).toContainText('-43.2105');
+      const report = JSON.parse(Buffer.from((await saveWith(page, 'Export JSON')).bytes).toString('utf8'));
+      expect(report).toMatchObject({ format: 'JPEG', width: 160, height: 96 });
+      expect(report.gps).toEqual({ latitude: expect.closeTo(-22.9519, 4), longitude: expect.closeTo(-43.2105, 4) });
     }
   },
   'remove-metadata': {

@@ -34,7 +34,7 @@ async function textOf(doc: pdfjs.PDFDocumentProxy, index: number): Promise<strin
 }
 
 async function score(a: Uint8Array, b: Uint8Array) {
-  const [da, db] = await Promise.all([a, b].map((d) => pdfjs.getDocument({ data: d.slice(), verbosity: 0 }).promise));
+  const [da, db] = await Promise.all([a, b].map((d) => pdfjs.getDocument({ data: d.slice(), verbosity: 0, isImageDecoderSupported: false }).promise));
   const n = da.numPages;
   let psnr = 99;
   let text = true;

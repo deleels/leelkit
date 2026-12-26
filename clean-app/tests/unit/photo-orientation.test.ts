@@ -109,7 +109,7 @@ it('removes every detail of a photo but keeps its colours', () => {
   expect(text).not.toContain('Cam');
   expect(text).toContain('ICC_PROFILE');
   expect(text).toContain('Adobe');
-  expect(removedChunks).toEqual(['APP1', 'APP2', 'APP1', 'APP0', 'TRAILER']);
+  expect(removedChunks).toEqual(['APP1', 'APP2', 'APP1', 'APP0', 'APP13', 'COM', 'TRAILER']);
   expect(stripJpegMetadata(cleaned)).toMatchObject({ removedChunks: [], cleaned });
 });
 

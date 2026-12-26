@@ -9,10 +9,9 @@ import {
   StandardFonts,
   rgb
 } from 'pdf-lib';
-import * as pdfjsLib from 'pdfjs-dist';
 import type { PDFDocumentProxy, PDFPageProxy } from 'pdfjs-dist';
-import { resolveAssetUrl } from '../utils/assets';
 import { LockedPdfError, openPdf, refusePassword } from './open-pdf';
+import { openWithPdfJs } from './open-with-pdfjs';
 import { runCompression } from './pdf-compress/client';
 export { warmCompression } from './pdf-compress/client';
 import type { CleanupOptions } from './pdf-compress/cleanup';
@@ -53,35 +52,12 @@ export class PdfPasswordError extends Error {
   }
 }
 
-export function configurePdfJsWorker(): void {
-  if (typeof Worker !== 'undefined') {
-    pdfjsLib.GlobalWorkerOptions.workerSrc = resolveAssetUrl('/pdfjs/pdf.worker.min.mjs');
-  }
-}
-
 export async function openPdfJsDocument(
   pdfBytes: Uint8Array,
   password?: string
 ): Promise<PDFDocumentProxy> {
-  configurePdfJsWorker();
-  const isNodeNoWorker = typeof Worker === 'undefined';
-  const initParams: Record<string, unknown> = {
-    data: pdfBytes.slice(0),
-    cMapUrl: resolveAssetUrl('/pdfjs/cmaps/'),
-    cMapPacked: true,
-    standardFontDataUrl: resolveAssetUrl('/pdfjs/standard_fonts/'),
-    wasmUrl: resolveAssetUrl('/pdfjs/wasm/')
-  };
-  if (password !== undefined) {
-    initParams.password = password;
-  }
-  if (isNodeNoWorker) {
-    initParams.useWorkerFetch = false;
-  }
-
   try {
-    return await pdfjsLib.getDocument(initParams as Parameters<typeof pdfjsLib.getDocument>[0])
-      .promise;
+    return await openWithPdfJs(pdfBytes, { password }).promise;
   } catch (err) {
     if (err && typeof err === 'object' && 'name' in err && err.name === 'PasswordException') {
       const codeNum = 'code' in err ? Number((err as { code?: unknown }).code) : 1;

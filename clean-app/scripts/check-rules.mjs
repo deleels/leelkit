@@ -18,6 +18,7 @@ const MAY_IMPORT = {
 const NETWORK_FILES = ['src/engines/pdf-compress/browser-codecs.ts'];
 const NETWORK_RULE_DOES_NOT_COVER_YET = 'src/valley/';
 const NETWORK_NAMES = new Set(['fetch', 'XMLHttpRequest', 'WebSocket', 'EventSource', 'WebTransport', 'RTCPeerConnection']);
+const PDFJS_OPENER = 'src/engines/open-with-pdfjs.ts';
 const PDF_OPENER = 'src/engines/open-pdf.ts';
 const MAY_READ_LOCKED_PDFS = { 'src/engines/pdf-inspect-crypto.ts': ['inspectPdfVersion'] };
 const BANNED_WORDS = /\b(additionally|crucial|delve|enhance[sd]?|foster|landscape of|pivotal|showcase|testament|underscore[sd]?|vibrant|leverage|utilize)\b/i;
@@ -83,6 +84,21 @@ function checkImports(file, ast) {
     const category = /^tools\/(\w+)\//;
     const [own, other] = [category.exec(file.slice(4))?.[1], category.exec(target)?.[1]];
     if (own && other && own !== other) report(file, loc.start.line, `The ${own} tools may not import from the ${other} tools. Move the shared part to src/components/shell or src/engines.`);
+  }
+}
+
+function checkPdfJsOpening(file, ast) {
+  let [inBrowser, switchedOff] = [false, false];
+  const opened = [];
+  walk(ast.program, (node) => {
+    if (node.type === 'ImportDeclaration' && node.source.value === 'pdfjs-dist') inBrowser = true;
+    if (node.type === 'ObjectProperty' && node.key.name === 'isImageDecoderSupported' && node.value.value === false) switchedOff = true;
+    if ((node.type === 'Identifier' && node.name === 'getDocument') || (node.type === 'StringLiteral' && node.value === 'getDocument')) opened.push(node.loc.start.line);
+  });
+  if (file.startsWith('src/') && file !== PDFJS_OPENER) {
+    for (const line of new Set(opened)) report(file, line, `Open a PDF for pdf.js with openWithPdfJs from ${PDFJS_OPENER}. It switches off the photo decoder of the browser, which turns photos the wrong way round.`);
+  } else if (opened.length > 0 && inBrowser && !switchedOff) {
+    report(file, opened[0], 'Call getDocument with isImageDecoderSupported: false. Otherwise some browsers turn photos the wrong way round.');
   }
 }
 
@@ -171,6 +187,7 @@ for (const file of sources) {
   writeInOneWay(ast);
   checkImports(file, ast);
   if (/^src\/.*\.tsx$/.test(file)) checkEmptyTexts(file, ast);
+  if (!file.startsWith('tests/')) checkPdfJsOpening(file, ast);
   if (file.startsWith('src/') && file !== PDF_OPENER) checkPdfOpening(file, ast);
   if (file.startsWith('src/') || file === 'scripts/prerender-shells.mjs') checkCode(file, ast);
 }

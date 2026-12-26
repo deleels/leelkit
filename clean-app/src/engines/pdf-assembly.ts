@@ -1,7 +1,6 @@
 import { PDFDocument, PDFName, PDFRef, PageSizes, StandardFonts, degrees, rgb, type PDFDict, type PDFFont, type PDFPage } from 'pdf-lib';
-import * as pdfjsLib from 'pdfjs-dist';
-import { resolveAssetUrl } from '../utils/assets';
 import { openPdf, refusePassword } from './open-pdf';
+import { openWithPdfJs } from './open-with-pdfjs';
 import { markHiddenLayers, saveOnlyThesePages } from './page-copy';
 import { drawNotes, embedAsSeen, seenBoxOnPage, separatePage, viewOf } from './page-view';
 
@@ -46,29 +45,6 @@ export interface PdfThumbnailItem {
   width: number;
   height: number;
   dataUrl: string;
-}
-
-export function getPdfjsAssetConfig() {
-  return {
-    workerSrc: resolveAssetUrl('/pdfjs/pdf.worker.min.mjs'),
-    cMapUrl: resolveAssetUrl('/pdfjs/cmaps/'),
-    cMapPacked: true as const,
-    standardFontDataUrl: resolveAssetUrl('/pdfjs/standard_fonts/'),
-    wasmUrl: resolveAssetUrl('/pdfjs/wasm/')
-  };
-}
-
-export async function openPdfJsDocument(pdfBytes: Uint8Array) {
-  const cfg = getPdfjsAssetConfig();
-  pdfjsLib.GlobalWorkerOptions.workerSrc = cfg.workerSrc;
-  const initParams = {
-    data: pdfBytes.slice(0),
-    cMapUrl: cfg.cMapUrl,
-    cMapPacked: cfg.cMapPacked,
-    standardFontDataUrl: cfg.standardFontDataUrl,
-    wasmUrl: cfg.wasmUrl
-  } as Parameters<typeof pdfjsLib.getDocument>[0];
-  return pdfjsLib.getDocument(initParams).promise.catch(refusePassword);
 }
 
 export function unitToPoints(value: number, unit: PdfUnit = 'pt'): number {
@@ -169,7 +145,7 @@ export async function renderPdfThumbnails(
   pdfBytes: Uint8Array,
   options: { maxPages?: number; targetWidth?: number; targetHeight?: number } = {}
 ): Promise<PdfThumbnailItem[]> {
-  const pdfDoc = await openPdfJsDocument(pdfBytes);
+  const pdfDoc = await openWithPdfJs(pdfBytes).promise.catch(refusePassword);
   const limit = Math.min(pdfDoc.numPages, options.maxPages ?? 60);
   const targetWidth = options.targetWidth ?? 180;
   const items: PdfThumbnailItem[] = [];
@@ -845,7 +821,7 @@ export async function rasterizeFlattenPdf(
   }
   const dpi = Math.max(72, Math.min(300, options.dpi ?? 150));
   const scale = dpi / 72;
-  const pdfDoc = await openPdfJsDocument(bytes);
+  const pdfDoc = await openWithPdfJs(bytes).promise.catch(refusePassword);
   const out = await PDFDocument.create();
 
   try {
@@ -936,7 +912,7 @@ export async function detectBlankPdfPages(
     renderScale?: number;
   } = {}
 ): Promise<PdfBlankPageReport[]> {
-  const pdfDoc = await openPdfJsDocument(bytes);
+  const pdfDoc = await openWithPdfJs(bytes).promise.catch(refusePassword);
   const reports: PdfBlankPageReport[] = [];
   const scale = options.renderScale ?? 0.5;
 
