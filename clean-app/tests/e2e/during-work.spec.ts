@@ -109,19 +109,16 @@ const LISTS = [
 for (const slug of ['pdf-merge', 'images-to-pdf', 'batch-convert', 'image-convert', 'pdf-redact']) {
   test(`${slug} opens no second file window that would lose its pick`, async ({ page }) => {
     await page.addInitScript(() => {
-      const waiting: Array<() => void> = [];
-      let isHeld = true;
+      const opened = new Promise((resolve) => window.addEventListener('let-files-open', resolve, { once: true }));
+      const { arrayBuffer } = Blob.prototype;
+      Blob.prototype.arrayBuffer = async function () {
+        await opened;
+        return arrayBuffer.call(this);
+      };
       for (const name of ['readAsArrayBuffer', 'readAsDataURL'] as const) {
         const read = FileReader.prototype[name];
-        FileReader.prototype[name] = function (blob: Blob) {
-          if (isHeld) waiting.push(() => read.call(this, blob));
-          else read.call(this, blob);
-        };
+        FileReader.prototype[name] = function (blob: Blob) { void opened.then(() => read.call(this, blob)); };
       }
-      window.addEventListener('let-files-open', () => {
-        isHeld = false;
-        for (const open of waiting) open();
-      });
     });
     await page.goto(`/tools/${slug}/`);
     const choose = main(page).locator('button').and(page.getByRole('button', { name: /^(Add|Choose) (PDFs?|Images?)/ })).first();
