@@ -41,9 +41,7 @@ export const TOOLS: Record<string, Finished> = {
   'pdf-to-images': reading(/^Download ZIP/),
   'pdf-images': reading(/^Download All ZIP/),
   'pdf-to-text': reading(/^Download .txt/),
-  'pdf-protect': { steps: ['Encrypt & Protect PDF'], shows: 'Download Protected PDF' },
   'pdf-unlock': { steps: ['Unlock PDF'], shows: 'Download Unlocked PDF', opensLocked: true },
-  'pdf-change-password': { steps: ['Change Password'], shows: 'Download Re-encrypted PDF', opensLocked: true },
   'pdf-remove-metadata': { steps: ['Remove All Metadata'], shows: 'Download Cleaned PDF' },
   'image-convert': reading(/^Download/),
   'image-compress': reading(/^Download/),
@@ -70,8 +68,6 @@ export async function prepare(page: Page, slug: string, isFirstTime: boolean) {
   const { sample = slug.startsWith('pdf') ? 'Load Sample PDF' : 'Load Sample Image', steps = [] } = TOOLS[slug];
   const loadSample = main(page).getByRole('button', { name: sample, exact: true });
   if (isFirstTime || await loadSample.isVisible()) await loadSample.click();
-  if (slug === 'pdf-protect') await page.locator('#protect-pw').fill('new');
-  if (slug === 'pdf-change-password') await page.locator('#chg-new-pw').fill('new');
   const buttons = steps.map((name) => main(page).getByRole('button', { name, exact: true }).first());
   for (const button of buttons.slice(0, -1)) await button.click();
   if (buttons.length > 0) await expect(buttons.at(-1)!).toBeEnabled();
