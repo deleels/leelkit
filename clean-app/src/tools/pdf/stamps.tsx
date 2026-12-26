@@ -10,8 +10,10 @@ import {
   type StampPosition
 } from '../../engines/pdf-editor-studio';
 import { useToolShell } from '../../components/shell/ToolShell';
-import { EmptyPdfDropPrompt, PdfPageCanvas, PdfUploadBar, usePdfInput } from './edit-shared';
-import { saveAndOffer } from '../../state/save-file';
+import { EmptyPdfDropPrompt, PdfPageCanvas, PdfUploadBar, RefusedPdfAlert, usePdfInput, type ExportedPdf } from './edit-shared';
+import { useAutoJob, useJob } from '../../state/job';
+import { useOfferResult } from '../../state/tool-result';
+import { saveFile } from '../../state/save-file';
 import { localDay } from '../../utils/local-date';
 
 export type StampToolVariant = 'watermark' | 'page-numbers' | 'header-footer' | 'add-date';
@@ -58,6 +60,8 @@ function PositionGrid({ value, onChange }: { value: StampPosition; onChange: (po
   );
 }
 
+const PREVIEW_WAIT_MS = 100;
+
 export function PdfStampTool({ variant, initialFile, onClearInitialFile }: StampToolProps) {
   const { setStatusText } = useToolShell();
   const pdf = usePdfInput(initialFile, onClearInitialFile, 'general');
@@ -103,10 +107,6 @@ export function PdfStampTool({ variant, initialFile, onClearInitialFile }: Stamp
   const [datePrefix, setDatePrefix] = useState('Signed: ');
   const [dateBoxBorder, setDateBoxBorder] = useState(true);
 
-  const [previewBytes, setPreviewBytes] = useState<Uint8Array | null>(null);
-  const [previewBusy, setPreviewBusy] = useState(false);
-  const [busy, setBusy] = useState(false);
-  const [exportMsg, setExportMsg] = useState<string | null>(null);
 
   const dateStampPreview = useMemo(() => {
     const d = formatStampDate(dateValue || todayIso, dateFormat, dateCustom);
@@ -179,25 +179,16 @@ export function PdfStampTool({ variant, initialFile, onClearInitialFile }: Stamp
     dateValue, dateFormat, dateCustom, datePrefix, dateBoxBorder
   ]);
 
-  useEffect(() => {
-    setExportMsg(null);
-    if (!pdf.bytes) {
-      setPreviewBytes(null);
-      return;
-    }
-    let cancelled = false;
-    setPreviewBusy(true);
-    const timer = window.setTimeout(() => {
-      void runStampEngine(pdf.bytes!)
-        .then((res) => { if (!cancelled) setPreviewBytes(res.bytes); })
-        .catch(() => { if (!cancelled) setPreviewBytes(pdf.bytes); })
-        .finally(() => { if (!cancelled) setPreviewBusy(false); });
-    }, 100);
-    return () => {
-      cancelled = true;
-      window.clearTimeout(timer);
-    };
-  }, [pdf.bytes, runStampEngine]);
+  useEffect(() => setPageRange('all'), [pdf.bytes]);
+
+  const { busy: previewBusy, last: previewBytes } = useAutoJob<Uint8Array>(Boolean(pdf.bytes), pdf.bytes, [runStampEngine], async ({ isCurrent }) => {
+    const source = pdf.bytes!;
+    await new Promise((resolve) => setTimeout(resolve, PREVIEW_WAIT_MS));
+    return isCurrent() ? runStampEngine(source).then(({ bytes }) => bytes, () => source) : source;
+  });
+  const { busy, result: exported, error: exportProblem, run } = useJob<ExportedPdf>(pdf.bytes, [runStampEngine]);
+  useOfferResult(exported?.bytes, exported?.name ?? '', 'application/pdf');
+  const exportMsg = exported?.summary ?? exportProblem;
 
   useEffect(() => {
     if (!pdf.bytes) {
@@ -207,20 +198,17 @@ export function PdfStampTool({ variant, initialFile, onClearInitialFile }: Stamp
     setStatusText(`${meta.title}: ${pdf.numPages} page(s) · viewing page ${pdf.pageIndex + 1} · live preview active`);
   }, [pdf.bytes, pdf.numPages, pdf.pageIndex, meta.title, setStatusText]);
 
-  const handleDownload = async () => {
-    if (!pdf.bytes) return;
-    setBusy(true);
-    setExportMsg(null);
-    try {
-      const res = await runStampEngine(pdf.bytes);
-      const base = pdf.fileName.replace(/\.pdf$/i, '') || 'document';
-      saveAndOffer(res.bytes, `${base}-${meta.suffix}.pdf`);
-      setExportMsg(`${res.summary} · ${res.bytes.byteLength.toLocaleString()} B downloaded.`);
-    } catch (err) {
-      setExportMsg(err instanceof Error ? err.message : 'PDF export failed.');
-    } finally {
-      setBusy(false);
-    }
+  const handleDownload = () => {
+    const { bytes: source, fileName } = pdf;
+    if (!source) return;
+    void run(async () => {
+      const { bytes, summary } = await runStampEngine(source);
+      return {
+        bytes,
+        name: `${fileName.replace(/\.pdf$/i, '') || 'document'}-${meta.suffix}.pdf`,
+        summary: `${summary} · ${bytes.byteLength.toLocaleString()} B downloaded.`
+      };
+    }, ({ bytes, name }) => saveFile(bytes, name));
   };
 
   return (
@@ -232,14 +220,12 @@ export function PdfStampTool({ variant, initialFile, onClearInitialFile }: Stamp
         pageIndex={pdf.pageIndex}
         numPages={pdf.numPages}
         onPageChange={pdf.setPageIndex}
-        onDownload={() => void handleDownload()}
+        onDownload={() => handleDownload()}
         downloadLabel={busy ? 'Stamping…' : 'Download PDF'}
         downloadDisabled={busy}
       />
 
-      {pdf.error && (
-        <div role="alert" className="p-3 bg-[var(--accent-danger)] text-[var(--ink)] jk-surface text-xs font-medium">{pdf.error}</div>
-      )}
+      <RefusedPdfAlert pdf={pdf} />
 
       {!pdf.bytes ? (
         <EmptyPdfDropPrompt onPickFile={pdf.loadFromFile} onLoadSample={() => void pdf.loadSample('general')} />
@@ -469,7 +455,7 @@ export function PdfStampTool({ variant, initialFile, onClearInitialFile }: Stamp
             <button
               type="button"
               disabled={busy}
-              onClick={() => void handleDownload()}
+              onClick={() => handleDownload()}
               className="w-full py-2.5 text-[0.8125rem] font-semibold bg-[var(--accent)] text-white jk-tactile-sm cursor-pointer disabled:opacity-50"
               style={{ borderRadius: 'var(--radius-sm)' }}
             >

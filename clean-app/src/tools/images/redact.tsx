@@ -11,9 +11,10 @@ import { useToolShell } from '../../components/shell/ToolShell';
 import {
   EmptyImageDropPrompt,
   ImageUploadBar,
+  RefusedImageAlert,
+  useImageExport,
   useImageInput
 } from './combine-protect-shared';
-import { saveAndOffer } from '../../state/save-file';
 
 export function ImageRedactTool({
   initialFile,
@@ -23,14 +24,21 @@ export function ImageRedactTool({
   onClearInitialFile?: () => void;
 }) {
   const { setStatusText } = useToolShell();
-  const imgState = useImageInput(initialFile, onClearInitialFile, 'dashboard');
+  const imgState = useImageInput(initialFile, onClearInitialFile, { sampleVariant: 'dashboard', keepsWork: true });
   const [boxes, setBoxes] = useState<RedactionBox[]>([]);
+  const { save, problem } = useImageExport(imgState.img, [boxes]);
   const [redactMode, setRedactMode] = useState<RedactMode>('solid');
   const [solidColor, setSolidColor] = useState('#111111');
   const [strength, setStrength] = useState(14);
   const [dragBox, setDragBox] = useState<RedactionBox | null>(null);
   const dragOriginRef = useRef<{ x: number; y: number } | null>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+
+  useEffect(() => {
+    setBoxes([]);
+    setDragBox(null);
+    dragOriginRef.current = null;
+  }, [imgState.img]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -91,12 +99,12 @@ export function ImageRedactTool({
     setDragBox(null);
   };
 
-  const handleExportPng = async () => {
-    if (!imgState.img) return;
-    const baked = renderRedactedCanvas(imgState.img, boxes);
-    const blob = await canvasToBlob(baked, 'image/png');
-    const cleanName = imgState.fileName.replace(/\.[^.]+$/, '') || 'redacted';
-    saveAndOffer(blob, `${cleanName}-redacted.png`);
+  const handleExportPng = () => {
+    const { img, fileName } = imgState;
+    if (img) save(async () => ({
+      blob: await canvasToBlob(renderRedactedCanvas(img, boxes), 'image/png'),
+      name: `${fileName.replace(/\.[^.]+$/, '') || 'redacted'}-redacted.png`
+    }));
   };
 
   return (
@@ -109,6 +117,7 @@ export function ImageRedactTool({
         downloadLabel="Export Redacted PNG"
       />
 
+      <RefusedImageAlert error={imgState.refusal ?? problem} openName={imgState.refusal && imgState.img && imgState.fileName} />
       {!imgState.img ? (
         <EmptyImageDropPrompt
           onPickFile={imgState.loadFromFile}

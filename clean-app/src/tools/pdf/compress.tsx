@@ -8,14 +8,16 @@ import {
   warmCompression,
   type CompressPreset
 } from '../../engines/pdf-inspect-crypto';
+import { LockedPdfError } from '../../engines/open-pdf';
 import { createStoredZip } from '../../engines/stored-zip';
 import { FileDrop } from '../../components/shell/FileDrop';
 import { SizeChart, savedLabel } from '../../components/shell/SizeChart';
 import { usePageFiles } from '../../state/page-files';
+import { addToList, useCarriedFile } from '../../state/picked-file';
 import { saveFile } from '../../state/save-file';
 import { useOfferResult } from '../../state/tool-result';
 import { formatBytes } from '../../utils/format-bytes';
-import { CompressQueue, needsWork, type CompressSettings, type FinishedFile, type QueuedFile, type Step } from './compress-queue';
+import { CompressQueue, needsWork, withoutOldResult, type CompressSettings, type FinishedFile, type QueuedFile, type Step } from './compress-queue';
 
 const CHOICES: ReadonlyArray<readonly [CompressPreset, string, string]> = [
   ['ebook', 'Good quality, smaller file', 'Pictures lose a little detail. Good for printing and sending.'],
@@ -25,7 +27,7 @@ const CHOICES: ReadonlyArray<readonly [CompressPreset, string, string]> = [
 ];
 
 const REASONS: Record<NonNullable<QueuedFile['reason']>, string> = {
-  restricted: 'This PDF is locked against changes. Open it in the Unlock PDF tool first, then use the unlocked copy here. If it opens without a password, leave the password box there empty.',
+  restricted: new LockedPdfError().message,
   locked: 'This PDF is locked with a password. Remove the lock with Unlock PDF first, then add the file here again.',
   damaged: 'This PDF is damaged and cannot be opened. Try to download or export it again.',
   memory: 'This PDF needs more memory than the browser can give. Close other tabs or use a computer with more memory.',
@@ -282,19 +284,16 @@ function Results({ files, running }: { files: readonly QueuedFile[]; running: bo
 
 export function PdfCompressTool({ initialFile, onClearInitialFile }: { initialFile?: File | null; onClearInitialFile?: () => void }) {
   const [queue] = useState(makeQueue);
-  const { files, running } = useSyncExternalStore(queue.subscribe, queue.snapshot);
+  const { files: queued, running } = useSyncExternalStore(queue.subscribe, queue.snapshot);
   const quality = useQuality();
+  const files = queued.map((item) => withoutOldResult(item, quality.settings));
   const root = useRef<HTMLDivElement>(null);
   const picker = useRef<HTMLInputElement>(null);
 
   useEffect(warmCompression, []);
   useEffect(() => () => queue.clear(), [queue]);
   usePageFiles((list) => queue.add(list));
-  useEffect(() => {
-    if (!initialFile) return;
-    queue.add([initialFile]);
-    onClearInitialFile?.();
-  }, [initialFile, onClearInitialFile, queue]);
+  useCarriedFile(initialFile, onClearInitialFile, (file) => queue.add([file]));
 
   const only = files.length === 1 ? files[0].result : undefined;
   useOfferResult(only?.blob, only?.name ?? '', 'application/pdf');
@@ -329,14 +328,14 @@ export function PdfCompressTool({ initialFile, onClearInitialFile }: { initialFi
           onFiles={(list) => queue.add(list)}
           samples={[{
             label: 'Load Sample PDF',
-            onClick: () => void createSamplePdf().then((bytes) => queue.add([new File([bytes as Uint8Array<ArrayBuffer>], 'sample-report.pdf', { type: 'application/pdf' })]))
+            onClick: () => void addToList(createSamplePdf, (bytes) => queue.add([new File([bytes as Uint8Array<ArrayBuffer>], 'sample-report.pdf', { type: 'application/pdf' })]))
           }]}
         />
       </div>
     );
   }
 
-  const todo = files.filter((item) => needsWork(item, quality.settings));
+  const todo = queued.filter((item) => needsWork(item, quality.settings));
   const again = todo.length > 0 && todo.every(({ state }) => state !== 'waiting');
   const label = startLabel(todo.length, files.length, again);
   const position = Math.min(finished + 1, canOpen.length);

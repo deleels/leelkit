@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { FileUp } from 'lucide-react';
 import { filesIn } from '../../state/dropped-files';
+import { usePicking } from '../../state/picked-file';
 
 export interface FileDropProps {
   title: string;
@@ -16,6 +17,7 @@ export interface FileDropProps {
 export function FileDrop({ title, chooseLabel, inputLabel, accept, multiple = false, disabled, onFiles, samples = [] }: FileDropProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [dragOver, setDragOver] = useState(false);
+  const isBlocked = usePicking().reading > 0 || disabled;
   const take = (files: File[]) => {
     if (files.length > 0) onFiles(multiple ? files : files.slice(0, 1));
   };
@@ -51,11 +53,11 @@ export function FileDrop({ title, chooseLabel, inputLabel, accept, multiple = fa
       <FileUp className="w-9 h-9" strokeWidth={1.5} aria-hidden="true" />
       <p className="jk-drop-title">{title}</p>
       <div className="flex flex-wrap items-center justify-center gap-2">
-        <button type="button" disabled={disabled} onClick={() => inputRef.current?.click()} className="jk-btn-ink">
+        <button type="button" disabled={isBlocked} onClick={() => inputRef.current?.click()} className="jk-btn-ink">
           {chooseLabel}
         </button>
         {samples.map((sample) => (
-          <button key={sample.label} type="button" disabled={disabled} onClick={sample.onClick} className="jk-btn-glass">
+          <button key={sample.label} type="button" disabled={isBlocked} onClick={sample.onClick} className="jk-btn-glass">
             {sample.label}
           </button>
         ))}

@@ -172,6 +172,46 @@ test('Automatic can be left with the slider and chosen again', async ({ page }) 
   await expect(slider).toHaveAttribute('aria-valuetext', 'Automatic');
 });
 
+test('never shows a result made with other settings', async ({ page }) => {
+  await choose(page, [upload('report.pdf', await photoPdf('Report', 1, 1))]);
+  await page.getByText('More options').click();
+  const group = page.getByRole('main').getByRole('group', { name: 'Quality' });
+  const changes = [
+    { role: 'radio', name: 'Smallest file, pictures less sharp' },
+    { role: 'slider', name: 'Picture sharpness' },
+    { role: 'slider', name: 'Picture detail' },
+    { role: 'checkbox', name: 'Automatic' },
+    { role: 'checkbox', name: 'Remove the hidden note' },
+    { role: 'radio', name: 'No quality loss' },
+    { role: 'radio', name: 'Every page as one picture' },
+    { role: 'radio', name: 'Good quality, smaller file' }
+  ] as const;
+  await expect(group.locator('input')).toHaveCount(changes.length);
+  const expectResult = async (isShown: boolean, name: string) => {
+    for (const part of [button(page, 'Download PDF'), page.getByTestId('compress-result'), page.getByTestId('continue-bar')]) {
+      await expect(part, name).toBeVisible({ visible: isShown });
+    }
+  };
+  for (const { role, name } of changes) {
+    await test.step(name, async () => {
+      await button(page, /^Compress (PDF|again)$/).click();
+      await expectResult(true, name);
+      const control = group.getByRole(role, { name });
+      if (role === 'slider') await control.press('ArrowLeft');
+      else await control.check();
+      await expectResult(false, name);
+    });
+  }
+});
+
+test('the settings cannot change while files are worked on', async ({ page }) => {
+  await choose(page, [upload('long.pdf', await photoPdf('Long', 2, 40))]);
+  await page.getByText('More options').click();
+  await button(page, 'Compress PDF').click();
+  await expect(row(page, 'long.pdf').getByRole('progressbar')).toBeVisible();
+  for (const control of await page.getByRole('main').locator('fieldset input').all()) await expect(control).toBeDisabled();
+});
+
 test('works by keyboard alone and fits a small phone', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 740 });
   await choose(page, [upload(`${'a_very_long_file_name_'.repeat(5)}.pdf`, await photoPdf('Long name', 1, 1)), upload('b.pdf', smallPdf())]);

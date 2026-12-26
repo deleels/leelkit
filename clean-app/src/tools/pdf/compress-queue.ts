@@ -38,8 +38,13 @@ export interface QueueView { files: readonly QueuedFile[]; running: boolean }
 
 const sameSettings = (a?: CompressSettings, b?: CompressSettings) => JSON.stringify(a) === JSON.stringify(b);
 
+const waitingAgain = ({ id, file, cover }: QueuedFile): QueuedFile => ({ id, file, cover, state: 'waiting' });
+
 export const needsWork = (item: QueuedFile, settings: CompressSettings) =>
   item.state === 'waiting' || (item.state !== 'working' && !item.cannotOpen && !sameSettings(item.settings, settings));
+
+export const withoutOldResult = (item: QueuedFile, settings: CompressSettings): QueuedFile =>
+  item.state !== 'waiting' && needsWork(item, settings) ? waitingAgain(item) : item;
 
 export const compressedName = (name: string) => `${name.replace(/\.pdf$/i, '') || 'document'}-compressed.pdf`;
 
@@ -85,17 +90,15 @@ export class CompressQueue {
     this.settings = settings;
     this.show({
       running: true,
-      files: this.view.files.map((item) => (needsWork(item, settings) ? this.waiting(item) : item))
+      files: this.view.files.map((item) => (needsWork(item, settings) ? waitingAgain(item) : item))
     });
     void this.workThrough();
   }
 
   cancel(): void {
-    this.show({ running: false, files: this.view.files.map((item) => (item.state === 'working' ? this.waiting(item) : item)) });
+    this.show({ running: false, files: this.view.files.map((item) => (item.state === 'working' ? waitingAgain(item) : item)) });
     this.current?.stop.abort();
   }
-
-  private waiting = ({ id, file, cover }: QueuedFile): QueuedFile => ({ id, file, cover, state: 'waiting' });
 
   private show(change: Partial<QueueView>): void {
     this.view = { ...this.view, ...change };
@@ -127,7 +130,8 @@ export class CompressQueue {
     try {
       this.change(id, { cover: bytes && (await this.work.cover(bytes)) });
     } catch (error) {
-      const reason = failureReason(error);
+      const failed = failureReason(error);
+      const reason = failed === 'restricted' ? 'locked' : failed;
       const cannotOpen = reason === 'locked' || reason === 'damaged';
       this.change(id, { cover: null, ...(cannotOpen && { state: 'failed', step: undefined, cannotOpen, reason: await this.exactReason(reason, file) }) });
       return !cannotOpen;

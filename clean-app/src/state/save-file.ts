@@ -1,5 +1,3 @@
-import { setToolResult } from './tool-result';
-
 const RELEASE_AFTER_MS = 10_000;
 
 export function saveFile(data: Uint8Array | Blob, name: string, mime = data instanceof Blob ? data.type : 'application/pdf'): void {
@@ -12,9 +10,4 @@ export function saveFile(data: Uint8Array | Blob, name: string, mime = data inst
   link.click();
   link.remove();
   setTimeout(() => URL.revokeObjectURL(url), RELEASE_AFTER_MS);
-}
-
-export function saveAndOffer(data: Uint8Array | Blob, name: string, mime = data instanceof Blob ? data.type : 'application/pdf'): void {
-  setToolResult({ name, bytes: data, mime });
-  saveFile(data, name, mime);
 }

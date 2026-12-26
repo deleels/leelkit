@@ -28,7 +28,8 @@ import { ToolNav } from './ToolNav';
 import { ContinueBar } from './ContinueBar';
 import { detectFileType, setPendingHandoff } from '../../state/file-handoff';
 import { filesIn } from '../../state/dropped-files';
-import { setToolResult, toFile, type ToolResult } from '../../state/tool-result';
+import { startOver, useFileNumber } from '../../state/picked-file';
+import { toFile, type ToolResult } from '../../state/tool-result';
 
 export interface ToolShellContextValue {
   setStatusText: (text: string) => void;
@@ -101,6 +102,7 @@ export function ToolShell({
   onNavigate
 }: ToolShellProps) {
   const [statusText, setStatusText] = useState<string>('');
+  const fileNumber = useFileNumber();
   const modeSlug = activeMode && tool.modes?.includes(activeMode) ? activeMode : tool.slug;
   const modeTool = useMemo(() => getModeDefinition(modeSlug) ?? tool, [modeSlug, tool]);
   const acceptedTypes = useMemo(() => {
@@ -146,7 +148,7 @@ export function ToolShell({
     if (file) lastFileRef.current = file;
   }, []);
 
-  useEffect(() => () => setToolResult(null), [modeTool.slug]);
+  useEffect(() => startOver, [modeTool.slug]);
 
   const continueWith = useCallback(async (result: ToolResult, slug: string) => {
     const file = toFile(result);
@@ -165,7 +167,7 @@ export function ToolShell({
 
   useEffect(() => {
     setStatusText('');
-  }, [modeTool.slug]);
+  }, [modeTool.slug, fileNumber]);
 
   useEffect(() => {
     let mounted = true;

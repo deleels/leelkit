@@ -1,4 +1,5 @@
-import { PDFDocument, PDFName } from 'pdf-lib';
+import { PDFName, type PDFDocument } from 'pdf-lib';
+import { LockedPdfError, openPdf } from '../open-pdf';
 import { recompressBilevel } from './bilevel';
 import { optimizeContentStreams } from './content-pass';
 import { applyCleanup, type CleanupOptions } from './cleanup';
@@ -56,18 +57,14 @@ export async function finishDocument(doc: PDFDocument, onProgress?: EngineOption
 }
 
 export async function loadForCompression(pdfBytes: Uint8Array): Promise<PDFDocument> {
-  let doc: PDFDocument;
   try {
-    doc = await PDFDocument.load(pdfBytes, { updateMetadata: false, ignoreEncryption: true });
+    const doc = await openPdf(pdfBytes, { updateMetadata: false });
     doc.getPageCount();
+    return doc;
   } catch (err) {
-    if (err instanceof RangeError) throw err;
+    if (err instanceof RangeError || err instanceof LockedPdfError) throw err;
     throw failure('DamagedPdfError', err instanceof Error ? err.message : String(err));
   }
-  if (doc.isEncrypted) {
-    throw failure('LockedPdfError', 'This PDF is password protected. Unlock it first with the Unlock PDF tool, then compress it.');
-  }
-  return doc;
 }
 
 export async function compressDocument(pdfBytes: Uint8Array, options: EngineOptions, loaded?: PDFDocument): Promise<EngineResult> {

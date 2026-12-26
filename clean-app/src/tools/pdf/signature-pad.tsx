@@ -23,6 +23,7 @@ export function SignaturePadPanel({
 
   const drawCanvasRef = useRef<HTMLCanvasElement>(null);
   const drawingRef = useRef(false);
+  const lastMade = useRef(0);
   const uploadInputRef = useRef<HTMLInputElement>(null);
 
   const getCanvasPt = (e: React.PointerEvent<HTMLCanvasElement>) => {
@@ -73,23 +74,28 @@ export function SignaturePadPanel({
     setHasInk(false);
   };
 
-  const saveDrawnSignature = async () => {
+  const makeSignature = async (make: () => Promise<SignatureAsset | null>) => {
+    const mine = ++lastMade.current;
+    const made = await make();
+    if (made && mine === lastMade.current) onCreateSignature(made);
+  };
+
+  const saveDrawnSignature = () => makeSignature(async () => {
     const canvas = drawCanvasRef.current;
-    if (!canvas) return;
+    if (!canvas) return null;
     const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'));
-    if (!blob) return;
+    if (!blob) return null;
     const pngBytes = new Uint8Array(await blob.arrayBuffer());
-    const dataUrl = canvas.toDataURL('image/png');
-    onCreateSignature({ pngBytes, dataUrl, label: 'Drawn Signature' });
-  };
+    return { pngBytes, dataUrl: canvas.toDataURL('image/png'), label: 'Drawn Signature' };
+  });
 
-  const saveTypedSignature = async () => {
-    if (!typedName.trim()) return;
+  const saveTypedSignature = () => makeSignature(async () => {
+    if (!typedName.trim()) return null;
     const res = await renderTypedSignatureToPngBytes(typedName, typedStyle, penColor);
-    onCreateSignature({ ...res, label: `Signed: ${typedName.trim()}` });
-  };
+    return { ...res, label: `Signed: ${typedName.trim()}` };
+  });
 
-  const handleUploadImage = async (file: File) => {
+  const handleUploadImage = (file: File) => makeSignature(async () => {
     const url = URL.createObjectURL(file);
     try {
       const img = await new Promise<HTMLImageElement>((resolve, reject) => {
@@ -104,17 +110,13 @@ export function SignaturePadPanel({
       const ctx = c.getContext('2d');
       ctx?.drawImage(img, 0, 0, c.width, c.height);
       const blob = await new Promise<Blob | null>((resolve) => c.toBlob(resolve, 'image/png'));
-      if (!blob) return;
+      if (!blob) return null;
       const pngBytes = new Uint8Array(await blob.arrayBuffer());
-      onCreateSignature({
-        pngBytes,
-        dataUrl: c.toDataURL('image/png'),
-        label: file.name || 'Uploaded Signature'
-      });
+      return { pngBytes, dataUrl: c.toDataURL('image/png'), label: file.name || 'Uploaded Signature' };
     } finally {
       URL.revokeObjectURL(url);
     }
-  };
+  });
 
   return (
     <div className="p-3 bg-[var(--bg-subtle)] border border-[var(--line-strong)] rounded space-y-3">

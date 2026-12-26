@@ -90,7 +90,7 @@ it('compresses one file at a time and goes on after a locked or damaged one', as
 });
 
 it('shows a file that cannot be opened before the visitor starts, and never tries it', async () => {
-  coverError = failure('PasswordException', 'No password given');
+  coverError = failure('LockedPdfError', 'locked');
   queue.add([pdf('locked.pdf')]);
   await settle();
   coverError = failure('InvalidPDFException', 'Invalid PDF structure.');

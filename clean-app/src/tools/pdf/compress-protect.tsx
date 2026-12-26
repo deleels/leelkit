@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import {
   Check,
   Copy,
@@ -17,6 +17,9 @@ import {
 import { inspectPdfMetadata, removePdfMetadata, type PdfMetadataSnapshot } from '../../engines/pdf-metadata';
 import { useToolShell } from '../../components/shell/ToolShell';
 import { EmptyPdfDropPrompt, PdfUploadBar, usePdfInput } from './compress-protect-shared';
+import { useAutoJob, useJob } from '../../state/job';
+import { checkPdfOpens } from '../../engines/pdf-convert';
+import { openPdf } from '../../engines/open-pdf';
 import { useOfferResult } from '../../state/tool-result';
 import { saveFile } from '../../state/save-file';
 import { formatBytes } from '../../utils/format-bytes';
@@ -25,6 +28,8 @@ interface PdfToolProps {
   initialFile?: File | null;
   onClearInitialFile?: () => void;
 }
+
+const checkOpensWithPassword = (bytes: Uint8Array) => checkPdfOpens(bytes, true);
 
 const BTN_PRIMARY = 'inline-flex items-center gap-1.5 px-4 py-2 text-[0.8125rem] font-semibold bg-[var(--accent)] text-white jk-tactile-sm cursor-pointer disabled:opacity-50';
 const SM = { borderRadius: 'var(--radius-sm)' } as const;
@@ -98,26 +103,11 @@ function ActionRow({ busy, disabled, busyLabel, label, icon, onRun, copyText }: 
   );
 }
 
-function useAsyncOp(pdf: ReturnType<typeof usePdfInput>) {
-  const [busy, setBusy] = useState(false);
-  const run = async <T,>(fn: () => Promise<T>, onSuccess: (res: T) => void, fallbackErr: string) => {
-    setBusy(true);
-    pdf.setError(null);
-    try {
-      onSuccess(await fn());
-    } catch (err) {
-      pdf.setError(err instanceof Error ? err.message : fallbackErr);
-    } finally {
-      setBusy(false);
-    }
-  };
-  return { busy, run };
-}
-
 function CryptoShell({
-  pdf, sampleVariant = 'report', onEncryptedSample, overrideBytes, onDownload, downloadLabel, children
+  pdf, problem, sampleVariant = 'report', onEncryptedSample, overrideBytes, onDownload, downloadLabel, children
 }: {
   pdf: ReturnType<typeof usePdfInput>;
+  problem: string | null;
   sampleVariant?: 'report' | 'deck' | 'metadata' | 'modified';
   onEncryptedSample?: () => void;
   overrideBytes?: Uint8Array | null;
@@ -136,7 +126,7 @@ function CryptoShell({
         onDownload={onDownload}
         downloadLabel={downloadLabel}
       />
-      {pdf.error && <div role="alert" className="p-3 bg-[var(--accent-danger)] text-[var(--ink)] jk-surface text-xs font-medium">{pdf.error}</div>}
+      {(pdf.refusal ?? problem) && <div role="alert" className="p-3 bg-[var(--accent-danger)] text-[var(--ink)] jk-surface text-xs font-medium">{pdf.refusal ?? problem}</div>}
       {!activeBytes ? (
         <EmptyPdfDropPrompt
           onPickFile={pdf.loadFromFile}
@@ -150,16 +140,13 @@ function CryptoShell({
 
 export function PdfProtectTool({ initialFile, onClearInitialFile }: PdfToolProps) {
   const { setStatusText } = useToolShell();
-  const pdf = usePdfInput(initialFile, onClearInitialFile);
-  const { busy, run } = useAsyncOp(pdf);
+  const pdf = usePdfInput(initialFile, onClearInitialFile, openPdf);
   const [password, setPassword] = useState('');
-  const [outBytes, setOutBytes] = useState<Uint8Array | null>(null);
-
-  useEffect(() => { setOutBytes(null); }, [pdf.bytes]);
+  const { busy, result: outBytes, error: problem, run } = useJob<Uint8Array>(pdf.bytes, [password]);
   const outName = deriveName(pdf.fileName, 'protected');
 
   return (
-    <CryptoShell pdf={pdf} onDownload={outBytes ? () => saveFile(outBytes, outName) : undefined} downloadLabel="Download Protected PDF">
+    <CryptoShell pdf={pdf} problem={problem} onDownload={outBytes ? () => saveFile(outBytes, outName) : undefined} downloadLabel="Download Protected PDF">
       <div className="space-y-4">
         <div className="p-4 bg-[var(--surface)] jk-surface space-y-4">
           <PasswordInput id="protect-pw" label="Password (Required)" value={password} onChange={setPassword} placeholder="Password required to open PDF" />
@@ -169,7 +156,7 @@ export function PdfProtectTool({ initialFile, onClearInitialFile }: PdfToolProps
             busyLabel="Encrypting..."
             label="Encrypt & Protect PDF"
             icon={<Lock className="w-3.5 h-3.5" />}
-            onRun={() => void run(() => protectPdf(pdf.bytes!, password), (res) => { setOutBytes(res); setStatusText(`Protected ${pdf.fileName} (${formatBytes(res.byteLength)})`); }, 'Encryption failed.')}
+            onRun={() => void run(() => protectPdf(pdf.bytes!, password), (res) => { setStatusText(`Protected ${pdf.fileName} (${formatBytes(res.byteLength)})`); })}
             copyText={outBytes ? `File: ${outName}\nEncryption: RC4 128-bit\nInput: ${formatBytes(pdf.sizeBytes)}\nOutput: ${formatBytes(outBytes.byteLength)}` : undefined}
           />
         </div>
@@ -189,18 +176,15 @@ export function PdfProtectTool({ initialFile, onClearInitialFile }: PdfToolProps
 
 export function PdfUnlockTool({ initialFile, onClearInitialFile }: PdfToolProps) {
   const { setStatusText } = useToolShell();
-  const pdf = usePdfInput(initialFile, onClearInitialFile);
-  const { busy, run } = useAsyncOp(pdf);
+  const pdf = usePdfInput(initialFile, onClearInitialFile, checkOpensWithPassword);
   const [password, setPassword] = useState('');
   const [scale, setScale] = useState(2);
-  const [result, setResult] = useState<{ bytes: Uint8Array; wasEncrypted: boolean; pageCount: number } | null>(null);
-
-  useEffect(() => { setResult(null); }, [pdf.bytes]);
+  const { busy, result, error: problem, run } = useJob<{ bytes: Uint8Array; wasEncrypted: boolean; pageCount: number }>(pdf.bytes, [password, scale]);
   const outName = deriveName(pdf.fileName, 'unlocked');
   useOfferResult(result?.bytes, outName, 'application/pdf');
 
   return (
-    <CryptoShell pdf={pdf} onEncryptedSample={() => setPassword('leelkit')} onDownload={result ? () => saveFile(result.bytes, outName) : undefined} downloadLabel="Download Unlocked PDF">
+    <CryptoShell pdf={pdf} problem={problem} onEncryptedSample={() => setPassword('leelkit')} onDownload={result ? () => saveFile(result.bytes, outName) : undefined} downloadLabel="Download Unlocked PDF">
       <div className="space-y-4">
         <div className="p-4 bg-[var(--surface)] jk-surface space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-[1fr_180px] gap-3">
@@ -219,7 +203,7 @@ export function PdfUnlockTool({ initialFile, onClearInitialFile }: PdfToolProps)
             busyLabel="Unlocking..."
             label="Unlock PDF"
             icon={<Unlock className="w-3.5 h-3.5" />}
-            onRun={() => void run(() => unlockPdf(pdf.bytes!, password, { scale }), (res) => { setResult(res); setStatusText(`Unlocked ${pdf.fileName} (${res.pageCount} pages)`); }, 'Unable to unlock PDF.')}
+            onRun={() => void run(() => unlockPdf(pdf.bytes!, password, { scale }), (res) => { setStatusText(`Unlocked ${pdf.fileName} (${res.pageCount} pages)`); })}
             copyText={result ? `File: ${outName}\nWas Encrypted: ${result.wasEncrypted}\nPages: ${result.pageCount}\nOutput: ${formatBytes(result.bytes.byteLength)}` : undefined}
           />
         </div>
@@ -237,17 +221,14 @@ export function PdfUnlockTool({ initialFile, onClearInitialFile }: PdfToolProps)
 
 export function PdfChangePasswordTool({ initialFile, onClearInitialFile }: PdfToolProps) {
   const { setStatusText } = useToolShell();
-  const pdf = usePdfInput(initialFile, onClearInitialFile);
-  const { busy, run } = useAsyncOp(pdf);
+  const pdf = usePdfInput(initialFile, onClearInitialFile, checkOpensWithPassword);
   const [oldPw, setOldPw] = useState('');
   const [newPw, setNewPw] = useState('');
-  const [result, setResult] = useState<{ bytes: Uint8Array; wasEncrypted: boolean; pageCount: number } | null>(null);
-
-  useEffect(() => { setResult(null); }, [pdf.bytes]);
+  const { busy, result, error: problem, run } = useJob<{ bytes: Uint8Array; wasEncrypted: boolean; pageCount: number }>(pdf.bytes, [oldPw, newPw]);
   const outName = deriveName(pdf.fileName, 'reprotected');
 
   return (
-    <CryptoShell pdf={pdf} onEncryptedSample={() => setOldPw('leelkit')} onDownload={result ? () => saveFile(result.bytes, outName) : undefined} downloadLabel="Download Re-encrypted PDF">
+    <CryptoShell pdf={pdf} problem={problem} onEncryptedSample={() => setOldPw('leelkit')} onDownload={result ? () => saveFile(result.bytes, outName) : undefined} downloadLabel="Download Re-encrypted PDF">
       <div className="space-y-4">
         <div className="p-4 bg-[var(--surface)] jk-surface space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -260,7 +241,7 @@ export function PdfChangePasswordTool({ initialFile, onClearInitialFile }: PdfTo
             busyLabel="Re-encrypting..."
             label="Change Password"
             icon={<KeyRound className="w-3.5 h-3.5" />}
-            onRun={() => void run(() => changePdfPassword(pdf.bytes!, { oldPassword: oldPw, newPassword: newPw }), (res) => { setResult(res); setStatusText(`Updated password on ${pdf.fileName} (${res.pageCount} pages)`); }, 'Failed to change password.')}
+            onRun={() => void run(() => changePdfPassword(pdf.bytes!, { oldPassword: oldPw, newPassword: newPw }), (res) => { setStatusText(`Updated password on ${pdf.fileName} (${res.pageCount} pages)`); })}
             copyText={result ? `File: ${outName}\nPages: ${result.pageCount}\nWas Encrypted: ${result.wasEncrypted}\nOutput: ${formatBytes(result.bytes.byteLength)}` : undefined}
           />
         </div>
@@ -278,28 +259,17 @@ export function PdfChangePasswordTool({ initialFile, onClearInitialFile }: PdfTo
 
 export function PdfRemoveMetadataTool({ initialFile, onClearInitialFile }: PdfToolProps) {
   const { setStatusText } = useToolShell();
-  const pdf = usePdfInput(initialFile, onClearInitialFile);
-  const { bytes: inputBytes, setError } = pdf;
-  const { busy, run } = useAsyncOp(pdf);
-  const [currentMeta, setCurrentMeta] = useState<PdfMetadataSnapshot | null>(null);
-  const [cleanResult, setCleanResult] = useState<{ bytes: Uint8Array; before: PdfMetadataSnapshot; after: PdfMetadataSnapshot; removedFields: string[] } | null>(null);
+  const pdf = usePdfInput(initialFile, onClearInitialFile, openPdf);
+  const { last: currentMeta, error: inspectProblem } = useAutoJob<PdfMetadataSnapshot>(Boolean(pdf.bytes), pdf.bytes, [], () => inspectPdfMetadata(pdf.bytes!), ({ infoEntryCount }) => setStatusText(`Inspected metadata (${infoEntryCount} Info fields)`));
+  const { busy, result: cleanResult, error: removeProblem, run } = useJob<{ bytes: Uint8Array; before: PdfMetadataSnapshot; after: PdfMetadataSnapshot; removedFields: string[] }>(pdf.bytes, []);
 
-  useEffect(() => {
-    setCleanResult(null);
-    if (!inputBytes) { setCurrentMeta(null); return; }
-    let replaced = false;
-    void inspectPdfMetadata(inputBytes)
-      .then((snap) => { if (replaced) return; setCurrentMeta(snap); setStatusText(`Inspected metadata (${snap.infoEntryCount} Info fields)`); })
-      .catch((err) => { if (!replaced) setError(err instanceof Error ? err.message : 'Failed to inspect metadata.'); });
-    return () => { replaced = true; };
-  }, [inputBytes, setError, setStatusText]);
-
+  const problem = removeProblem ?? inspectProblem;
   const outName = deriveName(pdf.fileName, 'clean');
   useOfferResult(cleanResult?.bytes, outName, 'application/pdf');
   const displayMeta = cleanResult ? cleanResult.after : currentMeta;
 
   return (
-    <CryptoShell pdf={pdf} sampleVariant="metadata" onDownload={cleanResult ? () => saveFile(cleanResult.bytes, outName) : undefined} downloadLabel="Download Cleaned PDF">
+    <CryptoShell pdf={pdf} problem={problem} sampleVariant="metadata" onDownload={cleanResult ? () => saveFile(cleanResult.bytes, outName) : undefined} downloadLabel="Download Cleaned PDF">
       <div className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2 p-4 bg-[var(--surface)] jk-surface">
           <ActionRow
@@ -307,7 +277,7 @@ export function PdfRemoveMetadataTool({ initialFile, onClearInitialFile }: PdfTo
             busyLabel="Stripping..."
             label="Remove All Metadata"
             icon={<Eraser className="w-3.5 h-3.5" />}
-            onRun={() => void run(() => removePdfMetadata(pdf.bytes!), (res) => { setCleanResult(res); setCurrentMeta(res.after); setStatusText(`Removed ${res.removedFields.length} metadata field(s)`); }, 'Failed to strip metadata.')}
+            onRun={() => void run(() => removePdfMetadata(pdf.bytes!), (res) => { setStatusText(`Removed ${res.removedFields.length} metadata field(s)`); })}
             copyText={cleanResult ? JSON.stringify({ removedFields: cleanResult.removedFields, before: cleanResult.before, after: cleanResult.after }, null, 2) : undefined}
           />
           {cleanResult && <span className="jk-pill jk-pill-mint">Stripped {cleanResult.removedFields.length} field(s) · {formatBytes(cleanResult.bytes.byteLength)}</span>}

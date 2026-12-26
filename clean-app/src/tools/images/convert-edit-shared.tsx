@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type CSSProperties, type DragEvent } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type DragEvent } from 'react';
 import { Image as ImageIcon, Trash2, Upload } from 'lucide-react';
 import {
   decodeImageFileToCanvas,
@@ -9,6 +9,7 @@ import {
   type ImageHeaderInfo
 } from '../../engines/image-convert';
 import { filesIn } from '../../state/dropped-files';
+import { addFilesToList, addToList, openFile, startOver, useCarriedFile, usePicking } from '../../state/picked-file';
 import { FileDrop } from '../../components/shell/FileDrop';
 import { usePageFiles } from '../../state/page-files';
 import { formatBytes } from '../../utils/format-bytes';
@@ -34,89 +35,54 @@ export interface LoadedImageState {
   previewUrl: string;
 }
 
+async function openImage(file: File): Promise<LoadedImageState> {
+  const bytes = await readBlobBytes(file);
+  const header = inspectImageHeader(bytes, file.name, file.type);
+  const shown = await decodeImageFileToCanvas(file)
+    .then((decoded) => ({ ...decoded, previewUrl: decoded.canvas.toDataURL('image/png') }))
+    .catch((problem: unknown) => {
+      if (!(problem instanceof Error && problem.message === 'Canvas 2D context unavailable' && header.width > 0)) throw problem;
+      const canvas = document.createElement('canvas');
+      canvas.width = header.width;
+      canvas.height = header.height;
+      return { canvas, width: header.width, height: header.height, previewUrl: URL.createObjectURL(file) };
+    });
+  const { canvas, width, height, previewUrl } = shown;
+  return {
+    file, bytes, canvas, width, height, previewUrl,
+    header: { ...header, width: header.width || width, height: header.height || height }
+  };
+}
+
+export function useBlobUrl(bytes: Uint8Array | undefined, mime: string | undefined): string {
+  const url = useMemo(() => (bytes ? URL.createObjectURL(new Blob([new Uint8Array(bytes)], { type: mime })) : ''), [bytes, mime]);
+  useEffect(() => () => { if (url) URL.revokeObjectURL(url); }, [url]);
+  return url;
+}
+
 export function useSingleImageState(
   initialFile?: File | null,
   onClearInitialFile?: () => void
 ) {
   const [image, setImage] = useState<LoadedImageState | null>(null);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const prevUrlRef = useRef<string | null>(null);
+  const { reading, refusal } = usePicking();
+  const previewUrl = image?.previewUrl;
+  useEffect(() => () => { if (previewUrl?.startsWith('blob:')) URL.revokeObjectURL(previewUrl); }, [previewUrl]);
 
-  const loadFile = useCallback(async (file: File) => {
-    setLoading(true);
-    setError(null);
-    try {
-      const bytes = await readBlobBytes(file);
-      const header = inspectImageHeader(bytes, file.name, file.type);
-      let canvas: HTMLCanvasElement;
-      let width = header.width;
-      let height = header.height;
-      let nextUrl: string;
-      try {
-        const decoded = await decodeImageFileToCanvas(file);
-        canvas = decoded.canvas;
-        width = decoded.width;
-        height = decoded.height;
-        nextUrl = decoded.canvas.toDataURL('image/png');
-      } catch (decodeErr) {
-        if (
-          decodeErr instanceof Error &&
-          decodeErr.message === 'Canvas 2D context unavailable' &&
-          header.width > 0
-        ) {
-          canvas = document.createElement('canvas');
-          canvas.width = header.width;
-          canvas.height = header.height;
-          nextUrl = URL.createObjectURL(file);
-        } else {
-          throw decodeErr;
-        }
-      }
-      if (prevUrlRef.current && prevUrlRef.current.startsWith('blob:')) {
-        URL.revokeObjectURL(prevUrlRef.current);
-      }
-      prevUrlRef.current = nextUrl;
-      setImage({
-        file,
-        bytes,
-        canvas,
-        width,
-        height,
-        header: {
-          ...header,
-          width: header.width || width,
-          height: header.height || height
-        },
-        previewUrl: nextUrl
-      });
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to decode image');
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    if (!initialFile) return;
-    void loadFile(initialFile);
-    onClearInitialFile?.();
-  }, [initialFile, loadFile, onClearInitialFile]);
-
-  const loadSample = useCallback(
-    async (variant: 'png' | 'jpg' | 'webp' | 'bmp' | 'gif' | 'alpha' = 'png') => {
-      const sample = await generateSampleImageFile(variant);
-      await loadFile(sample);
-    },
-    [loadFile]
-  );
-
-  const clear = useCallback(() => {
+  const load = (readFile: () => Promise<File> | File) => {
     setImage(null);
-    setError(null);
-  }, []);
+    return openFile(async () => openImage(await readFile()), setImage);
+  };
+  const loadFile = (file: File) => load(() => file);
+  const loadSample = (variant: 'png' | 'jpg' | 'webp' | 'bmp' | 'gif' | 'alpha' = 'png') => load(() => generateSampleImageFile(variant));
+  useCarriedFile(initialFile, onClearInitialFile, (file) => void loadFile(file));
 
-  return { image, loading, error, loadFile, loadSample, clear };
+  const clear = () => {
+    startOver();
+    setImage(null);
+  };
+
+  return { image, loading: reading > 0, error: refusal, loadFile, loadSample, clear };
 }
 
 export interface MultiImageItem {
@@ -134,48 +100,18 @@ export function useMultiImageState(
   onClearInitialFile?: () => void
 ) {
   const [items, setItems] = useState<MultiImageItem[]>([]);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const { reading, refusal } = usePicking();
 
-  const addFiles = useCallback(async (files: FileList | File[]) => {
-    const arr = Array.from(files);
-    if (arr.length === 0) return;
-    setLoading(true);
-    setError(null);
-    const added: MultiImageItem[] = [];
-    for (const file of arr) {
-      try {
-        const bytes = await readBlobBytes(file);
-        const decoded = await decodeImageFileToCanvas(file);
-        added.push({
-          id: `${file.name}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-          file,
-          bytes,
-          canvas: decoded.canvas,
-          width: decoded.width,
-          height: decoded.height,
-          previewUrl: decoded.canvas.toDataURL('image/png')
-        });
-      } catch (err) {
-        setError(err instanceof Error ? err.message : `Failed to load ${file.name}`);
-      }
-    }
-    setItems((prev) => [...prev, ...added]);
-    setLoading(false);
-  }, []);
-
-  useEffect(() => {
-    if (!initialFile) return;
-    void addFiles([initialFile]);
-    onClearInitialFile?.();
-  }, [initialFile, addFiles, onClearInitialFile]);
+  const addFiles = (files: FileList | File[]) => addFilesToList(Array.from(files), 'image', async (file) => {
+    const bytes = await readBlobBytes(file);
+    const { canvas, width, height } = await decodeImageFileToCanvas(file);
+    return { id: crypto.randomUUID(), file, bytes, canvas, width, height, previewUrl: canvas.toDataURL('image/png') };
+  }, (added) => setItems((prev) => [...prev, ...added]));
+  useCarriedFile(initialFile, onClearInitialFile, (file) => void addFiles([file]));
 
   usePageFiles((files) => void addFiles(files));
 
-  const loadSampleSet = useCallback(
-    async (count = 3) => {
-      setLoading(true);
-      setError(null);
+  const loadSampleSet = (count = 3) => addToList(async () => {
       const samples: MultiImageItem[] = [];
       for (let i = 0; i < count; i++) {
         const canvas = generateSampleCanvas(280, 200, 'frame', i);
@@ -185,7 +121,7 @@ export function useMultiImageState(
         const file = new File([blob], `sample-${i + 1}.png`, { type: 'image/png' });
         const bytes = new Uint8Array(await blob.arrayBuffer());
         samples.push({
-          id: `sample-${i}-${Date.now()}`,
+          id: crypto.randomUUID(),
           file,
           bytes,
           canvas,
@@ -194,11 +130,8 @@ export function useMultiImageState(
           previewUrl: canvas.toDataURL('image/png')
         });
       }
-      setItems(samples);
-      setLoading(false);
-    },
-    []
-  );
+      return samples;
+    }, (samples) => setItems((prev) => [...prev, ...samples]));
 
   const removeItem = useCallback((id: string) => {
     setItems((prev) => prev.filter((item) => item.id !== id));
@@ -215,12 +148,12 @@ export function useMultiImageState(
     });
   }, []);
 
-  const clear = useCallback(() => {
+  const clear = () => {
+    startOver();
     setItems([]);
-    setError(null);
-  }, []);
+  };
 
-  return { items, loading, error, addFiles, loadSampleSet, removeItem, moveItem, clear };
+  return { items, loading: reading > 0, error: refusal, addFiles, loadSampleSet, removeItem, moveItem, clear };
 }
 
 export interface ImageDropBarProps {

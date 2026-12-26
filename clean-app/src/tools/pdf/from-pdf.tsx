@@ -1,20 +1,23 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { Archive, Camera, Check, Copy, Download, Image as ImageIcon, RefreshCw } from 'lucide-react';
 import {
   createZipFromEntries,
   extractPdfEmbeddedImages,
   renderPdfPagesToImages,
-  type ExtractedPdfImage,
   type RenderImageFormat,
   type RenderedPdfPageImage
 } from '../../engines/pdf-convert';
 import { useToolShell } from '../../components/shell/ToolShell';
 import { deriveOutputName } from './pages-shared';
-import { FromPdfToolbar, usePdfBytesSource, type LoadedPdfDoc } from './convert-shared';
+import { FromPdfToolbar, releaseUrls, usePdfBytesSource, useReleasedUrls, type LoadedPdfDoc } from './convert-shared';
+import { useJob } from '../../state/job';
+import { useOnChange } from '../../state/picked-file';
 import { saveFile } from '../../state/save-file';
 import { formatBytes } from '../../utils/format-bytes';
 
 export { PdfToTextTool } from './pdf-to-text';
+
+const NO_PICTURES: never[] = [];
 
 export function PdfRenderImagesTool({
   mode,
@@ -29,115 +32,48 @@ export function PdfRenderImagesTool({
   const fixedFormat: RenderImageFormat | null =
     mode === 'png' || mode === 'jpg' || mode === 'webp' ? mode : null;
 
+  const firstRange = mode === 'screenshot' ? '1' : '';
   const [format, setFormat] = useState<RenderImageFormat>(fixedFormat ?? 'png');
   const [scale, setScale] = useState<number>(2);
   const [quality, setQuality] = useState<number>(0.92);
-  const [pageRange, setPageRange] = useState<string>(mode === 'screenshot' ? '1' : '');
+  const [pageRange, setPageRange] = useState(firstRange);
   const [background, setBackground] = useState<'white' | 'transparent'>('white');
   const [borderFrame, setBorderFrame] = useState<boolean>(mode === 'screenshot');
-  const [pages, setPages] = useState<RenderedPdfPageImage[]>([]);
   const [totalPages, setTotalPages] = useState<number>(0);
-  const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
   const [copiedPage, setCopiedPage] = useState<number | null>(null);
-  const runSeqRef = useRef(0);
-  const pagesRef = useRef<RenderedPdfPageImage[]>([]);
-  pagesRef.current = pages;
-
-  useEffect(() => {
-    setFormat(fixedFormat ?? 'png');
-    setBorderFrame(mode === 'screenshot');
-    setPageRange(mode === 'screenshot' ? '1' : '');
-    setPages((prev) => {
-      prev.forEach((p) => URL.revokeObjectURL(p.previewUrl));
-      return [];
-    });
-  }, [fixedFormat, mode]);
-
-  useEffect(() => {
-    return () => {
-      pagesRef.current.forEach((p) => URL.revokeObjectURL(p.previewUrl));
-    };
-  }, []);
-
-  const executeRender = useCallback(
-    async (
-      targetDoc: LoadedPdfDoc,
-      opts: {
-        format: RenderImageFormat;
-        scale: number;
-        quality: number;
-        pageRange: string;
-        background: 'white' | 'transparent';
-        borderFrame: boolean;
-      }
-    ) => {
-      const seq = ++runSeqRef.current;
-      setProgress({ done: 0, total: 1 });
-      const res = await renderPdfPagesToImages(targetDoc.bytes, targetDoc.fileName, {
-        ...opts,
-        onProgress: (done, total) => {
-          if (seq === runSeqRef.current) setProgress({ done, total });
-        }
-      });
-      if (seq !== runSeqRef.current) {
-        res.pages.forEach((p) => URL.revokeObjectURL(p.previewUrl));
-        return;
-      }
-      setPages((prev) => {
-        prev.forEach((p) => URL.revokeObjectURL(p.previewUrl));
-        return res.pages;
-      });
-      setTotalPages(res.totalPages);
-      setProgress(null);
-      setStatusText(
-        `Rendered ${res.pages.length} of ${res.totalPages} page(s) as ${opts.format.toUpperCase()} (${opts.scale}x)`
-      );
-    },
-    [setStatusText]
-  );
-
-  const source = usePdfBytesSource({
+  const { doc, refusal, ...source } = usePdfBytesSource({
     initialFile,
     onClearInitialFile,
-    onLoaded: async (loaded) => {
-      await executeRender(loaded, {
-        format: fixedFormat ?? format,
-        scale,
-        quality,
-        pageRange,
-        background,
-        borderFrame
-      });
-    }
+    onLoaded: () => setPageRange(firstRange)
   });
+  const { busy, progress, result, error, run } = useJob<RenderedPdfPageImage[]>(doc, [format, scale, quality, pageRange, background, borderFrame]);
+  const loading = source.loading || busy;
+  const pages = result ?? NO_PICTURES;
+  useReleasedUrls(pages);
 
-  const handleRerender = async () => {
-    if (!source.doc) return;
-    source.setLoading(true);
-    source.setError(null);
-    try {
-      await executeRender(source.doc, {
-        format: fixedFormat ?? format,
-        scale,
-        quality,
-        pageRange,
-        background,
-        borderFrame
-      });
-    } catch (err) {
-      source.setError(err instanceof Error ? err.message : 'Rendering failed.');
-      setProgress(null);
-    } finally {
-      source.setLoading(false);
-    }
-  };
+  const renderPages = ({ bytes, fileName }: LoadedPdfDoc) => run(async ({ isCurrent, report }) => {
+    report('Rendering page 0 of 1...');
+    const res = await renderPdfPagesToImages(bytes, fileName, {
+      format,
+      scale,
+      quality,
+      pageRange,
+      background,
+      borderFrame,
+      onProgress: (done, total) => report(`Rendering page ${done} of ${total}...`)
+    });
+    if (isCurrent()) setTotalPages(res.totalPages);
+    else releaseUrls(res.pages);
+    return res.pages;
+  }, (made) => setStatusText(`Rendered ${made.length} page(s) as ${format.toUpperCase()} (${scale}x)`));
+  useOnChange(doc, (opened) => void renderPages(opened));
 
   const handleDownloadZip = () => {
-    if (!source.doc || pages.length === 0) return;
+    if (!doc || pages.length === 0) return;
     const zipBytes = createZipFromEntries(pages.map((p) => ({ name: p.fileName, bytes: p.bytes })));
     saveFile(
       zipBytes,
-      deriveOutputName(source.doc.fileName, `${mode}-${format}`, 'zip'),
+      deriveOutputName(doc.fileName, `${mode}-${format}`, 'zip'),
       'application/zip'
     );
     setStatusText(`Downloaded ZIP archive (${pages.length} image(s))`);
@@ -178,9 +114,9 @@ export function PdfRenderImagesTool({
   return (
     <div className="space-y-4">
       <FromPdfToolbar
-        doc={source.doc}
-        loading={source.loading}
-        error={source.error}
+        doc={doc}
+        loading={loading}
+        error={refusal ?? error}
         onPickFile={(f) => void source.loadFile(f)}
         onLoadSample={() => void source.loadSample()}
         extraActions={
@@ -211,7 +147,7 @@ export function PdfRenderImagesTool({
         }
       />
 
-      {source.doc && (
+      {doc && (
         <>
           <div className="p-4 jk-surface flex flex-wrap items-end gap-3">
             {!fixedFormat && (
@@ -287,8 +223,8 @@ export function PdfRenderImagesTool({
 
             <button
               type="button"
-              onClick={() => void handleRerender()}
-              disabled={source.loading}
+              onClick={() => doc && void renderPages(doc)}
+              disabled={loading}
               className="inline-flex items-center gap-1.5 px-3.5 py-2 text-[0.8125rem] font-semibold bg-white text-[var(--ink)] jk-tactile-sm cursor-pointer disabled:opacity-60"
               style={{ borderRadius: 'var(--radius-sm)' }}
             >
@@ -299,7 +235,7 @@ export function PdfRenderImagesTool({
 
           {progress && (
             <div className="p-3 jk-surface text-xs font-medium">
-              Rendering page {progress.done} of {progress.total}...
+              {progress}
             </div>
           )}
 
@@ -360,67 +296,39 @@ export function PdfExtractImagesTool({
   const { setStatusText } = useToolShell();
   const [pageRange, setPageRange] = useState('');
   const [fallbackToSnapshot, setFallbackToSnapshot] = useState(true);
-  const [images, setImages] = useState<ExtractedPdfImage[]>([]);
-  const [metaSummary, setMetaSummary] = useState<{ totalPages: number; fallbackCount: number } | null>(null);
-  const imagesRef = useRef<ExtractedPdfImage[]>([]);
-  imagesRef.current = images;
 
-  useEffect(() => {
-    return () => {
-      imagesRef.current.forEach((img) => URL.revokeObjectURL(img.previewUrl));
-    };
-  }, []);
-
-  const runExtract = useCallback(
-    async (targetDoc: LoadedPdfDoc, range: string, fallback: boolean) => {
-      const res = await extractPdfEmbeddedImages(targetDoc.bytes, targetDoc.fileName, {
-        pageRange: range,
-        fallbackToPageSnapshot: fallback
-      });
-      setImages((prev) => {
-        prev.forEach((img) => URL.revokeObjectURL(img.previewUrl));
-        return res.images;
-      });
-      setMetaSummary({ totalPages: res.totalPages, fallbackCount: res.usedFallbackCount });
-      setStatusText(`Extracted ${res.images.length} image(s) from ${res.totalPages} page(s)`);
-    },
-    [setStatusText]
-  );
-
-  const source = usePdfBytesSource({
+  const { doc, refusal, ...source } = usePdfBytesSource({
     initialFile,
     onClearInitialFile,
-    onLoaded: async (loaded) => runExtract(loaded, pageRange, fallbackToSnapshot)
+    onLoaded: () => setPageRange('')
   });
+  const { busy, result: found, error, run } = useJob<Awaited<ReturnType<typeof extractPdfEmbeddedImages>>>(doc, [pageRange, fallbackToSnapshot]);
+  const loading = source.loading || busy;
+  const images = found?.images ?? NO_PICTURES;
+  useReleasedUrls(images);
 
-  const handleRerun = async () => {
-    if (!source.doc) return;
-    source.setLoading(true);
-    source.setError(null);
-    try {
-      await runExtract(source.doc, pageRange, fallbackToSnapshot);
-    } catch (err) {
-      source.setError(err instanceof Error ? err.message : 'Image extraction failed.');
-    } finally {
-      source.setLoading(false);
-    }
-  };
+  const extractImages = ({ bytes, fileName }: LoadedPdfDoc) => run(async ({ isCurrent }) => {
+    const res = await extractPdfEmbeddedImages(bytes, fileName, { pageRange, fallbackToPageSnapshot: fallbackToSnapshot });
+    if (!isCurrent()) releaseUrls(res.images);
+    return res;
+  }, (res) => setStatusText(`Extracted ${res.images.length} image(s) from ${res.totalPages} page(s)`));
+  useOnChange(doc, (opened) => void extractImages(opened));
 
   return (
     <div className="space-y-4">
       <FromPdfToolbar
-        doc={source.doc}
-        loading={source.loading}
-        error={source.error}
+        doc={doc}
+        loading={loading}
+        error={refusal ?? error}
         onPickFile={(f) => void source.loadFile(f)}
         onLoadSample={() => void source.loadSample()}
         extraActions={
-          images.length > 0 && source.doc && (
+          images.length > 0 && doc && (
             <button
               type="button"
               onClick={() => {
                 const zipBytes = createZipFromEntries(images.map((img) => ({ name: img.fileName, bytes: img.bytes })));
-                saveFile(zipBytes, deriveOutputName(source.doc!.fileName, 'extracted-images', 'zip'), 'application/zip');
+                saveFile(zipBytes, deriveOutputName(doc.fileName, 'extracted-images', 'zip'), 'application/zip');
               }}
               className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-[0.8125rem] font-semibold bg-[var(--accent)] text-white jk-tactile-sm cursor-pointer"
               style={{ borderRadius: 'var(--radius-sm)' }}
@@ -432,7 +340,7 @@ export function PdfExtractImagesTool({
         }
       />
 
-      {source.doc && (
+      {doc && (
         <>
           <div className="p-4 jk-surface flex flex-wrap items-end gap-3">
             <label className="space-y-1 text-xs font-medium flex-1 min-w-[160px]">
@@ -453,8 +361,8 @@ export function PdfExtractImagesTool({
 
             <button
               type="button"
-              onClick={() => void handleRerun()}
-              disabled={source.loading}
+              onClick={() => doc && void extractImages(doc)}
+              disabled={loading}
               className="inline-flex items-center gap-1.5 px-3.5 py-2 text-[0.8125rem] font-semibold bg-white text-[var(--ink)] jk-tactile-sm cursor-pointer"
               style={{ borderRadius: 'var(--radius-sm)' }}
             >
@@ -463,18 +371,20 @@ export function PdfExtractImagesTool({
             </button>
           </div>
 
-          {metaSummary && (
+          {found && (
             <div data-testid="extracted-images-summary" className="jk-pill bg-[var(--surface)]">
-              Found {images.length} image(s) across {metaSummary.totalPages} page(s)
-              {metaSummary.fallbackCount > 0 ? ` · ${metaSummary.fallbackCount} page snapshot(s)` : ''}
+              Found {images.length} image(s) across {found.totalPages} page(s)
+              {found.usedFallbackCount > 0 ? ` · ${found.usedFallbackCount} page snapshot(s)` : ''}
             </div>
           )}
 
-          {images.length === 0 ? (
+          {found && images.length === 0 && (
             <div className="p-6 jk-surface text-sm text-[var(--ink-muted)]">
               No embedded images found in the selected pages. Enable page snapshot fallback to capture vector pages.
             </div>
-          ) : (
+          )}
+
+          {images.length > 0 && (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
               {images.map((img) => (
                 <div key={img.id} className="p-3 jk-surface space-y-2.5 flex flex-col">

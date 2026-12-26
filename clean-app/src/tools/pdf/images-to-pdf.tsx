@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ArrowDown, ArrowUp, FilePlus2, RefreshCw, Trash2 } from 'lucide-react';
 import {
   convertImagesToPdf,
@@ -7,17 +7,18 @@ import {
 } from '../../engines/pdf-convert';
 import { useToolShell } from '../../components/shell/ToolShell';
 import { usePageFiles } from '../../state/page-files';
+import { useJob } from '../../state/job';
+import { addFilesToList, addToList, useCarriedFile, useOnChange, usePicking } from '../../state/picked-file';
 import { readFileBytes } from './pages-shared';
 import {
   buildPreviewFromPdfBytes,
   ErrorAlertBanner,
   PdfOutputSection,
-  revokeThumbs,
+  releaseUrls,
   type BuiltPdfPreview
 } from './convert-shared';
 import { FileDrop } from '../../components/shell/FileDrop';
 import { formatBytes } from '../../utils/format-bytes';
-
 
 interface QueuedImage {
   id: string;
@@ -36,82 +37,52 @@ export function ImagesToPdfTool({
 }) {
   const { setStatusText } = useToolShell();
   const inputRef = useRef<HTMLInputElement>(null);
-  const handledInitialRef = useRef<File | null>(null);
   const [items, setItems] = useState<QueuedImage[]>([]);
   const [opts, setOpts] = useState<ImagesToPdfOptions>({ pageSize: 'a4', orientation: 'auto', marginPt: 24 });
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [preview, setPreview] = useState<BuiltPdfPreview | null>(null);
+  const [additions, setAdditions] = useState(0);
+  const { reading, refusal } = usePicking();
+  const job = useJob<BuiltPdfPreview>(items, [opts]);
+  const busy = reading > 0 || job.busy;
   const itemsRef = useRef<QueuedImage[]>([]);
   itemsRef.current = items;
-  const previewRef = useRef<BuiltPdfPreview | null>(null);
-  previewRef.current = preview;
 
   useEffect(() => {
     return () => {
-      itemsRef.current.forEach((it) => URL.revokeObjectURL(it.previewUrl));
-      if (previewRef.current) revokeThumbs(previewRef.current.thumbs);
+      releaseUrls(itemsRef.current);
     };
   }, []);
 
-  const buildPdf = useCallback(
-    async (list: QueuedImage[], currentOpts: ImagesToPdfOptions) => {
-      if (list.length === 0) return;
-      setBusy(true);
-      setError(null);
-      try {
-        const res = await convertImagesToPdf(
-          list.map((it) => ({ name: it.name, bytes: it.bytes, mime: it.mime })),
-          currentOpts
-        );
-        const nextPreview = await buildPreviewFromPdfBytes(
-          'images-bundle.pdf',
-          res.pdfBytes,
-          res.pageCount,
-          `${list.length} image(s) combined`
-        );
-        setPreview((prev) => {
-          if (prev) revokeThumbs(prev.thumbs);
-          return nextPreview;
-        });
-        setStatusText(`Built ${res.pageCount}-page PDF (${formatBytes(res.pdfBytes.byteLength)})`);
-      } catch (err) {
-        setError(err instanceof Error ? err.message : 'Failed to convert images to PDF.');
-      } finally {
-        setBusy(false);
-      }
-    },
-    [setStatusText]
-  );
+  const build = (begin: typeof job.run) => {
+    if (items.length === 0) return;
+    void begin(async ({ isCurrent }) => {
+      const res = await convertImagesToPdf(items.map(({ name, bytes, mime }) => ({ name, bytes, mime })), opts);
+      const built = await buildPreviewFromPdfBytes('images-bundle.pdf', res.pdfBytes, res.pageCount, `${items.length} image(s) combined`);
+      if (!isCurrent()) releaseUrls(built.thumbs);
+      return built;
+    }, ({ pageCount, bytes }) => setStatusText(`Built ${pageCount}-page PDF (${formatBytes(bytes.byteLength)})`));
+  };
+  useOnChange(additions || null, () => build(job.start));
 
-  const addFiles = useCallback(
-    async (files: File[]) => {
-      setError(null);
-      const next: QueuedImage[] = [];
-      for (const f of files) {
-        const bytes = await readFileBytes(f);
-        const mime = f.type || 'image/png';
-        next.push({
-          id: `${f.name}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-          name: f.name || 'image.png',
-          bytes,
-          mime,
-          previewUrl: URL.createObjectURL(new Blob([new Uint8Array(bytes)], { type: mime }))
-        });
-      }
-      const merged = [...itemsRef.current, ...next];
-      setItems(merged);
-      await buildPdf(merged, opts);
-    },
-    [buildPdf, opts]
-  );
-
-  useEffect(() => {
-    if (initialFile && initialFile !== handledInitialRef.current) {
-      handledInitialRef.current = initialFile;
-      void addFiles([initialFile]).finally(() => onClearInitialFile?.());
+  const openImage = async ({ name, bytes, mime }: Pick<QueuedImage, 'name' | 'bytes' | 'mime'>): Promise<QueuedImage> => {
+    const previewUrl = URL.createObjectURL(new Blob([new Uint8Array(bytes)], { type: mime }));
+    const image = new Image();
+    image.src = previewUrl;
+    try {
+      await image.decode();
+    } catch (problem) {
+      URL.revokeObjectURL(previewUrl);
+      throw problem;
     }
-  }, [initialFile, addFiles, onClearInitialFile]);
+    return { name, bytes, mime, id: crypto.randomUUID(), previewUrl };
+  };
+  const showAdded = (added: QueuedImage[]) => {
+    setItems((prev) => [...prev, ...added]);
+    setAdditions((count) => count + 1);
+  };
+
+  const addFiles = (files: File[]) => addFilesToList(files, 'image', async (file) =>
+    openImage({ name: file.name, bytes: await readFileBytes(file), mime: file.type || 'image/png' }), showAdded);
+  useCarriedFile(initialFile, onClearInitialFile, (file) => void addFiles([file]));
 
   usePageFiles((files) => void addFiles(files));
 
@@ -121,21 +92,7 @@ export function ImagesToPdfTool({
       { name: 'sample-mint.png', color: [110, 231, 183] },
       { name: 'sample-coral.png', color: [255, 107, 94] }
     ];
-    const next: QueuedImage[] = samples.map((s, idx) => {
-      const bytes = createSolidSamplePngBytes(240, 160, s.color);
-      return {
-        id: `sample-${idx}`,
-        name: s.name,
-        bytes,
-        mime: 'image/png',
-        previewUrl: URL.createObjectURL(new Blob([new Uint8Array(bytes)], { type: 'image/png' }))
-      };
-    });
-    setItems((prev) => {
-      prev.forEach((p) => URL.revokeObjectURL(p.previewUrl));
-      return next;
-    });
-    await buildPdf(next, opts);
+    await addToList(() => Promise.all(samples.map(({ name, color }) => openImage({ name, bytes: createSolidSamplePngBytes(240, 160, color), mime: 'image/png' }))), showAdded);
   };
 
   const moveItem = (index: number, dir: -1 | 1) => {
@@ -175,7 +132,6 @@ export function ImagesToPdfTool({
           inputLabel="Choose image files"
           accept=".png,.jpg,.jpeg,.webp,.gif,.bmp,image/*"
           multiple
-          disabled={busy}
           onFiles={(files) => void addFiles(files)}
           samples={[{ label: 'Load Sample Images', onClick: () => void loadSampleImages() }]}
         />
@@ -188,7 +144,6 @@ export function ImagesToPdfTool({
           aria-label="Add Images"
           title="Add Images"
           onClick={() => inputRef.current?.click()}
-          disabled={busy}
           className="inline-flex items-center gap-1.5 px-3 py-1.5 text-[0.8125rem] font-semibold bg-white text-[var(--ink)] jk-tactile-sm cursor-pointer"
           style={{ borderRadius: 'var(--radius-sm)' }}
         >
@@ -198,7 +153,7 @@ export function ImagesToPdfTool({
         {items.length > 0 && (
           <button
             type="button"
-            onClick={() => void buildPdf(items, opts)}
+            onClick={() => build(job.run)}
             disabled={busy}
             className="ms-auto inline-flex items-center gap-1.5 px-3.5 py-1.5 text-[0.8125rem] font-semibold bg-[var(--accent)] text-white jk-tactile-sm cursor-pointer"
             style={{ borderRadius: 'var(--radius-sm)' }}
@@ -210,7 +165,7 @@ export function ImagesToPdfTool({
       </div>
       )}
 
-      <ErrorAlertBanner error={error} />
+      <ErrorAlertBanner error={refusal ?? job.error} />
 
       <div className="p-4 jk-surface flex flex-wrap items-end gap-3">
         <label className="space-y-1 text-xs font-medium">
@@ -305,7 +260,7 @@ export function ImagesToPdfTool({
         </div>
       )}
 
-      <PdfOutputSection preview={preview} />
+      <PdfOutputSection preview={job.result} />
     </div>
   );
 }
