@@ -104,9 +104,10 @@ export const FEATURES: Record<string, Feature> = {
       expect((await readPdf(alone)).pages[0].text.length).toBeGreaterThan(20);
       await press(page, 'Remove sample-report.pdf');
 
-      const shrink = async (name: string, pages: SamplePage[]) => {
+      const shrink = async (name: string, pages: SamplePage[], quality = 'Good quality, smaller file') => {
         const source = await makePdf(pages);
         await page.locator('section input[type=file]').first().setInputFiles(upload(name, source));
+        await page.getByRole('radio', { name: quality }).check();
         await press(page, 'Compress PDF');
         const { bytes } = await saveWith(page, 'Download PDF');
         await press(page, `Remove ${name}`);
@@ -120,8 +121,7 @@ export const FEATURES: Record<string, Feature> = {
 
       const heavy = [false, true].map((lab): SamplePage => ({ text: '', bare: true, size: [144, 96], pictures: [{ bytes: withTurnMark(softPhoto(600, 400), 6), lab, x: 0, y: 0, width: 144, height: 96 }] }));
       for (const { quality, dpi, limit } of [{ quality: 'Every page as one picture', dpi: 110, limit: 12 }, { quality: 'Good quality, smaller file', dpi: 300, limit: 6 }]) {
-        await page.getByRole('radio', { name: quality }).check();
-        const light = await shrink('photos.pdf', heavy);
+        const light = await shrink('photos.pdf', heavy, quality);
         expect(light.bytes.length).toBeLessThan(light.source.length / 2);
         const [photos, compressed] = await Promise.all([light.source, light.bytes].map((bytes) => drawPdf({ bytes }, dpi / 72)));
         photos.forEach((picture, n) => expect(worstDifference(picture, compressed[n]), `photo ${n + 1}, ${quality}`).toBeLessThan(limit));
