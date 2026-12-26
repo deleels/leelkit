@@ -285,9 +285,9 @@ function finderFor(glyphs: PlacedGlyph[]): (frame: RunFrame, low: number, high: 
     const turn = along.x * up.y - along.y * up.x;
     const heights = [low, high].flatMap((length) => [-slack, slack].map((rise) => origin.y + (along.x * rise - up.x * length) / turn));
     const [first, last] = [Math.floor((Math.min(...heights) - 1) / ROW_HEIGHT), Math.floor((Math.max(...heights) + 1) / ROW_HEIGHT)];
-    if (Math.abs(turn) < 0.01 || !(last - first < rows.size)) return everyIndex;
+    if (Math.abs(turn) < 0.01 || !Number.isSafeInteger(first) || !Number.isSafeInteger(last) || last - first >= rows.size) return everyIndex;
     const near = [...unplaced];
-    for (let row = first; row <= last; row++) near.push(...rows.get(row) ?? []);
+    for (let row = first; row <= last; row++) for (const index of rows.get(row) ?? []) near.push(index);
     return near.sort((a, b) => a - b);
   };
 }
