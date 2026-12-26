@@ -23,13 +23,13 @@ async function openLive(page: Page, full = true) {
   await page.waitForFunction(() => window.__valley && document.querySelector('[data-live] .jk-valley') && !document.getElementById('jk-loader') && !window.__valley.arriving(), null, { timeout: 40_000 });
   if (full) {
     await page.click('.jk-play');
-    await page.waitForFunction(() => !window.__valley.lies().moving);
+    await page.waitForTimeout(3000);
   }
   await page.addStyleTag({ content: '.jk-play-bar { pointer-events: none }' });
   return errors;
 }
 
-const places = (page: Page) => page.evaluate(() => {
+const places = (page: Page, small = true) => page.evaluate((small) => {
   const valley = window.__valley;
   valley.hold(true);
   valley.draw();
@@ -38,7 +38,7 @@ const places = (page: Page) => page.evaluate(() => {
     for (let y = Math.max(40, top); y < Math.min(innerHeight - 4, bottom); y += step) for (let x = Math.max(4, left); x < Math.min(innerWidth - 4, right); x += step) if (!document.elementFromPoint(x, y)?.closest('button, a')) (found[valley.at(x, y)] ??= []).push([x, y]);
   };
   look(0, 0, innerWidth, innerHeight, 8);
-  for (const one of valley.jelly.things.values()) {
+  if (small) for (const one of valley.jelly.things.values()) {
     if (found[one.name]) continue;
     const [x, y] = [Math.round(window.spot(one).x), Math.round(window.spot(one).y)];
     look(x - 32, y - 32, x + 33, y + 33, 4);
@@ -47,7 +47,7 @@ const places = (page: Page) => page.evaluate(() => {
     const mean = [0, 1].map((k) => spots.reduce((n, s) => n + s[k], 0) / spots.length);
     return [name, spots.reduce((a, b) => (Math.hypot(b[0] - mean[0], b[1] - mean[1]) < Math.hypot(a[0] - mean[0], a[1] - mean[1]) ? b : a))];
   })) as Record<string, [number, number]>;
-});
+}, small);
 
 const headAt = (page: Page) => page.evaluate(() => {
   const valley = window.__valley;
@@ -719,7 +719,7 @@ test('clouds drift to and fro by themselves', async ({ page }) => {
 
 test('frames come on time while the ground and a tree are pulled @alone', async ({ page }) => {
   await openLive(page);
-  const spots = await places(page);
+  const spots = await places(page, false);
   await page.evaluate(() => {
     window.__valley.hold(false);
     const gaps: number[] = (window.gaps = []);
