@@ -117,7 +117,7 @@ export function ImageCompressTool({
   const outName = image && output
     ? replaceFileExtension(`${image.file.name.replace(/\.[^.]+$/, '')}-min`, output.actualFormat)
     : '';
-  useOfferResult(output?.bytes, outName, output?.mime ?? '');
+  useOfferResult(busy ? null : output?.bytes, outName, output?.mime ?? '');
 
   return (
     <div className="space-y-4">

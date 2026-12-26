@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Download, RefreshCw } from 'lucide-react';
 import { encodeCanvasToFormat, formatBytes, replaceFileExtension } from '../../engines/image-convert';
 import { useToolShell } from '../../components/shell/ToolShell';
@@ -65,15 +65,19 @@ export function ImageConvertTool({
     filename: string;
   } | null>(null);
   const [busy, setBusy] = useState(false);
-  useOfferResult(result?.bytes, result?.filename ?? '', result?.mime ?? '');
+  useOfferResult(busy ? null : result?.bytes, result?.filename ?? '', result?.mime ?? '');
 
   useEffect(() => {
     setTargetFormat(defaultTargetFormat(preset));
   }, [preset]);
 
+  const latest = useRef(0);
+
   const runConvert = useCallback(async () => {
+    const run = ++latest.current;
     if (!image) {
       setResult(null);
+      setBusy(false);
       return;
     }
     setBusy(true);
@@ -83,6 +87,7 @@ export function ImageConvertTool({
         quality,
         backgroundColor: bgColor
       });
+      if (run !== latest.current) return;
       const blob = new Blob([new Uint8Array(encoded.bytes)], { type: encoded.mime });
       const previewUrl = URL.createObjectURL(blob);
       const filename = replaceFileExtension(image.file.name, encoded.actualFormat);
@@ -100,7 +105,7 @@ export function ImageConvertTool({
         `Converted ${image.file.name} → ${filename} (${formatSavingsLabel(image.bytes.length, encoded.bytes.length)})`
       );
     } finally {
-      setBusy(false);
+      if (run === latest.current) setBusy(false);
     }
   }, [image, targetFormat, quality, bgColor, setStatusText]);
 
@@ -180,8 +185,9 @@ export function ImageConvertTool({
         {result && (
           <button
             type="button"
+            disabled={busy}
             onClick={() => saveFile(result.bytes, result.filename, result.mime)}
-            className="ms-auto inline-flex items-center gap-1.5 px-3.5 py-1.5 text-[0.8125rem] font-semibold bg-[var(--accent)] text-white jk-tactile-sm cursor-pointer"
+            className="ms-auto inline-flex items-center gap-1.5 px-3.5 py-1.5 text-[0.8125rem] font-semibold bg-[var(--accent)] text-white jk-tactile-sm cursor-pointer disabled:opacity-45"
             style={{ borderRadius: 'var(--radius-sm)' }}
           >
             <Download className="w-3.5 h-3.5" aria-hidden="true" />

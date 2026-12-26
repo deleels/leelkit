@@ -79,6 +79,7 @@ export function ImageGeometryTool({
     actualFormat: string;
     previewUrl: string;
   } | null>(null);
+  const [busy, setBusy] = useState(false);
 
   useEffect(() => {
     setRotateDeg(mode === 'rotate' ? 90 : 0);
@@ -126,6 +127,7 @@ export function ImageGeometryTool({
   useEffect(() => {
     if (!image) {
       setRendered(null);
+      setBusy(false);
       return;
     }
     let active = true;
@@ -156,6 +158,7 @@ export function ImageGeometryTool({
         (mode === 'circle' || mode === 'rounded') && !transparentBg ? bgColor : null
     });
 
+    setBusy(true);
     encodeCanvasToFormat(outCanvas, {
       format: outFormat,
       quality: 0.92,
@@ -178,6 +181,8 @@ export function ImageGeometryTool({
       setStatusText(
         `Output: ${outCanvas.width}×${outCanvas.height} · ${formatBytes(encoded.bytes.length)} (${encoded.actualFormat.toUpperCase()})`
       );
+    }).finally(() => {
+      if (active) setBusy(false);
     });
 
     return () => {
@@ -208,7 +213,7 @@ export function ImageGeometryTool({
   const outName = image && rendered
     ? replaceFileExtension(`${image.file.name.replace(/\.[^.]+$/, '')}-${mode}`, rendered.actualFormat)
     : '';
-  useOfferResult(rendered?.bytes, outName, rendered?.mime ?? '');
+  useOfferResult(busy ? null : rendered?.bytes, outName, rendered?.mime ?? '');
 
   return (
     <div className="space-y-4">
@@ -476,10 +481,11 @@ export function ImageGeometryTool({
         {rendered && image && (
           <button
             type="button"
+            disabled={busy}
             onClick={() =>
               saveFile(rendered.bytes, outName, rendered.mime)
             }
-            className="ms-auto inline-flex items-center gap-1.5 px-3.5 py-1.5 text-[0.8125rem] font-semibold bg-[var(--accent)] text-white jk-tactile-sm cursor-pointer"
+            className="ms-auto inline-flex items-center gap-1.5 px-3.5 py-1.5 text-[0.8125rem] font-semibold bg-[var(--accent)] text-white jk-tactile-sm cursor-pointer disabled:opacity-45"
             style={{ borderRadius: 'var(--radius-sm)' }}
           >
             <Download className="w-3.5 h-3.5" aria-hidden="true" />

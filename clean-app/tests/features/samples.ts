@@ -8,22 +8,30 @@ export interface SamplePage {
   size?: [width: number, height: number];
   turned?: 0 | 90 | 180 | 270;
   visible?: [x: number, y: number, width: number, height: number];
+  bare?: boolean;
+  band?: [red: number, green: number, blue: number];
+  pictures?: { bytes: Uint8Array; x: number; y: number; width: number; height: number }[];
 }
 
 export async function makePdf(pages: SamplePage[], { paintSecret = false } = {}) {
   const doc = await PDFDocument.create();
   const font = await doc.embedFont(StandardFonts.Helvetica);
-  for (const { text, secret = '', after = '', size = [400, 600] as [number, number], turned = 0, visible } of pages) {
+  for (const { text, secret = '', after = '', size = [400, 600] as [number, number], turned = 0, visible, bare = false, band, pictures = [] } of pages) {
     const page = doc.addPage(size);
     const { width, height } = page.getSize();
-    page.drawRectangle({ x: 0, y: height - 60, width: 60, height: 60, color: rgb(1, 0, 0) });
-    page.drawRectangle({ x: width - 60, y: height - 60, width: 60, height: 60, color: rgb(0, 0.6, 0) });
-    page.drawRectangle({ x: 0, y: 0, width: 60, height: 60, color: rgb(0, 0, 1) });
-    page.drawRectangle({ x: width - 60, y: 0, width: 60, height: 60, color: rgb(1, 0.6, 0) });
+    if (!bare) {
+      page.drawRectangle({ x: 0, y: height - 60, width: 60, height: 60, color: rgb(1, 0, 0) });
+      page.drawRectangle({ x: width - 60, y: height - 60, width: 60, height: 60, color: rgb(0, 0.6, 0) });
+      page.drawRectangle({ x: 0, y: 0, width: 60, height: 60, color: rgb(0, 0, 1) });
+      page.drawRectangle({ x: width - 60, y: 0, width: 60, height: 60, color: rgb(1, 0.6, 0) });
+    }
+    if (band) page.drawRectangle({ x: width / 2 - 50, y: height - 150, width: 100, height: 60, color: rgb(...band) });
+    for (const { bytes, ...box } of pictures) page.drawImage(await (bytes[0] === 0xff ? doc.embedJpg(new Uint8Array(bytes)) : doc.embedPng(bytes)), box);
     const at = { x: 80, y: height / 2, size: 16 };
-    page.drawText(text + secret + after, { ...at, font });
-    if (paintSecret && secret) {
-      const start = at.x + font.widthOfTextAtSize(text, at.size);
+    const line = text + secret + after;
+    page.drawText(line, { ...at, font });
+    for (let from = secret && paintSecret ? line.indexOf(secret) : -1; from >= 0; from = line.indexOf(secret, from + 1)) {
+      const start = at.x + font.widthOfTextAtSize(line.slice(0, from), at.size);
       page.drawRectangle({ x: start, y: at.y - 3, width: font.widthOfTextAtSize(secret, at.size), height: 15, color: rgb(1, 0, 1) });
     }
     if (visible) page.setCropBox(...visible);

@@ -335,7 +335,7 @@ export async function extractPdfEmbeddedImages(
   opts: { pageRange?: string; fallbackToPageSnapshot?: boolean; snapshotScale?: number } = {}
 ): Promise<{ totalPages: number; images: ExtractedPdfImage[]; usedFallbackCount: number }> {
   const stem = baseName.replace(/\.pdf$/i, '') || 'document';
-  const pdfDoc = await pdfjsLib.getDocument(buildPdfJsLoadParams(pdfBytes)).promise;
+  const pdfDoc = await pdfjsLib.getDocument(Object.assign(buildPdfJsLoadParams(pdfBytes), { isImageDecoderSupported: false })).promise;
   const images: ExtractedPdfImage[] = [];
   let usedFallbackCount = 0;
 

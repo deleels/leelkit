@@ -63,13 +63,15 @@ export function shareOf(picture: Picture, colour: Colour, tolerance = 12): numbe
 
 function nearest(from: Picture, to: Picture, slip: number): Float32Array {
   const [a, b] = [pixelsOf(from), pixelsOf(to)];
+  const [sameA, sameB] = [new Uint32Array(a.buffer, a.byteOffset, a.length / 4), new Uint32Array(b.buffer, b.byteOffset, b.length / 4)];
   const { width, height } = from;
   const apart = (i: number, k: number) => (Math.abs(a[i] - b[k]) + Math.abs(a[i + 1] - b[k + 1]) + Math.abs(a[i + 2] - b[k + 2]) + Math.abs(a[i + 3] - b[k + 3])) / 3;
   const result = new Float32Array(width * height);
   for (let at = 0; at < result.length; at++) {
+    if (sameA[at] === sameB[at]) continue;
     let least = apart(at * 4, at * 4);
-    if (least === 0) continue;
-    const [x, y] = [at % width, Math.floor(at / width)];
+    const x = at % width;
+    const y = (at - x) / width;
     for (let down = Math.max(0, y - slip); down <= Math.min(height - 1, y + slip); down++) {
       for (let across = Math.max(0, x - slip); across <= Math.min(width - 1, x + slip); across++) {
         least = Math.min(least, apart(at * 4, (down * width + across) * 4));
@@ -90,10 +92,13 @@ export function worstDifference(first: Picture, second: Picture, except: Box[] =
   const sums = new Float64Array(across * down);
   const counts = new Float64Array(sums.length);
   for (let y = 0; y < first.height; y++) {
+    const boxes = except.filter((box) => y >= box.y && y < box.y + box.height);
+    const row = Math.min(down - 1, Math.floor(y / tile)) * across;
     for (let x = 0; x < first.width; x++) {
-      if (except.some((box) => x >= box.x && x < box.x + box.width && y >= box.y && y < box.y + box.height)) continue;
-      const at = Math.min(down - 1, Math.floor(y / tile)) * across + Math.min(across - 1, Math.floor(x / tile));
-      sums[at] += Math.max(gone[y * first.width + x], added[y * first.width + x]);
+      if (boxes.some((box) => x >= box.x && x < box.x + box.width)) continue;
+      const at = row + Math.min(across - 1, Math.floor(x / tile));
+      const dot = y * first.width + x;
+      sums[at] += Math.max(gone[dot], added[dot]);
       counts[at]++;
     }
   }
@@ -103,14 +108,21 @@ export function worstDifference(first: Picture, second: Picture, except: Box[] =
 export function blackOver(marks: Picture, picture: Picture, margin = 12): { uncovered: number; around: Box[] } {
   const [wanted, found] = [pixelsOf(marks), pixelsOf(picture)];
   let uncovered = 0;
-  let [left, top, right, bottom] = [Infinity, Infinity, -1, -1];
+  let [top, bottom] = [Infinity, -1];
+  const columns = new Set<number>();
   for (let i = 0; i < wanted.length; i += 4) {
     if (wanted[i] < 250 || wanted[i + 1] > 5 || wanted[i + 2] < 250) continue;
     if (found[i] + found[i + 1] + found[i + 2] > 0) uncovered++;
     const [x, y] = [(i / 4) % marks.width, Math.floor(i / 4 / marks.width)];
-    [left, top, right, bottom] = [Math.min(left, x), Math.min(top, y), Math.max(right, x), Math.max(bottom, y)];
+    columns.add(x);
+    [top, bottom] = [Math.min(top, y), Math.max(bottom, y)];
   }
-  const around = right < 0 ? [] : [{ x: left - margin, y: top - margin, width: right - left + margin * 2, height: bottom - top + margin * 2 }];
+  const around: Box[] = [];
+  for (const x of [...columns].sort((a, b) => a - b)) {
+    const last = around.at(-1);
+    if (last && x + margin <= last.x + last.width + margin * 2) last.width = x + margin - last.x;
+    else around.push({ x: x - margin, y: top - margin, width: margin * 2, height: bottom - top + margin * 2 });
+  }
   return { uncovered, around };
 }
 

@@ -258,6 +258,7 @@ export function BatchImagePipelineTool({
         {results.length > 0 && (
           <button
             type="button"
+            disabled={busy}
             onClick={() =>
               saveFile(
                 createImagesZip(results.map((r) => ({ path: r.outputName, data: r.bytes }))),
@@ -265,7 +266,7 @@ export function BatchImagePipelineTool({
                 'application/zip'
               )
             }
-            className="ms-auto inline-flex items-center gap-1.5 px-3.5 py-1.5 text-[0.8125rem] font-semibold bg-[var(--accent)] text-white jk-tactile-sm cursor-pointer"
+            className="ms-auto inline-flex items-center gap-1.5 px-3.5 py-1.5 text-[0.8125rem] font-semibold bg-[var(--accent)] text-white jk-tactile-sm cursor-pointer disabled:opacity-45"
             style={{ borderRadius: 'var(--radius-sm)' }}
           >
             <Download className="w-3.5 h-3.5" aria-hidden="true" />
@@ -291,8 +292,9 @@ export function BatchImagePipelineTool({
                   type="button"
                   aria-label="Download"
                   title="Download"
+                  disabled={busy}
                   onClick={() => saveFile(r.bytes, r.outputName, r.mime)}
-                  className="px-2.5 py-1 bg-[var(--surface)] jk-tactile-sm cursor-pointer font-medium"
+                  className="px-2.5 py-1 bg-[var(--surface)] jk-tactile-sm cursor-pointer font-medium disabled:opacity-45"
                   style={{ borderRadius: 'var(--radius-sm)' }}
                 >
                   <Download className="w-4 h-4" aria-hidden="true" />
