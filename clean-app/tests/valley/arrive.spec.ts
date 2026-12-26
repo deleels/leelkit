@@ -61,7 +61,7 @@ for (const [width, height] of [[320, 568], [360, 730], [430, 932], [768, 1024], 
 test('a tap during loading shows the valley at rest', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 730 });
   await page.goto('/');
-  await page.waitForTimeout(400);
+  await page.waitForFunction(() => document.querySelector('#jk-loader p')?.textContent);
   await page.mouse.click(180, 300);
   await expect(page.locator('#jk-loader')).toHaveCount(0);
   await page.waitForFunction(() => window.__valley && document.querySelector('[data-live]'), null, { timeout: 40_000 });

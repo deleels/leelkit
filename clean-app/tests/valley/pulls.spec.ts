@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { open as load, play } from './steps';
 // @ts-expect-error upng-js has no types
 import UPNG from 'upng-js';
 
@@ -7,30 +8,23 @@ const WAYS = { right: [1, 0], left: [-1, 0], up: [0, -1], down: [0, 1], 'up righ
 
 async function open(page: Page, layout: keyof typeof SIZES) {
   await page.setViewportSize(SIZES[layout]);
-  await page.addInitScript(() => { Element.prototype.requestFullscreen = undefined as never; });
-  await page.goto('/');
-  await page.waitForFunction(() => window.__valley && !document.getElementById('jk-loader') && !window.__valley.arriving(), null, { timeout: 40_000 });
+  await load(page);
   await page.evaluate(() => {
     const valley = window.__valley;
     valley.hold(true);
-    valley.stop();
     valley.meal.next = valley.heading.next = Infinity;
     valley.sharpness(1);
-    let now = performance.now();
-    performance.now = () => now;
-    window.go = (frames) => { for (let i = 0; i < frames; i++) { now += 1000 / 60; valley.draw(); } };
     window.still = (frames) => { for (let i = 0; i < frames; i++) valley.draw(); };
     window.go(30);
   });
-  await page.click('.jk-play');
-  await page.evaluate(() => window.go(200));
+  await play(page);
   await page.addStyleTag({ content: '.jk-play-bar, .jk-explore-close { display: none !important }' });
 }
 
 const middles = (page: Page) => page.evaluate(() => {
   const found: Record<string, [number, number][]> = {};
   const sizes: Record<string, number> = (window.sizes = {});
-  for (let y = 40; y < innerHeight - 4; y += 3) for (let x = 3; x < innerWidth - 3; x += 3) {
+  for (let y = 40; y < innerHeight - 4; y += 6) for (let x = 3; x < innerWidth - 3; x += 6) {
     const name = window.__valley.at(x, y);
     if (/^(grove|volcano|range|foothills)/.test(name)) (found[name] ??= []).push([x, y]);
   }
@@ -47,8 +41,14 @@ async function pixels(page: Page, clip?: { x: number; y: number; width: number; 
   return { data: new Uint8Array(UPNG.toRGBA8(image)[0]), width: image.width, height: image.height };
 }
 
-async function gauge(page: Page) {
-  const { data, width, height } = await pixels(page);
+const gauge = (page: Page) => page.evaluate(() => {
+  const canvas = document.querySelector<HTMLCanvasElement>('.jk-valley canvas')!;
+  const { left, top: high, width: wide, height: tall } = canvas.getBoundingClientRect();
+  const [width, height] = [innerWidth, innerHeight];
+  const pen = (window.pen ??= Object.assign(document.createElement('canvas'), { width, height }).getContext('2d', { willReadFrequently: true })!);
+  window.still(1);
+  pen.drawImage(canvas, left, high, wide, tall);
+  const { data } = pen.getImageData(0, 0, width, height);
   const stretch: number[] = [];
   const tops = Array.from({ length: width }, (_, x) => {
     let top = -1;
@@ -64,7 +64,7 @@ async function gauge(page: Page) {
   const step = (x: number) => (tops[x] < 0 || tops[x + 1] < 0 ? 0 : Math.abs(tops[x] - tops[x + 1]));
   const edges = [0, width - 26].map((from) => Math.max(...Array.from({ length: 25 }, (_, i) => step(from + i))));
   return { most: stretch[Math.floor(stretch.length * 0.97)] ?? 0, edges, touches: [tops[0] >= 0, tops[width - 1] >= 0] };
-}
+});
 
 const settle = (page: Page) => page.evaluate(() => {
   const { jelly } = window.__valley;

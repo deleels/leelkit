@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { open as load, play } from './steps';
 // @ts-expect-error upng-js has no types
 import UPNG from 'upng-js';
 
@@ -8,21 +9,15 @@ const DARKER = 24;
 
 async function open(page: Page, layout: keyof typeof SIZES) {
   await page.setViewportSize(SIZES[layout]);
-  await page.goto('/');
-  await page.waitForFunction(() => window.__valley && !document.getElementById('jk-loader') && !window.__valley.arriving(), null, { timeout: 40_000 });
+  await load(page);
   await page.evaluate(() => {
     const valley = window.__valley;
     valley.hold(true);
-    valley.stop();
     valley.meal.next = valley.heading.next = Infinity;
     valley.sharpness(1);
-    let now = performance.now();
-    performance.now = () => now;
-    window.go = (frames) => { for (let i = 0; i < frames; i++) { now += 1000 / 60; valley.draw(); } };
     window.go(30);
   });
-  await page.click('.jk-play');
-  await page.evaluate(() => window.go(200));
+  await play(page);
   await page.addStyleTag({ content: '.jk-play-bar, .jk-explore-close { display: none !important }' });
 }
 

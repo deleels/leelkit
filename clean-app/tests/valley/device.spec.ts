@@ -5,12 +5,14 @@ async function watch(page: Page, wait = 0) {
     const seen = (window.devices = { asked: 0, made: 0, off: 0 });
     if (!('gpu' in navigator)) return;
     const { GPUAdapter } = window as unknown as { GPUAdapter: { prototype: { requestDevice(...args: unknown[]): Promise<{ lost: Promise<unknown> }> } } };
+    const lit = new Set<object>();
     const ask = GPUAdapter.prototype.requestDevice;
     GPUAdapter.prototype.requestDevice = async function (...args: unknown[]) {
       seen.asked++;
       const device = await ask.apply(this, args);
       seen.made++;
-      device.lost.then(() => { seen.off++; });
+      lit.add(device);
+      device.lost.then(() => { seen.off++; lit.delete(device); });
       await new Promise((resolve) => { setTimeout(resolve, wait); });
       return device;
     };
