@@ -4,7 +4,8 @@ import { beforeAll, expect, it, vi } from 'vitest';
 import { PDFDocument, PDFName, PDFString, StandardFonts } from 'pdf-lib';
 import { getDocument } from 'pdfjs-dist';
 import { extractPdfEmbeddedImages } from '../../src/engines/pdf-convert';
-import { findTextRedactionMatches } from '../../src/engines/pdf-editor-studio';
+import { findTextRedactionMatches, loadPdfJsDocument } from '../../src/engines/pdf-editor-studio';
+import { findOnPage } from '../../src/engines/text-positions';
 import { drawPdf, pixelsOf } from '../features/pixels';
 
 vi.mock('../../src/utils/assets', () => ({
@@ -231,4 +232,20 @@ it('lets go of the pictures of each page before it opens the next one', async ()
   letGo.mockClear();
   await extractPdfEmbeddedImages(bytes, 'a', { fallbackToPageSnapshot: false });
   expect(letGo.mock.results.filter(({ value }) => value === true).length).toBeGreaterThanOrEqual(3);
+});
+
+it('measures each letter shape once, and only when a word is found', async () => {
+  const lines = Array.from({ length: 20 }, (_, n) => `1 0 0 1 40 ${450 - n * 20} Tm (invoice total invoice) Tj`).join(' ');
+  const pdf = await loadPdfJsDocument(await pdfWith(`BT /F1 12 Tf ${lines} ET`), true);
+  try {
+    const page = await pdf.getPage(1);
+    const readShape = vi.spyOn(page.commonObjs, 'get');
+    const shapesRead = () => readShape.mock.calls.filter(([name]) => String(name).includes('_path_')).length;
+    expect(await findOnPage(page, 'missing', false)).toEqual([]);
+    expect(shapesRead()).toBe(0);
+    expect(await findOnPage(page, 'invoice', false)).toHaveLength(40);
+    expect(shapesRead()).toBe(new Set('invoice').size);
+  } finally {
+    await pdf.destroy();
+  }
 });
