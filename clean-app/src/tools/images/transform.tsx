@@ -10,7 +10,6 @@ import {
 import {
   computeResizeDimensions,
   encodeCanvasToFormat,
-  formatBytes,
   renderTransformedCanvas,
   replaceFileExtension
 } from '../../engines/image-convert';
@@ -24,6 +23,7 @@ import {
 import { useAutoJob } from '../../state/job';
 import { useOfferResult } from '../../state/tool-result';
 import { saveFile } from '../../state/save-file';
+import { formatBytes } from '../../utils/format-bytes';
 
 export type GeometryMode =
   | 'resize'

@@ -1,8 +1,9 @@
-import type { PDFDocument } from 'pdf-lib';
-import { openPdf } from '../open-pdf';
+import { PDFName, type PDFDocument } from 'pdf-lib';
+import { LockedPdfError, openPdf } from '../open-pdf';
 import { recompressBilevel } from './bilevel';
 import { optimizeContentStreams } from './content-pass';
 import { applyCleanup, type CleanupOptions } from './cleanup';
+import { failure, failureReason } from './failure';
 import { subsetFonts } from './fonts';
 import { recompressImages, type ImageStats, type PageRenderer } from './images';
 import { dedupeObjects, recompressStreams, removeUnreachable } from './structure';
@@ -39,6 +40,7 @@ export interface EngineResult {
   images: ImageStats | null;
   bilevelImages: number;
   fontsSubset: number;
+  hadHiddenNote: boolean;
 }
 
 export async function finishDocument(doc: PDFDocument, onProgress?: EngineOptions['onProgress']): Promise<{ bytes: Uint8Array; fontsSubset: number }> {
@@ -55,13 +57,21 @@ export async function finishDocument(doc: PDFDocument, onProgress?: EngineOption
 }
 
 export async function loadForCompression(pdfBytes: Uint8Array): Promise<PDFDocument> {
-  return openPdf(pdfBytes, { updateMetadata: false });
+  try {
+    const doc = await openPdf(pdfBytes, { updateMetadata: false });
+    doc.getPageCount();
+    return doc;
+  } catch (err) {
+    if (err instanceof LockedPdfError || failureReason(err) === 'memory') throw err;
+    throw failure('DamagedPdfError', err instanceof Error ? err.message : String(err));
+  }
 }
 
 export async function compressDocument(pdfBytes: Uint8Array, options: EngineOptions, loaded?: PDFDocument): Promise<EngineResult> {
   const level = LEVEL_SETTINGS[options.level];
   options.onProgress?.('reading', 0, 1);
   const doc = loaded ?? (await loadForCompression(pdfBytes));
+  const hadHiddenNote = doc.catalog.lookup(PDFName.of('Metadata')) !== undefined;
   applyCleanup(doc, options.cleanup);
   dedupeObjects(doc);
   removeUnreachable(doc);
@@ -83,5 +93,5 @@ export async function compressDocument(pdfBytes: Uint8Array, options: EngineOpti
     onProgress: (d, t) => options.onProgress?.('images', d, t)
   });
   const { bytes, fontsSubset } = await finishDocument(doc, options.onProgress);
-  return { bytes, pageCount: doc.getPageCount(), images, bilevelImages: bilevel.images, fontsSubset };
+  return { bytes, pageCount: doc.getPageCount(), images, bilevelImages: bilevel.images, fontsSubset, hadHiddenNote };
 }

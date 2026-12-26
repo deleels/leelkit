@@ -20,4 +20,4 @@ export type FromWorker =
   | { type: 'progress'; id: number; stage: EngineStage; done: number; total: number }
   | { type: 'render'; id: number; reqId: number; pdf: Uint8Array; quality: number }
   | { type: 'done'; id: number; result: EngineResult }
-  | { type: 'error'; id: number; message: string };
+  | { type: 'error'; id: number; name: string; message: string };

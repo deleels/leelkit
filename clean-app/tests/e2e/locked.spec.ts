@@ -6,6 +6,7 @@ import { TOOL_GROUPS, modesOf } from '../../src/tools/groups';
 import { needsPassword, readImage, readPdf, readZip, saveWith } from '../features/files';
 import { checkered, makePdf } from '../features/samples';
 import { expect, test, type Page } from './guard';
+import { TOOLS, refusedRow } from './tool-steps';
 
 const file = (name: string) => ({ name: `${name}.pdf`, mimeType: 'application/pdf', buffer: fs.readFileSync(`tests/fixtures/locked/${name}.pdf`) });
 const choose = (page: Page, ...names: string[]) => page.getByRole('main').locator('input[type=file]').first().setInputFiles(names.map(file));
@@ -21,7 +22,9 @@ for (const slug of pdfModes.filter((mode) => !UNLOCKERS.includes(mode) && !(mode
     await page.goto(`/tools/${slug}/`);
     await choose(page, 'web-rc4');
     if (slug in ASKS_ON_START) await press(page, ASKS_ON_START[slug]);
-    await expect(page.getByRole('main').getByRole('alert')).toHaveText(new LockedPdfError(slug === 'pdf-merge' ? 'web-rc4.pdf' : undefined).message);
+    const { message } = new LockedPdfError(slug === 'pdf-merge' ? 'web-rc4.pdf' : undefined);
+    if (TOOLS[slug].namesFilesInRows) await expect(refusedRow(page, 'web-rc4.pdf')).toHaveText(`Not done. ${message}`);
+    else await expect(page.getByRole('main').getByRole('alert')).toHaveText(message);
     await expect(page.getByRole('main').getByRole('button', { name: /download|export|save/i })).toHaveCount(0);
     await expect(page.getByTestId('continue-bar')).toBeHidden();
     await page.screenshot({ path: `test-results/locked/${slug}.png` });

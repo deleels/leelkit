@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import { TOOL_GROUPS, modesOf } from '../../src/tools/groups';
 import { expect, test } from './guard';
-import { TOOLS, finish, main, resultOf } from './tool-steps';
+import { TOOLS, finish, main, refusedRow, resultOf } from './tool-steps';
 
 const PDF = 'application/pdf';
 const REFUSED_PDFS = [
@@ -18,15 +18,18 @@ test('every PDF and image tool is in this list', () => {
   expect(Object.keys(TOOLS).sort()).toEqual(TOOL_GROUPS.flatMap(modesOf).sort());
 });
 
-for (const [slug, { shows, keeps, opensLocked, leavesList }] of Object.entries(TOOLS)) {
+for (const [slug, { shows, keeps, opensLocked, leavesList, namesFilesInRows }] of Object.entries(TOOLS)) {
   test(`${slug} removes the finished result when the next file does not open`, async ({ page }) => {
     await page.goto(`/tools/${slug}/`);
     for (const [round, { kind, ...refused }] of (slug.startsWith('pdf') ? REFUSED_PDFS : REFUSED_IMAGES).entries()) {
       await test.step(kind, async () => {
-        await finish(page, slug, round === 0);
+        if (namesFilesInRows) await page.goto(`/tools/${slug}/`);
+        await finish(page, slug, round === 0 || Boolean(namesFilesInRows));
         await main(page).locator('input[type=file]').first().setInputFiles(refused);
         if (opensLocked && kind === 'locked') {
           await expect(main(page).getByText(refused.name)).toBeVisible();
+        } else if (namesFilesInRows) {
+          await expect(refusedRow(page, refused.name)).toContainText({ damaged: 'This PDF is damaged', 'wrong type': 'This file is not a PDF.', locked: 'This PDF is locked with a password.' }[kind]!);
         } else {
           await expect(main(page).getByRole('alert')).toBeVisible();
           await expect(main(page).locator('xpath=.//*[contains(text(), "refused.") and not(ancestor-or-self::*[@role="alert"])]')).toHaveCount(0);

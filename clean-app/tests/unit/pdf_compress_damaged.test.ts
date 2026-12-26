@@ -4,7 +4,9 @@ import { PDFDocument, PDFHexString, PDFName, PDFRawStream, concatTransformationM
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { installNodeCodecs } from '../../scripts/bench/node-codecs';
 import { encodeCcittG4 } from '../../src/engines/pdf-compress/ccitt';
+import { failureReason } from '../../src/engines/pdf-compress/failure';
 import { compressPdf } from '../../src/engines/pdf-inspect-crypto';
+import { endlessPdf, writtenPdf } from '../features/compress-samples';
 
 installNodeCodecs();
 beforeEach(() => {
@@ -33,6 +35,38 @@ async function storedPicture(bytes: Uint8Array): Promise<PDFRawStream> {
   return doc.context.enumerateIndirectObjects().map(([, object]) => object)
     .find((object): object is PDFRawStream => object instanceof PDFRawStream && object.dict.get(PDFName.of('Subtype')) === PDFName.of('Image'))!;
 }
+
+const page = (more: string) => `<</Type/Page/Parent 2 0 R/MediaBox[0 0 9 9]${more}>>`;
+const stream = (dict: string, body: string) => `<<${dict}/Length ${body.length}>>stream\n${body}\nendstream`;
+const nestedPages = (depth: number) => [...Array.from({ length: depth }, (_, n) => `<</Type/Pages/Count 1/Kids[${n + 3} 0 R]${n ? `/Parent ${n + 1} 0 R` : ''}>>`), `<</Type/Page/Parent ${depth + 1} 0 R/MediaBox[0 0 9 9]>>`];
+const pageWithPicture = page('/Contents 4 0 R/Resources<</XObject<</I 5 0 R>>>>');
+const picture = (colours: string, size = 90) => stream(`/Type/XObject/Subtype/Image/Width ${size}/Height ${size}/BitsPerComponent 8/ColorSpace ${colours}`, 'x'.repeat(8100));
+const onePage = '<</Type/Pages/Kids[3 0 R]/Count 1>>';
+
+describe('structures without an end', () => {
+  it.each([
+    ['a page list in itself', endlessPdf()],
+    ['two page lists in each other', writtenPdf('<</Type/Pages/Kids[3 0 R]/Count 1>>', '<</Type/Pages/Kids[2 0 R]/Count 1/Parent 2 0 R>>')],
+    ['a page list that is a link to itself', writtenPdf('<</Type/Pages/Kids 3 0 R/Count 1>>', '3 0 R')],
+    ['lists in lists', writtenPdf(onePage, page('/X 4 0 R'), '['.repeat(2000) + ']'.repeat(2000))],
+    ['page lists in page lists', writtenPdf(...nestedPages(20_000))]
+  ])('%s is called damaged, not too large for the memory', async (_, bytes) => {
+    for (const preset of ['ebook', 'screen', 'lossless'] as const) {
+      const reason = await compressPdf(bytes, preset).then(() => 'done', failureReason);
+      expect(reason, preset).toBe('damaged');
+    }
+  }, 60_000);
+
+  it.each([
+    ['colours made of themselves', writtenPdf(onePage, pageWithPicture, stream('', '9 0 0 9 0 0 cm /I Do'), picture('6 0 R'), '[/Indexed 6 0 R 255 6 0 R]')],
+    ['a colour profile that leads to itself', writtenPdf(onePage, pageWithPicture, stream('', '9 0 0 9 0 0 cm /I Do'), picture('6 0 R'), '[/ICCBased 7 0 R]', stream('/N 3/Alternate 6 0 R', ''))],
+    ['a picture with an impossible size', writtenPdf(onePage, pageWithPicture, stream('', '9 0 0 9 0 0 cm /I Do'), picture('/DeviceRGB', 99_999_999))]
+  ])('%s never blames the memory', async (_, bytes) => {
+    for (const preset of ['ebook', 'screen', 'lossless'] as const) {
+      expect(await compressPdf(bytes, preset).then(() => 'done', failureReason), preset).not.toBe('memory');
+    }
+  });
+});
 
 describe('pictures that only the page renderer can read', () => {
   it.each(['ebook', 'screen'] as const)('keeps a half stored picture instead of saving a white one (%s)', async (preset) => {

@@ -57,6 +57,7 @@ scope.onmessage = async (event: MessageEvent<ToWorker>) => {
     });
     post({ type: 'done', id, result }, [result.bytes.buffer]);
   } catch (err) {
-    post({ type: 'error', id, message: err instanceof Error ? err.message : String(err) });
+    const { name, message } = err instanceof Error ? err : new Error(String(err));
+    post({ type: 'error', id, name, message });
   }
 };

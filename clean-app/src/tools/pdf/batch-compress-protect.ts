@@ -12,10 +12,10 @@ const TOOLS: readonly ToolDefinition[] = [
   {
     slug: 'pdf-compress',
     name: 'Compress PDF',
-    shortDesc: 'Make a PDF smaller without uploading it. Text stays sharp and selectable.',
+    shortDesc: 'Make PDFs smaller without uploading them. You choose how much detail the pictures keep.',
     category: 'pdf',
     accepts: SINGLE_PDF,
-    keywords: ['pdf', 'compress', 'reduce size', 'optimize', 'dpi', 'lossless'],
+    keywords: ['pdf', 'compress', 'reduce size', 'optimize', 'dpi', 'lossless', 'batch', 'many', 'several', 'zip'],
     featured: true,
     load: loadUi
   },

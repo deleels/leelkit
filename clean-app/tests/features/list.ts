@@ -1,4 +1,5 @@
 import { expect, type Page } from '@playwright/test';
+import { photoPdf, smallPdf, upload } from './compress-samples';
 import { formFieldCount, hideTextInPng, imageKind, needsPassword, readImage, readPdf, readZip, saveWith, type SavedFile } from './files';
 import { blackOver, colourAt, cut, detail, drawImage, drawPdf, shareOf, worstDifference, type Colour } from './pixels';
 import { photo } from './photos';
@@ -45,15 +46,42 @@ async function batch(page: Page): Promise<SavedFile[]> {
 
 export const FEATURES: Record<string, Feature> = {
   'pdf-compress': {
-    does: 'Makes a PDF smaller',
-    proof: 'The saved PDF has the same pages and text, and the page reports a smaller size',
+    does: 'Makes one or many PDFs smaller',
+    proof: 'Four PDFs with two equal names are saved in one ZIP. Every file in it is opened: the pages, text and look are those of its own original, and it is smaller. A PDF that cannot shrink is the untouched original. A single PDF is saved on its own.',
     run: async (page) => {
+      const originals = [
+        { saved: 'report-compressed.pdf', ...upload('report.pdf', await photoPdf('Report', 1)) },
+        { saved: 'report-compressed-2.pdf', ...upload('report.pdf', await photoPdf('Other report', 2, 3)) },
+        { saved: 'slides-compressed.pdf', ...upload('slides.pdf', await photoPdf('Slides', 3, 1)) },
+        { saved: 'small.pdf', ...upload('small.pdf', smallPdf()) }
+      ];
+      const same = async (file: SavedFile, original: Buffer) => {
+        const before = { name: 'original', bytes: new Uint8Array(original) };
+        expect((await readPdf(file)).pages).toEqual((await readPdf(before)).pages);
+        const [old, now] = [await drawPdf(before), await drawPdf(file)];
+        for (const [n, picture] of old.entries()) expect(worstDifference(picture, now[n]), `${file.name} page ${n + 1}`).toBeLessThan(15);
+      };
       await loadPdf(page);
       await press(page, 'Compress PDF');
       await expect(page.getByTestId('size-chart')).toContainText('smaller');
-      const { pages } = await readPdf(await saveWith(page, 'Download Compressed PDF'));
-      expect(pages.length).toBeGreaterThan(0);
-      expect(pages[0].text.length).toBeGreaterThan(20);
+      const alone = await saveWith(page, 'Download PDF');
+      expect(alone.name).toBe('sample-report-compressed.pdf');
+      expect((await readPdf(alone)).pages[0].text.length).toBeGreaterThan(20);
+      await press(page, 'Remove sample-report.pdf');
+
+      await page.locator('section input[type=file]').first().setInputFiles(originals.map(({ name, mimeType, buffer }) => ({ name, mimeType, buffer })));
+      await press(page, 'Compress 4 PDFs');
+      await expect(page.getByRole('button', { name: 'Download all (ZIP)' })).toBeEnabled({ timeout: 20_000 });
+      const files = readZip(await saveWith(page, 'Download all (ZIP)'));
+      expect(files.map(({ name }) => name)).toEqual(originals.map(({ saved }) => saved));
+      for (const [index, file] of files.entries()) {
+        const { buffer } = originals[index];
+        await same(file, buffer);
+        if (file.name === 'small.pdf') expect(Buffer.from(file.bytes).equals(buffer)).toBe(true);
+        else expect(file.bytes.length).toBeLessThan(buffer.length * 0.6);
+      }
+      const third = await saveWith(page, 'Download slides-compressed.pdf');
+      expect(Buffer.from(third.bytes).equals(Buffer.from(files[2].bytes))).toBe(true);
     }
   },
   'pdf-organizer': {

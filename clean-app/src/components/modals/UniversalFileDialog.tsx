@@ -10,6 +10,7 @@ import { getAllModeDefinitions, getToolBySlug, modeName } from '../../tools/regi
 import { modeOf } from '../../tools/groups';
 import { ToolIcon } from '../layout/Icons';
 import { FileDrop } from '../shell/FileDrop';
+import { formatBytes } from '../../utils/format-bytes';
 
 export interface UniversalFileDialogProps {
   open: boolean;
@@ -19,12 +20,6 @@ export interface UniversalFileDialogProps {
   onClose: () => void;
   onSelectFile: (file: File, source: 'drop' | 'pick' | 'paste') => void;
   onNavigate: (canonicalPath: string) => void;
-}
-
-function formatBytes(bytes: number): string {
-  if (bytes < 1024) return `${bytes} B`;
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-  return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
 }
 
 export function UniversalFileDialog({

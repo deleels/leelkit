@@ -1,4 +1,3 @@
-import { zipSync, type Zippable } from 'fflate';
 // @ts-expect-error gifenc ships ESM JS without .d.ts declarations
 import { GIFEncoder, quantize, applyPalette } from 'gifenc';
 // @ts-expect-error omggif ships CommonJS JS without .d.ts declarations
@@ -115,13 +114,6 @@ export interface ParsedIcoEntry {
   size: number;
   offset: number;
   isPngPayload: boolean;
-}
-
-export function formatBytes(bytes: number): string {
-  if (!Number.isFinite(bytes) || bytes <= 0) return '0 B';
-  if (bytes < 1024) return `${bytes} B`;
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-  return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
 }
 
 export function gcd(a: number, b: number): number {
@@ -681,28 +673,6 @@ export function encodeAnimatedGif(
   }
   gif.finish();
   return gif.bytes();
-}
-
-export function createImagesZip(
-  entries: ReadonlyArray<{ path: string; data: Uint8Array }>,
-  level: 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 = 6
-): Uint8Array {
-  const tree: Zippable = {};
-  const seen = new Set<string>();
-  for (const entry of entries) {
-    let cleanPath = entry.path.replace(/^\/+/, '') || 'image.png';
-    if (seen.has(cleanPath)) {
-      const dot = cleanPath.lastIndexOf('.');
-      const stem = dot > 0 ? cleanPath.slice(0, dot) : cleanPath;
-      const ext = dot > 0 ? cleanPath.slice(dot) : '';
-      let n = 2;
-      while (seen.has(`${stem}-${n}${ext}`)) n++;
-      cleanPath = `${stem}-${n}${ext}`;
-    }
-    seen.add(cleanPath);
-    tree[cleanPath] = [entry.data, { level }];
-  }
-  return zipSync(tree);
 }
 
 export function computeResizeDimensions(

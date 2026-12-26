@@ -14,6 +14,7 @@ import { useToolShell } from '../../components/shell/ToolShell';
 import { useOfferResult } from '../../state/tool-result';
 import { FileDrop } from '../../components/shell/FileDrop';
 import { saveFile } from '../../state/save-file';
+import { formatBytes } from '../../utils/format-bytes';
 
 export interface LoadedPdfSession {
   fileName: string;
@@ -28,12 +29,6 @@ export interface PdfOutputState {
   pageCount: number;
   summary: string;
   mime?: string;
-}
-
-export function formatPdfBytes(bytes: number): string {
-  if (bytes < 1024) return `${bytes} B`;
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-  return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
 }
 
 export function deriveOutputName(inputName: string, suffix: string, ext = 'pdf'): string {
@@ -206,7 +201,7 @@ export function PdfSourceToolbar({
           data-testid="pdf-source-meta"
           className="jk-pill bg-[var(--bg-subtle)] text-[var(--ink)]"
         >
-          {session.fileName} · {session.meta.pageCount} pages · {formatPdfBytes(session.bytes.byteLength)}
+          {session.fileName} · {session.meta.pageCount} pages · {formatBytes(session.bytes.byteLength)}
         </span>
 
         {extraActions && <div className="ms-auto flex flex-wrap items-center gap-2">{extraActions}</div>}
@@ -246,7 +241,7 @@ export function PdfOutputCard({
           <div className="text-sm font-semibold">{output.fileName}</div>
           <div className="text-xs text-[var(--ink-muted)]">
             {output.summary} · {output.pageCount} {output.pageCount === 1 ? 'page' : 'pages'} ·{' '}
-            {formatPdfBytes(output.bytes.byteLength)}
+            {formatBytes(output.bytes.byteLength)}
           </div>
         </div>
       </div>

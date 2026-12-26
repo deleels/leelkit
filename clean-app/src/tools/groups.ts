@@ -21,7 +21,7 @@ export const TOOL_GROUPS: readonly ToolGroupSpec[] = [
   {
     slug: 'pdf-compress',
     name: 'Compress PDF',
-    shortDesc: 'Make a PDF smaller without uploading it. Text stays sharp and selectable.',
+    shortDesc: 'Make PDFs smaller without uploading them. You choose how much detail the pictures keep.',
     category: 'pdf',
     sections: {
       Compress: ['pdf-compress']

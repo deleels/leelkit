@@ -9,6 +9,7 @@ import {
   type ImageExportFormat
 } from '../../engines/image-studio';
 import { useToolShell } from '../../components/shell/ToolShell';
+import { usePageFiles } from '../../state/page-files';
 import {
   EmptyImageDropPrompt,
   imageFrom,
@@ -190,6 +191,8 @@ export function MultiImageStitchTool({
     img: await loadImageElement(await fileToDataUrl(file))
   }), (loaded) => setItems((prev) => [...prev, ...loaded]));
   useCarriedFile(initialFile, onClearInitialFile, (file) => void addFiles([file]));
+
+  usePageFiles((files) => void addFiles(files));
 
   const loadSampleSet = () => addToList(async () => {
     const variants: Array<{ variant: 'dashboard' | 'photo' | 'after' | 'portrait'; name: string }> = [

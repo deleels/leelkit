@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { unzipSync } from 'fflate';
+import { createZip } from '../../src/engines/stored-zip';
 import { PDFDocument } from 'pdf-lib';
 import TOOLS from '../../src/tools/pdf/batch-pages';
 import {
@@ -21,8 +22,7 @@ import {
   reversePdfPages,
   splitPdf,
   unitToPoints,
-  writePageRange,
-  zipSplitOutputs
+  writePageRange
 } from '../../src/engines/pdf-assembly';
 
 const EXPECTED_SLUGS = [
@@ -102,7 +102,7 @@ describe('pdf-assembly engine', () => {
     const splitRanges = await splitPdf(merged, { mode: 'ranges', rangesText: '1, 2-4', baseName: 'rng' });
     expect(splitRanges.map((s) => s.pageCount)).toEqual([1, 3]);
 
-    const zipBytes = zipSplitOutputs(splitEvery2);
+    const zipBytes = createZip(splitEvery2);
     const unzipped = unzipSync(zipBytes);
     expect(Object.keys(unzipped).sort()).toEqual(splitEvery2.map((s) => s.name).sort());
   });

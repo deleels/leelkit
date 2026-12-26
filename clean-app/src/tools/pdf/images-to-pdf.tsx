@@ -3,10 +3,10 @@ import { ArrowDown, ArrowUp, FilePlus2, RefreshCw, Trash2 } from 'lucide-react';
 import {
   convertImagesToPdf,
   createSolidSamplePngBytes,
-  formatFileBytes,
   type ImagesToPdfOptions
 } from '../../engines/pdf-convert';
 import { useToolShell } from '../../components/shell/ToolShell';
+import { usePageFiles } from '../../state/page-files';
 import { useJob } from '../../state/job';
 import { addFilesToList, addToList, useCarriedFile, useOnChange, usePicking } from '../../state/picked-file';
 import { readFileBytes } from './pages-shared';
@@ -18,6 +18,7 @@ import {
   type BuiltPdfPreview
 } from './convert-shared';
 import { FileDrop } from '../../components/shell/FileDrop';
+import { formatBytes } from '../../utils/format-bytes';
 
 interface QueuedImage {
   id: string;
@@ -58,7 +59,7 @@ export function ImagesToPdfTool({
       const built = await buildPreviewFromPdfBytes('images-bundle.pdf', res.pdfBytes, res.pageCount, `${items.length} image(s) combined`);
       if (!isCurrent()) releaseUrls(built.thumbs);
       return built;
-    }, ({ pageCount, bytes }) => setStatusText(`Built ${pageCount}-page PDF (${formatFileBytes(bytes.byteLength)})`));
+    }, ({ pageCount, bytes }) => setStatusText(`Built ${pageCount}-page PDF (${formatBytes(bytes.byteLength)})`));
   };
   useOnChange(additions || null, () => build(job.start));
 
@@ -82,6 +83,8 @@ export function ImagesToPdfTool({
   const addFiles = (files: File[]) => addFilesToList(files, 'image', async (file) =>
     openImage({ name: file.name, bytes: await readFileBytes(file), mime: file.type || 'image/png' }), showAdded);
   useCarriedFile(initialFile, onClearInitialFile, (file) => void addFiles([file]));
+
+  usePageFiles((files) => void addFiles(files));
 
   const loadSampleImages = async () => {
     const samples: Array<{ name: string; color: [number, number, number] }> = [
@@ -220,7 +223,7 @@ export function ImagesToPdfTool({
                 <div className="min-w-0 flex-1">
                   <div className="text-xs font-medium truncate">{it.name}</div>
                   <div className="text-[11px] text-[var(--ink-muted)]">
-                    #{idx + 1} · {formatFileBytes(it.bytes.byteLength)}
+                    #{idx + 1} · {formatBytes(it.bytes.byteLength)}
                   </div>
                 </div>
                 <div className="flex items-center gap-1">

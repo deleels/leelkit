@@ -14,24 +14,25 @@ import {
   inspectPdfMetadata,
   mergePdfs,
   splitPdf,
-  zipSplitOutputs,
   type PdfSplitOutput
 } from '../../engines/pdf-assembly';
+import { createZip } from '../../engines/stored-zip';
 import { LockedPdfError } from '../../engines/open-pdf';
 import { useJob } from '../../state/job';
 import { addFilesToList, addToList, useCarriedFile, usePicking } from '../../state/picked-file';
 import { useToolShell } from '../../components/shell/ToolShell';
+import { usePageFiles } from '../../state/page-files';
 import {
   PdfOutputCard,
   PdfSourceToolbar,
   deriveOutputName,
-  formatPdfBytes,
   readFileBytes,
   useSinglePdfLoader,
   type PdfOutputState
 } from './pages-shared';
 import { FileDrop } from '../../components/shell/FileDrop';
 import { saveFile } from '../../state/save-file';
+import { formatBytes } from '../../utils/format-bytes';
 
 interface QueuedMergeItem {
   id: string;
@@ -68,6 +69,8 @@ export function PdfMergeTool({
       setStatusText(`Queued ${added.length} PDF file(s) for merging`);
     });
   useCarriedFile(initialFile, onClearInitialFile, (file) => void appendFiles([file]));
+
+  usePageFiles((files) => void appendFiles(files));
 
   const loadSamplePair = () => addToList(async () => {
     const samples = await Promise.all([generateSamplePdf('pair-a'), generateSamplePdf('pair-b')]);
@@ -169,7 +172,7 @@ export function PdfMergeTool({
               <div className="min-w-0 flex-1 basis-48">
                 <div className="text-sm font-semibold truncate">{item.name}</div>
                 <div className="text-xs text-[var(--ink-muted)]">
-                  {item.pageCount} pages · {formatPdfBytes(item.bytes.byteLength)}
+                  {item.pageCount} pages · {formatBytes(item.bytes.byteLength)}
                 </div>
               </div>
               <label className="flex items-center gap-1.5 text-xs">
@@ -263,7 +266,7 @@ export function PdfSplitTool({
 
   const downloadZip = () => {
     if (outputs.length === 0) return;
-    const zipBytes = zipSplitOutputs(outputs);
+    const zipBytes = createZip(outputs);
     saveFile(zipBytes, deriveOutputName(session?.fileName || 'split', 'parts', 'zip'), 'application/zip');
   };
 
@@ -364,7 +367,7 @@ export function PdfSplitTool({
                     <div className="min-w-0">
                       <div className="text-xs font-semibold truncate">{out.name}</div>
                       <div className="text-[11px] text-[var(--ink-muted)]">
-                        {out.pageCount} page(s) · {formatPdfBytes(out.bytes.byteLength)}
+                        {out.pageCount} page(s) · {formatBytes(out.bytes.byteLength)}
                       </div>
                     </div>
                     <button

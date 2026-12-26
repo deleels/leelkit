@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import { FileUp } from 'lucide-react';
+import { filesIn } from '../../state/dropped-files';
 import { usePicking } from '../../state/picked-file';
 
 export interface FileDropProps {
@@ -17,8 +18,7 @@ export function FileDrop({ title, chooseLabel, inputLabel, accept, multiple = fa
   const inputRef = useRef<HTMLInputElement>(null);
   const [dragOver, setDragOver] = useState(false);
   const isBlocked = usePicking().reading > 0 || disabled;
-  const take = (list: FileList | null) => {
-    const files = Array.from(list ?? []);
+  const take = (files: File[]) => {
     if (files.length > 0) onFiles(multiple ? files : files.slice(0, 1));
   };
 
@@ -34,7 +34,7 @@ export function FileDrop({ title, chooseLabel, inputLabel, accept, multiple = fa
       onDrop={(e) => {
         e.preventDefault();
         setDragOver(false);
-        take(e.dataTransfer.files);
+        take(filesIn(e.dataTransfer));
       }}
     >
       <input
@@ -46,7 +46,7 @@ export function FileDrop({ title, chooseLabel, inputLabel, accept, multiple = fa
         tabIndex={-1}
         className="sr-only"
         onChange={(e) => {
-          take(e.target.files);
+          take(Array.from(e.target.files ?? []));
           e.target.value = '';
         }}
       />

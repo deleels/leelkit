@@ -1,5 +1,4 @@
 import { PDFDocument, PDFName, PDFRef, PageSizes, StandardFonts, degrees, rgb, type PDFDict, type PDFFont, type PDFPage } from 'pdf-lib';
-import { zipSync } from 'fflate';
 import * as pdfjsLib from 'pdfjs-dist';
 import { resolveAssetUrl } from '../utils/assets';
 import { openPdf, refusePassword } from './open-pdf';
@@ -168,7 +167,7 @@ export async function inspectPdfMetadata(pdfBytes: Uint8Array): Promise<PdfMetad
 
 export async function renderPdfThumbnails(
   pdfBytes: Uint8Array,
-  options: { maxPages?: number; targetWidth?: number } = {}
+  options: { maxPages?: number; targetWidth?: number; targetHeight?: number } = {}
 ): Promise<PdfThumbnailItem[]> {
   const pdfDoc = await openPdfJsDocument(pdfBytes);
   const limit = Math.min(pdfDoc.numPages, options.maxPages ?? 60);
@@ -179,7 +178,10 @@ export async function renderPdfThumbnails(
     for (let pageNum = 1; pageNum <= limit; pageNum++) {
       const page = await pdfDoc.getPage(pageNum);
       const baseViewport = page.getViewport({ scale: 1 });
-      const scale = Math.max(0.2, Math.min(1.5, targetWidth / Math.max(1, baseViewport.width)));
+      const toWidth = targetWidth / Math.max(1, baseViewport.width);
+      const scale = options.targetHeight
+        ? Math.min(toWidth, options.targetHeight / Math.max(1, baseViewport.height))
+        : Math.max(0.2, Math.min(1.5, toWidth));
       const viewport = page.getViewport({ scale });
 
       let dataUrl = '';
@@ -417,14 +419,6 @@ export async function splitPdf(
     });
   }
   return outputs;
-}
-
-export function zipSplitOutputs(outputs: PdfSplitOutput[]): Uint8Array {
-  const entries: Record<string, Uint8Array> = {};
-  for (const out of outputs) {
-    entries[out.name] = out.bytes;
-  }
-  return zipSync(entries);
 }
 
 export interface OrganizePageItem {
