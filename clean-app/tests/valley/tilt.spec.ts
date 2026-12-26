@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { open } from './steps';
 
 const SIZES = [[360, 730], [320, 568], [430, 932], [1440, 860], [1000, 1100]];
 
@@ -6,21 +7,16 @@ for (const [width, height] of SIZES) test(`no gap shows when the phone is tilted
   const phone = await browser.newContext({ viewport: { width, height }, hasTouch: true, isMobile: true });
   const page = await phone.newPage();
   await page.addInitScript(() => { delete (window.DeviceOrientationEvent as { requestPermission?: unknown }).requestPermission; });
-  await page.goto('/');
-  await page.waitForFunction(() => window.__valley && !document.getElementById('jk-loader') && !window.__valley.arriving(), null, { timeout: 40_000 });
+  await open(page);
   await page.evaluate(() => {
     const valley = window.__valley;
-    valley.stop();
-    let now = performance.now();
-    performance.now = () => now;
     valley.renderer.setClearColor(0x00ff00, 1);
     const canvas = document.querySelector<HTMLCanvasElement>('.jk-valley canvas')!;
     const pad = Object.assign(document.createElement('canvas'), { width: canvas.width, height: canvas.height }).getContext('2d', { willReadFrequently: true })!;
     window.tilt = (side: number, up: number, frames = 70) => {
       for (let i = 0; i < frames; i++) {
-        now += 1000 / 60;
         window.dispatchEvent(new DeviceOrientationEvent('deviceorientation', { alpha: 0, beta: 45 + up, gamma: side }));
-        valley.draw();
+        window.go(1);
       }
       const sharp = canvas.width / canvas.getBoundingClientRect().width;
       const box = document.querySelector('.jk-valley')!.getBoundingClientRect();
@@ -49,7 +45,7 @@ for (const [width, height] of SIZES) test(`no gap shows when the phone is tilted
     await page.evaluate((a) => window.tilt(a, 0), side);
     const [x, y] = await page.evaluate(() => {
       const all: number[][] = [];
-      for (let y = 4; y < innerHeight; y += 4) for (let x = 2; x < innerWidth; x += 4) if (window.__valley.at(x, y) === 'volcano') all.push([x, y]);
+      for (let y = 4; y < innerHeight; y += 8) for (let x = 2; x < innerWidth; x += 8) if (window.__valley.at(x, y) === 'volcano') all.push([x, y]);
       const middle = [0, 1].map((k) => all.reduce((sum, at) => sum + at[k], 0) / all.length);
       const far = (at: number[]) => Math.hypot(at[0] - middle[0], at[1] - middle[1]);
       return all.reduce((best, at) => (far(at) < far(best) ? at : best));

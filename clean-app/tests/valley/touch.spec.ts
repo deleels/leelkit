@@ -1,13 +1,26 @@
 import { expect, test, type Page } from '@playwright/test';
-
-type Watched = Window & { seen: { x: number; shown: boolean }[] };
+import { go, open as load, play } from './steps';
 
 async function open(page: Page, full = true) {
+  const errors = await load(page);
+  if (full) await play(page);
+  await page.addStyleTag({ content: '.jk-play-bar { pointer-events: none }' });
+  return errors;
+}
+
+async function drag(page: Page, from: [number, number], to: [number, number], steps: number) {
+  for (let i = 1; i <= steps; i++) {
+    await page.mouse.move(from[0] + ((to[0] - from[0]) * i) / steps, from[1] + ((to[1] - from[1]) * i) / steps);
+    await go(page, 1 / 60);
+  }
+}
+
+async function openLive(page: Page, full = true) {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.addInitScript(() => { Element.prototype.requestFullscreen = undefined as never; });
   await page.goto('/');
-  await page.waitForFunction(() => window.__valley && !document.getElementById('jk-loader') && !window.__valley.arriving(), null, { timeout: 40_000 });
+  await page.waitForFunction(() => window.__valley && document.querySelector('[data-live] .jk-valley') && !document.getElementById('jk-loader') && !window.__valley.arriving(), null, { timeout: 40_000 });
   if (full) {
     await page.click('.jk-play');
     await page.waitForTimeout(3000);
@@ -16,70 +29,80 @@ async function open(page: Page, full = true) {
   return errors;
 }
 
-const places = (page: Page) => page.evaluate(() => {
+const places = (page: Page, small = true) => page.evaluate((small) => {
   const valley = window.__valley;
   valley.hold(true);
   valley.draw();
-  const step = 4;
   const found: Record<string, [number, number][]> = {};
-  for (let y = 40; y < innerHeight - 4; y += step) for (let x = 4; x < innerWidth - 4; x += step) if (!document.elementFromPoint(x, y)?.closest('button, a')) (found[valley.at(x, y)] ??= []).push([x, y]);
+  const look = (left: number, top: number, right: number, bottom: number, step: number) => {
+    for (let y = Math.max(40, top); y < Math.min(innerHeight - 4, bottom); y += step) for (let x = Math.max(4, left); x < Math.min(innerWidth - 4, right); x += step) if (!document.elementFromPoint(x, y)?.closest('button, a')) (found[valley.at(x, y)] ??= []).push([x, y]);
+  };
+  look(0, 0, innerWidth, innerHeight, 8);
+  if (small) for (const one of valley.jelly.things.values()) {
+    if (found[one.name]) continue;
+    const [x, y] = [Math.round(window.spot(one).x), Math.round(window.spot(one).y)];
+    look(x - 32, y - 32, x + 33, y + 33, 4);
+  }
   return Object.fromEntries(Object.entries(found).map(([name, spots]) => {
     const mean = [0, 1].map((k) => spots.reduce((n, s) => n + s[k], 0) / spots.length);
     return [name, spots.reduce((a, b) => (Math.hypot(b[0] - mean[0], b[1] - mean[1]) < Math.hypot(a[0] - mean[0], a[1] - mean[1]) ? b : a))];
   })) as Record<string, [number, number]>;
-});
+}, small);
 
 const headAt = (page: Page) => page.evaluate(() => {
   const valley = window.__valley;
   valley.hold(true);
   valley.draw();
   const spots: [number, number][] = [];
-  for (let y = 40; y < innerHeight; y += 4) for (let x = 4; x < innerWidth; x += 4) if (valley.piece(x, y) === 'head') spots.push([x, y]);
+  for (let y = 40; y < innerHeight; y += 8) for (let x = 4; x < innerWidth; x += 8) if (valley.piece(x, y) === 'head') spots.push([x, y]);
   return [0, 1].map((k) => spots.reduce((n, s) => n + s[k], 0) / spots.length) as [number, number];
 });
 
-for (const size of [{ width: 1600, height: 1000 }, { width: 412, height: 860 }]) test(`every object can be pulled, and only that object is held, ${size.width} wide`, async ({ page }) => {
+for (const [size, half] of [[{ width: 1600, height: 1000 }, 0], [{ width: 1600, height: 1000 }, 1], [{ width: 412, height: 860 }, 0], [{ width: 412, height: 860 }, 1]] as const) test(`every object can be pulled, and only that object is held, ${size.width} wide, ${half ? 'second' : 'first'} half`, async ({ page }) => {
   await page.setViewportSize(size);
   const errors = await open(page);
   await page.evaluate(() => { window.__valley.meal.next = window.__valley.heading.next = Infinity; });
-  await page.waitForFunction(() => !window.__valley.eating() && !window.__valley.neck().eats);
+  await page.evaluate(() => { for (let i = 0; i < 1200 && (window.__valley.eating() || window.__valley.neck().eats); i++) window.go(1); });
   const spots = await places(page);
   const names: string[] = await page.evaluate(() => [...window.__valley.jelly.things.keys()]);
   const hidden = names.filter((name) => !spots[name]);
   const covered = await page.evaluate((list) => {
-    const { jelly, stills, eye, at } = window.__valley;
-    const view = stills.page && document.querySelector('canvas')!.getBoundingClientRect();
+    const { jelly, at } = window.__valley;
     return list.map((name: string) => {
-      const [x, y, z] = jelly.things.get(name).foot;
-      const px = view.left + ((x - eye.x) / -z / window.__valley.view.side + 1) * view.width / 2;
-      const { top, bottom } = window.__valley.view;
-      const py = view.top + (top - (y + 0.1 - 4.5 - eye.y) / -z) / (top + bottom) * view.height;
-      const inside = px > 4 && py > 44 && px < innerWidth - 4 && py < innerHeight - 4;
-      return { name, over: inside ? at(px, py) : 'outside the view' };
+      const { x, y } = window.spot(jelly.things.get(name));
+      const inside = x > 4 && y > 44 && x < innerWidth - 4 && y < innerHeight - 4;
+      return { name, over: inside ? at(x, y) : 'outside the view' };
     });
   }, hidden);
   expect(covered.filter(({ over }: { over: string }) => over === 'ground' || over === 'sky')).toEqual([]);
 
   const wrong: string[] = [];
-  for (const name of names.filter((n) => spots[n])) {
-    const [x, y] = await (await page.waitForFunction(([own, near]) => {
+  const pulled = names.filter((n) => spots[n]).filter((_, i) => i % 2 === half);
+  for (const name of pulled) {
+    const found = await page.evaluate(([own, near]) => {
       const { clock, played, heading, jelly } = window.__valley;
       const bird = jelly.things.get('egret');
-      if (clock() - played.flap < 2.5 || Math.abs(heading.v) > 1 || Math.hypot(bird.x.v, bird.z.v, bird.long.v) > 0.02) return;
-      const spots: [number, number][] = [];
-      for (let j = -12; j <= 12; j += 4) for (let i = -48; i <= 48; i += 4) if (document.elementFromPoint(near[0] + i, near[1] + j)?.closest('button, a') === null && window.__valley.at(near[0] + i, near[1] + j) === own) spots.push([near[0] + i, near[1] + j]);
-      if (!spots.length) return;
-      const middle = [0, 1].map((k) => spots.reduce((n, s) => n + s[k], 0) / spots.length);
-      return spots.sort((a, b) => Math.hypot(a[0] - middle[0], a[1] - middle[1]) - Math.hypot(b[0] - middle[0], b[1] - middle[1]))[0];
-    }, [name, spots[name]] as const, { timeout: 20_000 })).jsonValue() as [number, number];
+      for (let i = 0; i < 1200; i++, window.go(1)) {
+        if (clock() - played.flap < 2.5 || Math.abs(heading.v) > 1 || Math.hypot(bird.x.v, bird.z.v, bird.long.v) > 0.02) continue;
+        if (window.__valley.at(near[0], near[1]) === own) return near;
+        const spots: [number, number][] = [];
+        for (let j = -12; j <= 12; j += 4) for (let i = -48; i <= 48; i += 4) if (document.elementFromPoint(near[0] + i, near[1] + j)?.closest('button, a') === null && window.__valley.at(near[0] + i, near[1] + j) === own) spots.push([near[0] + i, near[1] + j]);
+        if (!spots.length) continue;
+        const middle = [0, 1].map((k) => spots.reduce((n, s) => n + s[k], 0) / spots.length);
+        return spots.sort((a, b) => Math.hypot(a[0] - middle[0], a[1] - middle[1]) - Math.hypot(b[0] - middle[0], b[1] - middle[1]))[0];
+      }
+      return null;
+    }, [name, spots[name]] as const);
+    expect(found, `a place to press ${name}`).not.toBeNull();
+    const [x, y] = found!;
     await page.mouse.move(x, y);
     await page.mouse.down();
     const inward = x > size.width / 2 ? -1 : 1;
     await page.mouse.move(x + 30 * inward, y - 24);
     await page.mouse.move(x + 60 * inward, y - 36);
-    await page.waitForTimeout(110);
     const seen = await page.evaluate((own) => {
       const { jelly } = window.__valley;
+      window.go(7);
       const hand = jelly.held();
       const others = [...jelly.things.values()].filter((o) => o.name !== own && (o.x.to || o.z.to || o.twist.to || o.long.to)).length;
       const one = jelly.things.get(own);
@@ -89,9 +112,9 @@ for (const size of [{ width: 1600, height: 1000 }, { width: 412, height: 860 }])
     await page.mouse.up();
     if (seen.held !== name || seen.others || seen.moved < 0.01 || !seen.finite) wrong.push(`${name}: ${JSON.stringify(seen)}`);
   }
-  console.log(`${names.length - hidden.length} objects pulled, ${hidden.length} out of view or behind another`);
+  console.log(`${pulled.length} of ${names.length - hidden.length} objects pulled, ${hidden.length} out of view or behind another`);
   expect(wrong).toEqual([]);
-  await page.waitForTimeout(4000);
+  await go(page, 4);
   const still = await page.evaluate(() => [...window.__valley.jelly.things.values()].filter((o) => Math.abs(o.x.x) > Math.abs(o.tall) * 0.1).map((o) => o.name));
   expect(still).toEqual([]);
   expect(errors).toEqual([]);
@@ -113,8 +136,8 @@ test('everything stands on the ground, and goes with it when the ground is pulle
   });
   await page.mouse.move(x, y);
   await page.mouse.down();
-  await page.mouse.move(x + 10, y - 120, { steps: 6 });
-  await page.waitForTimeout(900);
+  await drag(page, [x, y], [x + 10, y - 120], 6);
+  await go(page, 0.9);
   const lifted = await page.evaluate(() => {
     const { jelly } = window.__valley;
     const hand = jelly.held()!;
@@ -140,16 +163,11 @@ test('the sky is the only thing out of reach', async ({ page }) => {
   await page.mouse.up();
 });
 
-test('the grass is eaten and grows back @alone', async ({ page }) => {
+test('the grass is eaten and grows back', async ({ page }) => {
   await open(page, false);
-  const seen = await page.evaluate(async () => {
+  const seen = await page.evaluate(() => {
     const { stills } = window.__valley;
-    const list: number[] = [];
-    const from = performance.now();
-    while (performance.now() - from < 16_000) {
-      list.push(stills.grass.value);
-      await new Promise((r) => requestAnimationFrame(r));
-    }
+    const list = Array.from({ length: 25 * 60 }, () => { window.go(1); return stills.grass.value; });
     return { low: Math.min(...list), high: Math.max(...list), jump: Math.max(...list.slice(1).map((v, i) => v - list[i])) };
   });
   expect(seen.low).toBeLessThan(0.05);
@@ -160,12 +178,16 @@ test('the grass is eaten and grows back @alone', async ({ page }) => {
 for (const size of [{ width: 1600, height: 1000 }, { width: 412, height: 860 }]) test(`the bush under the pointer is the bush that moves, and its foot stays, ${size.width} wide`, async ({ page }) => {
   await page.setViewportSize(size);
   await open(page);
+  await page.evaluate(() => {
+    const { heading } = window.__valley;
+    Object.assign(heading, { x: 0, to: 0, v: 0, next: Infinity });
+    window.go(120);
+  });
   const spots = await places(page);
   const bushes = Object.entries(spots).filter(([name]) => name.startsWith('grove'));
   expect(bushes.length).toBeGreaterThan(size.width > 1000 ? 15 : 7);
   const seen = await page.evaluate((list) => {
     const valley = window.__valley;
-    valley.stop();
     const canvas = document.querySelector('canvas')!;
     const box = canvas.getBoundingClientRect();
     const [w, h] = [Math.round(box.width), Math.round(box.height)];
@@ -230,21 +252,20 @@ test('pressing the egret again and again does not start its flight over', async 
     await page.mouse.down();
     await page.mouse.up();
     flights.push(await page.evaluate(() => window.__valley.played.flap));
-    await page.waitForTimeout(60);
+    await go(page, 0.06);
   }
   expect(new Set(flights).size).toBe(1);
   const lean = await page.evaluate(() => { const o = window.__valley.jelly.things.get('egret'); return Math.hypot(o.x.x, o.z.x) / o.tall; });
   expect(lean).toBeLessThan(0.6);
 });
 
-test('the egret turns round by itself @alone', async ({ page }) => {
+test('the egret turns round by itself', async ({ page }) => {
   await open(page, false);
-  const seen = await page.evaluate(async () => {
+  const seen = await page.evaluate(() => {
     const heads = new Set<number>();
-    const from = performance.now();
-    while (performance.now() - from < 16_000) {
+    for (let i = 0; i < 16 * 60; i++) {
+      window.go(1);
       heads.add(Math.round(window.__valley.heading.x / 20));
-      await new Promise((r) => requestAnimationFrame(r));
     }
     return { heads: heads.size };
   });
@@ -257,7 +278,6 @@ test('the egret is solid from every side', async ({ page }) => {
   const seen = await page.evaluate(() => {
     const valley = window.__valley;
     valley.hold(true);
-    valley.stop();
     valley.heading.next = 1e9;
     const canvas = document.querySelector('canvas')!;
     const box = canvas.getBoundingClientRect();
@@ -288,12 +308,17 @@ test('the volcano is calm until it is shaken for a long while, and gets worse st
     const [splashes, streams] = balls.lies();
     return { heat: balls.heat(), since: balls.since(), drops: balls.lava.length, splashes, streams };
   });
-  await page.waitForTimeout(1500);
+  await go(page, 1.5);
   expect(await now()).toMatchObject({ heat: 0, drops: 0, splashes: 0, streams: 0 });
   await page.mouse.move(x, y);
   await page.mouse.down();
   let turns = 0;
-  const shake = async (count: number) => { for (let i = 0; i < count; i++) await page.mouse.move(x + (turns++ % 2 ? 90 : -90), y, { steps: 3 }); };
+  const shake = async (count: number) => {
+    for (let i = 0; i < count; i++) {
+      const way = turns++ % 2 ? 90 : -90;
+      await drag(page, [turns === 1 ? x : x - way, y], [x + way, y], 3);
+    }
+  };
   await shake(5);
   expect(await now()).toMatchObject({ drops: 0, streams: 0 });
   await shake(9);
@@ -304,12 +329,12 @@ test('the volcano is calm until it is shaken for a long while, and gets worse st
   while (turns < 60 && (await now()).since > 50) await shake(1);
   expect(turns).toBeGreaterThan(20);
   expect(turns).toBeLessThan(45);
-  await page.waitForTimeout(3000);
+  await go(page, 3);
   await page.mouse.up();
   const after = await now();
   expect(after.splashes).toBeGreaterThan(20);
   expect(after.streams).toBeGreaterThan(some.streams);
-  await page.waitForTimeout(17_000);
+  await go(page, 17);
   expect(await now()).toMatchObject({ heat: 0, drops: 0, splashes: 0, streams: 0 });
 });
 
@@ -317,7 +342,7 @@ test('lava lies on the fields, and is stone where it met water', async ({ page }
   await page.setViewportSize({ width: 1600, height: 1000 });
   await open(page);
   await page.evaluate(() => { const { balls } = window.__valley.stills; balls.settleHouse(null); balls.erupt(); });
-  await page.waitForTimeout(3500);
+  await go(page, 3.5);
   const seen = await page.evaluate(() => {
     const { stills, heightAt, isWater } = window.__valley;
     const mesh = stills.cards.children.find((m) => m.geometry?.attributes.mid)!;
@@ -344,13 +369,13 @@ test('lava burns the hut to the ground, and it is made again', async ({ page }) 
   const now = () => page.evaluate(() => ({ gone: window.__valley.stills.balls.burning().gone, long: window.__valley.jelly.things.get('hut').long.x }));
   expect((await now()).gone).toBe(0);
   await page.evaluate(() => window.__valley.stills.balls.hitHouse());
-  await page.waitForTimeout(6500);
+  await go(page, 6.5);
   const half = (await now()).gone;
   expect(half).toBeGreaterThan(0.3);
   expect(half).toBeLessThan(0.7);
-  await page.waitForTimeout(7000);
+  await go(page, 7);
   expect((await now()).gone).toBe(1);
-  await page.waitForTimeout(15_000);
+  await go(page, 15);
   const { gone, long } = await now();
   expect(gone).toBe(0);
   expect(Math.abs(long)).toBeLessThan(0.05);
@@ -361,27 +386,27 @@ test('the sun is heavy: it takes several drags to get going, and runs down slowl
   await open(page);
   const { sun: [x, y] } = await places(page);
   const speed = () => page.evaluate(() => window.__valley.spin.speed);
-  const drag = async (way: number) => {
+  const roll = async (way: number) => {
     await page.mouse.move(x - 60 * way, y - 60);
     await page.mouse.down();
-    await page.mouse.move(x + 60 * way, y - 60, { steps: 6 });
+    await drag(page, [x - 60 * way, y - 60], [x + 60 * way, y - 60], 6);
     await page.mouse.up();
-    await page.waitForTimeout(500);
+    await go(page, 0.5);
   };
   const season = await page.evaluate(() => document.documentElement.outerHTML.slice(0, 200));
-  await drag(1);
+  await roll(1);
   const first = await speed();
   expect(first).toBeGreaterThan(4);
   expect(first).toBeLessThan(25);
-  for (let i = 0; i < 5; i++) await drag(1);
+  for (let i = 0; i < 5; i++) await roll(1);
   const fast = await speed();
   expect(fast).toBeGreaterThan(first * 2);
   expect(fast).toBeLessThan(111);
-  await page.waitForTimeout(2500);
+  await go(page, 2.5);
   const later = await speed();
   expect(later).toBeLessThan(fast);
   expect(later).toBeGreaterThan(fast * 0.4);
-  for (let i = 0; i < 12; i++) await drag(-1);
+  for (let i = 0; i < 12; i++) await roll(-1);
   expect(await speed()).toBeLessThan(0);
   expect(await page.evaluate(() => document.documentElement.outerHTML.slice(0, 200))).toBe(season);
 });
@@ -396,72 +421,67 @@ test('the sun goes on turning the way it was turned', async ({ page }) => {
     for (let i = 0; i < 7; i++) {
       await page.mouse.move(x - way * 100, y - 60);
       await page.mouse.down();
-      await page.mouse.move(x + way * 100, y - 60, { steps: 8 });
+      await drag(page, [x - way * 100, y - 60], [x + way * 100, y - 60], 8);
       await page.mouse.up();
     }
-    await page.waitForTimeout(500);
+    await go(page, 0.5);
     expect((await speed()) * way).toBeGreaterThan(5);
     await page.evaluate((w) => { window.__valley.spin.speed = 4 * w; }, way);
-    await page.waitForTimeout(6000);
+    await go(page, 6);
     expect((await speed()) * way).toBeGreaterThan(2.5);
   }
 });
 
-test('the neck grows with the pull and its stitches keep their size @alone', async ({ page }) => {
+test('the neck grows with the pull and its stitches keep their size', async ({ page }) => {
   await page.setViewportSize({ width: 1600, height: 1000 });
   await open(page);
   const [x, y] = await headAt(page);
   const neck = () => page.evaluate(() => window.__valley.neck());
   await page.mouse.move(x, y);
   await page.mouse.down();
-  await page.mouse.move(x + 70, y - 30, { steps: 6 });
-  await page.waitForTimeout(500);
+  await drag(page, [x, y], [x + 70, y - 30], 6);
+  await go(page, 0.5);
   expect((await neck()).shown).toBe(false);
-  await page.mouse.move(x + 170, y - 70, { steps: 6 });
-  await page.waitForTimeout(500);
+  await drag(page, [x + 70, y - 30], [x + 170, y - 70], 6);
+  await go(page, 0.5);
   const short = await neck();
-  await page.mouse.move(x + 420, y - 200, { steps: 6 });
-  await page.waitForTimeout(700);
+  await drag(page, [x + 170, y - 70], [x + 420, y - 200], 6);
+  await go(page, 0.7);
   const long = await neck();
   await page.mouse.up();
   expect(short.shown).toBe(true);
   expect(long.long).toBeGreaterThan(short.long * 1.5);
   expect(long.long / long.cloth).toBeLessThan(1.4);
-  await page.waitForTimeout(4000);
+  await go(page, 4);
   expect((await neck()).shown).toBe(false);
   for (let i = 0; i < 9; i++) {
     expect((await neck()).shown).toBe(false);
     await page.mouse.move(x, y);
     await page.mouse.down();
     await page.mouse.up();
-    await page.waitForTimeout(120);
+    await go(page, 0.12);
   }
-  await page.waitForTimeout(300);
+  await go(page, 0.3);
   expect((await neck()).shown).toBe(true);
-  await page.waitForTimeout(5000);
+  await go(page, 5);
   expect((await neck()).shown).toBe(false);
 });
 
-test('the head goes back in one smooth move @alone', async ({ page }) => {
+test('the head goes back in one smooth move', async ({ page }) => {
   await page.setViewportSize({ width: 1600, height: 1000 });
   await open(page);
   const [x, y] = await headAt(page);
   await page.evaluate(() => window.__valley.hold(true));
   await page.mouse.move(x, y);
   await page.mouse.down();
-  await page.mouse.move(x + 300, y - 160, { steps: 8 });
-  await page.waitForTimeout(800);
-  await page.evaluate(() => {
-    const seen: Watched['seen'] = ((window as unknown as Watched).seen = []);
-    const note = () => {
-      seen.push({ x: window.__valley.pulled.x.x, shown: window.__valley.neck().shown });
-      if (seen.length < 150) requestAnimationFrame(note);
-    };
-    requestAnimationFrame(note);
-  });
+  await drag(page, [x, y], [x + 300, y - 160], 8);
+  await go(page, 0.8);
   await page.mouse.up();
-  await page.waitForFunction(() => (window as unknown as Watched).seen.length >= 150);
-  const seen = await page.evaluate(() => (window as unknown as Watched).seen);
+  const seen = await page.evaluate(() => Array.from({ length: 150 }, () => {
+    const now = { x: window.__valley.pulled.x.x, shown: window.__valley.neck().shown };
+    window.go(1);
+    return now;
+  }));
   expect(seen[0].x).toBeGreaterThan(90);
   expect(Math.min(...seen.map((s) => s.x))).toBeGreaterThan(seen[0].x * -0.15);
   expect(seen.filter((s, i) => i && s.shown !== seen[i - 1].shown).length).toBe(1);
@@ -475,14 +495,14 @@ test('the head looks where it is pulled, and only goes over the body in a round 
     const [x, y] = await headAt(page);
     await page.mouse.move(x, y);
     await page.mouse.down();
-    await page.mouse.move(x + dx, y + dy, { steps: 6 });
-    await page.waitForTimeout(900);
+    await drag(page, [x, y], [x + dx, y + dy], 6);
+    await go(page, 0.9);
     const seen = await page.evaluate(() => {
       const { joints } = window.__valley;
       return { looks: window.__valley.pulled.look.x, back: joints.head.rest.o[0] - joints.head.g.position.x, up: joints.head.g.position.z - joints.head.rest.o[2], tightest: window.__valley.neck().tightest };
     });
     await page.mouse.up();
-    await page.waitForTimeout(2500);
+    await go(page, 2.5);
     return seen;
   };
   expect(Math.abs((await pull(220, -60)).looks)).toBeLessThan(5);
@@ -495,24 +515,28 @@ test('the head looks where it is pulled, and only goes over the body in a round 
   }
 });
 
-test('a pull to the feet takes the head down, and it never jumps on the way @alone', async ({ page }) => {
+test('a pull to the feet takes the head down, and it never jumps on the way', async ({ page }) => {
   await page.setViewportSize({ width: 1600, height: 1000 });
   await open(page);
   const [x, y] = await headAt(page);
   await page.evaluate(() => {
     const steps: number[][] = (window.steps = []);
     const { joints, pulled, neck } = window.__valley;
-    const tick = () => {
-      if (neck().shown) steps.push([joints.head.g.position.x, joints.head.g.position.z, pulled.look.x, neck().roll, performance.now()]);
-      requestAnimationFrame(tick);
+    const { go } = window;
+    window.go = (frames) => {
+      for (let i = 0; i < frames; i++) {
+        go(1);
+        if (neck().shown) steps.push([joints.head.g.position.x, joints.head.g.position.z, pulled.look.x, neck().roll]);
+      }
     };
-    tick();
   });
   await page.mouse.move(x, y);
   await page.mouse.down();
+  let from: [number, number] = [x, y];
   for (const [dx, dy] of [[-200, 0], [-200, 130], [-20, 130], [0, 160], [-40, 100]]) {
-    await page.mouse.move(x + dx, y + dy, { steps: 14 });
-    await page.waitForTimeout(700);
+    await drag(page, from, [x + dx, y + dy], 14);
+    from = [x + dx, y + dy];
+    await go(page, 0.7);
     if (dx < -100) continue;
     const { up, forward } = await page.evaluate(() => {
       const { rest, g } = window.__valley.joints.head;
@@ -522,10 +546,10 @@ test('a pull to the feet takes the head down, and it never jumps on the way @alo
     expect(forward).toBeGreaterThan(0);
   }
   await page.mouse.up();
-  await page.waitForTimeout(2500);
+  await go(page, 2.5);
   const fastest: number[] = await page.evaluate(() => {
     const steps: number[][] = window.steps;
-    return [0, 1, 2, 3].map((k) => Math.max(...steps.slice(1).map((s, i) => Math.abs(s[k] - steps[i][k]) / Math.max(1, (s[4] - steps[i][4]) / 16.7))));
+    return [0, 1, 2, 3].map((k) => Math.max(...steps.slice(1).map((s, i) => Math.abs(s[k] - steps[i][k]))));
   });
   console.log(`largest step in a frame: ${fastest.map((v) => v.toFixed(2)).join(', ')}`);
   expect(fastest[0]).toBeLessThan(15);
@@ -539,12 +563,10 @@ test('after tapping, no single picture of the return stands out from the ones be
   await open(page);
   const [x, y] = await headAt(page);
   await page.evaluate(() => {
-    const own = window;
-    window.__valley.hold(true);
-    window.__valley.stop();
-    let now = performance.now();
-    performance.now = () => now;
-    own.go = (n: number) => { for (let i = 0; i < n; i++) { now += 1000 / 60; window.__valley.draw(); } };
+    const { hold, heading } = window.__valley;
+    hold(true);
+    Object.assign(heading, { x: 0, to: 0, v: 0, next: Infinity });
+    window.go(120);
   });
   for (let i = 0; i < 9; i++) {
     await page.mouse.move(x, y);
@@ -591,18 +613,14 @@ test('the buffalo stretches its neck to eat, and no picture jumps', async ({ pag
   const { jumps, forwards, seen } = await page.evaluate(() => {
     const valley = window.__valley;
     valley.hold(true);
-    valley.stop();
-    let now = performance.now();
-    performance.now = () => now;
-    const go = () => { now += 1000 / 60; valley.draw(); };
-    for (let i = 0; i < 1500 && !valley.eating(); i++) go();
+    for (let i = 0; i < 1500 && !valley.eating(); i++) window.go(1);
     const { head } = valley.joints;
     let [forwards, seen] = [0, 0];
     let was: number[] | null = null;
     const jumps: number[] = [];
     let before = 0;
     for (let i = 0; i < 640; i++) {
-      go();
+      window.go(1);
       const q = head.g.quaternion;
       const at = [head.g.position.x, head.g.position.z, 2 * Math.asin(q.y) * 57.3];
       forwards = Math.max(forwards, at[0] - head.rest.o[0]);
@@ -626,7 +644,7 @@ test('the buffalo stretches its neck to eat, and no picture jumps', async ({ pag
 test('after three pops by tapping, the buffalo licks the window and goes home @alone', async ({ page }) => {
   test.setTimeout(120_000);
   await page.setViewportSize({ width: 1280, height: 800 });
-  const errors = await open(page, false);
+  const errors = await openLive(page, false);
   const spot = () => headAt(page);
   for (let pop = 0; pop < 3; pop++) {
     await page.waitForFunction(() => !window.__valley.neck().shown);
@@ -692,7 +710,7 @@ test('clouds drift to and fro by themselves', async ({ page }) => {
   await open(page, false);
   const where = () => page.evaluate(() => window.__valley.clouds.map((c) => c.g.position.x / c.distance));
   const from = await where();
-  await page.waitForTimeout(5000);
+  await go(page, 5);
   const to = await where();
   const gone = to.map((v: number, i: number) => v - from[i]);
   expect(gone.filter((v: number) => Math.abs(v) > 0.004).length).toBeGreaterThan(gone.length / 2);
@@ -700,8 +718,8 @@ test('clouds drift to and fro by themselves', async ({ page }) => {
 });
 
 test('frames come on time while the ground and a tree are pulled @alone', async ({ page }) => {
-  await open(page);
-  const spots = await places(page);
+  await openLive(page);
+  const spots = await places(page, false);
   await page.evaluate(() => {
     window.__valley.hold(false);
     const gaps: number[] = (window.gaps = []);

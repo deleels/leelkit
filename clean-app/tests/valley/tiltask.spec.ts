@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { go, open as load, painted } from './steps';
 
 type Answer = 'granted' | 'denied' | 'silent' | 'refused' | 'default';
 
@@ -17,26 +18,32 @@ async function open(page: Page, answers: Answer[], free = false) {
     const ears = new Set();
     window.addEventListener = (type: string, ear: EventListenerOrEventListenerObject, how?: boolean | AddEventListenerOptions) => { if (type === 'deviceorientation') { ears.add(ear); w.ears = ears.size; } add(type, ear, how); };
     window.removeEventListener = (type: string, ear: EventListenerOrEventListenerObject, how?: boolean | AddEventListenerOptions) => { if (type === 'deviceorientation') { ears.delete(ear); w.ears = ears.size; } remove(type, ear, how); };
-    w.turn = async (side: number) => {
+    w.turn = (side: number) => {
       for (let i = 0; i < 60; i++) {
         if (w.allowed) window.dispatchEvent(new DeviceOrientationEvent('deviceorientation', { alpha: 0, beta: 45, gamma: side * Math.min(1, i / 20) }));
-        await new Promise(requestAnimationFrame);
+        w.go(1);
       }
       return w.__valley.eye.x;
     };
   }, [answers, free] as const);
-  await page.goto('/');
-  await page.waitForFunction(() => window.__valley && !document.getElementById('jk-loader') && !window.__valley.arriving(), null, { timeout: 40_000 });
+  await page.addInitScript(() => {
+    window.clicks = 0;
+    window.addEventListener('click', () => { window.clicks++; });
+  });
+  await load(page);
 }
 const turn = (page: Page, side: number) => page.evaluate((s) => window.turn(s), side) as Promise<number>;
 const asked = (page: Page) => page.evaluate(() => window.asked) as Promise<number>;
-const tapValley = async (page: Page) => {
-  await page.touchscreen.tap(180, 400);
-  await page.waitForTimeout(400);
-};
+async function tap(page: Page, press: () => Promise<void>) {
+  const before = await page.evaluate(() => window.clicks);
+  await press();
+  await page.waitForFunction((n) => window.clicks > n, before);
+  await painted(page);
+}
+const tapValley = (page: Page) => tap(page, () => page.touchscreen.tap(180, 400));
 const tapPlay = async (page: Page) => {
-  await page.locator('.jk-play').tap();
-  await page.waitForTimeout(1500);
+  await tap(page, () => page.locator('.jk-play').tap());
+  await go(page, 1.5);
 };
 
 test.use({ viewport: { width: 360, height: 730 }, hasTouch: true, isMobile: true });
@@ -73,7 +80,9 @@ test('after a no it never asks again, also when the valley is made again', async
   await tapValley(page);
   expect(await asked(page)).toBe(1);
   await page.goBack();
-  await page.waitForTimeout(1500);
+  await expect(page.locator('.jk-scene').first()).toHaveAttribute('data-explore', 'closing');
+  await go(page, 3);
+  await expect(page.locator('.jk-scene').first()).not.toHaveAttribute('data-explore', /./);
   await page.locator('.jk-quick button').first().tap();
   await page.waitForFunction(() => !document.querySelector('.jk-valley'));
   await page.goBack();
@@ -88,13 +97,13 @@ test('a phone that is held still stays tilted', async ({ page }) => {
   await turn(page, 0);
   const before = await turn(page, 15);
   expect(Math.abs(before)).toBeGreaterThan(1);
-  await page.waitForTimeout(2500);
+  await go(page, 2.5);
   const still = await page.evaluate(() => window.__valley.eye.x);
   expect(Math.abs(still - before), 'the view stays').toBeLessThan(0.15);
-  const after = await page.evaluate(async () => {
+  const after = await page.evaluate(() => {
     for (let i = 0; i < 40; i++) {
       window.dispatchEvent(new DeviceOrientationEvent('deviceorientation', { alpha: 0, beta: 45, gamma: 15 }));
-      await new Promise(requestAnimationFrame);
+      window.go(1);
     }
     return window.__valley.eye.x;
   });

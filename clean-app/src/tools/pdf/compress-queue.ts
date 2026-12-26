@@ -25,7 +25,7 @@ export interface QueuedFile {
   settings?: CompressSettings;
   step?: Step;
   result?: FinishedFile;
-  reason?: FailureReason | 'not-pdf';
+  reason?: FailureReason | 'not-pdf' | 'too-big';
   cannotOpen?: boolean;
 }
 
@@ -140,7 +140,8 @@ export class CompressQueue {
   }
 
   private async exactReason(reason: FailureReason, file: File): Promise<QueuedFile['reason']> {
-    return reason !== 'unreadable' && !(await isPdf(file)) ? 'not-pdf' : reason;
+    if (reason === 'unreadable') return file.slice(0, 1).text().then(() => 'too-big', () => reason);
+    return (await isPdf(file)) ? reason : 'not-pdf';
   }
 
   private async compress(item: QueuedFile, settings: CompressSettings, signal: AbortSignal): Promise<void> {

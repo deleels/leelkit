@@ -17,7 +17,7 @@ concurrency:
 
 jobs:
   build:
-    runs-on: ubuntu-24.04 # Playwright 1.56 has no browsers for newer ones
+    runs-on: ubuntu-24.04
     timeout-minutes: 25
     defaults:
       run:

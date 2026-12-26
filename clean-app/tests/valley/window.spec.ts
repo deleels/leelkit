@@ -1,16 +1,10 @@
 import { expect, test, type Page } from '@playwright/test';
+import { open as load, painted } from './steps';
 
 async function open(page: Page) {
-  await page.addInitScript(() => { Element.prototype.requestFullscreen = undefined as never; });
-  await page.goto('/');
-  await page.waitForFunction(() => window.__valley && !document.getElementById('jk-loader') && !window.__valley.arriving(), null, { timeout: 40_000 });
+  await load(page);
   await page.evaluate(() => {
-    const valley = window.__valley;
-    valley.hold(true);
-    valley.stop();
-    let now = performance.now();
-    performance.now = () => now;
-    window.go = (frames) => { for (let i = 0; i < frames; i++) { now += 1000 / 60; valley.draw(); } };
+    window.__valley.hold(true);
     window.go(1);
   });
 }
@@ -58,7 +52,7 @@ test('a window that grows on the way does not make the picture jump', async ({ p
   const { speed } = await film(page, 14);
   const before = await place(page);
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.evaluate(() => new Promise((resolve) => { requestAnimationFrame(() => setTimeout(resolve)); }));
+  await painted(page);
   const after = await place(page);
   expect(Math.abs(after.zoom - before.zoom)).toBeLessThan(6);
   expect(Math.abs(after.x - before.x)).toBeLessThan(2);
@@ -124,7 +118,7 @@ for (const phone of [true, false]) test(`the valley fills the window only, and t
   });
   await page.goto('/privacy/');
   await page.goto('/');
-  await page.waitForFunction(() => window.__valley && !document.getElementById('jk-loader') && !window.__valley.arriving(), null, { timeout: 40_000 });
+  await page.waitForFunction(() => window.__valley && document.querySelector('[data-live] .jk-valley') && !document.getElementById('jk-loader') && !window.__valley.arriving(), null, { timeout: 40_000 });
   const scene = page.locator('.jk-scene').first();
   const steps = () => page.evaluate(() => [location.pathname, window.history.state?.valley ?? false]);
   const open = async () => {
