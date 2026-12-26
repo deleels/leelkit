@@ -9,7 +9,7 @@ export interface ToolGroupSpec {
 }
 
 export const CATEGORY_METAS: readonly CategoryMeta[] = [
-  { id: 'pdf', name: 'PDF', description: 'Compress, organize, edit, sign, convert and protect PDF files.' },
+  { id: 'pdf', name: 'PDF', description: 'Compress, organize, edit, sign, convert and unlock PDF files.' },
   { id: 'images', name: 'Images', description: 'Convert, compress, resize, combine and redact images.' }
 ];
 
