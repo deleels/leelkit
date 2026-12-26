@@ -45,13 +45,17 @@ function project(folder: string) {
     git: (...args: string[]) => run('git', ['-c', 'user.name=t', '-c', 'user.email=t', '-c', 'core.autocrlf=false', '-c', 'commit.gpgsign=false', ...args], folder),
     async stop() {
       const { status, stderr } = await run(process.execPath, ['scripts/require-check.mjs'], app, '{}', environment());
-      return { status, asksValley: stderr.includes('3D home page'), others: stderr.includes('--grep-invert "@alone"'), alone: stderr.includes('--grep "@alone"') };
+      return { status, asksValley: stderr.includes('3D home page'), asksCompression: stderr.includes('"npm run test:compress"'), others: stderr.includes('--grep-invert "@alone"'), alone: stderr.includes('--grep "@alone"') };
     },
     runValley: (args: string[] = [], result: object = {}, env: Record<string, string> = {}) =>
       run(process.execPath, ['scripts/test-valley.mjs', ...args], app, null, environment({ FAKE: JSON.stringify({ exit: 0, stats: PASSED, ...result }), ...env })),
     async passCheck() {
       const { stdout } = await run(process.execPath, ['--input-type=module', '-e', "import { treeHash } from './scripts/tree-hash.mjs'; process.stdout.write(treeHash());"], app);
       write('node_modules/.leelkit-last-check', stdout);
+    },
+    async passCompression() {
+      const { stdout } = await run(process.execPath, ['--input-type=module', '-e', "import { fingerprint } from './scripts/bench/check/stamp.mjs'; process.stdout.write(fingerprint());"], app);
+      write('node_modules/.leelkit-compress-check', stdout);
     }
   };
 }
@@ -92,7 +96,7 @@ describe('an agent may stop only when the 3D home page has passed its own tests'
     const { write, git, stop, runValley, passCheck } = copy();
     write('src/valley/scene.js', 'export const scene = 2;\n');
     await passCheck();
-    expect(await stop()).toEqual({ status: 2, asksValley: true, others: true, alone: true });
+    expect(await stop()).toEqual({ status: 2, asksValley: true, asksCompression: false, others: true, alone: true });
     expect((await runValley()).status).toBe(0);
     expect((await stop()).status).toBe(0);
     await git('add', '-A');
@@ -100,7 +104,19 @@ describe('an agent may stop only when the 3D home page has passed its own tests'
     expect((await stop()).status).toBe(0);
     write('src/valley/scene.js', 'export const scene = 3;\n');
     await passCheck();
-    expect(await stop()).toEqual({ status: 2, asksValley: true, others: true, alone: true });
+    expect(await stop()).toEqual({ status: 2, asksValley: true, asksCompression: false, others: true, alone: true });
+  });
+
+  it('refuses changed compression code until the difficult PDFs have passed', async ({ expect }) => {
+    const { write, stop, passCheck, passCompression } = copy();
+    write('src/engines/pdf-compress/engine.ts', 'export const engine = 2;\n');
+    await passCheck();
+    expect(await stop()).toMatchObject({ status: 2, asksValley: false, asksCompression: true });
+    await passCompression();
+    expect((await stop()).status).toBe(0);
+    write('src/engines/pdf-compress/engine.ts', 'export const engine = 3;\n');
+    await passCheck();
+    expect(await stop()).toMatchObject({ status: 2, asksValley: false, asksCompression: true });
   });
 
   it('asks for the half that is missing, and accepts two halves of the same files', async ({ expect }) => {
@@ -108,7 +124,7 @@ describe('an agent may stop only when the 3D home page has passed its own tests'
     write('src/valley/scene.js', 'export const scene = 2;\n');
     await passCheck();
     await runValley(['--grep-invert', '@alone']);
-    expect(await stop()).toEqual({ status: 2, asksValley: true, others: false, alone: true });
+    expect(await stop()).toEqual({ status: 2, asksValley: true, asksCompression: false, others: false, alone: true });
     await runValley(['--grep=@alone']);
     expect((await stop()).status).toBe(0);
   });
@@ -120,7 +136,7 @@ describe('an agent may stop only when the 3D home page has passed its own tests'
     write('src/valley/scene.js', 'export const scene = 3;\n');
     await runValley(['--grep', '@alone']);
     await passCheck();
-    expect(await stop()).toEqual({ status: 2, asksValley: true, others: true, alone: false });
+    expect(await stop()).toEqual({ status: 2, asksValley: true, asksCompression: false, others: true, alone: false });
   });
 
   it('does not ask for the valley after a change to a tool or another package', async ({ expect }) => {

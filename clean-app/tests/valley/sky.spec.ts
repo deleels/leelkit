@@ -1,23 +1,17 @@
 import { expect, test } from '@playwright/test';
+import { open } from './steps';
 
 const SIZES = { wide: { width: 1440, height: 860 }, tall: { width: 412, height: 860 } };
 const SUN = { wide: [0, 0.022], tall: [0.035, 0.04] };
 
 for (const layout of ['wide', 'tall'] as const) for (const graphics of ['WebGPU', 'WebGL']) test(`the sky moves and stays a dawn, ${layout}, ${graphics}`, async ({ page }) => {
-  const errors: string[] = [];
-  page.on('pageerror', (e) => errors.push(e.message));
   if (graphics === 'WebGL') await page.addInitScript(() => { Object.defineProperty(Navigator.prototype, 'gpu', { get: () => undefined }); });
   await page.setViewportSize(SIZES[layout]);
-  await page.goto('/');
-  await page.waitForFunction(() => window.__valley && !document.getElementById('jk-loader') && !window.__valley.arriving(), null, { timeout: 60_000 });
+  const errors = await open(page, 60_000);
   expect(await page.evaluate(() => !!window.__valley.renderer.backend.isWebGLBackend)).toBe(graphics === 'WebGL');
   await page.evaluate(() => {
-    const valley = window.__valley;
-    valley.stop();
-    let now = performance.now();
-    performance.now = () => now;
     document.querySelector<HTMLButtonElement>('.jk-play')!.click();
-    window.pass = (seconds: number) => { for (let i = 0; i < seconds * 30; i++) { now += 1000 / 30; valley.draw(); } };
+    window.pass = (seconds: number) => window.go(seconds * 30, 1000 / 30);
   });
   await expect.poll(async () => {
     await page.evaluate(() => window.pass(0.5));

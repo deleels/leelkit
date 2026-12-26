@@ -94,11 +94,14 @@ interface ValleyInTests {
 interface Window {
   __valley: ValleyInTests;
   studio: { leaves(layout: string): { foot: number; tip: number }[] };
-  go(frames: number): void;
+  go(frames: number, long?: number): void;
   still(frames: number): void;
   pass(seconds: number): void;
   tilt(side: number, up: number, frames?: number): { gaps: number; x: number; y: number };
-  turn(side: number): Promise<number>;
+  turn(side: number): number;
+  clicks: number;
+  spot(thing: Thing): { x: number; y: number; high: number };
+  pen?: CanvasRenderingContext2D;
   devices: { asked: number; made: number; off: number };
   building: boolean;
   allowed: boolean;
